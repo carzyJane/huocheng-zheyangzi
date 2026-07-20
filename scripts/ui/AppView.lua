@@ -23,17 +23,25 @@ end
 
 local function ArchiveSection(code, title, rightText, children, props)
     props = props or {}
+    local titleBar = props.titleBar == true
     local sectionChildren = {
         UI.Panel {
             width = "100%",
             flexDirection = "row",
             alignItems = "center",
-            paddingBottom = 8,
+            paddingHorizontal = titleBar and 10 or 0,
+            paddingVertical = titleBar and 8 or 0,
+            paddingBottom = titleBar and 8 or 8,
+            backgroundColor = titleBar and Theme.headerSecondary or props.backgroundColor or Theme.surface,
             children = {
-                Label(title, { flexGrow = 1, fontSize = 13 }),
+                Label(title, {
+                    flexGrow = 1,
+                    fontSize = titleBar and 14 or 13,
+                    fontColor = titleBar and Theme.textOnDark or Theme.text,
+                }),
                 Label(rightText or code, {
                     fontSize = 10,
-                    fontColor = Theme.info,
+                    fontColor = titleBar and Theme.textOnDark or Theme.info,
                     textAlign = "right",
                 }),
             },
@@ -107,10 +115,10 @@ local function PrimaryAction(text, onClick, disabled)
         height = 42,
         alignSelf = "flex-end",
         disabled = disabled or false,
-        backgroundColor = disabled and Theme.surfaceRaised or Theme.accent,
-        hoverBackgroundColor = disabled and Theme.surfaceRaised or { 196, 121, 60, 255 },
-        pressedBackgroundColor = disabled and Theme.surfaceRaised or { 151, 84, 38, 255 },
-        textColor = disabled and Theme.disabled or Theme.text,
+        backgroundColor = disabled and Theme.surfaceMuted or Theme.header,
+        hoverBackgroundColor = disabled and Theme.surfaceMuted or Theme.headerSecondary,
+        pressedBackgroundColor = disabled and Theme.surfaceMuted or Theme.lineStrong,
+        textColor = disabled and Theme.muted or Theme.textOnDark,
         borderWidth = 1,
         borderColor = disabled and Theme.line or Theme.accent,
         borderRadius = 2,
@@ -125,7 +133,7 @@ local function BuildArchiveHeader(state)
         paddingHorizontal = 16,
         paddingTop = 14,
         paddingBottom = 12,
-        backgroundColor = Theme.background,
+        backgroundColor = Theme.header,
         borderBottomWidth = 1,
         borderBottomColor = Theme.lineStrong,
         gap = 7,
@@ -138,7 +146,7 @@ local function BuildArchiveHeader(state)
                     Label("LIFE ADMINISTRATION ARCHIVE", {
                         flexGrow = 1,
                         fontSize = 10,
-                        fontColor = Theme.info,
+                        fontColor = Theme.textOnDark,
                     }),
                     UI.Panel {
                         width = 64,
@@ -147,16 +155,17 @@ local function BuildArchiveHeader(state)
                         alignItems = "center",
                         borderWidth = 1,
                         borderColor = Theme.lineStrong,
+                        backgroundColor = Theme.headerSecondary,
                         children = {
                             Label(string.format("%02d / %02d", state.time.month, state.time.year), {
                                 fontSize = 10,
-                                fontColor = Theme.text,
+                                fontColor = Theme.textOnDark,
                             }),
                         },
                     },
                 },
             },
-            Label("人生运行管理系统", { fontSize = 21 }),
+            Label("人生运行管理系统", { fontSize = 21, fontColor = Theme.textOnDark }),
             UI.Panel {
                 width = "100%",
                 flexDirection = "row",
@@ -165,16 +174,108 @@ local function BuildArchiveHeader(state)
                 children = {
                     Label(string.format("档案编号  01-%02d-%02d", state.time.year, state.time.month), {
                         fontSize = 10,
-                        fontColor = Theme.muted,
+                        fontColor = Theme.textOnDark,
                     }),
                     Label("当前身份  " .. state.identity.displayName, {
                         fontSize = 10,
-                        fontColor = Theme.muted,
+                        fontColor = Theme.textOnDark,
                     }),
-                    Label("身体版本  1.0", { fontSize = 10, fontColor = Theme.muted }),
-                    Label("运行状态  正常但有限", { fontSize = 10, fontColor = Theme.success }),
+                    Label("身体版本  1.0", { fontSize = 10, fontColor = Theme.textOnDark }),
+                    Label("运行状态  正常但有限", { fontSize = 10, fontColor = { 169, 196, 174, 255 } }),
                 },
             },
+        },
+    }
+end
+
+local function BuildPixelScenePanel()
+    return UI.Panel {
+        width = "100%",
+        height = 132,
+        backgroundColor = Theme.surfaceMuted,
+        borderWidth = 2,
+        borderColor = Theme.lineStrong,
+        borderRadius = 2,
+        overflow = "hidden",
+        children = {
+            UI.Panel {
+                position = "absolute",
+                top = 8,
+                left = 8,
+                width = 72,
+                bottom = 28,
+                backgroundColor = { 82, 103, 94, 255 },
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                children = {
+                    UI.Panel { position = "absolute", left = 10, top = 12, width = 8, height = 64, backgroundColor = Theme.header },
+                    UI.Panel { position = "absolute", left = 48, top = 12, width = 8, height = 64, backgroundColor = Theme.header },
+                    UI.Panel { position = "absolute", left = 10, top = 22, width = 46, height = 5, backgroundColor = Theme.lineStrong },
+                    UI.Panel { position = "absolute", left = 10, top = 50, width = 46, height = 5, backgroundColor = Theme.lineStrong },
+                },
+            },
+            UI.Panel {
+                position = "absolute",
+                top = 8,
+                left = 86,
+                right = 8,
+                bottom = 28,
+                backgroundColor = { 160, 190, 188, 255 },
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                children = {
+                    UI.Panel { position = "absolute", left = "32%", top = 0, width = 4, height = "100%", backgroundColor = Theme.lineStrong },
+                    UI.Panel { position = "absolute", left = "66%", top = 0, width = 4, height = "100%", backgroundColor = Theme.lineStrong },
+                    UI.Panel { position = "absolute", left = 0, right = 0, bottom = 0, height = 25, backgroundColor = { 104, 135, 124, 255 } },
+                    UI.Panel { position = "absolute", left = 12, bottom = 25, width = 18, height = 31, backgroundColor = { 80, 112, 106, 255 } },
+                    UI.Panel { position = "absolute", left = 36, bottom = 25, width = 26, height = 43, backgroundColor = { 101, 129, 122, 255 } },
+                    UI.Panel { position = "absolute", right = 18, bottom = 25, width = 32, height = 38, backgroundColor = { 71, 105, 100, 255 } },
+                    UI.Panel { position = "absolute", left = "48%", bottom = 11, width = 22, height = 31, backgroundColor = Theme.header },
+                    UI.Panel { position = "absolute", left = "45%", bottom = 39, width = 28, height = 17, backgroundColor = { 31, 48, 43, 255 } },
+                    UI.Panel { position = "absolute", left = "42%", bottom = 6, width = 40, height = 7, backgroundColor = Theme.lineStrong },
+                },
+            },
+            UI.Panel {
+                position = "absolute",
+                left = 0,
+                right = 0,
+                bottom = 0,
+                height = 26,
+                justifyContent = "center",
+                paddingHorizontal = 9,
+                backgroundColor = Theme.header,
+                children = {
+                    Label("论文没有进展。肩部成果已通过肉眼评审。", {
+                        fontSize = 10,
+                        fontColor = Theme.textOnDark,
+                    }),
+                },
+            },
+        },
+    }
+end
+
+local function PixelMeter(label, value, stateText)
+    local filled = math.max(0, math.min(5, math.floor(value / 20 + 0.5)))
+    local blocks = {}
+    for index = 1, 5 do
+        table.insert(blocks, UI.Panel {
+            width = 17,
+            height = 11,
+            backgroundColor = index <= filled and Theme.header or Theme.background,
+            borderWidth = 1,
+            borderColor = Theme.line,
+        })
+    end
+    return UI.Panel {
+        width = "100%",
+        minHeight = 28,
+        flexDirection = "row",
+        alignItems = "center",
+        children = {
+            Label(label, { width = 76, fontSize = 11, fontColor = Theme.muted }),
+            UI.Panel { flexDirection = "row", gap = 3, children = blocks },
+            Label(stateText, { flexGrow = 1, fontSize = 12, textAlign = "right" }),
         },
     }
 end
@@ -191,20 +292,21 @@ local function BuildSetup(callbacks)
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
             ref.panel:SetStyle({
-                backgroundColor = selected and Theme.accentSoft or Theme.surface,
-                borderColor = selected and Theme.accent or Theme.line,
+                backgroundColor = selected and Theme.headerSecondary or Theme.surface,
+                borderColor = selected and Theme.lineStrong or Theme.line,
                 borderLeftWidth = selected and 3 or 1,
                 borderLeftColor = selected and Theme.accent or Theme.line,
             })
             ref.marker:SetText((selected and "▣ " or "□ ") .. string.format("%02d", rowIndex))
             ref.marker:SetStyle({ fontColor = selected and Theme.accent or Theme.info })
+            ref.text:SetStyle({ fontColor = selected and Theme.textOnDark or Theme.text })
         end
         statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", index))
         submitButton:SetDisabled(false)
         submitButton:SetStyle({
-            backgroundColor = Theme.accent,
+            backgroundColor = Theme.header,
             borderColor = Theme.accent,
-            textColor = Theme.text,
+            textColor = Theme.textOnDark,
         })
     end
 
@@ -225,16 +327,15 @@ local function BuildSetup(callbacks)
             borderWidth = 1,
             borderColor = Theme.line,
             borderRadius = 2,
-            children = {
-                marker,
-                Label(wish.label, { flexGrow = 1, fontSize = 14 }),
-            },
+            children = { marker },
             onClick = function(self)
                 SelectWish(wish, index)
             end,
         }
+        local wishText = Label(wish.label, { flexGrow = 1, fontSize = 14 })
+        row:AddChild(wishText)
         table.insert(rows, row)
-        table.insert(rowRefs, { panel = row, marker = marker })
+        table.insert(rowRefs, { panel = row, marker = marker, text = wishText })
     end
 
     submitButton = PrimaryAction("建立本人档案  →", function(self)
@@ -288,13 +389,14 @@ local function BuildSetup(callbacks)
 end
 
 local function BuildMonthSummary(state, ledger)
-    return ArchiveSection("MONTH STATUS", "本月运行情况", "AUTO GENERATED", {
-        FieldRow("工作负荷", ContextText(ledger.context.workload), Theme.accent),
-        FieldRow("日程稳定性", ContextText(ledger.context.scheduleStability)),
-        FieldRow("睡眠情况", ContextText(ledger.context.sleepQuality)),
-        FieldRow("身体配合度", StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
+    return ArchiveSection("MONTH STATUS", "本月系统状态", "AUTO", {
+        PixelMeter("睡眠", ledger.context.sleepQuality, ContextText(ledger.context.sleepQuality)),
+        PixelMeter("压力", state.visibleState.stress, StatusText(state.visibleState.stress, "PRESSURE")),
+        PixelMeter("身体余量", state.visibleState.bodyReserve, StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
+        PixelMeter("训练惯性", math.max(0, math.min(100, 50 + state.tendencies.trainingStability * 4)), "维持"),
+        Divider(Theme.line),
         FieldRow("健身房预计出现", string.format("%d ～ %d 次", ledger.trainingPreview.minimum, ledger.trainingPreview.maximum), Theme.info),
-    }, { backgroundColor = Theme.background, paddingTop = 12, paddingBottom = 12 })
+    }, { backgroundColor = Theme.surface, paddingTop = 10, paddingBottom = 12, titleBar = true })
 end
 
 local function BuildLogEntry(event, index, state)
@@ -359,20 +461,21 @@ local function BuildResponseSection(event, callbacks)
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
             ref.panel:SetStyle({
-                backgroundColor = selected and Theme.accentSoft or Theme.surface,
+                backgroundColor = selected and Theme.headerSecondary or Theme.surface,
                 borderColor = selected and Theme.lineStrong or Theme.line,
                 borderLeftWidth = selected and 3 or 1,
                 borderLeftColor = selected and Theme.accent or Theme.line,
             })
             ref.marker:SetText((selected and "▣ " or "□ ") .. string.format("%02d", rowIndex))
             ref.marker:SetStyle({ fontColor = selected and Theme.accent or Theme.info })
+            ref.text:SetStyle({ fontColor = selected and Theme.textOnDark or Theme.text })
         end
         statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", index))
         submitButton:SetDisabled(false)
         submitButton:SetStyle({
-            backgroundColor = Theme.accent,
+            backgroundColor = Theme.header,
             borderColor = Theme.accent,
-            textColor = Theme.text,
+            textColor = Theme.textOnDark,
         })
     end
 
@@ -393,16 +496,15 @@ local function BuildResponseSection(event, callbacks)
             borderWidth = 1,
             borderColor = Theme.line,
             borderRadius = 2,
-            children = {
-                marker,
-                Label(choice.text, { flexGrow = 1, fontSize = 14 }),
-            },
+            children = { marker },
             onClick = function(self)
                 SelectChoice(choice, index)
             end,
         }
+        local choiceText = Label(choice.text, { flexGrow = 1, fontSize = 14 })
+        row:AddChild(choiceText)
         table.insert(rows, row)
-        table.insert(rowRefs, { panel = row, marker = marker })
+        table.insert(rowRefs, { panel = row, marker = marker, text = choiceText })
     end
 
     submitButton = PrimaryAction("提交处理意见  →", function(self)
@@ -462,6 +564,7 @@ local function BuildResponseSection(event, callbacks)
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
         accentColor = Theme.accent,
+        titleBar = true,
     })
 end
 
@@ -521,10 +624,7 @@ local function BuildMonthPage(state, callbacks)
         }
     end
 
-    local children = {
-        BuildMonthSummary(state, ledger),
-        BuildRecordedEvents(state, ledger),
-    }
+    local children = { BuildPixelScenePanel(), BuildMonthSummary(state, ledger) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -535,6 +635,7 @@ local function BuildMonthPage(state, callbacks)
             end, false),
         }))
     end
+    table.insert(children, BuildRecordedEvents(state, ledger))
     if state.phase == "MONTH_REPORT" and ledger.settlement then
         table.insert(children, BuildMonthReport(ledger, callbacks))
         table.insert(children, BuildAftermath(ledger.aftermath, state))
@@ -686,10 +787,11 @@ local function BuildArchiveNavigation(state, callbacks)
             alignItems = "center",
             borderTopWidth = active and 2 or 1,
             borderTopColor = active and Theme.accent or Theme.line,
+            backgroundColor = active and Theme.header or Theme.background,
             children = {
                 Label(page.number .. "  " .. page.label, {
                     fontSize = 11,
-                    fontColor = active and Theme.text or Theme.muted,
+                    fontColor = active and Theme.textOnDark or Theme.muted,
                 }),
             },
             onClick = function(self)
