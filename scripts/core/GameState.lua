@@ -1,6 +1,16 @@
 local GameState = {}
 
-function GameState.CreateNew(initialWish)
+local function CreateAnnualPlan(year, commitment, range, startedAtMonth)
+    return {
+        year = year,
+        commitment = commitment,
+        hiddenWeeklyTargetRange = { range[1], range[2] },
+        startedAtMonth = startedAtMonth,
+        revision = nil,
+    }
+end
+
+function GameState.CreateNew(initialWish, annualCommitment, annualRange)
     return {
         saveVersion = 1,
         initialized = true,
@@ -22,6 +32,10 @@ function GameState.CreateNew(initialWish)
         },
 
         initialWish = initialWish,
+        annualPlans = {
+            CreateAnnualPlan(1, annualCommitment, annualRange, 1),
+        },
+        currentYearReport = nil,
 
         visibleState = {
             energy = 70,
@@ -65,6 +79,38 @@ function GameState.CreateNew(initialWish)
         currentLedger = nil,
         history = {},
     }
+end
+
+function GameState.RegisterAnnualPlan(state, commitment, annualRange)
+    table.insert(state.annualPlans, CreateAnnualPlan(
+        state.time.year,
+        commitment,
+        annualRange,
+        state.time.absoluteMonth
+    ))
+end
+
+function GameState.GetCurrentAnnualPlan(state)
+    for index = #state.annualPlans, 1, -1 do
+        if state.annualPlans[index].year == state.time.year then
+            return state.annualPlans[index]
+        end
+    end
+    return nil
+end
+
+function GameState.ReviseAnnualPlan(state, reason, newCommitment, annualRange)
+    local plan = GameState.GetCurrentAnnualPlan(state)
+    if not plan then return false end
+    plan.revision = {
+        reason = reason,
+        previousCommitment = plan.commitment,
+        newCommitment = newCommitment,
+        revisedAtMonth = state.time.absoluteMonth,
+    }
+    plan.commitment = newCommitment
+    plan.hiddenWeeklyTargetRange = { annualRange[1], annualRange[2] }
+    return true
 end
 
 function GameState.AdvanceMonth(state)

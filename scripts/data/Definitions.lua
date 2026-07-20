@@ -4,11 +4,25 @@ Definitions.Wishes = {
     { id = "FEEL_BETTER", label = "想改善身体状态" },
     { id = "GET_STRONGER", label = "想变得有劲" },
     { id = "LOOK_BETTER", label = "想让自己看起来更好" },
+    { id = "PROVE_CONSISTENCY", label = "想证明自己可以坚持一件事" },
+    { id = "JUST_TRY", label = "暂时只是想试试看" },
 }
 
 Definitions.WishLabels = {}
 for _, wish in ipairs(Definitions.Wishes) do
     Definitions.WishLabels[wish.id] = wish.label
+end
+
+Definitions.AnnualCommitments = {
+    { id = "APPEAR_IN_LIFE", label = "先让它出现在生活里", hiddenWeeklyTargetRange = { 1, 1 } },
+    { id = "KEEP_REGULAR", label = "尽量保持规律", hiddenWeeklyTargetRange = { 2, 2 } },
+    { id = "RESERVE_SPACE", label = "认真给它留出位置", hiddenWeeklyTargetRange = { 3, 3 } },
+    { id = "YEAR_PRIORITY", label = "把它当成今年的重要事情", hiddenWeeklyTargetRange = { 4, 5 } },
+}
+
+Definitions.AnnualCommitmentLabels = {}
+for _, commitment in ipairs(Definitions.AnnualCommitments) do
+    Definitions.AnnualCommitmentLabels[commitment.id] = commitment.label
 end
 
 Definitions.FixedEvents = {
@@ -87,7 +101,7 @@ Definitions.ResponseEvents = {
         title = "唯一空闲的晚上",
         body = "林岚问你今天来不来。你的腰今天也有一点不舒服。",
         conditions = {},
-        relevantStatusKeys = { "BODY_RESERVE", "SLEEP", "RELATION" },
+        relevantStatusKeys = { "ANNUAL_COMMITMENT", "MONTH_EXECUTION", "BODY_RESERVE" },
         bodyAdviceSeverity = "NORMAL",
         bodyAdvice = {
             "腰部今天有轻微不适。",

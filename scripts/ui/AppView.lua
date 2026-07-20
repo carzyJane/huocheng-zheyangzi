@@ -208,88 +208,84 @@ end
 
 local function BuildSetup(callbacks)
     local selectedWish = nil
-    local statusLabel = Label("处理状态：尚未选择", { fontSize = 10, fontColor = Theme.muted })
-    local submitButton = nil
-    local rows = {}
-    local rowRefs = {}
+    local contentPanel = UI.Panel { width = "100%", gap = 10 }
 
-    local function SelectWish(wish, index)
-        selectedWish = wish.id
-        for rowIndex, ref in ipairs(rowRefs) do
-            local selected = rowIndex == index
-            ref.panel:SetStyle({
-                backgroundColor = selected and Theme.headerSecondary or Theme.surface,
-                borderColor = selected and Theme.lineStrong or Theme.line,
-                borderLeftWidth = selected and 3 or 1,
-                borderLeftColor = selected and Theme.accent or Theme.line,
-            })
-            ref.marker:SetText((selected and "▣ " or "□ ") .. string.format("%02d", rowIndex))
-            ref.marker:SetStyle({ fontColor = selected and Theme.accent or Theme.info })
-            ref.text:SetStyle({ fontColor = selected and Theme.textOnDark or Theme.text })
+    local function ShowSelectionPage(code, title, prompt, options, buttonText, onConfirm)
+        contentPanel:ClearChildren()
+        local selected = nil
+        local selectedIndex = nil
+        local refs = {}
+        local statusLabel = Label("处理状态：尚未选择", { fontSize = 10, fontColor = Theme.muted })
+        local submitButton = nil
+
+        local function SelectOption(option, index)
+            selected = option
+            selectedIndex = index
+            for rowIndex, ref in ipairs(refs) do
+                local active = rowIndex == index
+                ref.panel:SetStyle({
+                    backgroundColor = active and Theme.headerSecondary or Theme.surface,
+                    borderLeftWidth = active and 3 or 1,
+                    borderLeftColor = active and Theme.accent or Theme.line,
+                })
+                ref.marker:SetText((active and "▣ " or "□ ") .. string.format("%02d", rowIndex))
+                ref.marker:SetStyle({ fontColor = active and Theme.accent or Theme.info })
+                ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
+            end
+            statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", selectedIndex))
+            submitButton:SetDisabled(false)
+            submitButton:SetStyle({ backgroundColor = Theme.header, borderColor = Theme.accent, textColor = Theme.textOnDark })
         end
-        statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", index))
-        submitButton:SetDisabled(false)
-        submitButton:SetStyle({
-            backgroundColor = Theme.header,
-            borderColor = Theme.accent,
-            textColor = Theme.textOnDark,
-        })
-    end
 
-    for index, wish in ipairs(Definitions.Wishes) do
-        local marker = Label("□ " .. string.format("%02d", index), {
-            width = 50,
-            fontSize = 10,
-            fontColor = Theme.info,
-        })
-        local row = UI.Panel {
-            width = "100%",
-            minHeight = 50,
-            paddingHorizontal = 12,
-            paddingVertical = 10,
-            flexDirection = "row",
-            alignItems = "center",
-            backgroundColor = Theme.surface,
-            borderWidth = 1,
-            borderColor = Theme.line,
-            borderRadius = 2,
-            children = { marker },
-            onClick = function(self)
-                SelectWish(wish, index)
-            end,
-        }
-        local wishText = Label(wish.label, { flexGrow = 1, fontSize = 14 })
-        row:AddChild(wishText)
-        table.insert(rows, row)
-        table.insert(rowRefs, { panel = row, marker = marker, text = wishText })
-    end
-
-    submitButton = PrimaryAction("建立本人档案  →", function(self)
-        if selectedWish then
-            callbacks.onCreateGame(selectedWish)
+        contentPanel:AddChild(Label(code, { fontSize = 10, fontColor = Theme.info }))
+        contentPanel:AddChild(Label(title, { fontSize = 21 }))
+        contentPanel:AddChild(Label("当前生活身份　研究生 / 博士生", { fontSize = 11, fontColor = Theme.muted }))
+        contentPanel:AddChild(Divider(Theme.lineStrong))
+        contentPanel:AddChild(Label(prompt, { fontSize = 15 }))
+        for index, option in ipairs(options) do
+            local marker = Label("□ " .. string.format("%02d", index), { width = 50, fontSize = 10, fontColor = Theme.info })
+            local optionText = Label(option.label, { flexGrow = 1, fontSize = 14 })
+            local row = UI.Panel {
+                width = "100%", minHeight = 50, paddingHorizontal = 12, paddingVertical = 10,
+                flexDirection = "row", alignItems = "center", backgroundColor = Theme.surface,
+                borderWidth = 1, borderColor = Theme.line, borderRadius = 2,
+                children = { marker, optionText },
+                onClick = function(self) SelectOption(option, index) end,
+            }
+            table.insert(refs, { panel = row, marker = marker, text = optionText })
+            contentPanel:AddChild(row)
         end
-    end, true)
-
-    local content = {
-        Label("REGISTRATION / 01", { fontSize = 10, fontColor = Theme.info }),
-        Label("新建本人档案", { fontSize = 21 }),
-        Label("当前生活身份　研究生 / 博士生", { fontSize = 11, fontColor = Theme.muted }),
-        Divider(Theme.lineStrong),
-        Label("请登记最初愿望。该记录不会锁定后续路线。", {
-            fontSize = 15,
-            fontColor = Theme.text,
-        }),
-    }
-    for _, row in ipairs(rows) do
-        table.insert(content, row)
+        submitButton = PrimaryAction(buttonText, function(self)
+            if selected then onConfirm(selected) end
+        end, true)
+        contentPanel:AddChild(statusLabel)
+        contentPanel:AddChild(submitButton)
     end
-    table.insert(content, statusLabel)
-    table.insert(content, submitButton)
-    table.insert(content, Label("本页面由系统自动生成。提交内容允许在后续生活中发生偏离。", {
-        fontSize = 9,
-        fontColor = Theme.disabled,
-        textAlign = "right",
-    }))
+
+    local function ShowAnnualPlanPage()
+        ShowSelectionPage(
+            "ANNUAL PLAN / 01",
+            "本年度安排",
+            "今年，你准备把这件事放在生活的什么位置？",
+            Definitions.AnnualCommitments,
+            "登记本年度安排  →",
+            function(commitment)
+                callbacks.onCreateGame(selectedWish, commitment.id, commitment.hiddenWeeklyTargetRange)
+            end
+        )
+    end
+
+    ShowSelectionPage(
+        "REGISTRATION / 01",
+        "新建本人档案",
+        "请登记最初愿望。该记录不会锁定后续路线。",
+        Definitions.Wishes,
+        "继续登记年度安排  →",
+        function(wish)
+            selectedWish = wish.id
+            ShowAnnualPlanPage()
+        end
+    )
 
     return UI.Panel {
         width = "100%",
@@ -311,7 +307,7 @@ local function BuildSetup(callbacks)
                 backgroundImage = "image/ui/frame-outer-96.png",
                 backgroundFit = "sliced",
                 backgroundSlice = { 18, 18, 18, 18 },
-                children = content,
+                children = { contentPanel },
             },
         },
     }
@@ -394,6 +390,15 @@ local function RelevantStatusValue(key, state, ledger)
     elseif key == "MONTH_TRAINING" then
         local training = ledger.training
         return "本月训练", training and (tostring(training.actualVisits) .. " 次") or "尚未结算"
+    elseif key == "ANNUAL_COMMITMENT" then
+        local commitment = ledger.annualPlan and ledger.annualPlan.commitment
+        return "年度安排", Definitions.AnnualCommitmentLabels[commitment] or "尽量保持规律"
+    elseif key == "MONTH_EXECUTION" then
+        local planned = ledger.plannedSessions or 0
+        local possible = ledger.trainingPreview and ledger.trainingPreview.maximum or 0
+        if possible >= planned then return "本月执行", "接近原安排" end
+        if possible >= planned * 0.5 then return "本月执行", "低于原安排" end
+        return "本月执行", "明显受限"
     end
     return nil, nil
 end
@@ -648,7 +653,77 @@ local function BuildAftermath(event, state)
     }, { backgroundColor = Theme.background })
 end
 
+local function BuildAnnualReportPage(state, callbacks)
+    local report = state.currentYearReport
+    local wish = Definitions.WishLabels[report.initialWish] or "未登记"
+    local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
+    return ArchiveSection("ANNUAL REPORT", string.format("第 %02d 年身体运行报告", report.year), "ARCHIVED", {
+        Label("年初愿望", { fontSize = 10, fontColor = Theme.info }),
+        Label(wish, { fontSize = 15 }),
+        Divider(Theme.line),
+        Label("年度安排", { fontSize = 10, fontColor = Theme.info }),
+        Label(commitment, { fontSize = 15 }),
+        Divider(Theme.line),
+        Label("实际发生", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.actualText, { fontSize = 14 }),
+        Label("身体结果", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.bodyText, { fontSize = 14 }),
+        Divider(Theme.lineStrong),
+        Label("年度鉴定", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.identification, { fontSize = 17 }),
+        PrimaryAction("登记下一年度安排  →", function(self) callbacks.onBeginNextYearPlan() end, false),
+    }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
+end
+
+local function BuildAnnualPlanPage(state, callbacks)
+    local selected = nil
+    local refs = {}
+    local statusLabel = Label("处理状态：尚未选择", { fontSize = 10, fontColor = Theme.muted })
+    local submitButton = nil
+    local children = {
+        Label("今年，你准备把这件事放在生活的什么位置？", { fontSize = 17 }),
+        Label("系统将在普通月份尝试执行。生活暂未承诺配合。", { fontSize = 11, fontColor = Theme.muted }),
+    }
+    local function SelectCommitment(commitment, index)
+        selected = commitment
+        for rowIndex, ref in ipairs(refs) do
+            local active = rowIndex == index
+            ref.panel:SetStyle({ backgroundColor = active and Theme.headerSecondary or Theme.surface })
+            ref.marker:SetText((active and "▣ " or "□ ") .. string.format("%02d", rowIndex))
+            ref.marker:SetStyle({ fontColor = active and Theme.accent or Theme.info })
+            ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
+        end
+        statusLabel:SetText("年度安排已选择。精确执行区间仅供系统内部使用。")
+        submitButton:SetDisabled(false)
+        submitButton:SetStyle({ backgroundColor = Theme.header, borderColor = Theme.accent, textColor = Theme.textOnDark })
+    end
+    for index, commitment in ipairs(Definitions.AnnualCommitments) do
+        local marker = Label("□ " .. string.format("%02d", index), { width = 50, fontSize = 10, fontColor = Theme.info })
+        local text = Label(commitment.label, { flexGrow = 1, fontSize = 14 })
+        local row = UI.Panel {
+            width = "100%", minHeight = 50, padding = 10, flexDirection = "row", alignItems = "center",
+            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+            children = { marker, text }, onClick = function(self) SelectCommitment(commitment, index) end,
+        }
+        table.insert(refs, { panel = row, marker = marker, text = text })
+        table.insert(children, row)
+    end
+    submitButton = PrimaryAction("登记本年度安排  →", function(self)
+        if selected then callbacks.onRegisterAnnualPlan(selected.id, selected.hiddenWeeklyTargetRange) end
+    end, true)
+    table.insert(children, statusLabel)
+    table.insert(children, submitButton)
+    return ArchiveSection("ANNUAL PLAN", "本年度安排", string.format("YEAR %02d", state.time.year + 1), children, {
+        backgroundColor = Theme.surface, titleBar = true,
+    })
+end
+
 local function BuildMonthPage(state, callbacks)
+    if state.phase == "YEAR_REPORT" and state.currentYearReport then
+        return { BuildAnnualReportPage(state, callbacks) }
+    elseif state.phase == "ANNUAL_PLAN" then
+        return { BuildAnnualPlanPage(state, callbacks) }
+    end
     local ledger = state.currentLedger
     if not ledger then
         return {

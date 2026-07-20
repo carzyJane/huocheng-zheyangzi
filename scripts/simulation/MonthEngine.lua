@@ -94,17 +94,33 @@ local function SelectResponseEvent(state, ledger)
     return CopyEvent(eligible[index])
 end
 
-local function CalculateTrainingPreview(state, context)
+local function GetCurrentAnnualPlan(state)
+    for index = #(state.annualPlans or {}), 1, -1 do
+        if state.annualPlans[index].year == state.time.year then
+            return state.annualPlans[index]
+        end
+    end
+    return nil
+end
+
+local function CalculatePlannedSessions(state)
+    local plan = GetCurrentAnnualPlan(state)
+    local range = plan and plan.hiddenWeeklyTargetRange or { 2, 2 }
+    return math.random(range[1] * 4, range[2] * 5)
+end
+
+local function CalculateTrainingPreview(state, context, plannedSessions)
     local opportunityScore =
         context.scheduleStability * 0.25 +
         context.timeOwnership * 0.25 +
         context.gymAccessibility * 0.25 +
         (100 - context.interruptionLevel) * 0.25
 
-    local center = Clamp(math.floor(opportunityScore / 15), 0, 7)
+    local lifeAllowance = Clamp(opportunityScore / 75, 0.2, 1.1)
+    local center = Clamp(math.floor(plannedSessions * lifeAllowance + 0.5), 0, plannedSessions + 2)
     return {
         minimum = math.max(0, center - 1),
-        maximum = math.min(9, center + 2),
+        maximum = math.min(plannedSessions + 2, center + 2),
     }
 end
 
@@ -127,9 +143,12 @@ function MonthEngine.PrepareMonth(state)
         settlement = nil,
     }
 
+    ledger.annualPlan = GetCurrentAnnualPlan(state)
+    ledger.plannedSessions = CalculatePlannedSessions(state)
+
     ledger.events = SelectFixedEvents(state, ledger)
     ledger.responseEvent = SelectResponseEvent(state, ledger)
-    ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context)
+    ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
 
     state.currentLedger = ledger
     state.phase = "MONTH_ACTIVE"
@@ -186,11 +205,65 @@ local function SimulateTraining(state, ledger)
     end
 
     ledger.training = {
+        plannedSessions = ledger.plannedSessions,
+        gymVisits = actualVisits,
         availableWindows = availableWindows,
         actualVisits = actualVisits,
         effectiveSessions = effectiveSessions,
+        lightSessions = ledger.facts.CHOSE_LIGHT_TRAINING and math.min(1, actualVisits) or 0,
+        excessiveSessions = ledger.facts.IGNORED_PAIN and math.min(1, actualVisits) or 0,
+        cancelledSessions = math.max(0, ledger.plannedSessions - actualVisits),
+        interruptionReasons = {},
         socialVisits = socialVisits,
         missedWindows = math.max(0, availableWindows - actualVisits),
+    }
+    if ledger.facts.HIGH_WORKLOAD then table.insert(ledger.training.interruptionReasons, "工作或研究负荷") end
+    if ledger.facts.BROKEN_SLEEP then table.insert(ledger.training.interruptionReasons, "睡眠连续性") end
+    if ledger.facts.SCHEDULE_INTERRUPTED then table.insert(ledger.training.interruptionReasons, "日程中断") end
+end
+
+local function GenerateAnnualReport(state)
+    local months = {}
+    for _, ledger in ipairs(state.history) do
+        if ledger.year == state.time.year then table.insert(months, ledger) end
+    end
+    local planned, visits, effective, excessive = 0, 0, 0, 0
+    local disappearedMonths = 0
+    for _, ledger in ipairs(months) do
+        planned = planned + (ledger.training.plannedSessions or 0)
+        visits = visits + (ledger.training.gymVisits or ledger.training.actualVisits or 0)
+        effective = effective + (ledger.training.effectiveSessions or 0)
+        excessive = excessive + (ledger.training.excessiveSessions or 0)
+        if (ledger.training.gymVisits or ledger.training.actualVisits or 0) == 0 then disappearedMonths = disappearedMonths + 1 end
+    end
+    local plan = GetCurrentAnnualPlan(state)
+    local ratio = planned > 0 and visits / planned or 0
+    local actualText
+    if ratio >= 0.9 then
+        actualText = "你在大多数普通月份保留了训练。生活偶尔要求重新排队。"
+    elseif ratio >= 0.55 then
+        actualText = "训练在生活中拥有固定座位，但这个座位经常被临时借用。"
+    else
+        actualText = "计划始终保持完整。实际执行使用了另一套文件。"
+    end
+    if disappearedMonths >= 3 then actualText = actualText .. " 工作繁忙时，你会直接消失。" end
+    if excessive > 0 then actualText = actualText .. " 错过计划后，你偶尔试图追加处理。" end
+
+    local bodyText = effective > 0 and "力量与动作经验缓慢增加。" or "身体变化暂不明显。"
+    if state.body.bodyDebt > 0 then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
+
+    return {
+        year = state.time.year,
+        initialWish = state.initialWish,
+        commitment = plan and plan.commitment or "KEEP_REGULAR",
+        plannedSessions = planned,
+        gymVisits = visits,
+        effectiveSessions = effective,
+        actualText = actualText,
+        bodyText = bodyText,
+        identification = ratio >= 0.75
+            and "训练尚未成为生活中心，但已经拥有了一个固定座位。"
+            or "训练仍在申请固定位置。生活尚未完成审批。",
     }
 end
 
@@ -309,7 +382,12 @@ function MonthEngine.ResolveMonth(state, choiceId)
     SettleMonth(state, ledger)
     ledger.aftermath = SelectAftermath(state, ledger)
     table.insert(state.history, ledger)
-    state.phase = "MONTH_REPORT"
+    if state.time.month == 12 then
+        state.currentYearReport = GenerateAnnualReport(state)
+        state.phase = "YEAR_REPORT"
+    else
+        state.phase = "MONTH_REPORT"
+    end
 
     local relation = state.npcRelations.lin_lan
     if relation.trust >= 2 then

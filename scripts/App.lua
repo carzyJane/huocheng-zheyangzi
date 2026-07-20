@@ -17,8 +17,8 @@ end
 
 local function Render()
     local callbacks = {
-        onCreateGame = function(initialWish)
-            state_ = GameState.CreateNew(initialWish)
+        onCreateGame = function(initialWish, commitment, annualRange)
+            state_ = GameState.CreateNew(initialWish, commitment, annualRange)
             MonthEngine.PrepareMonth(state_)
             Save()
             Render()
@@ -44,6 +44,19 @@ local function Render()
                 Save()
             end
         end,
+        onBeginNextYearPlan = function()
+            state_.phase = "ANNUAL_PLAN"
+            Save()
+            Render()
+        end,
+        onRegisterAnnualPlan = function(commitment, annualRange)
+            GameState.AdvanceMonth(state_)
+            GameState.RegisterAnnualPlan(state_, commitment, annualRange)
+            state_.currentYearReport = nil
+            MonthEngine.PrepareMonth(state_)
+            Save()
+            Render()
+        end,
         onNextMonth = function()
             GameState.AdvanceMonth(state_)
             MonthEngine.PrepareMonth(state_)
@@ -57,6 +70,16 @@ end
 
 function App.Start()
     state_ = SaveSystem.Load()
+    if state_ and not state_.annualPlans then
+        state_.annualPlans = {
+            {
+                year = state_.time.year,
+                commitment = "KEEP_REGULAR",
+                hiddenWeeklyTargetRange = { 2, 2 },
+                startedAtMonth = state_.time.absoluteMonth,
+            },
+        }
+    end
     if state_ and state_.initialized and not state_.currentLedger then
         MonthEngine.PrepareMonth(state_)
     end
