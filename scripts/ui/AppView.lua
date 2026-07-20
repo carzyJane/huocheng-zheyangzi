@@ -27,23 +27,6 @@ local function Card(children, props)
 end
 
 local function SectionTitle(code, title)
-    local setupChildren = {
-        Label("SYS-REG-001", { fontSize = 10, fontColor = Theme.blue }),
-        Label("人生运行管理系统", { fontSize = 22 }),
-        Label("新建本人档案", { fontSize = 14, fontColor = Theme.muted }),
-        UI.Divider { thickness = 1, color = Theme.border, spacing = 3 },
-        MetricRow("当前生活身份", "研究生 / 博士生"),
-        Label("请登记最初愿望。该记录不会锁定后续路线。", {
-            fontSize = 12,
-            fontColor = Theme.muted,
-        }),
-    }
-    for _, button in ipairs(wishButtons) do
-        table.insert(setupChildren, button)
-    end
-    table.insert(setupChildren, statusLabel)
-    table.insert(setupChildren, confirmButton)
-
     return UI.Panel {
         width = "100%",
         flexDirection = "row",
@@ -200,6 +183,23 @@ local function BuildSetup(callbacks)
             end
         end,
     }
+
+    local setupChildren = {
+        Label("SYS-REG-001", { fontSize = 10, fontColor = Theme.blue }),
+        Label("人生运行管理系统", { fontSize = 22 }),
+        Label("新建本人档案", { fontSize = 14, fontColor = Theme.muted }),
+        UI.Divider { thickness = 1, color = Theme.border, spacing = 3 },
+        MetricRow("当前生活身份", "研究生 / 博士生"),
+        Label("请登记最初愿望。该记录不会锁定后续路线。", {
+            fontSize = 12,
+            fontColor = Theme.muted,
+        }),
+    }
+    for _, button in ipairs(wishButtons) do
+        table.insert(setupChildren, button)
+    end
+    table.insert(setupChildren, statusLabel)
+    table.insert(setupChildren, confirmButton)
 
     return UI.Panel {
         width = "100%",
