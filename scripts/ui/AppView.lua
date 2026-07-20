@@ -204,7 +204,8 @@ end
 local function BuildPixelScenePanel()
     return UI.Panel {
         width = "100%",
-        height = 154,
+        aspectRatio = 780 / 300,
+        minHeight = 118,
         backgroundColor = Theme.header,
         backgroundImage = "image/ui/pixel-gym-scene.png",
         backgroundFit = "fill",
@@ -832,7 +833,6 @@ function AppView.Build(state, callbacks)
                 children = {
                     UI.Panel {
                         width = "100%",
-                        maxWidth = 430,
                         height = "100%",
                         padding = 7,
                         flexDirection = "column",
