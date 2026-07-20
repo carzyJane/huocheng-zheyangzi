@@ -1,0 +1,81 @@
+local GameState = {}
+
+function GameState.CreateNew(initialWish)
+    return {
+        saveVersion = 1,
+        initialized = true,
+        playerName = "本人",
+        currentPage = "MONTH",
+        phase = "MONTH_ACTIVE",
+
+        time = {
+            absoluteMonth = 1,
+            year = 1,
+            month = 1,
+            chapterId = "graduate_entry",
+        },
+
+        identity = {
+            category = "STUDENT",
+            subtype = "GRADUATE_RESEARCHER",
+            displayName = "研究生 / 博士生",
+        },
+
+        initialWish = initialWish,
+
+        visibleState = {
+            energy = 70,
+            stress = 35,
+            bodyReserve = 75,
+        },
+
+        body = {
+            muscle = 10,
+            fatReserve = 45,
+            strength = 10,
+            conditioning = 30,
+            movementExperience = 0,
+            bodyDebt = 0,
+        },
+
+        tendencies = {
+            appearanceFocus = 0,
+            performanceDrive = 0,
+            foodControl = 0,
+            weightGainAcceptance = 0,
+            trainingStability = 5,
+            movementRisk = 0,
+            bodyRespect = 5,
+            socialDisplay = 0,
+            theoryReliance = 0,
+            publicRealityGap = 0,
+            jiahaoization = 0,
+        },
+
+        npcRelations = {
+            lin_lan = {
+                stage = "FAMILIAR_FACE",
+                trust = 0,
+                sharedExperiences = {},
+                currentState = "她通常在周三和周六出现。",
+                monthsSinceLastSeen = 0,
+            },
+        },
+
+        currentLedger = nil,
+        history = {},
+    }
+end
+
+function GameState.AdvanceMonth(state)
+    state.time.absoluteMonth = state.time.absoluteMonth + 1
+    state.time.month = state.time.month + 1
+    if state.time.month > 12 then
+        state.time.month = 1
+        state.time.year = state.time.year + 1
+    end
+    state.phase = "MONTH_ACTIVE"
+    state.currentLedger = nil
+end
+
+return GameState
