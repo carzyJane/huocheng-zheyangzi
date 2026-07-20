@@ -10,7 +10,7 @@ function Start()
             {
                 family = "sans",
                 weights = {
-                    normal = "Fonts/MiSans-Regular.ttf",
+                    normal = "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.ttf",
                 },
             },
         },

@@ -116,7 +116,7 @@ local function PrimaryAction(text, onClick, disabled)
         text = text,
         width = 190,
         height = 42,
-        alignSelf = "flex-end",
+        alignSelf = "center",
         disabled = disabled or false,
         backgroundColor = disabled and Theme.surfaceMuted or Theme.header,
         hoverBackgroundColor = disabled and Theme.surfaceMuted or Theme.headerSecondary,
@@ -133,60 +133,68 @@ end
 local function BuildArchiveHeader(state)
     return UI.Panel {
         width = "100%",
-        paddingHorizontal = 16,
-        paddingTop = 14,
-        paddingBottom = 12,
         backgroundColor = Theme.header,
         backgroundImage = "image/ui/texture-screen-64.png",
         backgroundFit = "fill",
-        borderBottomWidth = 1,
-        borderBottomColor = Theme.lineStrong,
-        gap = 7,
+        borderWidth = 2,
+        borderColor = Theme.lineStrong,
+        gap = 0,
         children = {
             UI.Panel {
                 width = "100%",
+                height = 34,
                 flexDirection = "row",
                 alignItems = "center",
+                paddingHorizontal = 12,
+                backgroundColor = Theme.surface,
+                borderBottomWidth = 2,
+                borderBottomColor = Theme.lineStrong,
                 children = {
-                    Label("LIFE ADMINISTRATION ARCHIVE", {
+                    Label("LIFE_SYSTEM", {
                         flexGrow = 1,
-                        fontSize = 10,
-                        fontColor = Theme.textOnDark,
+                        fontSize = 12,
+                        fontColor = Theme.text,
                     }),
-                    UI.Panel {
-                        width = 64,
-                        height = 28,
-                        justifyContent = "center",
-                        alignItems = "center",
-                        borderWidth = 1,
-                        borderColor = Theme.lineStrong,
-                        backgroundColor = Theme.headerSecondary,
-                        children = {
-                            Label(string.format("%02d / %02d", state.time.month, state.time.year), {
-                                fontSize = 10,
-                                fontColor = Theme.textOnDark,
-                            }),
-                        },
-                    },
+                    Label("◉  ▣  ◐", { fontSize = 11, fontColor = Theme.text }),
                 },
             },
-            Label("人生运行管理系统", { fontSize = 21, fontColor = Theme.textOnDark }),
             UI.Panel {
                 width = "100%",
-                flexDirection = "row",
-                gap = 12,
-                flexWrap = "wrap",
+                minHeight = 112,
+                paddingHorizontal = 14,
+                paddingVertical = 12,
+                gap = 10,
                 children = {
-                    Label(string.format("档案编号  01-%02d-%02d", state.time.year, state.time.month), {
-                        fontSize = 10,
-                        fontColor = Theme.textOnDark,
-                    }),
-                    Label("当前身份  " .. state.identity.displayName, {
-                        fontSize = 10,
-                        fontColor = Theme.textOnDark,
-                    }),
-                    Label("身体版本  1.0", { fontSize = 10, fontColor = Theme.textOnDark }),
-                    Label("运行状态  正常但有限", { fontSize = 10, fontColor = { 169, 196, 174, 255 } }),
+                    UI.Panel {
+                        width = "100%",
+                        flexDirection = "row",
+                        alignItems = "center",
+                        children = {
+                            Label("人生运行管理系统", { flexGrow = 1, fontSize = 22, fontColor = Theme.textOnDark }),
+                            Label(string.format("%02d月", state.time.month), { fontSize = 24, fontColor = Theme.textOnDark }),
+                        },
+                    },
+                    UI.Panel {
+                        width = "100%",
+                        flexDirection = "row",
+                        alignItems = "center",
+                        children = {
+                            Label(state.identity.displayName, { flexGrow = 1, fontSize = 13, fontColor = Theme.textOnDark }),
+                            Label("V1.0", { fontSize = 12, fontColor = { 169, 196, 174, 255 } }),
+                        },
+                    },
+                    UI.Panel {
+                        width = 150,
+                        height = 5,
+                        flexDirection = "row",
+                        gap = 4,
+                        children = {
+                            UI.Panel { width = 28, height = 5, backgroundColor = Theme.success },
+                            UI.Panel { width = 20, height = 5, backgroundColor = Theme.line },
+                            UI.Panel { width = 36, height = 5, backgroundColor = Theme.headerSecondary },
+                            UI.Panel { width = 18, height = 5, backgroundColor = Theme.line },
+                        },
+                    },
                 },
             },
         },
@@ -196,7 +204,7 @@ end
 local function BuildPixelScenePanel()
     return UI.Panel {
         width = "100%",
-        height = 132,
+        height = 154,
         backgroundColor = Theme.header,
         backgroundImage = "image/ui/pixel-gym-scene.png",
         backgroundFit = "fill",
@@ -532,7 +540,7 @@ local function BuildResponseSection(event, callbacks)
         },
     })
 
-    return ArchiveSection("RESPONSE", "待本人处理", "RESPONSE 04-003", content, {
+    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", "RSP-04-003", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
@@ -597,7 +605,7 @@ local function BuildMonthPage(state, callbacks)
         }
     end
 
-    local children = { BuildPixelScenePanel(), BuildMonthSummary(state, ledger) }
+    local children = { BuildPixelScenePanel() }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -608,6 +616,7 @@ local function BuildMonthPage(state, callbacks)
             end, false),
         }))
     end
+    table.insert(children, BuildMonthSummary(state, ledger))
     table.insert(children, BuildRecordedEvents(state, ledger))
     if state.phase == "MONTH_REPORT" and ledger.settlement then
         table.insert(children, BuildMonthReport(ledger, callbacks))
@@ -746,9 +755,9 @@ end
 
 local function BuildArchiveNavigation(state, callbacks)
     local pages = {
-        { id = "MONTH", number = "01", label = "本月" },
-        { id = "LOCATIONS", number = "02", label = "地点" },
-        { id = "PROFILE", number = "03", label = "本人" },
+        { id = "MONTH", label = "[本月]" },
+        { id = "LOCATIONS", label = "[地点]" },
+        { id = "PROFILE", label = "[本人]" },
     }
     local children = {}
     for _, page in ipairs(pages) do
@@ -762,8 +771,8 @@ local function BuildArchiveNavigation(state, callbacks)
             borderTopColor = active and Theme.accent or Theme.line,
             backgroundColor = active and Theme.header or Theme.background,
             children = {
-                Label(page.number .. "  " .. page.label, {
-                    fontSize = 11,
+                Label(page.label, {
+                    fontSize = 13,
                     fontColor = active and Theme.textOnDark or Theme.muted,
                 }),
             },
@@ -774,8 +783,9 @@ local function BuildArchiveNavigation(state, callbacks)
     end
     return UI.Panel {
         width = "100%",
-        height = 56,
-        paddingHorizontal = 10,
+        height = 62,
+        paddingHorizontal = 6,
+        paddingVertical = 6,
         flexDirection = "row",
         backgroundColor = Theme.background,
         borderTopWidth = 1,
@@ -808,34 +818,51 @@ function AppView.Build(state, callbacks)
     return UI.Panel {
         width = "100%",
         height = "100%",
-        backgroundColor = Theme.background,
+        backgroundColor = Theme.backgroundSecondary,
+        justifyContent = "center",
+        alignItems = "center",
         children = {
             UI.SafeAreaView {
                 width = "100%",
                 height = "100%",
                 nativeMenuInset = true,
-                flexDirection = "column",
+                justifyContent = "center",
+                alignItems = "center",
+                padding = 6,
                 children = {
-                    BuildArchiveHeader(state),
-                    UI.ScrollView {
+                    UI.Panel {
                         width = "100%",
-                        flexGrow = 1,
-                        flexBasis = 0,
-                        scrollY = true,
-                        showScrollbar = false,
+                        maxWidth = 430,
+                        height = "100%",
+                        padding = 7,
+                        flexDirection = "column",
+                        backgroundColor = Theme.header,
+                        backgroundImage = "image/ui/frame-outer-96.png",
+                        backgroundFit = "sliced",
+                        backgroundSlice = { 18, 18, 18, 18 },
+                        borderRadius = 10,
                         children = {
-                            UI.Panel {
+                            BuildArchiveHeader(state),
+                            UI.ScrollView {
                                 width = "100%",
-                                maxWidth = 560,
-                                alignSelf = "center",
-                                paddingHorizontal = 12,
-                                paddingTop = 10,
-                                gap = 10,
-                                children = pageChildren,
+                                flexGrow = 1,
+                                flexBasis = 0,
+                                scrollY = true,
+                                showScrollbar = false,
+                                backgroundColor = Theme.background,
+                                children = {
+                                    UI.Panel {
+                                        width = "100%",
+                                        paddingHorizontal = 5,
+                                        paddingTop = 5,
+                                        gap = 5,
+                                        children = pageChildren,
+                                    },
+                                },
                             },
+                            BuildArchiveNavigation(state, callbacks),
                         },
                     },
-                    BuildArchiveNavigation(state, callbacks),
                 },
             },
         },
