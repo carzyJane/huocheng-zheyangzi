@@ -133,70 +133,17 @@ end
 local function BuildArchiveHeader(state)
     return UI.Panel {
         width = "100%",
-        backgroundColor = Theme.header,
-        backgroundImage = "image/ui/texture-screen-64.png",
-        backgroundFit = "fill",
+        height = 32,
+        flexDirection = "row",
+        alignItems = "center",
+        paddingHorizontal = 11,
+        backgroundColor = Theme.surface,
         borderWidth = 2,
         borderColor = Theme.lineStrong,
-        gap = 0,
         children = {
-            UI.Panel {
-                width = "100%",
-                height = 34,
-                flexDirection = "row",
-                alignItems = "center",
-                paddingHorizontal = 12,
-                backgroundColor = Theme.surface,
-                borderBottomWidth = 2,
-                borderBottomColor = Theme.lineStrong,
-                children = {
-                    Label("LIFE_SYSTEM", {
-                        flexGrow = 1,
-                        fontSize = 12,
-                        fontColor = Theme.text,
-                    }),
-                    Label("◉  ▣  ◐", { fontSize = 11, fontColor = Theme.text }),
-                },
-            },
-            UI.Panel {
-                width = "100%",
-                minHeight = 112,
-                paddingHorizontal = 14,
-                paddingVertical = 12,
-                gap = 10,
-                children = {
-                    UI.Panel {
-                        width = "100%",
-                        flexDirection = "row",
-                        alignItems = "center",
-                        children = {
-                            Label("人生运行管理系统", { flexGrow = 1, fontSize = 22, fontColor = Theme.textOnDark }),
-                            Label(string.format("%02d月", state.time.month), { fontSize = 24, fontColor = Theme.textOnDark }),
-                        },
-                    },
-                    UI.Panel {
-                        width = "100%",
-                        flexDirection = "row",
-                        alignItems = "center",
-                        children = {
-                            Label(state.identity.displayName, { flexGrow = 1, fontSize = 13, fontColor = Theme.textOnDark }),
-                            Label("V1.0", { fontSize = 12, fontColor = { 169, 196, 174, 255 } }),
-                        },
-                    },
-                    UI.Panel {
-                        width = 150,
-                        height = 5,
-                        flexDirection = "row",
-                        gap = 4,
-                        children = {
-                            UI.Panel { width = 28, height = 5, backgroundColor = Theme.success },
-                            UI.Panel { width = 20, height = 5, backgroundColor = Theme.line },
-                            UI.Panel { width = 36, height = 5, backgroundColor = Theme.headerSecondary },
-                            UI.Panel { width = 18, height = 5, backgroundColor = Theme.line },
-                        },
-                    },
-                },
-            },
+            Label("LIFE_SYSTEM", { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
+            Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
+            Label("　设置", { fontSize = 10, fontColor = Theme.muted }),
         },
     }
 end
@@ -887,8 +834,20 @@ local function BuildProfilePage(state)
     end
 
     local profileContent = {
-        FieldRow("当前生活身份", state.identity.displayName),
-        FieldRow("最初愿望", wish),
+        UI.Panel {
+            width = "100%",
+            minHeight = 34,
+            paddingHorizontal = 2,
+            paddingVertical = 5,
+            flexDirection = "row",
+            alignItems = "center",
+            flexWrap = "wrap",
+            gap = 10,
+            children = {
+                Label("身份　" .. state.identity.displayName, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted }),
+                Label("最初愿望　" .. wish, { fontSize = 11, fontColor = Theme.muted }),
+            },
+        },
         tabRow,
         contentPanel,
     }
