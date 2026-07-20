@@ -39,6 +39,11 @@ local function Render()
                 Render()
             end
         end,
+        onViewBodyAdvice = function()
+            if MonthEngine.MarkBodyAdviceViewed(state_) then
+                Save()
+            end
+        end,
         onNextMonth = function()
             GameState.AdvanceMonth(state_)
             MonthEngine.PrepareMonth(state_)

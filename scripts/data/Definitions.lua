@@ -87,6 +87,14 @@ Definitions.ResponseEvents = {
         title = "唯一空闲的晚上",
         body = "林岚问你今天来不来。你的腰今天也有一点不舒服。",
         conditions = {},
+        relevantStatusKeys = { "BODY_RESERVE", "SLEEP", "RELATION" },
+        bodyAdviceSeverity = "NORMAL",
+        bodyAdvice = {
+            "腰部今天有轻微不适。",
+            "近期睡眠连续性一般。",
+            "系统不建议将“还能动”理解为“适合冲重量”。",
+        },
+        againstBodyAdviceChoiceIds = { "train_as_planned" },
         choices = {
             {
                 id = "train_as_planned",
@@ -136,6 +144,13 @@ Definitions.ResponseEvents = {
         title = "本月重新开始申请",
         body = "第一周的安排被打断。你正在考虑是否宣布下周正式重新开始。",
         conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
+        relevantStatusKeys = { "PRESSURE", "SLEEP", "TRAINING_INERTIA" },
+        bodyAdviceSeverity = "NORMAL",
+        bodyAdvice = {
+            "近期睡眠连续性一般。",
+            "本月剩余时间仍然存在少量可用窗口。",
+        },
+        againstBodyAdviceChoiceIds = {},
         choices = {
             {
                 id = "keep_small_window",

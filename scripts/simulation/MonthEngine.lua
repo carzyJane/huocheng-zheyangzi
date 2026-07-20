@@ -17,6 +17,10 @@ local function CopyEvent(event)
         status = event.status,
         handling = event.handling,
         choices = event.choices,
+        relevantStatusKeys = event.relevantStatusKeys,
+        bodyAdviceSeverity = event.bodyAdviceSeverity,
+        bodyAdvice = event.bodyAdvice,
+        againstBodyAdviceChoiceIds = event.againstBodyAdviceChoiceIds,
     }
 end
 
@@ -113,6 +117,11 @@ function MonthEngine.PrepareMonth(state)
         events = {},
         responseEvent = nil,
         selectedChoiceId = nil,
+        bodyAdviceDecisionRecord = {
+            viewedBodyAdviceBeforeDecision = false,
+            ignoredRelevantBodySignal = false,
+            choseAgainstBodyAdvice = false,
+        },
         training = nil,
         aftermath = nil,
         settlement = nil,
@@ -125,6 +134,14 @@ function MonthEngine.PrepareMonth(state)
     state.currentLedger = ledger
     state.phase = "MONTH_ACTIVE"
     print(string.format("[MonthEngine] prepared year %d month %d", ledger.year, ledger.month))
+end
+
+function MonthEngine.MarkBodyAdviceViewed(state)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement then return false end
+    ledger.bodyAdviceDecisionRecord = ledger.bodyAdviceDecisionRecord or {}
+    ledger.bodyAdviceDecisionRecord.viewedBodyAdviceBeforeDecision = true
+    return true
 end
 
 local function SimulateTraining(state, ledger)
@@ -267,6 +284,24 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
+        local decisionRecord = ledger.bodyAdviceDecisionRecord or {}
+        local viewed = decisionRecord.viewedBodyAdviceBeforeDecision == true
+        local againstAdvice = false
+        for _, againstChoiceId in ipairs(ledger.responseEvent.againstBodyAdviceChoiceIds or {}) do
+            if selected.id == againstChoiceId then
+                againstAdvice = true
+                break
+            end
+        end
+        decisionRecord.viewedBodyAdviceBeforeDecision = viewed
+        decisionRecord.ignoredRelevantBodySignal = not viewed
+        decisionRecord.choseAgainstBodyAdvice = againstAdvice
+        ledger.bodyAdviceDecisionRecord = decisionRecord
+        EffectExecutor.AddFact(ledger, viewed and "VIEWED_BODY_ADVICE" or "DID_NOT_VIEW_BODY_ADVICE")
+        if againstAdvice then
+            EffectExecutor.AddFact(ledger, "CHOSE_AGAINST_BODY_ADVICE")
+            if viewed then EffectExecutor.AddFact(ledger, "VIEWED_BUT_PUSHED_THROUGH") end
+        end
         EffectExecutor.ApplyAll(selected.effects, state, ledger)
     end
 

@@ -378,12 +378,56 @@ local function BuildRecordedEvents(state, ledger)
     })
 end
 
-local function BuildResponseSection(event, callbacks)
+local function RelevantStatusValue(key, state, ledger)
+    if key == "BODY_RESERVE" then
+        return "身体余量", StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")
+    elseif key == "SLEEP" then
+        return "睡眠", ContextText(ledger.context.sleepQuality)
+    elseif key == "PRESSURE" then
+        return "压力", StatusText(state.visibleState.stress, "PRESSURE")
+    elseif key == "TRAINING_INERTIA" then
+        local inertia = 50 + state.tendencies.trainingStability * 4
+        return "训练惯性", inertia >= 65 and "较稳定" or (inertia >= 40 and "维持" or "容易中断")
+    elseif key == "RELATION" then
+        local relation = state.npcRelations.lin_lan
+        return "当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"
+    elseif key == "MONTH_TRAINING" then
+        local training = ledger.training
+        return "本月训练", training and (tostring(training.actualVisits) .. " 次") or "尚未结算"
+    end
+    return nil, nil
+end
+
+local function BuildResponseSection(state, ledger, event, callbacks)
     local selectedChoiceId = nil
     local statusLabel = Label("处理状态：尚未提交", { fontSize = 10, fontColor = Theme.muted })
     local submitButton = nil
     local rows = {}
     local rowRefs = {}
+    local adviceExpanded = false
+    local adviceViewed = ledger.bodyAdviceDecisionRecord
+        and ledger.bodyAdviceDecisionRecord.viewedBodyAdviceBeforeDecision == true
+    local advicePanel = UI.Panel { width = "100%", visible = false, paddingLeft = 10, gap = 5 }
+    local adviceToggleLabel = Label("", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted })
+
+    local function UpdateAdviceToggleLabel()
+        local count = #(event.bodyAdvice or {})
+        if adviceViewed then
+            adviceToggleLabel:SetText("身体意见　已读　" .. (adviceExpanded and "<" or ">"))
+        else
+            adviceToggleLabel:SetText("身体意见　" .. tostring(count) .. " 条未读　" .. (adviceExpanded and "<" or ">"))
+        end
+    end
+
+    local function ToggleBodyAdvice()
+        adviceExpanded = not adviceExpanded
+        advicePanel:SetVisible(adviceExpanded)
+        if adviceExpanded and not adviceViewed then
+            adviceViewed = true
+            callbacks.onViewBodyAdvice()
+        end
+        UpdateAdviceToggleLabel()
+    end
 
     local function SelectChoice(choice, index)
         selectedChoiceId = choice.id
@@ -442,6 +486,38 @@ local function BuildResponseSection(event, callbacks)
         end
     end, true)
 
+    local statusItems = {}
+    for index, key in ipairs(event.relevantStatusKeys or {}) do
+        if index > 3 then break end
+        local label, value = RelevantStatusValue(key, state, ledger)
+        if label then
+            table.insert(statusItems, UI.Panel {
+                flexGrow = 1,
+                minWidth = 105,
+                flexDirection = "row",
+                gap = 4,
+                children = {
+                    Label(label .. "：", { fontSize = 10, fontColor = Theme.disabled }),
+                    Label(value, { fontSize = 10, fontColor = Theme.muted }),
+                },
+            })
+        end
+    end
+
+    for _, advice in ipairs(event.bodyAdvice or {}) do
+        advicePanel:AddChild(Label("· " .. advice, { fontSize = 11, fontColor = Theme.muted }))
+    end
+    UpdateAdviceToggleLabel()
+
+    local adviceTitleChildren = {
+        adviceToggleLabel,
+        Label("", { width = 12, fontSize = 10 }),
+    }
+    if event.bodyAdviceSeverity == "NOTICEABLE" then
+        adviceTitleChildren[2]:SetText("■")
+        adviceTitleChildren[2]:SetStyle({ fontColor = Theme.accentDark })
+    end
+
     local content = {
         UI.Panel {
             width = "100%",
@@ -465,12 +541,44 @@ local function BuildResponseSection(event, callbacks)
                     gap = 8,
                     children = {
                         Label(event.title, { fontSize = 17 }),
-                        Label("林岚：今天来不来。", { fontSize = 14, fontColor = Theme.text }),
-                        Label("你的腰今天也有一点不舒服。", { fontSize = 14, fontColor = Theme.muted }),
+                        Label(event.body, { fontSize = 14, fontColor = Theme.text }),
                     },
                 },
             },
         },
+        UI.Panel {
+            width = "100%",
+            paddingVertical = 7,
+            gap = 6,
+            borderTopWidth = 1,
+            borderTopColor = Theme.line,
+            borderBottomWidth = 1,
+            borderBottomColor = Theme.line,
+            children = {
+                Label("本月状态", { fontSize = 9, fontColor = Theme.info }),
+                UI.Panel {
+                    width = "100%",
+                    flexDirection = "row",
+                    flexWrap = "wrap",
+                    gap = 6,
+                    children = statusItems,
+                },
+                Label(string.format("本月预计到店：%d～%d 次", ledger.trainingPreview.minimum, ledger.trainingPreview.maximum), {
+                    fontSize = 9,
+                    fontColor = Theme.disabled,
+                }),
+            },
+        },
+        UI.Panel {
+            width = "100%",
+            minHeight = 36,
+            paddingHorizontal = 8,
+            flexDirection = "row",
+            alignItems = "center",
+            children = adviceTitleChildren,
+            onClick = function(self) ToggleBodyAdvice() end,
+        },
+        advicePanel,
         Label("处理意见，仅可提交一项：", { fontSize = 10, fontColor = Theme.muted }),
     }
     for _, row in ipairs(rows) do
@@ -555,7 +663,7 @@ local function BuildMonthPage(state, callbacks)
 
     local children = { BuildPixelScenePanel() }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
-        table.insert(children, BuildResponseSection(ledger.responseEvent, callbacks))
+        table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
         table.insert(children, ArchiveSection("MONTH", "本月处理", "NO RESPONSE REQUIRED", {
             Label("本月没有向本人征求重大意见。", { fontSize = 14 }),
@@ -564,7 +672,6 @@ local function BuildMonthPage(state, callbacks)
             end, false),
         }))
     end
-    table.insert(children, BuildMonthSummary(state, ledger))
     table.insert(children, BuildRecordedEvents(state, ledger))
     if state.phase == "MONTH_REPORT" and ledger.settlement then
         table.insert(children, BuildMonthReport(ledger, callbacks))
