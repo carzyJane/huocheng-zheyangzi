@@ -679,79 +679,225 @@ end
 local function BuildProfilePage(state)
     local relation = state.npcRelations.lin_lan
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
-    local experiences = {}
-    for text, present in pairs(relation.sharedExperiences) do
-        if present then
-            table.insert(experiences, Label("· " .. text, { fontSize = 12, fontColor = Theme.muted }))
+    local contentPanel = UI.Panel { width = "100%", gap = 10 }
+    local tabRefs = {}
+    local BuildRelationsTab = nil
+
+    local function BuildOverviewTab()
+        local sleep = state.currentLedger and state.currentLedger.context.sleepQuality or 50
+        local inertia = math.max(0, math.min(100, 50 + state.tendencies.trainingStability * 4))
+        local opinions = {}
+        if state.body.bodyDebt > 0 then
+            table.insert(opinions, "腰部偶尔出现轻微不适")
+        else
+            table.insert(opinions, "腰部目前没有提交正式异议")
         end
-    end
-    if #experiences == 0 then
-        table.insert(experiences, Label("· 暂无需要单独归档的共同经历", { fontSize = 12, fontColor = Theme.muted }))
+        if state.body.movementExperience > 0 then
+            table.insert(opinions, "肩部近期存在感有所提升")
+        else
+            table.insert(opinions, "肩部成果仍在等待肉眼评审")
+        end
+        local recovery = state.currentLedger and state.currentLedger.context.recoveryCondition or 50
+        table.insert(opinions, recovery >= 50 and "本月恢复条件基本合格" or "本月恢复条件未达到建议")
+
+        local children = {
+            Label("当前身体意见", { fontSize = 10, fontColor = Theme.info }),
+            Label(BodyDescription(state), { fontSize = 17 }),
+            Divider(Theme.lineStrong),
+            Label("当前状态", { fontSize = 10, fontColor = Theme.info }),
+            PixelMeter("睡眠", sleep, ContextText(sleep)),
+            PixelMeter("压力", state.visibleState.stress, StatusText(state.visibleState.stress, "PRESSURE")),
+            PixelMeter("身体余量", state.visibleState.bodyReserve, StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
+            PixelMeter("训练惯性", inertia, "维持"),
+            Divider(Theme.line),
+            Label("身体意见", { fontSize = 10, fontColor = Theme.info }),
+        }
+        for _, opinion in ipairs(opinions) do
+            table.insert(children, Label("· " .. opinion, { fontSize = 13, fontColor = Theme.muted }))
+        end
+        return UI.Panel { width = "100%", paddingTop = 4, gap = 9, children = children }
     end
 
-    local personalRows = {
-        FieldRow("当前生活身份", state.identity.displayName),
-        FieldRow("最初愿望", wish),
-        FieldRow("当前阶段身份", "尚未完成年度鉴定", Theme.disabled),
-        Divider(Theme.line),
-        Label("身体状态", { fontSize = 10, fontColor = Theme.info }),
-        Label(BodyDescription(state), { fontSize = 14 }),
-        FieldRow("精力", StatusText(state.visibleState.energy, "HIGH_GOOD")),
-        FieldRow("压力", StatusText(state.visibleState.stress, "PRESSURE")),
-        FieldRow("身体余量", StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
-    }
+    local function BuildNpcDetail()
+        local children = {
+            UI.Panel {
+                width = "100%",
+                minHeight = 40,
+                flexDirection = "row",
+                alignItems = "center",
+                borderBottomWidth = 1,
+                borderBottomColor = Theme.line,
+                children = {
+                    Label("< 返回关系列表", { flexGrow = 1, fontSize = 11, fontColor = Theme.info }),
+                    Label("NPC-001", { fontSize = 10, fontColor = Theme.muted }),
+                },
+                onClick = function(self)
+                    contentPanel:ClearChildren()
+                    contentPanel:AddChild(BuildRelationsTab())
+                end,
+            },
+            Label("▣ 林岚", { fontSize = 17 }),
+            Label("本馆低频发言账户", { fontSize = 11, fontColor = Theme.muted }),
+            FieldRow("通常出现", "周三、周六"),
+            FieldRow("当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"),
+            Label("最近观察", { fontSize = 10, fontColor = Theme.info }),
+            Label(relation.currentState, { fontSize = 13 }),
+            Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
+        }
+        local hasExperience = false
+        for text, present in pairs(relation.sharedExperiences) do
+            if present then
+                hasExperience = true
+                table.insert(children, Label("· " .. text, { fontSize = 12, fontColor = Theme.muted }))
+            end
+        end
+        if not hasExperience then
+            table.insert(children, Label("暂无需要单独归档的共同经历。", { fontSize = 12, fontColor = Theme.disabled }))
+        end
+        return UI.Panel { width = "100%", gap = 9, children = children }
+    end
 
-    local npcRows = {
-        UI.Panel {
+    BuildRelationsTab = function()
+        local relationText = relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"
+        local recentText = relation.monthsSinceLastSeen == 0 and "本月有记录" or (tostring(relation.monthsSinceLastSeen) .. " 个月未见")
+        return UI.Panel {
             width = "100%",
-            flexDirection = "row",
-            alignItems = "center",
+            gap = 8,
             children = {
+                Label("人物关系", { fontSize = 10, fontColor = Theme.info }),
                 UI.Panel {
-                    width = 44,
-                    height = 44,
-                    justifyContent = "center",
+                    width = "100%",
+                    minHeight = 66,
+                    padding = 10,
+                    flexDirection = "row",
                     alignItems = "center",
                     borderWidth = 1,
-                    borderColor = Theme.lineStrong,
-                    children = { Label("▣", { fontSize = 18, fontColor = Theme.info }) },
-                },
-                UI.Panel {
-                    flexGrow = 1,
-                    paddingLeft = 11,
+                    borderColor = Theme.line,
+                    backgroundColor = Theme.surface,
                     children = {
-                        Label("林岚", { fontSize = 16 }),
-                        Label("本馆低频发言账户", { fontSize = 10, fontColor = Theme.muted }),
+                        UI.Panel {
+                            width = 40,
+                            height = 40,
+                            justifyContent = "center",
+                            alignItems = "center",
+                            backgroundColor = Theme.header,
+                            children = { Label("▣", { fontSize = 17, fontColor = Theme.textOnDark }) },
+                        },
+                        UI.Panel {
+                            flexGrow = 1,
+                            paddingLeft = 10,
+                            gap = 3,
+                            children = {
+                                UI.Panel {
+                                    width = "100%",
+                                    flexDirection = "row",
+                                    children = {
+                                        Label("林岚", { flexGrow = 1, fontSize = 15 }),
+                                        Label(relationText, { fontSize = 11, fontColor = Theme.success }),
+                                    },
+                                },
+                                Label("本馆低频发言账户", { fontSize = 10, fontColor = Theme.muted }),
+                                Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
+                            },
+                        },
+                        Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
                     },
+                    onClick = function(self)
+                        contentPanel:ClearChildren()
+                        contentPanel:AddChild(BuildNpcDetail())
+                    end,
                 },
             },
-        },
-        FieldRow("通常出现", "周三、周六"),
-        FieldRow("当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"),
-        Label("最近观察：" .. relation.currentState, { fontSize = 13 }),
-        Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
-    }
-    for _, experience in ipairs(experiences) do
-        table.insert(npcRows, experience)
+        }
     end
 
-    return {
-        ArchiveSection("PERSONAL FILE", "本人档案", "VERSION 1.0", personalRows, {
-            backgroundColor = Theme.background,
-        }),
-        ArchiveSection("NPC FILE", "人物档案", "NPC-001", npcRows, {
-            backgroundColor = Theme.background,
-        }),
-        ArchiveSection("ARCHIVE", "人生记录", string.format("%02d MONTHS", #state.history), {
-            Label("已归档月份：" .. tostring(#state.history), { fontSize = 14 }),
-            Label(#state.history >= 3
-                and "系统已获得足够记录，可以确认生活确实在持续发生。"
-                or "继续推进月份后，更多记录将在此出现。", {
-                fontSize = 12,
-                fontColor = Theme.muted,
-            }),
-        }, { backgroundColor = Theme.background }),
+    local function BuildRecordsTab()
+        if #state.history == 0 then
+            return UI.Panel {
+                width = "100%",
+                paddingVertical = 28,
+                alignItems = "center",
+                gap = 8,
+                children = {
+                    Label("尚未形成可归档事件。", { fontSize = 15 }),
+                    Label("系统将继续观察。", { fontSize = 12, fontColor = Theme.muted }),
+                },
+            }
+        end
+        local children = { Label("人生记录", { fontSize = 10, fontColor = Theme.info }) }
+        for index = #state.history, 1, -1 do
+            local ledger = state.history[index]
+            table.insert(children, UI.Panel {
+                width = "100%",
+                paddingLeft = 12,
+                paddingVertical = 9,
+                gap = 5,
+                borderLeftWidth = 2,
+                borderLeftColor = Theme.success,
+                children = {
+                    Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
+                    Label(ledger.settlement and ledger.settlement.headline or "月份已完成归档。", { fontSize = 14 }),
+                    Label(ledger.settlement and ledger.settlement.detail or "系统没有追加说明。", { fontSize = 11, fontColor = Theme.muted }),
+                },
+            })
+            if index > 1 then table.insert(children, Divider(Theme.line)) end
+        end
+        return UI.Panel { width = "100%", gap = 7, children = children }
+    end
+
+    local tabBuilders = {
+        OVERVIEW = BuildOverviewTab,
+        RELATIONS = BuildRelationsTab,
+        RECORDS = BuildRecordsTab,
     }
+
+    local function SetActiveTab(tabId)
+        for id, ref in pairs(tabRefs) do
+            local active = id == tabId
+            ref:SetStyle({
+                backgroundColor = active and Theme.header or Theme.surface,
+                borderBottomColor = active and Theme.accent or Theme.line,
+            })
+            local label = ref:FindById("profileTabLabel")
+            if label then label:SetStyle({ fontColor = active and Theme.textOnDark or Theme.muted }) end
+        end
+        contentPanel:ClearChildren()
+        contentPanel:AddChild(tabBuilders[tabId]())
+    end
+
+    local tabRow = UI.Panel { width = "100%", height = 44, flexDirection = "row" }
+    local tabs = {
+        { id = "OVERVIEW", text = "[概况]" },
+        { id = "RELATIONS", text = "[关系]" },
+        { id = "RECORDS", text = "[记录]" },
+    }
+    for _, tab in ipairs(tabs) do
+        local tabPanel = UI.Panel {
+            flexGrow = 1,
+            height = 44,
+            justifyContent = "center",
+            alignItems = "center",
+            borderBottomWidth = 2,
+            borderBottomColor = Theme.line,
+            children = { Label(tab.text, { id = "profileTabLabel", fontSize = 12, fontColor = Theme.muted }) },
+            onClick = function(self) SetActiveTab(tab.id) end,
+        }
+        tabRefs[tab.id] = tabPanel
+        tabRow:AddChild(tabPanel)
+    end
+
+    local profileContent = {
+        FieldRow("当前生活身份", state.identity.displayName),
+        FieldRow("最初愿望", wish),
+        tabRow,
+        contentPanel,
+    }
+    local root = ArchiveSection("PERSONAL FILE", "本人", "VERSION 1.0", profileContent, {
+        backgroundColor = Theme.surface,
+        titleBar = true,
+    })
+    SetActiveTab("OVERVIEW")
+    return { root }
 end
 
 local function BuildArchiveNavigation(state, callbacks)
