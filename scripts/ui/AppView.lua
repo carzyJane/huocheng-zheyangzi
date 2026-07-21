@@ -648,7 +648,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         },
     })
 
-    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", content, {
+    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", "", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
@@ -663,7 +663,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
-    return ArchiveSection("RESPONSE", ">> 处理结果 <<", {
+    return ArchiveSection("RESPONSE", ">> 处理结果 <<", "", {
         NpcLinkedText(result[1], { fontSize = 18 }, callbacks),
         NpcLinkedText(result[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
         Divider(Theme.lineStrong),
