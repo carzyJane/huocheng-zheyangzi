@@ -463,7 +463,7 @@ local function BuildLiveStatus(state)
 end
 
 local function BuildSetup(callbacks)
-    local selectedGender, selectedIdentity, selectedSpecialization = nil, nil, nil
+    local selectedGender, selectedIdentity, selectedSpecialization, selectedCommitment = nil, nil, nil, nil
     local entryReasonIndex = 1
     local generatedProfile = nil
     local statusLabel = Label("处理状态：尚未选择性别", { fontSize = 10, fontColor = Theme.muted })
@@ -490,9 +490,10 @@ local function BuildSetup(callbacks)
         elseif not selectedIdentity then message = "处理状态：尚未选择当前身份"
         elseif #(selectedIdentity.specializations or {}) > 0 and not selectedSpecialization then
             message = "处理状态：尚未选择职业细分"
+        elseif not selectedCommitment then message = "处理状态：尚未登记年度计划"
         else message = "处理状态：档案已生成" end
         statusLabel:SetText(message)
-        local complete = selectedGender and selectedIdentity
+        local complete = selectedGender and selectedIdentity and selectedCommitment
             and (#(selectedIdentity.specializations or {}) == 0 or selectedSpecialization)
         submitButton:SetDisabled(not complete)
     end
@@ -512,16 +513,16 @@ local function BuildSetup(callbacks)
     end
 
     local function FormRow(labelText, control)
-        return UI.Panel { width = "100%", minHeight = 40, flexDirection = "row", alignItems = "center", gap = 8,
-            children = { Label(labelText, { width = 82, fontSize = 11, fontColor = Theme.muted }), control } }
+        return UI.Panel { width = "100%", minHeight = 42, flexDirection = "row", alignItems = "center", gap = 10,
+            children = { Label(labelText, { width = 74, fontSize = 11, fontColor = Theme.muted }), control } }
     end
     local function StatRow(labelText, bar, value)
-        return UI.Panel { width = "100%", minHeight = 25, flexDirection = "row", alignItems = "center", gap = 7,
-            children = { Label(labelText, { width = 38, fontSize = 10 }), bar, value } }
+        return UI.Panel { width = "100%", minHeight = 28, flexDirection = "row", alignItems = "center", gap = 8,
+            children = { Label(labelText, { width = 42, fontSize = 11 }), bar, value } }
     end
     local function TextRow(labelText, valueLabel)
-        return UI.Panel { width = "100%", minHeight = 24, flexDirection = "row", children = {
-            Label(labelText, { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }), valueLabel,
+        return UI.Panel { width = "100%", minHeight = 27, flexDirection = "row", alignItems = "center", gap = 12, children = {
+            Label(labelText, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted }), valueLabel,
         } }
     end
 
@@ -559,9 +560,40 @@ local function BuildSetup(callbacks)
     specializationPanel = FormRow("职业细分", specializationDropdown)
     specializationPanel:SetVisible(false)
 
-    submitButton = PrimaryAction("生成本人档案  →", function(self)
-        if not generatedProfile then return end
-        callbacks.onCreateGame("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+    local commitmentRefs = {}
+    local annualChildren = {
+        Label("04 年度计划", { fontSize = 12, fontColor = Theme.info }),
+        Label("今年，你准备把这件事放在生活的什么位置？", { fontSize = 14 }),
+    }
+    for index, commitment in ipairs(Definitions.AnnualCommitments) do
+        local marker = Label("□ " .. string.format("%02d", index), { width = 50, fontSize = 10, fontColor = Theme.info })
+        local textLabel = Label(commitment.label, { flexGrow = 1, fontSize = 13 })
+        local row = UI.Panel {
+            width = "100%", minHeight = 46, padding = 9, flexDirection = "row", alignItems = "center",
+            borderWidth = 1, borderColor = Theme.line, borderRadius = 0, backgroundColor = Theme.surface,
+            children = { marker, textLabel },
+            onClick = function(self)
+                selectedCommitment = commitment
+                for rowIndex, ref in ipairs(commitmentRefs) do
+                    local active = rowIndex == index
+                    ref.panel:SetStyle({
+                        backgroundColor = active and Theme.headerSecondary or Theme.surface,
+                        borderLeftWidth = active and 3 or 1,
+                        borderLeftColor = active and Theme.accent or Theme.line,
+                    })
+                    ref.marker:SetText((active and "▣ " or "□ ") .. string.format("%02d", rowIndex))
+                    ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
+                end
+                UpdateValidation()
+            end,
+        }
+        table.insert(commitmentRefs, { panel = row, marker = marker, text = textLabel })
+        table.insert(annualChildren, row)
+    end
+
+    submitButton = PrimaryAction("登记本年度安排  →", function(self)
+        if not generatedProfile or not selectedCommitment then return end
+        callbacks.onCreateGame("JUST_TRY", selectedCommitment.id, selectedCommitment.hiddenWeeklyTargetRange, {
             gender = selectedGender,
             identityId = selectedIdentity.value,
             identityLabel = selectedIdentity.label,
@@ -572,27 +604,28 @@ local function BuildSetup(callbacks)
         })
     end, true)
 
-    local content = UI.Panel { width = "90%", maxWidth = 440, padding = 16, gap = 10,
+    local content = UI.Panel { width = "88%", maxWidth = 480, paddingHorizontal = 24, paddingVertical = 22, gap = 12,
         backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
         backgroundImage = "image/ui/frame-outer-96.png", backgroundFit = "sliced", backgroundSlice = { 18, 18, 18, 18 },
         children = {
             Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
             Label("新建本人档案", { fontSize = 20 }), Divider(Theme.lineStrong),
-            Label("01 身份登记", { fontSize = 11, fontColor = Theme.info }),
+            Label("01 身份登记", { fontSize = 12, fontColor = Theme.info }),
             FormRow("性别", genderDropdown), FormRow("当前身份", identityDropdown), specializationPanel,
-            Divider(Theme.line), Label("02 初始身体档案", { fontSize = 11, fontColor = Theme.info }),
+            Divider(Theme.line), Label("02 初始身体档案", { fontSize = 12, fontColor = Theme.info }),
             StatRow("健康", healthBar, healthValue), StatRow("精力", energyBar, energyValue), StatRow("压力", stressBar, stressValue),
             TextRow("体型", bodyTypeLabel), TextRow("力量", strengthLabel), TextRow("耐力", enduranceLabel),
             Label("身体备注", { fontSize = 9, fontColor = Theme.info }), bodyNoteLabel,
-            Divider(Theme.line), Label("03 ENTRY REASON / 入场原因", { fontSize = 11, fontColor = Theme.info }), reasonText,
+            Divider(Theme.line), Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }), reasonText,
+            Divider(Theme.line), UI.Panel { width = "100%", gap = 8, children = annualChildren },
             statusLabel, submitButton,
         } }
 
     return UI.Panel { width = "100%", height = "100%", backgroundColor = Theme.background,
-        justifyContent = "center", alignItems = "center", paddingHorizontal = 10, paddingVertical = 14,
+        justifyContent = "center", alignItems = "center", paddingHorizontal = 14, paddingVertical = 18,
         children = { UI.ScrollView { width = "100%", height = "100%", scrollY = true, showScrollbar = false,
             children = { UI.Panel { width = "100%", minHeight = "100%", justifyContent = "center",
-                alignItems = "center", paddingHorizontal = 8, paddingVertical = 24, children = { content } } } } } }
+                alignItems = "center", paddingHorizontal = 12, paddingVertical = 28, children = { content } } } } } }
 end
 
 local function BuildLogEntry(event, index, state, callbacks)

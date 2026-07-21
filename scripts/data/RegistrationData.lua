@@ -6,25 +6,23 @@ RegistrationData.Genders = {
 }
 
 RegistrationData.Identities = {
-    { value = "office_worker", label = "坐班职员", specializations = {
-        { value = "programmer", label = "程序员" }, { value = "product_manager", label = "产品经理" },
-        { value = "designer", label = "设计师" }, { value = "finance_admin", label = "财务 / 行政" },
-    } },
     { value = "student", label = "学生", specializations = {
-        { value = "undergraduate", label = "本科生" }, { value = "postgraduate", label = "研究生" },
-        { value = "doctoral_student", label = "博士生" },
+        { value = "high_school_student", label = "高中生" },
+        { value = "graduate_student", label = "研究生 / 博士生" },
     } },
-    { value = "medical_worker", label = "医护人员", specializations = {
-        { value = "doctor", label = "医生" }, { value = "nurse", label = "护士" },
-        { value = "resident", label = "规培生" },
+    { value = "office_worker", label = "办公室职员", specializations = {
+        { value = "technical_role", label = "技术岗位" },
+        { value = "administrative_role", label = "行政岗位" },
     } },
-    { value = "high_pressure_professional", label = "高压专业", specializations = {
-        { value = "lawyer", label = "律师" }, { value = "consultant", label = "咨询顾问" },
-        { value = "sales", label = "销售" },
+    { value = "public_institution", label = "公共机构从业者", specializations = {
+        { value = "medical_care", label = "医疗护理" },
+        { value = "education_role", label = "教育岗位" },
     } },
-    { value = "family_caregiver", label = "家庭照护者", specializations = {
-        { value = "childcare", label = "育儿照护" }, { value = "elderly_care", label = "老人照护" },
-        { value = "full_time_caregiver", label = "全职家庭照护" },
+    { value = "platform_worker", label = "平台劳动者", specializations = {
+        { value = "delivery_rider", label = "外卖骑手" },
+    } },
+    { value = "family_caregiver", label = "全职照护者", specializations = {
+        { value = "young_child_caregiver", label = "照护年幼子女" },
     } },
     { value = "freelancer", label = "自由职业者", specializations = {} },
 }
@@ -32,19 +30,21 @@ RegistrationData.Identities = {
 RegistrationData.BaseStats = {
     office_worker = { health = 55, energy = 45, stress = 65, tags = { "长期久坐", "腰背紧张", "活动量不足" } },
     student = { health = 65, energy = 55, stress = 50, tags = { "作息混乱", "体能普通", "饮食不稳定" } },
-    medical_worker = { health = 60, energy = 38, stress = 75, tags = { "倒班疲劳", "睡眠较差", "下肢酸胀" } },
-    high_pressure_professional = { health = 58, energy = 42, stress = 80, tags = { "肩颈紧张", "长期高压", "恢复不足" } },
+    public_institution = { health = 60, energy = 44, stress = 68, tags = { "安排密集", "休息不稳定", "恢复不足" } },
+    platform_worker = { health = 58, energy = 42, stress = 72, tags = { "长时间在途", "饮食不规律", "下肢疲劳" } },
     family_caregiver = { health = 62, energy = 48, stress = 68, tags = { "腰背负担", "休息不足", "缺少个人时间" } },
     freelancer = { health = 60, energy = 55, stress = 55, tags = { "作息漂移", "活动范围过小", "状态波动" } },
 }
 
 RegistrationData.SpecializationAdjustments = {
-    programmer = { energy = -3, stress = 3 }, product_manager = { stress = 5 }, designer = { energy = -2, stress = 2 },
-    finance_admin = { health = -2 }, undergraduate = { energy = 3, stress = -2 }, postgraduate = { stress = 3 },
-    doctoral_student = { energy = -4, stress = 6 }, doctor = { energy = -3, stress = 3 }, nurse = { energy = -5, health = -2 },
-    resident = { energy = -6, stress = 5 }, lawyer = { stress = 5 }, consultant = { energy = -3, stress = 4 },
-    sales = { energy = -2, stress = 3 }, childcare = { energy = -4 }, elderly_care = { health = -2 },
-    full_time_caregiver = { energy = -3, stress = 3 },
+    high_school_student = { energy = -2, stress = 3 },
+    graduate_student = { energy = -4, stress = 6 },
+    technical_role = { energy = -3, stress = 3 },
+    administrative_role = { health = -2, stress = 2 },
+    medical_care = { health = -1, energy = -5, stress = 5 },
+    education_role = { energy = -3, stress = 3 },
+    delivery_rider = { health = -2, energy = -4, stress = 4 },
+    young_child_caregiver = { energy = -4, stress = 2 },
 }
 
 RegistrationData.EntryReasons = {
@@ -56,13 +56,13 @@ RegistrationData.EntryReasons = {
         "学校突然通知更换宿舍。<br>你抱着一箱书走了半层楼，手臂便开始发抖。<br><br>你觉得自己确实需要锻炼。<br>先从学校附近的健身房开始吧。<br><br>销售承诺三个月后搬宿舍不求人。<br>你一口气办了年卡。",
         "宿舍到食堂只有五百米，但你已经连续七天点外卖。<br><br>你觉得自己确实需要锻炼。<br>先从校门口的健身房开始吧。<br><br>销售说办卡还送一次体测。<br>你一口气办了年卡。",
     },
-    medical_worker = {
-        "你每天提醒患者规律作息、适度运动。<br>轮到自己时，午饭在下午四点，睡眠被切成三段。<br><br>你觉得自己确实需要锻炼。<br>先从医院附近的健身房开始吧。<br><br>销售说医护人员办卡有专属优惠。<br>你一口气办了年卡。",
-        "凌晨三点，你经过值班室的镜子。里面的人看起来很需要一次全面检查。<br><br>你觉得自己确实需要锻炼。<br>先从下班路上的健身房开始吧。<br><br>销售说这里二十四小时营业。<br>你一口气办了年卡。",
+    public_institution = {
+        "临时安排准确占用了原本的休息时间。你的日历对此没有提出异议，身体有。<br><br>你觉得自己确实需要锻炼。<br>先从单位附近的健身房开始吧。<br><br>销售说错峰时段通常很安静。<br>你一口气办了年卡。",
+        "你完成了一整天的工作，直到起身时才发现肩背也参加了值班。<br><br>你觉得自己确实需要锻炼。<br>先从下班路上的健身房开始吧。<br><br>销售说年卡不受排班表影响。<br>你一口气办了年卡。",
     },
-    high_pressure_professional = {
-        "你不能对客户、领导或同事发火。没能发出去的情绪最终全部存进了肩颈。<br><br>你觉得自己确实需要锻炼。<br>先从办公楼附近的健身房开始吧。<br><br>销售说运动是最健康的压力出口。<br>你一口气办了年卡。",
-        "出差时，你两次没能把行李箱放上行李架，最后由一位六十多岁的乘客完成。<br><br>你觉得自己确实需要锻炼。<br>先从家附近的健身房开始吧。<br><br>销售说力量训练能快速改善生活质量。<br>你一口气办了年卡。",
+    platform_worker = {
+        "平台提醒你注意休息。下一条消息提醒附近订单正在增加。<br><br>你觉得自己确实需要锻炼。<br>先从常跑区域附近的健身房开始吧。<br><br>销售说规律训练能让体力更稳定。<br>你一口气办了年卡。",
+        "你爬完十八楼，把外卖交到顾客手里。对方说辛苦了，然后建议你多锻炼。<br><br>你觉得这项建议虽然多余，但并非完全错误。<br>先从家附近的健身房开始吧。<br><br>销售说骑手办卡也能错峰来。<br>你一口气办了年卡。",
     },
     family_caregiver = {
         "你抱起孩子时，腰里响了一声。孩子很开心，以为这是新的游戏音效。<br><br>你觉得自己确实需要锻炼。<br>先从小区附近的健身房开始吧。<br><br>销售说练好力量以后抱孩子会轻松很多。<br>你一口气办了年卡。",
@@ -89,7 +89,7 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
     local reasons = RegistrationData.EntryReasons[identityId]
     local bodyTypes = {
         office_worker = "泡芙人", student = gender == "male" and "薄肌小帅" or "薄肌小美",
-        medical_worker = "松软人类", high_pressure_professional = gender == "male" and "藏肚小帅" or "藏肚小美",
+        public_institution = "松软人类", platform_worker = gender == "male" and "薄肌小帅" or "薄肌小美",
         family_caregiver = "松软人类", freelancer = "泡芙人",
     }
     return {

@@ -26,9 +26,14 @@ end
 
 function StateConsistency.Run()
     assert(#RegistrationData.Identities == 6, "registration must expose six identity groups")
-    local doctoralProfile = RegistrationData.BuildProfile("student", "doctoral_student", 1, "female")
-    assert(doctoralProfile.health == 65 and doctoralProfile.energy == 51 and doctoralProfile.stress == 56)
-    assert(doctoralProfile.entryReason:find("年卡", 1, true), "entry reason must end at a gym membership")
+    local roleCount = 0
+    for _, identity in ipairs(RegistrationData.Identities) do
+        roleCount = roleCount + math.max(1, #(identity.specializations or {}))
+    end
+    assert(roleCount == 9, "registration must expose the nine actual roles defined by RandomEvent.md")
+    local graduateProfile = RegistrationData.BuildProfile("student", "graduate_student", 1, "female")
+    assert(graduateProfile.health == 65 and graduateProfile.energy == 51 and graduateProfile.stress == 56)
+    assert(graduateProfile.entryReason:find("年卡", 1, true), "entry reason must end at a gym membership")
     assert(#FirstYearContent.CareerEvents == 6, "first-year graduate career pack must contain six events")
     assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
     assert(#FirstYearContent.BodyEvents >= 3, "first year must include multiple structured body events")

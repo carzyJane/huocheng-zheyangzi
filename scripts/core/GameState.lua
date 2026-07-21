@@ -30,7 +30,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         identity = {
             category = registration.identityId or "student",
-            subtype = registration.specializationId or "doctoral_student",
+            subtype = registration.specializationId or "graduate_student",
             displayName = registration.specializationLabel
                 and ((registration.identityLabel or "学生") .. " / " .. registration.specializationLabel)
                 or (registration.identityLabel or "学生"),
