@@ -476,6 +476,8 @@ local function BuildSetup(callbacks)
     local submitButton = nil
     local specializationPanel = nil
     local specializationDropdown = nil
+    ---@type fun(value: string)|nil
+    local setLifeBackgroundIdentity = nil
     local bodyCard, updateBodyCard = InitialBodyCard.Build()
     local reasonPanel, setReasonContent = EntryReasonPanel.Build()
 
@@ -519,6 +521,7 @@ local function BuildSetup(callbacks)
         borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
         onChange = function(_, value, option)
             selectedIdentity = RegistrationData.FindIdentity(value)
+            if setLifeBackgroundIdentity then setLifeBackgroundIdentity(value) end
             selectedSpecialization = nil
             entryReasonIndex = math.random(1, 2)
             local specializations = selectedIdentity.specializations or {}
@@ -539,7 +542,8 @@ local function BuildSetup(callbacks)
     specializationPanel = FieldBlock("职业细分", specializationDropdown)
     specializationPanel:SetVisible(false)
 
-    local lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground = LifeBackgroundEditor.Build(function(background)
+    local lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground
+    lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground, setLifeBackgroundIdentity = LifeBackgroundEditor.Build(function(background)
         selectedLifeBackground = background
         if selectedIdentity then RefreshProfile() end
     end)

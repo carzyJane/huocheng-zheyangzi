@@ -24,30 +24,27 @@ RegistrationData.Identities = {
     { value = "platform_worker", label = "平台劳动者", specializations = {
         { value = "delivery_rider", label = "外卖骑手" },
     } },
-    { value = "family_caregiver", label = "全职照护者", specializations = {
-        { value = "young_child_caregiver", label = "照护年幼子女" },
-    } },
+    { value = "family_caregiver", label = "全职照护者", specializations = {} },
     { value = "freelancer", label = "自由职业者", specializations = {} },
 }
 
 RegistrationData.BaseStats = {
-    office_worker = { health = 55, energy = 45, stress = 65, tags = { "长期久坐", "腰背紧张", "活动量不足" } },
-    student = { health = 65, energy = 55, stress = 50, tags = { "作息混乱", "体能普通", "饮食不稳定" } },
-    public_institution = { health = 60, energy = 44, stress = 68, tags = { "安排密集", "休息不稳定", "恢复不足" } },
-    platform_worker = { health = 58, energy = 42, stress = 72, tags = { "长时间在途", "饮食不规律", "下肢疲劳" } },
-    family_caregiver = { health = 62, energy = 48, stress = 68, tags = { "腰背负担", "休息不足", "缺少个人时间" } },
-    freelancer = { health = 60, energy = 55, stress = 55, tags = { "作息漂移", "活动范围过小", "状态波动" } },
+    office_worker = { health = 56, energy = 48, stress = 68, tags = { "长期久坐", "腰背紧张", "下班电量可疑" } },
+    student = { health = 75, energy = 89, stress = 32, tags = { "年轻电池", "作息弹性", "食堂随机补给" } },
+    public_institution = { health = 61, energy = 48, stress = 64, tags = { "安排密集", "休息不稳定", "临时通知常驻" } },
+    platform_worker = { health = 62, energy = 42, stress = 68, tags = { "工作即有氧", "电量归平台", "下肢持续在线" } },
+    family_caregiver = { health = 58, energy = 60, stress = 84, tags = { "随时能扛", "没有下班", "后台程序过多" } },
+    freelancer = { health = 62, energy = 66, stress = 54, tags = { "作息漂移", "能量到账随机", "人生半径可疑" } },
 }
 
 RegistrationData.SpecializationAdjustments = {
-    high_school_student = { energy = -2, stress = 3 },
-    graduate_student = { energy = -4, stress = 6 },
-    technical_role = { energy = -3, stress = 3 },
-    administrative_role = { health = -2, stress = 2 },
-    medical_care = { health = -1, energy = -5, stress = 5 },
-    education_role = { energy = -3, stress = 3 },
-    delivery_rider = { health = -2, energy = -4, stress = 4 },
-    young_child_caregiver = { energy = -4, stress = 2 },
+    high_school_student = { health = 3, energy = 5, stress = 8 },
+    graduate_student = { health = -2, energy = -7, stress = 16 },
+    technical_role = { energy = -5, stress = 6 },
+    administrative_role = { health = -2, energy = 1, stress = 3 },
+    medical_care = { health = -3, energy = -9, stress = 12 },
+    education_role = { energy = -5, stress = 7 },
+    delivery_rider = { health = 4, energy = -6, stress = 6 },
 }
 
 RegistrationData.EntryReasons = {
@@ -84,6 +81,7 @@ end
 function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex, gender, lifeBackground)
     local base = RegistrationData.BaseStats[identityId]
     if not base then return nil end
+    lifeBackground = LifeBackgroundData.Normalize(lifeBackground, identityId)
     local adjustment = RegistrationData.SpecializationAdjustments[specializationId] or {}
     local function clamp(value) return math.max(0, math.min(100, value)) end
     local health = clamp(base.health + (adjustment.health or 0))

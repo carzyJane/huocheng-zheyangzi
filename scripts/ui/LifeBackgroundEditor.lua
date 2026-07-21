@@ -11,7 +11,19 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function SmallButton(text, onClick)
+local function SmallButton(text, onClick, trailingIcon)
+    if trailingIcon then
+        return UI.Panel {
+            height = 32, paddingHorizontal = 10, flexDirection = "row",
+            alignItems = "center", justifyContent = "center", gap = 5,
+            backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong,
+            children = {
+                Label(text, { fontSize = 10 }),
+                Label(trailingIcon, { fontSize = 12, fontColor = Theme.accentDark }),
+            },
+            onClick = onClick,
+        }
+    end
     return UI.Button {
         text = text, height = 32, paddingHorizontal = 10, fontSize = 10,
         backgroundColor = Theme.surface, hoverBackgroundColor = Theme.surfaceRaised,
@@ -22,6 +34,7 @@ end
 
 function LifeBackgroundEditor.Build(onChange)
     local current, draft = nil, nil
+    local identityId = nil
     local summaryLabel = Label("尚未生成", { width = "100%", fontSize = 11, whiteSpace = "normal" })
     local generatedArea = nil
     local randomButton = nil
@@ -29,7 +42,7 @@ function LifeBackgroundEditor.Build(onChange)
     local relationshipDropdown, residenceDropdown, careDropdown, petDropdown
 
     local function Commit(background)
-        current = LifeBackgroundData.Copy(background)
+        current = LifeBackgroundData.Normalize(background, identityId)
         summaryLabel:SetText(LifeBackgroundData.Summary(current))
         generatedArea:SetVisible(true)
         randomButton:SetVisible(false)
@@ -38,11 +51,13 @@ function LifeBackgroundEditor.Build(onChange)
     end
 
     local function Generate()
-        return Commit(LifeBackgroundData.Random())
+        return Commit(LifeBackgroundData.Random(identityId))
     end
 
     local function OpenEditor()
         draft = LifeBackgroundData.Copy(current or Generate())
+        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId))
+        residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship))
         relationshipDropdown:SetValue(draft.relationship)
         residenceDropdown:SetValue(draft.residence)
         careDropdown:SetValue(draft.care)
@@ -51,7 +66,12 @@ function LifeBackgroundEditor.Build(onChange)
     end
 
     relationshipDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Relationships,
-        onChange = function(_, value) draft.relationship = value end }
+        onChange = function(_, value)
+            draft.relationship = value
+            draft = LifeBackgroundData.Normalize(draft, identityId)
+            residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(value))
+            residenceDropdown:SetValue(draft.residence)
+        end }
     residenceDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Residences,
         onChange = function(_, value) draft.residence = value end }
     careDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.CareResponsibilities,
@@ -84,7 +104,7 @@ function LifeBackgroundEditor.Build(onChange)
     generatedArea = UI.Panel { width = "100%", gap = 7, visible = false, children = {
         summaryLabel,
         UI.Panel { width = "100%", flexDirection = "row", gap = 8, children = {
-            SmallButton("换一组", Generate), SmallButton("自行调整", OpenEditor),
+            SmallButton("换一组", Generate, "⟳"), SmallButton("自行调整", OpenEditor),
         } },
     } }
     randomButton = SmallButton("随机生成", Generate)
@@ -98,7 +118,15 @@ function LifeBackgroundEditor.Build(onChange)
     local function EnsureGenerated()
         return LifeBackgroundData.Copy(current or Generate())
     end
-    return section, modal, EnsureGenerated
+    local function SetIdentity(value)
+        identityId = value
+        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId))
+        if current then
+            local normalized = LifeBackgroundData.Normalize(current, identityId)
+            if normalized.care ~= current.care then Commit(normalized) end
+        end
+    end
+    return section, modal, EnsureGenerated, SetIdentity
 end
 
 return LifeBackgroundEditor

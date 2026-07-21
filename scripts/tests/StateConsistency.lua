@@ -35,13 +35,35 @@ function StateConsistency.Run()
         roleCount = roleCount + math.max(1, #(identity.specializations or {}))
     end
     assert(roleCount == 9, "registration must expose the nine actual roles defined by RandomEvent.md")
+    assert(#RegistrationData.FindIdentity("family_caregiver").specializations == 0)
+    local caregiverProfile = RegistrationData.BuildProfile("family_caregiver", nil, 1, "female")
+    assert(caregiverProfile.health == 58 and caregiverProfile.energy == 60 and caregiverProfile.stress == 84)
     local graduateProfile = RegistrationData.BuildProfile("student", "graduate_student", 1, "female")
-    assert(graduateProfile.health == 65 and graduateProfile.energy == 51 and graduateProfile.stress == 56)
+    assert(graduateProfile.health == 73 and graduateProfile.energy == 82 and graduateProfile.stress == 48)
+    local highSchoolProfile = RegistrationData.BuildProfile("student", "high_school_student", 1, "female")
+    assert(highSchoolProfile.health == 78 and highSchoolProfile.energy == 94 and highSchoolProfile.stress == 40)
+    local platformProfile = RegistrationData.BuildProfile("platform_worker", "delivery_rider", 1, "female")
+    assert(platformProfile.health == 66 and platformProfile.energy == 36 and platformProfile.stress == 74)
+    assert(caregiverProfile.energy > platformProfile.energy,
+        "full-time caregivers must start with more energy than platform workers")
     assert(graduateProfile.entryReason:find("年卡", 1, true), "entry reason must end at a gym membership")
     local lifeBackground = {
         relationship = "single", residence = "alone", care = "none", pet = "has_pet",
     }
     assert(LifeBackgroundData.Summary(lifeBackground) == "单身 · 独居 · 无照护责任 · 有宠物")
+    local normalizedCaregiver = LifeBackgroundData.Normalize(lifeBackground, "family_caregiver")
+    assert(normalizedCaregiver.care ~= "none", "full-time caregivers must have a care responsibility")
+    local invalidSingleResidence = LifeBackgroundData.Normalize({
+        relationship = "single", residence = "with_partner", care = "none", pet = "none",
+    })
+    assert(invalidSingleResidence.residence == "alone", "single players cannot live with a partner")
+    for _ = 1, 20 do
+        local randomCaregiver = LifeBackgroundData.Random("family_caregiver")
+        assert(randomCaregiver.care ~= "none")
+        if randomCaregiver.relationship == "single" then
+            assert(randomCaregiver.residence ~= "with_partner")
+        end
+    end
     local contextualProfile = RegistrationData.BuildProfile(
         "student", "graduate_student", 1, "female", lifeBackground
     )

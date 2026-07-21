@@ -42,17 +42,44 @@ function LifeBackgroundData.Copy(background)
     }
 end
 
-function LifeBackgroundData.Random()
+function LifeBackgroundData.CareOptions(identityId)
+    if identityId == "family_caregiver" then
+        return { LifeBackgroundData.CareResponsibilities[2], LifeBackgroundData.CareResponsibilities[3] }
+    end
+    return LifeBackgroundData.CareResponsibilities
+end
+
+function LifeBackgroundData.ResidenceOptions(relationship)
+    if relationship == "single" or relationship == "divorced" then
+        return { LifeBackgroundData.Residences[1], LifeBackgroundData.Residences[3], LifeBackgroundData.Residences[4] }
+    end
+    return LifeBackgroundData.Residences
+end
+
+function LifeBackgroundData.Normalize(background, identityId)
+    local normalized = LifeBackgroundData.Copy(background)
+    if normalized and (normalized.relationship == "single" or normalized.relationship == "divorced")
+        and normalized.residence == "with_partner" then
+        normalized.residence = "alone"
+    end
+    if normalized and identityId == "family_caregiver" and normalized.care == "none" then
+        local options = LifeBackgroundData.CareOptions(identityId)
+        normalized.care = options[1].value
+    end
+    return normalized
+end
+
+function LifeBackgroundData.Random(identityId)
     local relationship = LifeBackgroundData.Relationships[math.random(1, #LifeBackgroundData.Relationships)].value
-    local residencePool = relationship == "dating" or relationship == "married"
-        and LifeBackgroundData.Residences
-        or { LifeBackgroundData.Residences[1], LifeBackgroundData.Residences[3], LifeBackgroundData.Residences[4] }
-    return {
+    local residencePool = LifeBackgroundData.ResidenceOptions(relationship)
+    local careOptions = LifeBackgroundData.CareOptions(identityId)
+    local background = {
         relationship = relationship,
         residence = residencePool[math.random(1, #residencePool)].value,
-        care = LifeBackgroundData.CareResponsibilities[math.random(1, #LifeBackgroundData.CareResponsibilities)].value,
+        care = careOptions[math.random(1, #careOptions)].value,
         pet = LifeBackgroundData.Pets[math.random(1, #LifeBackgroundData.Pets)].value,
     }
+    return background
 end
 
 function LifeBackgroundData.Summary(background)

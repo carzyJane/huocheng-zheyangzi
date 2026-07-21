@@ -15,6 +15,7 @@ end
 function GameState.CreateNew(initialWish, annualCommitment, annualRange, registration)
     registration = registration or {}
     local bodyProfile = registration.bodyProfile or {}
+    local lifeBackground = LifeBackgroundData.Normalize(registration.lifeBackground, registration.identityId)
     return {
         saveVersion = 1,
         initialized = true,
@@ -32,15 +33,16 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         identity = {
             category = registration.identityId or "student",
-            subtype = registration.specializationId or "graduate_student",
+            subtype = registration.specializationId
+                or (not registration.identityId and "graduate_student" or nil),
             displayName = registration.specializationLabel
                 and ((registration.identityLabel or "学生") .. " / " .. registration.specializationLabel)
                 or (registration.identityLabel or "学生"),
             specializationName = registration.specializationLabel,
         },
         entryReason = registration.entryReason,
-        lifeBackground = LifeBackgroundData.Copy(registration.lifeBackground),
-        lifeTags = LifeBackgroundData.Tags(registration.lifeBackground),
+        lifeBackground = lifeBackground,
+        lifeTags = LifeBackgroundData.Tags(lifeBackground),
         initialBodyRecord = bodyProfile,
 
         initialWish = initialWish,
