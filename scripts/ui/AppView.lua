@@ -6,6 +6,7 @@ local AnnualPlanModal = require("ui.AnnualPlanModal")
 local GenderSelector = require("ui.GenderSelector")
 local EntryReasonPanel = require("ui.EntryReasonPanel")
 local InitialBodyCard = require("ui.InitialBodyCard")
+local PlanActionButton = require("ui.PlanActionButton")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
@@ -488,6 +489,7 @@ local function BuildSetup(callbacks)
         local complete = selectedGender and selectedIdentity
             and (#(selectedIdentity.specializations or {}) == 0 or selectedSpecialization)
         submitButton:SetDisabled(not complete)
+        submitButton:SetOpacity(complete and 1 or 0.55)
     end
 
     local function RefreshProfile()
@@ -558,7 +560,7 @@ local function BuildSetup(callbacks)
         })
     end)
 
-    submitButton = PrimaryAction("开始制定今年健身计划  →", function(self)
+    submitButton = PlanActionButton.Build("开始制定今年健身计划  →", function(self)
         if generatedProfile then annualPlanModal:Open() end
     end, true)
 

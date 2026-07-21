@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
+local PlanActionButton = require("ui.PlanActionButton")
 
 local AnnualPlanModal = {}
 
@@ -55,6 +56,7 @@ function AnnualPlanModal.Build(onConfirm)
                     ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
                 end
                 confirmButton:SetDisabled(false)
+                confirmButton:SetOpacity(1)
             end,
         }
         table.insert(refs, { panel = row, marker = marker, text = textLabel })
@@ -73,20 +75,9 @@ function AnnualPlanModal.Build(onConfirm)
         contentGap = 10,
         children = children,
     }
-    confirmButton = UI.Button {
-        text = "登记本年度安排  →",
-        width = "100%",
-        height = 42,
-        disabled = true,
-        backgroundColor = Theme.header,
-        textColor = Theme.textOnDark,
-        borderWidth = 1,
-        borderColor = Theme.accent,
-        borderRadius = 0,
-        onClick = function(self)
+    confirmButton = PlanActionButton.Build("登记本年度安排  →", function(self)
             if selected then onConfirm(selected) end
-        end,
-    }
+        end, true)
     modal:SetFooter(UI.Panel { width = "100%", children = { confirmButton } })
     return modal
 end
