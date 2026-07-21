@@ -156,7 +156,7 @@ Definitions.ResponseEvents = {
         id = "restart_announcement",
         kind = "RESPONSE",
         title = "本月重新开始申请",
-        body = "第一周的安排被打断。你正在考虑是否宣布下周正式重新开始。",
+        body = "第一周的安排被打断。睡眠一般，但本月仍有少量可用窗口。",
         conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
         decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
         bodyAdviceSeverity = "NORMAL",

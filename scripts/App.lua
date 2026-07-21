@@ -145,6 +145,7 @@ local function Render()
             progress.tutorialCompleted = progress.discoveredHotspots.character
                 and progress.discoveredHotspots.equipment
                 and progress.discoveredHotspots.window
+            if hotspot == "character" then MonthEngine.MarkBodyAdviceViewed(state_) end
             Save()
             return progress.tutorialCompleted and not completedBefore
         end,
@@ -164,11 +165,6 @@ local function Render()
             progress.tutorialGuideCompleted = true
             Save()
             Render()
-        end,
-        onViewBodyAdvice = function()
-            if MonthEngine.MarkBodyAdviceViewed(state_) then
-                Save()
-            end
         end,
         onBeginNextYearPlan = function()
             if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN then

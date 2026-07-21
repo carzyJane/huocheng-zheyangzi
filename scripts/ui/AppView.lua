@@ -215,7 +215,6 @@ local function BuildPixelScenePanel(state, callbacks)
     end
 
     local markerRefs = {}
-    local hotspotRefs = {}
 
     local function MarkerVisible(hotspot)
         if guideActive then return tutorialStep.hotspot == hotspot end
@@ -252,22 +251,6 @@ local function BuildPixelScenePanel(state, callbacks)
             ShowObservation(observation)
         end
 
-        local hotspotPanel = hotspotRefs[hotspot]
-        if hotspotPanel then
-            hotspotPanel:SetStyle({ borderWidth = 1, borderColor = Theme.accent, opacity = 1 })
-            hotspotPanel:Animate({
-                keyframes = {
-                    [0] = { opacity = 1 },
-                    [0.8] = { opacity = 1 },
-                    [1] = { opacity = 0 },
-                },
-                duration = 0.16,
-                fillMode = "forwards",
-                onComplete = function()
-                    hotspotPanel:SetStyle({ borderWidth = 0, opacity = 1 })
-                end,
-            })
-        end
     end
 
     local function Hotspot(hotspot, label, left, top, width, height)
@@ -285,18 +268,11 @@ local function BuildPixelScenePanel(state, callbacks)
             ariaLabel = label,
             accessibilityLabel = label,
             onClick = function(self) ActivateHotspot(hotspot) end,
-            onFocus = function(self)
-                self:SetStyle({ borderWidth = 1, borderColor = Theme.accentDark })
-            end,
-            onBlur = function(self)
-                self:SetStyle({ borderWidth = 0 })
-            end,
         }
         panel.focusable = true
         function panel:OnKeyDown(key)
             if key == KEY_RETURN or key == KEY_SPACE then ActivateHotspot(hotspot) end
         end
-        hotspotRefs[hotspot] = panel
         return panel
     end
 
@@ -639,78 +615,12 @@ local function BuildRecordedEvents(state, ledger, callbacks)
     })
 end
 
-local function RelevantStatusValue(key, state, ledger)
-    if key == "BODY_RESERVE" then
-        return "身体余量", StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")
-    elseif key == "SLEEP" then
-        return "睡眠", ContextText(ledger.context.sleepQuality)
-    elseif key == "PRESSURE" then
-        return "压力", StatusText(state.visibleState.stress, "PRESSURE")
-    elseif key == "TRAINING_INERTIA" then
-        local inertia = 50 + state.tendencies.trainingStability * 4
-        return "训练惯性", inertia >= 65 and "较稳定" or (inertia >= 40 and "维持" or "容易中断")
-    elseif key == "RELATION" then
-        local relation = state.npcRelations.lin_lan
-        return "当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"
-    elseif key == "MONTH_TRAINING" then
-        local training = ledger.training
-        return "本月训练", training and (tostring(training.actualVisits) .. " 次") or "尚未结算"
-    elseif key == "ANNUAL_COMMITMENT" then
-        local commitment = ledger.annualPlan and ledger.annualPlan.commitment
-        return "年度安排", Definitions.AnnualCommitmentLabels[commitment] or "尽量保持规律"
-    elseif key == "MONTH_EXECUTION" then
-        local planned = ledger.plannedSessions or 0
-        local possible = ledger.trainingPreview and ledger.trainingPreview.maximum or 0
-        if possible >= planned then return "本月执行", "接近原安排" end
-        if possible >= planned * 0.5 then return "本月执行", "低于原安排" end
-        return "本月执行", "明显受限"
-    end
-    return nil, nil
-end
-
-local function DecisionSignalValue(key, state, ledger, event)
-    if key == "MONTH_EXECUTION" then
-        local _, value = RelevantStatusValue(key, state, ledger)
-        return "计划", value
-    elseif key == "BODY_ADVICE" then
-        return "身体", event.bodySummary or "身体仍在提供意见"
-    elseif key == "RECOVERY_STATUS" then
-        local sleep = ContextText(ledger.context.sleepQuality)
-        local pressure = StatusText(state.visibleState.stress, "PRESSURE")
-        return "状态", "睡眠" .. sleep .. "，压力" .. pressure
-    end
-    return RelevantStatusValue(key, state, ledger)
-end
-
 local function BuildResponseSection(state, ledger, event, callbacks)
     local selectedChoiceId = nil
     local submitting = false
-    local statusLabel = Label("处理状态：尚未提交", { fontSize = 10, fontColor = Theme.muted })
     local submitButton = nil
     local rows = {}
     local rowRefs = {}
-    local adviceExpanded = false
-    local adviceViewed = ledger.bodyAdviceDecisionRecord
-        and ledger.bodyAdviceDecisionRecord.viewedBodyAdviceBeforeDecision == true
-    local advicePanel = UI.Panel { width = "100%", visible = false, paddingLeft = 62, gap = 5 }
-    local bodySignalValueLabel = nil
-
-    local function UpdateBodySignalLabel()
-        if not bodySignalValueLabel then return end
-        local prefix = event.bodySummary or "身体仍在提供意见"
-        if adviceViewed then prefix = prefix .. "　已阅" end
-        bodySignalValueLabel:SetText(prefix .. "　" .. (adviceExpanded and "<" or ">"))
-    end
-
-    local function ToggleBodyAdvice()
-        adviceExpanded = not adviceExpanded
-        advicePanel:SetVisible(adviceExpanded)
-        if adviceExpanded and not adviceViewed then
-            adviceViewed = true
-            callbacks.onViewBodyAdvice()
-        end
-        UpdateBodySignalLabel()
-    end
 
     local function SelectChoice(choice, index)
         selectedChoiceId = choice.id
@@ -726,7 +636,6 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             ref.marker:SetStyle({ fontColor = selected and Theme.accent or Theme.info })
             ref.text:SetStyle({ fontColor = selected and Theme.textOnDark or Theme.text })
         end
-        statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", index))
         submitButton:SetDisabled(false)
         submitButton:SetText("提交处理意见")
         submitButton:SetStyle({
@@ -773,30 +682,6 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
     end, true)
 
-    for _, advice in ipairs(event.bodyAdvice or {}) do
-        advicePanel:AddChild(Label("· " .. advice, { fontSize = 11, fontColor = Theme.muted }))
-    end
-
-    local signalRows = {}
-    for index, key in ipairs(event.decisionSignalKeys or {}) do
-        if index > 2 then break end
-        local signalLabel, signalValue = DecisionSignalValue(key, state, ledger, event)
-        local valueLabel = Label(signalValue, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted })
-        local row = UI.Panel {
-            width = "100%", minHeight = 28, flexDirection = "row", alignItems = "center",
-            children = {
-                Label(signalLabel, { width = 58, fontSize = 10, fontColor = Theme.info }),
-                valueLabel,
-            },
-            onClick = key == "BODY_ADVICE" and function(self) ToggleBodyAdvice() end or nil,
-        }
-        if key == "BODY_ADVICE" then
-            bodySignalValueLabel = valueLabel
-        end
-        table.insert(signalRows, row)
-    end
-    UpdateBodySignalLabel()
-
     local content = {
         UI.Panel {
             width = "100%",
@@ -812,32 +697,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 },
             },
         },
-        UI.Panel {
-            width = "100%",
-            paddingVertical = 6,
-            gap = 2,
-            borderTopWidth = 1,
-            borderTopColor = Theme.line,
-            borderBottomWidth = 1,
-            borderBottomColor = Theme.line,
-            children = signalRows,
-        },
-        advicePanel,
     }
     for _, row in ipairs(rows) do
         table.insert(content, row)
     end
-    table.insert(content, UI.Panel {
-        width = "100%",
-        flexDirection = "row",
-        alignItems = "center",
-        flexWrap = "wrap",
-        gap = 8,
-        children = {
-            UI.Panel { flexGrow = 1, children = { statusLabel } },
-            submitButton,
-        },
-    })
+    table.insert(content, submitButton)
 
     return ArchiveSection("RESPONSE", ">> 待本人处理 <<", "", content, {
         backgroundColor = Theme.surface,
