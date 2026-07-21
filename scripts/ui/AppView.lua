@@ -572,7 +572,7 @@ local function BuildSetup(callbacks)
         })
     end, true)
 
-    local content = UI.Panel { width = "100%", maxWidth = 520, padding = 16, gap = 10,
+    local content = UI.Panel { width = "90%", maxWidth = 440, padding = 16, gap = 10,
         backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
         backgroundImage = "image/ui/frame-outer-96.png", backgroundFit = "sliced", backgroundSlice = { 18, 18, 18, 18 },
         children = {
@@ -588,9 +588,11 @@ local function BuildSetup(callbacks)
             statusLabel, submitButton,
         } }
 
-    return UI.Panel { width = "100%", height = "100%", backgroundColor = Theme.background, padding = 8,
+    return UI.Panel { width = "100%", height = "100%", backgroundColor = Theme.background,
+        justifyContent = "center", alignItems = "center", paddingHorizontal = 10, paddingVertical = 14,
         children = { UI.ScrollView { width = "100%", height = "100%", scrollY = true, showScrollbar = false,
-            children = { UI.Panel { width = "100%", alignItems = "center", paddingVertical = 8, children = { content } } } } } }
+            children = { UI.Panel { width = "100%", minHeight = "100%", justifyContent = "center",
+                alignItems = "center", paddingHorizontal = 8, paddingVertical = 24, children = { content } } } } } }
 end
 
 local function BuildLogEntry(event, index, state, callbacks)
