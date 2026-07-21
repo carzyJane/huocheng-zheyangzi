@@ -1,0 +1,49 @@
+local UI = require("urhox-libs/UI")
+local RegistrationData = require("data.RegistrationData")
+local Theme = require("ui.Theme")
+
+local GenderSelector = {}
+
+function GenderSelector.Build(onChange)
+    local buttons = {}
+    local control = UI.Panel {
+        flexGrow = 1,
+        height = 36,
+        flexDirection = "row",
+        gap = 5,
+    }
+
+    local function Select(value, selectedIndex)
+        for index, button in ipairs(buttons) do
+            local active = index == selectedIndex
+            button:SetStyle({
+                backgroundColor = active and Theme.headerSecondary or Theme.surface,
+                textColor = active and Theme.textOnDark or Theme.text,
+                borderColor = active and Theme.accentDark or Theme.lineStrong,
+                borderWidth = active and 2 or 1,
+            })
+        end
+        onChange(value)
+    end
+
+    for index, option in ipairs(RegistrationData.Genders) do
+        local button = UI.Button {
+            text = option.label,
+            flexGrow = 1,
+            height = 36,
+            fontSize = 11,
+            backgroundColor = Theme.surface,
+            textColor = Theme.text,
+            borderWidth = 1,
+            borderColor = Theme.lineStrong,
+            borderRadius = 0,
+            onClick = function(self) Select(option.value, index) end,
+        }
+        table.insert(buttons, button)
+        control:AddChild(button)
+    end
+
+    return control
+end
+
+return GenderSelector

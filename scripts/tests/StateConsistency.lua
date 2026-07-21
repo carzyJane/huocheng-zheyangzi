@@ -26,6 +26,7 @@ end
 
 function StateConsistency.Run()
     assert(#RegistrationData.Identities == 6, "registration must expose six identity groups")
+    assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
     local roleCount = 0
     for _, identity in ipairs(RegistrationData.Identities) do
         roleCount = roleCount + math.max(1, #(identity.specializations or {}))

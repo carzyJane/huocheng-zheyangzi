@@ -77,14 +77,20 @@ local function BodyTypeLabel(scores, gender)
     if muscle < 30 then
         if size < 35 and fat < 30 then return "皮包骨" end
         if size < 65 and fat >= 35 and belly >= 60 then
-            return gender == "female" and "藏肚小美" or "藏肚小帅"
+            if gender == "female" then return "藏肚小美" end
+            if gender == "male" then return "藏肚小帅" end
+            return "藏肚人类"
         end
         if size < 35 and fat >= 30 then return "泡芙人" end
         if size < 65 then return "松软人类" end
         return "肉弹"
     end
     if muscle < 50 then
-        if size < 35 and fat < 45 then return gender == "female" and "薄肌小美" or "薄肌小帅" end
+        if size < 35 and fat < 45 then
+            if gender == "female" then return "薄肌小美" end
+            if gender == "male" then return "薄肌小帅" end
+            return "薄肌人类"
+        end
         if size < 65 then return "练过一点" end
         return "厚实选手"
     end

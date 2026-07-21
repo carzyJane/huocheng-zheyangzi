@@ -1,11 +1,12 @@
 local UI = require("urhox-libs/UI")
 local App = require("App")
+local GameUITheme = require("ui.GameUITheme")
 
 function Start()
     graphics.windowTitle = "人生运行管理系统"
 
     UI.Init({
-        theme = "default-dark",
+        theme = GameUITheme,
         fonts = {
             {
                 family = "sans",

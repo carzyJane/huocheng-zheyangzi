@@ -3,6 +3,7 @@ local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
 local AnnualPlanModal = require("ui.AnnualPlanModal")
+local GenderSelector = require("ui.GenderSelector")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
@@ -529,15 +530,11 @@ local function BuildSetup(callbacks)
         } }
     end
 
-    local genderDropdown = UI.Dropdown {
-        flexGrow = 1, height = 36, options = RegistrationData.Genders, placeholder = "请选择性别",
-        borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
-        onChange = function(_, value, option)
-            selectedGender = value
-            if selectedIdentity then RefreshProfile() end
-            UpdateValidation()
-        end,
-    }
+    local genderControl = GenderSelector.Build(function(value)
+        selectedGender = value
+        if selectedIdentity then RefreshProfile() end
+        UpdateValidation()
+    end)
     local identityDropdown = UI.Dropdown {
         flexGrow = 1, height = 36, options = RegistrationData.Identities, placeholder = "请选择当前身份",
         borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
@@ -605,7 +602,7 @@ local function BuildSetup(callbacks)
             Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
             Label("新建本人档案", { fontSize = 20 }), Divider(Theme.lineStrong),
             Label("01 身份登记", { fontSize = 12, fontColor = Theme.info }),
-            FormRow("性别", genderDropdown), FormRow("当前身份", identityDropdown), specializationPanel,
+            FormRow("性别", genderControl), FormRow("当前身份", identityDropdown), specializationPanel,
             Divider(Theme.line), Label("02 初始身体档案", { fontSize = 12, fontColor = Theme.info }),
             StatRow("健康", healthBar, healthValue), StatRow("精力", energyBar, energyValue), StatRow("压力", stressBar, stressValue),
             TextRow("体型", bodyTypeLabel), TextRow("力量", strengthLabel), TextRow("耐力", enduranceLabel),

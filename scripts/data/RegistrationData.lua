@@ -1,8 +1,9 @@
 local RegistrationData = {}
 
 RegistrationData.Genders = {
-    { value = "female", label = "女性" },
     { value = "male", label = "男性" },
+    { value = "female", label = "女性" },
+    { value = "nonbinary", label = "非二元" },
 }
 
 RegistrationData.Identities = {
@@ -87,9 +88,11 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
     local energy = clamp(base.energy + (adjustment.energy or 0))
     local stress = clamp(base.stress + (adjustment.stress or 0))
     local reasons = RegistrationData.EntryReasons[identityId]
+    local slimTrainedLabel = gender == "female" and "薄肌小美"
+        or (gender == "male" and "薄肌小帅" or "薄肌人类")
     local bodyTypes = {
-        office_worker = "泡芙人", student = gender == "male" and "薄肌小帅" or "薄肌小美",
-        public_institution = "松软人类", platform_worker = gender == "male" and "薄肌小帅" or "薄肌小美",
+        office_worker = "泡芙人", student = slimTrainedLabel,
+        public_institution = "松软人类", platform_worker = slimTrainedLabel,
         family_caregiver = "松软人类", freelancer = "泡芙人",
     }
     return {
