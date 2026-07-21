@@ -5,6 +5,7 @@ import zlib
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent
+SCENE_OUT = OUT / "scene"
 
 COLORS = {
     "black": (12, 15, 13, 255),
@@ -132,6 +133,105 @@ def gym_scene():
     c.save(OUT / "pixel-gym-scene.png")
 
 
+def _transparent_scene():
+    return Canvas(780, 300, (0, 0, 0, 0))
+
+
+def _draw_window(c, sky, skyline, lit=False, rain=False):
+    c.rect(248, 38, 436, 162, sky)
+    c.rect(248, 148, 436, 52, skyline)
+    buildings = [(270, 116, 42, 84), (320, 92, 52, 108), (386, 128, 34, 72),
+                 (470, 108, 62, 92), (548, 126, 42, 74), (604, 88, 54, 112)]
+    shades = [COLORS["info"], COLORS["line"], COLORS["success"], COLORS["line"], COLORS["info"], COLORS["line"]]
+    for i, (x, y, w, h) in enumerate(buildings):
+        c.rect(x, y, w, h, shades[i])
+        if lit:
+            for wy in range(y + 9, y + h - 5, 14):
+                for wx in range(x + 7, x + w - 4, 13):
+                    c.rect(wx, wy, 4, 5, COLORS["accent"])
+    if rain:
+        for x in range(258, 680, 24):
+            c.line(x, 48 + (x % 17), x - 8, 70 + (x % 17), COLORS["paper3"], 2)
+
+
+def scene_layers():
+    SCENE_OUT.mkdir(parents=True, exist_ok=True)
+
+    base = _transparent_scene()
+    base.rect(0, 0, 780, 300, COLORS["header"])
+    base.rect(12, 12, 756, 248, COLORS["line"])
+    base.rect(20, 20, 740, 232, COLORS["text"])
+    base.rect(240, 30, 452, 178, COLORS["strong"])
+    base.rect(248, 38, 436, 162, (0, 0, 0, 0))
+    base.rect(386, 38, 7, 162, COLORS["strong"])
+    base.rect(532, 38, 7, 162, COLORS["strong"])
+    base.rect(248, 194, 436, 6, COLORS["strong"])
+    base.rect(16, 218, 748, 34, COLORS["black"])
+    for x in range(70, 750, 70):
+        base.rect(x, 218, 2, 34, (52, 58, 52, 255))
+    base.rect(16, 235, 748, 2, (52, 58, 52, 255))
+    base.rect(346, 226, 86, 12, COLORS["strong"])
+    base.rect(28, 266, 724, 22, COLORS["header"])
+    base.rect(36, 272, 180, 4, COLORS["success"])
+    base.rect(36, 280, 112, 3, COLORS["line"])
+    base.save(SCENE_OUT / "scene-base.png")
+
+    windows = {
+        "sunny": ((205, 219, 210, 255), (134, 163, 154, 255), False, False),
+        "overcast": ((154, 177, 168, 255), (104, 132, 122, 255), False, False),
+        "rainy": ((113, 137, 135, 255), (79, 103, 94, 255), False, True),
+        "night": ((28, 48, 55, 255), (23, 43, 37, 255), True, False),
+    }
+    for name, args in windows.items():
+        layer = _transparent_scene()
+        _draw_window(layer, *args)
+        layer.save(SCENE_OUT / f"window-{name}.png")
+
+    equipment = _transparent_scene()
+    equipment.rect(34, 38, 150, 172, COLORS["header2"])
+    equipment.rect(48, 48, 12, 146, COLORS["black"])
+    equipment.rect(154, 48, 12, 146, COLORS["black"])
+    equipment.rect(48, 72, 118, 8, COLORS["accent"])
+    equipment.rect(48, 132, 118, 8, COLORS["line"])
+    for cx in (78, 136):
+        equipment.circle(cx, 106, 20, COLORS["info"])
+        equipment.circle(cx, 106, 13, COLORS["text"])
+    equipment.rect(58, 164, 96, 15, COLORS["text"])
+    equipment.rect(76, 179, 12, 38, COLORS["strong"])
+    equipment.rect(130, 179, 12, 38, COLORS["strong"])
+    equipment.rect(702, 44, 38, 166, COLORS["header2"])
+    equipment.rect(712, 58, 8, 134, COLORS["black"])
+    equipment.rect(696, 72, 50, 8, COLORS["accent"])
+    equipment.save(SCENE_OUT / "equipment-default.png")
+
+    traces = _transparent_scene()
+    traces.pixels = [pixel[:] for pixel in equipment.pixels]
+    traces.rect(176, 188, 18, 28, COLORS["accent"])
+    traces.rect(179, 181, 12, 8, COLORS["paper3"])
+    traces.circle(680, 222, 13, COLORS["line"])
+    traces.circle(680, 222, 7, COLORS["text"])
+    traces.rect(650, 228, 58, 5, COLORS["accent"])
+    traces.save(SCENE_OUT / "equipment-with-items.png")
+
+    def draw_person(name, head_x, head_y, body_x, body_y, tired=False, waist=False):
+        person = _transparent_scene()
+        person.rect(362, 180, 54, 48, COLORS["header2"])
+        person.rect(354, 188, 12, 46, COLORS["accent"])
+        person.rect(412, 188, 12, 46, COLORS["accent"])
+        person.rect(head_x, head_y, 26, 18, COLORS["black"])
+        person.rect(body_x, body_y, 38, 42, COLORS["text"])
+        if tired:
+            person.rect(body_x - 10, body_y + 12, 14, 8, COLORS["info"])
+        if waist:
+            person.rect(body_x + 30, body_y + 22, 18, 7, COLORS["accent"])
+        person.save(SCENE_OUT / f"character-{name}.png")
+
+    draw_person("neutral", 376, 134, 370, 144)
+    draw_person("tired", 388, 145, 374, 158, tired=True)
+    draw_person("waist-pain", 376, 134, 370, 144, waist=True)
+    _transparent_scene().save(SCENE_OUT / "character-empty.png")
+
+
 def frames():
     c = Canvas(96, 96, COLORS["header"])
     c.rect(3, 3, 90, 90, COLORS["header2"])
@@ -203,6 +303,7 @@ def icons():
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     gym_scene()
+    scene_layers()
     frames()
     textures()
     icons()

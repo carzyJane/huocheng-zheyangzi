@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
+local MonthlyScene = require("ui.MonthlyScene")
 
 local AppView = {}
 
@@ -17,12 +18,17 @@ local NPC_LINKS = {
     { id = "lin_lan", name = "林岚" },
 }
 
-local function NpcLinkedText(text, props, callbacks)
-    props = props or {}
+local function DecorateNpcLinks(text)
     local content = text or ""
     for _, npc in ipairs(NPC_LINKS) do
         content = content:gsub(npc.name, '<link url="npc:' .. npc.id .. '">' .. npc.name .. '</link>')
     end
+    return content
+end
+
+local function NpcLinkedText(text, props, callbacks)
+    props = props or {}
+    local content = DecorateNpcLinks(text)
     props.content = content
     props.fontColor = props.fontColor or Theme.text
     props.linkColor = Theme.accent
@@ -172,34 +178,71 @@ local function BuildArchiveHeader(state)
     }
 end
 
-local function BuildPixelScenePanel()
+local function BuildPixelScenePanel(state, callbacks)
+    local scene = MonthlyScene.Resolve(state)
+    local narration = NpcLinkedText(scene.observations.defaultNarration, {
+        width = "100%",
+        fontSize = 9,
+        fontColor = Theme.textOnDark,
+        lineHeight = 1.15,
+    }, callbacks)
+
+    local function ShowObservation(text)
+        narration:SetContent(DecorateNpcLinks(text))
+    end
+
+    local function SceneLayer(path)
+        return UI.Panel {
+            position = "absolute",
+            left = 0,
+            right = 0,
+            top = 0,
+            bottom = 0,
+            backgroundImage = path,
+            backgroundFit = "fill",
+        }
+    end
+
+    local function Hotspot(left, top, width, height, observation)
+        return UI.Panel {
+            position = "absolute",
+            left = left,
+            top = top,
+            width = width,
+            height = height,
+            backgroundColor = { 0, 0, 0, 0 },
+            onClick = function(self) ShowObservation(observation) end,
+        }
+    end
+
     return UI.Panel {
         width = "100%",
         aspectRatio = 780 / 300,
         minHeight = 118,
         backgroundColor = Theme.header,
-        backgroundImage = "image/ui/pixel-gym-scene.png",
-        backgroundFit = "fill",
         borderWidth = 2,
         borderColor = Theme.lineStrong,
         borderRadius = 2,
         overflow = "hidden",
         children = {
+            SceneLayer(scene.assets.window),
+            SceneLayer(scene.assets.base),
+            SceneLayer(scene.assets.equipment),
+            SceneLayer(scene.assets.character),
+            Hotspot("31%", "8%", "57%", "58%", scene.observations.windowObservation),
+            Hotspot("2%", "10%", "28%", "64%", scene.observations.equipmentObservation),
+            Hotspot("43%", "38%", "15%", "43%", scene.observations.characterObservation),
             UI.Panel {
                 position = "absolute",
                 left = 0,
                 right = 0,
                 bottom = 0,
-                height = 26,
+                minHeight = 42,
                 justifyContent = "center",
                 paddingHorizontal = 9,
+                paddingVertical = 4,
                 backgroundColor = Theme.header,
-                children = {
-                    Label("论文没有进展。肩部成果已通过肉眼评审。", {
-                        fontSize = 10,
-                        fontColor = Theme.textOnDark,
-                    }),
-                },
+                children = { narration },
             },
         },
     }
@@ -373,11 +416,6 @@ local function BuildLogEntry(event, index, state, callbacks)
                         gap = 8,
                         children = {
                             Label(event.title, { flexGrow = 1, fontSize = 13 }),
-                            Label(event.status or "已记录", {
-                                fontSize = 9,
-                                fontColor = Theme.success,
-                                textAlign = "right",
-                            }),
                         },
                     },
                     NpcLinkedText(event.body, { fontSize = 12, fontColor = Theme.muted }, callbacks),
@@ -609,7 +647,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         },
     })
 
-    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", "RSP-04-003", content, {
+    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
@@ -624,7 +662,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
-    return ArchiveSection("RESPONSE", ">> 处理结果 <<", "RSP-04-003", {
+    return ArchiveSection("RESPONSE", ">> 处理结果 <<", {
         NpcLinkedText(result[1], { fontSize = 18 }, callbacks),
         NpcLinkedText(result[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
         Divider(Theme.lineStrong),
@@ -740,13 +778,13 @@ local function BuildMonthPage(state, callbacks)
 
     if state.phase == "MONTH_RESULT" then
         return {
-            BuildPixelScenePanel(),
+            BuildPixelScenePanel(state, callbacks),
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel() }
+    local children = { BuildPixelScenePanel(state, callbacks) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
