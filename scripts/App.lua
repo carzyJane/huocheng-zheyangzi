@@ -5,6 +5,7 @@ local MonthEngine = require("simulation.MonthEngine")
 local AppView = require("ui.AppView")
 local MonthlyScene = require("ui.MonthlyScene")
 local UnifiedState = require("core.UnifiedState")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 
 local App = {}
 
@@ -101,6 +102,19 @@ local function Render()
         end,
         onNavigate = function(pageId)
             state_.currentPage = pageId
+            if pageId == "LOCATIONS" then HealthLocationEngine.EnsureMonth(state_) end
+            Save()
+            Render()
+        end,
+        onResolveHealthLocation = function(locationId, choiceId)
+            local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)
+            if result then
+                SyncSceneObservationState()
+                Save()
+            end
+            return result
+        end,
+        onRefresh = function()
             Save()
             Render()
         end,
@@ -244,6 +258,7 @@ function App.Start()
     end
     if state_ and state_.initialized then
         EnsureSceneObservationProgress()
+        HealthLocationEngine.EnsureMonth(state_)
         SyncSceneObservationState()
         Save()
     end

@@ -11,17 +11,35 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function SmallButton(text, onClick, trailingIcon)
-    if trailingIcon then
+local function SmallButton(text, onClick, showRerollIcon)
+    if showRerollIcon then
         return UI.Panel {
-            height = 32, paddingHorizontal = 10, flexDirection = "row",
-            alignItems = "center", justifyContent = "center", gap = 5,
-            backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong,
+            height = 32,
+            paddingHorizontal = 10,
+            flexDirection = "row",
+            alignItems = "center",
+            justifyContent = "center",
+            gap = 6,
+            backgroundColor = Theme.surface,
+            borderWidth = 1,
+            borderColor = Theme.lineStrong,
+            borderRadius = 0,
+            onClick = onClick,
             children = {
                 Label(text, { fontSize = 10 }),
-                Label(trailingIcon, { fontSize = 12, fontColor = Theme.accentDark }),
+                UI.Panel {
+                    width = 14,
+                    height = 14,
+                    alignItems = "center",
+                    justifyContent = "center",
+                    borderWidth = 1,
+                    borderColor = Theme.accentDark,
+                    backgroundColor = Theme.accentSoft,
+                    children = {
+                        Label("R", { fontSize = 8, fontColor = Theme.accentDark, textAlign = "center" }),
+                    },
+                },
             },
-            onClick = onClick,
         }
     end
     return UI.Button {
@@ -104,7 +122,7 @@ function LifeBackgroundEditor.Build(onChange)
     generatedArea = UI.Panel { width = "100%", gap = 7, visible = false, children = {
         summaryLabel,
         UI.Panel { width = "100%", flexDirection = "row", gap = 8, children = {
-            SmallButton("换一组", Generate, "⟳"), SmallButton("自行调整", OpenEditor),
+            SmallButton("换一组", Generate, true), SmallButton("自行调整", OpenEditor),
         } },
     } }
     randomButton = SmallButton("随机生成", Generate)

@@ -3,6 +3,7 @@ local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 
 local MonthEngine = {}
 
@@ -190,6 +191,7 @@ function MonthEngine.PrepareMonth(state)
     ledger.context.recoveryCondition = current.health
     ledger.responseEvent = SelectResponseEvent(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
+    HealthLocationEngine.GenerateMonth(state, ledger)
 
     state.currentLedger = ledger
     state.phase = "MONTH_ACTIVE"
@@ -229,6 +231,9 @@ local function SimulateTraining(state, ledger)
     local context = ledger.context
     local preview = ledger.trainingPreview
     local availableWindows = math.random(preview.minimum, math.max(preview.minimum, preview.maximum))
+    if ledger.facts.LOCATION_TRAINING_WINDOW_SPENT then
+        availableWindows = math.max(0, availableWindows - 1)
+    end
     local outcome = ledger.responseOutcome or {}
     local reservedWindow = outcome.reservedWindow or 0
     availableWindows = math.max(availableWindows, reservedWindow)
@@ -762,6 +767,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         visibleAfterChoice = CaptureVisibleState(state)
     end
 
+    HealthLocationEngine.SettleUnprocessed(state, ledger)
     SimulateTraining(state, ledger)
     SettleMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)

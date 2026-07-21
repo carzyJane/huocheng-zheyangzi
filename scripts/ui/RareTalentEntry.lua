@@ -30,11 +30,16 @@ function RareTalentEntry.Build(onChange)
         local entryText = current and ("稀有天赋 · " .. current.name) or "稀有天赋"
         entryButton:SetText(entryText)
         remainingLabel:SetText(string.format("本档案剩余免费次数：%d / %d", remaining, RareTalentData.MaxFreeDraws))
-        drawButton:SetText(current and string.format("再抽一次（剩余 %d 次）", remaining)
-            or string.format("免费抽取（剩余 %d 次）", remaining))
         local exhausted = remaining <= 0
+        if exhausted then
+            drawButton:SetText("免费次数已用完")
+        else
+            drawButton:SetText(current and string.format("再抽一次（剩余 %d 次）", remaining)
+                or string.format("免费抽取（剩余 %d 次）", remaining))
+        end
+        drawButton:SetStyle({ width = "100%" })
         drawButton:SetDisabled(exhausted)
-        drawButton:SetOpacity(exhausted and 0.5 or 1)
+        drawButton:SetOpacity(1)
     end
 
     local function DrawTalent()
@@ -53,10 +58,10 @@ function RareTalentEntry.Build(onChange)
 
     entryButton = UI.Button {
         text = "稀有天赋",
-        minHeight = 30,
+        height = 25,
         maxWidth = 210,
-        paddingHorizontal = 10,
-        fontSize = 10,
+        paddingHorizontal = 7,
+        fontSize = 9,
         backgroundColor = Theme.accentSoft,
         hoverBackgroundColor = Theme.surfaceRaised,
         pressedBackgroundColor = Theme.surfaceMuted,

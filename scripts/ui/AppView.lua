@@ -11,6 +11,7 @@ local LifeBackgroundEditor = require("ui.LifeBackgroundEditor")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
+local HealthLocationsPage = require("ui.HealthLocationsPage")
 
 local AppView = {}
 
@@ -1020,50 +1021,6 @@ local function BuildMonthPage(state, callbacks)
     return children
 end
 
-local function BuildLocationsPage(state)
-    local entries = {
-        Label("地点不是行动地图，而是本月生活的不同部门。", {
-            fontSize = 12,
-            fontColor = Theme.muted,
-        }),
-    }
-    for index, location in ipairs(Definitions.Locations) do
-        local detail = location.description
-        if location.id == "GYM" and state.currentLedger and state.currentLedger.training then
-            detail = detail .. "　本月已出现 " .. tostring(state.currentLedger.training.actualVisits) .. " 次。"
-        elseif location.id == "GYM" and state.currentLedger then
-            detail = detail .. string.format("　预计出现 %d ～ %d 次。", state.currentLedger.trainingPreview.minimum, state.currentLedger.trainingPreview.maximum)
-        end
-        table.insert(entries, UI.Panel {
-            width = "100%",
-            paddingVertical = 12,
-            paddingLeft = 11,
-            gap = 5,
-            borderLeftWidth = 2,
-            borderLeftColor = index == 2 and Theme.success or Theme.lineStrong,
-            children = {
-                UI.Panel {
-                    width = "100%",
-                    flexDirection = "row",
-                    children = {
-                        Label(string.format("%02d  %s", index, location.name), { flexGrow = 1, fontSize = 15 }),
-                        Label(location.baseStatus, { fontSize = 10, fontColor = Theme.success }),
-                    },
-                },
-                Label(detail, { fontSize = 13, fontColor = Theme.muted }),
-            },
-        })
-        if index < #Definitions.Locations then
-            table.insert(entries, Divider(Theme.line))
-        end
-    end
-    return {
-        ArchiveSection("LOCATION INDEX", "本月可用地点", string.format("%02d ENTRIES", #Definitions.Locations), entries, {
-            backgroundColor = Theme.background,
-        }),
-    }
-end
-
 local function BuildProfilePage(state, callbacks)
     local npcConfigs = {
         lin_wen = { name = "林稳", code = "NPC-001", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
@@ -1396,20 +1353,23 @@ function AppView.Build(state, callbacks)
     end
 
     local pageChildren = nil
+    local pageOverlay = nil
     if state.currentPage == "LOCATIONS" then
-        pageChildren = BuildLocationsPage(state)
+        pageChildren, pageOverlay = HealthLocationsPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
         pageChildren = BuildProfilePage(state, callbacks)
     else
         pageChildren = BuildMonthPage(state, callbacks)
     end
-    table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
-        fontSize = 9,
-        fontColor = Theme.disabled,
-        textAlign = "right",
-        marginTop = 6,
-        marginBottom = 10,
-    }))
+    if state.currentPage ~= "LOCATIONS" then
+        table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
+            fontSize = 9,
+            fontColor = Theme.disabled,
+            textAlign = "right",
+            marginTop = 6,
+            marginBottom = 10,
+        }))
+    end
 
     ---@type Modal
     local nextYearPlanModal = nil
@@ -1471,7 +1431,7 @@ function AppView.Build(state, callbacks)
                     },
                 },
             },
-            nextYearPlanModal,
+            pageOverlay or nextYearPlanModal,
         },
     }
 end

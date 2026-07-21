@@ -6,6 +6,7 @@ local LifeBackgroundData = require("data.LifeBackgroundData")
 local GameState = require("core.GameState")
 local ConditionEvaluator = require("core.ConditionEvaluator")
 local RareTalentData = require("data.RareTalentData")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 
 local StateConsistency = {}
 
@@ -35,6 +36,27 @@ function StateConsistency.Run()
     assert(talentWeight == 100, "rare talent weights must total one hundred")
     assert(RareTalentData.Draw(1).id == "muscle_local_cache")
     assert(RareTalentData.Draw(100).id == "emergency_body_battery")
+    local locationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 56, energy = 43, stress = 74 },
+    })
+    locationState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    local locations = HealthLocationEngine.GenerateMonth(locationState, locationState.currentLedger)
+    assert(#locations == 3, "each month must expose exactly three health locations")
+    for _, location in ipairs(locations) do
+        assert(#location.signals <= 2 and #location.impacts <= 3)
+    end
+    local locationResult = HealthLocationEngine.Resolve(locationState, "ACTIVITY", "planned_training")
+    assert(locationResult and locationState.currentLedger.healthLocationHandledId == "ACTIVITY")
+    assert(locations[1].locked and locations[3].locked, "unselected locations must lock immediately")
+    assert(HealthLocationEngine.Resolve(locationState, "LOAD", "leave_to_sleep") == nil,
+        "only one health location may be handled per month")
+    local stressBeforeAuto = locationState.liveState.stress
+    HealthLocationEngine.SettleUnprocessed(locationState, locationState.currentLedger)
+    assert(locationState.liveState.stress == math.min(100, stressBeforeAuto + 2))
     assert(#RegistrationData.Identities == 6, "registration must expose six identity groups")
     assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
     local roleCount = 0
