@@ -1,4 +1,5 @@
 local LifeBackgroundData = require("data.LifeBackgroundData")
+local RareTalentData = require("data.RareTalentData")
 
 local GameState = {}
 
@@ -44,6 +45,11 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         lifeBackground = lifeBackground,
         lifeTags = LifeBackgroundData.Tags(lifeBackground),
         initialBodyRecord = bodyProfile,
+        rareTalent = RareTalentData.Copy(registration.rareTalent),
+        rareTalentDrawsRemaining = math.max(0, math.min(
+            RareTalentData.MaxFreeDraws,
+            registration.rareTalentDrawsRemaining or RareTalentData.MaxFreeDraws
+        )),
 
         initialWish = initialWish,
         annualPlans = {

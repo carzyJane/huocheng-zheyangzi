@@ -470,6 +470,7 @@ end
 
 local function BuildSetup(callbacks)
     local selectedGender, selectedIdentity, selectedSpecialization, selectedLifeBackground = nil, nil, nil, nil
+    local selectedRareTalent, rareTalentDrawsRemaining = nil, 10
     local entryReasonIndex = 1
     local generatedProfile = nil
     local statusLabel = Label("处理状态：尚未选择性别", { fontSize = 10, fontColor = Theme.muted })
@@ -478,7 +479,10 @@ local function BuildSetup(callbacks)
     local specializationDropdown = nil
     ---@type fun(value: string)|nil
     local setLifeBackgroundIdentity = nil
-    local bodyCard, updateBodyCard = InitialBodyCard.Build()
+    local bodyCard, updateBodyCard, rareTalentModal = InitialBodyCard.Build(function(talent, remaining)
+        selectedRareTalent = talent
+        rareTalentDrawsRemaining = remaining
+    end)
     local reasonPanel, setReasonContent = EntryReasonPanel.Build()
 
     local function UpdateValidation()
@@ -572,6 +576,8 @@ local function BuildSetup(callbacks)
             bodyProfile = generatedProfile,
             entryReason = generatedProfile.entryReason,
             lifeBackground = lifeBackground,
+            rareTalent = selectedRareTalent,
+            rareTalentDrawsRemaining = rareTalentDrawsRemaining,
         })
     end)
 
@@ -633,6 +639,7 @@ local function BuildSetup(callbacks)
             },
             annualPlanModal,
             lifeBackgroundModal,
+            rareTalentModal,
         },
     }
 end

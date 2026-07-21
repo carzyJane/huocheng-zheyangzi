@@ -1,0 +1,134 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local RareTalentData = require("data.RareTalentData")
+
+local RareTalentEntry = {}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+function RareTalentEntry.Build(onChange)
+    local current = nil
+    local remaining = RareTalentData.MaxFreeDraws
+    local modal = nil
+    local resultArea = nil
+    local introArea = nil
+    local nameLabel = Label("", { fontSize = 15, whiteSpace = "normal" })
+    local rarityLabel = Label("", { fontSize = 9, fontColor = Theme.accentDark })
+    local descriptionLabel = Label("", { fontSize = 11, whiteSpace = "normal" })
+    local effectLabel = Label("", { fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal" })
+    local remainingLabel = Label("", { fontSize = 9, fontColor = Theme.info })
+    local drawButton = nil
+    local entryButton = nil
+
+    local function RefreshButtons()
+        local entryText = current and ("稀有天赋 · " .. current.name) or "稀有天赋"
+        entryButton:SetText(entryText)
+        remainingLabel:SetText(string.format("本档案剩余免费次数：%d / %d", remaining, RareTalentData.MaxFreeDraws))
+        drawButton:SetText(current and string.format("再抽一次（剩余 %d 次）", remaining)
+            or string.format("免费抽取（剩余 %d 次）", remaining))
+        local exhausted = remaining <= 0
+        drawButton:SetDisabled(exhausted)
+        drawButton:SetOpacity(exhausted and 0.5 or 1)
+    end
+
+    local function DrawTalent()
+        if remaining <= 0 then return end
+        remaining = remaining - 1
+        current = RareTalentData.Copy(RareTalentData.Draw())
+        nameLabel:SetText("你获得了：" .. current.name)
+        rarityLabel:SetText(current.rarity)
+        descriptionLabel:SetText(current.description)
+        effectLabel:SetText(current.effect)
+        introArea:SetVisible(false)
+        resultArea:SetVisible(true)
+        RefreshButtons()
+        if onChange then onChange(RareTalentData.Copy(current), remaining) end
+    end
+
+    entryButton = UI.Button {
+        text = "稀有天赋",
+        minHeight = 30,
+        maxWidth = 210,
+        paddingHorizontal = 10,
+        fontSize = 10,
+        backgroundColor = Theme.accentSoft,
+        hoverBackgroundColor = Theme.surfaceRaised,
+        pressedBackgroundColor = Theme.surfaceMuted,
+        textColor = Theme.text,
+        borderWidth = 1,
+        borderColor = Theme.accentDark,
+        borderRadius = 0,
+        onClick = function() modal:Open() end,
+    }
+
+    introArea = UI.Panel {
+        width = "100%", gap = 8,
+        children = {
+            Label("从 12 种稀有天赋中随机获得 1 种。", { fontSize = 12 }),
+            Label("同时只能拥有一种。再次抽取会立即替换当前天赋。", {
+                fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal",
+            }),
+        },
+    }
+    resultArea = UI.Panel {
+        width = "100%", gap = 8, visible = false,
+        children = {
+            rarityLabel, nameLabel, descriptionLabel,
+            UI.Panel {
+                width = "100%", padding = 10,
+                backgroundColor = Theme.surfaceRaised,
+                borderLeftWidth = 3, borderLeftColor = Theme.accentDark,
+                children = { effectLabel },
+            },
+        },
+    }
+
+    drawButton = UI.Button {
+        text = "免费抽取（剩余 10 次）",
+        width = "100%",
+        minHeight = 38,
+        fontSize = 11,
+        backgroundColor = Theme.header,
+        hoverBackgroundColor = Theme.headerSecondary,
+        textColor = Theme.textOnDark,
+        borderWidth = 1,
+        borderColor = Theme.accent,
+        borderRadius = 0,
+        onClick = DrawTalent,
+    }
+
+    modal = UI.Modal {
+        title = "稀有天赋",
+        size = "md",
+        isOpen = false,
+        closeOnOverlay = true,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 12,
+        children = { introArea, resultArea, remainingLabel, drawButton },
+    }
+    modal:SetFooter(UI.Panel {
+        width = "100%", alignItems = "flex-end",
+        children = {
+            UI.Button {
+                text = "保留并关闭", width = 108, height = 34, fontSize = 10,
+                backgroundColor = Theme.surface, textColor = Theme.text,
+                borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
+                onClick = function() modal:Close() end,
+            },
+        },
+    })
+    RefreshButtons()
+
+    return entryButton, modal
+end
+
+return RareTalentEntry

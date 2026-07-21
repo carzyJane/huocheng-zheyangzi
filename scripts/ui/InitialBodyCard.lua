@@ -1,5 +1,6 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local RareTalentEntry = require("ui.RareTalentEntry")
 
 local InitialBodyCard = {}
 
@@ -33,7 +34,7 @@ local function ImpressionCell(labelText, valueLabel)
     }
 end
 
-function InitialBodyCard.Build()
+function InitialBodyCard.Build(onRareTalentChange)
     local healthValue = Label("--", { width = 24, fontSize = 10 })
     local energyValue = Label("--", { width = 24, fontSize = 10 })
     local stressValue = Label("--", { width = 24, fontSize = 10 })
@@ -44,6 +45,7 @@ function InitialBodyCard.Build()
     local strengthLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local enduranceLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local tagsPanel = UI.Panel { width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 6 }
+    local rareTalentButton, rareTalentModal = RareTalentEntry.Build(onRareTalentChange)
 
     local card = UI.Panel {
         width = "100%", padding = 14, gap = 12,
@@ -60,9 +62,13 @@ function InitialBodyCard.Build()
                 ImpressionCell("力量", strengthLabel),
                 ImpressionCell("耐力", enduranceLabel),
             } },
-            UI.Panel { width = "100%", gap = 6, children = {
-                Label("身体备注", { fontSize = 9, fontColor = Theme.info }),
-                tagsPanel,
+            UI.Panel { width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 10,
+                alignItems = "flex-end", children = {
+                UI.Panel { flexGrow = 1, minWidth = 180, gap = 6, children = {
+                    Label("身体备注", { fontSize = 9, fontColor = Theme.info }),
+                    tagsPanel,
+                } },
+                rareTalentButton,
             } },
         },
     }
@@ -84,7 +90,7 @@ function InitialBodyCard.Build()
         end
     end
 
-    return card, Update
+    return card, Update, rareTalentModal
 end
 
 return InitialBodyCard

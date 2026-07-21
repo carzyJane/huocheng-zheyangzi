@@ -5,6 +5,7 @@ local RegistrationData = require("data.RegistrationData")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local GameState = require("core.GameState")
 local ConditionEvaluator = require("core.ConditionEvaluator")
+local RareTalentData = require("data.RareTalentData")
 
 local StateConsistency = {}
 
@@ -28,6 +29,12 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
+    local talentWeight = 0
+    for _, talent in ipairs(RareTalentData.Items) do talentWeight = talentWeight + talent.weight end
+    assert(talentWeight == 100, "rare talent weights must total one hundred")
+    assert(RareTalentData.Draw(1).id == "muscle_local_cache")
+    assert(RareTalentData.Draw(100).id == "emergency_body_battery")
     assert(#RegistrationData.Identities == 6, "registration must expose six identity groups")
     assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
     local roleCount = 0
