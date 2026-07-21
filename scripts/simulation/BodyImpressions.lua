@@ -5,17 +5,22 @@ local BodyImpressions = {}
 local BUFFER = 3
 
 local DESCRIPTIONS = {
-    ["肌肉战神"] = "训练痕迹已经不再试图保持低调。",
-    ["厚实猛女"] = "体格很有分量，力量感也没有缺席。",
-    ["厚实猛男"] = "体格很有分量，力量感也没有缺席。",
-    ["结实小美"] = "身体轮廓已经开始认真对待训练。",
-    ["结实小帅"] = "身体轮廓已经开始认真对待训练。",
-    ["圆润小美"] = "身体保留了较充足的生活储备。",
-    ["圆润小帅"] = "身体保留了较充足的生活储备。",
+    ["皮包骨"] = "整体脂肪和肌肉都不多，身体保持了非常精简的配置。",
+    ["泡芙人"] = "穿衣看着偏瘦，身体内部仍保留了一些松软内容。",
+    ["藏肚小美"] = "穿衣服显瘦，腹部对此持有不同意见。",
+    ["藏肚小帅"] = "穿衣服显瘦，腹部对此持有不同意见。",
+    ["松软人类"] = "整体体型普通，肌肉支撑暂时处于试用阶段。",
+    ["肉弹"] = "身体视觉体积较大，脂肪和惯性都比较充足。",
     ["薄肌小美"] = "看起来轻盈，但已经有了一点训练痕迹。",
     ["薄肌小帅"] = "看起来轻盈，但已经有了一点训练痕迹。",
-    ["清瘦小美"] = "身体保持轻量，训练痕迹仍在办理入住。",
-    ["清瘦小帅"] = "身体保持轻量，训练痕迹仍在办理入住。",
+    ["练过一点"] = "训练痕迹已经出现，但暂时没有申请成为主角。",
+    ["厚实选手"] = "体格和训练痕迹正在共同占用画面。",
+    ["钢筋身板"] = "身体不算宽，内部结构已经明显加固。",
+    ["坦克"] = "力量与体格达成了稳定合作。",
+    ["重装坦克"] = "身体宽厚，移动时自带重量说明。",
+    ["人体雕像"] = "肌肉轮廓清晰得像是已经完成了展览审批。",
+    ["巨兽肉身"] = "高肌肉与一定储备共同构成了大型存在。",
+    ["山岳"] = "身体已经不再参与普通体型分类。",
     ["手无缚鸡"] = "日常重量仍有机会获得心理优势。",
     ["勉强能扛"] = "能搬，但搬完以后会记住这件事。",
     ["有点东西"] = "日常搬搬抬抬不成问题。",
@@ -64,20 +69,69 @@ local function BufferedIndex(score, previousIndex)
     return score < boundary - BUFFER and target or previousIndex
 end
 
-local function BodyTypeLabel(muscleScore, fatScore, gender)
-    if muscleScore >= 85 and fatScore < 65 then return "肌肉战神" end
-    if muscleScore >= 60 and fatScore >= 60 then return gender == "female" and "厚实猛女" or "厚实猛男" end
-    if muscleScore >= 60 then return gender == "female" and "结实小美" or "结实小帅" end
-    if fatScore >= 55 then return gender == "female" and "圆润小美" or "圆润小帅" end
-    if muscleScore >= 30 then return gender == "female" and "薄肌小美" or "薄肌小帅" end
-    return gender == "female" and "清瘦小美" or "清瘦小帅"
+local function BodyTypeLabel(scores, gender)
+    local muscle = Clamp(scores.muscleScore)
+    local fat = Clamp(scores.fatScore)
+    local size = Clamp(scores.bodySizeScore)
+    local belly = Clamp(scores.bellyFatScore)
+    if muscle < 30 then
+        if size < 35 and fat < 30 then return "皮包骨" end
+        if size < 65 and fat >= 35 and belly >= 60 then
+            return gender == "female" and "藏肚小美" or "藏肚小帅"
+        end
+        if size < 35 and fat >= 30 then return "泡芙人" end
+        if size < 65 then return "松软人类" end
+        return "肉弹"
+    end
+    if muscle < 50 then
+        if size < 35 and fat < 45 then return gender == "female" and "薄肌小美" or "薄肌小帅" end
+        if size < 65 then return "练过一点" end
+        return "厚实选手"
+    end
+    if muscle < 75 then
+        if size < 35 then return "钢筋身板" end
+        if size < 70 then return "坦克" end
+        return "重装坦克"
+    end
+    if fat < 30 then return "人体雕像" end
+    if size < 70 then return "巨兽肉身" end
+    return "山岳"
+end
+
+function BodyImpressions.ClampScore(value)
+    return Clamp(value)
+end
+
+function BodyImpressions.GetBodyTypeLabel(scores, gender)
+    return BodyTypeLabel(scores, gender or "female")
 end
 
 function BodyImpressions.CalculateScores(state)
     local live, stats = UnifiedState.Ensure(state)
+    local previous = state.bodyShapeScores or {}
+    local muscleScore = Clamp((stats.muscleMass - 18) * 3)
+    local fatScore = Clamp(stats.bodyFat * 2)
+    local bodySizeScore = Clamp((stats.weight - 45) * 2)
+    local bellyFatScore = previous.bellyFatScore or Clamp(fatScore + 6)
+    local ledger = state.currentLedger
+    if ledger and ledger.bodyAttributeSnapshot then
+        local previousFat = previous.fatScore or fatScore
+        bellyFatScore = bellyFatScore + (fatScore - previousFat) * 0.7
+        if ledger.facts and ledger.facts.LONG_SITTING then bellyFatScore = bellyFatScore + 2 end
+        if ledger.facts and ledger.facts.IRREGULAR_MEALS then bellyFatScore = bellyFatScore + 2 end
+        if ledger.facts and ledger.facts.CHOSE_REST then bellyFatScore = bellyFatScore - 1 end
+    end
+    state.bodyShapeScores = {
+        muscleScore = muscleScore,
+        fatScore = fatScore,
+        bodySizeScore = bodySizeScore,
+        bellyFatScore = Clamp(bellyFatScore),
+    }
     return {
-        muscleScore = Clamp(stats.muscleMass * 2),
-        fatScore = Clamp(stats.bodyFat * 2),
+        muscleScore = muscleScore,
+        fatScore = fatScore,
+        bodySizeScore = bodySizeScore,
+        bellyFatScore = Clamp(bellyFatScore),
         strengthScore = Clamp(stats.strength * 4),
         enduranceScore = Clamp(stats.endurance),
         recoveryScore = math.floor(Clamp(
@@ -95,11 +149,13 @@ function BodyImpressions.Refresh(state, force)
     local strengthIndex = BufferedIndex(scores.strengthScore, previous and previous.strengthIndex)
     local enduranceIndex = BufferedIndex(scores.enduranceScore, previous and previous.enduranceIndex)
     local recoveryIndex = BufferedIndex(scores.recoveryScore, previous and previous.recoveryIndex)
-    local bodyType = BodyTypeLabel(scores.muscleScore, scores.fatScore, Gender(state))
+    local bodyType = BodyTypeLabel(scores, Gender(state))
     local previousLabelScores = previous and (previous.labelScores or previous.scores)
     if previous and bodyType ~= previous.bodyType
         and math.abs(scores.muscleScore - previousLabelScores.muscleScore) < BUFFER
-        and math.abs(scores.fatScore - previousLabelScores.fatScore) < BUFFER then
+        and math.abs(scores.fatScore - previousLabelScores.fatScore) < BUFFER
+        and math.abs(scores.bodySizeScore - (previousLabelScores.bodySizeScore or scores.bodySizeScore)) < BUFFER
+        and math.abs(scores.bellyFatScore - (previousLabelScores.bellyFatScore or scores.bellyFatScore)) < BUFFER then
         bodyType = previous.bodyType
     end
     local labelScores = bodyType == (previous and previous.bodyType)

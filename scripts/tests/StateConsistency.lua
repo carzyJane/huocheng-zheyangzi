@@ -1,4 +1,5 @@
 local UnifiedState = require("core.UnifiedState")
+local BodyImpressions = require("simulation.BodyImpressions")
 
 local StateConsistency = {}
 
@@ -22,6 +23,25 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 12, fatScore = 18, bodySizeScore = 20, bellyFatScore = 20,
+    }, "female") == "皮包骨")
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 15, fatScore = 48, bodySizeScore = 28, bellyFatScore = 45,
+    }, "female") == "泡芙人")
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 18, fatScore = 52, bodySizeScore = 38, bellyFatScore = 75,
+    }, "female") == "藏肚小美")
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 18, fatScore = 52, bodySizeScore = 38, bellyFatScore = 75,
+    }, "male") == "藏肚小帅")
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 20, fatScore = 47, bodySizeScore = 52, bellyFatScore = 45,
+    }, "female") == "松软人类")
+    assert(BodyImpressions.GetBodyTypeLabel({
+        muscleScore = 18, fatScore = 75, bodySizeScore = 78, bellyFatScore = 68,
+    }, "female") == "肉弹")
+
     local state = NewState()
     local ledger = NewLedger()
     local before = { health = 72, energy = 41, stress = 63 }

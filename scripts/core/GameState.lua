@@ -64,6 +64,13 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
         activeAnomalies = {},
         stateHistory = {},
 
+        bodyShapeScores = {
+            muscleScore = 18,
+            fatScore = 49,
+            bodySizeScore = 35,
+            bellyFatScore = 55,
+        },
+
         playerStats = {
             weight = 62.4,
             bodyFat = 24.7,
