@@ -4,6 +4,7 @@ local GameState = require("core.GameState")
 local MonthEngine = require("simulation.MonthEngine")
 local AppView = require("ui.AppView")
 local MonthlyScene = require("ui.MonthlyScene")
+local UnifiedState = require("core.UnifiedState")
 
 local App = {}
 
@@ -206,6 +207,7 @@ end
 
 function App.Start()
     state_ = SaveSystem.Load()
+    local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
     if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN and (not state_ or not state_.initialized) then
         -- 正式的 BuildSetup / onCreateGame 入口仍保留，仅在调试模式下不展示。
         state_ = GameState.CreateNew(
@@ -215,6 +217,17 @@ function App.Start()
         )
         PrepareMonth()
         Save()
+    end
+    if state_ and state_.initialized then
+        UnifiedState.Ensure(state_)
+        if needsUnifiedStateMigration then
+            MonthEngine.ReconcileCurrentLedger(state_)
+        end
+    end
+    if state_ and state_.body then
+        state_.body.weightKg = state_.body.weightKg or 62.4
+        state_.body.bodyFatPercent = state_.body.bodyFatPercent or 24.7
+        state_.body.muscleMassKg = state_.body.muscleMassKg or 23.8
     end
     if state_ and not state_.annualPlans then
         state_.annualPlans = {

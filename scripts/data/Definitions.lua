@@ -35,6 +35,10 @@ Definitions.FixedEvents = {
         handling = "无需本人参与",
         conditions = { { type = "IDENTITY_SUBTYPE", value = "GRADUATE_RESEARCHER" } },
         facts = { "HIGH_WORKLOAD", "SCHEDULE_INTERRUPTED" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -14 },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = 8 },
+        },
         weight = 10,
     },
     {
@@ -46,6 +50,10 @@ Definitions.FixedEvents = {
         handling = "继续观察",
         conditions = { { type = "IDENTITY_SUBTYPE", value = "GRADUATE_RESEARCHER" } },
         facts = { "MENTAL_LOAD", "LATE_WORK" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -10 },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = 6 },
+        },
         weight = 9,
     },
     {
@@ -57,6 +65,10 @@ Definitions.FixedEvents = {
         handling = "已纳入身体意见",
         conditions = {},
         facts = { "BROKEN_SLEEP" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -18 },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = 6 },
+        },
         weight = 8,
     },
     {
@@ -68,6 +80,9 @@ Definitions.FixedEvents = {
         handling = "口径暂不调整",
         conditions = {},
         facts = { "IRREGULAR_MEALS" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
+        },
         weight = 7,
     },
     {
@@ -79,6 +94,9 @@ Definitions.FixedEvents = {
         handling = "健身房可达性略有恢复",
         conditions = {},
         facts = { "GYM_ACCESSIBLE" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
+        },
         weight = 6,
     },
     {
@@ -90,6 +108,12 @@ Definitions.FixedEvents = {
         handling = "暂未获得处理窗口",
         conditions = {},
         facts = { "LONG_SITTING", "BODY_COMPLAINT" },
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -8 },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = 4 },
+            { type = "ABNORMAL_PART", partId = "waist", label = "腰部", level = 2, duration = 2 },
+        },
         weight = 8,
     },
 }
@@ -102,12 +126,6 @@ Definitions.ResponseEvents = {
         body = "林岚问你今天来不来。你的腰今天也有一点不舒服。",
         conditions = {},
         decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
-        bodyAdviceSeverity = "NORMAL",
-        bodySummary = "整体尚可，腰部轻微不适",
-        bodyAdvice = {
-            "近期睡眠连续性一般。",
-            "“还能动”不等于“适合冲重量”。",
-        },
         againstBodyAdviceChoiceIds = { "train_as_planned" },
         choices = {
             {
@@ -119,12 +137,17 @@ Definitions.ResponseEvents = {
                     decidedEffectiveSession = 1,
                     decidedSocialVisit = 1,
                 },
+                tags = { "training", "high_consumption", "ignore_discomfort" },
                 effects = {
                     { type = "ADD_FACT", value = "IGNORED_PAIN" },
                     { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
                     { type = "ADD_TENDENCY", key = "movementRisk", value = 2 },
                     { type = "ADD_TENDENCY", key = "bodyRespect", value = -1 },
                     { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = 1 },
+                    { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -16 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = 5 },
+                    { type = "ABNORMAL_PART", partId = "waist", label = "腰部", level = 3, duration = 2 },
                 },
             },
             {
@@ -137,12 +160,15 @@ Definitions.ResponseEvents = {
                     decidedLightSession = 1,
                     decidedSocialVisit = 1,
                 },
+                tags = { "training", "light_consumption" },
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_LIGHT_TRAINING" },
                     { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
                     { type = "ADD_TENDENCY", key = "bodyRespect", value = 2 },
                     { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = 1 },
                     { type = "ADD_SHARED_EXPERIENCE", npcId = "lin_lan", value = "她知道你腰不舒服" },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
                 },
             },
             {
@@ -153,10 +179,13 @@ Definitions.ResponseEvents = {
                     decidedMissedWindow = 1,
                     decidedRest = 1,
                 },
+                tags = { "recovery", "rest" },
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_REST" },
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
                     { type = "ADD_TENDENCY", key = "bodyRespect", value = 2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = 12 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -8 },
                 },
             },
             {
@@ -167,10 +196,13 @@ Definitions.ResponseEvents = {
                     decidedMissedWindow = 1,
                     decidedBrokenAppointment = 1,
                 },
+                tags = { "work", "high_consumption", "avoidance" },
                 effects = {
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
                     { type = "ADD_FACT", value = "HID_REAL_SCHEDULE" },
                     { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = -2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -8 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = 10 },
                 },
             },
         },
@@ -182,12 +214,6 @@ Definitions.ResponseEvents = {
         body = "第一周的安排被打断。睡眠一般，但本月仍有少量可用窗口。",
         conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
         decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
-        bodyAdviceSeverity = "NORMAL",
-        bodySummary = "睡眠与恢复条件一般",
-        bodyAdvice = {
-            "近期睡眠连续性一般。",
-            "本月剩余时间仍然存在少量可用窗口。",
-        },
         againstBodyAdviceChoiceIds = {},
         choices = {
             {
@@ -195,7 +221,8 @@ Definitions.ResponseEvents = {
                 text = "保住剩余窗口",
                 effects = {
                     { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
-                    { type = "ADD_TENDENCY", key = "trainingStability", value = 2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
                 },
             },
             {
@@ -203,7 +230,8 @@ Definitions.ResponseEvents = {
                 text = "下个月重新开始",
                 effects = {
                     { type = "ADD_FACT", value = "POSTPONED_RESTART" },
-                    { type = "ADD_TENDENCY", key = "trainingStability", value = -2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = 5 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
                 },
             },
             {

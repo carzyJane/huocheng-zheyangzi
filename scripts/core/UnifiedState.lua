@@ -1,0 +1,245 @@
+local UnifiedState = {}
+
+local function Clamp(value, minimum, maximum)
+    return math.max(minimum, math.min(maximum, value))
+end
+
+local function SplitTarget(target)
+    local root, key = target:match("^([^.]+)%.(.+)$")
+    return root, key
+end
+
+local function Round(value, digits)
+    local factor = 10 ^ (digits or 0)
+    return math.floor(value * factor + 0.5) / factor
+end
+
+function UnifiedState.Ensure(state)
+    local oldCurrent = state.currentBodyState or {}
+    state.liveState = state.liveState or {
+        health = Clamp(oldCurrent.bodyReserve or 72, 0, 100),
+        energy = state.visibleState and state.visibleState.energy or Clamp(100 - (oldCurrent.fatigue or 35), 0, 100),
+        stress = state.playerStats and state.playerStats.stress or state.visibleState and state.visibleState.stress or 35,
+    }
+    state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
+    state.stateHistory = state.stateHistory or {}
+
+    state.playerStats = state.playerStats or {
+        weight = state.body and state.body.weightKg or 62.4,
+        bodyFat = state.body and state.body.bodyFatPercent or 24.7,
+        muscleMass = state.body and state.body.muscleMassKg or 23.8,
+        strength = state.body and state.body.strength or 10,
+        endurance = state.body and state.body.conditioning or 30,
+    }
+    state.playerStats.stress = nil
+    state.currentBodyState = nil
+    state.visibleState = nil
+    if state.tendencies then state.tendencies.trainingStability = nil end
+    if state.body then state.body.bodyDebt = nil end
+    UnifiedState.SyncLegacy(state)
+    return state.liveState, state.playerStats
+end
+
+function UnifiedState.SyncLegacy(state)
+    local current = state.liveState
+    local stats = state.playerStats
+    if not current or not stats then return end
+    state.body = state.body or {}
+    state.tendencies = state.tendencies or {}
+    state.body.weightKg = stats.weight
+    state.body.bodyFatPercent = stats.bodyFat
+    state.body.muscleMassKg = stats.muscleMass
+    state.body.strength = stats.strength
+    state.body.conditioning = stats.endurance
+
+end
+
+function UnifiedState.PositiveLabel(value)
+    if value >= 80 then return "良好" end
+    if value >= 60 then return "尚可" end
+    if value >= 40 then return "中等" end
+    if value >= 20 then return "较差" end
+    return "很差"
+end
+
+function UnifiedState.HealthLabel(value)
+    if value >= 80 then return "良好" end
+    if value >= 60 then return "尚可" end
+    if value >= 40 then return "不稳定" end
+    if value >= 20 then return "较差" end
+    return "危险"
+end
+
+function UnifiedState.EnergyLabel(value)
+    if value >= 80 then return "充足" end
+    if value >= 60 then return "尚可" end
+    if value >= 40 then return "一般" end
+    if value >= 20 then return "较低" end
+    return "耗尽"
+end
+
+function UnifiedState.StressLabel(value)
+    if value >= 80 then return "过载" end
+    if value >= 60 then return "偏高" end
+    if value >= 40 then return "中等" end
+    if value >= 20 then return "平稳" end
+    return "轻松"
+end
+
+function UnifiedState.NegativeLabel(value)
+    if value >= 80 then return "很高" end
+    if value >= 60 then return "偏高" end
+    if value >= 40 then return "中等" end
+    if value >= 20 then return "尚可" end
+    return "较低"
+end
+
+function UnifiedState.AbnormalPartLabel(level)
+    if level >= 4 then return "已提出正式抗议" end
+    if level == 3 then return "明显异常" end
+    if level == 2 then return "需要留意" end
+    if level == 1 then return "轻微存在感" end
+    return "正常"
+end
+
+function UnifiedState.BodySummary(state)
+    local current = UnifiedState.Ensure(state)
+    if next(state.activeAnomalies) then
+        return "身体基本配合，但部分区域已经提出异议。"
+    end
+    if current.energy < 40 and current.stress > 60 then
+        return "精力已经偏低，压力仍在要求继续运行。"
+    end
+    if current.health > 70 and current.energy > 60 then
+        return "身体目前配合良好，暂未发现正式反对意见。"
+    end
+    return "身体目前基本配合，但不承诺长期维持。"
+end
+
+function UnifiedState.BeginMonth(state)
+    local current = UnifiedState.Ensure(state)
+    local recoveryFactor = current.stress >= 80 and 0.6 or (current.stress >= 60 and 0.8 or 1)
+    current.energy = Clamp(current.energy + math.floor(10 * recoveryFactor + 0.5), 0, 100)
+    for key, part in pairs(state.activeAnomalies) do
+        if part.remainingMonths and current.stress < 80 then
+            part.remainingMonths = part.remainingMonths - 1
+        end
+        if part.remainingMonths and part.remainingMonths <= 0 then
+            state.activeAnomalies[key] = nil
+        elseif current.stress < 60 then
+            part.level = math.max(1, (part.level or 1) - 1)
+        end
+    end
+    UnifiedState.SyncLegacy(state)
+end
+
+local function RecordChange(ledger, sourceId, target, before, delta, after)
+    ledger.statChanges = ledger.statChanges or {}
+    local entry = {
+        year = ledger.year,
+        month = ledger.month,
+        sourceEventId = sourceId,
+        target = target,
+        before = before,
+        delta = delta,
+        after = after,
+    }
+    table.insert(ledger.statChanges, entry)
+    print(string.format(
+        "[StateChange] %s | %s: %.2f -> %+.2f -> %.2f",
+        tostring(sourceId), target, before, delta, after
+    ))
+end
+
+function UnifiedState.ApplyDelta(state, ledger, sourceId, target, delta)
+    local current, stats = UnifiedState.Ensure(state)
+    local root, key = SplitTarget(target)
+    local container = root == "liveState" and current or (root == "playerStats" and stats or nil)
+    if not container or type(container[key]) ~= "number" then return false end
+    local before = container[key]
+    local after = Clamp(before + delta, 0, 100)
+    if key == "weight" then after = Clamp(before + delta, 35, 180) end
+    if key == "bodyFat" then after = Clamp(before + delta, 5, 50) end
+    if key == "muscleMass" then after = Clamp(before + delta, 10, 60) end
+    if key == "weight" or key == "bodyFat" or key == "muscleMass" then
+        after = Round(after, 1)
+    end
+    if after == before then return true end
+    container[key] = after
+    RecordChange(ledger, sourceId, target, before, after - before, after)
+    UnifiedState.SyncLegacy(state)
+    return true
+end
+
+function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
+    UnifiedState.Ensure(state)
+    local key = effect.partId or effect.part or "unknown"
+    local beforePart = state.activeAnomalies[key]
+    local before = beforePart and beforePart.level or 0
+    local after = Clamp(math.max(before, effect.level or 1), 0, 4)
+    state.activeAnomalies[key] = {
+        part = effect.label or effect.part or key,
+        level = after,
+        sourceEventId = sourceId,
+        remainingMonths = effect.duration or effect.remainingMonths or 1,
+    }
+    RecordChange(ledger, sourceId, "activeAnomalies." .. key, before, after - before, after)
+    UnifiedState.SyncLegacy(state)
+end
+
+
+function UnifiedState.ApplyGlobalRules(state, ledger, sourceId, tags)
+    local live = UnifiedState.Ensure(state)
+    local tagSet = {}
+    for _, tag in ipairs(tags or {}) do tagSet[tag] = true end
+    if tagSet.high_consumption then
+        if live.stress >= 80 then
+            UnifiedState.ApplyDelta(state, ledger, sourceId .. ":high_stress", "liveState.energy", -5)
+        elseif live.stress >= 60 then
+            UnifiedState.ApplyDelta(state, ledger, sourceId .. ":high_stress", "liveState.energy", -2)
+        end
+        if live.energy < 20 then
+            UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_energy", "liveState.health", -4)
+            for key, anomaly in pairs(state.activeAnomalies) do
+                UnifiedState.ApplyAbnormalPart(state, ledger, sourceId .. ":low_energy", {
+                    partId = key,
+                    label = anomaly.part,
+                    level = math.min(4, (anomaly.level or 1) + 1),
+                    duration = anomaly.remainingMonths,
+                })
+            end
+        elseif live.energy < 40 then
+            UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_energy", "liveState.health", -2)
+        end
+        if live.health < 60 then
+            UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_health", "liveState.energy", -3)
+        end
+    end
+end
+
+function UnifiedState.RecordStateSnapshot(state, ledger, sourceEventId, sourceOptionId, before)
+    local live = UnifiedState.Ensure(state)
+    local entry = {
+        year = ledger.year,
+        month = ledger.month,
+        sourceEventId = sourceEventId,
+        sourceOptionId = sourceOptionId,
+        before = before,
+        after = { health = live.health, energy = live.energy, stress = live.stress },
+    }
+    table.insert(state.stateHistory, entry)
+    ledger.stateHistory = ledger.stateHistory or {}
+    table.insert(ledger.stateHistory, entry)
+end
+
+function UnifiedState.ApplyEffects(state, ledger, sourceId, effects)
+    for _, effect in ipairs(effects or {}) do
+        if effect.type == "STATE_DELTA" then
+            UnifiedState.ApplyDelta(state, ledger, sourceId, effect.target, effect.delta)
+        elseif effect.type == "ABNORMAL_PART" then
+            UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
+        end
+    end
+end
+
+return UnifiedState

@@ -1,11 +1,17 @@
 local ConditionEvaluator = require("core.ConditionEvaluator")
 local EffectExecutor = require("core.EffectExecutor")
+local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
 
 local MonthEngine = {}
 
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
+end
+
+local function Round(value, digits)
+    local factor = 10 ^ (digits or 0)
+    return math.floor(value * factor + 0.5) / factor
 end
 
 local function CopyEvent(event)
@@ -19,10 +25,8 @@ local function CopyEvent(event)
         choices = event.choices,
         relevantStatusKeys = event.relevantStatusKeys,
         decisionSignalKeys = event.decisionSignalKeys,
-        bodyAdviceSeverity = event.bodyAdviceSeverity,
-        bodySummary = event.bodySummary,
-        bodyAdvice = event.bodyAdvice,
         againstBodyAdviceChoiceIds = event.againstBodyAdviceChoiceIds,
+        effects = event.effects,
     }
 end
 
@@ -45,9 +49,8 @@ local function AddEventFacts(event, ledger)
 end
 
 local function GenerateContext(state)
-    local stressCarry = math.floor((state.visibleState.stress - 35) / 12)
-    local debtPenalty = math.floor(state.body.bodyDebt / 8)
-
+    local current, stats = UnifiedState.Ensure(state)
+    local stressCarry = math.floor((current.stress - 35) / 12)
     return {
         workload = Clamp(math.random(45, 82) + stressCarry, 0, 100),
         scheduleStability = Clamp(math.random(28, 68) - stressCarry, 0, 100),
@@ -55,8 +58,8 @@ local function GenerateContext(state)
         interruptionLevel = Clamp(math.random(35, 78) + stressCarry, 0, 100),
         mentalLoad = Clamp(math.random(45, 82), 0, 100),
         physicalDemand = Clamp(math.random(15, 42), 0, 100),
-        sleepQuality = Clamp(math.random(38, 72) - debtPenalty, 0, 100),
-        recoveryCondition = Clamp(math.random(42, 76) - debtPenalty, 0, 100),
+        sleepQuality = current.energy,
+        recoveryCondition = current.health,
         gymAccessibility = Clamp(math.random(55, 90), 0, 100),
         socialPull = Clamp(math.random(25, 68), 0, 100),
     }
@@ -77,6 +80,10 @@ local function SelectFixedEvents(state, ledger)
         local event = shuffled[i]
         table.insert(selected, CopyEvent(event))
         AddEventFacts(event, ledger)
+        local live = UnifiedState.Ensure(state)
+        local before = { health = live.health, energy = live.energy, stress = live.stress }
+        UnifiedState.ApplyEffects(state, ledger, event.id, event.effects)
+        UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
     end
     return selected
 end
@@ -127,11 +134,17 @@ local function CalculateTrainingPreview(state, context, plannedSessions)
 end
 
 function MonthEngine.PrepareMonth(state)
+    UnifiedState.Ensure(state)
+    if (state.time.absoluteMonth or 1) > 1 then
+        UnifiedState.BeginMonth(state)
+    end
+    local _, statsAtMonthStart = UnifiedState.Ensure(state)
     local ledger = {
         year = state.time.year,
         month = state.time.month,
         context = GenerateContext(state),
         facts = {},
+        statChanges = {},
         events = {},
         responseEvent = nil,
         selectedChoiceId = nil,
@@ -143,18 +156,48 @@ function MonthEngine.PrepareMonth(state)
         training = nil,
         aftermath = nil,
         settlement = nil,
+        bodyAttributeBefore = {
+            weightKg = statsAtMonthStart.weight,
+            bodyFatPercent = statsAtMonthStart.bodyFat,
+            muscleMassKg = statsAtMonthStart.muscleMass,
+            strength = statsAtMonthStart.strength,
+            endurance = statsAtMonthStart.endurance,
+        },
     }
 
     ledger.annualPlan = GetCurrentAnnualPlan(state)
     ledger.plannedSessions = CalculatePlannedSessions(state)
 
     ledger.events = SelectFixedEvents(state, ledger)
+    local current = UnifiedState.Ensure(state)
+    ledger.context.sleepQuality = current.energy
+    ledger.context.recoveryCondition = current.health
     ledger.responseEvent = SelectResponseEvent(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
 
     state.currentLedger = ledger
     state.phase = "MONTH_ACTIVE"
     print(string.format("[MonthEngine] prepared year %d month %d", ledger.year, ledger.month))
+end
+
+function MonthEngine.ReconcileCurrentLedger(state)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement or #(ledger.statChanges or {}) > 0 then return false end
+    ledger.statChanges = ledger.statChanges or {}
+    local byId = {}
+    for _, definition in ipairs(Definitions.FixedEvents) do byId[definition.id] = definition end
+    for _, event in ipairs(ledger.events or {}) do
+        local definition = byId[event.id]
+        if definition then
+            event.effects = definition.effects
+            UnifiedState.ApplyEffects(state, ledger, definition.id, definition.effects)
+        end
+    end
+    local current = UnifiedState.Ensure(state)
+    ledger.context = ledger.context or {}
+    ledger.context.sleepQuality = current.energy
+    ledger.context.recoveryCondition = current.health
+    return #ledger.statChanges > 0
 end
 
 function MonthEngine.MarkBodyAdviceViewed(state)
@@ -166,6 +209,7 @@ function MonthEngine.MarkBodyAdviceViewed(state)
 end
 
 local function SimulateTraining(state, ledger)
+    local current = UnifiedState.Ensure(state)
     local context = ledger.context
     local preview = ledger.trainingPreview
     local availableWindows = math.random(preview.minimum, math.max(preview.minimum, preview.maximum))
@@ -174,11 +218,11 @@ local function SimulateTraining(state, ledger)
     availableWindows = math.max(availableWindows, reservedWindow)
     local ordinaryWindows = math.max(0, availableWindows - reservedWindow)
 
-    local inertia = 0.48 + state.tendencies.trainingStability * 0.025
+    local inertia = 0.60
     local bodyAvailability =
         context.recoveryCondition * 0.45 +
         context.sleepQuality * 0.30 +
-        state.visibleState.bodyReserve * 0.25
+        current.health * 0.25
     local bodyFactor = Clamp(bodyAvailability / 70, 0.35, 1.05)
 
     if ledger.facts.KEPT_SMALL_WINDOW then
@@ -268,7 +312,8 @@ local function GenerateAnnualReport(state)
     if excessive > 0 then actualText = actualText .. " 错过计划后，你偶尔试图追加处理。" end
 
     local bodyText = effective > 0 and "力量与动作经验缓慢增加。" or "身体变化暂不明显。"
-    if state.body.bodyDebt > 0 then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
+    local current = UnifiedState.Ensure(state)
+    if next(state.activeAnomalies) then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
 
     return {
         year = state.time.year,
@@ -286,53 +331,92 @@ local function GenerateAnnualReport(state)
 end
 
 local function SettleMonth(state, ledger)
-    local energyDelta = 0
-    local stressDelta = 0
-    local reserveDelta = 0
-    local debtDelta = 0
-
-    if ledger.facts.HIGH_WORKLOAD then
-        energyDelta = energyDelta - 8
-        stressDelta = stressDelta + 9
-    end
-    if ledger.facts.BROKEN_SLEEP then
-        energyDelta = energyDelta - 9
-        reserveDelta = reserveDelta - 7
-    end
-    if ledger.facts.LATE_WORK or ledger.facts.LONG_SITTING then
-        reserveDelta = reserveDelta - 5
-    end
-    if ledger.facts.CHOSE_REST or ledger.facts.CHOSE_LIGHT_TRAINING then
-        energyDelta = energyDelta + 5
-        reserveDelta = reserveDelta + 6
-    end
-    if ledger.facts.IGNORED_PAIN then
-        debtDelta = debtDelta + 2
-        reserveDelta = reserveDelta - 4
-    end
+    local current, stats = UnifiedState.Ensure(state)
+    local attributeBefore = ledger.bodyAttributeBefore or {
+        weightKg = stats.weight,
+        bodyFatPercent = stats.bodyFat,
+        muscleMassKg = stats.muscleMass,
+        strength = stats.strength,
+        endurance = stats.endurance,
+    }
 
     local sessions = ledger.training.effectiveSessions
-    energyDelta = energyDelta - math.min(6, sessions * 2)
-    reserveDelta = reserveDelta - math.min(4, sessions)
-
     if sessions > 0 then
         state.body.movementExperience = state.body.movementExperience + sessions
-        state.body.strength = state.body.strength + math.max(0, sessions - 1)
-        state.tendencies.trainingStability = Clamp(state.tendencies.trainingStability + 1, -100, 100)
-    else
-        state.tendencies.trainingStability = Clamp(state.tendencies.trainingStability - 1, -100, 100)
     end
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -math.min(10, sessions * 2))
 
-    state.visibleState.energy = Clamp(state.visibleState.energy + energyDelta, 0, 100)
-    state.visibleState.stress = Clamp(state.visibleState.stress + stressDelta - 3, 0, 100)
-    state.visibleState.bodyReserve = Clamp(state.visibleState.bodyReserve + reserveDelta + 3, 0, 100)
-    state.body.bodyDebt = Clamp(state.body.bodyDebt + debtDelta, 0, 100)
+    local lightSessions = ledger.training.lightSessions or 0
+    local regularSessions = math.max(0, sessions - lightSessions)
+    local live = UnifiedState.Ensure(state)
+    local healthTotal, energyTotal, stressTotal, samples = live.health, live.energy, live.stress, 1
+    local lowestEnergy, highestStress = live.energy, live.stress
+    for _, sample in ipairs(ledger.stateHistory or {}) do
+        healthTotal = healthTotal + sample.after.health
+        energyTotal = energyTotal + sample.after.energy
+        stressTotal = stressTotal + sample.after.stress
+        lowestEnergy = math.min(lowestEnergy, sample.after.energy)
+        highestStress = math.max(highestStress, sample.after.stress)
+        samples = samples + 1
+    end
+    local averages = {
+        health = healthTotal / samples,
+        energy = energyTotal / samples,
+        stress = stressTotal / samples,
+    }
+    local recoveryModifier = 1.0
+    if averages.energy < 40 or averages.stress >= 70 or averages.health < 50 then
+        recoveryModifier = 0.4
+    elseif averages.energy < 60 or averages.stress >= 40 then
+        recoveryModifier = 0.7
+    end
+    local muscleDelta = (regularSessions * 0.06 + lightSessions * 0.03) * recoveryModifier
+    local fatDelta = (regularSessions * -0.04 + lightSessions * -0.02) * recoveryModifier
+    local weightDelta = muscleDelta - sessions * 0.02
+    if ledger.facts.IRREGULAR_MEALS then
+        fatDelta = fatDelta + 0.1
+        weightDelta = weightDelta + 0.05
+    end
+    local enduranceDelta = math.floor((sessions / 2) * recoveryModifier + 0.5)
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.weight", weightDelta)
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.bodyFat", fatDelta)
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.muscleMass", muscleDelta)
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.strength", math.floor(math.max(0, sessions - 1) * recoveryModifier + 0.5))
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.endurance", enduranceDelta)
+    current, stats = UnifiedState.Ensure(state)
+    if ledger.facts.CHOSE_REST and averages.health >= 60 and averages.energy >= 60
+        and averages.stress < 40 and not next(state.activeAnomalies) then
+        UnifiedState.ApplyDelta(state, ledger, "month_recovery", "liveState.health", 2)
+    end
+    ledger.liveStateSummary = {
+        averageHealth = Round(averages.health, 1),
+        averageEnergy = Round(averages.energy, 1),
+        averageStress = Round(averages.stress, 1),
+        lowestEnergy = lowestEnergy,
+        highestStress = highestStress,
+        recoveryModifier = recoveryModifier,
+    }
+
+    ledger.bodyAttributeSnapshot = {
+        before = attributeBefore,
+        after = {
+            weightKg = stats.weight,
+            bodyFatPercent = stats.bodyFat,
+            muscleMassKg = stats.muscleMass,
+            strength = stats.strength,
+            endurance = stats.endurance,
+        },
+        delta = {
+            weightKg = Round(stats.weight - attributeBefore.weightKg, 1),
+            bodyFatPercent = Round(stats.bodyFat - attributeBefore.bodyFatPercent, 1),
+            muscleMassKg = Round(stats.muscleMass - attributeBefore.muscleMassKg, 1),
+            strength = stats.strength - attributeBefore.strength,
+            endurance = stats.endurance - attributeBefore.endurance,
+        },
+    }
 
     ledger.settlement = {
-        energyDelta = energyDelta,
-        stressDelta = stressDelta - 3,
-        bodyReserveDelta = reserveDelta + 3,
-        bodyDebtDelta = debtDelta,
+        energyDelta = -math.min(10, sessions * 2),
         headline = ledger.training.actualVisits == 0
             and "训练计划未执行。月份仍按规定结束。"
             or string.format("本月共在健身房出现 %d 次。", ledger.training.actualVisits),
@@ -431,16 +515,25 @@ local function GenerateArchiveSummary(ledger)
 end
 
 local function CaptureVisibleState(state)
+    UnifiedState.Ensure(state)
     local relation = state.npcRelations.lin_lan
     return {
-        bodyReserve = state.visibleState.bodyReserve,
-        stress = state.visibleState.stress,
-        bodyDebt = state.body.bodyDebt,
-        trainingInertia = state.tendencies.trainingStability,
         linLanTrust = relation.trust,
         linLanStage = relation.stage,
     }
 end
+
+local PUBLIC_STATE_CHANGES = {
+    ["liveState.health"] = { label = "健康", category = "BODY" },
+    ["liveState.energy"] = { label = "精力", category = "STATE" },
+    ["liveState.stress"] = { label = "压力", category = "STATE" },
+    ["activeAnomalies.waist"] = { label = "腰部不适", category = "BODY" },
+    ["playerStats.weight"] = { label = "体重", category = "BODY" },
+    ["playerStats.bodyFat"] = { label = "体脂", category = "BODY" },
+    ["playerStats.muscleMass"] = { label = "肌肉量", category = "BODY" },
+    ["playerStats.strength"] = { label = "力量", category = "BODY" },
+    ["playerStats.endurance"] = { label = "耐力", category = "BODY" },
+}
 
 local function AddCount(changes, key, label, category, value)
     if value and value ~= 0 then
@@ -468,6 +561,18 @@ local function AddDelta(changes, key, label, category, before, after)
             after = after,
             delta = delta,
         })
+    end
+end
+
+local function AddRecordedStateChanges(changes, ledger, sourcePrefix, invertMatch)
+    for _, change in ipairs(ledger.statChanges or {}) do
+        local matches = tostring(change.sourceEventId):sub(1, #sourcePrefix) == sourcePrefix
+        if (matches and not invertMatch) or (invertMatch and not matches) then
+            local display = PUBLIC_STATE_CHANGES[change.target]
+            if display and change.delta ~= 0 then
+                AddDelta(changes, change.target, display.label, display.category, change.before, change.after)
+            end
+        end
     end
 end
 
@@ -521,14 +626,7 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     AddCount(choiceChanges, "decided_light", "轻量训练", "TRAINING", outcome.decidedLightSession)
     AddCount(choiceChanges, "decided_missed", "本次训练窗口关闭", "TRAINING", outcome.decidedMissedWindow)
     if ledger.facts.CHANGED_PLAN then AddCount(choiceChanges, "plan_changes", "计划更换", "TRAINING", 1) end
-    AddDelta(
-        choiceChanges,
-        "choice_training_inertia",
-        "训练惯性",
-        "STATE",
-        beforeChoice.trainingInertia,
-        afterChoice.trainingInertia
-    )
+    AddRecordedStateChanges(choiceChanges, ledger, "choice:", false)
     AddDelta(
         choiceChanges,
         "choice_lin_lan_relation",
@@ -541,20 +639,6 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     AddCount(choiceChanges, "shared_training", "共同训练", "RELATIONSHIP", outcome.decidedSocialVisit)
     AddCount(choiceChanges, "broken_appointment", "爽约记录", "RELATIONSHIP", outcome.decidedBrokenAppointment)
 
-    local choiceReserveDelta = 0
-    local choiceDebtDelta = 0
-    if ledger.facts.CHOSE_REST or ledger.facts.CHOSE_LIGHT_TRAINING then
-        choiceReserveDelta = choiceReserveDelta + 6
-    end
-    if ledger.facts.IGNORED_PAIN then
-        choiceReserveDelta = choiceReserveDelta - 4
-        choiceDebtDelta = choiceDebtDelta + 2
-    end
-    choiceReserveDelta = choiceReserveDelta - math.min(4, outcome.decidedEffectiveSession or 0)
-    AddDelta(choiceChanges, "choice_body_reserve", "身体余量", "BODY", 0, choiceReserveDelta)
-    AddDelta(choiceChanges, "choice_waist_discomfort", "腰部不适", "BODY", 0, choiceDebtDelta)
-
-    local after = CaptureVisibleState(state)
     AddTotal(monthlyChanges, "ordinary_visits", "其他到店", "TRAINING", training.ordinaryVisits)
     AddTotal(
         monthlyChanges,
@@ -570,19 +654,7 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
         "TRAINING",
         training.ordinaryMissedSessions
     )
-    local monthlyReserveDelta = (after.bodyReserve - afterChoice.bodyReserve) - choiceReserveDelta
-    local monthlyDebtDelta = (after.bodyDebt - afterChoice.bodyDebt) - choiceDebtDelta
-    AddDelta(monthlyChanges, "body_reserve", "身体余量", "BODY", 0, monthlyReserveDelta)
-    AddDelta(monthlyChanges, "waist_discomfort", "腰部不适", "BODY", 0, monthlyDebtDelta)
-    AddDelta(
-        monthlyChanges,
-        "monthly_training_inertia",
-        "训练惯性",
-        "STATE",
-        afterChoice.trainingInertia,
-        after.trainingInertia
-    )
-    AddDelta(monthlyChanges, "stress", "压力", "STATE", afterChoice.stress, after.stress)
+    AddRecordedStateChanges(monthlyChanges, ledger, "choice:", true)
 
     return {
         eventId = ledger.responseEvent and ledger.responseEvent.id or "month_auto_close",
@@ -635,7 +707,17 @@ function MonthEngine.ResolveMonth(state, choiceId)
             EffectExecutor.AddFact(ledger, "CHOSE_AGAINST_BODY_ADVICE")
             if viewed then EffectExecutor.AddFact(ledger, "VIEWED_BUT_PUSHED_THROUGH") end
         end
-        EffectExecutor.ApplyAll(selected.effects, state, ledger)
+        local liveBefore = UnifiedState.Ensure(state)
+        liveBefore = { health = liveBefore.health, energy = liveBefore.energy, stress = liveBefore.stress }
+        EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
+        UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
+        UnifiedState.RecordStateSnapshot(
+            state,
+            ledger,
+            ledger.responseEvent.id,
+            selected.id,
+            liveBefore
+        )
         ledger.responseOutcome = ResponseOutcomeForChoice(selected)
         UpdatePublicRelationState(state)
         visibleAfterChoice = CaptureVisibleState(state)

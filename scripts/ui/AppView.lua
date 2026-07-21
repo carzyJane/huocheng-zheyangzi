@@ -3,6 +3,7 @@ local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
 local BodyData = require("simulation.BodyData")
+local UnifiedState = require("core.UnifiedState")
 
 local AppView = {}
 
@@ -164,7 +165,6 @@ end
 
 local function BuildPixelScenePanel(state, callbacks)
     local scene = MonthlyScene.Resolve(state)
-    local currentBody = BodyData.Current(state)
     local progress = state.sceneObservationProgress or {}
     local discovered = progress.discoveredHotspots or {}
     local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
@@ -200,7 +200,6 @@ local function BuildPixelScenePanel(state, callbacks)
     end
 
     local markerRefs = {}
-    local bodyStateCard = nil
 
     local function MarkerVisible(hotspot)
         if guideActive then return tutorialStep.hotspot == hotspot end
@@ -235,13 +234,9 @@ local function BuildPixelScenePanel(state, callbacks)
             scene.monthKey
         )
         if markerRefs[hotspot] then markerRefs[hotspot]:SetVisible(false) end
-        if hotspot == "character" and bodyStateCard then
-            bodyStateCard:SetVisible(true)
-        elseif completedNow then
-            if bodyStateCard then bodyStateCard:SetVisible(false) end
+        if completedNow then
             ShowObservation("观察功能已登记。<br>后续变化将以橙色标记。")
         else
-            if bodyStateCard then bodyStateCard:SetVisible(false) end
             ShowObservation(observation)
         end
 
@@ -291,53 +286,6 @@ local function BuildPixelScenePanel(state, callbacks)
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
-    }
-
-    bodyStateCard = UI.Panel {
-        position = "absolute",
-        left = "8%",
-        right = "8%",
-        top = "7%",
-        minHeight = 156,
-        visible = false,
-        padding = 10,
-        gap = 5,
-        backgroundColor = Theme.surface,
-        borderWidth = 2,
-        borderColor = Theme.lineStrong,
-        borderRadius = 0,
-        children = {
-            UI.Panel {
-                width = "100%",
-                height = 25,
-                flexDirection = "row",
-                alignItems = "center",
-                borderBottomWidth = 1,
-                borderBottomColor = Theme.line,
-                children = {
-                    Label("当前身体状态", { flexGrow = 1, fontSize = 11 }),
-                    UI.Button {
-                        text = "关闭",
-                        width = 48,
-                        height = 21,
-                        fontSize = 8,
-                        backgroundColor = Theme.surface,
-                        hoverBackgroundColor = Theme.surfaceRaised,
-                        pressedBackgroundColor = Theme.surfaceMuted,
-                        textColor = Theme.muted,
-                        borderWidth = 1,
-                        borderColor = Theme.line,
-                        borderRadius = 0,
-                        onClick = function(self) bodyStateCard:SetVisible(false) end,
-                    },
-                },
-            },
-            FieldRow("睡眠", currentBody.sleepState),
-            FieldRow("身体余量", currentBody.currentBodyReserve),
-            FieldRow("异常部位", currentBody.currentPainAreas),
-            FieldRow("训练惯性", currentBody.trainingMomentum),
-            Label(currentBody.currentBodyComment, { fontSize = 9, fontColor = Theme.muted }),
-        },
     }
 
     if guideActive then
@@ -429,8 +377,6 @@ local function BuildPixelScenePanel(state, callbacks)
             children = { narration },
         })
     end
-    table.insert(children, bodyStateCard)
-
     local function FlashLayer(layer, remaining)
         if not layer or remaining <= 0 then return end
         layer:Animate({
@@ -455,6 +401,61 @@ local function BuildPixelScenePanel(state, callbacks)
         borderColor = Theme.lineStrong,
         borderRadius = 2,
         overflow = "hidden",
+        children = children,
+    }
+end
+
+local function BuildLiveStatus(state)
+    local live = UnifiedState.Ensure(state)
+    local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
+    local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
+    local rows = {
+        { key = "health", label = "健康", value = live.health, text = UnifiedState.HealthLabel(live.health), color = Theme.success },
+        { key = "energy", label = "精力", value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
+        { key = "stress", label = "压力", value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
+    }
+    local children = {}
+    for _, row in ipairs(rows) do
+        table.insert(children, UI.Panel {
+            width = "100%",
+            minHeight = 27,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 7,
+            children = {
+                Label(row.label, { width = 30, fontSize = 10, fontColor = Theme.muted }),
+                UI.ProgressBar {
+                    value = row.value,
+                    max = 100,
+                    height = 8,
+                    flexGrow = 1,
+                    borderRadius = 0,
+                    fillColor = row.color,
+                },
+                Label(showChanges and string.format(
+                    "%.0f→%.0f %+.0f",
+                    latest.before[row.key],
+                    row.value,
+                    row.value - latest.before[row.key]
+                ) or tostring(math.floor(row.value + 0.5)), {
+                    width = showChanges and 64 or 25,
+                    fontSize = showChanges and 8 or 10,
+                    textAlign = "right",
+                }),
+                Label(row.text, { width = 34, fontSize = 9, fontColor = Theme.muted, textAlign = "right" }),
+            },
+        })
+    end
+    return UI.Panel {
+        width = "100%",
+        paddingHorizontal = 12,
+        paddingVertical = 7,
+        gap = 1,
+        backgroundColor = Theme.surface,
+        borderLeftWidth = 1,
+        borderRightWidth = 1,
+        borderBottomWidth = 1,
+        borderColor = Theme.line,
         children = children,
     }
 end
@@ -910,12 +911,13 @@ local function BuildMonthPage(state, callbacks)
     if state.phase == "MONTH_RESULT" then
         return {
             BuildPixelScenePanel(state, callbacks),
+            BuildLiveStatus(state),
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel(state, callbacks) }
+    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -983,14 +985,36 @@ local function BuildProfilePage(state, callbacks)
 
     local function BuildOverviewTab()
         local profile = BodyData.Profile(state)
-        local accumulation = profile.accumulation
-        local function Signed(value)
-            if value > 0 then return "+" .. tostring(value) end
-            return tostring(value)
+        local function ChangeText(value, decimals)
+            local absolute = math.abs(value)
+            local text = decimals and string.format("%.1f", absolute) or tostring(absolute)
+            if value > 0 then return "↑ " .. text end
+            if value < 0 then return "↓ " .. text end
+            return "→"
         end
-        local function TrendDots(value)
-            local filled = math.max(0, math.min(5, math.floor(value / 20 + 0.5)))
-            return string.rep("●", filled) .. string.rep("○", 5 - filled)
+        local function AttributeRow(label, value, change, props)
+            props = props or {}
+            return UI.Panel {
+                width = "100%",
+                minHeight = 27,
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label(label, { width = "34%", fontSize = 11, fontColor = props.labelColor or Theme.muted }),
+                    Label(value, {
+                        width = "42%",
+                        fontSize = 13,
+                        fontColor = props.valueColor or Theme.text,
+                        textAlign = "right",
+                    }),
+                    Label(change, {
+                        width = "24%",
+                        fontSize = 10,
+                        fontColor = props.changeColor or Theme.muted,
+                        textAlign = "right",
+                    }),
+                },
+            }
         end
         local children = {
             UI.Panel {
@@ -1009,80 +1033,29 @@ local function BuildProfilePage(state, callbacks)
                 onClick = function(self) callbacks.onNavigate("MONTH") end,
             },
             Divider(Theme.lineStrong),
-            Label("身体档案", { fontSize = 10, fontColor = Theme.info }),
-            FieldRow("力量水平", tostring(profile.strengthLevel)),
-            FieldRow("耐力水平", tostring(profile.enduranceLevel)),
-            FieldRow("恢复基线", tostring(profile.recoveryBaseline)),
-            FieldRow("活动能力", tostring(profile.activityLevel)),
-            FieldRow("身体负担", tostring(profile.bodyLoad)),
-            Divider(Theme.line),
-            Label("阶段变化", { fontSize = 10, fontColor = Theme.info }),
-            FieldRow("力量", Signed(profile.strengthChange)),
-            FieldRow("耐力", Signed(profile.enduranceChange)),
-            FieldRow("身体负担", Signed(profile.bodyLoadChange)),
-            FieldRow(
-                "有效训练月份",
-                string.format("%d / %d", accumulation.effectiveTrainingMonths, #state.history)
+            Label("身体数据", { fontSize = 10, fontColor = Theme.info }),
+            AttributeRow(
+                "体重",
+                string.format("%.1f kg", profile.weightKg),
+                ChangeText(profile.delta.weightKg, true)
             ),
+            AttributeRow(
+                "体脂",
+                string.format("%.1f %%", profile.bodyFatPercent),
+                ChangeText(profile.delta.bodyFatPercent, true)
+            ),
+            AttributeRow(
+                "肌肉量",
+                string.format("%.1f kg", profile.muscleMassKg),
+                ChangeText(profile.delta.muscleMassKg, true)
+            ),
+            AttributeRow("力量", tostring(profile.strength), ChangeText(profile.delta.strength, false)),
+            AttributeRow("耐力", tostring(profile.endurance), ChangeText(profile.delta.endurance, false)),
             Divider(Theme.line),
-            Label("训练积累", { fontSize = 10, fontColor = Theme.info }),
-            FieldRow("已训练月份", tostring(accumulation.totalTrainingMonths) .. "个月"),
-            FieldRow("最长连续训练", tostring(accumulation.longestTrainingStreak) .. "个月"),
-            FieldRow("当前连续训练", tostring(accumulation.currentTrainingStreak) .. "个月"),
-            FieldRow("累计中断", tostring(accumulation.interruptionCount) .. "次"),
-            FieldRow("重新开始登记", tostring(accumulation.restartCount) .. "次"),
-            FieldRow("主动调整安排", tostring(accumulation.adjustmentCount) .. "次"),
-            Divider(Theme.line),
-            Label("身体部位记录", { fontSize = 10, fontColor = Theme.info }),
+            Label("本月身体变化", { fontSize = 10, fontColor = Theme.info }),
         }
-        if #profile.bodyPartHistory == 0 then
-            table.insert(children, Label("尚无需要长期归档的部位记录。", {
-                fontSize = 11,
-                fontColor = Theme.disabled,
-            }))
-        else
-            for _, part in ipairs(profile.bodyPartHistory) do
-                local detail = Label("", { fontSize = 10, fontColor = Theme.muted, visible = false })
-                table.insert(children, UI.Panel {
-                    width = "100%",
-                    minHeight = 24,
-                    flexDirection = "row",
-                    alignItems = "center",
-                    children = {
-                        Label(part.label, { flexGrow = 1, fontSize = 12 }),
-                        Label("累计异常 " .. tostring(part.abnormalCount) .. " 次　>", {
-                            fontSize = 10,
-                            fontColor = Theme.muted,
-                        }),
-                    },
-                    onClick = function(self)
-                        detail:SetText(string.format(
-                            "正式异议 %d 次；影响调整 %d 次；最近记录于 %02d 月。",
-                            part.formalObjectionCount,
-                            part.adjustmentCount,
-                            part.lastMonth or 0
-                        ))
-                        detail:SetVisible(not detail:IsVisible())
-                    end,
-                })
-                table.insert(children, detail)
-            end
-        end
-        table.insert(children, Divider(Theme.line))
-        table.insert(children, Label("身体余量趋势", { fontSize = 10, fontColor = Theme.info }))
-        if #profile.monthlyBodyHistory == 0 then
-            table.insert(children, Label("尚未形成跨月份记录。", {
-                fontSize = 11,
-                fontColor = Theme.disabled,
-            }))
-        else
-            for _, item in ipairs(profile.monthlyBodyHistory) do
-                table.insert(children, FieldRow(
-                    string.format("%02d月", item.month),
-                    TrendDots(item.value),
-                    Theme.muted
-                ))
-            end
+        for _, text in ipairs(profile.monthlySummary) do
+            table.insert(children, Label("· " .. text, { fontSize = 11, fontColor = Theme.muted }))
         end
         return UI.Panel { width = "100%", paddingTop = 4, gap = 9, children = children }
     end

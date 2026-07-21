@@ -54,19 +54,32 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
             lastSceneMonthKey = nil,
         },
 
-        visibleState = {
-            energy = 70,
+        liveState = {
+            health = 72,
+            energy = 65,
             stress = 35,
-            bodyReserve = 75,
+        },
+
+        activeAnomalies = {},
+        stateHistory = {},
+
+        playerStats = {
+            weight = 62.4,
+            bodyFat = 24.7,
+            muscleMass = 23.8,
+            strength = 10,
+            endurance = 30,
         },
 
         body = {
+            weightKg = 62.4,
+            bodyFatPercent = 24.7,
+            muscleMassKg = 23.8,
             muscle = 10,
             fatReserve = 45,
             strength = 10,
             conditioning = 30,
             movementExperience = 0,
-            bodyDebt = 0,
         },
 
         tendencies = {
@@ -74,7 +87,6 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
             performanceDrive = 0,
             foodControl = 0,
             weightGainAcceptance = 0,
-            trainingStability = 5,
             movementRisk = 0,
             bodyRespect = 5,
             socialDisplay = 0,

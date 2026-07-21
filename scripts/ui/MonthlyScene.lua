@@ -1,3 +1,5 @@
+local UnifiedState = require("core.UnifiedState")
+
 local MonthlyScene = {}
 
 local ASSET_ROOT = "image/ui/scene/"
@@ -74,16 +76,14 @@ local function ConsecutiveAbsentMonths(state)
 end
 
 local function ResolveCharacter(state)
-    local ledger = state.currentLedger
-    if state.body.bodyDebt >= 5 or HasFact(ledger, "BODY_COMPLAINT") then
+    local live = UnifiedState.Ensure(state)
+    if next(state.activeAnomalies) then
         return "waist_pain", "character-waist-pain.png"
     end
     if ConsecutiveAbsentMonths(state) >= 2 then
         return "empty", "character-empty.png"
     end
-    if state.visibleState.stress >= 60
-        or state.visibleState.bodyReserve < 55
-        or (state.visibleState.energy or 70) < 45 then
+    if live.stress >= 60 or live.energy < 40 or live.health < 50 then
         return "tired", "character-tired.png"
     end
     return "neutral", "character-neutral.png"
@@ -115,6 +115,22 @@ function MonthlyScene.Resolve(state)
     local windowVariant, windowAsset = ResolveWindow(state.time.month)
     local narrationIndex = ((state.time.month - 1) % #DEFAULT_NARRATIONS) + 1
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
+    local characterObservation = "[ 本人观察 ]<br>身体暂未提交正式异议。"
+    local strongest = nil
+    for _, anomaly in pairs(state.activeAnomalies or {}) do
+        if not strongest or anomaly.level > strongest.level then strongest = anomaly end
+    end
+    if strongest then
+        local source = strongest.sourceEventId == "choice:train_as_planned"
+            and "你曾在不适出现后继续完成原计划。"
+            or "本月发生的事项仍在身体上保留记录。"
+        characterObservation = string.format(
+            "[ 本人观察 ]<br>%s%s。<br>来源：%s",
+            strongest.part,
+            UnifiedState.AbnormalPartLabel(strongest.level),
+            source
+        )
+    end
 
     return {
         month = state.time.month,
@@ -130,7 +146,7 @@ function MonthlyScene.Resolve(state)
         },
         observations = {
             defaultNarration = DEFAULT_NARRATIONS[narrationIndex],
-            characterObservation = OBSERVATIONS.character[characterVariant],
+            characterObservation = characterObservation,
             equipmentObservation = OBSERVATIONS.equipment[equipmentVariant],
             windowObservation = OBSERVATIONS.window[windowVariant],
         },
