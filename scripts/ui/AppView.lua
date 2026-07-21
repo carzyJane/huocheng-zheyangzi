@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
+local BodyData = require("simulation.BodyData")
 
 local AppView = {}
 
@@ -123,23 +124,6 @@ local function FieldRow(label, value, valueColor)
     }
 end
 
-local function StatusText(value, mode)
-    if mode == "HIGH_GOOD" then
-        if value >= 70 then return "状态良好" end
-        if value >= 45 then return "尚可使用" end
-        return "未达建议"
-    end
-    if value >= 70 then return "偏高" end
-    if value >= 45 then return "已成为背景" end
-    return "基本平稳"
-end
-
-local function ContextText(value)
-    if value >= 67 then return "较高" end
-    if value >= 40 then return "中等" end
-    return "较低"
-end
-
 local function PrimaryAction(text, onClick, disabled)
     return UI.Button {
         text = text,
@@ -180,6 +164,7 @@ end
 
 local function BuildPixelScenePanel(state, callbacks)
     local scene = MonthlyScene.Resolve(state)
+    local currentBody = BodyData.Current(state)
     local progress = state.sceneObservationProgress or {}
     local discovered = progress.discoveredHotspots or {}
     local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
@@ -215,6 +200,7 @@ local function BuildPixelScenePanel(state, callbacks)
     end
 
     local markerRefs = {}
+    local bodyStateCard = nil
 
     local function MarkerVisible(hotspot)
         if guideActive then return tutorialStep.hotspot == hotspot end
@@ -249,9 +235,13 @@ local function BuildPixelScenePanel(state, callbacks)
             scene.monthKey
         )
         if markerRefs[hotspot] then markerRefs[hotspot]:SetVisible(false) end
-        if completedNow then
+        if hotspot == "character" and bodyStateCard then
+            bodyStateCard:SetVisible(true)
+        elseif completedNow then
+            if bodyStateCard then bodyStateCard:SetVisible(false) end
             ShowObservation("观察功能已登记。<br>后续变化将以橙色标记。")
         else
+            if bodyStateCard then bodyStateCard:SetVisible(false) end
             ShowObservation(observation)
         end
 
@@ -301,6 +291,53 @@ local function BuildPixelScenePanel(state, callbacks)
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
+    }
+
+    bodyStateCard = UI.Panel {
+        position = "absolute",
+        left = "8%",
+        right = "8%",
+        top = "7%",
+        minHeight = 156,
+        visible = false,
+        padding = 10,
+        gap = 5,
+        backgroundColor = Theme.surface,
+        borderWidth = 2,
+        borderColor = Theme.lineStrong,
+        borderRadius = 0,
+        children = {
+            UI.Panel {
+                width = "100%",
+                height = 25,
+                flexDirection = "row",
+                alignItems = "center",
+                borderBottomWidth = 1,
+                borderBottomColor = Theme.line,
+                children = {
+                    Label("当前身体状态", { flexGrow = 1, fontSize = 11 }),
+                    UI.Button {
+                        text = "关闭",
+                        width = 48,
+                        height = 21,
+                        fontSize = 8,
+                        backgroundColor = Theme.surface,
+                        hoverBackgroundColor = Theme.surfaceRaised,
+                        pressedBackgroundColor = Theme.surfaceMuted,
+                        textColor = Theme.muted,
+                        borderWidth = 1,
+                        borderColor = Theme.line,
+                        borderRadius = 0,
+                        onClick = function(self) bodyStateCard:SetVisible(false) end,
+                    },
+                },
+            },
+            FieldRow("睡眠", currentBody.sleepState),
+            FieldRow("身体余量", currentBody.currentBodyReserve),
+            FieldRow("异常部位", currentBody.currentPainAreas),
+            FieldRow("训练惯性", currentBody.trainingMomentum),
+            Label(currentBody.currentBodyComment, { fontSize = 9, fontColor = Theme.muted }),
+        },
     }
 
     if guideActive then
@@ -392,6 +429,7 @@ local function BuildPixelScenePanel(state, callbacks)
             children = { narration },
         })
     end
+    table.insert(children, bodyStateCard)
 
     local function FlashLayer(layer, remaining)
         if not layer or remaining <= 0 then return end
@@ -418,31 +456,6 @@ local function BuildPixelScenePanel(state, callbacks)
         borderRadius = 2,
         overflow = "hidden",
         children = children,
-    }
-end
-
-local function PixelMeter(label, value, stateText)
-    local filled = math.max(0, math.min(5, math.floor(value / 20 + 0.5)))
-    local blocks = {}
-    for index = 1, 5 do
-        table.insert(blocks, UI.Panel {
-            width = 17,
-            height = 11,
-            backgroundColor = index <= filled and Theme.header or Theme.background,
-            borderWidth = 1,
-            borderColor = Theme.line,
-        })
-    end
-    return UI.Panel {
-        width = "100%",
-        minHeight = 28,
-        flexDirection = "row",
-        alignItems = "center",
-        children = {
-            Label(label, { width = 76, fontSize = 11, fontColor = Theme.muted }),
-            UI.Panel { flexDirection = "row", gap = 3, children = blocks },
-            Label(stateText, { flexGrow = 1, fontSize = 12, textAlign = "right" }),
-        },
     }
 end
 
@@ -551,17 +564,6 @@ local function BuildSetup(callbacks)
             },
         },
     }
-end
-
-local function BuildMonthSummary(state, ledger)
-    return ArchiveSection("MONTH STATUS", "本月系统状态", "AUTO", {
-        PixelMeter("睡眠", ledger.context.sleepQuality, ContextText(ledger.context.sleepQuality)),
-        PixelMeter("压力", state.visibleState.stress, StatusText(state.visibleState.stress, "PRESSURE")),
-        PixelMeter("身体余量", state.visibleState.bodyReserve, StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
-        PixelMeter("训练惯性", math.max(0, math.min(100, 50 + state.tendencies.trainingStability * 4)), "维持"),
-        Divider(Theme.line),
-        FieldRow("健身房预计出现", string.format("%d ～ %d 次", ledger.trainingPreview.minimum, ledger.trainingPreview.maximum), Theme.info),
-    }, { backgroundColor = Theme.surface, paddingTop = 10, paddingBottom = 12, titleBar = true })
 end
 
 local function BuildLogEntry(event, index, state, callbacks)
@@ -972,12 +974,6 @@ local function BuildLocationsPage(state)
     }
 end
 
-local function BodyDescription(state)
-    if state.body.bodyDebt >= 6 then return "身体技术债已有明确记录。" end
-    if state.visibleState.bodyReserve < 45 then return "身体已开始提交较频繁的意见。" end
-    return "身体目前基本配合，但不承诺长期维持。"
-end
-
 local function BuildProfilePage(state, callbacks)
     local relation = state.npcRelations.lin_lan
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
@@ -986,36 +982,107 @@ local function BuildProfilePage(state, callbacks)
     local BuildRelationsTab = nil
 
     local function BuildOverviewTab()
-        local sleep = state.currentLedger and state.currentLedger.context.sleepQuality or 50
-        local inertia = math.max(0, math.min(100, 50 + state.tendencies.trainingStability * 4))
-        local opinions = {}
-        if state.body.bodyDebt > 0 then
-            table.insert(opinions, "腰部偶尔出现轻微不适")
-        else
-            table.insert(opinions, "腰部目前没有提交正式异议")
+        local profile = BodyData.Profile(state)
+        local accumulation = profile.accumulation
+        local function Signed(value)
+            if value > 0 then return "+" .. tostring(value) end
+            return tostring(value)
         end
-        if state.body.movementExperience > 0 then
-            table.insert(opinions, "肩部近期存在感有所提升")
-        else
-            table.insert(opinions, "肩部成果仍在等待肉眼评审")
+        local function TrendDots(value)
+            local filled = math.max(0, math.min(5, math.floor(value / 20 + 0.5)))
+            return string.rep("●", filled) .. string.rep("○", 5 - filled)
         end
-        local recovery = state.currentLedger and state.currentLedger.context.recoveryCondition or 50
-        table.insert(opinions, recovery >= 50 and "本月恢复条件基本合格" or "本月恢复条件未达到建议")
-
         local children = {
-            Label("当前身体意见", { fontSize = 10, fontColor = Theme.info }),
-            Label(BodyDescription(state), { fontSize = 17 }),
+            UI.Panel {
+                width = "100%",
+                minHeight = 30,
+                paddingHorizontal = 5,
+                justifyContent = "center",
+                borderLeftWidth = 2,
+                borderLeftColor = Theme.accentDark,
+                children = {
+                    Label("当前状态由场景人物保管。点击返回本月查看。", {
+                        fontSize = 10,
+                        fontColor = Theme.muted,
+                    }),
+                },
+                onClick = function(self) callbacks.onNavigate("MONTH") end,
+            },
             Divider(Theme.lineStrong),
-            Label("当前状态", { fontSize = 10, fontColor = Theme.info }),
-            PixelMeter("睡眠", sleep, ContextText(sleep)),
-            PixelMeter("压力", state.visibleState.stress, StatusText(state.visibleState.stress, "PRESSURE")),
-            PixelMeter("身体余量", state.visibleState.bodyReserve, StatusText(state.visibleState.bodyReserve, "HIGH_GOOD")),
-            PixelMeter("训练惯性", inertia, "维持"),
+            Label("身体档案", { fontSize = 10, fontColor = Theme.info }),
+            FieldRow("力量水平", tostring(profile.strengthLevel)),
+            FieldRow("耐力水平", tostring(profile.enduranceLevel)),
+            FieldRow("恢复基线", tostring(profile.recoveryBaseline)),
+            FieldRow("活动能力", tostring(profile.activityLevel)),
+            FieldRow("身体负担", tostring(profile.bodyLoad)),
             Divider(Theme.line),
-            Label("身体意见", { fontSize = 10, fontColor = Theme.info }),
+            Label("阶段变化", { fontSize = 10, fontColor = Theme.info }),
+            FieldRow("力量", Signed(profile.strengthChange)),
+            FieldRow("耐力", Signed(profile.enduranceChange)),
+            FieldRow("身体负担", Signed(profile.bodyLoadChange)),
+            FieldRow(
+                "有效训练月份",
+                string.format("%d / %d", accumulation.effectiveTrainingMonths, #state.history)
+            ),
+            Divider(Theme.line),
+            Label("训练积累", { fontSize = 10, fontColor = Theme.info }),
+            FieldRow("已训练月份", tostring(accumulation.totalTrainingMonths) .. "个月"),
+            FieldRow("最长连续训练", tostring(accumulation.longestTrainingStreak) .. "个月"),
+            FieldRow("当前连续训练", tostring(accumulation.currentTrainingStreak) .. "个月"),
+            FieldRow("累计中断", tostring(accumulation.interruptionCount) .. "次"),
+            FieldRow("重新开始登记", tostring(accumulation.restartCount) .. "次"),
+            FieldRow("主动调整安排", tostring(accumulation.adjustmentCount) .. "次"),
+            Divider(Theme.line),
+            Label("身体部位记录", { fontSize = 10, fontColor = Theme.info }),
         }
-        for _, opinion in ipairs(opinions) do
-            table.insert(children, Label("· " .. opinion, { fontSize = 13, fontColor = Theme.muted }))
+        if #profile.bodyPartHistory == 0 then
+            table.insert(children, Label("尚无需要长期归档的部位记录。", {
+                fontSize = 11,
+                fontColor = Theme.disabled,
+            }))
+        else
+            for _, part in ipairs(profile.bodyPartHistory) do
+                local detail = Label("", { fontSize = 10, fontColor = Theme.muted, visible = false })
+                table.insert(children, UI.Panel {
+                    width = "100%",
+                    minHeight = 24,
+                    flexDirection = "row",
+                    alignItems = "center",
+                    children = {
+                        Label(part.label, { flexGrow = 1, fontSize = 12 }),
+                        Label("累计异常 " .. tostring(part.abnormalCount) .. " 次　>", {
+                            fontSize = 10,
+                            fontColor = Theme.muted,
+                        }),
+                    },
+                    onClick = function(self)
+                        detail:SetText(string.format(
+                            "正式异议 %d 次；影响调整 %d 次；最近记录于 %02d 月。",
+                            part.formalObjectionCount,
+                            part.adjustmentCount,
+                            part.lastMonth or 0
+                        ))
+                        detail:SetVisible(not detail:IsVisible())
+                    end,
+                })
+                table.insert(children, detail)
+            end
+        end
+        table.insert(children, Divider(Theme.line))
+        table.insert(children, Label("身体余量趋势", { fontSize = 10, fontColor = Theme.info }))
+        if #profile.monthlyBodyHistory == 0 then
+            table.insert(children, Label("尚未形成跨月份记录。", {
+                fontSize = 11,
+                fontColor = Theme.disabled,
+            }))
+        else
+            for _, item in ipairs(profile.monthlyBodyHistory) do
+                table.insert(children, FieldRow(
+                    string.format("%02d月", item.month),
+                    TrendDots(item.value),
+                    Theme.muted
+                ))
+            end
         end
         return UI.Panel { width = "100%", paddingTop = 4, gap = 9, children = children }
     end
