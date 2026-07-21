@@ -718,28 +718,85 @@ local function BuildResponseSection(state, ledger, event, callbacks)
 end
 
 local function BuildResponseResultSection(state, ledger, callbacks)
-    local result = ledger.directResult or { "处理意见已执行。", "月份继续运行。" }
-    local archive = ledger.archiveSummary or { "月份已归档。", "系统没有追加说明。" }
+    local snapshot = ledger.eventResultSnapshot or {}
+    local result = snapshot.resultText or ledger.directResult or { "本月没有需要本人回应的事项。" }
+    local changes = snapshot.visibleChanges or {}
+    local archive = ledger.archiveSummary or { "月份已归档。" }
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
-    return ArchiveSection("RESPONSE", ">> 处理结果 <<", "", {
-        NpcLinkedText(result[1], { fontSize = 18 }, callbacks),
-        NpcLinkedText(result[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
-        Divider(Theme.lineStrong),
-        Label(string.format("%02d 月已归档", state.time.month), {
-            fontSize = 11,
-            fontColor = Theme.success,
-        }),
-        NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
-        NpcLinkedText(archive[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
-        PrimaryAction(nextLabel, function(self)
-            if advancing then return end
-            advancing = true
-            self:SetDisabled(true)
-            callbacks.onNextMonth()
-        end, false),
-    }, {
+    local categoryLabels = {
+        TRAINING = "训练",
+        BODY = "身体",
+        STATE = "状态",
+        RELATIONSHIP = "关系",
+        OTHER = "其他",
+    }
+    local function ChangeValue(change)
+        if change.changeType == "TRANSITION" then
+            return tostring(change.before) .. " → " .. tostring(change.after)
+        elseif change.changeType == "COUNT" then
+            return change.delta > 0 and ("+" .. tostring(change.delta)) or tostring(change.delta)
+        end
+        if change.delta > 0 then return "↑" .. tostring(change.delta) end
+        return "↓" .. tostring(math.abs(change.delta))
+    end
+
+    local content = {}
+    for _, line in ipairs(result) do
+        table.insert(content, NpcLinkedText(line, {
+            fontSize = #content == 0 and 18 or 14,
+            fontColor = #content == 0 and Theme.text or Theme.muted,
+        }, callbacks))
+    end
+    if #changes > 0 then
+        table.insert(content, Divider(Theme.lineStrong))
+        table.insert(content, Label("本次变化", { fontSize = 11, fontColor = Theme.info }))
+        local currentCategory = nil
+        for _, change in ipairs(changes) do
+            if change.category ~= currentCategory then
+                currentCategory = change.category
+                table.insert(content, Label(categoryLabels[currentCategory] or "其他", {
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                    marginTop = 3,
+                }))
+            end
+            table.insert(content, UI.Panel {
+                width = "100%",
+                minHeight = 20,
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label(change.label, { flexGrow = 1, fontSize = 11 }),
+                    Label(ChangeValue(change), {
+                        fontSize = 11,
+                        fontColor = Theme.text,
+                        textAlign = "right",
+                    }),
+                },
+            })
+        end
+    end
+    table.insert(content, Divider(Theme.lineStrong))
+    table.insert(content, Label(string.format("%02d 月已归档", state.time.month), {
+        fontSize = 11,
+        fontColor = Theme.success,
+    }))
+    for index, line in ipairs(archive) do
+        table.insert(content, NpcLinkedText(line, {
+            fontSize = 14,
+            fontColor = index == 1 and Theme.text or Theme.muted,
+        }, callbacks))
+    end
+    table.insert(content, PrimaryAction(nextLabel, function(self)
+        if advancing then return end
+        advancing = true
+        self:SetDisabled(true)
+        callbacks.onNextMonth()
+    end, false))
+
+    return ArchiveSection("RESPONSE", ">> 处理结果 <<", "", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
@@ -1066,6 +1123,16 @@ local function BuildProfilePage(state, callbacks)
                 ledger.settlement and ledger.settlement.headline or "月份已完成归档。",
                 ledger.settlement and ledger.settlement.detail or "系统没有追加说明。",
             }
+            local archiveChildren = {
+                Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
+                NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
+            }
+            if archive[2] then
+                table.insert(archiveChildren, NpcLinkedText(archive[2], {
+                    fontSize = 11,
+                    fontColor = Theme.muted,
+                }, callbacks))
+            end
             table.insert(children, UI.Panel {
                 width = "100%",
                 paddingLeft = 12,
@@ -1073,11 +1140,7 @@ local function BuildProfilePage(state, callbacks)
                 gap = 5,
                 borderLeftWidth = 2,
                 borderLeftColor = Theme.success,
-                children = {
-                    Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
-                    NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
-                    NpcLinkedText(archive[2], { fontSize = 11, fontColor = Theme.muted }, callbacks),
-                },
+                children = archiveChildren,
             })
             if index > 1 then table.insert(children, Divider(Theme.line)) end
         end

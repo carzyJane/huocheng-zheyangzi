@@ -343,21 +343,21 @@ end
 local function GenerateDirectResult(ledger)
     local choiceId = ledger.selectedChoiceId
     if choiceId == "pretend_departed" then
-        return { "你没有去。", "林岚等了一会儿，没有再问。" }
+        return { "你说自己已经出发。", "实验没有成功，林岚也没有继续确认。" }
     elseif choiceId == "train_as_planned" then
-        return { "你按原计划去了。", "腰部意见没有因此撤回。" }
+        return { "你还是去了，并完成了原来的训练。", "腰部没有阻止你，只是扩大了意见范围。" }
     elseif choiceId == "light_activity" then
         return { "你去了，但没有继续加重。", "林岚没有评价这个决定。" }
     elseif choiceId == "rest" then
         return { "你没有去。", "本周最后一个训练窗口安静地关闭了。" }
     elseif choiceId == "keep_small_window" then
-        return { "你没有重新宣布开始。", "剩余的小窗口被保留下来。" }
+        return { "你没有重新宣布开始。", "剩余的小窗口被实际保留了下来。" }
     elseif choiceId == "restart_next_month" then
-        return { "本月被归入下个月重新开始。", "相关计划继续保持完整。" }
+        return { "你决定等到下个月再重新开始。", "本月剩余窗口没有被使用。" }
     elseif choiceId == "write_new_plan" then
         return { "你重新整理了一份计划。", "本月剩余时间没有因此增加。" }
     end
-    return { "处理意见已执行。", "月份继续按照规定运行。" }
+    return { "本月没有需要本人回应的事项。" }
 end
 
 local function GenerateArchiveSummary(ledger)
@@ -383,10 +383,93 @@ local function GenerateArchiveSummary(ledger)
         trace = "你和林岚本月没有完成共同训练。"
     elseif ledger.training.excessiveSessions > 0 then
         trace = "身体开始记录不必要的追加。"
-    else
-        trace = "身体状态暂未发生需要单独归档的变化。"
     end
-    return { execution, trace }
+    local summary = { execution }
+    if trace then table.insert(summary, trace) end
+    return summary
+end
+
+local function CaptureVisibleState(state)
+    local relation = state.npcRelations.lin_lan
+    return {
+        bodyReserve = state.visibleState.bodyReserve,
+        stress = state.visibleState.stress,
+        bodyDebt = state.body.bodyDebt,
+        trainingInertia = state.tendencies.trainingStability,
+        linLanTrust = relation.trust,
+        linLanStage = relation.stage,
+    }
+end
+
+local function AddCount(changes, key, label, category, value)
+    if value and value ~= 0 then
+        table.insert(changes, {
+            key = key,
+            label = label,
+            category = category,
+            changeType = "COUNT",
+            before = 0,
+            after = value,
+            delta = value,
+        })
+    end
+end
+
+local function AddDelta(changes, key, label, category, before, after)
+    local delta = after - before
+    if delta ~= 0 then
+        table.insert(changes, {
+            key = key,
+            label = label,
+            category = category,
+            changeType = "DELTA",
+            before = before,
+            after = after,
+            delta = delta,
+        })
+    end
+end
+
+local function StageLabel(stage)
+    return stage == "ACQUAINTED" and "熟悉" or "眼熟"
+end
+
+local function GenerateEventResultSnapshot(state, ledger, before)
+    local changes = {}
+    local training = ledger.training or {}
+    AddCount(changes, "actual_visits", "实际到店", "TRAINING", training.actualVisits or training.gymVisits)
+    AddCount(changes, "effective_sessions", "有效训练", "TRAINING", training.effectiveSessions)
+    AddCount(changes, "light_sessions", "轻量训练", "TRAINING", training.lightSessions)
+    AddCount(changes, "missed_sessions", "错过训练", "TRAINING", training.cancelledSessions)
+    AddCount(changes, "excessive_sessions", "过量训练", "TRAINING", training.excessiveSessions)
+    if ledger.facts.CHANGED_PLAN then AddCount(changes, "plan_changes", "计划更换", "TRAINING", 1) end
+
+    local after = CaptureVisibleState(state)
+    AddDelta(changes, "body_reserve", "身体余量", "BODY", before.bodyReserve, after.bodyReserve)
+    AddDelta(changes, "waist_discomfort", "腰部不适", "BODY", before.bodyDebt, after.bodyDebt)
+    AddDelta(changes, "training_inertia", "训练惯性", "STATE", before.trainingInertia, after.trainingInertia)
+    AddDelta(changes, "stress", "压力", "STATE", before.stress, after.stress)
+    AddDelta(changes, "lin_lan_relation", "林岚关系", "RELATIONSHIP", before.linLanTrust, after.linLanTrust)
+    if before.linLanStage ~= after.linLanStage then
+        table.insert(changes, {
+            key = "lin_lan_stage",
+            label = "关系阶段",
+            category = "RELATIONSHIP",
+            changeType = "TRANSITION",
+            before = StageLabel(before.linLanStage),
+            after = StageLabel(after.linLanStage),
+        })
+    end
+    AddCount(changes, "shared_training", "共同训练", "RELATIONSHIP", training.socialVisits)
+
+    return {
+        eventId = ledger.responseEvent and ledger.responseEvent.id or "month_auto_close",
+        choiceId = ledger.selectedChoiceId,
+        resultText = ledger.directResult,
+        visibleChanges = changes,
+        submittedAt = string.format("第%02d年%02d月", ledger.year, ledger.month),
+        monthKey = string.format("year%02d-month%02d", ledger.year, ledger.month),
+    }
 end
 
 function MonthEngine.ResolveMonth(state, choiceId)
@@ -394,6 +477,8 @@ function MonthEngine.ResolveMonth(state, choiceId)
     if not ledger or ledger.settlement then
         return false
     end
+
+    local visibleBefore = CaptureVisibleState(state)
 
     if ledger.responseEvent then
         local selected = nil
@@ -431,12 +516,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
 
     SimulateTraining(state, ledger)
     SettleMonth(state, ledger)
-    ledger.aftermath = SelectAftermath(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
-    ledger.archiveSummary = GenerateArchiveSummary(ledger)
-    table.insert(state.history, ledger)
-    if state.time.month == 12 then state.currentYearReport = GenerateAnnualReport(state) end
-    state.phase = "MONTH_RESULT"
 
     local relation = state.npcRelations.lin_lan
     if relation.trust >= 2 then
@@ -445,6 +525,22 @@ function MonthEngine.ResolveMonth(state, choiceId)
     elseif relation.trust < 0 then
         relation.currentState = "她最近不再追问你的训练计划。"
     end
+
+    ledger.aftermath = SelectAftermath(state, ledger)
+    ledger.archiveSummary = GenerateArchiveSummary(ledger)
+    ledger.eventResultSnapshot = GenerateEventResultSnapshot(state, ledger, visibleBefore)
+    if ledger.responseEvent then
+        table.insert(ledger.events, {
+            id = ledger.responseEvent.id .. "_resolved",
+            kind = "RESOLVED_RESPONSE",
+            title = ledger.responseEvent.title,
+            body = table.concat(ledger.directResult, " "),
+            status = "已归档",
+        })
+    end
+    table.insert(state.history, ledger)
+    if state.time.month == 12 then state.currentYearReport = GenerateAnnualReport(state) end
+    state.phase = "MONTH_RESULT"
 
     print(string.format("[MonthEngine] resolved month with %d visits", ledger.training.actualVisits))
     return true
