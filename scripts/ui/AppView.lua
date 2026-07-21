@@ -5,6 +5,7 @@ local MonthlyScene = require("ui.MonthlyScene")
 local AnnualPlanModal = require("ui.AnnualPlanModal")
 local GenderSelector = require("ui.GenderSelector")
 local EntryReasonPanel = require("ui.EntryReasonPanel")
+local InitialBodyCard = require("ui.InitialBodyCard")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
@@ -473,16 +474,7 @@ local function BuildSetup(callbacks)
     local submitButton = nil
     local specializationPanel = nil
     local specializationDropdown = nil
-    local healthValue = Label("--", { width = 28, fontSize = 10, textAlign = "right" })
-    local energyValue = Label("--", { width = 28, fontSize = 10, textAlign = "right" })
-    local stressValue = Label("--", { width = 28, fontSize = 10, textAlign = "right" })
-    local healthBar = UI.ProgressBar { value = 0, max = 100, flexGrow = 1, height = 8, borderRadius = 0, fillColor = Theme.success }
-    local energyBar = UI.ProgressBar { value = 0, max = 100, flexGrow = 1, height = 8, borderRadius = 0, fillColor = Theme.lineStrong }
-    local stressBar = UI.ProgressBar { value = 0, max = 100, flexGrow = 1, height = 8, borderRadius = 0, fillColor = Theme.accentDark }
-    local bodyTypeLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
-    local strengthLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
-    local enduranceLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
-    local bodyNoteLabel = Label("请选择当前身份。", { fontSize = 10, fontColor = Theme.muted })
+    local bodyCard, updateBodyCard = InitialBodyCard.Build()
     local reasonPanel, setReasonContent = EntryReasonPanel.Build()
 
     local function UpdateValidation()
@@ -502,27 +494,13 @@ local function BuildSetup(callbacks)
         if not selectedIdentity then return end
         local specializationId = selectedSpecialization and selectedSpecialization.value or nil
         generatedProfile = RegistrationData.BuildProfile(selectedIdentity.value, specializationId, entryReasonIndex, selectedGender)
-        healthBar:SetValue(generatedProfile.health); healthValue:SetText(tostring(generatedProfile.health))
-        energyBar:SetValue(generatedProfile.energy); energyValue:SetText(tostring(generatedProfile.energy))
-        stressBar:SetValue(generatedProfile.stress); stressValue:SetText(tostring(generatedProfile.stress))
-        bodyTypeLabel:SetText(generatedProfile.bodyType)
-        strengthLabel:SetText(generatedProfile.strength)
-        enduranceLabel:SetText(generatedProfile.endurance)
-        bodyNoteLabel:SetText(table.concat(generatedProfile.bodyTags, "、"))
+        updateBodyCard(generatedProfile)
         setReasonContent(generatedProfile.entryReason)
     end
 
-    local function FormRow(labelText, control)
-        return UI.Panel { width = "100%", minHeight = 42, flexDirection = "row", alignItems = "center", gap = 10,
-            children = { Label(labelText, { width = 74, fontSize = 11, fontColor = Theme.muted }), control } }
-    end
-    local function StatRow(labelText, bar, value)
-        return UI.Panel { width = "100%", minHeight = 28, flexDirection = "row", alignItems = "center", gap = 8,
-            children = { Label(labelText, { width = 42, fontSize = 11 }), bar, value } }
-    end
-    local function TextRow(labelText, valueLabel)
-        return UI.Panel { width = "100%", minHeight = 27, flexDirection = "row", alignItems = "center", gap = 12, children = {
-            Label(labelText, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted }), valueLabel,
+    local function FieldBlock(labelText, control)
+        return UI.Panel { width = "100%", gap = 5, children = {
+            Label(labelText, { fontSize = 9, fontColor = Theme.info }), control,
         } }
     end
 
@@ -532,7 +510,7 @@ local function BuildSetup(callbacks)
         UpdateValidation()
     end)
     local identityDropdown = UI.Dropdown {
-        flexGrow = 1, height = 36, options = RegistrationData.Identities, placeholder = "请选择当前身份",
+        width = "100%", height = 36, options = RegistrationData.Identities, placeholder = "请选择当前身份",
         borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
         onChange = function(_, value, option)
             selectedIdentity = RegistrationData.FindIdentity(value)
@@ -546,15 +524,26 @@ local function BuildSetup(callbacks)
         end,
     }
     specializationDropdown = UI.Dropdown {
-        flexGrow = 1, height = 36, options = {}, placeholder = "请选择职业细分", borderRadius = 0,
+        width = "100%", height = 36, options = {}, placeholder = "请选择职业细分", borderRadius = 0,
         triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
         onChange = function(_, value, option)
             selectedSpecialization = option
             RefreshProfile(); UpdateValidation()
         end,
     }
-    specializationPanel = FormRow("职业细分", specializationDropdown)
+    specializationPanel = FieldBlock("职业细分", specializationDropdown)
     specializationPanel:SetVisible(false)
+
+    local identityCard = UI.Panel {
+        width = "100%", padding = 14, gap = 12,
+        borderWidth = 1, borderColor = Theme.lineStrong, backgroundColor = Theme.surface,
+        children = {
+            Label("01 身份登记", { fontSize = 12, fontColor = Theme.info }),
+            FieldBlock("性别", genderControl),
+            FieldBlock("当前身份", identityDropdown),
+            specializationPanel,
+        },
+    }
 
     local annualPlanModal = AnnualPlanModal.Build(function(commitment)
         if not generatedProfile then return end
@@ -580,19 +569,15 @@ local function BuildSetup(callbacks)
         children = { statusLabel, submitButton },
     }
 
-    local content = UI.Panel { width = "100%", paddingHorizontal = 18, paddingVertical = 18, gap = 12,
+    local content = UI.Panel { width = "100%", paddingHorizontal = 16, paddingVertical = 16, gap = 26,
         backgroundColor = Theme.surface, borderRadius = 0,
         children = {
             Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
-            Label("新建本人档案", { fontSize = 20 }), Divider(Theme.lineStrong),
-            Label("01 身份登记", { fontSize = 12, fontColor = Theme.info }),
-            FormRow("性别", genderControl), FormRow("当前身份", identityDropdown), specializationPanel,
-            Divider(Theme.line), Label("02 初始身体档案", { fontSize = 12, fontColor = Theme.info }),
-            StatRow("健康", healthBar, healthValue), StatRow("精力", energyBar, energyValue), StatRow("压力", stressBar, stressValue),
-            TextRow("体型", bodyTypeLabel), TextRow("力量", strengthLabel), TextRow("耐力", enduranceLabel),
-            Label("身体备注", { fontSize = 9, fontColor = Theme.info }), bodyNoteLabel,
-            Divider(Theme.line), Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }), reasonPanel,
-            Divider(Theme.line), actionPanel,
+            Label("新建本人档案", { fontSize = 20 }),
+            identityCard,
+            bodyCard,
+            reasonPanel,
+            actionPanel,
         } }
 
     return UI.Panel {

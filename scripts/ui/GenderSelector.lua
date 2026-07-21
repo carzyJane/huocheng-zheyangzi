@@ -7,7 +7,7 @@ local GenderSelector = {}
 function GenderSelector.Build(onChange)
     local buttons = {}
     local control = UI.Panel {
-        flexGrow = 1,
+        width = "100%",
         height = 36,
         flexDirection = "row",
         gap = 5,
@@ -17,13 +17,14 @@ function GenderSelector.Build(onChange)
         for index, button in ipairs(buttons) do
             local active = index == selectedIndex
             local option = RegistrationData.Genders[index]
-            button:SetText((active and "▣  " or "□  ") .. option.label)
+            button:SetText(option.label)
             button:SetStyle({
-                backgroundColor = { 0, 0, 0, 0 },
-                hoverBackgroundColor = { 0, 0, 0, 0 },
-                pressedBackgroundColor = { 0, 0, 0, 0 },
-                textColor = active and Theme.header or Theme.text,
-                borderWidth = 0,
+                backgroundColor = active and Theme.headerSecondary or Theme.surface,
+                hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
+                pressedBackgroundColor = active and Theme.header or Theme.surfaceMuted,
+                textColor = active and Theme.textOnDark or Theme.text,
+                borderColor = active and Theme.accentDark or Theme.line,
+                borderWidth = 1,
             })
         end
         onChange(value)
@@ -31,15 +32,16 @@ function GenderSelector.Build(onChange)
 
     for index, option in ipairs(RegistrationData.Genders) do
         local button = UI.Button {
-            text = "□  " .. option.label,
+            text = option.label,
             flexGrow = 1,
             height = 36,
             fontSize = 10,
-            backgroundColor = { 0, 0, 0, 0 },
-            hoverBackgroundColor = { 0, 0, 0, 0 },
-            pressedBackgroundColor = { 0, 0, 0, 0 },
+            backgroundColor = Theme.surface,
+            hoverBackgroundColor = Theme.surfaceRaised,
+            pressedBackgroundColor = Theme.surfaceMuted,
             textColor = Theme.text,
-            borderWidth = 0,
+            borderWidth = 1,
+            borderColor = Theme.line,
             borderRadius = 0,
             onClick = function(self) Select(option.value, index) end,
         }

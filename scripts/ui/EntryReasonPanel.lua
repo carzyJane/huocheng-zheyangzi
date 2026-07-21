@@ -21,6 +21,10 @@ local function BodyLabel(text)
     })
 end
 
+local function SectionLabel(text)
+    return Label(text, { fontSize = 9, fontColor = Theme.info })
+end
+
 local function SplitReason(text)
     local paragraphs = {}
     local normalized = (text or ""):gsub("<br><br>", "\31")
@@ -33,25 +37,39 @@ end
 
 function EntryReasonPanel.Build()
     local triggerText = BodyLabel("选择身份后，系统将在此生成入场原因。")
-    local decisionText = BodyLabel("尚未形成本人判断。")
+    local decisionText = Label("尚未形成本人判断。", {
+        width = "100%", fontSize = 14, lineHeight = 1.35,
+        whiteSpace = "normal", wordBreak = "break-word",
+    })
     local resultText = BodyLabel("尚未登记健身房结果。")
+    local conclusionText = Label("等待登记", { fontSize = 14, fontColor = Theme.accentDark })
+
+    local resultPanel = UI.Panel {
+        width = "100%", paddingHorizontal = 10, paddingVertical = 9, gap = 5,
+        backgroundColor = { Theme.accentSoft[1], Theme.accentSoft[2], Theme.accentSoft[3], 110 },
+        children = {
+            SectionLabel("登记结果"),
+            resultText,
+            conclusionText,
+        },
+    }
 
     local panel = UI.Panel {
         width = "100%",
-        paddingHorizontal = 12,
-        paddingVertical = 11,
-        gap = 7,
-        backgroundColor = Theme.surfaceRaised,
+        paddingHorizontal = 14,
+        paddingVertical = 12,
+        gap = 9,
+        backgroundColor = Theme.surface,
         borderLeftWidth = 2,
         borderLeftColor = Theme.accentDark,
         borderRadius = 0,
         children = {
-            Label("触发记录", { fontSize = 9, fontColor = Theme.info }),
+            Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }),
+            SectionLabel("触发记录"),
             triggerText,
-            Label("本人判断", { fontSize = 9, fontColor = Theme.info }),
+            SectionLabel("本人判断"),
             decisionText,
-            Label("登记结果", { fontSize = 9, fontColor = Theme.info }),
-            resultText,
+            resultPanel,
         },
     }
 
@@ -60,6 +78,7 @@ function EntryReasonPanel.Build()
         triggerText:SetText(paragraphs[1] or "未记录触发事件。")
         decisionText:SetText(paragraphs[2] or "本人尚未形成判断。")
         resultText:SetText(paragraphs[3] or "尚未登记结果。")
+        conclusionText:SetText(paragraphs[3] and "年卡已办理" or "等待登记")
     end
 
     return panel, SetContent
