@@ -15,6 +15,7 @@ local function Round(value, digits)
 end
 
 function UnifiedState.Ensure(state)
+    state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
     local oldCurrent = state.currentBodyState or {}
     state.liveState = state.liveState or {
         health = Clamp(oldCurrent.bodyReserve or 72, 0, 100),

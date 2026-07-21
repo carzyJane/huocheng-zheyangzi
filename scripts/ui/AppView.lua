@@ -809,7 +809,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             borderLeftColor = Theme.accentDark,
             backgroundColor = Theme.surfaceRaised,
             children = {
-                Label("身体数据已更新。前往【本人】查看  →", {
+                Label("身体印象已更新。前往【本人】查看  →", {
                     fontSize = 10,
                     fontColor = Theme.text,
                 }),
@@ -873,7 +873,7 @@ local function BuildAnnualReportPage(state, callbacks)
         Label("年度鉴定", { fontSize = 10, fontColor = Theme.info }),
         Label(report.identification, { fontSize = 17 }),
         UI.Button {
-            text = "身体数据已完成年度更新　前往【本人】查看  →",
+            text = "身体印象已完成年度更新　前往【本人】查看  →",
             width = "100%",
             height = 34,
             fontSize = 10,
@@ -1030,36 +1030,30 @@ local function BuildProfilePage(state, callbacks)
     local BuildRelationsTab = nil
 
     local function BuildOverviewTab()
-        local profile = BodyData.Profile(state)
-        local function ChangeText(value, decimals)
-            local absolute = math.abs(value)
-            local text = decimals and string.format("%.1f", absolute) or tostring(absolute)
-            if value > 0 then return "↑ " .. text end
-            if value < 0 then return "↓ " .. text end
-            return "→"
-        end
-        local function AttributeRow(label, value, change, props)
-            props = props or {}
+        local impressions = BodyData.Impressions(state)
+        local impressionHint = Label("点击称号查看身体对此的简短说明。", {
+            fontSize = 10,
+            fontColor = Theme.muted,
+        })
+        local function ImpressionRow(label, value)
             return UI.Panel {
                 width = "100%",
-                minHeight = 27,
+                minHeight = 31,
                 flexDirection = "row",
                 alignItems = "center",
                 children = {
-                    Label(label, { width = "34%", fontSize = 11, fontColor = props.labelColor or Theme.muted }),
+                    Label(label, { width = "38%", fontSize = 11, fontColor = Theme.muted }),
                     Label(value, {
-                        width = "42%",
+                        width = "62%",
                         fontSize = 13,
-                        fontColor = props.valueColor or Theme.text,
-                        textAlign = "right",
-                    }),
-                    Label(change, {
-                        width = "24%",
-                        fontSize = 10,
-                        fontColor = props.changeColor or Theme.muted,
+                        fontColor = Theme.text,
                         textAlign = "right",
                     }),
                 },
+                cursor = "pointer",
+                onClick = function(self)
+                    impressionHint:SetText(BodyData.ImpressionDescription(value))
+                end,
             }
         end
         local children = {
@@ -1079,30 +1073,14 @@ local function BuildProfilePage(state, callbacks)
                 onClick = function(self) callbacks.onNavigate("MONTH") end,
             },
             Divider(Theme.lineStrong),
-            Label("身体数据", { fontSize = 10, fontColor = Theme.info }),
-            AttributeRow(
-                "体重",
-                string.format("%.1f kg", profile.weightKg),
-                ChangeText(profile.delta.weightKg, true)
-            ),
-            AttributeRow(
-                "体脂",
-                string.format("%.1f %%", profile.bodyFatPercent),
-                ChangeText(profile.delta.bodyFatPercent, true)
-            ),
-            AttributeRow(
-                "肌肉量",
-                string.format("%.1f kg", profile.muscleMassKg),
-                ChangeText(profile.delta.muscleMassKg, true)
-            ),
-            AttributeRow("力量", tostring(profile.strength), ChangeText(profile.delta.strength, false)),
-            AttributeRow("耐力", tostring(profile.endurance), ChangeText(profile.delta.endurance, false)),
+            Label("身体印象", { fontSize = 10, fontColor = Theme.info }),
+            ImpressionRow("体型", impressions.bodyType),
+            ImpressionRow("力量", impressions.strength),
+            ImpressionRow("耐力", impressions.endurance),
+            ImpressionRow("恢复", impressions.recovery),
             Divider(Theme.line),
-            Label("本月身体变化", { fontSize = 10, fontColor = Theme.info }),
+            impressionHint,
         }
-        for _, text in ipairs(profile.monthlySummary) do
-            table.insert(children, Label("· " .. text, { fontSize = 11, fontColor = Theme.muted }))
-        end
         return UI.Panel { width = "100%", paddingTop = 4, gap = 9, children = children }
     end
 

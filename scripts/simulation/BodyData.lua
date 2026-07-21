@@ -1,4 +1,5 @@
 local UnifiedState = require("core.UnifiedState")
+local BodyImpressions = require("simulation.BodyImpressions")
 
 local BodyData = {}
 
@@ -58,6 +59,14 @@ function BodyData.Profile(state)
         delta = delta,
         monthlySummary = summary,
     }
+end
+
+function BodyData.Impressions(state)
+    return BodyImpressions.Get(state)
+end
+
+function BodyData.ImpressionDescription(label)
+    return BodyImpressions.Description(label)
 end
 
 return BodyData

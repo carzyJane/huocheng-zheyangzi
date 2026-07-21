@@ -15,6 +15,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
         saveVersion = 1,
         initialized = true,
         playerName = "本人",
+        gender = "female",
         currentPage = "MONTH",
         phase = "MONTH_ACTIVE",
 

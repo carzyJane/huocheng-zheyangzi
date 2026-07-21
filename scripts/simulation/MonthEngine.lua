@@ -2,6 +2,7 @@ local ConditionEvaluator = require("core.ConditionEvaluator")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
+local BodyImpressions = require("simulation.BodyImpressions")
 
 local MonthEngine = {}
 
@@ -414,6 +415,7 @@ local function SettleMonth(state, ledger)
             endurance = stats.endurance - attributeBefore.endurance,
         },
     }
+    BodyImpressions.Refresh(state, true)
 
     ledger.settlement = {
         energyDelta = -math.min(10, sessions * 2),
