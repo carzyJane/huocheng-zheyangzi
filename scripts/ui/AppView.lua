@@ -13,6 +13,29 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local NPC_LINKS = {
+    { id = "lin_lan", name = "林岚" },
+}
+
+local function NpcLinkedText(text, props, callbacks)
+    props = props or {}
+    local content = text or ""
+    for _, npc in ipairs(NPC_LINKS) do
+        content = content:gsub(npc.name, '<link url="npc:' .. npc.id .. '">' .. npc.name .. '</link>')
+    end
+    props.content = content
+    props.fontColor = props.fontColor or Theme.text
+    props.linkColor = Theme.accent
+    props.fontSize = props.fontSize or 14
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    if props.width == nil and props.flexGrow == nil then props.width = "100%" end
+    props.onLinkClick = function(url)
+        local npcId = url and url:match("^npc:(.+)$")
+        if npcId and callbacks and callbacks.onOpenNpc then callbacks.onOpenNpc(npcId) end
+    end
+    return UI.RichText(props)
+end
+
 local function Divider(color)
     return UI.Divider {
         thickness = 1,
@@ -140,6 +163,7 @@ local function BuildArchiveHeader(state)
         backgroundColor = Theme.surface,
         borderWidth = 2,
         borderColor = Theme.lineStrong,
+        borderRadius = 0,
         children = {
             Label("LIFE_SYSTEM", { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
             Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
@@ -324,7 +348,7 @@ local function BuildMonthSummary(state, ledger)
     }, { backgroundColor = Theme.surface, paddingTop = 10, paddingBottom = 12, titleBar = true })
 end
 
-local function BuildLogEntry(event, index, state)
+local function BuildLogEntry(event, index, state, callbacks)
     local dateText = string.format("%02d.%02d", state.time.month, math.min(28, 3 + index * 4))
     return UI.Panel {
         width = "100%",
@@ -350,7 +374,7 @@ local function BuildLogEntry(event, index, state)
                 paddingLeft = 56,
                 gap = 5,
                 children = {
-                    Label(event.body, { fontSize = 14, fontColor = Theme.text }),
+                    NpcLinkedText(event.body, { fontSize = 14, fontColor = Theme.text }, callbacks),
                     event.handling and Label("处理意见：" .. event.handling, {
                         fontSize = 10,
                         fontColor = Theme.muted,
@@ -361,10 +385,10 @@ local function BuildLogEntry(event, index, state)
     }
 end
 
-local function BuildRecordedEvents(state, ledger)
+local function BuildRecordedEvents(state, ledger, callbacks)
     local entries = {}
     for index, event in ipairs(ledger.events) do
-        table.insert(entries, BuildLogEntry(event, index, state))
+        table.insert(entries, BuildLogEntry(event, index, state, callbacks))
         if index < #ledger.events then
             table.insert(entries, Divider(Theme.line))
         end
@@ -419,6 +443,7 @@ end
 
 local function BuildResponseSection(state, ledger, event, callbacks)
     local selectedChoiceId = nil
+    local submitting = false
     local statusLabel = Label("处理状态：尚未提交", { fontSize = 10, fontColor = Theme.muted })
     local submitButton = nil
     local rows = {}
@@ -499,7 +524,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
 
     submitButton = PrimaryAction("请选择一项", function(self)
-        if selectedChoiceId then
+        if selectedChoiceId and not submitting then
+            submitting = true
+            self:SetDisabled(true)
+            self:SetText("正在归档...")
             callbacks.onResolveMonth(selectedChoiceId)
         end
     end, true)
@@ -538,7 +566,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     gap = 8,
                     children = {
                         Label(event.title, { fontSize = 17 }),
-                        Label(event.body, { fontSize = 14, fontColor = Theme.text }),
+                        NpcLinkedText(event.body, { fontSize = 14, fontColor = Theme.text }, callbacks),
                     },
                 },
             },
@@ -579,28 +607,35 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     })
 end
 
-local function BuildMonthResult(state, ledger, callbacks)
+local function BuildResponseResultSection(state, ledger, callbacks)
     local result = ledger.directResult or { "处理意见已执行。", "月份继续运行。" }
     local archive = ledger.archiveSummary or { "月份已归档。", "系统没有追加说明。" }
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
-    return UI.Panel {
-        width = "100%",
-        padding = 16,
-        gap = 9,
+    local advancing = false
+    return ArchiveSection("RESPONSE", ">> 处理结果 <<", "RSP-04-003", {
+        NpcLinkedText(result[1], { fontSize = 18 }, callbacks),
+        NpcLinkedText(result[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
+        Divider(Theme.lineStrong),
+        Label(string.format("%02d 月已归档", state.time.month), {
+            fontSize = 11,
+            fontColor = Theme.success,
+        }),
+        NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
+        NpcLinkedText(archive[2], { fontSize = 14, fontColor = Theme.muted }, callbacks),
+        PrimaryAction(nextLabel, function(self)
+            if advancing then return end
+            advancing = true
+            self:SetDisabled(true)
+            callbacks.onNextMonth()
+        end, false),
+    }, {
         backgroundColor = Theme.surface,
-        borderWidth = 1,
-        borderColor = Theme.lineStrong,
-        children = {
-            Label(result[1], { fontSize = 18 }),
-            Label(result[2], { fontSize = 14, fontColor = Theme.muted }),
-            Divider(Theme.lineStrong),
-            Label(string.format("%02d 月已归档", state.time.month), { fontSize = 11, fontColor = Theme.success }),
-            Label(archive[1], { fontSize = 14 }),
-            Label(archive[2], { fontSize = 14, fontColor = Theme.muted }),
-            PrimaryAction(nextLabel, function(self) callbacks.onNextMonth() end, false),
-        },
-    }
+        borderLeftColor = Theme.accent,
+        borderLeftWidth = 2,
+        accentColor = Theme.accent,
+        titleBar = true,
+    })
 end
 
 local function BuildAftermath(event, state)
@@ -693,7 +728,11 @@ local function BuildMonthPage(state, callbacks)
     end
 
     if state.phase == "MONTH_RESULT" then
-        return { BuildMonthResult(state, ledger, callbacks) }
+        return {
+            BuildPixelScenePanel(),
+            BuildResponseResultSection(state, ledger, callbacks),
+            BuildRecordedEvents(state, ledger, callbacks),
+        }
     end
 
     local children = { BuildPixelScenePanel() }
@@ -707,7 +746,7 @@ local function BuildMonthPage(state, callbacks)
             end, false),
         }))
     end
-    table.insert(children, BuildRecordedEvents(state, ledger))
+    table.insert(children, BuildRecordedEvents(state, ledger, callbacks))
     return children
 end
 
@@ -761,7 +800,7 @@ local function BodyDescription(state)
     return "身体目前基本配合，但不承诺长期维持。"
 end
 
-local function BuildProfilePage(state)
+local function BuildProfilePage(state, callbacks)
     local relation = state.npcRelations.lin_lan
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
     local contentPanel = UI.Panel { width = "100%", gap = 10 }
@@ -816,12 +855,16 @@ local function BuildProfilePage(state)
                     Label("< 返回关系列表", { flexGrow = 1, fontSize = 11, fontColor = Theme.info }),
                     Label("NPC-001", { fontSize = 10, fontColor = Theme.muted }),
                 },
-                onClick = function(self)
-                    contentPanel:ClearChildren()
-                    contentPanel:AddChild(BuildRelationsTab())
-                end,
+                onClick = function(self) callbacks.onCloseNpc() end,
             },
-            Label("▣ 林岚", { fontSize = 17 }),
+            UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                children = {
+                    Label("▣ ", { fontSize = 17 }),
+                    NpcLinkedText("林岚", { fontSize = 17 }, callbacks),
+                },
+            },
             Label("本馆低频发言账户", { fontSize = 11, fontColor = Theme.muted }),
             FieldRow("通常出现", "周三、周六"),
             FieldRow("当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"),
@@ -877,7 +920,7 @@ local function BuildProfilePage(state)
                                     width = "100%",
                                     flexDirection = "row",
                                     children = {
-                                        Label("林岚", { flexGrow = 1, fontSize = 15 }),
+                                        NpcLinkedText("林岚", { flexGrow = 1, fontSize = 15 }, callbacks),
                                         Label(relationText, { fontSize = 11, fontColor = Theme.success }),
                                     },
                                 },
@@ -887,10 +930,7 @@ local function BuildProfilePage(state)
                         },
                         Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
                     },
-                    onClick = function(self)
-                        contentPanel:ClearChildren()
-                        contentPanel:AddChild(BuildNpcDetail())
-                    end,
+                    onClick = function(self) callbacks.onOpenNpc("lin_lan") end,
                 },
             },
         }
@@ -925,8 +965,8 @@ local function BuildProfilePage(state)
                 borderLeftColor = Theme.success,
                 children = {
                     Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
-                    Label(archive[1], { fontSize = 14 }),
-                    Label(archive[2], { fontSize = 11, fontColor = Theme.muted }),
+                    NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
+                    NpcLinkedText(archive[2], { fontSize = 11, fontColor = Theme.muted }, callbacks),
                 },
             })
             if index > 1 then table.insert(children, Divider(Theme.line)) end
@@ -997,7 +1037,15 @@ local function BuildProfilePage(state)
         backgroundColor = Theme.surface,
         titleBar = true,
     })
-    SetActiveTab("OVERVIEW")
+    if state.profileNpcId == "lin_lan" then
+        SetActiveTab("RELATIONS")
+        contentPanel:ClearChildren()
+        contentPanel:AddChild(BuildNpcDetail())
+    elseif state.profileTabId == "RELATIONS" then
+        SetActiveTab("RELATIONS")
+    else
+        SetActiveTab("OVERVIEW")
+    end
     return { root }
 end
 
@@ -1051,7 +1099,7 @@ function AppView.Build(state, callbacks)
     if state.currentPage == "LOCATIONS" then
         pageChildren = BuildLocationsPage(state)
     elseif state.currentPage == "PROFILE" then
-        pageChildren = BuildProfilePage(state)
+        pageChildren = BuildProfilePage(state, callbacks)
     else
         pageChildren = BuildMonthPage(state, callbacks)
     end
