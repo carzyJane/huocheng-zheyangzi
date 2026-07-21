@@ -96,9 +96,11 @@ function MonthlyScene.Resolve(state)
     local equipmentVariant, equipmentAsset = ResolveEquipment(state)
     local windowVariant, windowAsset = ResolveWindow(state.time.month)
     local narrationIndex = ((state.time.month - 1) % #DEFAULT_NARRATIONS) + 1
+    local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
 
     return {
         month = state.time.month,
+        monthKey = monthKey,
         characterVariant = characterVariant,
         equipmentVariant = equipmentVariant,
         windowVariant = windowVariant,
@@ -113,6 +115,11 @@ function MonthlyScene.Resolve(state)
             characterObservation = OBSERVATIONS.character[characterVariant],
             equipmentObservation = OBSERVATIONS.equipment[equipmentVariant],
             windowObservation = OBSERVATIONS.window[windowVariant],
+        },
+        observationIds = {
+            character = monthKey .. "-character-" .. characterVariant,
+            equipment = monthKey .. "-equipment-" .. equipmentVariant,
+            window = monthKey .. "-window-" .. windowVariant,
         },
     }
 end

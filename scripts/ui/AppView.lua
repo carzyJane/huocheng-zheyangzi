@@ -58,7 +58,7 @@ local function ArchiveSection(code, title, rightText, children, props)
             width = "100%",
             flexDirection = "row",
             alignItems = "center",
-            paddingHorizontal = titleBar and 10 or 0,
+            paddingHorizontal = titleBar and 10 or 2,
             paddingVertical = titleBar and 8 or 0,
             paddingBottom = titleBar and 8 or 8,
             backgroundColor = titleBar and Theme.headerSecondary or props.backgroundColor or Theme.surface,
@@ -180,7 +180,14 @@ end
 
 local function BuildPixelScenePanel(state, callbacks)
     local scene = MonthlyScene.Resolve(state)
-    local narration = NpcLinkedText(scene.observations.defaultNarration, {
+    local progress = state.sceneObservationProgress or {}
+    local discovered = progress.discoveredHotspots or {}
+    local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
+    local monthlyChanged = (progress.monthlyChangedHotspots or {})[scene.monthKey] or {}
+    local tutorialCompleted = progress.tutorialCompleted == true
+    local tutorialNarration = "场景中有可观察内容。<br>点击本人、器械或窗外查看。"
+    local initialNarration = tutorialCompleted and scene.observations.defaultNarration or tutorialNarration
+    local narration = NpcLinkedText(initialNarration, {
         width = "100%",
         height = 32,
         fontSize = 9,
@@ -204,16 +211,89 @@ local function BuildPixelScenePanel(state, callbacks)
         }
     end
 
-    local function Hotspot(left, top, width, height, observation)
-        return UI.Panel {
+    local markerRefs = {}
+    local hotspotRefs = {}
+
+    local function MarkerVisible(hotspot)
+        if not tutorialCompleted then return discovered[hotspot] ~= true end
+        return monthlyChanged[hotspot] == true and monthlyViewed[hotspot] ~= true
+    end
+
+    local function ObservationMarker(hotspot, left, top)
+        local marker = UI.Panel {
+            position = "absolute",
+            left = left,
+            top = top,
+            width = 5,
+            height = 5,
+            visible = MarkerVisible(hotspot),
+            backgroundColor = Theme.accentDark,
+            pointerEvents = "none",
+        }
+        markerRefs[hotspot] = marker
+        return marker
+    end
+
+    local function ActivateHotspot(hotspot)
+        local observation = scene.observations[hotspot .. "Observation"]
+        local completedNow = callbacks.onObserveScene(
+            hotspot,
+            scene.observationIds[hotspot],
+            scene.monthKey
+        )
+        if markerRefs[hotspot] then markerRefs[hotspot]:SetVisible(false) end
+        if completedNow then
+            ShowObservation("观察功能已登记。<br>后续变化将以橙色标记。")
+        else
+            ShowObservation(observation)
+        end
+
+        local hotspotPanel = hotspotRefs[hotspot]
+        if hotspotPanel then
+            hotspotPanel:SetStyle({ borderWidth = 1, borderColor = Theme.accent, opacity = 1 })
+            hotspotPanel:Animate({
+                keyframes = {
+                    [0] = { opacity = 1 },
+                    [0.8] = { opacity = 1 },
+                    [1] = { opacity = 0 },
+                },
+                duration = 0.16,
+                fillMode = "forwards",
+                onComplete = function()
+                    hotspotPanel:SetStyle({ borderWidth = 0, opacity = 1 })
+                end,
+            })
+        end
+    end
+
+    local function Hotspot(hotspot, label, left, top, width, height)
+        local panel = UI.Panel {
+            id = "sceneHotspot-" .. hotspot,
             position = "absolute",
             left = left,
             top = top,
             width = width,
             height = height,
             backgroundColor = { 0, 0, 0, 0 },
-            onClick = function(self) ShowObservation(observation) end,
+            borderWidth = 0,
+            borderColor = Theme.accent,
+            cursor = "pointer",
+            ariaLabel = label,
+            accessibilityLabel = label,
+            onClick = function(self) ActivateHotspot(hotspot) end,
+            onFocus = function(self)
+                self:SetStyle({ borderWidth = 1, borderColor = Theme.accentDark })
+            end,
+            onBlur = function(self)
+                self:SetStyle({ borderWidth = 0 })
+            end,
         }
+        panel.focusable = true
+        function panel:OnKeyDown(key)
+            if key == KEY_RETURN or key == KEY_SPACE then ActivateHotspot(hotspot) end
+        end
+        hotspotRefs[hotspot] = panel
+        return panel
     end
 
     return UI.Panel {
@@ -230,9 +310,12 @@ local function BuildPixelScenePanel(state, callbacks)
             SceneLayer(scene.assets.base),
             SceneLayer(scene.assets.equipment),
             SceneLayer(scene.assets.character),
-            Hotspot("31%", "8%", "57%", "58%", scene.observations.windowObservation),
-            Hotspot("2%", "10%", "28%", "64%", scene.observations.equipmentObservation),
-            Hotspot("43%", "38%", "15%", "43%", scene.observations.characterObservation),
+            Hotspot("window", "观察窗外", "31%", "8%", "57%", "58%"),
+            Hotspot("equipment", "观察器械", "2%", "10%", "28%", "64%"),
+            Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
+            ObservationMarker("equipment", "21%", "18%"),
+            ObservationMarker("window", "84%", "14%"),
+            ObservationMarker("character", "54%", "51%"),
             UI.Panel {
                 position = "absolute",
                 left = 0,

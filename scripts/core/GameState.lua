@@ -37,6 +37,20 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
         },
         currentYearReport = nil,
 
+        sceneObservationProgress = {
+            tutorialCompleted = false,
+            discoveredHotspots = {
+                character = false,
+                equipment = false,
+                window = false,
+            },
+            viewedObservationIds = {},
+            monthlyViewedHotspots = {},
+            monthlyChangedHotspots = {},
+            lastSceneVariants = nil,
+            lastSceneMonthKey = nil,
+        },
+
         visibleState = {
             energy = 70,
             stress = 35,

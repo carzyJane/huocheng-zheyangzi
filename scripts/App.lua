@@ -3,6 +3,7 @@ local SaveSystem = require("core.SaveSystem")
 local GameState = require("core.GameState")
 local MonthEngine = require("simulation.MonthEngine")
 local AppView = require("ui.AppView")
+local MonthlyScene = require("ui.MonthlyScene")
 
 local App = {}
 
@@ -22,11 +23,71 @@ local function Save()
     end
 end
 
+local function EnsureSceneObservationProgress()
+    local progress = state_.sceneObservationProgress or {}
+    progress.tutorialCompleted = progress.tutorialCompleted == true
+    progress.discoveredHotspots = progress.discoveredHotspots or {}
+    progress.discoveredHotspots.character = progress.discoveredHotspots.character == true
+    progress.discoveredHotspots.equipment = progress.discoveredHotspots.equipment == true
+    progress.discoveredHotspots.window = progress.discoveredHotspots.window == true
+    progress.viewedObservationIds = progress.viewedObservationIds or {}
+    progress.monthlyViewedHotspots = progress.monthlyViewedHotspots or {}
+    progress.monthlyChangedHotspots = progress.monthlyChangedHotspots or {}
+    state_.sceneObservationProgress = progress
+    return progress
+end
+
+local function SyncSceneObservationState()
+    if not state_ or not state_.initialized or not state_.currentLedger then return end
+    local progress = EnsureSceneObservationProgress()
+    local scene = MonthlyScene.Resolve(state_)
+    local monthKey = scene.monthKey
+    progress.monthlyViewedHotspots[monthKey] = progress.monthlyViewedHotspots[monthKey] or {
+        character = false,
+        equipment = false,
+        window = false,
+    }
+    progress.monthlyChangedHotspots[monthKey] = progress.monthlyChangedHotspots[monthKey] or {
+        character = false,
+        equipment = false,
+        window = false,
+    }
+
+    local previous = progress.lastSceneVariants
+    if previous and progress.tutorialCompleted then
+        for _, hotspot in ipairs({ "character", "equipment", "window" }) do
+            local currentVariant = scene[hotspot .. "Variant"]
+            if previous[hotspot] ~= currentVariant then
+                progress.monthlyChangedHotspots[monthKey][hotspot] = true
+                progress.monthlyViewedHotspots[monthKey][hotspot] = false
+            end
+        end
+    end
+    progress.lastSceneVariants = {
+        character = scene.characterVariant,
+        equipment = scene.equipmentVariant,
+        window = scene.windowVariant,
+    }
+    progress.lastSceneMonthKey = monthKey
+end
+
+local function PrepareMonth()
+    MonthEngine.PrepareMonth(state_)
+    SyncSceneObservationState()
+end
+
+local function Contains(list, value)
+    for _, item in ipairs(list or {}) do
+        if item == value then return true end
+    end
+    return false
+end
+
 local function Render()
     local callbacks = {
         onCreateGame = function(initialWish, commitment, annualRange)
             state_ = GameState.CreateNew(initialWish, commitment, annualRange)
-            MonthEngine.PrepareMonth(state_)
+            PrepareMonth()
             Save()
             Render()
         end,
@@ -54,15 +115,31 @@ local function Render()
             Render()
         end,
         onPrepareMonth = function()
-            MonthEngine.PrepareMonth(state_)
+            PrepareMonth()
             Save()
             Render()
         end,
         onResolveMonth = function(choiceId)
             if MonthEngine.ResolveMonth(state_, choiceId) then
+                SyncSceneObservationState()
                 Save()
                 Render()
             end
+        end,
+        onObserveScene = function(hotspot, observationId, monthKey)
+            local progress = EnsureSceneObservationProgress()
+            local completedBefore = progress.tutorialCompleted
+            progress.discoveredHotspots[hotspot] = true
+            if not Contains(progress.viewedObservationIds, observationId) then
+                table.insert(progress.viewedObservationIds, observationId)
+            end
+            progress.monthlyViewedHotspots[monthKey] = progress.monthlyViewedHotspots[monthKey] or {}
+            progress.monthlyViewedHotspots[monthKey][hotspot] = true
+            progress.tutorialCompleted = progress.discoveredHotspots.character
+                and progress.discoveredHotspots.equipment
+                and progress.discoveredHotspots.window
+            Save()
+            return progress.tutorialCompleted and not completedBefore
         end,
         onViewBodyAdvice = function()
             if MonthEngine.MarkBodyAdviceViewed(state_) then
@@ -74,7 +151,7 @@ local function Render()
                 GameState.AdvanceMonth(state_)
                 GameState.RegisterAnnualPlan(state_, DEBUG_ANNUAL_COMMITMENT, DEBUG_ANNUAL_RANGE)
                 state_.currentYearReport = nil
-                MonthEngine.PrepareMonth(state_)
+                PrepareMonth()
                 Save()
                 Render()
             else
@@ -88,7 +165,7 @@ local function Render()
             GameState.AdvanceMonth(state_)
             GameState.RegisterAnnualPlan(state_, commitment, annualRange)
             state_.currentYearReport = nil
-            MonthEngine.PrepareMonth(state_)
+            PrepareMonth()
             Save()
             Render()
         end,
@@ -97,7 +174,7 @@ local function Render()
                 state_.phase = "YEAR_REPORT"
             else
                 GameState.AdvanceMonth(state_)
-                MonthEngine.PrepareMonth(state_)
+                PrepareMonth()
             end
             Save()
             Render()
@@ -116,7 +193,7 @@ function App.Start()
             DEBUG_ANNUAL_COMMITMENT,
             DEBUG_ANNUAL_RANGE
         )
-        MonthEngine.PrepareMonth(state_)
+        PrepareMonth()
         Save()
     end
     if state_ and not state_.annualPlans then
@@ -130,7 +207,12 @@ function App.Start()
         }
     end
     if state_ and state_.initialized and not state_.currentLedger then
-        MonthEngine.PrepareMonth(state_)
+        PrepareMonth()
+    end
+    if state_ and state_.initialized then
+        EnsureSceneObservationProgress()
+        SyncSceneObservationState()
+        Save()
     end
     Render()
 end
