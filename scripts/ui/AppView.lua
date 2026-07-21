@@ -185,6 +185,9 @@ local function BuildPixelScenePanel(state, callbacks)
     local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
     local monthlyChanged = (progress.monthlyChangedHotspots or {})[scene.monthKey] or {}
     local tutorialCompleted = progress.tutorialCompleted == true
+    local guideActive = progress.tutorialGuideCompleted ~= true and progress.tutorialSkipped ~= true
+    local tutorialStepIndex = math.max(1, math.min(3, progress.tutorialStep or 1))
+    local tutorialStep = MonthlyScene.TutorialSteps[tutorialStepIndex]
     local tutorialNarration = "场景中有可观察内容。<br>点击本人、器械或窗外查看。"
     local initialNarration = tutorialCompleted and scene.observations.defaultNarration or tutorialNarration
     local narration = NpcLinkedText(initialNarration, {
@@ -215,6 +218,7 @@ local function BuildPixelScenePanel(state, callbacks)
     local hotspotRefs = {}
 
     local function MarkerVisible(hotspot)
+        if guideActive then return tutorialStep.hotspot == hotspot end
         if not tutorialCompleted then return discovered[hotspot] ~= true end
         return monthlyChanged[hotspot] == true and monthlyViewed[hotspot] ~= true
     end
@@ -296,6 +300,133 @@ local function BuildPixelScenePanel(state, callbacks)
         return panel
     end
 
+    local windowLayer = SceneLayer(scene.assets.window)
+    local baseLayer = SceneLayer(scene.assets.base)
+    local equipmentLayer = SceneLayer(scene.assets.equipment)
+    local characterLayer = SceneLayer(scene.assets.character)
+    local layerRefs = {
+        character = characterLayer,
+        equipment = equipmentLayer,
+        window = windowLayer,
+    }
+
+    local children = {
+        windowLayer,
+        baseLayer,
+        equipmentLayer,
+        characterLayer,
+        Hotspot("window", "观察窗外", "31%", "8%", "57%", "58%"),
+        Hotspot("equipment", "观察器械", "2%", "10%", "28%", "64%"),
+        Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
+        ObservationMarker("equipment", "21%", "18%"),
+        ObservationMarker("window", "84%", "21%"),
+        ObservationMarker("character", "54%", "51%"),
+    }
+
+    if guideActive then
+        table.insert(children, UI.Panel {
+            position = "absolute",
+            left = 8,
+            right = 8,
+            top = 6,
+            minHeight = 44,
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            gap = 2,
+            backgroundColor = Theme.surface,
+            borderWidth = 1,
+            borderColor = Theme.accentDark,
+            borderRadius = 0,
+            children = {
+                UI.Panel {
+                    width = "100%",
+                    flexDirection = "row",
+                    children = {
+                        Label(string.format("%02d / 03　%s", tutorialStepIndex, tutorialStep.title), {
+                            flexGrow = 1,
+                            fontSize = 9,
+                            fontColor = Theme.text,
+                        }),
+                    },
+                },
+                Label(tutorialStep.body, { fontSize = 9, fontColor = Theme.muted }),
+            },
+        })
+        table.insert(children, UI.Panel {
+            position = "absolute",
+            left = 8,
+            right = 8,
+            bottom = 6,
+            height = 34,
+            paddingHorizontal = 5,
+            flexDirection = "row",
+            alignItems = "center",
+            justifyContent = "space-between",
+            backgroundColor = Theme.surface,
+            borderWidth = 1,
+            borderColor = Theme.lineStrong,
+            borderRadius = 0,
+            children = {
+                UI.Button {
+                    text = "跳过教学",
+                    width = 94,
+                    height = 25,
+                    fontSize = 9,
+                    backgroundColor = Theme.surface,
+                    hoverBackgroundColor = Theme.surfaceRaised,
+                    pressedBackgroundColor = Theme.surfaceMuted,
+                    textColor = Theme.muted,
+                    borderWidth = 1,
+                    borderColor = Theme.line,
+                    borderRadius = 0,
+                    onClick = function(self) callbacks.onSceneTutorialSkip() end,
+                },
+                UI.Button {
+                    text = tutorialStepIndex == 3 and "完成教学" or "下一步",
+                    width = 94,
+                    height = 25,
+                    fontSize = 9,
+                    backgroundColor = Theme.header,
+                    hoverBackgroundColor = Theme.headerSecondary,
+                    pressedBackgroundColor = Theme.lineStrong,
+                    textColor = Theme.textOnDark,
+                    borderWidth = 1,
+                    borderColor = Theme.accent,
+                    borderRadius = 0,
+                    onClick = function(self) callbacks.onSceneTutorialNext() end,
+                },
+            },
+        })
+    else
+        table.insert(children, UI.Panel {
+            position = "absolute",
+            left = 0,
+            right = 0,
+            bottom = 0,
+            minHeight = 42,
+            justifyContent = "center",
+            paddingHorizontal = 9,
+            paddingVertical = 4,
+            backgroundColor = Theme.header,
+            children = { narration },
+        })
+    end
+
+    local function FlashLayer(layer, remaining)
+        if not layer or remaining <= 0 then return end
+        layer:Animate({
+            keyframes = {
+                [0] = { opacity = 1 },
+                [0.5] = { opacity = 0.55 },
+                [1] = { opacity = 1 },
+            },
+            duration = 0.6,
+            fillMode = "forwards",
+            onComplete = function() FlashLayer(layer, remaining - 1) end,
+        })
+    end
+    if guideActive then FlashLayer(layerRefs[tutorialStep.hotspot], 2) end
+
     return UI.Panel {
         width = "100%",
         aspectRatio = 780 / 300,
@@ -305,30 +436,7 @@ local function BuildPixelScenePanel(state, callbacks)
         borderColor = Theme.lineStrong,
         borderRadius = 2,
         overflow = "hidden",
-        children = {
-            SceneLayer(scene.assets.window),
-            SceneLayer(scene.assets.base),
-            SceneLayer(scene.assets.equipment),
-            SceneLayer(scene.assets.character),
-            Hotspot("window", "观察窗外", "31%", "8%", "57%", "58%"),
-            Hotspot("equipment", "观察器械", "2%", "10%", "28%", "64%"),
-            Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
-            ObservationMarker("equipment", "21%", "18%"),
-            ObservationMarker("window", "84%", "14%"),
-            ObservationMarker("character", "54%", "51%"),
-            UI.Panel {
-                position = "absolute",
-                left = 0,
-                right = 0,
-                bottom = 0,
-                minHeight = 42,
-                justifyContent = "center",
-                paddingHorizontal = 9,
-                paddingVertical = 4,
-                backgroundColor = Theme.header,
-                children = { narration },
-            },
-        },
+        children = children,
     }
 end
 
@@ -1273,7 +1381,7 @@ function AppView.Build(state, callbacks)
                         backgroundImage = "image/ui/frame-outer-96.png",
                         backgroundFit = "sliced",
                         backgroundSlice = { 18, 18, 18, 18 },
-                        borderRadius = 10,
+                        borderRadius = 0,
                         children = {
                             BuildArchiveHeader(state),
                             UI.ScrollView {

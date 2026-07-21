@@ -39,6 +39,9 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
 
         sceneObservationProgress = {
             tutorialCompleted = false,
+            tutorialGuideCompleted = false,
+            tutorialSkipped = false,
+            tutorialStep = 1,
             discoveredHotspots = {
                 character = false,
                 equipment = false,

@@ -26,6 +26,13 @@ end
 local function EnsureSceneObservationProgress()
     local progress = state_.sceneObservationProgress or {}
     progress.tutorialCompleted = progress.tutorialCompleted == true
+    if progress.tutorialGuideCompleted == nil then
+        progress.tutorialGuideCompleted = progress.tutorialCompleted
+    else
+        progress.tutorialGuideCompleted = progress.tutorialGuideCompleted == true
+    end
+    progress.tutorialSkipped = progress.tutorialSkipped == true
+    progress.tutorialStep = math.max(1, math.min(3, progress.tutorialStep or 1))
     progress.discoveredHotspots = progress.discoveredHotspots or {}
     progress.discoveredHotspots.character = progress.discoveredHotspots.character == true
     progress.discoveredHotspots.equipment = progress.discoveredHotspots.equipment == true
@@ -140,6 +147,23 @@ local function Render()
                 and progress.discoveredHotspots.window
             Save()
             return progress.tutorialCompleted and not completedBefore
+        end,
+        onSceneTutorialNext = function()
+            local progress = EnsureSceneObservationProgress()
+            if progress.tutorialStep >= 3 then
+                progress.tutorialGuideCompleted = true
+            else
+                progress.tutorialStep = progress.tutorialStep + 1
+            end
+            Save()
+            Render()
+        end,
+        onSceneTutorialSkip = function()
+            local progress = EnsureSceneObservationProgress()
+            progress.tutorialSkipped = true
+            progress.tutorialGuideCompleted = true
+            Save()
+            Render()
         end,
         onViewBodyAdvice = function()
             if MonthEngine.MarkBodyAdviceViewed(state_) then
