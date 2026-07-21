@@ -169,6 +169,10 @@ local function SimulateTraining(state, ledger)
     local context = ledger.context
     local preview = ledger.trainingPreview
     local availableWindows = math.random(preview.minimum, math.max(preview.minimum, preview.maximum))
+    local outcome = ledger.responseOutcome or {}
+    local reservedWindow = outcome.reservedWindow or 0
+    availableWindows = math.max(availableWindows, reservedWindow)
+    local ordinaryWindows = math.max(0, availableWindows - reservedWindow)
 
     local inertia = 0.48 + state.tendencies.trainingStability * 0.025
     local bodyAvailability =
@@ -183,20 +187,22 @@ local function SimulateTraining(state, ledger)
     if ledger.facts.POSTPONED_RESTART then
         inertia = inertia - 0.55
     end
-    if ledger.facts.ACCEPTED_NPC_INVITATION then
-        availableWindows = availableWindows + 1
-    end
     if ledger.facts.CHOSE_REST then
-        availableWindows = math.max(0, availableWindows - 1)
         bodyFactor = bodyFactor + 0.1
     end
 
-    local actualVisits = Clamp(math.floor(availableWindows * inertia * bodyFactor + 0.5), 0, availableWindows)
-    local socialVisits = ledger.facts.ACCEPTED_NPC_INVITATION and math.min(1, actualVisits) or 0
-    local effectiveSessions = actualVisits
-    if ledger.facts.IGNORED_PAIN and actualVisits > 0 then
-        effectiveSessions = math.max(0, actualVisits - 1)
-    end
+    local ordinaryVisits = Clamp(
+        math.floor(ordinaryWindows * inertia * bodyFactor + 0.5),
+        0,
+        ordinaryWindows
+    )
+    local decidedVisit = outcome.decidedVisit or 0
+    local decidedEffective = outcome.decidedEffectiveSession or 0
+    local decidedLight = outcome.decidedLightSession or 0
+    local decidedMissed = outcome.decidedMissedWindow or 0
+    local actualVisits = decidedVisit + ordinaryVisits
+    local effectiveSessions = decidedEffective + ordinaryVisits
+    local socialVisits = outcome.decidedSocialVisit or 0
 
     if actualVisits == 0 then
         EffectExecutor.AddFact(ledger, "NO_GYM")
@@ -212,12 +218,22 @@ local function SimulateTraining(state, ledger)
         availableWindows = availableWindows,
         actualVisits = actualVisits,
         effectiveSessions = effectiveSessions,
-        lightSessions = ledger.facts.CHOSE_LIGHT_TRAINING and math.min(1, actualVisits) or 0,
-        excessiveSessions = ledger.facts.IGNORED_PAIN and math.min(1, actualVisits) or 0,
+        lightSessions = decidedLight,
+        excessiveSessions = 0,
         cancelledSessions = math.max(0, ledger.plannedSessions - actualVisits),
         interruptionReasons = {},
         socialVisits = socialVisits,
-        missedWindows = math.max(0, availableWindows - actualVisits),
+        missedWindows = math.max(0, ordinaryWindows - ordinaryVisits) + decidedMissed,
+        decidedVisit = decidedVisit,
+        decidedEffectiveSession = decidedEffective,
+        decidedLightSession = decidedLight,
+        decidedMissedWindow = decidedMissed,
+        ordinaryVisits = ordinaryVisits,
+        ordinaryEffectiveSessions = ordinaryVisits,
+        ordinaryMissedSessions = math.max(
+            0,
+            math.max(0, ledger.plannedSessions - actualVisits) - decidedMissed
+        ),
     }
     if ledger.facts.HIGH_WORKLOAD then table.insert(ledger.training.interruptionReasons, "工作或研究负荷") end
     if ledger.facts.BROKEN_SLEEP then table.insert(ledger.training.interruptionReasons, "睡眠连续性") end
@@ -360,6 +376,31 @@ local function GenerateDirectResult(ledger)
     return { "本月没有需要本人回应的事项。" }
 end
 
+local function ResponseOutcomeForChoice(choice)
+    if choice.responseOutcome then return choice.responseOutcome end
+    if choice.id == "train_as_planned" then
+        return {
+            reservedWindow = 1,
+            decidedVisit = 1,
+            decidedEffectiveSession = 1,
+            decidedSocialVisit = 1,
+        }
+    elseif choice.id == "light_activity" then
+        return {
+            reservedWindow = 1,
+            decidedVisit = 1,
+            decidedEffectiveSession = 1,
+            decidedLightSession = 1,
+            decidedSocialVisit = 1,
+        }
+    elseif choice.id == "rest" then
+        return { reservedWindow = 1, decidedMissedWindow = 1, decidedRest = 1 }
+    elseif choice.id == "pretend_departed" then
+        return { reservedWindow = 1, decidedMissedWindow = 1, decidedBrokenAppointment = 1 }
+    end
+    return {}
+end
+
 local function GenerateArchiveSummary(ledger)
     local visits = ledger.training.gymVisits or ledger.training.actualVisits or 0
     local planned = ledger.training.plannedSessions or 0
@@ -430,26 +471,33 @@ local function AddDelta(changes, key, label, category, before, after)
     end
 end
 
+local function AddTotal(changes, key, label, category, value)
+    if value and value ~= 0 then
+        table.insert(changes, {
+            key = key,
+            label = label,
+            category = category,
+            changeType = "TOTAL",
+            after = value,
+        })
+    end
+end
+
 local function StageLabel(stage)
     return stage == "ACQUAINTED" and "熟悉" or "眼熟"
 end
 
-local function GenerateEventResultSnapshot(state, ledger, before)
-    local changes = {}
-    local training = ledger.training or {}
-    AddCount(changes, "actual_visits", "实际到店", "TRAINING", training.actualVisits or training.gymVisits)
-    AddCount(changes, "effective_sessions", "有效训练", "TRAINING", training.effectiveSessions)
-    AddCount(changes, "light_sessions", "轻量训练", "TRAINING", training.lightSessions)
-    AddCount(changes, "missed_sessions", "错过训练", "TRAINING", training.cancelledSessions)
-    AddCount(changes, "excessive_sessions", "过量训练", "TRAINING", training.excessiveSessions)
-    if ledger.facts.CHANGED_PLAN then AddCount(changes, "plan_changes", "计划更换", "TRAINING", 1) end
+local function UpdatePublicRelationState(state)
+    local relation = state.npcRelations.lin_lan
+    if relation.trust >= 2 then
+        relation.stage = "ACQUAINTED"
+        relation.currentState = "她开始默认你会对自己的安排作出说明。"
+    elseif relation.trust < 0 then
+        relation.currentState = "她最近不再追问你的训练计划。"
+    end
+end
 
-    local after = CaptureVisibleState(state)
-    AddDelta(changes, "body_reserve", "身体余量", "BODY", before.bodyReserve, after.bodyReserve)
-    AddDelta(changes, "waist_discomfort", "腰部不适", "BODY", before.bodyDebt, after.bodyDebt)
-    AddDelta(changes, "training_inertia", "训练惯性", "STATE", before.trainingInertia, after.trainingInertia)
-    AddDelta(changes, "stress", "压力", "STATE", before.stress, after.stress)
-    AddDelta(changes, "lin_lan_relation", "林岚关系", "RELATIONSHIP", before.linLanTrust, after.linLanTrust)
+local function AddRelationStageChange(changes, before, after)
     if before.linLanStage ~= after.linLanStage then
         table.insert(changes, {
             key = "lin_lan_stage",
@@ -460,13 +508,88 @@ local function GenerateEventResultSnapshot(state, ledger, before)
             after = StageLabel(after.linLanStage),
         })
     end
-    AddCount(changes, "shared_training", "共同训练", "RELATIONSHIP", training.socialVisits)
+end
+
+local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterChoice)
+    local choiceChanges = {}
+    local monthlyChanges = {}
+    local training = ledger.training or {}
+    local outcome = ledger.responseOutcome or {}
+
+    AddCount(choiceChanges, "decided_visit", "实际到店", "TRAINING", outcome.decidedVisit)
+    AddCount(choiceChanges, "decided_effective", "有效训练", "TRAINING", outcome.decidedEffectiveSession)
+    AddCount(choiceChanges, "decided_light", "轻量训练", "TRAINING", outcome.decidedLightSession)
+    AddCount(choiceChanges, "decided_missed", "本次训练窗口关闭", "TRAINING", outcome.decidedMissedWindow)
+    if ledger.facts.CHANGED_PLAN then AddCount(choiceChanges, "plan_changes", "计划更换", "TRAINING", 1) end
+    AddDelta(
+        choiceChanges,
+        "choice_training_inertia",
+        "训练惯性",
+        "STATE",
+        beforeChoice.trainingInertia,
+        afterChoice.trainingInertia
+    )
+    AddDelta(
+        choiceChanges,
+        "choice_lin_lan_relation",
+        "林岚关系",
+        "RELATIONSHIP",
+        beforeChoice.linLanTrust,
+        afterChoice.linLanTrust
+    )
+    AddRelationStageChange(choiceChanges, beforeChoice, afterChoice)
+    AddCount(choiceChanges, "shared_training", "共同训练", "RELATIONSHIP", outcome.decidedSocialVisit)
+    AddCount(choiceChanges, "broken_appointment", "爽约记录", "RELATIONSHIP", outcome.decidedBrokenAppointment)
+
+    local choiceReserveDelta = 0
+    local choiceDebtDelta = 0
+    if ledger.facts.CHOSE_REST or ledger.facts.CHOSE_LIGHT_TRAINING then
+        choiceReserveDelta = choiceReserveDelta + 6
+    end
+    if ledger.facts.IGNORED_PAIN then
+        choiceReserveDelta = choiceReserveDelta - 4
+        choiceDebtDelta = choiceDebtDelta + 2
+    end
+    choiceReserveDelta = choiceReserveDelta - math.min(4, outcome.decidedEffectiveSession or 0)
+    AddDelta(choiceChanges, "choice_body_reserve", "身体余量", "BODY", 0, choiceReserveDelta)
+    AddDelta(choiceChanges, "choice_waist_discomfort", "腰部不适", "BODY", 0, choiceDebtDelta)
+
+    local after = CaptureVisibleState(state)
+    AddTotal(monthlyChanges, "ordinary_visits", "其他到店", "TRAINING", training.ordinaryVisits)
+    AddTotal(
+        monthlyChanges,
+        "ordinary_effective_sessions",
+        "其他有效训练",
+        "TRAINING",
+        training.ordinaryEffectiveSessions
+    )
+    AddTotal(
+        monthlyChanges,
+        "ordinary_missed_sessions",
+        "其他错过训练",
+        "TRAINING",
+        training.ordinaryMissedSessions
+    )
+    local monthlyReserveDelta = (after.bodyReserve - afterChoice.bodyReserve) - choiceReserveDelta
+    local monthlyDebtDelta = (after.bodyDebt - afterChoice.bodyDebt) - choiceDebtDelta
+    AddDelta(monthlyChanges, "body_reserve", "身体余量", "BODY", 0, monthlyReserveDelta)
+    AddDelta(monthlyChanges, "waist_discomfort", "腰部不适", "BODY", 0, monthlyDebtDelta)
+    AddDelta(
+        monthlyChanges,
+        "monthly_training_inertia",
+        "训练惯性",
+        "STATE",
+        afterChoice.trainingInertia,
+        after.trainingInertia
+    )
+    AddDelta(monthlyChanges, "stress", "压力", "STATE", afterChoice.stress, after.stress)
 
     return {
         eventId = ledger.responseEvent and ledger.responseEvent.id or "month_auto_close",
         choiceId = ledger.selectedChoiceId,
         resultText = ledger.directResult,
-        visibleChanges = changes,
+        choiceChanges = choiceChanges,
+        monthlyChanges = monthlyChanges,
         submittedAt = string.format("第%02d年%02d月", ledger.year, ledger.month),
         monthKey = string.format("year%02d-month%02d", ledger.year, ledger.month),
     }
@@ -479,6 +602,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     end
 
     local visibleBefore = CaptureVisibleState(state)
+    local visibleAfterChoice = visibleBefore
 
     if ledger.responseEvent then
         local selected = nil
@@ -512,23 +636,23 @@ function MonthEngine.ResolveMonth(state, choiceId)
             if viewed then EffectExecutor.AddFact(ledger, "VIEWED_BUT_PUSHED_THROUGH") end
         end
         EffectExecutor.ApplyAll(selected.effects, state, ledger)
+        ledger.responseOutcome = ResponseOutcomeForChoice(selected)
+        UpdatePublicRelationState(state)
+        visibleAfterChoice = CaptureVisibleState(state)
     end
 
     SimulateTraining(state, ledger)
     SettleMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
 
-    local relation = state.npcRelations.lin_lan
-    if relation.trust >= 2 then
-        relation.stage = "ACQUAINTED"
-        relation.currentState = "她开始默认你会对自己的安排作出说明。"
-    elseif relation.trust < 0 then
-        relation.currentState = "她最近不再追问你的训练计划。"
-    end
-
     ledger.aftermath = SelectAftermath(state, ledger)
     ledger.archiveSummary = GenerateArchiveSummary(ledger)
-    ledger.eventResultSnapshot = GenerateEventResultSnapshot(state, ledger, visibleBefore)
+    ledger.eventResultSnapshot = GenerateEventResultSnapshot(
+        state,
+        ledger,
+        visibleBefore,
+        visibleAfterChoice
+    )
     if ledger.responseEvent then
         table.insert(ledger.events, {
             id = ledger.responseEvent.id .. "_resolved",

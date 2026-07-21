@@ -720,7 +720,8 @@ end
 local function BuildResponseResultSection(state, ledger, callbacks)
     local snapshot = ledger.eventResultSnapshot or {}
     local result = snapshot.resultText or ledger.directResult or { "本月没有需要本人回应的事项。" }
-    local changes = snapshot.visibleChanges or {}
+    local choiceChanges = snapshot.choiceChanges or {}
+    local monthlyChanges = snapshot.monthlyChanges or snapshot.visibleChanges or {}
     local archive = ledger.archiveSummary or { "月份已归档。" }
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
@@ -735,6 +736,8 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local function ChangeValue(change)
         if change.changeType == "TRANSITION" then
             return tostring(change.before) .. " → " .. tostring(change.after)
+        elseif change.changeType == "TOTAL" then
+            return tostring(change.after) .. "次"
         elseif change.changeType == "COUNT" then
             return change.delta > 0 and ("+" .. tostring(change.delta)) or tostring(change.delta)
         end
@@ -749,35 +752,43 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             fontColor = #content == 0 and Theme.text or Theme.muted,
         }, callbacks))
     end
-    if #changes > 0 then
+
+    local function AppendChangeSection(title, changes)
+        if #changes == 0 then return end
         table.insert(content, Divider(Theme.lineStrong))
-        table.insert(content, Label("本次变化", { fontSize = 11, fontColor = Theme.info }))
-        local currentCategory = nil
-        for _, change in ipairs(changes) do
-            if change.category ~= currentCategory then
-                currentCategory = change.category
-                table.insert(content, Label(categoryLabels[currentCategory] or "其他", {
-                    fontSize = 9,
-                    fontColor = Theme.muted,
-                    marginTop = 3,
-                }))
+        table.insert(content, Label(title, { fontSize = 11, fontColor = Theme.info }))
+        for _, category in ipairs({ "TRAINING", "BODY", "STATE", "RELATIONSHIP", "OTHER" }) do
+            local categoryShown = false
+            for _, change in ipairs(changes) do
+                if change.category == category then
+                    if not categoryShown then
+                        categoryShown = true
+                        table.insert(content, Label(categoryLabels[category] or "其他", {
+                            fontSize = 9,
+                            fontColor = Theme.muted,
+                            marginTop = 3,
+                        }))
+                    end
+                    table.insert(content, UI.Panel {
+                        width = "100%",
+                        minHeight = 20,
+                        flexDirection = "row",
+                        alignItems = "center",
+                        children = {
+                            Label(change.label, { flexGrow = 1, fontSize = 11 }),
+                            Label(ChangeValue(change), {
+                                fontSize = 11,
+                                fontColor = Theme.text,
+                                textAlign = "right",
+                            }),
+                        },
+                    })
+                end
             end
-            table.insert(content, UI.Panel {
-                width = "100%",
-                minHeight = 20,
-                flexDirection = "row",
-                alignItems = "center",
-                children = {
-                    Label(change.label, { flexGrow = 1, fontSize = 11 }),
-                    Label(ChangeValue(change), {
-                        fontSize = 11,
-                        fontColor = Theme.text,
-                        textAlign = "right",
-                    }),
-                },
-            })
         end
     end
+    AppendChangeSection("这次行动", choiceChanges)
+    AppendChangeSection("本月其余情况", monthlyChanges)
     table.insert(content, Divider(Theme.lineStrong))
     table.insert(content, Label(string.format("%02d 月已归档", state.time.month), {
         fontSize = 11,

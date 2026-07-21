@@ -113,6 +113,12 @@ Definitions.ResponseEvents = {
             {
                 id = "train_as_planned",
                 text = "按原计划训练",
+                responseOutcome = {
+                    reservedWindow = 1,
+                    decidedVisit = 1,
+                    decidedEffectiveSession = 1,
+                    decidedSocialVisit = 1,
+                },
                 effects = {
                     { type = "ADD_FACT", value = "IGNORED_PAIN" },
                     { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
@@ -124,6 +130,13 @@ Definitions.ResponseEvents = {
             {
                 id = "light_activity",
                 text = "只做轻量活动",
+                responseOutcome = {
+                    reservedWindow = 1,
+                    decidedVisit = 1,
+                    decidedEffectiveSession = 1,
+                    decidedLightSession = 1,
+                    decidedSocialVisit = 1,
+                },
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_LIGHT_TRAINING" },
                     { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
@@ -135,6 +148,11 @@ Definitions.ResponseEvents = {
             {
                 id = "rest",
                 text = "早点休息",
+                responseOutcome = {
+                    reservedWindow = 1,
+                    decidedMissedWindow = 1,
+                    decidedRest = 1,
+                },
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_REST" },
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
@@ -144,6 +162,11 @@ Definitions.ResponseEvents = {
             {
                 id = "pretend_departed",
                 text = "说已出发，仍在实验室",
+                responseOutcome = {
+                    reservedWindow = 1,
+                    decidedMissedWindow = 1,
+                    decidedBrokenAppointment = 1,
+                },
                 effects = {
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
                     { type = "ADD_FACT", value = "HID_REAL_SCHEDULE" },
