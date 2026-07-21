@@ -481,9 +481,12 @@ local function BuildSetup(callbacks)
     local strengthLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
     local enduranceLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
     local bodyNoteLabel = Label("请选择当前身份。", { fontSize = 10, fontColor = Theme.muted })
-    local reasonText = NpcLinkedText("选择身份后，系统将在此生成入场原因。", {
-        fontSize = 11, fontColor = Theme.muted, lineHeight = 1.25,
-    }, callbacks)
+    local reasonText = Label("选择身份后，系统将在此生成入场原因。", {
+        width = "100%",
+        fontSize = 12,
+        fontColor = Theme.muted,
+        lineHeight = 1.4,
+    })
 
     local function UpdateValidation()
         local message
@@ -509,7 +512,7 @@ local function BuildSetup(callbacks)
         strengthLabel:SetText(generatedProfile.strength)
         enduranceLabel:SetText(generatedProfile.endurance)
         bodyNoteLabel:SetText(table.concat(generatedProfile.bodyTags, "、"))
-        reasonText:SetContent(generatedProfile.entryReason)
+        reasonText:SetText((generatedProfile.entryReason or ""):gsub("<br>", "\n"))
     end
 
     local function FormRow(labelText, control)
@@ -577,6 +580,24 @@ local function BuildSetup(callbacks)
         if generatedProfile then annualPlanModal:Open() end
     end, true)
 
+    local reasonPanel = UI.Panel {
+        width = "100%",
+        paddingHorizontal = 12,
+        paddingVertical = 11,
+        backgroundColor = Theme.surfaceRaised,
+        borderLeftWidth = 2,
+        borderLeftColor = Theme.accentDark,
+        borderRadius = 0,
+        children = { reasonText },
+    }
+
+    local actionPanel = UI.Panel {
+        width = "100%",
+        paddingTop = 4,
+        gap = 9,
+        children = { statusLabel, submitButton },
+    }
+
     local content = UI.Panel { width = "88%", maxWidth = 480, paddingHorizontal = 24, paddingVertical = 22, gap = 12,
         backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
         backgroundImage = "image/ui/frame-outer-96.png", backgroundFit = "sliced", backgroundSlice = { 18, 18, 18, 18 },
@@ -589,8 +610,8 @@ local function BuildSetup(callbacks)
             StatRow("健康", healthBar, healthValue), StatRow("精力", energyBar, energyValue), StatRow("压力", stressBar, stressValue),
             TextRow("体型", bodyTypeLabel), TextRow("力量", strengthLabel), TextRow("耐力", enduranceLabel),
             Label("身体备注", { fontSize = 9, fontColor = Theme.info }), bodyNoteLabel,
-            Divider(Theme.line), Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }), reasonText,
-            statusLabel, submitButton,
+            Divider(Theme.line), Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }), reasonPanel,
+            Divider(Theme.line), actionPanel,
         } }
 
     return UI.Panel { width = "100%", height = "100%", backgroundColor = Theme.background,
