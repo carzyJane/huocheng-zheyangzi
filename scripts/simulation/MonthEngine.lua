@@ -340,6 +340,55 @@ local function SelectAftermath(state, ledger)
     }
 end
 
+local function GenerateDirectResult(ledger)
+    local choiceId = ledger.selectedChoiceId
+    if choiceId == "pretend_departed" then
+        return { "你没有去。", "林岚等了一会儿，没有再问。" }
+    elseif choiceId == "train_as_planned" then
+        return { "你按原计划去了。", "腰部意见没有因此撤回。" }
+    elseif choiceId == "light_activity" then
+        return { "你去了，但没有继续加重。", "林岚没有评价这个决定。" }
+    elseif choiceId == "rest" then
+        return { "你没有去。", "本周最后一个训练窗口安静地关闭了。" }
+    elseif choiceId == "keep_small_window" then
+        return { "你没有重新宣布开始。", "剩余的小窗口被保留下来。" }
+    elseif choiceId == "restart_next_month" then
+        return { "本月被归入下个月重新开始。", "相关计划继续保持完整。" }
+    elseif choiceId == "write_new_plan" then
+        return { "你重新整理了一份计划。", "本月剩余时间没有因此增加。" }
+    end
+    return { "处理意见已执行。", "月份继续按照规定运行。" }
+end
+
+local function GenerateArchiveSummary(ledger)
+    local visits = ledger.training.gymVisits or ledger.training.actualVisits or 0
+    local planned = ledger.training.plannedSessions or 0
+    local execution
+    if planned > 0 and visits >= planned * 0.8 then
+        execution = "本月训练基本符合原安排。"
+    elseif visits > 0 then
+        execution = "本月训练低于原安排。"
+    else
+        execution = "计划保持完整。执行部分另行存放。"
+    end
+
+    local trace
+    if ledger.facts.HID_REAL_SCHEDULE then
+        trace = "林岚没有再问。"
+    elseif ledger.facts.IGNORED_PAIN then
+        trace = "腰部意见仍未得到正式处理。"
+    elseif ledger.facts.CHOSE_REST then
+        trace = "身体注意到你主动结束了一次计划。"
+    elseif ledger.facts.MISSED_NPC_INVITATION then
+        trace = "你和林岚本月没有完成共同训练。"
+    elseif ledger.training.excessiveSessions > 0 then
+        trace = "身体开始记录不必要的追加。"
+    else
+        trace = "身体状态暂未发生需要单独归档的变化。"
+    end
+    return { execution, trace }
+end
+
 function MonthEngine.ResolveMonth(state, choiceId)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then
@@ -383,13 +432,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
     SimulateTraining(state, ledger)
     SettleMonth(state, ledger)
     ledger.aftermath = SelectAftermath(state, ledger)
+    ledger.directResult = GenerateDirectResult(ledger)
+    ledger.archiveSummary = GenerateArchiveSummary(ledger)
     table.insert(state.history, ledger)
-    if state.time.month == 12 then
-        state.currentYearReport = GenerateAnnualReport(state)
-        state.phase = "YEAR_REPORT"
-    else
-        state.phase = "MONTH_REPORT"
-    end
+    if state.time.month == 12 then state.currentYearReport = GenerateAnnualReport(state) end
+    state.phase = "MONTH_RESULT"
 
     local relation = state.npcRelations.lin_lan
     if relation.trust >= 2 then

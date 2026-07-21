@@ -58,8 +58,12 @@ local function Render()
             Render()
         end,
         onNextMonth = function()
-            GameState.AdvanceMonth(state_)
-            MonthEngine.PrepareMonth(state_)
+            if state_.time.month == 12 and state_.currentYearReport then
+                state_.phase = "YEAR_REPORT"
+            else
+                GameState.AdvanceMonth(state_)
+                MonthEngine.PrepareMonth(state_)
+            end
             Save()
             Render()
         end,

@@ -579,41 +579,28 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     })
 end
 
-local function BuildMonthReport(ledger, callbacks)
-    local actual = ledger.training.actualVisits
-    local reportRows = {
-        Label(ledger.settlement.headline, { fontSize = 17 }),
-        Label(ledger.settlement.detail, { fontSize = 13, fontColor = Theme.muted }),
-        Divider(Theme.line),
-        FieldRow("预计到店", string.format("%d ～ %d 次", ledger.trainingPreview.minimum, ledger.trainingPreview.maximum), Theme.disabled),
-        FieldRow("修订后实际到店", tostring(actual) .. " 次", Theme.accent),
-        FieldRow("有效训练", tostring(ledger.training.effectiveSessions) .. " 次"),
-        FieldRow("错过窗口", tostring(ledger.training.missedWindows) .. " 次"),
-    }
-    if ledger.selectedChoiceText then
-        table.insert(reportRows, FieldRow("本人回应", ledger.selectedChoiceText))
-    end
-    table.insert(reportRows, UI.Panel {
-        alignSelf = "flex-start",
-        paddingHorizontal = 9,
-        paddingVertical = 5,
-        borderWidth = 1,
-        borderColor = Theme.success,
-        borderRadius = 2,
-        children = {
-            Label("已归档", { fontSize = 9, fontColor = Theme.success }),
-        },
-    })
-    table.insert(reportRows, PrimaryAction("归档并进入下月  →", function(self)
-        callbacks.onNextMonth()
-    end, false))
-
-    return ArchiveSection("MONTH CLOSE", "月末统一结算", "ARCHIVED", reportRows, {
+local function BuildMonthResult(state, ledger, callbacks)
+    local result = ledger.directResult or { "处理意见已执行。", "月份继续运行。" }
+    local archive = ledger.archiveSummary or { "月份已归档。", "系统没有追加说明。" }
+    local nextLabel = state.time.month == 12 and "查看年度总结  →"
+        or string.format("进入 %02d 月  →", state.time.month + 1)
+    return UI.Panel {
+        width = "100%",
+        padding = 16,
+        gap = 9,
         backgroundColor = Theme.surface,
-        borderLeftColor = Theme.success,
-        borderLeftWidth = 2,
-        accentColor = Theme.success,
-    })
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        children = {
+            Label(result[1], { fontSize = 18 }),
+            Label(result[2], { fontSize = 14, fontColor = Theme.muted }),
+            Divider(Theme.lineStrong),
+            Label(string.format("%02d 月已归档", state.time.month), { fontSize = 11, fontColor = Theme.success }),
+            Label(archive[1], { fontSize = 14 }),
+            Label(archive[2], { fontSize = 14, fontColor = Theme.muted }),
+            PrimaryAction(nextLabel, function(self) callbacks.onNextMonth() end, false),
+        },
+    }
 end
 
 local function BuildAftermath(event, state)
@@ -705,6 +692,10 @@ local function BuildMonthPage(state, callbacks)
         }
     end
 
+    if state.phase == "MONTH_RESULT" then
+        return { BuildMonthResult(state, ledger, callbacks) }
+    end
+
     local children = { BuildPixelScenePanel() }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
@@ -717,10 +708,6 @@ local function BuildMonthPage(state, callbacks)
         }))
     end
     table.insert(children, BuildRecordedEvents(state, ledger))
-    if state.phase == "MONTH_REPORT" and ledger.settlement then
-        table.insert(children, BuildMonthReport(ledger, callbacks))
-        table.insert(children, BuildAftermath(ledger.aftermath, state))
-    end
     return children
 end
 
@@ -925,6 +912,10 @@ local function BuildProfilePage(state)
         local children = { Label("人生记录", { fontSize = 10, fontColor = Theme.info }) }
         for index = #state.history, 1, -1 do
             local ledger = state.history[index]
+            local archive = ledger.archiveSummary or {
+                ledger.settlement and ledger.settlement.headline or "月份已完成归档。",
+                ledger.settlement and ledger.settlement.detail or "系统没有追加说明。",
+            }
             table.insert(children, UI.Panel {
                 width = "100%",
                 paddingLeft = 12,
@@ -934,8 +925,8 @@ local function BuildProfilePage(state)
                 borderLeftColor = Theme.success,
                 children = {
                     Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
-                    Label(ledger.settlement and ledger.settlement.headline or "月份已完成归档。", { fontSize = 14 }),
-                    Label(ledger.settlement and ledger.settlement.detail or "系统没有追加说明。", { fontSize = 11, fontColor = Theme.muted }),
+                    Label(archive[1], { fontSize = 14 }),
+                    Label(archive[2], { fontSize = 11, fontColor = Theme.muted }),
                 },
             })
             if index > 1 then table.insert(children, Divider(Theme.line)) end
