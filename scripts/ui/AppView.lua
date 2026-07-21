@@ -223,14 +223,18 @@ local function BuildPixelScenePanel(state, callbacks)
     end
 
     local function ObservationMarker(hotspot, left, top)
+        local icon = hotspot == "character"
+            and "image/ui/observation-icons/message.png"
+            or "image/ui/observation-icons/alert-circle.png"
         local marker = UI.Panel {
             position = "absolute",
             left = left,
             top = top,
-            width = 5,
-            height = 5,
+            width = 14,
+            height = 14,
             visible = MarkerVisible(hotspot),
-            backgroundColor = Theme.accentDark,
+            backgroundImage = icon,
+            backgroundFit = "fill",
             pointerEvents = "none",
         }
         markerRefs[hotspot] = marker
@@ -379,10 +383,11 @@ local function BuildPixelScenePanel(state, callbacks)
             left = 0,
             right = 0,
             bottom = 0,
-            minHeight = 42,
-            justifyContent = "center",
+            height = 42,
+            justifyContent = "flex-start",
             paddingHorizontal = 9,
-            paddingVertical = 4,
+            paddingTop = 5,
+            paddingBottom = 5,
             backgroundColor = Theme.header,
             children = { narration },
         })
