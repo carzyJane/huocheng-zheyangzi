@@ -19,6 +19,8 @@ local function CopyEvent(event)
     return {
         id = event.id,
         kind = event.kind,
+        category = event.category,
+        priority = event.priority,
         title = event.title,
         body = event.body,
         status = event.status,
@@ -75,10 +77,20 @@ local function SelectFixedEvents(state, ledger)
     end
 
     local selected = {}
-    local shuffled = Shuffle(eligible)
-    local count = math.min(2, #shuffled)
-    for i = 1, count do
-        local event = shuffled[i]
+    local careerEvent = nil
+    local bodyEvent = nil
+    local otherEvents = {}
+    for _, event in ipairs(eligible) do
+        if event.category == "career" and not careerEvent then careerEvent = event
+        elseif event.category == "body" and not bodyEvent then bodyEvent = event
+        else table.insert(otherEvents, event) end
+    end
+    local ordered = {}
+    if careerEvent then table.insert(ordered, careerEvent) end
+    if bodyEvent then table.insert(ordered, bodyEvent) end
+    local shuffled = Shuffle(otherEvents)
+    if #ordered < 2 and shuffled[1] then table.insert(ordered, shuffled[1]) end
+    for _, event in ipairs(ordered) do
         table.insert(selected, CopyEvent(event))
         AddEventFacts(event, ledger)
         local live = UnifiedState.Ensure(state)
@@ -99,6 +111,9 @@ local function SelectResponseEvent(state, ledger)
     if #eligible == 0 then
         return nil
     end
+
+    table.sort(eligible, function(a, b) return (a.priority or 0) > (b.priority or 0) end)
+    if (eligible[1].priority or 0) > 0 then return CopyEvent(eligible[1]) end
 
     local index = ((state.time.absoluteMonth - 1) % #eligible) + 1
     return CopyEvent(eligible[index])
@@ -312,9 +327,37 @@ local function GenerateAnnualReport(state)
     if disappearedMonths >= 3 then actualText = actualText .. " 工作繁忙时，你会直接消失。" end
     if excessive > 0 then actualText = actualText .. " 错过计划后，你偶尔试图追加处理。" end
 
-    local bodyText = effective > 0 and "力量与动作经验缓慢增加。" or "身体变化暂不明显。"
     local current = UnifiedState.Ensure(state)
+    local impressions = BodyImpressions.Get(state)
+    local bodyText = string.format("体型：%s。", impressions.bodyType)
+    if effective > 0 then bodyText = bodyText .. " 训练在身体上留下了可以辨认的痕迹。"
+    else bodyText = bodyText .. " 身体变化暂时拒绝提供明确证据。" end
     if next(state.activeAnomalies) then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
+
+    local linWen = state.npcRelations.lin_wen
+    local linLan = state.npcRelations.lin_lan
+    local importantName, importantText = "暂无"
+    if linWen and linWen.trust >= (linLan and linLan.trust or 0) then
+        importantName = "林稳"
+        importantText = linWen.revealedRecord
+            and "她没有改变你的训练计划，但改变了你对年龄和重量的理解。"
+            or "她让你开始注意那些没有被大声宣布的小进步。"
+    elseif linLan then
+        importantName = "林岚"
+        importantText = "她见过你出现，也见过你用工作解释消失。"
+    end
+
+    local endingTitle, endingText
+    if ratio >= 0.7 then
+        endingTitle = "没有放弃"
+        endingText = "你受过打断，也在不合适的月份怀疑过这件事。你还是回来了。"
+    elseif effective >= 12 then
+        endingTitle = "训练获得固定座位"
+        endingText = "它还不是生活中心，但已经不能被当成一次临时兴趣。"
+    else
+        endingTitle = "计划仍在申请位置"
+        endingText = "这一年没有形成稳定答案，但身体已经记住你曾经开始。"
+    end
 
     return {
         year = state.time.year,
@@ -325,6 +368,13 @@ local function GenerateAnnualReport(state)
         effectiveSessions = effective,
         actualText = actualText,
         bodyText = bodyText,
+        bodyType = impressions.bodyType,
+        lifeState = ratio >= 0.7 and "疲惫的规律生活" or (ratio >= 0.4 and "反复重新开始" or "计划长期候场"),
+        importantPerson = importantName,
+        importantPersonText = importantText,
+        endingTitle = endingTitle,
+        endingText = endingText,
+        unlocks = { "第二年专项安排", "新的职业事件", "林稳式训练选项" },
         identification = ratio >= 0.75
             and "训练尚未成为生活中心，但已经拥有了一个固定座位。"
             or "训练仍在申请固定位置。生活尚未完成审批。",
@@ -443,6 +493,7 @@ local function SelectAftermath(state, ledger)
 end
 
 local function GenerateDirectResult(ledger)
+    if ledger.selectedResultText then return ledger.selectedResultText end
     local choiceId = ledger.selectedChoiceId
     if choiceId == "pretend_departed" then
         return { "你说自己已经出发。", "实验没有成功，林岚也没有继续确认。" }
@@ -519,9 +570,12 @@ end
 local function CaptureVisibleState(state)
     UnifiedState.Ensure(state)
     local relation = state.npcRelations.lin_lan
+    local linWen = state.npcRelations.lin_wen
     return {
         linLanTrust = relation.trust,
         linLanStage = relation.stage,
+        linWenTrust = linWen and linWen.trust or 0,
+        linWenStage = linWen and linWen.stage or "FAMILIAR_FACE",
     }
 end
 
@@ -583,7 +637,10 @@ local function AddTotal(changes, key, label, category, value)
 end
 
 local function StageLabel(stage)
-    return stage == "ACQUAINTED" and "熟悉" or "眼熟"
+    if stage == "BEST_FRIEND" then return "挚友" end
+    if stage == "TRUSTED" then return "信任" end
+    if stage == "ACQUAINTED" then return "熟悉" end
+    return "眼熟"
 end
 
 local function UpdatePublicRelationState(state)
@@ -593,6 +650,25 @@ local function UpdatePublicRelationState(state)
         relation.currentState = "她开始默认你会对自己的安排作出说明。"
     elseif relation.trust < 0 then
         relation.currentState = "她最近不再追问你的训练计划。"
+    end
+end
+
+local function UpdateLinWenRelationState(state)
+    local relation = state.npcRelations.lin_wen
+    if not relation then return end
+    if relation.trust >= 100 then
+        relation.stage = "BEST_FRIEND"
+        relation.relationshipResult = "挚友"
+        relation.currentState = "她把比赛装备柜的备用钥匙交给了你。"
+    elseif relation.trust >= 55 then
+        relation.stage = "TRUSTED"
+        relation.revealedRecord = true
+        relation.currentState = "你已经知道她保持过三项全国纪录。"
+    elseif relation.trust >= 25 then
+        relation.stage = "ACQUAINTED"
+        relation.currentState = "她开始主动询问你的训练安排。"
+    else
+        relation.stage = "FAMILIAR_FACE"
     end
 end
 
@@ -630,6 +706,13 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
         afterChoice.linLanTrust
     )
     AddRelationStageChange(choiceChanges, beforeChoice, afterChoice)
+    AddDelta(choiceChanges, "choice_lin_wen_relation", "林稳关系", "RELATIONSHIP", beforeChoice.linWenTrust, afterChoice.linWenTrust)
+    if beforeChoice.linWenStage ~= afterChoice.linWenStage then
+        table.insert(choiceChanges, {
+            key = "lin_wen_stage", label = "林稳关系阶段", category = "RELATIONSHIP",
+            changeType = "TRANSITION", before = StageLabel(beforeChoice.linWenStage), after = StageLabel(afterChoice.linWenStage),
+        })
+    end
     AddCount(choiceChanges, "shared_training", "共同训练", "RELATIONSHIP", outcome.decidedSocialVisit)
     AddCount(choiceChanges, "broken_appointment", "爽约记录", "RELATIONSHIP", outcome.decidedBrokenAppointment)
 
@@ -683,6 +766,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
+        ledger.selectedResultText = selected.resultText
         local decisionRecord = ledger.bodyAdviceDecisionRecord or {}
         local viewed = decisionRecord.viewedBodyAdviceBeforeDecision == true
         local againstAdvice = false
@@ -714,6 +798,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         )
         ledger.responseOutcome = ResponseOutcomeForChoice(selected)
         UpdatePublicRelationState(state)
+        UpdateLinWenRelationState(state)
         visibleAfterChoice = CaptureVisibleState(state)
     end
 

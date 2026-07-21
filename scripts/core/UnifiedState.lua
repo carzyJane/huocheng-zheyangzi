@@ -24,6 +24,16 @@ function UnifiedState.Ensure(state)
     }
     state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
     state.stateHistory = state.stateHistory or {}
+    state.npcRelations = state.npcRelations or {}
+    state.npcRelations.lin_wen = state.npcRelations.lin_wen or {
+        stage = "FAMILIAR_FACE",
+        trust = 0,
+        sharedExperiences = {},
+        currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
+        monthsSinceLastSeen = 0,
+        relationshipResult = nil,
+        revealedRecord = false,
+    }
 
     state.playerStats = state.playerStats or {
         weight = state.body and state.body.weightKg or 62.4,

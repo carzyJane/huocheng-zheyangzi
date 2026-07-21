@@ -19,7 +19,7 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
     elseif effect.type == "ADD_RELATION" then
         local relation = state.npcRelations[effect.npcId]
         if relation then
-            relation[effect.key] = (relation[effect.key] or 0) + effect.value
+            relation[effect.key] = Clamp((relation[effect.key] or 0) + effect.value, -100, 100)
         end
     elseif effect.type == "ADD_SHARED_EXPERIENCE" then
         local relation = state.npcRelations[effect.npcId]

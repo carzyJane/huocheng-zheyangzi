@@ -111,6 +111,15 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
                 currentState = "她通常在周三和周六出现。",
                 monthsSinceLastSeen = 0,
             },
+            lin_wen = {
+                stage = "FAMILIAR_FACE",
+                trust = 0,
+                sharedExperiences = {},
+                currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
+                monthsSinceLastSeen = 0,
+                relationshipResult = nil,
+                revealedRecord = false,
+            },
         },
 
         currentLedger = nil,

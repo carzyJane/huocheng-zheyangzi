@@ -1,3 +1,5 @@
+local FirstYearContent = require("data.FirstYearContent")
+
 local Definitions = {}
 
 Definitions.Wishes = {
@@ -117,6 +119,13 @@ Definitions.FixedEvents = {
         weight = 8,
     },
 }
+
+for _, event in ipairs(FirstYearContent.CareerEvents) do
+    table.insert(Definitions.FixedEvents, event)
+end
+for _, event in ipairs(FirstYearContent.BodyEvents) do
+    table.insert(Definitions.FixedEvents, event)
+end
 
 Definitions.ResponseEvents = {
     {
@@ -245,6 +254,10 @@ Definitions.ResponseEvents = {
         },
     },
 }
+
+for _, event in ipairs(FirstYearContent.NpcEvents) do
+    table.insert(Definitions.ResponseEvents, event)
+end
 
 Definitions.AftermathEvents = {
     {

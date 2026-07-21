@@ -10,7 +10,7 @@ local App = {}
 
 -- 本地调试期间跳过“新建本人档案”和“本年度安排”。
 -- 恢复正式开局流程时改为 false 即可，无需删除原有页面与回调。
-local DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN = true
+local DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN = false
 local DEBUG_INITIAL_WISH = "JUST_TRY"
 local DEBUG_ANNUAL_COMMITMENT = "KEEP_REGULAR"
 local DEBUG_ANNUAL_RANGE = { 2, 2 }

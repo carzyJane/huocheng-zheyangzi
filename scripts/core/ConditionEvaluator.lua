@@ -9,6 +9,10 @@ function ConditionEvaluator.Check(condition, state, ledger)
         return state.identity.subtype == condition.value
     elseif condition.type == "MONTH_AT_LEAST" then
         return state.time.absoluteMonth >= condition.value
+    elseif condition.type == "MONTH_EQUALS" then
+        return state.time.month == condition.value
+    elseif condition.type == "YEAR_EQUALS" then
+        return state.time.year == condition.value
     elseif condition.type == "FACT" then
         return HasFact(ledger, condition.value)
     elseif condition.type == "NPC_STAGE" then

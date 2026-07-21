@@ -116,6 +116,11 @@ function MonthlyScene.Resolve(state)
     local narrationIndex = ((state.time.month - 1) % #DEFAULT_NARRATIONS) + 1
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
     local characterObservation = "[ 本人观察 ]<br>身体暂未提交正式异议。"
+    local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
+    if state.currentLedger and state.currentLedger.responseEvent
+        and tostring(state.currentLedger.responseEvent.id):match("^lin_wen_") then
+        equipmentObservation = "[ 场馆观察 ]<br>林稳今天来过。最小的杠铃片获得了额外清洁。"
+    end
     local strongest = nil
     for _, anomaly in pairs(state.activeAnomalies or {}) do
         if not strongest or anomaly.level > strongest.level then strongest = anomaly end
@@ -147,7 +152,7 @@ function MonthlyScene.Resolve(state)
         observations = {
             defaultNarration = DEFAULT_NARRATIONS[narrationIndex],
             characterObservation = characterObservation,
-            equipmentObservation = OBSERVATIONS.equipment[equipmentVariant],
+            equipmentObservation = equipmentObservation,
             windowObservation = OBSERVATIONS.window[windowVariant],
         },
         observationIds = {

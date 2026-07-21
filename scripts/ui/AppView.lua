@@ -18,6 +18,7 @@ end
 
 local NPC_LINKS = {
     { id = "lin_lan", name = "林岚" },
+    { id = "lin_wen", name = "林稳" },
 }
 
 local function DecorateNpcLinks(text)
@@ -869,9 +870,20 @@ local function BuildAnnualReportPage(state, callbacks)
         Label(report.actualText, { fontSize = 14 }),
         Label("身体结果", { fontSize = 10, fontColor = Theme.info }),
         Label(report.bodyText, { fontSize = 14 }),
+        Label("生活状态", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.lifeState or "仍在运行", { fontSize = 14 }),
+        Label("最重要的人", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.importantPerson or "暂无", { fontSize = 15 }),
+        Label(report.importantPersonText or "本年度没有形成稳定的人物关系。", {
+            fontSize = 12,
+            fontColor = Theme.muted,
+        }),
         Divider(Theme.lineStrong),
-        Label("年度鉴定", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.identification, { fontSize = 17 }),
+        Label("年度结果", { fontSize = 10, fontColor = Theme.info }),
+        Label(report.endingTitle or "年度已结束", { fontSize = 17 }),
+        Label(report.endingText or report.identification, { fontSize = 13, fontColor = Theme.muted }),
+        Label("已解锁", { fontSize = 10, fontColor = Theme.info }),
+        Label(table.concat(report.unlocks or {}, "　/　"), { fontSize = 12 }),
         UI.Button {
             text = "身体印象已完成年度更新　前往【本人】查看  →",
             width = "100%",
@@ -1024,6 +1036,10 @@ end
 
 local function BuildProfilePage(state, callbacks)
     local relation = state.npcRelations.lin_lan
+    local npcConfigs = {
+        lin_lan = { name = "林岚", code = "NPC-001", subtitle = "本馆低频发言账户", schedule = "周三、周六" },
+        lin_wen = { name = "林稳", code = "NPC-002", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
+    }
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
     local contentPanel = UI.Panel { width = "100%", gap = 10 }
     local tabRefs = {}
@@ -1059,17 +1075,21 @@ local function BuildProfilePage(state, callbacks)
         local children = {
             UI.Panel {
                 width = "100%",
-                minHeight = 30,
-                paddingHorizontal = 5,
+                minHeight = 38,
+                paddingHorizontal = 9,
+                paddingVertical = 6,
                 justifyContent = "center",
                 borderLeftWidth = 2,
                 borderLeftColor = Theme.accentDark,
+                borderRadius = 16,
+                backgroundColor = Theme.surfaceRaised,
                 children = {
-                    Label("当前状态由场景人物保管。点击返回本月查看。", {
+                    Label("当前状态由场景人物保管。点击返回本月查看　→", {
                         fontSize = 10,
-                        fontColor = Theme.muted,
+                        fontColor = Theme.text,
                     }),
                 },
+                cursor = "pointer",
                 onClick = function(self) callbacks.onNavigate("MONTH") end,
             },
             Divider(Theme.lineStrong),
@@ -1085,6 +1105,12 @@ local function BuildProfilePage(state, callbacks)
     end
 
     local function BuildNpcDetail()
+        local npcId = state.profileNpcId or "lin_lan"
+        local config = npcConfigs[npcId] or npcConfigs.lin_lan
+        local npcRelation = state.npcRelations[npcId] or relation
+        local relationLabels = {
+            FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
+        }
         local children = {
             UI.Panel {
                 width = "100%",
@@ -1095,7 +1121,7 @@ local function BuildProfilePage(state, callbacks)
                 borderBottomColor = Theme.line,
                 children = {
                     Label("< 返回关系列表", { flexGrow = 1, fontSize = 11, fontColor = Theme.info }),
-                    Label("NPC-001", { fontSize = 10, fontColor = Theme.muted }),
+                    Label(config.code, { fontSize = 10, fontColor = Theme.muted }),
                 },
                 onClick = function(self) callbacks.onCloseNpc() end,
             },
@@ -1104,18 +1130,18 @@ local function BuildProfilePage(state, callbacks)
                 flexDirection = "row",
                 children = {
                     Label("▣ ", { fontSize = 17 }),
-                    NpcLinkedText("林岚", { fontSize = 17 }, callbacks),
+                    Label(config.name, { fontSize = 17, fontColor = Theme.text }),
                 },
             },
-            Label("本馆低频发言账户", { fontSize = 11, fontColor = Theme.muted }),
-            FieldRow("通常出现", "周三、周六"),
-            FieldRow("当前关系", relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"),
+            Label(config.subtitle, { fontSize = 11, fontColor = Theme.muted }),
+            FieldRow("通常出现", config.schedule),
+            FieldRow("当前关系", relationLabels[npcRelation.stage] or "眼熟"),
             Label("最近观察", { fontSize = 10, fontColor = Theme.info }),
-            Label(relation.currentState, { fontSize = 13 }),
+            Label(npcRelation.currentState, { fontSize = 13 }),
             Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
         }
         local hasExperience = false
-        for text, present in pairs(relation.sharedExperiences) do
+        for text, present in pairs(npcRelation.sharedExperiences) do
             if present then
                 hasExperience = true
                 table.insert(children, Label("· " .. text, { fontSize = 12, fontColor = Theme.muted }))
@@ -1128,53 +1154,45 @@ local function BuildProfilePage(state, callbacks)
     end
 
     BuildRelationsTab = function()
-        local relationText = relation.stage == "ACQUAINTED" and "熟悉" or "眼熟"
-        local recentText = relation.monthsSinceLastSeen == 0 and "本月有记录" or (tostring(relation.monthsSinceLastSeen) .. " 个月未见")
+        local relationLabels = {
+            FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
+        }
+        local children = { Label("人物关系", { fontSize = 10, fontColor = Theme.info }) }
+        for _, npcId in ipairs({ "lin_lan", "lin_wen" }) do
+            local config = npcConfigs[npcId]
+            local npcRelation = state.npcRelations[npcId]
+            local relationText = relationLabels[npcRelation.stage] or "眼熟"
+            local recentText = npcRelation.monthsSinceLastSeen == 0 and "本月有记录"
+                or (tostring(npcRelation.monthsSinceLastSeen) .. " 个月未见")
+            table.insert(children, UI.Panel {
+                width = "100%", minHeight = 66, padding = 10, flexDirection = "row", alignItems = "center",
+                borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+                children = {
+                    UI.Panel {
+                        width = 40, height = 40, justifyContent = "center", alignItems = "center",
+                        backgroundColor = Theme.header,
+                        children = { Label("▣", { fontSize = 17, fontColor = Theme.textOnDark }) },
+                    },
+                    UI.Panel {
+                        flexGrow = 1, paddingLeft = 10, gap = 3,
+                        children = {
+                            UI.Panel { width = "100%", flexDirection = "row", children = {
+                                Label(config.name, { flexGrow = 1, fontSize = 15, fontColor = Theme.text }),
+                                Label(relationText, { fontSize = 11, fontColor = Theme.success }),
+                            } },
+                            Label(config.subtitle, { fontSize = 10, fontColor = Theme.muted }),
+                            Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
+                        },
+                    },
+                    Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
+                },
+                onClick = function(self) callbacks.onOpenNpc(npcId) end,
+            })
+        end
         return UI.Panel {
             width = "100%",
             gap = 8,
-            children = {
-                Label("人物关系", { fontSize = 10, fontColor = Theme.info }),
-                UI.Panel {
-                    width = "100%",
-                    minHeight = 66,
-                    padding = 10,
-                    flexDirection = "row",
-                    alignItems = "center",
-                    borderWidth = 1,
-                    borderColor = Theme.line,
-                    backgroundColor = Theme.surface,
-                    children = {
-                        UI.Panel {
-                            width = 40,
-                            height = 40,
-                            justifyContent = "center",
-                            alignItems = "center",
-                            backgroundColor = Theme.header,
-                            children = { Label("▣", { fontSize = 17, fontColor = Theme.textOnDark }) },
-                        },
-                        UI.Panel {
-                            flexGrow = 1,
-                            paddingLeft = 10,
-                            gap = 3,
-                            children = {
-                                UI.Panel {
-                                    width = "100%",
-                                    flexDirection = "row",
-                                    children = {
-                                        NpcLinkedText("林岚", { flexGrow = 1, fontSize = 15 }, callbacks),
-                                        Label(relationText, { fontSize = 11, fontColor = Theme.success }),
-                                    },
-                                },
-                                Label("本馆低频发言账户", { fontSize = 10, fontColor = Theme.muted }),
-                                Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
-                            },
-                        },
-                        Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
-                    },
-                    onClick = function(self) callbacks.onOpenNpc("lin_lan") end,
-                },
-            },
+            children = children,
         }
     end
 
@@ -1339,6 +1357,7 @@ local function BuildArchiveNavigation(state, callbacks)
         backgroundColor = Theme.background,
         borderTopWidth = 1,
         borderTopColor = Theme.lineStrong,
+        borderRadius = 0,
         children = children,
     }
 end

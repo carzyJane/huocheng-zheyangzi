@@ -1,5 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
 local BodyImpressions = require("simulation.BodyImpressions")
+local FirstYearContent = require("data.FirstYearContent")
 
 local StateConsistency = {}
 
@@ -23,6 +24,9 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    assert(#FirstYearContent.CareerEvents == 6, "first-year graduate career pack must contain six events")
+    assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
+    assert(#FirstYearContent.BodyEvents >= 3, "first year must include multiple structured body events")
     assert(BodyImpressions.GetBodyTypeLabel({
         muscleScore = 12, fatScore = 18, bodySizeScore = 20, bellyFatScore = 20,
     }, "female") == "皮包骨")
