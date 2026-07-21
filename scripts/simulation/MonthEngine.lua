@@ -503,11 +503,11 @@ local function GenerateDirectResult(ledger)
     elseif choiceId == "light_activity" then
         return { "你去了，但没有继续加重。", "场馆没有评价这个决定。" }
     elseif choiceId == "rest" then
-        return { "你没有去。", "本周最后一个训练窗口安静地关闭了。" }
+        return { "你没有去。", "这周最后一次能去训练的机会过去了。" }
     elseif choiceId == "keep_small_window" then
-        return { "你没有重新宣布开始。", "剩余的小窗口被实际保留了下来。" }
+        return { "你没有给自己喊重新开始的口号。", "剩下几次训练还是被留了下来。" }
     elseif choiceId == "restart_next_month" then
-        return { "你决定等到下个月再重新开始。", "本月剩余窗口没有被使用。" }
+        return { "你决定等到下个月再重新开始。", "这个月剩下的训练机会没有被使用。" }
     elseif choiceId == "write_new_plan" then
         return { "你重新整理了一份计划。", "本月剩余时间没有因此增加。" }
     end
@@ -669,7 +669,7 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     AddCount(choiceChanges, "decided_visit", "实际到店", "TRAINING", outcome.decidedVisit)
     AddCount(choiceChanges, "decided_effective", "有效训练", "TRAINING", outcome.decidedEffectiveSession)
     AddCount(choiceChanges, "decided_light", "轻量训练", "TRAINING", outcome.decidedLightSession)
-    AddCount(choiceChanges, "decided_missed", "本次训练窗口关闭", "TRAINING", outcome.decidedMissedWindow)
+    AddCount(choiceChanges, "decided_missed", "这次没有训练", "TRAINING", outcome.decidedMissedWindow)
     if ledger.facts.CHANGED_PLAN then AddCount(choiceChanges, "plan_changes", "计划更换", "TRAINING", 1) end
     AddRecordedStateChanges(choiceChanges, ledger, "choice:", false)
     AddDelta(choiceChanges, "choice_lin_wen_relation", "林稳关系", "RELATIONSHIP", beforeChoice.linWenTrust, afterChoice.linWenTrust)

@@ -123,7 +123,7 @@ Definitions.FixedEvents = {
         title = "坐姿使用时长超出建议",
         body = "你长时间保持同一姿势。腰部已提交一份不具约束力的反对意见。",
         status = "已记录",
-        handling = "暂未获得处理窗口",
+        handling = "暂时没时间处理",
         conditions = {},
         facts = { "LONG_SITTING", "BODY_COMPLAINT" },
         effects = {
@@ -147,15 +147,15 @@ Definitions.ResponseEvents = {
     {
         id = "restart_announcement",
         kind = "RESPONSE",
-        title = "本月重新开始申请",
-        body = "第一周的安排被打断。睡眠一般，但本月仍有少量可用窗口。",
+        title = "这个月还要不要继续",
+        body = "第一周的安排被打断。睡眠一般，但这个月还剩下几次能去训练的机会。",
         conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
         decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
         againstBodyAdviceChoiceIds = {},
         choices = {
             {
                 id = "keep_small_window",
-                text = "保住剩余窗口",
+                text = "尽量保住剩下的训练",
                 effects = {
                     { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
                     { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },

@@ -97,11 +97,11 @@ FirstYearContent.NpcEvents = {
         },
     },
     {
-        id = "lin_wen_heavy_set", month = 6, title = "今天还行",
-        body = "健身房人很少。林稳完成了一组远超你预期的重量，随后像什么也没发生一样整理杠铃。",
+        id = "lin_wen_heavy_set", month = 6, title = "别拍我",
+        body = "林稳做完一组很重的深蹲。重量太夸张，你下意识拿起手机，她看了一眼镜头：别拍我，帮我卸片。",
         choices = {
-            LinWenChoice("lin_wen_no_photo", "不拍，帮她卸片", 18, { "你没有拿出手机。", "她第一次主动问起你的训练。" }),
-            LinWenChoice("lin_wen_photo", "拍下这一组", -12, { "你拍下了这一组。", "她看见了，但没有要求你删除。" }, {
+            LinWenChoice("lin_wen_no_photo", "收起手机，帮她卸片", 18, { "你收起手机，帮她卸下杠铃片。", "她第一次主动问起你的训练。" }),
+            LinWenChoice("lin_wen_photo", "还是拍下她下一组", -12, { "你还是拍了她下一组深蹲。", "她看见后没有再说什么，提前收拾东西离开了。" }, {
                 { type = "STATE_DELTA", target = "liveState.stress", delta = 3 },
             }),
         },
