@@ -93,8 +93,8 @@ end
 
 local function Render()
     local callbacks = {
-        onCreateGame = function(initialWish, commitment, annualRange)
-            state_ = GameState.CreateNew(initialWish, commitment, annualRange)
+        onCreateGame = function(initialWish, commitment, annualRange, registration)
+            state_ = GameState.CreateNew(initialWish, commitment, annualRange, registration)
             PrepareMonth()
             Save()
             Render()

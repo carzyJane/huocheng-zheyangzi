@@ -10,12 +10,14 @@ local function CreateAnnualPlan(year, commitment, range, startedAtMonth)
     }
 end
 
-function GameState.CreateNew(initialWish, annualCommitment, annualRange)
+function GameState.CreateNew(initialWish, annualCommitment, annualRange, registration)
+    registration = registration or {}
+    local bodyProfile = registration.bodyProfile or {}
     return {
         saveVersion = 1,
         initialized = true,
         playerName = "本人",
-        gender = "female",
+        gender = registration.gender or "female",
         currentPage = "MONTH",
         phase = "MONTH_ACTIVE",
 
@@ -27,10 +29,15 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
         },
 
         identity = {
-            category = "STUDENT",
-            subtype = "GRADUATE_RESEARCHER",
-            displayName = "研究生 / 博士生",
+            category = registration.identityId or "student",
+            subtype = registration.specializationId or "doctoral_student",
+            displayName = registration.specializationLabel
+                and ((registration.identityLabel or "学生") .. " / " .. registration.specializationLabel)
+                or (registration.identityLabel or "学生"),
+            specializationName = registration.specializationLabel,
         },
+        entryReason = registration.entryReason,
+        initialBodyRecord = bodyProfile,
 
         initialWish = initialWish,
         annualPlans = {
@@ -56,9 +63,9 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange)
         },
 
         liveState = {
-            health = 72,
-            energy = 65,
-            stress = 35,
+            health = bodyProfile.health or 72,
+            energy = bodyProfile.energy or 65,
+            stress = bodyProfile.stress or 35,
         },
 
         activeAnomalies = {},

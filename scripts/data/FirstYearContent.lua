@@ -24,6 +24,7 @@ for _, event in ipairs(FirstYearContent.CareerEvents) do
     event.conditions = {
         { type = "YEAR_EQUALS", value = 1 },
         { type = "MONTH_EQUALS", value = event.month },
+        { type = "IDENTITY_CATEGORY", value = "student" },
     }
     event.facts = { "CAREER_EVENT" }
 end

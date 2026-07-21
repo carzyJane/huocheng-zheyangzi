@@ -7,6 +7,8 @@ end
 function ConditionEvaluator.Check(condition, state, ledger)
     if condition.type == "IDENTITY_SUBTYPE" then
         return state.identity.subtype == condition.value
+    elseif condition.type == "IDENTITY_CATEGORY" then
+        return state.identity.category == condition.value
     elseif condition.type == "MONTH_AT_LEAST" then
         return state.time.absoluteMonth >= condition.value
     elseif condition.type == "MONTH_EQUALS" then
