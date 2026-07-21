@@ -18,7 +18,9 @@ local function CopyEvent(event)
         handling = event.handling,
         choices = event.choices,
         relevantStatusKeys = event.relevantStatusKeys,
+        decisionSignalKeys = event.decisionSignalKeys,
         bodyAdviceSeverity = event.bodyAdviceSeverity,
+        bodySummary = event.bodySummary,
         bodyAdvice = event.bodyAdvice,
         againstBodyAdviceChoiceIds = event.againstBodyAdviceChoiceIds,
     }

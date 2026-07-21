@@ -403,6 +403,20 @@ local function RelevantStatusValue(key, state, ledger)
     return nil, nil
 end
 
+local function DecisionSignalValue(key, state, ledger, event)
+    if key == "MONTH_EXECUTION" then
+        local _, value = RelevantStatusValue(key, state, ledger)
+        return "计划", value
+    elseif key == "BODY_ADVICE" then
+        return "身体", event.bodySummary or "身体仍在提供意见"
+    elseif key == "RECOVERY_STATUS" then
+        local sleep = ContextText(ledger.context.sleepQuality)
+        local pressure = StatusText(state.visibleState.stress, "PRESSURE")
+        return "状态", "睡眠" .. sleep .. "，压力" .. pressure
+    end
+    return RelevantStatusValue(key, state, ledger)
+end
+
 local function BuildResponseSection(state, ledger, event, callbacks)
     local selectedChoiceId = nil
     local statusLabel = Label("处理状态：尚未提交", { fontSize = 10, fontColor = Theme.muted })
@@ -412,16 +426,14 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local adviceExpanded = false
     local adviceViewed = ledger.bodyAdviceDecisionRecord
         and ledger.bodyAdviceDecisionRecord.viewedBodyAdviceBeforeDecision == true
-    local advicePanel = UI.Panel { width = "100%", visible = false, paddingLeft = 10, gap = 5 }
-    local adviceToggleLabel = Label("", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted })
+    local advicePanel = UI.Panel { width = "100%", visible = false, paddingLeft = 62, gap = 5 }
+    local bodySignalValueLabel = nil
 
-    local function UpdateAdviceToggleLabel()
-        local count = #(event.bodyAdvice or {})
-        if adviceViewed then
-            adviceToggleLabel:SetText("身体意见　已读　" .. (adviceExpanded and "<" or ">"))
-        else
-            adviceToggleLabel:SetText("身体意见　" .. tostring(count) .. " 条未读　" .. (adviceExpanded and "<" or ">"))
-        end
+    local function UpdateBodySignalLabel()
+        if not bodySignalValueLabel then return end
+        local prefix = event.bodySummary or "身体仍在提供意见"
+        if adviceViewed then prefix = prefix .. "　已阅" end
+        bodySignalValueLabel:SetText(prefix .. "　" .. (adviceExpanded and "<" or ">"))
     end
 
     local function ToggleBodyAdvice()
@@ -431,7 +443,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             adviceViewed = true
             callbacks.onViewBodyAdvice()
         end
-        UpdateAdviceToggleLabel()
+        UpdateBodySignalLabel()
     end
 
     local function SelectChoice(choice, index)
@@ -450,6 +462,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
         statusLabel:SetText("处理状态：已选择 " .. string.format("%02d", index))
         submitButton:SetDisabled(false)
+        submitButton:SetText("提交处理意见")
         submitButton:SetStyle({
             backgroundColor = Theme.header,
             borderColor = Theme.accent,
@@ -485,43 +498,35 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         table.insert(rowRefs, { panel = row, marker = marker, text = choiceText })
     end
 
-    submitButton = PrimaryAction("提交处理意见  →", function(self)
+    submitButton = PrimaryAction("请选择一项", function(self)
         if selectedChoiceId then
             callbacks.onResolveMonth(selectedChoiceId)
         end
     end, true)
 
-    local statusItems = {}
-    for index, key in ipairs(event.relevantStatusKeys or {}) do
-        if index > 3 then break end
-        local label, value = RelevantStatusValue(key, state, ledger)
-        if label then
-            table.insert(statusItems, UI.Panel {
-                flexGrow = 1,
-                minWidth = 105,
-                flexDirection = "row",
-                gap = 4,
-                children = {
-                    Label(label .. "：", { fontSize = 10, fontColor = Theme.disabled }),
-                    Label(value, { fontSize = 10, fontColor = Theme.muted }),
-                },
-            })
-        end
-    end
-
     for _, advice in ipairs(event.bodyAdvice or {}) do
         advicePanel:AddChild(Label("· " .. advice, { fontSize = 11, fontColor = Theme.muted }))
     end
-    UpdateAdviceToggleLabel()
 
-    local adviceTitleChildren = {
-        adviceToggleLabel,
-        Label("", { width = 12, fontSize = 10 }),
-    }
-    if event.bodyAdviceSeverity == "NOTICEABLE" then
-        adviceTitleChildren[2]:SetText("■")
-        adviceTitleChildren[2]:SetStyle({ fontColor = Theme.accentDark })
+    local signalRows = {}
+    for index, key in ipairs(event.decisionSignalKeys or {}) do
+        if index > 2 then break end
+        local signalLabel, signalValue = DecisionSignalValue(key, state, ledger, event)
+        local valueLabel = Label(signalValue, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted })
+        local row = UI.Panel {
+            width = "100%", minHeight = 28, flexDirection = "row", alignItems = "center",
+            children = {
+                Label(signalLabel, { width = 58, fontSize = 10, fontColor = Theme.info }),
+                valueLabel,
+            },
+            onClick = key == "BODY_ADVICE" and function(self) ToggleBodyAdvice() end or nil,
+        }
+        if key == "BODY_ADVICE" then
+            bodySignalValueLabel = valueLabel
+        end
+        table.insert(signalRows, row)
     end
+    UpdateBodySignalLabel()
 
     local content = {
         UI.Panel {
@@ -529,20 +534,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             flexDirection = "row",
             children = {
                 UI.Panel {
-                    width = 52,
-                    minHeight = 72,
-                    justifyContent = "center",
-                    alignItems = "center",
-                    borderRightWidth = 1,
-                    borderRightColor = Theme.lineStrong,
-                    children = {
-                        Label("04", { fontSize = 18, fontColor = Theme.accent }),
-                        Label("003", { fontSize = 10, fontColor = Theme.muted }),
-                    },
-                },
-                UI.Panel {
                     flexGrow = 1,
-                    paddingLeft = 13,
                     gap = 8,
                     children = {
                         Label(event.title, { fontSize = 17 }),
@@ -553,38 +545,15 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         },
         UI.Panel {
             width = "100%",
-            paddingVertical = 7,
-            gap = 6,
+            paddingVertical = 6,
+            gap = 2,
             borderTopWidth = 1,
             borderTopColor = Theme.line,
             borderBottomWidth = 1,
             borderBottomColor = Theme.line,
-            children = {
-                Label("本月状态", { fontSize = 9, fontColor = Theme.info }),
-                UI.Panel {
-                    width = "100%",
-                    flexDirection = "row",
-                    flexWrap = "wrap",
-                    gap = 6,
-                    children = statusItems,
-                },
-                Label(string.format("本月预计到店：%d～%d 次", ledger.trainingPreview.minimum, ledger.trainingPreview.maximum), {
-                    fontSize = 9,
-                    fontColor = Theme.disabled,
-                }),
-            },
-        },
-        UI.Panel {
-            width = "100%",
-            minHeight = 36,
-            paddingHorizontal = 8,
-            flexDirection = "row",
-            alignItems = "center",
-            children = adviceTitleChildren,
-            onClick = function(self) ToggleBodyAdvice() end,
+            children = signalRows,
         },
         advicePanel,
-        Label("处理意见，仅可提交一项：", { fontSize = 10, fontColor = Theme.muted }),
     }
     for _, row in ipairs(rows) do
         table.insert(content, row)

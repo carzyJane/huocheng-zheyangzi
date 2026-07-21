@@ -101,12 +101,12 @@ Definitions.ResponseEvents = {
         title = "唯一空闲的晚上",
         body = "林岚问你今天来不来。你的腰今天也有一点不舒服。",
         conditions = {},
-        relevantStatusKeys = { "ANNUAL_COMMITMENT", "MONTH_EXECUTION", "BODY_RESERVE" },
+        decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
         bodyAdviceSeverity = "NORMAL",
+        bodySummary = "整体尚可，腰部轻微不适",
         bodyAdvice = {
-            "腰部今天有轻微不适。",
             "近期睡眠连续性一般。",
-            "系统不建议将“还能动”理解为“适合冲重量”。",
+            "“还能动”不等于“适合冲重量”。",
         },
         againstBodyAdviceChoiceIds = { "train_as_planned" },
         choices = {
@@ -123,7 +123,7 @@ Definitions.ResponseEvents = {
             },
             {
                 id = "light_activity",
-                text = "去，但只做轻量活动",
+                text = "只做轻量活动",
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_LIGHT_TRAINING" },
                     { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
@@ -134,7 +134,7 @@ Definitions.ResponseEvents = {
             },
             {
                 id = "rest",
-                text = "拒绝邀约，早点休息",
+                text = "早点休息",
                 effects = {
                     { type = "ADD_FACT", value = "CHOSE_REST" },
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
@@ -143,7 +143,7 @@ Definitions.ResponseEvents = {
             },
             {
                 id = "pretend_departed",
-                text = "说已经出发，实际上仍在实验室",
+                text = "说已出发，仍在实验室",
                 effects = {
                     { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
                     { type = "ADD_FACT", value = "HID_REAL_SCHEDULE" },
@@ -158,8 +158,9 @@ Definitions.ResponseEvents = {
         title = "本月重新开始申请",
         body = "第一周的安排被打断。你正在考虑是否宣布下周正式重新开始。",
         conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
-        relevantStatusKeys = { "PRESSURE", "SLEEP", "TRAINING_INERTIA" },
+        decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
         bodyAdviceSeverity = "NORMAL",
+        bodySummary = "睡眠与恢复条件一般",
         bodyAdvice = {
             "近期睡眠连续性一般。",
             "本月剩余时间仍然存在少量可用窗口。",
@@ -168,7 +169,7 @@ Definitions.ResponseEvents = {
         choices = {
             {
                 id = "keep_small_window",
-                text = "不宣布，保住剩下的小窗口",
+                text = "保住剩余窗口",
                 effects = {
                     { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
                     { type = "ADD_TENDENCY", key = "trainingStability", value = 2 },
@@ -176,7 +177,7 @@ Definitions.ResponseEvents = {
             },
             {
                 id = "restart_next_month",
-                text = "将本月归入下个月重新开始",
+                text = "下个月重新开始",
                 effects = {
                     { type = "ADD_FACT", value = "POSTPONED_RESTART" },
                     { type = "ADD_TENDENCY", key = "trainingStability", value = -2 },
@@ -184,7 +185,7 @@ Definitions.ResponseEvents = {
             },
             {
                 id = "write_new_plan",
-                text = "重新整理一份更完整的计划",
+                text = "重写一份计划",
                 effects = {
                     { type = "ADD_FACT", value = "CHANGED_PLAN" },
                     { type = "ADD_TENDENCY", key = "theoryReliance", value = 2 },
