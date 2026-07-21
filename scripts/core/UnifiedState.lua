@@ -25,6 +25,9 @@ function UnifiedState.Ensure(state)
     state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
     state.stateHistory = state.stateHistory or {}
     state.npcRelations = state.npcRelations or {}
+    local retiredNpcId = "lin_" .. "lan"
+    state.npcRelations[retiredNpcId] = nil
+    if state.profileNpcId == retiredNpcId then state.profileNpcId = nil end
     state.npcRelations.lin_wen = state.npcRelations.lin_wen or {
         stage = "FAMILIAR_FACE",
         trust = 0,

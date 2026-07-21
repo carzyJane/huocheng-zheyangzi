@@ -335,16 +335,12 @@ local function GenerateAnnualReport(state)
     if next(state.activeAnomalies) then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
 
     local linWen = state.npcRelations.lin_wen
-    local linLan = state.npcRelations.lin_lan
     local importantName, importantText = "暂无"
-    if linWen and linWen.trust >= (linLan and linLan.trust or 0) then
+    if linWen then
         importantName = "林稳"
         importantText = linWen.revealedRecord
             and "她没有改变你的训练计划，但改变了你对年龄和重量的理解。"
             or "她让你开始注意那些没有被大声宣布的小进步。"
-    elseif linLan then
-        importantName = "林岚"
-        importantText = "她见过你出现，也见过你用工作解释消失。"
     end
 
     local endingTitle, endingText
@@ -496,11 +492,11 @@ local function GenerateDirectResult(ledger)
     if ledger.selectedResultText then return ledger.selectedResultText end
     local choiceId = ledger.selectedChoiceId
     if choiceId == "pretend_departed" then
-        return { "你说自己已经出发。", "实验没有成功，林岚也没有继续确认。" }
+        return { "你说自己已经出发。", "实验没有成功，也没有人继续确认。" }
     elseif choiceId == "train_as_planned" then
         return { "你还是去了，并完成了原来的训练。", "腰部没有阻止你，只是扩大了意见范围。" }
     elseif choiceId == "light_activity" then
-        return { "你去了，但没有继续加重。", "林岚没有评价这个决定。" }
+        return { "你去了，但没有继续加重。", "场馆没有评价这个决定。" }
     elseif choiceId == "rest" then
         return { "你没有去。", "本周最后一个训练窗口安静地关闭了。" }
     elseif choiceId == "keep_small_window" then
@@ -552,13 +548,13 @@ local function GenerateArchiveSummary(ledger)
 
     local trace
     if ledger.facts.HID_REAL_SCHEDULE then
-        trace = "林岚没有再问。"
+        trace = "没有人继续追问。"
     elseif ledger.facts.IGNORED_PAIN then
         trace = "腰部意见仍未得到正式处理。"
     elseif ledger.facts.CHOSE_REST then
         trace = "身体注意到你主动结束了一次计划。"
     elseif ledger.facts.MISSED_NPC_INVITATION then
-        trace = "你和林岚本月没有完成共同训练。"
+        trace = "本月没有完成共同训练。"
     elseif ledger.training.excessiveSessions > 0 then
         trace = "身体开始记录不必要的追加。"
     end
@@ -569,11 +565,8 @@ end
 
 local function CaptureVisibleState(state)
     UnifiedState.Ensure(state)
-    local relation = state.npcRelations.lin_lan
     local linWen = state.npcRelations.lin_wen
     return {
-        linLanTrust = relation.trust,
-        linLanStage = relation.stage,
         linWenTrust = linWen and linWen.trust or 0,
         linWenStage = linWen and linWen.stage or "FAMILIAR_FACE",
     }
@@ -643,16 +636,6 @@ local function StageLabel(stage)
     return "眼熟"
 end
 
-local function UpdatePublicRelationState(state)
-    local relation = state.npcRelations.lin_lan
-    if relation.trust >= 2 then
-        relation.stage = "ACQUAINTED"
-        relation.currentState = "她开始默认你会对自己的安排作出说明。"
-    elseif relation.trust < 0 then
-        relation.currentState = "她最近不再追问你的训练计划。"
-    end
-end
-
 local function UpdateLinWenRelationState(state)
     local relation = state.npcRelations.lin_wen
     if not relation then return end
@@ -672,19 +655,6 @@ local function UpdateLinWenRelationState(state)
     end
 end
 
-local function AddRelationStageChange(changes, before, after)
-    if before.linLanStage ~= after.linLanStage then
-        table.insert(changes, {
-            key = "lin_lan_stage",
-            label = "关系阶段",
-            category = "RELATIONSHIP",
-            changeType = "TRANSITION",
-            before = StageLabel(before.linLanStage),
-            after = StageLabel(after.linLanStage),
-        })
-    end
-end
-
 local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterChoice)
     local choiceChanges = {}
     local monthlyChanges = {}
@@ -697,15 +667,6 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     AddCount(choiceChanges, "decided_missed", "本次训练窗口关闭", "TRAINING", outcome.decidedMissedWindow)
     if ledger.facts.CHANGED_PLAN then AddCount(choiceChanges, "plan_changes", "计划更换", "TRAINING", 1) end
     AddRecordedStateChanges(choiceChanges, ledger, "choice:", false)
-    AddDelta(
-        choiceChanges,
-        "choice_lin_lan_relation",
-        "林岚关系",
-        "RELATIONSHIP",
-        beforeChoice.linLanTrust,
-        afterChoice.linLanTrust
-    )
-    AddRelationStageChange(choiceChanges, beforeChoice, afterChoice)
     AddDelta(choiceChanges, "choice_lin_wen_relation", "林稳关系", "RELATIONSHIP", beforeChoice.linWenTrust, afterChoice.linWenTrust)
     if beforeChoice.linWenStage ~= afterChoice.linWenStage then
         table.insert(choiceChanges, {
@@ -797,7 +758,6 @@ function MonthEngine.ResolveMonth(state, choiceId)
             liveBefore
         )
         ledger.responseOutcome = ResponseOutcomeForChoice(selected)
-        UpdatePublicRelationState(state)
         UpdateLinWenRelationState(state)
         visibleAfterChoice = CaptureVisibleState(state)
     end

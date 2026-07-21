@@ -17,7 +17,6 @@ local function Label(text, props)
 end
 
 local NPC_LINKS = {
-    { id = "lin_lan", name = "林岚" },
     { id = "lin_wen", name = "林稳" },
 }
 
@@ -1035,10 +1034,8 @@ local function BuildLocationsPage(state)
 end
 
 local function BuildProfilePage(state, callbacks)
-    local relation = state.npcRelations.lin_lan
     local npcConfigs = {
-        lin_lan = { name = "林岚", code = "NPC-001", subtitle = "本馆低频发言账户", schedule = "周三、周六" },
-        lin_wen = { name = "林稳", code = "NPC-002", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
+        lin_wen = { name = "林稳", code = "NPC-001", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
     }
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
     local contentPanel = UI.Panel { width = "100%", gap = 10 }
@@ -1105,9 +1102,9 @@ local function BuildProfilePage(state, callbacks)
     end
 
     local function BuildNpcDetail()
-        local npcId = state.profileNpcId or "lin_lan"
-        local config = npcConfigs[npcId] or npcConfigs.lin_lan
-        local npcRelation = state.npcRelations[npcId] or relation
+        local npcId = state.profileNpcId or "lin_wen"
+        local config = npcConfigs[npcId] or npcConfigs.lin_wen
+        local npcRelation = state.npcRelations[npcId] or state.npcRelations.lin_wen
         local relationLabels = {
             FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
         }
@@ -1158,7 +1155,7 @@ local function BuildProfilePage(state, callbacks)
             FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
         }
         local children = { Label("人物关系", { fontSize = 10, fontColor = Theme.info }) }
-        for _, npcId in ipairs({ "lin_lan", "lin_wen" }) do
+        for _, npcId in ipairs({ "lin_wen" }) do
             local config = npcConfigs[npcId]
             local npcRelation = state.npcRelations[npcId]
             local relationText = relationLabels[npcRelation.stage] or "眼熟"
@@ -1306,7 +1303,7 @@ local function BuildProfilePage(state, callbacks)
         backgroundColor = Theme.surface,
         titleBar = true,
     })
-    if state.profileNpcId == "lin_lan" then
+    if state.profileNpcId and npcConfigs[state.profileNpcId] then
         SetActiveTab("RELATIONS")
         contentPanel:ClearChildren()
         contentPanel:AddChild(BuildNpcDetail())

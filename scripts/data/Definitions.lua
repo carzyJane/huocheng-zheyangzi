@@ -129,94 +129,6 @@ end
 
 Definitions.ResponseEvents = {
     {
-        id = "lin_lan_invitation",
-        kind = "RESPONSE",
-        title = "唯一空闲的晚上",
-        body = "林岚问你今天来不来。你的腰今天也有一点不舒服。",
-        conditions = {},
-        decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
-        againstBodyAdviceChoiceIds = { "train_as_planned" },
-        choices = {
-            {
-                id = "train_as_planned",
-                text = "按原计划训练",
-                responseOutcome = {
-                    reservedWindow = 1,
-                    decidedVisit = 1,
-                    decidedEffectiveSession = 1,
-                    decidedSocialVisit = 1,
-                },
-                tags = { "training", "high_consumption", "ignore_discomfort" },
-                effects = {
-                    { type = "ADD_FACT", value = "IGNORED_PAIN" },
-                    { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
-                    { type = "ADD_TENDENCY", key = "movementRisk", value = 2 },
-                    { type = "ADD_TENDENCY", key = "bodyRespect", value = -1 },
-                    { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = 1 },
-                    { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = -16 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = 5 },
-                    { type = "ABNORMAL_PART", partId = "waist", label = "腰部", level = 3, duration = 2 },
-                },
-            },
-            {
-                id = "light_activity",
-                text = "只做轻量活动",
-                responseOutcome = {
-                    reservedWindow = 1,
-                    decidedVisit = 1,
-                    decidedEffectiveSession = 1,
-                    decidedLightSession = 1,
-                    decidedSocialVisit = 1,
-                },
-                tags = { "training", "light_consumption" },
-                effects = {
-                    { type = "ADD_FACT", value = "CHOSE_LIGHT_TRAINING" },
-                    { type = "ADD_FACT", value = "ACCEPTED_NPC_INVITATION" },
-                    { type = "ADD_TENDENCY", key = "bodyRespect", value = 2 },
-                    { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = 1 },
-                    { type = "ADD_SHARED_EXPERIENCE", npcId = "lin_lan", value = "她知道你腰不舒服" },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                },
-            },
-            {
-                id = "rest",
-                text = "早点休息",
-                responseOutcome = {
-                    reservedWindow = 1,
-                    decidedMissedWindow = 1,
-                    decidedRest = 1,
-                },
-                tags = { "recovery", "rest" },
-                effects = {
-                    { type = "ADD_FACT", value = "CHOSE_REST" },
-                    { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
-                    { type = "ADD_TENDENCY", key = "bodyRespect", value = 2 },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = 12 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = -8 },
-                },
-            },
-            {
-                id = "pretend_departed",
-                text = "说已出发，仍在实验室",
-                responseOutcome = {
-                    reservedWindow = 1,
-                    decidedMissedWindow = 1,
-                    decidedBrokenAppointment = 1,
-                },
-                tags = { "work", "high_consumption", "avoidance" },
-                effects = {
-                    { type = "ADD_FACT", value = "MISSED_NPC_INVITATION" },
-                    { type = "ADD_FACT", value = "HID_REAL_SCHEDULE" },
-                    { type = "ADD_RELATION", npcId = "lin_lan", key = "trust", value = -2 },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = -8 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = 10 },
-                },
-            },
-        },
-    },
-    {
         id = "restart_announcement",
         kind = "RESPONSE",
         title = "本月重新开始申请",
@@ -260,13 +172,6 @@ for _, event in ipairs(FirstYearContent.NpcEvents) do
 end
 
 Definitions.AftermathEvents = {
-    {
-        id = "lin_quiet_response",
-        kind = "AFTERMATH",
-        title = "关系观察",
-        body = "你本月只和林岚见了一次。她没有问你最近为什么总是不来。",
-        conditions = { { type = "FACT", value = "MISSED_NPC_INVITATION" } },
-    },
     {
         id = "body_registered_rest",
         kind = "AFTERMATH",

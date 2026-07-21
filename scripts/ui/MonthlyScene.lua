@@ -13,7 +13,7 @@ local OBSERVATIONS = {
     },
     equipment = {
         default = "[ 场馆观察 ]<br>器械保持可用。你计划练腿，器械暂未收到执行记录。",
-        with_items = "[ 场馆观察 ]<br>林岚今天用过这组器械。附近留下了一些训练痕迹。",
+        with_items = "[ 场馆观察 ]<br>林稳今天用过这组器械。附近留下了一些训练痕迹。",
     },
     window = {
         sunny = "[ 环境观察 ]<br>天气允许出门。生活是否允许，仍需另行确认。",
@@ -91,7 +91,7 @@ end
 
 local function ResolveEquipment(state)
     local visits = LatestVisits(state)
-    local relation = state.npcRelations and state.npcRelations.lin_lan
+    local relation = state.npcRelations and state.npcRelations.lin_wen
     if (visits and visits > 0) or (relation and relation.monthsSinceLastSeen == 0) then
         return "with_items", "equipment-with-items.png"
     end
