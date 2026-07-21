@@ -178,7 +178,7 @@ local function BuildPixelScenePanel(state, callbacks)
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
         height = 32,
-        fontSize = 9,
+        fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
     }, callbacks)
@@ -416,6 +416,7 @@ local function BuildLiveStatus(state)
     }
     local children = {}
     for _, row in ipairs(rows) do
+        local rowChanged = showChanges and latest.before[row.key] ~= row.value
         table.insert(children, UI.Panel {
             width = "100%",
             minHeight = 27,
@@ -432,14 +433,14 @@ local function BuildLiveStatus(state)
                     borderRadius = 0,
                     fillColor = row.color,
                 },
-                Label(showChanges and string.format(
+                Label(rowChanged and string.format(
                     "%.0f→%.0f %+.0f",
                     latest.before[row.key],
                     row.value,
                     row.value - latest.before[row.key]
                 ) or tostring(math.floor(row.value + 0.5)), {
-                    width = showChanges and 64 or 25,
-                    fontSize = showChanges and 8 or 10,
+                    width = rowChanged and 64 or 25,
+                    fontSize = rowChanged and 8 or 10,
                     textAlign = "right",
                 }),
                 Label(row.text, { width = 34, fontSize = 9, fontColor = Theme.muted, textAlign = "right" }),
@@ -792,6 +793,34 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     end
     AppendChangeSection("这次行动", choiceChanges)
     AppendChangeSection("本月其余情况", monthlyChanges)
+    local bodyDelta = ledger.bodyAttributeSnapshot and ledger.bodyAttributeSnapshot.delta or {}
+    local bodyDataChanged = (bodyDelta.weightKg or 0) ~= 0
+        or (bodyDelta.bodyFatPercent or 0) ~= 0
+        or (bodyDelta.muscleMassKg or 0) ~= 0
+        or (bodyDelta.strength or 0) ~= 0
+        or (bodyDelta.endurance or 0) ~= 0
+    if bodyDataChanged then
+        table.insert(content, UI.Panel {
+            width = "100%",
+            minHeight = 32,
+            paddingHorizontal = 7,
+            justifyContent = "center",
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.accentDark,
+            backgroundColor = Theme.surfaceRaised,
+            children = {
+                Label("身体数据已更新。前往【本人】查看  →", {
+                    fontSize = 10,
+                    fontColor = Theme.text,
+                }),
+            },
+            cursor = "pointer",
+            onClick = function(self)
+                callbacks.onProfileTabChange("OVERVIEW")
+                callbacks.onNavigate("PROFILE")
+            end,
+        })
+    end
     table.insert(content, Divider(Theme.lineStrong))
     table.insert(content, Label(string.format("%02d 月已归档", state.time.month), {
         fontSize = 11,
@@ -843,6 +872,23 @@ local function BuildAnnualReportPage(state, callbacks)
         Divider(Theme.lineStrong),
         Label("年度鉴定", { fontSize = 10, fontColor = Theme.info }),
         Label(report.identification, { fontSize = 17 }),
+        UI.Button {
+            text = "身体数据已完成年度更新　前往【本人】查看  →",
+            width = "100%",
+            height = 34,
+            fontSize = 10,
+            backgroundColor = Theme.surfaceRaised,
+            hoverBackgroundColor = Theme.surfaceMuted,
+            pressedBackgroundColor = Theme.surfaceMuted,
+            textColor = Theme.text,
+            borderWidth = 1,
+            borderColor = Theme.accentDark,
+            borderRadius = 0,
+            onClick = function(self)
+                callbacks.onProfileTabChange("OVERVIEW")
+                callbacks.onNavigate("PROFILE")
+            end,
+        },
         PrimaryAction("登记下一年度安排  →", function(self) callbacks.onBeginNextYearPlan() end, false),
     }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end

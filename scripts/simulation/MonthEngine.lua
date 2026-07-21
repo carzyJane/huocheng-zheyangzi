@@ -524,15 +524,7 @@ local function CaptureVisibleState(state)
 end
 
 local PUBLIC_STATE_CHANGES = {
-    ["liveState.health"] = { label = "健康", category = "BODY" },
-    ["liveState.energy"] = { label = "精力", category = "STATE" },
-    ["liveState.stress"] = { label = "压力", category = "STATE" },
     ["activeAnomalies.waist"] = { label = "腰部不适", category = "BODY" },
-    ["playerStats.weight"] = { label = "体重", category = "BODY" },
-    ["playerStats.bodyFat"] = { label = "体脂", category = "BODY" },
-    ["playerStats.muscleMass"] = { label = "肌肉量", category = "BODY" },
-    ["playerStats.strength"] = { label = "力量", category = "BODY" },
-    ["playerStats.endurance"] = { label = "耐力", category = "BODY" },
 }
 
 local function AddCount(changes, key, label, category, value)
