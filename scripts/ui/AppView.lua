@@ -580,9 +580,8 @@ local function BuildSetup(callbacks)
         children = { statusLabel, submitButton },
     }
 
-    local content = UI.Panel { width = "88%", maxWidth = 480, paddingHorizontal = 24, paddingVertical = 22, gap = 12,
-        backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
-        backgroundImage = "image/ui/frame-outer-96.png", backgroundFit = "sliced", backgroundSlice = { 18, 18, 18, 18 },
+    local content = UI.Panel { width = "100%", paddingHorizontal = 18, paddingVertical = 18, gap = 12,
+        backgroundColor = Theme.surface, borderRadius = 0,
         children = {
             Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
             Label("新建本人档案", { fontSize = 20 }), Divider(Theme.lineStrong),
@@ -596,13 +595,39 @@ local function BuildSetup(callbacks)
             Divider(Theme.line), actionPanel,
         } }
 
-    return UI.Panel { width = "100%", height = "100%", backgroundColor = Theme.background,
-        justifyContent = "center", alignItems = "center", paddingHorizontal = 14, paddingVertical = 18,
-        children = { UI.ScrollView { width = "100%", height = "100%", scrollY = true, showScrollbar = false,
-            children = { UI.Panel { width = "100%", minHeight = "100%", justifyContent = "center",
-                alignItems = "center", paddingHorizontal = 12, paddingVertical = 28, children = { content } } } },
+    return UI.Panel {
+        width = "100%", height = "100%",
+        backgroundColor = Theme.backgroundSecondary,
+        children = {
+            UI.SafeAreaView {
+                width = "100%", height = "100%",
+                nativeMenuInset = true,
+                padding = 6,
+                children = {
+                    UI.Panel {
+                        width = "100%", height = "100%",
+                        padding = 7,
+                        flexDirection = "column",
+                        backgroundColor = Theme.header,
+                        backgroundImage = "image/ui/frame-outer-96.png",
+                        backgroundFit = "sliced",
+                        backgroundSlice = { 18, 18, 18, 18 },
+                        borderRadius = 0,
+                        children = {
+                            UI.ScrollView {
+                                width = "100%", flexGrow = 1, flexBasis = 0,
+                                scrollY = true,
+                                showScrollbar = false,
+                                backgroundColor = Theme.surface,
+                                children = { content },
+                            },
+                        },
+                    },
+                },
+            },
             annualPlanModal,
-        } }
+        },
+    }
 end
 
 local function BuildLogEntry(event, index, state, callbacks)

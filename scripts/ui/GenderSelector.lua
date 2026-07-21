@@ -19,10 +19,11 @@ function GenderSelector.Build(onChange)
             local option = RegistrationData.Genders[index]
             button:SetText((active and "▣  " or "□  ") .. option.label)
             button:SetStyle({
-                backgroundColor = active and Theme.headerSecondary or Theme.surface,
-                textColor = active and Theme.textOnDark or Theme.text,
-                borderColor = active and Theme.accentDark or Theme.lineStrong,
-                borderWidth = active and 2 or 1,
+                backgroundColor = { 0, 0, 0, 0 },
+                hoverBackgroundColor = { 0, 0, 0, 0 },
+                pressedBackgroundColor = { 0, 0, 0, 0 },
+                textColor = active and Theme.header or Theme.text,
+                borderWidth = 0,
             })
         end
         onChange(value)
@@ -34,10 +35,11 @@ function GenderSelector.Build(onChange)
             flexGrow = 1,
             height = 36,
             fontSize = 10,
-            backgroundColor = Theme.surface,
+            backgroundColor = { 0, 0, 0, 0 },
+            hoverBackgroundColor = { 0, 0, 0, 0 },
+            pressedBackgroundColor = { 0, 0, 0, 0 },
             textColor = Theme.text,
-            borderWidth = 1,
-            borderColor = Theme.lineStrong,
+            borderWidth = 0,
             borderRadius = 0,
             onClick = function(self) Select(option.value, index) end,
         }
