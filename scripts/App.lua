@@ -176,7 +176,7 @@ local function Render()
                 Save()
                 Render()
             else
-                -- 正式流程入口暂时由本地调试开关跳过。
+                -- 保留年度总结页面，在其上方打开下一年度计划弹窗。
                 state_.phase = "ANNUAL_PLAN"
                 Save()
                 Render()

@@ -1,3 +1,5 @@
+local LifeBackgroundData = require("data.LifeBackgroundData")
+
 local RegistrationData = {}
 
 RegistrationData.Genders = {
@@ -79,7 +81,7 @@ function RegistrationData.FindIdentity(value)
     for _, identity in ipairs(RegistrationData.Identities) do if identity.value == value then return identity end end
 end
 
-function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex, gender)
+function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex, gender, lifeBackground)
     local base = RegistrationData.BaseStats[identityId]
     if not base then return nil end
     local adjustment = RegistrationData.SpecializationAdjustments[specializationId] or {}
@@ -88,6 +90,16 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
     local energy = clamp(base.energy + (adjustment.energy or 0))
     local stress = clamp(base.stress + (adjustment.stress or 0))
     local reasons = RegistrationData.EntryReasons[identityId]
+    local specializationLabel = nil
+    local identity = RegistrationData.FindIdentity(identityId)
+    for _, specialization in ipairs(identity and identity.specializations or {}) do
+        if specialization.value == specializationId then specializationLabel = specialization.label end
+    end
+    local entryReason = reasons[((reasonIndex or 1) - 1) % #reasons + 1]
+    local lifeReasonLine = LifeBackgroundData.ReasonLine(specializationLabel, lifeBackground)
+    if lifeReasonLine then
+        entryReason = entryReason:gsub("<br><br>", "<br>" .. lifeReasonLine .. "<br><br>", 1)
+    end
     local slimTrainedLabel = gender == "female" and "薄肌小美"
         or (gender == "male" and "薄肌小帅" or "薄肌人类")
     local bodyTypes = {
@@ -101,7 +113,7 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
         bodyType = bodyTypes[identityId] or "松软人类",
         strength = health < 60 and "拎水需要换手" or "勉强能扛",
         endurance = energy < 45 and "两层楼后开始谈判" or "三分钟电量",
-        entryReason = reasons[((reasonIndex or 1) - 1) % #reasons + 1],
+        entryReason = entryReason,
     }
 end
 

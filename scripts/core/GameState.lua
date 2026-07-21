@@ -1,3 +1,5 @@
+local LifeBackgroundData = require("data.LifeBackgroundData")
+
 local GameState = {}
 
 local function CreateAnnualPlan(year, commitment, range, startedAtMonth)
@@ -37,6 +39,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             specializationName = registration.specializationLabel,
         },
         entryReason = registration.entryReason,
+        lifeBackground = LifeBackgroundData.Copy(registration.lifeBackground),
+        lifeTags = LifeBackgroundData.Tags(registration.lifeBackground),
         initialBodyRecord = bodyProfile,
 
         initialWish = initialWish,

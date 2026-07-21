@@ -13,7 +13,8 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function AnnualPlanModal.Build(onConfirm)
+function AnnualPlanModal.Build(onConfirm, options)
+    options = options or {}
     local selected = nil
     local refs = {}
     local confirmButton = nil
@@ -64,9 +65,9 @@ function AnnualPlanModal.Build(onConfirm)
     end
 
     local modal = UI.Modal {
-        title = "04 年度计划",
+        title = options.title or "04 年度计划",
         size = "md",
-        isOpen = false,
+        isOpen = options.isOpen or false,
         closeOnOverlay = true,
         closeOnEscape = true,
         showCloseButton = true,

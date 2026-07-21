@@ -7,6 +7,7 @@ local GenderSelector = require("ui.GenderSelector")
 local EntryReasonPanel = require("ui.EntryReasonPanel")
 local InitialBodyCard = require("ui.InitialBodyCard")
 local PlanActionButton = require("ui.PlanActionButton")
+local LifeBackgroundEditor = require("ui.LifeBackgroundEditor")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
@@ -468,7 +469,7 @@ local function BuildLiveStatus(state)
 end
 
 local function BuildSetup(callbacks)
-    local selectedGender, selectedIdentity, selectedSpecialization = nil, nil, nil
+    local selectedGender, selectedIdentity, selectedSpecialization, selectedLifeBackground = nil, nil, nil, nil
     local entryReasonIndex = 1
     local generatedProfile = nil
     local statusLabel = Label("处理状态：尚未选择性别", { fontSize = 10, fontColor = Theme.muted })
@@ -495,7 +496,9 @@ local function BuildSetup(callbacks)
     local function RefreshProfile()
         if not selectedIdentity then return end
         local specializationId = selectedSpecialization and selectedSpecialization.value or nil
-        generatedProfile = RegistrationData.BuildProfile(selectedIdentity.value, specializationId, entryReasonIndex, selectedGender)
+        generatedProfile = RegistrationData.BuildProfile(
+            selectedIdentity.value, specializationId, entryReasonIndex, selectedGender, selectedLifeBackground
+        )
         updateBodyCard(generatedProfile)
         setReasonContent(generatedProfile.entryReason)
     end
@@ -536,6 +539,11 @@ local function BuildSetup(callbacks)
     specializationPanel = FieldBlock("职业细分", specializationDropdown)
     specializationPanel:SetVisible(false)
 
+    local lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground = LifeBackgroundEditor.Build(function(background)
+        selectedLifeBackground = background
+        if selectedIdentity then RefreshProfile() end
+    end)
+
     local identityCard = UI.Panel {
         width = "100%", padding = 14, gap = 12,
         borderWidth = 1, borderColor = Theme.lineStrong, backgroundColor = Theme.surface,
@@ -544,11 +552,13 @@ local function BuildSetup(callbacks)
             FieldBlock("性别", genderControl),
             FieldBlock("当前身份", identityDropdown),
             specializationPanel,
+            lifeBackgroundSection,
         },
     }
 
     local annualPlanModal = AnnualPlanModal.Build(function(commitment)
         if not generatedProfile then return end
+        local lifeBackground = selectedLifeBackground or ensureLifeBackground()
         callbacks.onCreateGame("JUST_TRY", commitment.id, commitment.hiddenWeeklyTargetRange, {
             gender = selectedGender,
             identityId = selectedIdentity.value,
@@ -557,11 +567,16 @@ local function BuildSetup(callbacks)
             specializationLabel = selectedSpecialization and selectedSpecialization.label or nil,
             bodyProfile = generatedProfile,
             entryReason = generatedProfile.entryReason,
+            lifeBackground = lifeBackground,
         })
     end)
 
     submitButton = PlanActionButton.Build("开始制定今年健身计划  →", function(self)
-        if generatedProfile then annualPlanModal:Open() end
+        if generatedProfile then
+            selectedLifeBackground = selectedLifeBackground or ensureLifeBackground()
+            RefreshProfile()
+            annualPlanModal:Open()
+        end
     end, true)
 
     local actionPanel = UI.Panel {
@@ -613,6 +628,7 @@ local function BuildSetup(callbacks)
                 },
             },
             annualPlanModal,
+            lifeBackgroundModal,
         },
     }
 end
@@ -953,54 +969,9 @@ local function BuildAnnualReportPage(state, callbacks)
     }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end
 
-local function BuildAnnualPlanPage(state, callbacks)
-    local selected = nil
-    local refs = {}
-    local statusLabel = Label("处理状态：尚未选择", { fontSize = 10, fontColor = Theme.muted })
-    local submitButton = nil
-    local children = {
-        Label("今年，你准备把这件事放在生活的什么位置？", { fontSize = 17 }),
-        Label("系统将在普通月份尝试执行。生活暂未承诺配合。", { fontSize = 11, fontColor = Theme.muted }),
-    }
-    local function SelectCommitment(commitment, index)
-        selected = commitment
-        for rowIndex, ref in ipairs(refs) do
-            local active = rowIndex == index
-            ref.panel:SetStyle({ backgroundColor = active and Theme.headerSecondary or Theme.surface })
-            ref.marker:SetText((active and "▣ " or "□ ") .. string.format("%02d", rowIndex))
-            ref.marker:SetStyle({ fontColor = active and Theme.accent or Theme.info })
-            ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
-        end
-        statusLabel:SetText("年度安排已选择。精确执行区间仅供系统内部使用。")
-        submitButton:SetDisabled(false)
-        submitButton:SetStyle({ backgroundColor = Theme.header, borderColor = Theme.accent, textColor = Theme.textOnDark })
-    end
-    for index, commitment in ipairs(Definitions.AnnualCommitments) do
-        local marker = Label("□ " .. string.format("%02d", index), { width = 50, fontSize = 10, fontColor = Theme.info })
-        local text = Label(commitment.label, { flexGrow = 1, fontSize = 14 })
-        local row = UI.Panel {
-            width = "100%", minHeight = 50, padding = 10, flexDirection = "row", alignItems = "center",
-            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
-            children = { marker, text }, onClick = function(self) SelectCommitment(commitment, index) end,
-        }
-        table.insert(refs, { panel = row, marker = marker, text = text })
-        table.insert(children, row)
-    end
-    submitButton = PrimaryAction("登记本年度安排  →", function(self)
-        if selected then callbacks.onRegisterAnnualPlan(selected.id, selected.hiddenWeeklyTargetRange) end
-    end, true)
-    table.insert(children, statusLabel)
-    table.insert(children, submitButton)
-    return ArchiveSection("ANNUAL PLAN", "本年度安排", string.format("YEAR %02d", state.time.year + 1), children, {
-        backgroundColor = Theme.surface, titleBar = true,
-    })
-end
-
 local function BuildMonthPage(state, callbacks)
-    if state.phase == "YEAR_REPORT" and state.currentYearReport then
+    if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN") and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
-    elseif state.phase == "ANNUAL_PLAN" then
-        return { BuildAnnualPlanPage(state, callbacks) }
     end
     local ledger = state.currentLedger
     if not ledger then
@@ -1429,6 +1400,17 @@ function AppView.Build(state, callbacks)
         marginBottom = 10,
     }))
 
+    ---@type Modal
+    local nextYearPlanModal = nil
+    if state.phase == "ANNUAL_PLAN" and state.currentYearReport then
+        nextYearPlanModal = AnnualPlanModal.Build(function(commitment)
+            callbacks.onRegisterAnnualPlan(commitment.id, commitment.hiddenWeeklyTargetRange)
+        end, {
+            isOpen = true,
+            title = string.format("第 %02d 年度计划", state.time.year + 1),
+        })
+    end
+
     return UI.Panel {
         width = "100%",
         height = "100%",
@@ -1478,6 +1460,7 @@ function AppView.Build(state, callbacks)
                     },
                 },
             },
+            nextYearPlanModal,
         },
     }
 end

@@ -2,6 +2,9 @@ local UnifiedState = require("core.UnifiedState")
 local BodyImpressions = require("simulation.BodyImpressions")
 local FirstYearContent = require("data.FirstYearContent")
 local RegistrationData = require("data.RegistrationData")
+local LifeBackgroundData = require("data.LifeBackgroundData")
+local GameState = require("core.GameState")
+local ConditionEvaluator = require("core.ConditionEvaluator")
 
 local StateConsistency = {}
 
@@ -35,6 +38,20 @@ function StateConsistency.Run()
     local graduateProfile = RegistrationData.BuildProfile("student", "graduate_student", 1, "female")
     assert(graduateProfile.health == 65 and graduateProfile.energy == 51 and graduateProfile.stress == 56)
     assert(graduateProfile.entryReason:find("年卡", 1, true), "entry reason must end at a gym membership")
+    local lifeBackground = {
+        relationship = "single", residence = "alone", care = "none", pet = "has_pet",
+    }
+    assert(LifeBackgroundData.Summary(lifeBackground) == "单身 · 独居 · 无照护责任 · 有宠物")
+    local contextualProfile = RegistrationData.BuildProfile(
+        "student", "graduate_student", 1, "female", lifeBackground
+    )
+    assert(contextualProfile.entryReason:find("研究生 / 博士生", 1, true))
+    assert(contextualProfile.entryReason:find("独居", 1, true))
+    local registeredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        lifeBackground = lifeBackground,
+    })
+    assert(#registeredState.lifeTags == 4)
+    assert(ConditionEvaluator.Check({ type = "LIFE_TAG", value = "pet:has_pet" }, registeredState, nil))
     assert(#FirstYearContent.CareerEvents == 6, "first-year graduate career pack must contain six events")
     assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
     assert(#FirstYearContent.BodyEvents >= 3, "first year must include multiple structured body events")
