@@ -32,10 +32,13 @@ local function Render()
         end,
         onNavigate = function(pageId)
             state_.currentPage = pageId
-            state_.profileNpcId = nil
-            state_.profileTabId = pageId == "PROFILE" and "OVERVIEW" or nil
             Save()
             Render()
+        end,
+        onProfileTabChange = function(tabId)
+            state_.profileTabId = tabId
+            state_.profileNpcId = nil
+            Save()
         end,
         onOpenNpc = function(npcId)
             state_.currentPage = "PROFILE"

@@ -352,33 +352,35 @@ local function BuildLogEntry(event, index, state, callbacks)
     local dateText = string.format("%02d.%02d", state.time.month, math.min(28, 3 + index * 4))
     return UI.Panel {
         width = "100%",
-        paddingLeft = 12,
-        paddingVertical = 10,
-        gap = 5,
-        borderLeftWidth = 2,
-        borderLeftColor = Theme.lineStrong,
+        paddingVertical = 9,
+        flexDirection = "row",
+        alignItems = "flex-start",
+        gap = 10,
         children = {
+            Label(dateText, {
+                width = 46,
+                fontSize = 9,
+                fontColor = Theme.info,
+            }),
             UI.Panel {
-                width = "100%",
-                flexDirection = "row",
-                alignItems = "center",
-                gap = 10,
+                flexGrow = 1,
+                gap = 4,
                 children = {
-                    Label(dateText, { width = 46, fontSize = 10, fontColor = Theme.info }),
-                    Label(event.title, { flexGrow = 1, fontSize = 14 }),
-                    Label(event.status or "已归档", { fontSize = 10, fontColor = Theme.success }),
-                },
-            },
-            UI.Panel {
-                width = "100%",
-                paddingLeft = 56,
-                gap = 5,
-                children = {
-                    NpcLinkedText(event.body, { fontSize = 14, fontColor = Theme.text }, callbacks),
-                    event.handling and Label("处理意见：" .. event.handling, {
-                        fontSize = 10,
-                        fontColor = Theme.muted,
-                    }) or UI.Box(0, 0),
+                    UI.Panel {
+                        width = "100%",
+                        flexDirection = "row",
+                        alignItems = "flex-start",
+                        gap = 8,
+                        children = {
+                            Label(event.title, { flexGrow = 1, fontSize = 13 }),
+                            Label(event.status or "已记录", {
+                                fontSize = 9,
+                                fontColor = Theme.success,
+                                textAlign = "right",
+                            }),
+                        },
+                    },
+                    NpcLinkedText(event.body, { fontSize = 12, fontColor = Theme.muted }, callbacks),
                 },
             },
         },
@@ -386,15 +388,24 @@ local function BuildLogEntry(event, index, state, callbacks)
 end
 
 local function BuildRecordedEvents(state, ledger, callbacks)
-    local entries = {}
-    for index, event in ipairs(ledger.events) do
+    local entries = {
+        Label("以下事项已自动发生，无需本人处理。", {
+            fontSize = 10,
+            fontColor = Theme.muted,
+            marginBottom = 2,
+        }),
+    }
+    local firstIndex = math.max(1, #ledger.events - 1)
+    for index = firstIndex, #ledger.events do
+        local event = ledger.events[index]
         table.insert(entries, BuildLogEntry(event, index, state, callbacks))
         if index < #ledger.events then
             table.insert(entries, Divider(Theme.line))
         end
     end
-    return ArchiveSection("REGISTERED", "已记录事项", string.format("%02d", #ledger.events), entries, {
+    return ArchiveSection("REGISTERED", "今月已发生", string.format("%02d件", #ledger.events), entries, {
         backgroundColor = Theme.background,
+        gap = 4,
     })
 end
 
@@ -1009,7 +1020,10 @@ local function BuildProfilePage(state, callbacks)
             borderBottomWidth = 2,
             borderBottomColor = Theme.line,
             children = { Label(tab.text, { id = "profileTabLabel", fontSize = 12, fontColor = Theme.muted }) },
-            onClick = function(self) SetActiveTab(tab.id) end,
+            onClick = function(self)
+                callbacks.onProfileTabChange(tab.id)
+                SetActiveTab(tab.id)
+            end,
         }
         tabRefs[tab.id] = tabPanel
         tabRow:AddChild(tabPanel)
@@ -1043,6 +1057,8 @@ local function BuildProfilePage(state, callbacks)
         contentPanel:AddChild(BuildNpcDetail())
     elseif state.profileTabId == "RELATIONS" then
         SetActiveTab("RELATIONS")
+    elseif state.profileTabId == "RECORDS" then
+        SetActiveTab("RECORDS")
     else
         SetActiveTab("OVERVIEW")
     end
