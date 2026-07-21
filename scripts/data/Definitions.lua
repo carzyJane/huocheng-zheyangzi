@@ -16,10 +16,26 @@ for _, wish in ipairs(Definitions.Wishes) do
 end
 
 Definitions.AnnualCommitments = {
-    { id = "APPEAR_IN_LIFE", label = "先让它出现在生活里", hiddenWeeklyTargetRange = { 1, 1 } },
-    { id = "KEEP_REGULAR", label = "尽量保持规律", hiddenWeeklyTargetRange = { 2, 2 } },
-    { id = "RESERVE_SPACE", label = "认真给它留出位置", hiddenWeeklyTargetRange = { 3, 3 } },
-    { id = "YEAR_PRIORITY", label = "把它当成今年的重要事情", hiddenWeeklyTargetRange = { 4, 5 } },
+    {
+        id = "APPEAR_IN_LIFE", label = "先让它出现在生活里",
+        description = "每月约 4～7 次｜成长较慢｜精力消耗低",
+        hiddenWeeklyTargetRange = { 1, 1 },
+    },
+    {
+        id = "KEEP_REGULAR", label = "尽量保持规律",
+        description = "每月约 8～11 次｜成长稳定｜偶尔受生活影响",
+        hiddenWeeklyTargetRange = { 2, 2 },
+    },
+    {
+        id = "RESERVE_SPACE", label = "认真给它留出位置",
+        description = "每月约 12～15 次｜成长较快｜恢复需求上升",
+        hiddenWeeklyTargetRange = { 3, 3 },
+    },
+    {
+        id = "YEAR_PRIORITY", label = "把它当成今年的重要事情",
+        description = "每月约 16～19 次｜成长最快｜疲劳与冲突增加",
+        hiddenWeeklyTargetRange = { 4, 5 },
+    },
 }
 
 Definitions.AnnualCommitmentLabels = {}

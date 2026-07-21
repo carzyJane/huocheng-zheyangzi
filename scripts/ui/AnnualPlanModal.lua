@@ -32,10 +32,20 @@ function AnnualPlanModal.Build(onConfirm, options)
             fontSize = 10,
             fontColor = Theme.info,
         })
-        local textLabel = Label(commitment.label, { flexGrow = 1, fontSize = 14 })
+        local textLabel = Label(commitment.label, { fontSize = 14 })
+        local detailLabel = Label(commitment.description, {
+            fontSize = 9,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+        })
+        local textGroup = UI.Panel {
+            flexGrow = 1,
+            gap = 4,
+            children = { textLabel, detailLabel },
+        }
         local row = UI.Panel {
             width = "100%",
-            minHeight = 50,
+            minHeight = 66,
             padding = 10,
             flexDirection = "row",
             alignItems = "center",
@@ -43,7 +53,7 @@ function AnnualPlanModal.Build(onConfirm, options)
             borderColor = Theme.line,
             borderRadius = 0,
             backgroundColor = Theme.surface,
-            children = { marker, textLabel },
+            children = { marker, textGroup },
             onClick = function(self)
                 selected = commitment
                 for rowIndex, ref in ipairs(refs) do
@@ -55,12 +65,13 @@ function AnnualPlanModal.Build(onConfirm, options)
                     })
                     ref.marker:SetText((active and "▣ " or "□ ") .. string.format("%02d", rowIndex))
                     ref.text:SetStyle({ fontColor = active and Theme.textOnDark or Theme.text })
+                    ref.detail:SetStyle({ fontColor = active and Theme.accentSoft or Theme.muted })
                 end
                 confirmButton:SetDisabled(false)
                 confirmButton:SetOpacity(1)
             end,
         }
-        table.insert(refs, { panel = row, marker = marker, text = textLabel })
+        table.insert(refs, { panel = row, marker = marker, text = textLabel, detail = detailLabel })
         table.insert(children, row)
     end
 
