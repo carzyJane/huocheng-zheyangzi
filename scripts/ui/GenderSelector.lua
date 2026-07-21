@@ -16,6 +16,8 @@ function GenderSelector.Build(onChange)
     local function Select(value, selectedIndex)
         for index, button in ipairs(buttons) do
             local active = index == selectedIndex
+            local option = RegistrationData.Genders[index]
+            button:SetText((active and "▣  " or "□  ") .. option.label)
             button:SetStyle({
                 backgroundColor = active and Theme.headerSecondary or Theme.surface,
                 textColor = active and Theme.textOnDark or Theme.text,
@@ -28,10 +30,10 @@ function GenderSelector.Build(onChange)
 
     for index, option in ipairs(RegistrationData.Genders) do
         local button = UI.Button {
-            text = option.label,
+            text = "□  " .. option.label,
             flexGrow = 1,
             height = 36,
-            fontSize = 11,
+            fontSize = 10,
             backgroundColor = Theme.surface,
             textColor = Theme.text,
             borderWidth = 1,

@@ -4,6 +4,7 @@ local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
 local AnnualPlanModal = require("ui.AnnualPlanModal")
 local GenderSelector = require("ui.GenderSelector")
+local EntryReasonPanel = require("ui.EntryReasonPanel")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
@@ -482,12 +483,7 @@ local function BuildSetup(callbacks)
     local strengthLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
     local enduranceLabel = Label("尚未生成", { fontSize = 11, textAlign = "right" })
     local bodyNoteLabel = Label("请选择当前身份。", { fontSize = 10, fontColor = Theme.muted })
-    local reasonText = Label("选择身份后，系统将在此生成入场原因。", {
-        width = "100%",
-        fontSize = 12,
-        fontColor = Theme.muted,
-        lineHeight = 1.4,
-    })
+    local reasonPanel, setReasonContent = EntryReasonPanel.Build()
 
     local function UpdateValidation()
         local message
@@ -513,7 +509,7 @@ local function BuildSetup(callbacks)
         strengthLabel:SetText(generatedProfile.strength)
         enduranceLabel:SetText(generatedProfile.endurance)
         bodyNoteLabel:SetText(table.concat(generatedProfile.bodyTags, "、"))
-        reasonText:SetText((generatedProfile.entryReason or ""):gsub("<br>", "\n"))
+        setReasonContent(generatedProfile.entryReason)
     end
 
     local function FormRow(labelText, control)
@@ -576,17 +572,6 @@ local function BuildSetup(callbacks)
     submitButton = PrimaryAction("开始制定今年健身计划  →", function(self)
         if generatedProfile then annualPlanModal:Open() end
     end, true)
-
-    local reasonPanel = UI.Panel {
-        width = "100%",
-        paddingHorizontal = 12,
-        paddingVertical = 11,
-        backgroundColor = Theme.surfaceRaised,
-        borderLeftWidth = 2,
-        borderLeftColor = Theme.accentDark,
-        borderRadius = 0,
-        children = { reasonText },
-    }
 
     local actionPanel = UI.Panel {
         width = "100%",
