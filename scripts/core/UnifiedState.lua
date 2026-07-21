@@ -130,10 +130,56 @@ function UnifiedState.BodySummary(state)
     return "身体目前基本配合，但不承诺长期维持。"
 end
 
+function UnifiedState.RecoveryPlan(score)
+    local recoveryScore = Clamp(score or 50, 0, 100)
+    if recoveryScore < 20 then
+        return { score = recoveryScore, energy = 10, stress = 4, health = 0, label = "一碰就碎" }
+    end
+    if recoveryScore < 40 then
+        return { score = recoveryScore, energy = 13, stress = 6, health = 0, label = "回血缓慢" }
+    end
+    if recoveryScore < 60 then
+        return { score = recoveryScore, energy = 16, stress = 8, health = 0, label = "正常恢复" }
+    end
+    if recoveryScore < 80 then
+        return { score = recoveryScore, energy = 20, stress = 10, health = 1, label = "睡醒又行了" }
+    end
+    return { score = recoveryScore, energy = 24, stress = 12, health = 2, label = "满血怪物" }
+end
+
 function UnifiedState.BeginMonth(state)
     local current = UnifiedState.Ensure(state)
-    local recoveryFactor = current.stress >= 80 and 0.6 or (current.stress >= 60 and 0.8 or 1)
-    current.energy = Clamp(current.energy + math.floor(10 * recoveryFactor + 0.5), 0, 100)
+    local frozenScore = state.bodyImpressions
+        and state.bodyImpressions.scores
+        and state.bodyImpressions.scores.recoveryScore
+    if frozenScore == nil then
+        frozenScore = math.floor(Clamp(
+            current.health * 0.45 + current.energy * 0.4 + (100 - current.stress) * 0.15
+        ) + 0.5)
+    end
+    local recovery = UnifiedState.RecoveryPlan(frozenScore)
+    local before = {
+        health = current.health,
+        energy = current.energy,
+        stress = current.stress,
+    }
+    local hasAnomaly = next(state.activeAnomalies) ~= nil
+    current.energy = Clamp(current.energy + recovery.energy, 0, 100)
+    current.stress = Clamp(current.stress - recovery.stress, 0, 100)
+    if not hasAnomaly and recovery.health > 0 then
+        current.health = Clamp(current.health + recovery.health, 0, 100)
+    end
+    state.lastMonthStartRecovery = {
+        score = recovery.score,
+        label = recovery.label,
+        sourceMonthKey = state.bodyImpressions and state.bodyImpressions.monthKey or nil,
+        before = before,
+        after = {
+            health = current.health,
+            energy = current.energy,
+            stress = current.stress,
+        },
+    }
     for key, part in pairs(state.activeAnomalies) do
         if part.remainingMonths and current.stress < 80 then
             part.remainingMonths = part.remainingMonths - 1

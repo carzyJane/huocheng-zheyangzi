@@ -78,10 +78,27 @@ function StateConsistency.Run()
     assert(UnifiedState.EnergyLabel(25) == "较低")
     assert(UnifiedState.StressLabel(68) == "偏高")
 
+    local fragileRecovery = UnifiedState.RecoveryPlan(10)
+    local normalRecovery = UnifiedState.RecoveryPlan(50)
+    local strongRecovery = UnifiedState.RecoveryPlan(90)
+    assert(fragileRecovery.energy == 10 and fragileRecovery.stress == 4 and fragileRecovery.health == 0)
+    assert(normalRecovery.energy == 16 and normalRecovery.stress == 8 and normalRecovery.health == 0)
+    assert(strongRecovery.energy == 24 and strongRecovery.stress == 12 and strongRecovery.health == 2)
+
     local healthBefore = state.liveState.health
+    state.bodyImpressions = { scores = { recoveryScore = 70 } }
     UnifiedState.BeginMonth(state)
-    assert(state.liveState.health == healthBefore, "ordinary monthly recovery must not repair health directly")
-    assert(state.liveState.energy > 25, "energy may recover between months")
+    assert(state.liveState.health == healthBefore, "active anomalies must block monthly health recovery")
+    assert(state.liveState.energy == 43, "sleep-ready recovery must restore 20 energy")
+    assert(state.liveState.stress == 58, "sleep-ready recovery must reduce 10 stress")
+    assert(state.lastMonthStartRecovery.label == "睡醒又行了")
+
+    local recoveredState = NewState()
+    recoveredState.bodyImpressions = { monthKey = "year01-month03", scores = { recoveryScore = 90 } }
+    UnifiedState.BeginMonth(recoveredState)
+    assert(recoveredState.liveState.health == 74, "full recovery must restore health without anomalies")
+    assert(recoveredState.liveState.energy == 65, "full recovery must restore 24 energy")
+    assert(recoveredState.liveState.stress == 51, "full recovery must reduce 12 stress")
     print("[StateConsistency] all tests passed")
     return true
 end
