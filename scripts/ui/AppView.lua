@@ -182,6 +182,7 @@ local function BuildPixelScenePanel(state, callbacks)
     local scene = MonthlyScene.Resolve(state)
     local narration = NpcLinkedText(scene.observations.defaultNarration, {
         width = "100%",
+        height = 32,
         fontSize = 9,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
