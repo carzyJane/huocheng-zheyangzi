@@ -1,33 +1,8 @@
+local CareerEventData = require("data.CareerEventData")
+
 local FirstYearContent = {}
 
-local function StateEffects(health, energy, stress)
-    return {
-        { type = "STATE_DELTA", target = "liveState.health", delta = health },
-        { type = "STATE_DELTA", target = "liveState.energy", delta = energy },
-        { type = "STATE_DELTA", target = "liveState.stress", delta = stress },
-    }
-end
-
-FirstYearContent.CareerEvents = {
-    { id = "grad_advisor_trip", month = 1, title = "导师临时出差", body = "课题组短暂进入无人监管的自然保护区。", effects = StateEffects(0, 3, -3) },
-    { id = "grad_meeting_extended", month = 3, title = "组会自然延长", body = "会议没有产生结论，但成功吃掉了今晚。", effects = StateEffects(0, -3, 3) },
-    { id = "grad_experiment_success", month = 5, title = "实验成功复现", body = "数据第一次承认你们认识。", effects = StateEffects(1, 5, -5) },
-    { id = "grad_advisor_recall_y1", month = 7, title = "导师临时召回", body = "你刚换好训练服，课题突然病危。", effects = StateEffects(-1, -5, 5) },
-    { id = "grad_minor_revision", month = 9, title = "论文收到小修", body = "今晚不用重写人生，只需要重写其中三分之一。", effects = StateEffects(1, 5, -5) },
-    { id = "grad_experiment_failed_y1", month = 11, title = "实验再次失败", body = "数据拒绝复现。哑铃仍然是少数稳定存在的东西。", effects = StateEffects(-1, -5, 5) },
-}
-
-for _, event in ipairs(FirstYearContent.CareerEvents) do
-    event.kind = "FIXED"
-    event.category = "career"
-    event.status = "已发生"
-    event.conditions = {
-        { type = "YEAR_EQUALS", value = 1 },
-        { type = "MONTH_EQUALS", value = event.month },
-        { type = "IDENTITY_CATEGORY", value = "student" },
-    }
-    event.facts = { "CAREER_EVENT" }
-end
+FirstYearContent.CareerEvents = CareerEventData.AllEvents
 
 local function LinWenChoice(id, text, trust, result, extraEffects)
     local effects = {

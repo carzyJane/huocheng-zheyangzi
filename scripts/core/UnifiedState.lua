@@ -236,7 +236,13 @@ function UnifiedState.ApplyDelta(state, ledger, sourceId, target, delta)
         local source = tostring(sourceId or "")
         local medical = source:find("health_location:hospital", 1, true) ~= nil
             or source:find("hospital_", 1, true) ~= nil
-        if not medical then
+        local career = source:sub(1, 4) == "STU-"
+            or source:sub(1, 4) == "OFF-"
+            or source:sub(1, 4) == "PUB-"
+            or source:sub(1, 4) == "PLT-"
+            or source:sub(1, 4) == "CAR-"
+            or source:sub(1, 4) == "FRE-"
+        if not medical and not career then
             local factor = 1
             if before >= 95 then factor = 0
             elseif before >= 85 then factor = 0.25

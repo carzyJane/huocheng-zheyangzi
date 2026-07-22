@@ -22,12 +22,12 @@ local OBSERVATIONS = {
         sunny = "[ 环境观察 ]<br>天气允许出门。生活是否允许，仍需另行确认。",
         overcast = "[ 环境观察 ]<br>季节正在推进。训练计划推进得相对克制。",
         rainy = "[ 环境观察 ]<br>今天下雨。训练计划和出门意愿同步受潮。",
-        night = "[ 环境观察 ]<br>城市已经下班。实验室没有。",
+        night = "[ 环境观察 ]<br>城市已经下班。本人负责的事情没有。",
     },
 }
 
 local DEFAULT_NARRATIONS = {
-    "论文没有进展。肩部成果已通过肉眼评审。",
+    "本月的事情没有做完。身体已经先提交了阶段性意见。",
     "本月仍在运行。窗外对此提供了有限照明。",
     "生活占用了大部分前台。训练继续在后台等待。",
     "场馆保持开放。本人是否出现仍由现实决定。",
@@ -150,6 +150,7 @@ local function EventTitle(sourceEventId)
 end
 
 function MonthlyScene.Resolve(state)
+    local ledger = state.currentLedger
     local characterVariant, characterAsset = ResolveCharacter(state)
     local equipmentVariant, equipmentAsset = ResolveEquipment(state)
     local windowVariant, windowAsset = ResolveWindow(state.time.month)
@@ -157,8 +158,8 @@ function MonthlyScene.Resolve(state)
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
     local characterObservation = OBSERVATIONS.character[characterVariant]
     local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
-    if state.currentLedger and state.currentLedger.responseEvent
-        and tostring(state.currentLedger.responseEvent.id):match("^lin_wen_") then
+    if ledger and ledger.responseEvent
+        and tostring(ledger.responseEvent.id):match("^lin_wen_") then
         equipmentObservation = "[ 场馆观察 ]<br>林稳今天来过。最小的杠铃片获得了额外清洁。"
     end
     local strongest = nil
@@ -190,6 +191,13 @@ function MonthlyScene.Resolve(state)
         characterObservation = table.concat(lines, "<br>")
     end
 
+    local defaultNarration = DEFAULT_NARRATIONS[narrationIndex]
+    for _, event in ipairs(ledger and ledger.events or {}) do
+        if event.category == "career" then
+            defaultNarration = event.body
+            break
+        end
+    end
     return {
         month = state.time.month,
         monthKey = monthKey,
@@ -203,7 +211,7 @@ function MonthlyScene.Resolve(state)
             window = ASSET_ROOT .. windowAsset,
         },
         observations = {
-            defaultNarration = DEFAULT_NARRATIONS[narrationIndex],
+            defaultNarration = defaultNarration,
             characterObservation = characterObservation,
             equipmentObservation = equipmentObservation,
             windowObservation = OBSERVATIONS.window[windowVariant],

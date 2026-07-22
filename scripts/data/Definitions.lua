@@ -46,40 +46,10 @@ end
 
 Definitions.FixedEvents = {
     {
-        id = "advisor_recall",
-        kind = "FIXED",
-        title = "组会时间完成自我调整",
-        body = "导师将组会提前了两天。相关周末已自动转为工作日。",
-        status = "已发生",
-        handling = "无需本人参与",
-        conditions = { { type = "IDENTITY_SUBTYPE", value = "GRADUATE_RESEARCHER" } },
-        facts = { "HIGH_WORKLOAD", "SCHEDULE_INTERRUPTED" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -14 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 8 },
-        },
-        weight = 10,
-    },
-    {
-        id = "experiment_repeat",
-        kind = "FIXED",
-        title = "实验结果未能稳定复现",
-        body = "实验需要重做。肩部训练成果仍然可以稳定复现。",
-        status = "已登记",
-        handling = "继续观察",
-        conditions = { { type = "IDENTITY_SUBTYPE", value = "GRADUATE_RESEARCHER" } },
-        facts = { "MENTAL_LOAD", "LATE_WORK" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -10 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 6 },
-        },
-        weight = 9,
-    },
-    {
         id = "broken_sleep",
         kind = "FIXED",
         title = "睡眠连续性未达标",
-        body = "你连续几天在睡前查看论文。论文没有因此变短。",
+        body = "你连续几天睡前仍在处理白天没有处理完的事情。事情没有因此变少。",
         status = "观察中",
         handling = "已纳入身体意见",
         conditions = {},
@@ -94,7 +64,7 @@ Definitions.FixedEvents = {
         id = "canteen_schedule",
         kind = "FIXED",
         title = "进食时间发生漂移",
-        body = "你在食堂停止供餐前赶到。身体将此行为登记为按时吃饭。",
+        body = "你赶在本日供餐系统停止以前吃到了东西。身体将此登记为按时吃饭。",
         status = "已发生",
         handling = "口径暂不调整",
         conditions = {},
@@ -108,7 +78,7 @@ Definitions.FixedEvents = {
         id = "gym_card_found",
         kind = "FIXED",
         title = "会员身份得到确认",
-        body = "你在书包夹层找到健身卡。卡片比训练计划保存得更完整。",
+        body = "你在一个很久没有打开的夹层里找到健身卡。卡片比训练计划保存得更完整。",
         status = "已归档",
         handling = "健身房可达性略有恢复",
         conditions = {},
@@ -119,10 +89,6 @@ Definitions.FixedEvents = {
         weight = 6,
     },
 }
-
-for _, event in ipairs(FirstYearContent.CareerEvents) do
-    table.insert(Definitions.FixedEvents, event)
-end
 
 Definitions.BodyEvents = BodyEventData.Events
 Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
@@ -160,11 +126,11 @@ Definitions.AftermathEvents = {
 
 Definitions.Locations = {
     {
-        id = "LAB",
+        id = "WORK",
         symbol = "■",
-        name = "实验室",
+        name = "本月负荷地点",
         baseStatus = "仍在运行",
-        description = "论文、实验和组会在此占用时间。",
+        description = "工作、学业或照护责任在此占用时间。",
     },
     {
         id = "GYM",

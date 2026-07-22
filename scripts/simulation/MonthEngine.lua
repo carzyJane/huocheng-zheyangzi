@@ -5,6 +5,7 @@ local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
+local CareerEventEngine = require("simulation.CareerEventEngine")
 
 local MonthEngine = {}
 
@@ -193,6 +194,18 @@ local function SelectFixedEvents(state, ledger)
         UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
     end
     return selected
+end
+
+local function ApplyCareerEvent(state, ledger)
+    local event = CareerEventEngine.Select(state)
+    if not event then return nil end
+    local copied = CopyEvent(event)
+    AddEventFacts(event, ledger)
+    local live = UnifiedState.Ensure(state)
+    local before = { health = live.health, energy = live.energy, stress = live.stress }
+    UnifiedState.ApplyEffects(state, ledger, event.id, event.effects)
+    UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
+    return copied
 end
 
 function MonthEngine.BodyEventChance(state)
@@ -442,6 +455,8 @@ function MonthEngine.PrepareMonth(state)
     ledger.monthTrainingDecision = state.monthTrainingDecision
 
     ledger.events = SelectFixedEvents(state, ledger)
+    local careerEvent = ApplyCareerEvent(state, ledger)
+    if careerEvent then table.insert(ledger.events, 1, careerEvent) end
     ApplyMonthlyWorkStress(state, ledger)
     local forcedEvent = SelectForcedTrainingEvent(state, ledger)
     local comboEvent = nil

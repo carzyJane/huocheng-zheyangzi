@@ -31,7 +31,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             absoluteMonth = 1,
             year = 1,
             month = 1,
-            chapterId = "graduate_entry",
+            chapterId = (registration.identityId or "student") .. "_entry",
         },
 
         identity = {

@@ -14,6 +14,8 @@ local BodyData = require("simulation.BodyData")
 local EffectExecutor = require("core.EffectExecutor")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local BodyComboEventData = require("data.BodyComboEventData")
+local CareerEventData = require("data.CareerEventData")
+local CareerEventEngine = require("simulation.CareerEventEngine")
 
 local StateConsistency = {}
 
@@ -178,6 +180,10 @@ function StateConsistency.Run()
     assert(caregiverEnergyMin == 9 and caregiverEnergyMax == 13)
     assert(freelancerEnergyMin == 6 and freelancerEnergyMax == 11)
     assert(graduateProfile.entryReason:find("年卡", 1, true), "entry reason must end at a gym membership")
+    assert(graduateProfile.entryReason:find("实验", 1, true),
+        "graduate registration copy must reflect the selected specialization")
+    assert(highSchoolProfile.entryReason:find("体育课", 1, true),
+        "high-school registration copy must reflect the selected specialization")
     local lifeBackground = {
         relationship = "single", residence = "alone", care = "none", pet = "has_pet",
     }
@@ -235,7 +241,34 @@ function StateConsistency.Run()
     })
     assert(#registeredState.lifeTags == 4)
     assert(ConditionEvaluator.Check({ type = "LIFE_TAG", value = "pet:has_pet" }, registeredState, nil))
-    assert(#FirstYearContent.CareerEvents == 6, "first-year graduate career pack must contain six events")
+    assert(#FirstYearContent.CareerEvents == 114, "complete career event data must contain 114 unique events")
+    local roleCases = {
+        { "student", "high_school_student", "STU-H-" },
+        { "student", "graduate_student", "STU-G-" },
+        { "office_worker", "technical_role", "OFF-T-" },
+        { "office_worker", "administrative_role", "OFF-A-" },
+        { "public_institution", "medical_care", "PUB-M-" },
+        { "public_institution", "education_role", "PUB-E-" },
+        { "platform_worker", "delivery_rider", "PLT-R-" },
+        { "family_caregiver", nil, "CAR-K-" },
+        { "freelancer", nil, "FRE-" },
+    }
+    for _, role in ipairs(roleCases) do
+        local roleState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = role[1], specializationId = role[2],
+        })
+        local pool = CareerEventData.PoolFor(roleState)
+        local positives, negatives, hasSpecific = 0, 0, false
+        for _, event in ipairs(pool) do
+            if event.polarity == "正面" then positives = positives + 1 else negatives = negatives + 1 end
+            if event.id:sub(1, #role[3]) == role[3] then hasSpecific = true end
+        end
+        assert(#pool == 16 and positives == 8 and negatives == 8,
+            "every actual role must receive a balanced sixteen-event career pool")
+        assert(hasSpecific, "career pool must include the selected specialization: " .. role[3])
+        assert(CareerEventEngine.Select(roleState, 1, 1).polarity == "正面")
+        assert(CareerEventEngine.Select(roleState, 100, 1).polarity == "负面")
+    end
     assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
     assert(FirstYearContent.BodyEvents == nil, "first-year body anomalies must not be fixed to a month")
     assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")

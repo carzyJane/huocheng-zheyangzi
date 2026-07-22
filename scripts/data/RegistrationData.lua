@@ -72,6 +72,30 @@ RegistrationData.EntryReasons = {
     },
 }
 
+RegistrationData.SpecializationEntryReasons = {
+    high_school_student = {
+        "体育课跑完八百米以后，你开始怀疑操场是否偷偷变长了。<br><br>你觉得自己确实需要锻炼。<br>先从学校附近的健身房开始吧。<br><br>销售说学生恢复快，完全没有提到早八和晚自习。<br>你一口气办了年卡。",
+    },
+    graduate_student = {
+        "实验再次失败。你搬仪器时发现，数据和手臂都不愿意配合。<br><br>你觉得自己确实需要锻炼。<br>先从实验室附近的健身房开始吧。<br><br>销售说训练至少会稳定复现。<br>你一口气办了年卡。",
+    },
+    technical_role = {
+        "线上故障结束以后，你起身时腰也弹出了错误提示。<br><br>你觉得自己确实需要锻炼。<br>先从公司附近的健身房开始吧。<br><br>销售说身体不需要发版窗口。<br>你一口气办了年卡。",
+    },
+    administrative_role = {
+        "办公楼电梯临时检修。爬到六楼时，你开始重新评估这份工作。<br><br>你觉得自己确实需要锻炼。<br>先从公司附近的健身房开始吧。<br><br>销售说年卡不需要盖章。<br>你一口气办了年卡。",
+    },
+    medical_care = {
+        "一整天的交班、久站和值班结束后，你发现腿还在工作，灵魂已经下班。<br><br>你觉得自己确实需要锻炼。<br>先从医院附近的健身房开始吧。<br><br>销售说会员时间比排班表稳定。<br>你一口气办了年卡。",
+    },
+    education_role = {
+        "你批完最后一摞作业，桌面看起来比刚才更多。肩背对此发表了负面评价。<br><br>你觉得自己确实需要锻炼。<br>先从学校附近的健身房开始吧。<br><br>销售保证这里没有家长群。<br>你一口气办了年卡。",
+    },
+    delivery_rider = {
+        "你爬完十八楼，把外卖交到顾客手里。对方说辛苦了，然后建议你多锻炼。<br><br>这项建议虽然多余，但并非完全错误。<br>先从常跑区域附近的健身房开始吧。<br><br>销售说器械不会催你超时。<br>你一口气办了年卡。",
+    },
+}
+
 function RegistrationData.FindIdentity(value)
     for _, identity in ipairs(RegistrationData.Identities) do if identity.value == value then return identity end end
 end
@@ -84,7 +108,8 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
     local health = clamp(base.health + (adjustment.health or 0))
     local energy = clamp(base.energy + (adjustment.energy or 0))
     local stress = clamp(base.stress + (adjustment.stress or 0))
-    local reasons = RegistrationData.EntryReasons[identityId]
+    local reasons = RegistrationData.SpecializationEntryReasons[specializationId]
+        or RegistrationData.EntryReasons[identityId]
     local entryReason = reasons[((reasonIndex or 1) - 1) % #reasons + 1]
     local slimTrainedLabel = gender == "female" and "薄肌小美"
         or (gender == "male" and "薄肌小帅" or "薄肌人类")
