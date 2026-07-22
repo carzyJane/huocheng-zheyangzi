@@ -30,7 +30,6 @@ end
 local NPC_LINKS = {
     { id = "lin_wen", name = "林稳" },
 }
-
 local function DecorateNpcLinks(text)
     local content = text or ""
     for _, npc in ipairs(NPC_LINKS) do
@@ -38,7 +37,6 @@ local function DecorateNpcLinks(text)
     end
     return content
 end
-
 local function NpcLinkedText(text, props, callbacks)
     props = props or {}
     local content = DecorateNpcLinks(text)
@@ -50,7 +48,14 @@ local function NpcLinkedText(text, props, callbacks)
     if props.width == nil and props.flexGrow == nil then props.width = "100%" end
     props.onLinkClick = function(url)
         local npcId = url and url:match("^npc:(.+)$")
-        if npcId and callbacks and callbacks.onOpenNpc then callbacks.onOpenNpc(npcId) end
+        if npcId and callbacks and callbacks.onOpenNpc then
+            callbacks.onOpenNpc(npcId)
+            return
+        end
+        if url == "profile:body-anomalies" and callbacks then
+            if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
+            if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
+        end
     end
     return UI.RichText(props)
 end
@@ -184,11 +189,14 @@ local function BuildPixelScenePanel(state, callbacks)
     local guideActive = progress.tutorialGuideCompleted ~= true and progress.tutorialSkipped ~= true
     local tutorialStepIndex = math.max(1, math.min(3, progress.tutorialStep or 1))
     local tutorialStep = MonthlyScene.TutorialSteps[tutorialStepIndex]
+    local hasSickBodyDetails = scene.characterVariant == "sick"
+    local narrationHeight = hasSickBodyDetails and 50 or 32
+    local observationBarHeight = hasSickBodyDetails and 60 or 42
     local tutorialNarration = "场景中有可观察内容。<br>点击本人、器械或窗外查看。"
     local initialNarration = tutorialCompleted and scene.observations.defaultNarration or tutorialNarration
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
-        height = 32,
+        height = narrationHeight,
         fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
@@ -239,13 +247,18 @@ local function BuildPixelScenePanel(state, callbacks)
 
     local function ActivateHotspot(hotspot)
         local observation = scene.observations[hotspot .. "Observation"]
+        if hotspot == "character" and hasSickBodyDetails then
+            observation = observation .. '<br><link url="profile:body-anomalies">查看身体异常详情　→</link>'
+        end
         local completedNow = callbacks.onObserveScene(
             hotspot,
             scene.observationIds[hotspot],
             scene.monthKey
         )
         if markerRefs[hotspot] then markerRefs[hotspot]:SetVisible(false) end
-        if completedNow then
+        if hotspot == "character" and hasSickBodyDetails then
+            ShowObservation(observation)
+        elseif completedNow then
             ShowObservation("观察功能已登记。<br>后续变化将以橙色标记。")
         else
             ShowObservation(observation)
@@ -379,7 +392,7 @@ local function BuildPixelScenePanel(state, callbacks)
             left = 0,
             right = 0,
             bottom = 0,
-            height = 42,
+            height = observationBarHeight,
             justifyContent = "flex-start",
             paddingHorizontal = 9,
             paddingTop = 5,

@@ -123,14 +123,17 @@ function StateConsistency.Run()
         trainingPreview = { minimum = 6, maximum = 9 },
     }
     local locations = HealthLocationEngine.GenerateMonth(locationState, locationState.currentLedger)
-    assert(#locations == 3, "each month must expose exactly three health locations")
-    assert(locations[3].name == "按摩店", "high pressure should replace home with the massage shop")
+    assert(#locations == 6, "each month must expose all six health locations")
+    assert(locations[1].name == "公司工位" and locations[2].name == "健身房")
+    assert(locations[3].name == "住处" and locations[4].name == "医院")
+    assert(locations[5].name == "按摩店" and locations[6].name == "路边摊")
     for _, location in ipairs(locations) do
         assert(#location.signals <= 2 and #location.impacts <= 3)
     end
     local locationResult = HealthLocationEngine.Resolve(locationState, "ACTIVITY", "planned_training")
     assert(locationResult and locationState.currentLedger.healthLocationHandledId == "ACTIVITY")
-    assert(locations[1].locked and locations[3].locked, "unselected locations must lock immediately")
+    assert(locations[1].locked and locations[3].locked and locations[6].locked,
+        "all unselected locations must lock immediately")
     assert(HealthLocationEngine.Resolve(locationState, "LOAD", "leave_to_sleep") == nil,
         "only one health location may be handled per month")
     local stressBeforeAuto = locationState.liveState.stress
@@ -148,9 +151,9 @@ function StateConsistency.Run()
         trainingPreview = { minimum = 6, maximum = 9 },
     }
     local streetLocations = HealthLocationEngine.GenerateMonth(streetState, streetState.currentLedger)
-    assert(streetLocations[3].name == "路边摊", "strained third months should expose the street stall")
+    assert(streetLocations[6].name == "路边摊", "the street stall must remain permanently visible")
     local bodyFatBeforeStall = streetState.playerStats.bodyFat
-    HealthLocationEngine.Resolve(streetState, "RECOVERY", "eat_everything")
+    HealthLocationEngine.Resolve(streetState, "STREET_STALL", "eat_everything")
     assert(streetState.playerStats.bodyFat > bodyFatBeforeStall,
         "eating at the street stall must increase internal body fat")
     assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
@@ -429,15 +432,15 @@ function StateConsistency.Run()
         partId = "knee", label = "膝部", level = 2, duration = 2,
     })
     local hospitalLocations = HealthLocationEngine.GenerateMonth(hospitalState, hospitalState.currentLedger)
-    assert(hospitalLocations[2].name == "医院", "undiagnosed anomalies must open the hospital first")
-    assert(hospitalLocations[2].event.id == "hospital_diagnosis")
+    assert(hospitalLocations[4].name == "医院", "the hospital must remain permanently visible")
+    assert(hospitalLocations[4].event.id == "hospital_diagnosis")
     local hospitalLive = UnifiedState.Ensure(hospitalState)
     local beforeDiagnosis = {
         health = hospitalLive.health, energy = hospitalLive.energy, stress = hospitalLive.stress,
     }
-    HealthLocationEngine.Resolve(hospitalState, "ACTIVITY", "diagnose_anomalies")
+    HealthLocationEngine.Resolve(hospitalState, "HOSPITAL", "diagnose_anomalies")
     assert(hospitalState.activeAnomalies.knee.diagnosed == true)
-    assert(hospitalState.currentLedger.healthLocationHandledId == "ACTIVITY",
+    assert(hospitalState.currentLedger.healthLocationHandledId == "HOSPITAL",
         "hospital diagnosis must consume the only monthly location action")
     assert(hospitalLocations[1].locked and hospitalLocations[3].locked,
         "hospital diagnosis must lock the two unselected locations")
@@ -470,6 +473,22 @@ function StateConsistency.Run()
         "the same zero-energy training month must not charge illness damage twice")
     assert(healthAfterFirstIllness < zeroEnergyHealthBefore + 6,
         "zero-energy gym attendance must leave a real health cost")
+
+    local illnessHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    illnessHospitalState.activeIllness = {
+        id = "zero_energy_illness", label = "急性透支", remainingMonths = 2,
+    }
+    illnessHospitalState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    local illnessLocations = HealthLocationEngine.GenerateMonth(
+        illnessHospitalState, illnessHospitalState.currentLedger
+    )
+    assert(illnessLocations[4].event.id == "hospital_illness_treatment")
+    HealthLocationEngine.Resolve(illnessHospitalState, "HOSPITAL", "treat_acute_illness")
+    assert(illnessHospitalState.activeIllness == nil,
+        "the permanent hospital must be able to treat acute exhaustion")
 
     local gameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",
@@ -556,9 +575,9 @@ function StateConsistency.Run()
     })
     UnifiedState.DiagnoseAllAnomalies(rehabState)
     local rehabLocations = HealthLocationEngine.GenerateMonth(rehabState, rehabState.currentLedger)
-    assert(rehabLocations[2].name == "医院", "diagnosed anomalies must open hospital treatment")
-    assert(rehabLocations[2].event.id == "hospital_treatment")
-    HealthLocationEngine.Resolve(rehabState, "ACTIVITY", "treat_anomaly_knee")
+    assert(rehabLocations[4].name == "医院", "diagnosed anomalies must open hospital treatment")
+    assert(rehabLocations[4].event.id == "hospital_treatment")
+    HealthLocationEngine.Resolve(rehabState, "HOSPITAL", "treat_anomaly_knee")
     assert(rehabState.activeAnomalies.knee.level == 1,
         "one hospital visit must lower the selected diagnosed anomaly by one level")
     local healthyHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
@@ -573,7 +592,7 @@ function StateConsistency.Run()
     HealthLocationEngine.GenerateMonth(healthyHospitalState, healthyHospitalState.currentLedger)
     healthyHospitalState.activeAnomalies = {}
     local healthyHospitalResult = HealthLocationEngine.Resolve(
-        healthyHospitalState, "ACTIVITY", "treat_anomaly_wrist"
+        healthyHospitalState, "HOSPITAL", "treat_anomaly_wrist"
     )
     assert(healthyHospitalResult.text[2]:find("没病就走", 1, true),
         "a healthy player clicking a cached hospital visit must be sent away")

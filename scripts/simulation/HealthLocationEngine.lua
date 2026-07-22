@@ -136,78 +136,17 @@ local function LoadLocation(state, live)
 end
 
 local function ActivityLocation(state, ledger, live, anomaly)
-    if anomaly and HasUndiagnosedAnomaly(state) then
-        if not UnifiedState.HospitalPromptAvailable(state) then
-            return {
-                id = "ACTIVITY", category = "ACTIVITY", name = "活动区", status = "异常观察中",
-                description = "身体仍有些不舒服。你决定这个月先不确认具体情况。",
-                signals = { "身体异常", "精力观察" },
-                impacts = { "健康", "精力", "训练成长" },
-                event = {
-                    title = "先把动作放轻一点",
-                    body = "具体情况仍未确认。至少今天可以决定，不再给它增加新的解释材料。",
-                    choices = {
-                        {
-                            id = "undiagnosed_light_activity", text = "只做轻量活动", direction = "健康小幅上升 / 成长降低",
-                            result = { "你完成了一些轻量活动。", "不舒服没有获得新的负担。" },
-                            effects = { { type = "STATE_DELTA", target = "liveState.health", delta = 1 } },
-                        },
-                        {
-                            id = "undiagnosed_rest", text = "今天休息", direction = "精力上升 / 本月训练减少",
-                            result = { "你决定今天休息。", "具体情况仍然没有确认。" },
-                            effects = { { type = "STATE_DELTA", target = "liveState.energy", delta = 2 } },
-                        },
-                    },
-                },
-                auto = { text = "身体的不舒服继续保持观察状态。", effects = {} },
-            }
-        end
-        return {
-            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议本人出现",
-            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有阅读。",
-            signals = { "身体异常", "情况未确认" },
-            impacts = { "身体异常", "后续处理" },
-            event = {
-                id = "hospital_diagnosis",
-                title = "身体希望获得一个正式说法",
-                body = "疼痛不会因为没有挂号就失去法律效力。医生准备把“应该没事”翻译成一些需要认真对待的词。",
-                choices = {
-                    {
-                        id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
-                        result = { "检查完成了。", "身体的问题终于从都市传说变成了正式记录。" },
-                        effects = {}, diagnoseAnomalies = true,
-                    },
-                    {
-                        id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
-                        result = { "你决定再观察一阵。", "异常没有离开，只是继续以匿名方式参与生活。" },
-                        effects = {}, deferDiagnosis = true,
-                    },
-                },
-            },
-            auto = { text = "医院没有被使用。身体的不舒服仍未确认。", effects = {} },
-        }
-    end
-    if anomaly then
-        return {
-            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议本人出现",
-            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有认真处理。",
-            signals = { "身体异常", "训练受限" },
-            impacts = { "健康", "身体异常", "训练安排" },
-            event = {
-                id = "hospital_treatment",
-                title = "身体希望获得一个正式说法",
-                body = "疼痛不会因为已经确诊就自动失去法律效力。医生准备处理它，你则需要暂时放下英雄主义。",
-                choices = HospitalTreatmentChoices(state),
-            },
-            auto = { text = "医院没有被使用。故障报告继续保持有效。", effects = {} },
-        }
-    end
     local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
+    local hasAnomaly = anomaly ~= nil
     return {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
-        status = live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中"),
-        description = string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum),
-        signals = live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" },
+        status = hasAnomaly and "训练受限"
+            or (live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中")),
+        description = hasAnomaly
+            and string.format("预计到店 %d～%d 次。身体异常仍会参与本月训练。", preview.minimum, preview.maximum)
+            or string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum),
+        signals = hasAnomaly and { "身体异常", "训练稳定" }
+            or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
         impacts = { "健康", "训练成长", "关系" },
         event = {
             title = "一次值得单独登记的训练",
@@ -246,9 +185,108 @@ local function ActivityLocation(state, ledger, live, anomaly)
     }
 end
 
+local function HospitalLocation(state, anomaly)
+    if state.activeIllness then
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            description = "急性透支仍在。体温计已经比训练计划更了解你。",
+            signals = { "身体异常", "精力不足" },
+            impacts = { "健康", "精力", "训练安排" },
+            event = {
+                id = "hospital_illness_treatment", title = "本人需要停止硬撑",
+                body = "医生看完记录，建议你先把活着处理好，再讨论今天练什么。",
+                choices = {
+                    {
+                        id = "treat_acute_illness", text = "接受处理", direction = "解除急性透支 / 健康上升 / 精力恢复",
+                        result = { "急性透支得到处理。", "身体暂时撤回了请病假申请。" },
+                        effects = {
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 5 },
+                            { type = "STATE_DELTA", target = "liveState.energy", delta = 4 },
+                            { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                        },
+                        treatIllness = true,
+                    },
+                },
+            },
+            auto = { text = "医院没有被使用。急性透支继续自行值班。", effects = {} },
+        }
+    end
+    if anomaly and HasUndiagnosedAnomaly(state) then
+        if not UnifiedState.HospitalPromptAvailable(state) then
+            return {
+                id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "暂缓检查",
+                description = "你决定继续观察。医院仍在，只是本月不再追着你挂号。",
+                signals = { "身体异常", "情况未确认" }, impacts = { "身体异常", "后续处理" },
+                event = {
+                    id = "hospital_observation", title = "本月继续观察",
+                    body = "身体的不舒服仍然匿名存在。医院尊重你的拖延，但不负责替它消失。",
+                    choices = {
+                        {
+                            id = "continue_observation", text = "继续观察", direction = "暂无即时变化 / 保持未诊断",
+                            result = { "你继续观察。", "医院和异常都没有因此消失。" }, effects = {},
+                        },
+                    },
+                },
+                auto = { text = "医院保持开放。未诊断异常继续保持匿名。", effects = {} },
+            }
+        end
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有阅读。",
+            signals = { "身体异常", "情况未确认" }, impacts = { "身体异常", "后续处理" },
+            event = {
+                id = "hospital_diagnosis", title = "身体希望获得一个正式说法",
+                body = "疼痛不会因为没有挂号就失去法律效力。医生准备把“应该没事”翻译成一些需要认真对待的词。",
+                choices = {
+                    {
+                        id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
+                        result = { "检查完成了。", "身体的问题终于从都市传说变成了正式记录。" },
+                        effects = {}, diagnoseAnomalies = true,
+                    },
+                    {
+                        id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
+                        result = { "你决定再观察一阵。", "异常没有离开，只是继续以匿名方式参与生活。" },
+                        effects = {}, deferDiagnosis = true,
+                    },
+                },
+            },
+            auto = { text = "医院没有被使用。身体的不舒服仍未确认。", effects = {} },
+        }
+    end
+    if anomaly then
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有认真处理。",
+            signals = { "身体异常", "训练受限" }, impacts = { "健康", "身体异常", "训练安排" },
+            event = {
+                id = "hospital_treatment", title = "身体希望获得一个正式说法",
+                body = "疼痛不会因为已经确诊就自动失去法律效力。医生准备处理它，你则需要暂时放下英雄主义。",
+                choices = HospitalTreatmentChoices(state),
+            },
+            auto = { text = "医院没有被使用。故障报告继续保持有效。", effects = {} },
+        }
+    end
+    return {
+        id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "身体无碍",
+        description = "医院始终在这里。身体没事时，医生更希望你出去正常生活。",
+        signals = { "恢复良好" }, impacts = { "身体异常", "健康" },
+        event = {
+            id = "hospital_clear", title = "本人目前没有需要处理的异常",
+            body = "你可以进去确认一次。医生也可以再次确认：没病就走。",
+            choices = {
+                {
+                    id = "confirm_healthy", text = "进去确认一下", direction = "占用本月处理次数 / 医生让你走",
+                    result = {}, effects = {},
+                },
+            },
+        },
+        auto = { text = "医院没有被使用。它对此表示理解。", effects = {} },
+    }
+end
+
 local function MassageLocation()
     return {
-        id = "RECOVERY", category = "RECOVERY", name = "按摩店", status = "肩颈已失去信仰",
+        id = "MASSAGE", category = "RECOVERY", name = "按摩店", status = "肩颈已失去信仰",
         description = "身体暂时不需要自律。身体需要有人把它从椅子里铲出来。",
         signals = { "压力上升", "恢复不足" },
         impacts = { "压力", "精力", "疲劳" },
@@ -289,7 +327,7 @@ end
 
 local function StreetStallLocation()
     return {
-        id = "RECOVERY", category = "RECOVERY", name = "路边摊", status = "香味强制介入",
+        id = "STREET_STALL", category = "RECOVERY", name = "路边摊", status = "香味强制介入",
         description = "油、糖和碳水正在共同处理一个与它们毫无关系的精神问题。",
         signals = { "精力不足", "饮食混乱" },
         impacts = { "精力", "压力", "体脂" },
@@ -331,15 +369,7 @@ local function StreetStallLocation()
     }
 end
 
-local function RecoveryLocation(state, ledger, live)
-    local absoluteMonth = state.time and state.time.absoluteMonth or 1
-    if ledger.facts and ledger.facts.IRREGULAR_MEALS then return StreetStallLocation() end
-    if live.stress >= 70 or (live.energy <= 35 and absoluteMonth % 2 == 0) then
-        return MassageLocation()
-    end
-    if (live.stress >= 55 or live.energy < 50) and absoluteMonth % 3 == 0 then
-        return StreetStallLocation()
-    end
+local function HomeLocation(live)
     local poorRecovery = live.energy < 50 or live.stress >= 60
     return {
         id = "RECOVERY", category = "RECOVERY", name = "住处",
@@ -384,14 +414,22 @@ local function RecoveryLocation(state, ledger, live)
 end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
-    if not ledger or ledger.healthLocations then return ledger and ledger.healthLocations end
+    if not ledger then return nil end
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 2
+        or ledger.healthLocationHandledId or ledger.settlement) then
+        return ledger.healthLocations
+    end
     local live = UnifiedState.Ensure(state)
     local anomaly = FirstAnomaly(state)
     ledger.healthLocations = {
         LoadLocation(state, live),
         ActivityLocation(state, ledger, live, anomaly),
-        RecoveryLocation(state, ledger, live),
+        HomeLocation(live),
+        HospitalLocation(state, anomaly),
+        MassageLocation(),
+        StreetStallLocation(),
     }
+    ledger.healthLocationsVersion = 2
     ledger.healthLocationHandledId = nil
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
@@ -438,7 +476,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
 
-    if location.name == "医院" and not next(state.activeAnomalies or {}) then
+    if location.name == "医院"
+        and not state.activeIllness
+        and not next(state.activeAnomalies or {}) then
         location.handled = true
         location.selectedChoiceId = choiceId
         location.result = {
@@ -478,6 +518,11 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         )
     end
     if choice.deferDiagnosis then UnifiedState.DeferDiagnosis(state) end
+    local treatedIllness = false
+    if choice.treatIllness and state.activeIllness then
+        state.activeIllness = nil
+        treatedIllness = true
+    end
     if choice.reduceAnomaly then
         local anomaly = choice.targetAnomalyId
             and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
@@ -511,6 +556,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     if diagnosedNow and #changes < 3 then
         table.insert(changes, { label = "身体异常", text = "已完成检查" })
+    end
+    if treatedIllness and #changes < 3 then
+        table.insert(changes, { label = "急性透支", text = "已处理" })
     end
     local updatedLive = UnifiedState.Ensure(state)
     ledger.context = ledger.context or {}

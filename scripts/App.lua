@@ -125,7 +125,7 @@ local function Render()
                 ledger.healthLocations = nil
                 HealthLocationEngine.GenerateMonth(state_, ledger)
                 local result = HealthLocationEngine.Resolve(
-                    state_, "ACTIVITY", "diagnose_anomalies"
+                    state_, "HOSPITAL", "diagnose_anomalies"
                 )
                 if result then
                     SyncSceneObservationState()
