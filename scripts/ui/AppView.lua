@@ -414,7 +414,7 @@ local function BuildPixelScenePanel(state, callbacks)
     }
 end
 
-local function BuildLiveStatus(state, anomalySummary)
+local function BuildLiveStatus(state)
     local live = UnifiedState.Ensure(state)
     local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
@@ -456,7 +456,6 @@ local function BuildLiveStatus(state, anomalySummary)
             },
         })
     end
-    table.insert(children, anomalySummary)
     return UI.Panel {
         width = "100%",
         paddingHorizontal = 12,
@@ -1005,13 +1004,13 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary)
     if state.phase == "MONTH_RESULT" then
         return {
             BuildPixelScenePanel(state, callbacks),
-            BuildLiveStatus(state, buildAnomalySummary()),
+            BuildLiveStatus(state),
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state, buildAnomalySummary()) }
+    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then

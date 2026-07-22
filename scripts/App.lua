@@ -119,17 +119,18 @@ local function Render()
             Render()
         end,
         onDiagnoseAnomalies = function()
-            if UnifiedState.DiagnoseAllAnomalies(
-                state_, state_.currentLedger, "hospital_diagnosis"
-            ) then
-                local ledger = state_.currentLedger
-                if ledger and not ledger.healthLocationHandledId and not ledger.settlement then
-                    ledger.healthLocations = nil
-                    HealthLocationEngine.GenerateMonth(state_, ledger)
+            local ledger = state_.currentLedger
+            if ledger and not ledger.healthLocationHandledId and not ledger.settlement then
+                ledger.healthLocations = nil
+                HealthLocationEngine.GenerateMonth(state_, ledger)
+                local result = HealthLocationEngine.Resolve(
+                    state_, "ACTIVITY", "diagnose_anomalies"
+                )
+                if result then
+                    SyncSceneObservationState()
+                    Save()
+                    Render()
                 end
-                SyncSceneObservationState()
-                Save()
-                Render()
             end
         end,
         onDeferDiagnosis = function()

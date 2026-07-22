@@ -47,6 +47,45 @@ local function HasUndiagnosedAnomaly(state)
     return false
 end
 
+local function HospitalTreatmentChoices(state)
+    local entries = {}
+    for id, anomaly in pairs(state.activeAnomalies or {}) do
+        if anomaly.diagnosed then
+            table.insert(entries, { id = id, anomaly = anomaly })
+        end
+    end
+    table.sort(entries, function(a, b)
+        local aLevel, bLevel = a.anomaly.level or 1, b.anomaly.level or 1
+        if aLevel == bLevel then return a.id < b.id end
+        return aLevel > bLevel
+    end)
+    local choices = {}
+    for _, entry in ipairs(entries) do
+        local part = entry.anomaly.part or entry.id
+        table.insert(choices, {
+            id = "treat_anomaly_" .. entry.id,
+            text = "处理" .. part,
+            direction = part .. "异常下降一级 / 健康上升 / 训练减少",
+            result = {
+                "你选择先处理" .. part .. "。",
+                "它下降了一级，暂时撤回了一部分正式抗议。",
+            },
+            effects = {
+                { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+                { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+            },
+            reduceAnomaly = true,
+            targetAnomalyId = entry.id,
+        })
+    end
+    table.insert(choices, {
+        id = "delay_hospital_treatment", text = "再观察一阵", direction = "暂无即时变化 / 保留风险",
+        result = { "你决定再观察一阵。", "异常继续观察你如何使用剩下的身体。" },
+        effects = {},
+    })
+    return choices
+end
+
 local function LoadLocation(state, live)
     local name = LoadName(state)
     local highStress = live.stress >= 65
@@ -124,23 +163,23 @@ local function ActivityLocation(state, ledger, live, anomaly)
             }
         end
         return {
-            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议前往",
-            description = "身体有些地方不太舒服，具体情况还没有确认。",
+            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议本人出现",
+            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有阅读。",
             signals = { "身体异常", "情况未确认" },
             impacts = { "身体异常", "后续处理" },
             event = {
                 id = "hospital_diagnosis",
-                title = "要不去医院看看？",
-                body = "检查只负责确认发生了什么，不会当场把身体恢复成出厂状态。",
+                title = "身体希望获得一个正式说法",
+                body = "疼痛不会因为没有挂号就失去法律效力。医生准备把“应该没事”翻译成一些需要认真对待的词。",
                 choices = {
                     {
                         id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
-                        result = { "你完成了检查。", "身体的不舒服终于获得了具体名称。" },
+                        result = { "检查完成了。", "身体的问题终于从都市传说变成了正式记录。" },
                         effects = {}, diagnoseAnomalies = true,
                     },
                     {
                         id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
-                        result = { "你决定再观察一阵。", "不舒服仍然存在，只是继续没有名字。" },
+                        result = { "你决定再观察一阵。", "异常没有离开，只是继续以匿名方式参与生活。" },
                         effects = {}, deferDiagnosis = true,
                     },
                 },
@@ -150,36 +189,19 @@ local function ActivityLocation(state, ledger, live, anomaly)
     end
     if anomaly then
         return {
-            id = "ACTIVITY", category = "ACTIVITY", name = "康复室", status = "建议前往",
-            description = string.format("%s异常已持续 %d 个月。继续硬撑可能扩大其意见范围。",
-                anomaly.part, anomaly.remainingMonths),
+            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议本人出现",
+            description = "身体已经提交了故障报告。目前唯一的问题是，你还没有认真处理。",
             signals = { "身体异常", "训练受限" },
-            impacts = { "健康", "身体异常", "训练成长" },
+            impacts = { "健康", "身体异常", "训练安排" },
             event = {
-                id = "rehabilitation_treatment",
-                title = "身体提出修理申请",
-                body = string.format("%s目前仍有明确意见。康复师建议先恢复活动能力，再讨论英雄主义。", anomaly.part),
-                choices = {
-                    {
-                        id = "accept_rehab", text = "接受康复", direction = "健康上升 / 异常缓解",
-                        result = { "你接受了康复处理。", "本月训练不会因此更传奇，但身体获得了继续参与的机会。" },
-                        effects = {
-                            { type = "STATE_DELTA", target = "liveState.health", delta = 5 },
-                            { type = "ADD_FACT", value = "LOCATION_REHAB_ACCEPTED" },
-                        },
-                        reduceAnomaly = true,
-                    },
-                    {
-                        id = "observe_anomaly", text = "继续观察", direction = "暂无即时变化 / 保留风险",
-                        result = { "你决定继续观察。", "异常也决定继续观察你。" },
-                        effects = { { type = "ADD_FACT", value = "LOCATION_REHAB_DELAYED" } },
-                    },
-                },
+                id = "hospital_treatment",
+                title = "身体希望获得一个正式说法",
+                body = "疼痛不会因为已经确诊就自动失去法律效力。医生准备处理它，你则需要暂时放下英雄主义。",
+                choices = HospitalTreatmentChoices(state),
             },
-            auto = { text = "康复室没有被使用。异常按原进度继续存在。", effects = {} },
+            auto = { text = "医院没有被使用。故障报告继续保持有效。", effects = {} },
         }
     end
-
     local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
     return {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
@@ -224,7 +246,100 @@ local function ActivityLocation(state, ledger, live, anomaly)
     }
 end
 
-local function RecoveryLocation(state, live)
+local function MassageLocation()
+    return {
+        id = "RECOVERY", category = "RECOVERY", name = "按摩店", status = "肩颈已失去信仰",
+        description = "身体暂时不需要自律。身体需要有人把它从椅子里铲出来。",
+        signals = { "压力上升", "恢复不足" },
+        impacts = { "压力", "精力", "疲劳" },
+        event = {
+            title = "有些问题可以先按下去",
+            body = "师傅只碰了一下肩膀，就沉默了。这份沉默通常意味着：你活得很努力，或者坐得很歪。",
+            choices = {
+                {
+                    id = "serious_massage", text = "认真按一按", direction = "压力下降 / 精力恢复",
+                    result = { "按摩结束了。", "压力短暂离开身体，回到了它熟悉的生活里。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -7 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 3 },
+                    },
+                },
+                {
+                    id = "massage_sore_spots", text = "哪里痛按哪里", direction = "压力下降 / 健康小幅上升",
+                    result = { "师傅处理了一些僵硬。", "剩下的问题建议通过辞职或投胎解决。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
+                    },
+                },
+                {
+                    id = "sleep_on_table", text = "趴着睡一会儿", direction = "精力上升 / 压力下降 / 训练减少",
+                    result = { "你睡着了。", "这是本月少数真正完成的恢复项目。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 6 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
+                        { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                    },
+                },
+            },
+        },
+        auto = { text = "按摩店没有被使用。肩颈继续自行承担项目风险。", effects = {} },
+    }
+end
+
+local function StreetStallLocation()
+    return {
+        id = "RECOVERY", category = "RECOVERY", name = "路边摊", status = "香味强制介入",
+        description = "油、糖和碳水正在共同处理一个与它们毫无关系的精神问题。",
+        signals = { "精力不足", "饮食混乱" },
+        impacts = { "精力", "压力", "体脂" },
+        event = {
+            title = "快乐正在锅里冒泡",
+            body = "你本来只是路过。摊主、香味和今天受过的委屈对此持有不同意见。",
+            choices = {
+                {
+                    id = "eat_everything", text = "都出来了，吃点吧", direction = "精力上升 / 压力下降 / 健康下降",
+                    result = { "你吃完了。", "压力得到了处理，身体收到了之后付款的账单。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "playerStats.bodyFat", delta = 0.4 },
+                        { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 4 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                        { type = "ADD_FACT", value = "IRREGULAR_MEALS" },
+                    },
+                },
+                {
+                    id = "add_egg_and_vegetables", text = "加蛋加菜", direction = "精力上升 / 压力下降",
+                    result = { "你加了蛋和菜。", "这顿饭因此获得了面对体检报告的基本勇气。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 3 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
+                        { type = "STATE_DELTA", target = "playerStats.bodyFat", delta = 0.1 },
+                    },
+                },
+                {
+                    id = "smell_and_leave", text = "闻完就走", direction = "健康小幅上升 / 压力小幅上升",
+                    result = { "你走了。", "身体获得一点健康，灵魂失去一次机会。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = 1 },
+                    },
+                },
+            },
+        },
+        auto = { text = "你从路边摊旁边经过。香味记住了你。", effects = {} },
+    }
+end
+
+local function RecoveryLocation(state, ledger, live)
+    local absoluteMonth = state.time and state.time.absoluteMonth or 1
+    if ledger.facts and ledger.facts.IRREGULAR_MEALS then return StreetStallLocation() end
+    if live.stress >= 70 or (live.energy <= 35 and absoluteMonth % 2 == 0) then
+        return MassageLocation()
+    end
+    if (live.stress >= 55 or live.energy < 50) and absoluteMonth % 3 == 0 then
+        return StreetStallLocation()
+    end
     local poorRecovery = live.energy < 50 or live.stress >= 60
     return {
         id = "RECOVERY", category = "RECOVERY", name = "住处",
@@ -275,7 +390,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     ledger.healthLocations = {
         LoadLocation(state, live),
         ActivityLocation(state, ledger, live, anomaly),
-        RecoveryLocation(state, live),
+        RecoveryLocation(state, ledger, live),
     }
     ledger.healthLocationHandledId = nil
     ledger.healthLocationsAutoSettled = false
@@ -303,6 +418,7 @@ local function CaptureChanges(ledger, startIndex)
     local labels = {
         ["liveState.health"] = "健康", ["liveState.energy"] = "精力", ["liveState.stress"] = "压力",
         ["playerStats.strength"] = "力量", ["playerStats.endurance"] = "耐力",
+        ["playerStats.bodyFat"] = "体脂",
     }
     local result = {}
     for index = startIndex, #(ledger.statChanges or {}) do
@@ -322,13 +438,34 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
 
+    if location.name == "医院" and not next(state.activeAnomalies or {}) then
+        location.handled = true
+        location.selectedChoiceId = choiceId
+        location.result = {
+            text = { "医生确认你现在身体无碍。", "没病就走，后面还有人真的需要这个位置。" },
+            changes = {},
+        }
+        ledger.healthLocationHandledId = locationId
+        for _, other in ipairs(ledger.healthLocations) do
+            if other.id ~= locationId then other.locked = true end
+        end
+        return location.result
+    end
+
     local beforeCount = #(ledger.statChanges or {}) + 1
     local relationBefore = state.npcRelations and state.npcRelations.lin_wen
         and state.npcRelations.lin_wen.trust or 0
-    local anomalyBefore = FirstAnomaly(state)
+    local anomalyBefore = choice.targetAnomalyId
+        and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
     local live = UnifiedState.Ensure(state)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
-    EffectExecutor.ApplyAll(choice.effects, state, ledger, "health_location:" .. locationId .. ":" .. choiceId)
+    local effectLocationId = location.name == "医院" and "hospital" or locationId
+    EffectExecutor.ApplyAll(
+        choice.effects,
+        state,
+        ledger,
+        "health_location:" .. effectLocationId .. ":" .. choiceId
+    )
     local diagnosedNow = false
     if choice.diagnoseAnomalies then
         diagnosedNow = UnifiedState.DiagnoseAllAnomalies(
@@ -337,11 +474,13 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     if choice.deferDiagnosis then UnifiedState.DeferDiagnosis(state) end
     if choice.reduceAnomaly then
-        local anomaly = FirstAnomaly(state)
-        if anomaly then
+        local anomaly = choice.targetAnomalyId
+            and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
+        local anomalyId = choice.targetAnomalyId or (anomaly and anomaly.id)
+        if anomaly and anomalyId then
             UnifiedState.AdjustAnomaly(
-                state, ledger, "health_location:rehab", anomaly.id,
-                { levelDelta = -1, monthsDelta = -1 }
+                state, ledger, "health_location:hospital", anomalyId,
+                { levelDelta = -1 }
             )
         end
         UnifiedState.SyncLegacy(state)
@@ -357,7 +496,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     if relationAfter ~= relationBefore and #changes < 3 then
         table.insert(changes, { label = "林稳关系", delta = relationAfter - relationBefore })
     end
-    local anomalyAfter = FirstAnomaly(state)
+    local anomalyAfter = choice.targetAnomalyId
+        and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
     if anomalyBefore and choice.reduceAnomaly and #changes < 3 then
         table.insert(changes, {
             label = anomalyBefore.part .. "异常",

@@ -126,48 +126,9 @@ end
 
 Definitions.BodyEvents = BodyEventData.Events
 Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
-Definitions.FatigueBodyEvent = BodyEventData.FatigueEvent
 Definitions.WaistBlockEvent = BodyEventData.WaistBlockEvent
 
-Definitions.ResponseEvents = {
-    {
-        id = "restart_announcement",
-        kind = "RESPONSE",
-        title = "这个月还要不要继续",
-        body = "第一周的安排被打断。睡眠一般，但这个月还剩下几次能去训练的机会。",
-        conditions = { { type = "MONTH_AT_LEAST", value = 2 } },
-        decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
-        againstBodyAdviceChoiceIds = {},
-        choices = {
-            {
-                id = "keep_small_window",
-                text = "尽量保住剩下的训练",
-                effects = {
-                    { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                },
-            },
-            {
-                id = "restart_next_month",
-                text = "下个月重新开始",
-                effects = {
-                    { type = "ADD_FACT", value = "POSTPONED_RESTART" },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = 5 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
-                },
-            },
-            {
-                id = "write_new_plan",
-                text = "重写一份计划",
-                effects = {
-                    { type = "ADD_FACT", value = "CHANGED_PLAN" },
-                    { type = "ADD_TENDENCY", key = "theoryReliance", value = 2 },
-                },
-            },
-        },
-    },
-}
+Definitions.ResponseEvents = {}
 
 for _, event in ipairs(FirstYearContent.NpcEvents) do
     table.insert(Definitions.ResponseEvents, event)

@@ -85,6 +85,15 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         activeAnomalies = {},
         diagnosisHistory = {},
         stateHistory = {},
+        monthTrainingDecision = nil,
+        comboEventState = {
+            lastTriggeredEventId = nil,
+            lastTriggeredMonth = nil,
+            lastMonthMatchedEventId = nil,
+            monthsOutsideEventZone = {},
+            bodyEventChanceBonus = 0,
+            bodyEventChanceBonusRemainingMonths = 0,
+        },
 
         bodyShapeScores = {
             muscleScore = 18,
@@ -183,6 +192,7 @@ function GameState.AdvanceMonth(state)
     end
     state.phase = "MONTH_ACTIVE"
     state.currentLedger = nil
+    state.monthTrainingDecision = nil
 end
 
 return GameState

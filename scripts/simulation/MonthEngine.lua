@@ -4,6 +4,7 @@ local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
+local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 
 local MonthEngine = {}
 
@@ -95,6 +96,75 @@ local function GenerateContext(state)
     }
 end
 
+local WORK_STRESS_RANGES = {
+    student = {
+        default = { 1, 4 }, graduate_student = { 4, 8 }, high_school_student = { 3, 7 },
+    },
+    office_worker = {
+        default = { 3, 6 }, technical_role = { 4, 8 }, administrative_role = { 3, 6 },
+    },
+    public_institution = {
+        default = { 4, 7 }, medical_care = { 6, 10 }, education_role = { 4, 7 },
+    },
+    platform_worker = { default = { 4, 8 }, delivery_rider = { 5, 9 } },
+    family_caregiver = { default = { 5, 9 } },
+    freelancer = { default = { 1, 6 } },
+}
+
+local LIFE_ENERGY_COST_RANGES = {
+    student = {
+        default = { 5, 8 }, graduate_student = { 8, 12 }, high_school_student = { 7, 10 },
+    },
+    office_worker = {
+        default = { 8, 12 }, technical_role = { 9, 13 }, administrative_role = { 7, 10 },
+    },
+    public_institution = {
+        default = { 9, 13 }, medical_care = { 11, 15 }, education_role = { 8, 12 },
+    },
+    platform_worker = { default = { 12, 16 }, delivery_rider = { 12, 16 } },
+    family_caregiver = { default = { 9, 13 } },
+    freelancer = { default = { 6, 11 } },
+}
+
+function MonthEngine.MonthlyWorkStressRange(state)
+    local identity = state.identity or {}
+    local categoryRanges = WORK_STRESS_RANGES[identity.category] or WORK_STRESS_RANGES.student
+    local range = categoryRanges[identity.subtype] or categoryRanges.default
+    return range[1], range[2]
+end
+
+function MonthEngine.MonthlyLifeEnergyCostRange(state)
+    local identity = state.identity or {}
+    local categoryRanges = LIFE_ENERGY_COST_RANGES[identity.category] or LIFE_ENERGY_COST_RANGES.student
+    local range = categoryRanges[identity.subtype] or categoryRanges.default
+    return range[1], range[2]
+end
+
+local function ApplyMonthlyWorkStress(state, ledger)
+    local minimum, maximum = MonthEngine.MonthlyWorkStressRange(state)
+    local delta = math.random(minimum, maximum)
+    local energyMinimum, energyMaximum = MonthEngine.MonthlyLifeEnergyCostRange(state)
+    local live = UnifiedState.Ensure(state)
+    local before = { health = live.health, energy = live.energy, stress = live.stress }
+    UnifiedState.ApplyDelta(state, ledger, "monthly_work_pressure", "liveState.stress", delta)
+    local energyCost = math.random(energyMinimum, energyMaximum)
+    local updated = UnifiedState.Ensure(state)
+    if updated.stress >= 80 then energyCost = energyCost + 5
+    elseif updated.stress >= 60 then energyCost = energyCost + 2 end
+    UnifiedState.ApplyDelta(state, ledger, "monthly_life_energy", "liveState.energy", -energyCost)
+    UnifiedState.RecordStateSnapshot(state, ledger, "monthly_work_pressure", nil, before)
+    ledger.workStressImpact = {
+        delta = delta,
+        minimum = minimum,
+        maximum = maximum,
+    }
+    ledger.lifeEnergyCost = {
+        value = energyCost,
+        minimum = energyMinimum,
+        maximum = energyMaximum,
+    }
+end
+
 local function SelectFixedEvents(state, ledger)
     local eligible = {}
     for _, event in ipairs(Definitions.FixedEvents) do
@@ -130,27 +200,31 @@ function MonthEngine.BodyEventChance(state)
     local anomalyCount = 0
     for _ in pairs(state.activeAnomalies or {}) do anomalyCount = anomalyCount + 1 end
     local chance = anomalyCount == 0 and 10 or (anomalyCount == 1 and 18 or 26)
-    return math.min(30, chance)
+    local combo = BodyComboEventEngine.Ensure(state)
+    local bonus = combo.bodyEventChanceBonusRemainingMonths > 0
+        and combo.bodyEventChanceBonus or 0
+    return math.min(30, chance + bonus)
+end
+
+local function SelectForcedTrainingEvent(state, ledger)
+    local waist = state.activeAnomalies and state.activeAnomalies.waist
+    if not waist or (waist.level or 1) < 3 then return nil end
+    ledger.bodyEventChance = MonthEngine.BodyEventChance(state)
+    ledger.bodyEventRoll = 0
+    ledger.bodyEventForced = true
+    EffectExecutor.AddFact(ledger, "BODY_EVENT")
+    local forcedEvent = CopyEvent(Definitions.WaistBlockEvent)
+    if waist.diagnosed then
+        forcedEvent.body = string.format("腰部异常达到 Lv.%d。本月无法前往健身房。", waist.level)
+    else
+        forcedEvent.body = "身体不适已经影响到本月训练。要不去医院看看？"
+    end
+    return forcedEvent
 end
 
 local function SelectBodyEvent(state, ledger, roll, eventIndex)
     if ledger.bodyEventChecked then return nil end
     ledger.bodyEventChecked = true
-    local waist = state.activeAnomalies and state.activeAnomalies.waist
-    if waist and (waist.level or 1) >= 3 then
-        ledger.bodyEventChance = MonthEngine.BodyEventChance(state)
-        ledger.bodyEventRoll = 0
-        ledger.bodyEventForced = true
-        EffectExecutor.AddFact(ledger, "BODY_EVENT")
-        local forcedEvent = CopyEvent(Definitions.WaistBlockEvent)
-        if waist.diagnosed then
-            forcedEvent.body = string.format("腰部异常达到 Lv.%d。本月无法前往健身房。", waist.level)
-        else
-            forcedEvent.body = "身体不适已经影响到本月训练。要不去医院看看？"
-        end
-        return forcedEvent
-    end
-
     local chance = MonthEngine.BodyEventChance(state)
     ledger.bodyEventChance = chance
     ledger.bodyEventRoll = roll or math.random(1, 100)
@@ -228,22 +302,6 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
             end
         end
     end
-    local fatigueEligible = live.energy <= 20 or live.health <= 30 or live.stress >= 85
-    if not fatigueEligible then
-        local consecutiveBadMonths = 0
-        for index = #(state.history or {}), math.max(1, #(state.history or {}) - 1), -1 do
-            local summary = state.history[index].liveStateSummary
-            if summary and (summary.lowestEnergy < 30 or summary.averageHealth < 40
-                or summary.highestStress >= 75) then
-                consecutiveBadMonths = consecutiveBadMonths + 1
-            else
-                break
-            end
-        end
-        fatigueEligible = consecutiveBadMonths >= 2
-    end
-    if fatigueEligible then AddCandidate(Definitions.FatigueBodyEvent) end
-
     local eligible = candidates
     if #eligible == 0 then return nil end
 
@@ -286,6 +344,10 @@ end
 
 function MonthEngine.SelectBodyEventForTest(state, ledger, roll, eventIndex)
     return SelectBodyEvent(state, ledger, roll, eventIndex)
+end
+
+function MonthEngine.SelectForcedTrainingEventForTest(state, ledger)
+    return SelectForcedTrainingEvent(state, ledger)
 end
 
 local function SelectResponseEvent(state, ledger)
@@ -370,13 +432,30 @@ function MonthEngine.PrepareMonth(state)
 
     ledger.annualPlan = GetCurrentAnnualPlan(state)
     ledger.plannedSessions = CalculatePlannedSessions(state)
+    state.monthTrainingDecision = {
+        resolved = false,
+        sourceEventId = nil,
+        plannedVisits = ledger.plannedSessions,
+        finalVisits = ledger.plannedSessions,
+        absenceReason = nil,
+    }
+    ledger.monthTrainingDecision = state.monthTrainingDecision
 
     ledger.events = SelectFixedEvents(state, ledger)
-    local bodyEvent = SelectBodyEvent(state, ledger)
+    ApplyMonthlyWorkStress(state, ledger)
+    local forcedEvent = SelectForcedTrainingEvent(state, ledger)
+    local comboEvent = nil
+    local bodyEvent = nil
+    if not forcedEvent then
+        local selectedCombo = BodyComboEventEngine.Select(state)
+        if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
+    end
+    if not forcedEvent and not comboEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+    BodyComboEventEngine.AdvanceChanceBonusMonth(state)
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
-    ledger.responseEvent = bodyEvent or SelectResponseEvent(state, ledger)
+    ledger.responseEvent = forcedEvent or comboEvent or bodyEvent or SelectResponseEvent(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     HealthLocationEngine.GenerateMonth(state, ledger)
 
@@ -460,6 +539,17 @@ local function SimulateTraining(state, ledger)
     local decidedMissed = outcome.decidedMissedWindow or 0
     local actualVisits = decidedVisit + ordinaryVisits
     local effectiveSessions = decidedEffective + ordinaryVisits
+    local trainingDecision = ledger.monthTrainingDecision
+    if trainingDecision and trainingDecision.resolved then
+        actualVisits = trainingDecision.finalVisits
+        if ledger.facts.LOCATION_TRAINING_WINDOW_SPENT then
+            actualVisits = math.max(0, actualVisits - 1)
+        end
+        effectiveSessions = actualVisits
+        ordinaryVisits = actualVisits
+        decidedVisit = 0
+        decidedEffective = 0
+    end
     local socialVisits = outcome.decidedSocialVisit or 0
 
     if actualVisits == 0 then
@@ -493,7 +583,7 @@ local function SimulateTraining(state, ledger)
             math.max(0, ledger.plannedSessions - actualVisits) - decidedMissed
         ),
         blocked = ledger.trainingBlocked == true,
-        absenceReason = ledger.absenceReason,
+        absenceReason = trainingDecision and trainingDecision.absenceReason or ledger.absenceReason,
     }
     if ledger.facts.HIGH_WORKLOAD then table.insert(ledger.training.interruptionReasons, "工作或研究负荷") end
     if ledger.facts.BROKEN_SLEEP then table.insert(ledger.training.interruptionReasons, "睡眠连续性") end
@@ -591,7 +681,19 @@ local function SettleMonth(state, ledger)
     if sessions > 0 then
         state.body.movementExperience = state.body.movementExperience + sessions
     end
-    UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -math.min(10, sessions * 2))
+    local trainingEnergyCost = math.min(22, math.ceil((ledger.training.actualVisits or sessions) * 0.9))
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -trainingEnergyCost)
+
+    local postTraining = UnifiedState.Ensure(state)
+    local healthWear = 0
+    if postTraining.energy < 30 then healthWear = healthWear + 2 end
+    if postTraining.stress >= 75 then healthWear = healthWear + 2 end
+    if next(state.activeAnomalies or {}) then healthWear = healthWear + 1 end
+    if ledger.facts.BROKEN_SLEEP then healthWear = healthWear + 1 end
+    healthWear = math.min(5, healthWear)
+    if healthWear > 0 then
+        UnifiedState.ApplyDelta(state, ledger, "month_body_wear", "liveState.health", -healthWear)
+    end
 
     local lightSessions = ledger.training.lightSessions or 0
     local regularSessions = math.max(0, sessions - lightSessions)
@@ -664,7 +766,8 @@ local function SettleMonth(state, ledger)
     BodyImpressions.Refresh(state, true)
 
     ledger.settlement = {
-        energyDelta = -math.min(10, sessions * 2),
+        energyDelta = -trainingEnergyCost,
+        healthWear = healthWear,
         headline = ledger.training.actualVisits == 0
             and "训练计划未执行。月份仍按规定结束。"
             or string.format("本月共在健身房出现 %d 次。", ledger.training.actualVisits),
@@ -690,14 +793,6 @@ end
 
 local function GenerateDirectResult(ledger)
     if ledger.selectedResultText then return ledger.selectedResultText end
-    local choiceId = ledger.selectedChoiceId
-    if choiceId == "keep_small_window" then
-        return { "你没有给自己喊重新开始的口号。", "剩下几次训练还是被留了下来。" }
-    elseif choiceId == "restart_next_month" then
-        return { "你决定等到下个月再重新开始。", "这个月剩下的训练机会没有被使用。" }
-    elseif choiceId == "write_new_plan" then
-        return { "你重新整理了一份计划。", "本月剩余时间没有因此增加。" }
-    end
     return { "本月没有需要本人回应的事项。" }
 end
 
@@ -869,7 +964,18 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     local monthlyChanges = {}
     local training = ledger.training or {}
     local outcome = ledger.responseOutcome or {}
+    local decision = ledger.monthTrainingDecision
 
+    if decision and decision.resolved then
+        AddDelta(
+            choiceChanges,
+            "training_visits",
+            "本月训练次数",
+            "TRAINING",
+            decision.plannedVisits,
+            decision.finalVisits
+        )
+    end
     AddCount(choiceChanges, "decided_visit", "实际到店", "TRAINING", outcome.decidedVisit)
     AddCount(choiceChanges, "decided_effective", "有效训练", "TRAINING", outcome.decidedEffectiveSession)
     AddCount(choiceChanges, "decided_light", "轻量训练", "TRAINING", outcome.decidedLightSession)
@@ -960,6 +1066,29 @@ function MonthEngine.ResolveMonth(state, choiceId)
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
+        if selected.trainingDecision then
+            local decision = ledger.monthTrainingDecision or state.monthTrainingDecision
+            decision.resolved = true
+            decision.sourceEventId = ledger.responseEvent.id
+            decision.finalVisits = BodyComboEventEngine.ResolveVisits(
+                selected.trainingDecision.finalVisits,
+                decision.plannedVisits
+            )
+            decision.absenceReason = selected.trainingDecision.absenceReason
+            ledger.monthTrainingDecision = decision
+            state.monthTrainingDecision = decision
+            if decision.finalVisits == 0 then
+                ledger.trainingBlocked = true
+                ledger.absenceReason = decision.absenceReason
+            end
+        end
+        if selected.bodyEventChanceBonus then
+            BodyComboEventEngine.ApplyChanceBonus(
+                state,
+                selected.bodyEventChanceBonus,
+                selected.bodyEventChanceBonusMonths
+            )
+        end
         ledger.trainingGrowthModifier = selected.trainingGrowthModifier
         ledger.trainingSessionMultiplier = selected.trainingSessionMultiplier
         ledger.trainingSessionDelta = selected.trainingSessionDelta

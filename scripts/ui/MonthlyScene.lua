@@ -7,12 +7,12 @@ local ASSET_ROOT = "image/ui/scene/"
 
 local OBSERVATIONS = {
     character = {
-        unwell = "[ 本人观察 ]<br>身体存在明确不适。具体部位仍需逐项确认。",
-        exhausted = "[ 本人观察 ]<br>耗竭。身体已经很难继续维持当前节奏。",
-        tired = "[ 本人观察 ]<br>疲惫。最近的恢复开始跟不上消耗。",
-        neutral = "[ 本人观察 ]<br>状态一般。没有明显异常，也谈不上精力充沛。",
-        energetic = "[ 本人观察 ]<br>状态良好。身体目前有足够的恢复余量。",
-        empty = "[ 本人观察 ]<br>你已经有一段时间没有稳定出现。凳子对此表示理解。",
+        unwell = "[ 本人观察 ]<br>身体不适。身上有个地方不太对，但它暂时不肯说是哪儿。",
+        exhausted = "[ 本人观察 ]<br>耗竭。不想练了，只想躺在床上吃精加工糖油混合物。",
+        tired = "[ 本人观察 ]<br>疲惫。皮质醇已经有点爆炸。",
+        neutral = "[ 本人观察 ]<br>状态一般。能练，但也不是非练不可。",
+        energetic = "[ 本人观察 ]<br>状态良好。今天状态不错，完全不重。",
+        empty = "[ 本人观察 ]<br>本月缺席。人没来。健身卡独自完成了本月训练。",
     },
     equipment = {
         default = "[ 场馆观察 ]<br>器械保持可用。你计划练腿，器械暂未收到执行记录。",
@@ -75,6 +75,10 @@ local function ResolveCharacter(state)
     local thisMonthGymVisits = training
         and (training.actualVisits or training.gymVisits or 0)
         or nil
+    local monthDecision = state.monthTrainingDecision or (ledger and ledger.monthTrainingDecision)
+    if monthDecision and monthDecision.resolved and monthDecision.finalVisits == 0 then
+        return "empty", "character-empty.png"
+    end
     if trainingDecisionCompleted and thisMonthGymVisits == 0 then
         return "empty", "character-empty.png"
     end
@@ -166,7 +170,7 @@ function MonthlyScene.Resolve(state)
         if not strongest or anomaly.level > strongest.level then strongest = anomaly end
     end
     if characterVariant == "unwell" and hasUndiagnosed then
-        characterObservation = "[ 本人观察 ]<br>最近身体有些地方不太舒服。<br>具体情况还没有确认。"
+        characterObservation = OBSERVATIONS.character.unwell
     elseif characterVariant == "unwell" and strongest then
         table.sort(diagnosedAnomalies, function(a, b)
             if a.level == b.level then return a.part < b.part end

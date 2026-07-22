@@ -169,10 +169,18 @@ function UnifiedState.BeginMonth(state)
         stress = current.stress,
     }
     local hasAnomaly = next(state.activeAnomalies) ~= nil
-    current.energy = Clamp(current.energy + recovery.energy, 0, 100)
-    current.stress = Clamp(current.stress - recovery.stress, 0, 100)
+    local missingEnergy = 100 - current.energy
+    local recoveredEnergy = math.min(recovery.energy, math.ceil(missingEnergy * 0.5))
+    local relievedStress = math.min(recovery.stress, math.ceil(current.stress * 0.35))
+    current.energy = Clamp(current.energy + recoveredEnergy, 0, 100)
+    current.stress = Clamp(current.stress - relievedStress, 0, 100)
     if not hasAnomaly and recovery.health > 0 then
-        current.health = Clamp(current.health + recovery.health, 0, 100)
+        local healthGain = recovery.health
+        if current.health >= 95 then healthGain = 0
+        elseif current.health >= 85 then healthGain = healthGain * 0.25
+        elseif current.health >= 70 then healthGain = healthGain * 0.5
+        elseif current.health >= 50 then healthGain = healthGain * 0.8 end
+        current.health = Clamp(current.health + Round(healthGain, 1), 0, 100)
     end
     state.lastMonthStartRecovery = {
         score = recovery.score,
@@ -224,6 +232,19 @@ function UnifiedState.ApplyDelta(state, ledger, sourceId, target, delta)
     local container = root == "liveState" and current or (root == "playerStats" and stats or nil)
     if not container or type(container[key]) ~= "number" then return false end
     local before = container[key]
+    if target == "liveState.health" and delta > 0 then
+        local source = tostring(sourceId or "")
+        local medical = source:find("health_location:hospital", 1, true) ~= nil
+            or source:find("hospital_", 1, true) ~= nil
+        if not medical then
+            local factor = 1
+            if before >= 95 then factor = 0
+            elseif before >= 85 then factor = 0.25
+            elseif before >= 70 then factor = 0.5
+            elseif before >= 50 then factor = 0.8 end
+            delta = Round(delta * factor, 1)
+        end
+    end
     local after = Clamp(before + delta, 0, 100)
     if key == "weight" then after = Clamp(before + delta, 35, 180) end
     if key == "bodyFat" then after = Clamp(before + delta, 5, 50) end

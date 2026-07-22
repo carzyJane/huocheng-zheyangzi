@@ -1,0 +1,133 @@
+local BodyComboEventData = {}
+
+local function Effects(health, energy, stress)
+    local effects = {}
+    local values = { health = health, energy = energy, stress = stress }
+    for key, value in pairs(values) do
+        if value and value ~= 0 then
+            table.insert(effects, { type = "STATE_DELTA", target = "liveState." .. key, delta = value })
+        end
+    end
+    return effects
+end
+
+local function Choice(id, text, health, energy, stress, visits, options)
+    options = options or {}
+    return {
+        id = id,
+        text = text,
+        effects = Effects(health, energy, stress),
+        trainingDecision = { finalVisits = visits, absenceReason = options.absenceReason },
+        tags = options.highConsumption and { "high_consumption" } or nil,
+        trainingGrowthModifier = options.trainingGrowthModifier,
+        bodyEventChanceBonus = options.bodyEventChanceBonus,
+        bodyEventChanceBonusMonths = options.bodyEventChanceBonusMonths,
+        resultText = options.resultText,
+    }
+end
+
+local function Event(id, priority, title, body, choices)
+    return {
+        id = id,
+        kind = "BODY_COMBO_IMPORTANT_EVENT",
+        category = "body_combo",
+        priority = priority,
+        title = title,
+        body = body,
+        choices = choices,
+        decisionSignalKeys = { "MONTH_EXECUTION", "BODY_ADVICE" },
+    }
+end
+
+BodyComboEventData.Events = {
+    Event("body_shutdown", 100, "身体已经不准备配合了",
+        "醒来以后，你花了一点时间确认今天是哪一天。训练计划还在，工作也还在。只有身体已经单方面退出了讨论。", {
+            Choice("stop_training", "本月停止训练", 8, 18, -15, 0, {
+                absenceReason = "exhaustion_choice",
+                resultText = { "这个月，健身房的位置空了下来。" },
+            }),
+            Choice("visit_once", "只去一次", 4, 10, -8, 1, {
+                trainingGrowthModifier = 0.25,
+                resultText = { "训练没有完全中断，但这个月的重点已经不是进步。" },
+            }),
+            Choice("continue_normally", "照常进行", -2, -6, 5, "planned", {
+                highConsumption = true, bodyEventChanceBonus = 15, bodyEventChanceBonusMonths = 2,
+                resultText = { "计划没有改变。身体只好改变自己的表达方式。" },
+            }),
+        }),
+    Event("continue_this_month", 90, "这个月还要不要继续",
+        "第一周的安排被打断。睡眠一般，精力已经见底，但这个月还剩下几次能去训练的机会。", {
+            Choice("keep_remaining_training", "尽量保住剩下的训练", -2, -5, 3, "planned", {
+                highConsumption = true,
+                resultText = { "本月计划被勉强保住。恢复没有参与这次胜利。" },
+            }),
+            Choice("reduce_by_half", "减少到一半", 0, 5, -4, "half", {
+                trainingGrowthModifier = 0.5,
+                resultText = { "这个月没有完整执行，但也没有彻底断掉。" },
+            }),
+            Choice("skip_this_month", "这个月不去了", 3, 10, -7, 0, {
+                absenceReason = "fatigue_choice",
+                resultText = { "健身包继续放在门口。这个月没有人碰它。" },
+            }),
+        }),
+    Event("false_health", 80, "身体没坏，生活快把你榨干了",
+        "你没有生病，训练记录也还算完整。但已经很久没有在醒来时觉得自己真正睡够了。", {
+            Choice("minimum_effective_training", "只保留最低训练量", 2, 8, -6, "half", {
+                trainingGrowthModifier = 0.5,
+                resultText = { "你没有继续追赶计划，只保留了身体还能承担的部分。" },
+            }),
+            Choice("reduce_other_commitments", "先减少其他安排", 0, 5, -12, "planned", {
+                resultText = { "训练计划没有减少。其他不紧急的事情先被移开了。" },
+            }),
+            Choice("train_against_stress", "用训练把压力压下去", 1, -8, -6, "planned_plus_one", {
+                highConsumption = true, bodyEventChanceBonus = 10, bodyEventChanceBonusMonths = 2,
+                resultText = { "压力安静了一会儿。它只是换了一个地方待着。" },
+            }),
+        }),
+    Event("energy_without_health", 70, "你今天很有精神，身体没有",
+        "今天并不困，心情也算平静。只是身体恢复得比你的主观感受慢了一点。暂时感觉不到，不代表它没有记账。", {
+            Choice("lower_intensity", "主动降低训练强度", 6, -3, 1, "planned", {
+                trainingGrowthModifier = 0.5,
+                resultText = { "今天没有练到极限，身体因此获得了一点补课时间。" },
+            }),
+            Choice("follow_original_plan", "按原计划训练", -3, -4, 2, "planned", {
+                bodyEventChanceBonus = 8, bodyEventChanceBonusMonths = 2,
+                resultText = { "今天顺利完成。身体把账单留到了以后。" },
+            }),
+            Choice("add_more_training", "趁有精神，多练一点", -6, -8, 4, "planned_plus_one", {
+                highConsumption = true, bodyEventChanceBonus = 15, bodyEventChanceBonusMonths = 2,
+                resultText = { "精神确实很好。身体方面暂无相同意见。" },
+            }),
+        }),
+    Event("high_pressure_alertness", 60, "你很清醒，可能清醒过头了",
+        "最近做事很快，训练也有劲。只是停下来时，脑子仍然保持着一种没有必要的清醒。", {
+            Choice("keep_plan_without_extra", "按计划训练，不再加量", 0, -2, -5, "planned", {
+                resultText = { "训练照常完成，没有继续把清醒误认为无限精力。" },
+            }),
+            Choice("actively_slow_down", "主动降温", 2, 4, -10, "half", {
+                trainingGrowthModifier = 0.5,
+                resultText = { "这个月少完成了一些事情，但身体终于不用一直保持戒备。" },
+            }),
+            Choice("push_during_alertness", "趁状态好冲一次", -4, -8, 6, "planned_plus_one", {
+                highConsumption = true, trainingGrowthModifier = 1.15,
+                bodyEventChanceBonus = 10, bodyEventChanceBonusMonths = 2,
+                resultText = { "你完成得很好。神经系统决定继续保持警戒。" },
+            }),
+        }),
+    Event("golden_window", 50, "难得的好状态",
+        "睡眠稳定，训练顺利，压力也没有追在身后。至少现在，你拥有一点可以主动决定方向的余量。", {
+            Choice("attempt_breakthrough", "尝试突破", -3, -8, 5, "planned", {
+                trainingGrowthModifier = 1.2,
+                resultText = { "身体允许你暂时向前多走了一步。" },
+            }),
+            Choice("continue_steady_growth", "继续稳定积累", 0, 0, 0, "planned", {
+                trainingGrowthModifier = 1.1,
+                resultText = { "没有戏剧性的变化。身体只是继续站在你这边。" },
+            }),
+            Choice("try_new_training_route", "尝试新的训练方向", 0, -3, -2, "planned", {
+                resultText = { "健身房第一次不只是一项必须完成的安排。" },
+            }),
+        }),
+}
+
+return BodyComboEventData

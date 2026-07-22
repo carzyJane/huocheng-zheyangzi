@@ -220,15 +220,6 @@ BodyEventData.FollowupEvents = {
         }, { bodyEventType = "FOLLOWUP", baseWeight = 10 }),
 }
 
-BodyEventData.FatigueEvent = Event("fatigue_monthly_decision", nil, "太累了，这个月还去吗",
-    "身体已经把这个月的余量用得差不多了。训练计划仍然保持完整，并等待你决定由谁先让步。", {
-        Choice("fatigue_train_normally", "照常训练", -2, -6, 3, nil, { highConsumption = true }),
-        Choice("fatigue_half_training", "减少一半训练", 0, 4, -4, nil, { trainingSessionMultiplier = 0.5 }),
-        Choice("fatigue_skip_month", "这个月不去了", 0, 10, -8, nil, {
-            trainingSessionMultiplier = 0, trainingBlocked = true, absenceReason = "fatigue_choice",
-        }),
-    }, { bodyEventType = "FATIGUE", baseWeight = 18 })
-
 BodyEventData.WaistBlockEvent = Event("waist_level_3_training_block", "waist", "腰不允许你继续",
     "身体不适已经影响到本月训练。这个月不再提供继续硬撑的选项。", {
         Choice("waist_block_accept", "接受本月停训", 0, 0, 0, nil, {

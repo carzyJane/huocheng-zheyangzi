@@ -25,7 +25,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
         contentGap = 10,
         children = {
             Label("要不去医院看看？", { fontSize = 16 }),
-            Label("检查会确认不舒服的具体部位和程度，但不会直接恢复健康或缩短异常时间。", {
+            Label("检查会确认不舒服的具体部位和程度，并消耗本月唯一一次地点处理机会。不会直接恢复健康或缩短异常时间。", {
                 fontSize = 11,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
@@ -75,6 +75,10 @@ end
 
 function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local summary = BodyData.AnomalySummary(state)
+    local ledger = state.currentLedger
+    local locationActionAvailable = ledger ~= nil
+        and ledger.settlement == nil
+        and ledger.healthLocationHandledId == nil
     local children = {
         UI.Panel {
             width = "100%",
@@ -92,7 +96,7 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     }
 
     if summary.state == "UNDIAGNOSED" then
-        if summary.hospitalAvailable then
+        if summary.hospitalAvailable and locationActionAvailable then
             table.insert(children, UI.Panel {
                 width = "100%",
                 minHeight = 28,
@@ -105,6 +109,10 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
                     Label("要不去医院看看？  →", { fontSize = 10, fontColor = Theme.accentDark }),
                 },
             })
+        elseif not locationActionAvailable then
+            table.insert(children, Label("本月地点行动已经用完。医院建议下个月早点挂号。", {
+                fontSize = 9, fontColor = Theme.disabled,
+            }))
         else
             table.insert(children, Label("本月决定继续观察。医院提示将在之后再次出现。", {
                 fontSize = 9, fontColor = Theme.disabled,
