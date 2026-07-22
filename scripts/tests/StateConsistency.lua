@@ -7,6 +7,11 @@ local GameState = require("core.GameState")
 local ConditionEvaluator = require("core.ConditionEvaluator")
 local RareTalentData = require("data.RareTalentData")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
+local MonthlyScene = require("ui.MonthlyScene")
+local MonthEngine = require("simulation.MonthEngine")
+local Definitions = require("data.Definitions")
+local BodyData = require("simulation.BodyData")
+local EffectExecutor = require("core.EffectExecutor")
 
 local StateConsistency = {}
 
@@ -30,6 +35,59 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    local function AssertCharacter(liveState, expected, options)
+        options = options or {}
+        local characterState = {
+            liveState = liveState,
+            activeAnomalies = options.activeAnomalies or {},
+            history = options.history or {},
+        }
+        local actual = MonthlyScene.ResolveCharacterState(characterState)
+        assert(actual == expected, string.format("character state expected %s, got %s", expected, actual))
+    end
+
+    AssertCharacter({ health = 80, energy = 80, stress = 20 }, "unwell", {
+        activeAnomalies = { shoulder = { part = "肩部", level = 2 } },
+    })
+    local pendingBlockedCharacter = {
+        liveState = { health = 80, energy = 80, stress = 20 },
+        activeAnomalies = { waist = { part = "腰部", level = 3 } }, history = {}, currentLedger = {
+            trainingBlocked = true,
+            responseEvent = { id = "waist_level_3_training_block" },
+        },
+    }
+    assert(MonthlyScene.ResolveCharacterState(pendingBlockedCharacter) == "unwell",
+        "a pending forced-stop choice must not hide the character before settlement")
+    local absentCharacter = {
+        liveState = { health = 80, energy = 80, stress = 20 },
+        activeAnomalies = { waist = { part = "腰部", level = 3 } }, history = {},
+        currentLedger = {
+            trainingBlocked = true,
+            training = { actualVisits = 0 },
+            settlement = {},
+        },
+    }
+    assert(MonthlyScene.ResolveCharacterState(absentCharacter) == "empty")
+    local attendingUnwellCharacter = {
+        liveState = { health = 20, energy = 10, stress = 90 },
+        activeAnomalies = { wrist = { part = "手腕", level = 1 } }, history = {},
+        currentLedger = {
+            training = { actualVisits = 1 },
+            settlement = {},
+        },
+    }
+    assert(MonthlyScene.ResolveCharacterState(attendingUnwellCharacter) == "unwell",
+        "an attending character with an anomaly must be unwell even at exhausted values")
+    AssertCharacter({ health = 80, energy = 15, stress = 20 }, "exhausted")
+    AssertCharacter({ health = 25, energy = 80, stress = 20 }, "exhausted")
+    AssertCharacter({ health = 80, energy = 80, stress = 85 }, "exhausted")
+    AssertCharacter({ health = 44, energy = 29, stress = 70 }, "exhausted")
+    AssertCharacter({ health = 80, energy = 80, stress = 61 }, "neutral")
+    AssertCharacter({ health = 49, energy = 39, stress = 20 }, "tired")
+    AssertCharacter({ health = 80, energy = 80, stress = 75 }, "tired")
+    AssertCharacter({ health = 70, energy = 60, stress = 44 }, "energetic")
+    AssertCharacter({ health = 60, energy = 55, stress = 50 }, "neutral")
+
     assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
     local talentWeight = 0
     for _, talent in ipairs(RareTalentData.Items) do talentWeight = talentWeight + talent.weight end
@@ -105,7 +163,136 @@ function StateConsistency.Run()
     assert(ConditionEvaluator.Check({ type = "LIFE_TAG", value = "pet:has_pet" }, registeredState, nil))
     assert(#FirstYearContent.CareerEvents == 6, "first-year graduate career pack must contain six events")
     assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
-    assert(#FirstYearContent.BodyEvents >= 3, "first year must include multiple structured body events")
+    assert(FirstYearContent.BodyEvents == nil, "first-year body anomalies must not be fixed to a month")
+    assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")
+    assert(#Definitions.BodyFollowupEvents == 3, "body event pool must contain three anomaly follow-ups")
+    local chanceState = NewState()
+    chanceState.time = { absoluteMonth = 1, month = 1, year = 1 }
+    assert(MonthEngine.BodyEventChance(chanceState) == 10)
+    chanceState.activeAnomalies.waist = { part = "腰部", level = 1, remainingMonths = 2 }
+    assert(MonthEngine.BodyEventChance(chanceState) == 18)
+    chanceState.activeAnomalies.shoulder = { part = "肩部", level = 1, remainingMonths = 2 }
+    assert(MonthEngine.BodyEventChance(chanceState) == 26)
+    local depletedState = NewState()
+    depletedState.liveState.energy = 10
+    local depletedLedger = NewLedger()
+    UnifiedState.ApplyGlobalRules(depletedState, depletedLedger, "depleted_choice", { "high_consumption" })
+    assert(next(depletedState.activeAnomalies) == nil,
+        "health, energy, and stress must not create a concrete body-part anomaly")
+
+    local bodyEventState = NewState()
+    bodyEventState.time = { absoluteMonth = 5, month = 5, year = 1 }
+    local bodyLedger = NewLedger()
+    bodyLedger.facts = {}
+    assert(MonthEngine.SelectBodyEventForTest(bodyEventState, bodyLedger, 11, 1) == nil,
+        "a roll above the base ten-percent chance must not create an anomaly")
+    local secondLedger = NewLedger()
+    secondLedger.facts = {}
+    local randomBodyEvent = MonthEngine.SelectBodyEventForTest(bodyEventState, secondLedger, 10, 1)
+    assert(randomBodyEvent and randomBodyEvent.category == "body")
+    assert(next(bodyEventState.activeAnomalies) == nil,
+        "selecting a body event must not create an anomaly before the player chooses")
+    local adjustedChoice = randomBodyEvent.choices[2]
+    EffectExecutor.ApplyAll(adjustedChoice.effects, bodyEventState, secondLedger, "choice:" .. adjustedChoice.id)
+    assert(bodyEventState.activeAnomalies.shoulder.diagnosed == false)
+    assert(BodyData.AnomalySummary(bodyEventState).state == "UNDIAGNOSED")
+    local hiddenScene = MonthlyScene.Resolve(bodyEventState)
+    assert(not hiddenScene.observations.characterObservation:find("肩部", 1, true),
+        "scene observation must not reveal an undiagnosed body part")
+    assert(MonthEngine.SelectBodyEventForTest(bodyEventState, secondLedger, 1, 2) == nil,
+        "only one body-event roll is allowed per month")
+    UnifiedState.DiagnoseAllAnomalies(bodyEventState)
+    assert(bodyEventState.activeAnomalies.shoulder.diagnosed == true)
+    assert(bodyEventState.activeAnomalies.shoulder.diagnosedMonth == 5)
+    local diagnosedScene = MonthlyScene.Resolve(bodyEventState)
+    assert(diagnosedScene.observations.characterObservation:find("肩部", 1, true),
+        "scene observation must reveal a diagnosed body part")
+    UnifiedState.ApplyAbnormalPart(bodyEventState, secondLedger, "repeat_shoulder", {
+        partId = "shoulder", label = "肩部", level = 3, duration = 3,
+    })
+    assert(bodyEventState.activeAnomalies.shoulder.level == 3)
+    assert(bodyEventState.activeAnomalies.shoulder.remainingMonths == 3)
+    assert(bodyEventState.activeAnomalies.shoulder.diagnosed == true,
+        "a diagnosed body part must remain diagnosed when the same part is affected again")
+
+    local dangerousState = NewState()
+    dangerousState.time = { absoluteMonth = 6, month = 6, year = 1 }
+    dangerousState.liveState.energy = 18
+    local dangerousLedger = NewLedger()
+    dangerousLedger.facts = {}
+    local dangerousEvent = MonthEngine.SelectBodyEventForTest(dangerousState, dangerousLedger, 10, 1)
+    local dangerousChoice = dangerousEvent.choices[3]
+    EffectExecutor.ApplyAll(dangerousChoice.effects, dangerousState, dangerousLedger, "choice:" .. dangerousChoice.id)
+    UnifiedState.ApplyGlobalRules(dangerousState, dangerousLedger, "choice:" .. dangerousChoice.id, dangerousChoice.tags)
+    assert(dangerousState.activeAnomalies.shoulder.level == 3,
+        "a level-two anomaly must become level three after low-energy high consumption")
+
+    local cooldownState = NewState()
+    cooldownState.time = { absoluteMonth = 5, month = 5, year = 1 }
+    cooldownState.history = {
+        { year = 1, month = 4, responseEvent = { id = "shoulder_repetition_warning", partId = "shoulder" } },
+    }
+    local cooldownLedger = NewLedger()
+    cooldownLedger.facts = {}
+    local cooledEvent = MonthEngine.SelectBodyEventForTest(cooldownState, cooldownLedger, 10, 1)
+    assert(cooledEvent.partId ~= "shoulder", "the same body part must cool down for two months")
+
+    local forcedState = NewState()
+    forcedState.time = { absoluteMonth = 8, month = 8, year = 1 }
+    forcedState.activeAnomalies.waist = {
+        part = "腰部", level = 3, remainingMonths = 2, diagnosed = false,
+    }
+    local forcedLedger = NewLedger()
+    forcedLedger.facts = {}
+    local forcedEvent = MonthEngine.SelectBodyEventForTest(forcedState, forcedLedger, 100, 1)
+    assert(forcedEvent.id == "waist_level_3_training_block",
+        "waist level three must bypass the random roll and force a training block event")
+
+    local hospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    hospitalState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    UnifiedState.ApplyAbnormalPart(hospitalState, hospitalState.currentLedger, "test_anomaly", {
+        partId = "knee", label = "膝部", level = 2, duration = 2,
+    })
+    local hospitalLocations = HealthLocationEngine.GenerateMonth(hospitalState, hospitalState.currentLedger)
+    assert(hospitalLocations[2].name == "医院", "undiagnosed anomalies must open the hospital first")
+    assert(hospitalLocations[2].event.id == "hospital_diagnosis")
+    local hospitalLive = UnifiedState.Ensure(hospitalState)
+    local beforeDiagnosis = {
+        health = hospitalLive.health, energy = hospitalLive.energy, stress = hospitalLive.stress,
+    }
+    HealthLocationEngine.Resolve(hospitalState, "ACTIVITY", "diagnose_anomalies")
+    assert(hospitalState.activeAnomalies.knee.diagnosed == true)
+    assert(hospitalLive.health == beforeDiagnosis.health
+        and hospitalLive.energy == beforeDiagnosis.energy
+        and hospitalLive.stress == beforeDiagnosis.stress,
+        "diagnosis must not directly change live-state values")
+
+    local deferredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    UnifiedState.ApplyAbnormalPart(deferredState, NewLedger(), "test_anomaly", {
+        partId = "wrist", label = "手腕", level = 1, duration = 1,
+    })
+    UnifiedState.DeferDiagnosis(deferredState)
+    assert(not BodyData.AnomalySummary(deferredState).hospitalAvailable)
+    deferredState.time.absoluteMonth = 3
+    deferredState.time.month = 3
+    assert(BodyData.AnomalySummary(deferredState).hospitalAvailable,
+        "hospital prompt must return after one full cooldown month")
+
+    local rehabState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    rehabState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    UnifiedState.ApplyAbnormalPart(rehabState, rehabState.currentLedger, "test_anomaly", {
+        partId = "knee", label = "膝部", level = 2, duration = 2,
+    })
+    UnifiedState.DiagnoseAllAnomalies(rehabState)
+    local rehabLocations = HealthLocationEngine.GenerateMonth(rehabState, rehabState.currentLedger)
+    assert(rehabLocations[2].name == "康复室", "diagnosed anomalies must open rehabilitation handling")
+    assert(rehabLocations[2].event.id == "rehabilitation_treatment")
     assert(BodyImpressions.GetBodyTypeLabel({
         muscleScore = 12, fatScore = 18, bodySizeScore = 20, bellyFatScore = 20,
     }, "female") == "皮包骨")

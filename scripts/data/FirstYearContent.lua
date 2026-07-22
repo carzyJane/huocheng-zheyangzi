@@ -29,47 +29,6 @@ for _, event in ipairs(FirstYearContent.CareerEvents) do
     event.facts = { "CAREER_EVENT" }
 end
 
-FirstYearContent.BodyEvents = {
-    {
-        id = "shoulder_repetition_warning", month = 4, title = "肩部重复使用意见",
-        body = "肩部在推举后保留了一点存在感。它暂时没有要求停工。",
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 3 },
-            { type = "ABNORMAL_PART", partId = "shoulder", label = "肩部", level = 1, duration = 2 },
-        },
-    },
-    {
-        id = "knee_stair_warning", month = 7, title = "膝部对楼梯提出意见",
-        body = "你在实验楼和健身房之间反复移动。膝部开始要求行程说明。",
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.health", delta = -1 },
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
-            { type = "ABNORMAL_PART", partId = "knee", label = "膝部", level = 2, duration = 2 },
-        },
-    },
-    {
-        id = "wrist_keyboard_warning", month = 10, title = "手腕工作内容发生重叠",
-        body = "键盘、手机和器械共同使用了同一只手腕。排班未经过本人批准。",
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 4 },
-            { type = "ABNORMAL_PART", partId = "wrist", label = "手腕", level = 1, duration = 2 },
-        },
-    },
-}
-
-for _, event in ipairs(FirstYearContent.BodyEvents) do
-    event.kind = "FIXED"
-    event.category = "body"
-    event.status = "观察中"
-    event.conditions = {
-        { type = "YEAR_EQUALS", value = 1 },
-        { type = "MONTH_EQUALS", value = event.month },
-    }
-    event.facts = { "BODY_EVENT" }
-end
-
 local function LinWenChoice(id, text, trust, result, extraEffects)
     local effects = {
         { type = "ADD_RELATION", npcId = "lin_wen", key = "trust", value = trust },

@@ -81,6 +81,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
 
         activeAnomalies = {},
+        diagnosisHistory = {},
         stateHistory = {},
 
         bodyShapeScores = {

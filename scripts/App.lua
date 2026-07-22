@@ -118,6 +118,30 @@ local function Render()
             Save()
             Render()
         end,
+        onDiagnoseAnomalies = function()
+            if UnifiedState.DiagnoseAllAnomalies(
+                state_, state_.currentLedger, "hospital_diagnosis"
+            ) then
+                local ledger = state_.currentLedger
+                if ledger and not ledger.healthLocationHandledId and not ledger.settlement then
+                    ledger.healthLocations = nil
+                    HealthLocationEngine.GenerateMonth(state_, ledger)
+                end
+                SyncSceneObservationState()
+                Save()
+                Render()
+            end
+        end,
+        onDeferDiagnosis = function()
+            UnifiedState.DeferDiagnosis(state_)
+            local ledger = state_.currentLedger
+            if ledger and not ledger.healthLocationHandledId and not ledger.settlement then
+                ledger.healthLocations = nil
+                HealthLocationEngine.GenerateMonth(state_, ledger)
+            end
+            Save()
+            Render()
+        end,
         onProfileTabChange = function(tabId)
             state_.profileTabId = tabId
             state_.profileNpcId = nil

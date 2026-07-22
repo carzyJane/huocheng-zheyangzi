@@ -1,0 +1,147 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local BodyData = require("simulation.BodyData")
+
+local BodyAnomalyPanel = {}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+function BodyAnomalyPanel.BuildModal(callbacks)
+    local modal = UI.Modal {
+        title = "医院确认",
+        size = "sm",
+        isOpen = false,
+        closeOnOverlay = true,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 10,
+        children = {
+            Label("要不去医院看看？", { fontSize = 16 }),
+            Label("检查会确认不舒服的具体部位和程度，但不会直接恢复健康或缩短异常时间。", {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }),
+        },
+    }
+    modal:SetFooter(UI.Panel {
+        width = "100%",
+        flexDirection = "row",
+        justifyContent = "space-between",
+        gap = 10,
+        children = {
+            UI.Button {
+                text = "再观察一阵",
+                flexGrow = 1,
+                height = 36,
+                fontSize = 10,
+                backgroundColor = Theme.surface,
+                textColor = Theme.text,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                onClick = function()
+                    modal:Close()
+                    callbacks.onDeferDiagnosis()
+                end,
+            },
+            UI.Button {
+                text = "去检查一下",
+                flexGrow = 1,
+                height = 36,
+                fontSize = 10,
+                backgroundColor = Theme.header,
+                textColor = Theme.textOnDark,
+                borderWidth = 1,
+                borderColor = Theme.accent,
+                borderRadius = 0,
+                onClick = function()
+                    modal:Close()
+                    callbacks.onDiagnoseAnomalies()
+                end,
+            },
+        },
+    })
+    return modal
+end
+
+function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
+    local summary = BodyData.AnomalySummary(state)
+    local children = {
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            children = {
+                Label("身体异常", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }),
+                Label(summary.title, {
+                    fontSize = 11,
+                    fontColor = summary.state == "CLEAR" and Theme.success
+                        or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text),
+                }),
+            },
+        },
+    }
+
+    if summary.state == "UNDIAGNOSED" then
+        if summary.hospitalAvailable then
+            table.insert(children, UI.Panel {
+                width = "100%",
+                minHeight = 28,
+                justifyContent = "center",
+                borderLeftWidth = 2,
+                borderLeftColor = Theme.accentDark,
+                cursor = "pointer",
+                onClick = function() onOpenHospital() end,
+                children = {
+                    Label("要不去医院看看？  →", { fontSize = 10, fontColor = Theme.accentDark }),
+                },
+            })
+        else
+            table.insert(children, Label("本月决定继续观察。医院提示将在之后再次出现。", {
+                fontSize = 9, fontColor = Theme.disabled,
+            }))
+        end
+    elseif summary.state == "DIAGNOSED" then
+        for index = 1, math.min(2, #summary.anomalies) do
+            local anomaly = summary.anomalies[index]
+            table.insert(children, UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                children = {
+                    Label(string.format("%s  Lv.%d", anomaly.part, anomaly.level), {
+                        flexGrow = 1,
+                        fontSize = 11,
+                    }),
+                    Label(anomaly.levelLabel, { fontSize = 10, fontColor = Theme.muted }),
+                },
+            })
+        end
+        if #summary.anomalies > 2 then
+            table.insert(children, Label(string.format("另有 %d 项，详情请点击场景人物查看。", #summary.anomalies - 2), {
+                fontSize = 9,
+                fontColor = Theme.disabled,
+            }))
+        end
+    end
+
+    return UI.Panel {
+        width = "100%",
+        paddingTop = 7,
+        marginTop = 5,
+        gap = 5,
+        borderTopWidth = 1,
+        borderTopColor = Theme.line,
+        children = children,
+    }
+end
+
+return BodyAnomalyPanel

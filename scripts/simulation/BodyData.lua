@@ -7,10 +7,14 @@ function BodyData.Current(state)
     UnifiedState.Ensure(state)
     local painLabel = "暂无公开异常"
     local strongest = nil
+    local hasUndiagnosed = false
     for _, part in pairs(state.activeAnomalies) do
+        if not part.diagnosed then hasUndiagnosed = true end
         if not strongest or part.level > strongest.level then strongest = part end
     end
-    if strongest then
+    if hasUndiagnosed then
+        painLabel = "有些不舒服，具体情况尚未确认"
+    elseif strongest then
         painLabel = strongest.part .. "：" .. UnifiedState.AbnormalPartLabel(strongest.level)
     end
 
@@ -18,6 +22,42 @@ function BodyData.Current(state)
         currentPainAreas = painLabel,
         currentBodyComment = UnifiedState.BodySummary(state),
     }
+end
+
+function BodyData.AnomalySummary(state)
+    UnifiedState.Ensure(state)
+    local anomalies = {}
+    local hasUndiagnosed = false
+    for id, anomaly in pairs(state.activeAnomalies or {}) do
+        if not anomaly.diagnosed then hasUndiagnosed = true end
+        table.insert(anomalies, {
+            id = id,
+            part = anomaly.part or id,
+            level = anomaly.level or 1,
+            levelLabel = UnifiedState.AbnormalPartLabel(anomaly.level or 1),
+            remainingMonths = anomaly.remainingMonths or 1,
+            sourceEventId = anomaly.sourceEventId,
+            diagnosed = anomaly.diagnosed == true,
+            diagnosedMonth = anomaly.diagnosedMonth,
+        })
+    end
+    table.sort(anomalies, function(a, b)
+        if a.level == b.level then return a.part < b.part end
+        return a.level > b.level
+    end)
+    if #anomalies == 0 then
+        return { state = "CLEAR", title = "身体无碍", anomalies = {} }
+    end
+    if hasUndiagnosed then
+        return {
+            state = "UNDIAGNOSED",
+            title = "有些不舒服",
+            action = UnifiedState.HospitalPromptAvailable(state) and "要不去医院看看？" or nil,
+            hospitalAvailable = UnifiedState.HospitalPromptAvailable(state),
+            anomalies = anomalies,
+        }
+    end
+    return { state = "DIAGNOSED", title = "", anomalies = anomalies }
 end
 
 function BodyData.Profile(state)

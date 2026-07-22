@@ -1,4 +1,5 @@
 local UnifiedState = require("core.UnifiedState")
+local Definitions = require("data.Definitions")
 
 local MonthlyScene = {}
 
@@ -6,9 +7,11 @@ local ASSET_ROOT = "image/ui/scene/"
 
 local OBSERVATIONS = {
     character = {
-        neutral = "[ 本人观察 ]<br>身体仍可训练。是否应该训练，系统不代为决定。",
-        tired = "[ 本人观察 ]<br>你今天坐得比练得久。身体正在等待工作结束的正式通知。",
-        waist_pain = "[ 本人观察 ]<br>腰部仍在提交意见。该意见不具备自动否决权。",
+        unwell = "[ 本人观察 ]<br>身体存在明确不适。具体部位仍需逐项确认。",
+        exhausted = "[ 本人观察 ]<br>耗竭。身体已经很难继续维持当前节奏。",
+        tired = "[ 本人观察 ]<br>疲惫。最近的恢复开始跟不上消耗。",
+        neutral = "[ 本人观察 ]<br>状态一般。没有明显异常，也谈不上精力充沛。",
+        energetic = "[ 本人观察 ]<br>状态良好。身体目前有足够的恢复余量。",
         empty = "[ 本人观察 ]<br>你已经有一段时间没有稳定出现。凳子对此表示理解。",
     },
     equipment = {
@@ -64,29 +67,52 @@ local function LatestVisits(state)
     return nil
 end
 
-local function ConsecutiveAbsentMonths(state)
-    local count = 0
-    for index = #(state.history or {}), 1, -1 do
-        local training = state.history[index].training
-        local visits = training and (training.actualVisits or training.gymVisits) or 0
-        if visits > 0 then break end
-        count = count + 1
-    end
-    return count
-end
-
 local function ResolveCharacter(state)
     local live = UnifiedState.Ensure(state)
-    if next(state.activeAnomalies) then
-        return "waist_pain", "character-waist-pain.png"
-    end
-    if ConsecutiveAbsentMonths(state) >= 2 then
+    local ledger = state.currentLedger
+    local training = ledger and ledger.training
+    local trainingDecisionCompleted = training ~= nil and ledger.settlement ~= nil
+    local thisMonthGymVisits = training
+        and (training.actualVisits or training.gymVisits or 0)
+        or nil
+    if trainingDecisionCompleted and thisMonthGymVisits == 0 then
         return "empty", "character-empty.png"
     end
-    if live.stress >= 60 or live.energy < 40 or live.health < 50 then
+    if next(state.activeAnomalies or {}) then
+        return "unwell", "character-unwell.png"
+    end
+
+    local health = live.health
+    local energy = live.energy
+    local stress = live.stress
+    local isExhausted = energy <= 15
+        or health <= 25
+        or stress >= 85
+        or (health < 45 and energy < 30 and stress >= 70)
+    if isExhausted then
+        return "exhausted", "character-exhausted.png"
+    end
+
+    local warningCount = 0
+    if health < 50 then warningCount = warningCount + 1 end
+    if energy < 40 then warningCount = warningCount + 1 end
+    if stress >= 60 then warningCount = warningCount + 1 end
+    local isTired = energy < 30
+        or health < 40
+        or stress >= 75
+        or warningCount >= 2
+    if isTired then
         return "tired", "character-tired.png"
     end
+
+    if health >= 70 and energy >= 60 and stress < 45 then
+        return "energetic", "character-energetic.png"
+    end
     return "neutral", "character-neutral.png"
+end
+
+function MonthlyScene.ResolveCharacterState(state)
+    return ResolveCharacter(state)
 end
 
 local function ResolveEquipment(state)
@@ -109,32 +135,55 @@ local function ResolveWindow(month)
     return "sunny", "window-sunny.png"
 end
 
+local function EventTitle(sourceEventId)
+    for _, event in ipairs(Definitions.BodyEvents or {}) do
+        if event.id == sourceEventId then return event.title end
+    end
+    for _, event in ipairs(Definitions.BodyFollowupEvents or {}) do
+        if event.id == sourceEventId then return event.title end
+    end
+    return sourceEventId or "未记录"
+end
+
 function MonthlyScene.Resolve(state)
     local characterVariant, characterAsset = ResolveCharacter(state)
     local equipmentVariant, equipmentAsset = ResolveEquipment(state)
     local windowVariant, windowAsset = ResolveWindow(state.time.month)
     local narrationIndex = ((state.time.month - 1) % #DEFAULT_NARRATIONS) + 1
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
-    local characterObservation = "[ 本人观察 ]<br>身体暂未提交正式异议。"
+    local characterObservation = OBSERVATIONS.character[characterVariant]
     local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
     if state.currentLedger and state.currentLedger.responseEvent
         and tostring(state.currentLedger.responseEvent.id):match("^lin_wen_") then
         equipmentObservation = "[ 场馆观察 ]<br>林稳今天来过。最小的杠铃片获得了额外清洁。"
     end
     local strongest = nil
+    local hasUndiagnosed = false
+    local diagnosedAnomalies = {}
     for _, anomaly in pairs(state.activeAnomalies or {}) do
+        if not anomaly.diagnosed then hasUndiagnosed = true end
+        if anomaly.diagnosed then table.insert(diagnosedAnomalies, anomaly) end
         if not strongest or anomaly.level > strongest.level then strongest = anomaly end
     end
-    if strongest then
-        local source = strongest.sourceEventId == "choice:train_as_planned"
-            and "你曾在不适出现后继续完成原计划。"
-            or "本月发生的事项仍在身体上保留记录。"
-        characterObservation = string.format(
-            "[ 本人观察 ]<br>%s%s。<br>来源：%s",
-            strongest.part,
-            UnifiedState.AbnormalPartLabel(strongest.level),
-            source
-        )
+    if characterVariant == "unwell" and hasUndiagnosed then
+        characterObservation = "[ 本人观察 ]<br>最近身体有些地方不太舒服。<br>具体情况还没有确认。"
+    elseif characterVariant == "unwell" and strongest then
+        table.sort(diagnosedAnomalies, function(a, b)
+            if a.level == b.level then return a.part < b.part end
+            return a.level > b.level
+        end)
+        local lines = { "[ 本人观察 ]" }
+        for _, anomaly in ipairs(diagnosedAnomalies) do
+            table.insert(lines, string.format(
+                "%s：Lv.%d %s。来源：%s。剩余约 %d 个月。",
+                anomaly.part,
+                anomaly.level,
+                UnifiedState.AbnormalPartLabel(anomaly.level),
+                EventTitle(anomaly.sourceEventId),
+                anomaly.remainingMonths or 1
+            ))
+        end
+        characterObservation = table.concat(lines, "<br>")
     end
 
     return {

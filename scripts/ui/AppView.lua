@@ -12,6 +12,7 @@ local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
 local HealthLocationsPage = require("ui.HealthLocationsPage")
+local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 
 local AppView = {}
 
@@ -413,7 +414,7 @@ local function BuildPixelScenePanel(state, callbacks)
     }
 end
 
-local function BuildLiveStatus(state)
+local function BuildLiveStatus(state, anomalySummary)
     local live = UnifiedState.Ensure(state)
     local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
@@ -455,6 +456,7 @@ local function BuildLiveStatus(state)
             },
         })
     end
+    table.insert(children, anomalySummary)
     return UI.Panel {
         width = "100%",
         paddingHorizontal = 12,
@@ -981,7 +983,7 @@ local function BuildAnnualReportPage(state, callbacks)
     }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end
 
-local function BuildMonthPage(state, callbacks)
+local function BuildMonthPage(state, callbacks, buildAnomalySummary)
     if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN") and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
     end
@@ -1000,13 +1002,13 @@ local function BuildMonthPage(state, callbacks)
     if state.phase == "MONTH_RESULT" then
         return {
             BuildPixelScenePanel(state, callbacks),
-            BuildLiveStatus(state),
+            BuildLiveStatus(state, buildAnomalySummary()),
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state) }
+    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state, buildAnomalySummary()) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -1021,7 +1023,7 @@ local function BuildMonthPage(state, callbacks)
     return children
 end
 
-local function BuildProfilePage(state, callbacks)
+local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local npcConfigs = {
         lin_wen = { name = "林稳", code = "NPC-001", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
     }
@@ -1078,6 +1080,8 @@ local function BuildProfilePage(state, callbacks)
                 onClick = function(self) callbacks.onNavigate("MONTH") end,
             },
             Divider(Theme.lineStrong),
+            buildAnomalySummary(),
+            Divider(Theme.line),
             Label("身体印象", { fontSize = 10, fontColor = Theme.info }),
             ImpressionRow("体型", impressions.bodyType),
             ImpressionRow("力量", impressions.strength),
@@ -1312,8 +1316,32 @@ local function BuildArchiveNavigation(state, callbacks)
         { id = "PROFILE", label = "[本人]" },
     }
     local children = {}
+    local ledger = state.currentLedger
+    local hasPendingLocation = ledger
+        and ledger.settlement == nil
+        and ledger.healthLocationHandledId == nil
+        and ledger.healthLocationsAutoSettled ~= true
+        and #(ledger.healthLocations or {}) > 0
     for _, page in ipairs(pages) do
         local active = state.currentPage == page.id
+        local pageChildren = {
+            Label(page.label, {
+                fontSize = 13,
+                fontColor = active and Theme.textOnDark or Theme.muted,
+            }),
+        }
+        if page.id == "LOCATIONS" and hasPendingLocation then
+            table.insert(pageChildren, UI.Panel {
+                position = "absolute",
+                right = 7,
+                top = 5,
+                width = 14,
+                height = 14,
+                backgroundImage = "image/ui/observation-icons/alert-circle.png",
+                backgroundFit = "fill",
+                pointerEvents = "none",
+            })
+        end
         table.insert(children, UI.Panel {
             flexGrow = 1,
             height = 48,
@@ -1322,12 +1350,7 @@ local function BuildArchiveNavigation(state, callbacks)
             borderTopWidth = active and 2 or 1,
             borderTopColor = active and Theme.accent or Theme.line,
             backgroundColor = active and Theme.header or Theme.background,
-            children = {
-                Label(page.label, {
-                    fontSize = 13,
-                    fontColor = active and Theme.textOnDark or Theme.muted,
-                }),
-            },
+            children = pageChildren,
             onClick = function(self)
                 callbacks.onNavigate(page.id)
             end,
@@ -1354,12 +1377,18 @@ function AppView.Build(state, callbacks)
 
     local pageChildren = nil
     local pageOverlay = nil
+    local hospitalModal = BodyAnomalyPanel.BuildModal(callbacks)
+    local function BuildAnomalySummary()
+        return BodyAnomalyPanel.BuildSummary(state, function() hospitalModal:Open() end)
+    end
     if state.currentPage == "LOCATIONS" then
         pageChildren, pageOverlay = HealthLocationsPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
-        pageChildren = BuildProfilePage(state, callbacks)
+        pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
+        pageOverlay = hospitalModal
     else
-        pageChildren = BuildMonthPage(state, callbacks)
+        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary)
+        pageOverlay = hospitalModal
     end
     if state.currentPage ~= "LOCATIONS" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
@@ -1431,7 +1460,7 @@ function AppView.Build(state, callbacks)
                     },
                 },
             },
-            pageOverlay or nextYearPlanModal,
+            nextYearPlanModal or pageOverlay,
         },
     }
 end

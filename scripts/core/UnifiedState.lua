@@ -23,6 +23,11 @@ function UnifiedState.Ensure(state)
         stress = state.playerStats and state.playerStats.stress or state.visibleState and state.visibleState.stress or 35,
     }
     state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
+    for _, anomaly in pairs(state.activeAnomalies) do
+        anomaly.diagnosed = anomaly.diagnosed == true
+        if not anomaly.diagnosed then anomaly.diagnosedMonth = nil end
+    end
+    state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
     state.npcRelations = state.npcRelations or {}
     local retiredNpcId = "lin_" .. "lan"
@@ -180,13 +185,15 @@ function UnifiedState.BeginMonth(state)
             stress = current.stress,
         },
     }
+    local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
     for key, part in pairs(state.activeAnomalies) do
-        if part.remainingMonths and current.stress < 80 then
+        local mayProgress = not part.createdMonth or currentMonth > part.createdMonth + 1
+        if mayProgress and part.remainingMonths and current.stress < 80 then
             part.remainingMonths = part.remainingMonths - 1
         end
         if part.remainingMonths and part.remainingMonths <= 0 then
             state.activeAnomalies[key] = nil
-        elseif current.stress < 60 then
+        elseif mayProgress and current.stress < 60 then
             part.level = math.max(1, (part.level or 1) - 1)
         end
     end
@@ -237,14 +244,89 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
     local beforePart = state.activeAnomalies[key]
     local before = beforePart and beforePart.level or 0
     local after = Clamp(math.max(before, effect.level or 1), 0, 4)
+    local wasDiagnosed = beforePart and beforePart.diagnosed == true
+    local storedSourceId = effect.sourceEventId or sourceId
+    local createdMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
     state.activeAnomalies[key] = {
         part = effect.label or effect.part or key,
         level = after,
-        sourceEventId = sourceId,
+        sourceEventId = storedSourceId,
         remainingMonths = effect.duration or effect.remainingMonths or 1,
+        diagnosed = wasDiagnosed,
+        diagnosedMonth = wasDiagnosed and beforePart.diagnosedMonth or nil,
+        createdMonth = createdMonth,
     }
     RecordChange(ledger, sourceId, "activeAnomalies." .. key, before, after - before, after)
     UnifiedState.SyncLegacy(state)
+end
+
+function UnifiedState.DiagnoseAllAnomalies(state, ledger, sourceId)
+    UnifiedState.Ensure(state)
+    local diagnosedMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local changed = false
+    for _, anomaly in pairs(state.activeAnomalies) do
+        if not anomaly.diagnosed then
+            anomaly.diagnosed = true
+            anomaly.diagnosedMonth = diagnosedMonth
+            changed = true
+        end
+    end
+    if changed then
+        state.diagnosisHistory = state.diagnosisHistory or {}
+        local entry = {
+            month = diagnosedMonth,
+            sourceEventId = sourceId or "hospital_check",
+        }
+        table.insert(state.diagnosisHistory, entry)
+        if ledger then
+            ledger.diagnosisDecision = entry
+            ledger.facts = ledger.facts or {}
+            ledger.facts.BODY_ANOMALY_DIAGNOSED = (ledger.facts.BODY_ANOMALY_DIAGNOSED or 0) + 1
+        end
+    end
+    return changed
+end
+
+function UnifiedState.HospitalPromptAvailable(state)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    return now > (state.hospitalPromptCooldownUntil or -1)
+end
+
+function UnifiedState.DeferDiagnosis(state)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    state.hospitalPromptCooldownUntil = now + 1
+end
+
+function UnifiedState.AdjustAnomaly(state, ledger, sourceId, partId, options)
+    UnifiedState.Ensure(state)
+    local anomaly = state.activeAnomalies[partId]
+    if not anomaly then return false end
+    options = options or {}
+    local before = anomaly.level or 1
+    local beforeMonths = anomaly.remainingMonths or 1
+    anomaly.level = Clamp(before + (options.levelDelta or 0), 0, 4)
+    if options.resetMonths then
+        anomaly.remainingMonths = options.resetMonths
+        anomaly.createdMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    else
+        anomaly.remainingMonths = (anomaly.remainingMonths or 1) + (options.monthsDelta or 0)
+    end
+    if anomaly.level ~= before then
+        RecordChange(
+            ledger, sourceId, "activeAnomalies." .. partId,
+            before, anomaly.level - before, anomaly.level
+        )
+    end
+    if anomaly.remainingMonths ~= beforeMonths then
+        RecordChange(
+            ledger, sourceId, "activeAnomalies." .. partId .. ".remainingMonths",
+            beforeMonths, anomaly.remainingMonths - beforeMonths, anomaly.remainingMonths
+        )
+    end
+    if anomaly.level <= 0 or anomaly.remainingMonths <= 0 then
+        state.activeAnomalies[partId] = nil
+    end
+    return true
 end
 
 
@@ -261,12 +343,18 @@ function UnifiedState.ApplyGlobalRules(state, ledger, sourceId, tags)
         if live.energy < 20 then
             UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_energy", "liveState.health", -4)
             for key, anomaly in pairs(state.activeAnomalies) do
-                UnifiedState.ApplyAbnormalPart(state, ledger, sourceId .. ":low_energy", {
-                    partId = key,
-                    label = anomaly.part,
-                    level = math.min(4, (anomaly.level or 1) + 1),
-                    duration = anomaly.remainingMonths,
-                })
+                local before = anomaly.level or 1
+                anomaly.level = Clamp(before + 1, 1, 4)
+                if anomaly.level ~= before then
+                    RecordChange(
+                        ledger,
+                        sourceId .. ":low_energy",
+                        "activeAnomalies." .. key,
+                        before,
+                        anomaly.level - before,
+                        anomaly.level
+                    )
+                end
             end
         elseif live.energy < 40 then
             UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_energy", "liveState.health", -2)

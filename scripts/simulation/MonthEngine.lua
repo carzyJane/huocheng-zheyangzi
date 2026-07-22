@@ -17,6 +17,27 @@ local function Round(value, digits)
 end
 
 local function CopyEvent(event)
+    local choices = nil
+    if event.choices then
+        choices = {}
+        for _, choice in ipairs(event.choices) do
+            local effects = {}
+            for _, effect in ipairs(choice.effects or {}) do
+                local effectCopy = {}
+                for key, value in pairs(effect) do effectCopy[key] = value end
+                if effectCopy.type == "ABNORMAL_PART" then effectCopy.sourceEventId = event.id end
+                table.insert(effects, effectCopy)
+            end
+            local choiceCopy = {}
+            for key, value in pairs(choice) do choiceCopy[key] = value end
+            choiceCopy.effects = effects
+            if choice.resultText then
+                choiceCopy.resultText = {}
+                for _, line in ipairs(choice.resultText) do table.insert(choiceCopy.resultText, line) end
+            end
+            table.insert(choices, choiceCopy)
+        end
+    end
     return {
         id = event.id,
         kind = event.kind,
@@ -26,11 +47,16 @@ local function CopyEvent(event)
         body = event.body,
         status = event.status,
         handling = event.handling,
-        choices = event.choices,
+        choices = choices,
         relevantStatusKeys = event.relevantStatusKeys,
         decisionSignalKeys = event.decisionSignalKeys,
         againstBodyAdviceChoiceIds = event.againstBodyAdviceChoiceIds,
         effects = event.effects,
+        bodyEventType = event.bodyEventType,
+        partId = event.partId,
+        cooldownMonths = event.cooldownMonths,
+        partCooldownMonths = event.partCooldownMonths,
+        baseWeight = event.baseWeight,
     }
 end
 
@@ -79,16 +105,13 @@ local function SelectFixedEvents(state, ledger)
 
     local selected = {}
     local careerEvent = nil
-    local bodyEvent = nil
     local otherEvents = {}
     for _, event in ipairs(eligible) do
         if event.category == "career" and not careerEvent then careerEvent = event
-        elseif event.category == "body" and not bodyEvent then bodyEvent = event
         else table.insert(otherEvents, event) end
     end
     local ordered = {}
     if careerEvent then table.insert(ordered, careerEvent) end
-    if bodyEvent then table.insert(ordered, bodyEvent) end
     local shuffled = Shuffle(otherEvents)
     if #ordered < 2 and shuffled[1] then table.insert(ordered, shuffled[1]) end
     for _, event in ipairs(ordered) do
@@ -100,6 +123,169 @@ local function SelectFixedEvents(state, ledger)
         UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
     end
     return selected
+end
+
+function MonthEngine.BodyEventChance(state)
+    UnifiedState.Ensure(state)
+    local anomalyCount = 0
+    for _ in pairs(state.activeAnomalies or {}) do anomalyCount = anomalyCount + 1 end
+    local chance = anomalyCount == 0 and 10 or (anomalyCount == 1 and 18 or 26)
+    return math.min(30, chance)
+end
+
+local function SelectBodyEvent(state, ledger, roll, eventIndex)
+    if ledger.bodyEventChecked then return nil end
+    ledger.bodyEventChecked = true
+    local waist = state.activeAnomalies and state.activeAnomalies.waist
+    if waist and (waist.level or 1) >= 3 then
+        ledger.bodyEventChance = MonthEngine.BodyEventChance(state)
+        ledger.bodyEventRoll = 0
+        ledger.bodyEventForced = true
+        EffectExecutor.AddFact(ledger, "BODY_EVENT")
+        local forcedEvent = CopyEvent(Definitions.WaistBlockEvent)
+        if waist.diagnosed then
+            forcedEvent.body = string.format("腰部异常达到 Lv.%d。本月无法前往健身房。", waist.level)
+        else
+            forcedEvent.body = "身体不适已经影响到本月训练。要不去医院看看？"
+        end
+        return forcedEvent
+    end
+
+    local chance = MonthEngine.BodyEventChance(state)
+    ledger.bodyEventChance = chance
+    ledger.bodyEventRoll = roll or math.random(1, 100)
+    if ledger.bodyEventRoll > chance then return nil end
+
+    local function AbsoluteMonth(entry)
+        if entry.absoluteMonth then return entry.absoluteMonth end
+        return ((entry.year or 1) - 1) * 12 + (entry.month or 1)
+    end
+
+    local function OnCooldown(event)
+        local now = state.time.absoluteMonth
+        for index = #(state.history or {}), 1, -1 do
+            local previous = state.history[index]
+            local response = previous.responseEvent
+            local elapsed = now - AbsoluteMonth(previous)
+            if response and response.id == event.id and elapsed <= (event.cooldownMonths or 3) then
+                return true
+            end
+            if event.partId and response and response.partId == event.partId
+                and elapsed <= (event.partCooldownMonths or 2) then
+                return true
+            end
+            if elapsed > math.max(event.cooldownMonths or 3, event.partCooldownMonths or 2) then break end
+        end
+        return false
+    end
+
+    local function ContextAllowed(event)
+        if not event.contexts then return true end
+        for _, category in ipairs(event.contexts) do
+            if state.identity and state.identity.category == category then return true end
+        end
+        return false
+    end
+
+    local live = UnifiedState.Ensure(state)
+    local candidates = {}
+    local function AddCandidate(event, weight)
+        if not OnCooldown(event) and ContextAllowed(event) then
+            table.insert(candidates, { event = event, weight = weight or event.baseWeight or 10 })
+        end
+    end
+    for _, event in ipairs(Definitions.BodyEvents or {}) do
+        local weight = event.baseWeight or 10
+        local boost = event.boost
+        if boost and ((boost.energyBelow and live.energy < boost.energyBelow)
+            or (boost.healthBelow and live.health < boost.healthBelow)
+            or (boost.stressAtLeast and live.stress >= boost.stressAtLeast)) then
+            weight = weight + 8
+        end
+        AddCandidate(event, weight)
+    end
+
+    local highestId, highest = nil, nil
+    local levelOneId, levelOne = nil, nil
+    local activeAnomalyCount = 0
+    for id, anomaly in pairs(state.activeAnomalies or {}) do
+        activeAnomalyCount = activeAnomalyCount + 1
+        if not highest or (anomaly.level or 1) > (highest.level or 1) then
+            highestId, highest = id, anomaly
+        end
+        if (anomaly.level or 1) == 1 and (anomaly.remainingMonths or 0) >= 1 then
+            levelOneId, levelOne = id, anomaly
+        end
+    end
+    if highest then
+        for _, event in ipairs(Definitions.BodyFollowupEvents or {}) do
+            if event.id == "existing_anomaly_warning" and (highest.level or 1) >= 2 then
+                AddCandidate(event)
+            elseif event.id == "anomaly_compensation_warning" and activeAnomalyCount < 4 then
+                AddCandidate(event)
+            elseif event.id == "anomaly_false_recovery" and levelOne then
+                AddCandidate(event)
+            end
+        end
+    end
+    local fatigueEligible = live.energy <= 20 or live.health <= 30 or live.stress >= 85
+    if not fatigueEligible then
+        local consecutiveBadMonths = 0
+        for index = #(state.history or {}), math.max(1, #(state.history or {}) - 1), -1 do
+            local summary = state.history[index].liveStateSummary
+            if summary and (summary.lowestEnergy < 30 or summary.averageHealth < 40
+                or summary.highestStress >= 75) then
+                consecutiveBadMonths = consecutiveBadMonths + 1
+            else
+                break
+            end
+        end
+        fatigueEligible = consecutiveBadMonths >= 2
+    end
+    if fatigueEligible then AddCandidate(Definitions.FatigueBodyEvent) end
+
+    local eligible = candidates
+    if #eligible == 0 then return nil end
+
+    local selected
+    if eventIndex then
+        selected = eligible[Clamp(eventIndex, 1, #eligible)].event
+    else
+        local totalWeight = 0
+        for _, candidate in ipairs(eligible) do totalWeight = totalWeight + candidate.weight end
+        local weightedRoll = math.random(1, totalWeight)
+        for _, candidate in ipairs(eligible) do
+            weightedRoll = weightedRoll - candidate.weight
+            if weightedRoll <= 0 then selected = candidate.event break end
+        end
+    end
+    if not selected then return nil end
+    local event = CopyEvent(selected)
+    event.facts = { "BODY_EVENT" }
+    if event.id == "existing_anomaly_warning" and highest then
+        event.targetAnomalyId = highestId
+        if highest.diagnosed then
+            event.body = string.format("%s的不适最近又出现了。它没有严重到阻止你行动，但也没有真的离开。", highest.part)
+        end
+    elseif event.id == "anomaly_false_recovery" and levelOne then
+        event.targetAnomalyId = levelOneId
+    elseif event.id == "anomaly_compensation_warning" then
+        local availableParts = {}
+        local labels = { shoulder = "肩部", knee = "膝部", wrist = "手腕", waist = "腰部" }
+        for partId, label in pairs(labels) do
+            if not state.activeAnomalies[partId] then
+                table.insert(availableParts, { partId = partId, label = label })
+            end
+        end
+        if #availableParts == 0 then return nil end
+        event.compensationPart = availableParts[math.random(1, #availableParts)]
+    end
+    EffectExecutor.AddFact(ledger, "BODY_EVENT")
+    return event
+end
+
+function MonthEngine.SelectBodyEventForTest(state, ledger, roll, eventIndex)
+    return SelectBodyEvent(state, ledger, roll, eventIndex)
 end
 
 local function SelectResponseEvent(state, ledger)
@@ -186,10 +372,11 @@ function MonthEngine.PrepareMonth(state)
     ledger.plannedSessions = CalculatePlannedSessions(state)
 
     ledger.events = SelectFixedEvents(state, ledger)
+    local bodyEvent = SelectBodyEvent(state, ledger)
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
-    ledger.responseEvent = SelectResponseEvent(state, ledger)
+    ledger.responseEvent = bodyEvent or SelectResponseEvent(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     HealthLocationEngine.GenerateMonth(state, ledger)
 
@@ -231,6 +418,12 @@ local function SimulateTraining(state, ledger)
     local context = ledger.context
     local preview = ledger.trainingPreview
     local availableWindows = math.random(preview.minimum, math.max(preview.minimum, preview.maximum))
+    local sessionMultiplier = ledger.trainingSessionMultiplier
+    if ledger.trainingBlocked then sessionMultiplier = 0 end
+    if sessionMultiplier ~= nil then
+        availableWindows = math.floor(availableWindows * Clamp(sessionMultiplier, 0, 1) + 0.5)
+    end
+    availableWindows = math.max(0, availableWindows + (ledger.trainingSessionDelta or 0))
     if ledger.facts.LOCATION_TRAINING_WINDOW_SPENT then
         availableWindows = math.max(0, availableWindows - 1)
     end
@@ -261,9 +454,9 @@ local function SimulateTraining(state, ledger)
         0,
         ordinaryWindows
     )
-    local decidedVisit = outcome.decidedVisit or 0
-    local decidedEffective = outcome.decidedEffectiveSession or 0
-    local decidedLight = outcome.decidedLightSession or 0
+    local decidedVisit = ledger.trainingBlocked and 0 or (outcome.decidedVisit or 0)
+    local decidedEffective = ledger.trainingBlocked and 0 or (outcome.decidedEffectiveSession or 0)
+    local decidedLight = ledger.trainingBlocked and 0 or (outcome.decidedLightSession or 0)
     local decidedMissed = outcome.decidedMissedWindow or 0
     local actualVisits = decidedVisit + ordinaryVisits
     local effectiveSessions = decidedEffective + ordinaryVisits
@@ -299,6 +492,8 @@ local function SimulateTraining(state, ledger)
             0,
             math.max(0, ledger.plannedSessions - actualVisits) - decidedMissed
         ),
+        blocked = ledger.trainingBlocked == true,
+        absenceReason = ledger.absenceReason,
     }
     if ledger.facts.HIGH_WORKLOAD then table.insert(ledger.training.interruptionReasons, "工作或研究负荷") end
     if ledger.facts.BROKEN_SLEEP then table.insert(ledger.training.interruptionReasons, "睡眠连续性") end
@@ -416,11 +611,11 @@ local function SettleMonth(state, ledger)
         energy = energyTotal / samples,
         stress = stressTotal / samples,
     }
-    local recoveryModifier = 1.0
+    local recoveryModifier = ledger.trainingGrowthModifier or 1.0
     if averages.energy < 40 or averages.stress >= 70 or averages.health < 50 then
-        recoveryModifier = 0.4
+        recoveryModifier = recoveryModifier * 0.4
     elseif averages.energy < 60 or averages.stress >= 40 then
-        recoveryModifier = 0.7
+        recoveryModifier = recoveryModifier * 0.7
     end
     local muscleDelta = (regularSessions * 0.06 + lightSessions * 0.03) * recoveryModifier
     local fatDelta = (regularSessions * -0.04 + lightSessions * -0.02) * recoveryModifier
@@ -578,7 +773,9 @@ local function CaptureVisibleState(state)
 end
 
 local PUBLIC_STATE_CHANGES = {
-    ["activeAnomalies.waist"] = { label = "腰部不适", category = "BODY" },
+    ["liveState.health"] = { label = "健康", category = "STATE" },
+    ["liveState.energy"] = { label = "精力", category = "STATE" },
+    ["liveState.stress"] = { label = "压力", category = "STATE" },
 }
 
 local function AddCount(changes, key, label, category, value)
@@ -611,14 +808,33 @@ local function AddDelta(changes, key, label, category, before, after)
 end
 
 local function AddRecordedStateChanges(changes, ledger, sourcePrefix, invertMatch)
+    local aggregated = {}
+    local order = {}
     for _, change in ipairs(ledger.statChanges or {}) do
         local matches = tostring(change.sourceEventId):sub(1, #sourcePrefix) == sourcePrefix
         if (matches and not invertMatch) or (invertMatch and not matches) then
             local display = PUBLIC_STATE_CHANGES[change.target]
             if display and change.delta ~= 0 then
-                AddDelta(changes, change.target, display.label, display.category, change.before, change.after)
+                if not aggregated[change.target] then
+                    aggregated[change.target] = {
+                        before = change.before,
+                        after = change.after,
+                        display = display,
+                    }
+                    table.insert(order, change.target)
+                else
+                    aggregated[change.target].after = change.after
+                end
             end
         end
+    end
+    for _, target in ipairs(order) do
+        if #changes >= 3 then break end
+        local entry = aggregated[target]
+        AddDelta(
+            changes, target, entry.display.label, entry.display.category,
+            entry.before, entry.after
+        )
     end
 end
 
@@ -658,6 +874,24 @@ local function UpdateLinWenRelationState(state)
     else
         relation.stage = "FAMILIAR_FACE"
     end
+end
+
+local function ApplyAnomalyChoiceOperation(state, ledger, event, choice)
+    if choice.dynamicAnomaly and event.compensationPart then
+        UnifiedState.ApplyAbnormalPart(state, ledger, "choice:" .. choice.id, {
+            partId = event.compensationPart.partId,
+            label = event.compensationPart.label,
+            level = choice.dynamicAnomaly.level,
+            duration = choice.dynamicAnomaly.duration,
+            sourceEventId = event.id,
+        })
+    end
+
+    local adjustment = choice.anomalyAdjustment
+    if not adjustment then return end
+    local targetId = event.targetAnomalyId
+    if not targetId then return end
+    UnifiedState.AdjustAnomaly(state, ledger, "choice:" .. choice.id, targetId, adjustment)
 end
 
 local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterChoice)
@@ -754,7 +988,23 @@ function MonthEngine.ResolveMonth(state, choiceId)
         local liveBefore = UnifiedState.Ensure(state)
         liveBefore = { health = liveBefore.health, energy = liveBefore.energy, stress = liveBefore.stress }
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
+        ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
+        ledger.trainingGrowthModifier = selected.trainingGrowthModifier
+        ledger.trainingSessionMultiplier = selected.trainingSessionMultiplier
+        ledger.trainingSessionDelta = selected.trainingSessionDelta
+        if selected.trainingBlocked then
+            ledger.trainingBlocked = true
+            ledger.absenceReason = selected.absenceReason
+        end
+        local waist = state.activeAnomalies and state.activeAnomalies.waist
+        if waist and (waist.level or 1) >= 3 then
+            ledger.trainingBlocked = true
+            ledger.absenceReason = "waist_injury_lv3"
+            ledger.waistTrainingBlockTriggered = true
+            ledger.selectedResultText = ledger.selectedResultText or {}
+            table.insert(ledger.selectedResultText, "身体不适已经影响到本月训练。本月训练被迫停止。")
+        end
         UnifiedState.RecordStateSnapshot(
             state,
             ledger,

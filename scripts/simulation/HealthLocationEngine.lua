@@ -33,10 +33,18 @@ local function FirstAnomaly(state)
                 part = anomaly.part or id,
                 level = anomaly.level or 1,
                 remainingMonths = anomaly.remainingMonths or 1,
+                diagnosed = anomaly.diagnosed == true,
             }
         end
     end
     return selected
+end
+
+local function HasUndiagnosedAnomaly(state)
+    for _, anomaly in pairs(state.activeAnomalies or {}) do
+        if not anomaly.diagnosed then return true end
+    end
+    return false
 end
 
 local function LoadLocation(state, live)
@@ -89,6 +97,57 @@ local function LoadLocation(state, live)
 end
 
 local function ActivityLocation(state, ledger, live, anomaly)
+    if anomaly and HasUndiagnosedAnomaly(state) then
+        if not UnifiedState.HospitalPromptAvailable(state) then
+            return {
+                id = "ACTIVITY", category = "ACTIVITY", name = "活动区", status = "异常观察中",
+                description = "身体仍有些不舒服。你决定这个月先不确认具体情况。",
+                signals = { "身体异常", "精力观察" },
+                impacts = { "健康", "精力", "训练成长" },
+                event = {
+                    title = "先把动作放轻一点",
+                    body = "具体情况仍未确认。至少今天可以决定，不再给它增加新的解释材料。",
+                    choices = {
+                        {
+                            id = "undiagnosed_light_activity", text = "只做轻量活动", direction = "健康小幅上升 / 成长降低",
+                            result = { "你完成了一些轻量活动。", "不舒服没有获得新的负担。" },
+                            effects = { { type = "STATE_DELTA", target = "liveState.health", delta = 1 } },
+                        },
+                        {
+                            id = "undiagnosed_rest", text = "今天休息", direction = "精力上升 / 本月训练减少",
+                            result = { "你决定今天休息。", "具体情况仍然没有确认。" },
+                            effects = { { type = "STATE_DELTA", target = "liveState.energy", delta = 2 } },
+                        },
+                    },
+                },
+                auto = { text = "身体的不舒服继续保持观察状态。", effects = {} },
+            }
+        end
+        return {
+            id = "ACTIVITY", category = "ACTIVITY", name = "医院", status = "建议前往",
+            description = "身体有些地方不太舒服，具体情况还没有确认。",
+            signals = { "身体异常", "情况未确认" },
+            impacts = { "身体异常", "后续处理" },
+            event = {
+                id = "hospital_diagnosis",
+                title = "要不去医院看看？",
+                body = "检查只负责确认发生了什么，不会当场把身体恢复成出厂状态。",
+                choices = {
+                    {
+                        id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
+                        result = { "你完成了检查。", "身体的不舒服终于获得了具体名称。" },
+                        effects = {}, diagnoseAnomalies = true,
+                    },
+                    {
+                        id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
+                        result = { "你决定再观察一阵。", "不舒服仍然存在，只是继续没有名字。" },
+                        effects = {}, deferDiagnosis = true,
+                    },
+                },
+            },
+            auto = { text = "医院没有被使用。身体的不舒服仍未确认。", effects = {} },
+        }
+    end
     if anomaly then
         return {
             id = "ACTIVITY", category = "ACTIVITY", name = "康复室", status = "建议前往",
@@ -97,6 +156,7 @@ local function ActivityLocation(state, ledger, live, anomaly)
             signals = { "身体异常", "训练受限" },
             impacts = { "健康", "身体异常", "训练成长" },
             event = {
+                id = "rehabilitation_treatment",
                 title = "身体提出修理申请",
                 body = string.format("%s目前仍有明确意见。康复师建议先恢复活动能力，再讨论英雄主义。", anomaly.part),
                 choices = {
@@ -269,13 +329,20 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local live = UnifiedState.Ensure(state)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     EffectExecutor.ApplyAll(choice.effects, state, ledger, "health_location:" .. locationId .. ":" .. choiceId)
+    local diagnosedNow = false
+    if choice.diagnoseAnomalies then
+        diagnosedNow = UnifiedState.DiagnoseAllAnomalies(
+            state, ledger, "hospital_diagnosis"
+        )
+    end
+    if choice.deferDiagnosis then UnifiedState.DeferDiagnosis(state) end
     if choice.reduceAnomaly then
         local anomaly = FirstAnomaly(state)
-        if anomaly and state.activeAnomalies[anomaly.id] then
-            local target = state.activeAnomalies[anomaly.id]
-            target.remainingMonths = math.max(0, (target.remainingMonths or 1) - 1)
-            target.level = math.max(0, (target.level or 1) - 1)
-            if target.remainingMonths <= 0 or target.level <= 0 then state.activeAnomalies[anomaly.id] = nil end
+        if anomaly then
+            UnifiedState.AdjustAnomaly(
+                state, ledger, "health_location:rehab", anomaly.id,
+                { levelDelta = -1, monthsDelta = -1 }
+            )
         end
         UnifiedState.SyncLegacy(state)
     end
@@ -296,6 +363,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             label = anomalyBefore.part .. "异常",
             text = anomalyAfter and "有所缓解" or "已解除",
         })
+    end
+    if diagnosedNow and #changes < 3 then
+        table.insert(changes, { label = "身体异常", text = "已完成检查" })
     end
     local updatedLive = UnifiedState.Ensure(state)
     ledger.context = ledger.context or {}

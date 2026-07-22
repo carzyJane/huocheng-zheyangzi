@@ -1,4 +1,5 @@
 local FirstYearContent = require("data.FirstYearContent")
+local BodyEventData = require("data.BodyEventData")
 
 local Definitions = {}
 
@@ -117,31 +118,16 @@ Definitions.FixedEvents = {
         },
         weight = 6,
     },
-    {
-        id = "lab_sitting",
-        kind = "FIXED",
-        title = "坐姿使用时长超出建议",
-        body = "你长时间保持同一姿势。腰部已提交一份不具约束力的反对意见。",
-        status = "已记录",
-        handling = "暂时没时间处理",
-        conditions = {},
-        facts = { "LONG_SITTING", "BODY_COMPLAINT" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -8 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 4 },
-            { type = "ABNORMAL_PART", partId = "waist", label = "腰部", level = 2, duration = 2 },
-        },
-        weight = 8,
-    },
 }
 
 for _, event in ipairs(FirstYearContent.CareerEvents) do
     table.insert(Definitions.FixedEvents, event)
 end
-for _, event in ipairs(FirstYearContent.BodyEvents) do
-    table.insert(Definitions.FixedEvents, event)
-end
+
+Definitions.BodyEvents = BodyEventData.Events
+Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
+Definitions.FatigueBodyEvent = BodyEventData.FatigueEvent
+Definitions.WaistBlockEvent = BodyEventData.WaistBlockEvent
 
 Definitions.ResponseEvents = {
     {
