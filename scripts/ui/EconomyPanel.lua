@@ -32,7 +32,7 @@ local function ActionButton(text, enabled, onClick)
 end
 
 local function ProductCard(item, price, buttonText, enabled, onClick)
-    local entryPanel = UI.Panel {
+    return UI.Panel {
         width = "100%",
         paddingHorizontal = 10,
         paddingVertical = 9,
@@ -301,7 +301,7 @@ function EconomyPanel.Build(state, callbacks)
     RefreshVending()
     RefreshStore()
 
-    return UI.Panel {
+    local entryPanel = UI.Panel {
         width = "100%",
         paddingHorizontal = 9,
         paddingVertical = 8,
