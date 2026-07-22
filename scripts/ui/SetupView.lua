@@ -36,16 +36,7 @@ local function RandomButton(onClick)
         borderRadius = 0,
         onClick = onClick,
         children = {
-            UI.Panel {
-                width = 18,
-                height = 18,
-                alignItems = "center",
-                justifyContent = "center",
-                backgroundColor = Theme.accentSoft,
-                borderWidth = 1,
-                borderColor = Theme.accentDark,
-                children = { Label("🎲", { fontSize = 10, textAlign = "center" }) },
-            },
+            Label("🎲", { width = 18, fontSize = 10, textAlign = "center" }),
             Label("好麻烦，完全随机", { fontSize = 10 }),
         },
     }
