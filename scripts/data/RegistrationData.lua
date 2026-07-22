@@ -1,5 +1,3 @@
-local LifeBackgroundData = require("data.LifeBackgroundData")
-
 local RegistrationData = {}
 
 RegistrationData.Genders = {
@@ -81,23 +79,13 @@ end
 function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex, gender, lifeBackground)
     local base = RegistrationData.BaseStats[identityId]
     if not base then return nil end
-    lifeBackground = LifeBackgroundData.Normalize(lifeBackground, identityId)
     local adjustment = RegistrationData.SpecializationAdjustments[specializationId] or {}
     local function clamp(value) return math.max(0, math.min(100, value)) end
     local health = clamp(base.health + (adjustment.health or 0))
     local energy = clamp(base.energy + (adjustment.energy or 0))
     local stress = clamp(base.stress + (adjustment.stress or 0))
     local reasons = RegistrationData.EntryReasons[identityId]
-    local specializationLabel = nil
-    local identity = RegistrationData.FindIdentity(identityId)
-    for _, specialization in ipairs(identity and identity.specializations or {}) do
-        if specialization.value == specializationId then specializationLabel = specialization.label end
-    end
     local entryReason = reasons[((reasonIndex or 1) - 1) % #reasons + 1]
-    local lifeReasonLine = LifeBackgroundData.ReasonLine(specializationLabel, lifeBackground)
-    if lifeReasonLine then
-        entryReason = entryReason:gsub("<br><br>", "<br>" .. lifeReasonLine .. "<br><br>", 1)
-    end
     local slimTrainedLabel = gender == "female" and "薄肌小美"
         or (gender == "male" and "薄肌小帅" or "薄肌人类")
     local bodyTypes = {

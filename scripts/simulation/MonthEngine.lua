@@ -691,15 +691,7 @@ end
 local function GenerateDirectResult(ledger)
     if ledger.selectedResultText then return ledger.selectedResultText end
     local choiceId = ledger.selectedChoiceId
-    if choiceId == "pretend_departed" then
-        return { "你说自己已经出发。", "实验没有成功，也没有人继续确认。" }
-    elseif choiceId == "train_as_planned" then
-        return { "你还是去了，并完成了原来的训练。", "腰部没有阻止你，只是扩大了意见范围。" }
-    elseif choiceId == "light_activity" then
-        return { "你去了，但没有继续加重。", "场馆没有评价这个决定。" }
-    elseif choiceId == "rest" then
-        return { "你没有去。", "这周最后一次能去训练的机会过去了。" }
-    elseif choiceId == "keep_small_window" then
+    if choiceId == "keep_small_window" then
         return { "你没有给自己喊重新开始的口号。", "剩下几次训练还是被留了下来。" }
     elseif choiceId == "restart_next_month" then
         return { "你决定等到下个月再重新开始。", "这个月剩下的训练机会没有被使用。" }
@@ -711,26 +703,6 @@ end
 
 local function ResponseOutcomeForChoice(choice)
     if choice.responseOutcome then return choice.responseOutcome end
-    if choice.id == "train_as_planned" then
-        return {
-            reservedWindow = 1,
-            decidedVisit = 1,
-            decidedEffectiveSession = 1,
-            decidedSocialVisit = 1,
-        }
-    elseif choice.id == "light_activity" then
-        return {
-            reservedWindow = 1,
-            decidedVisit = 1,
-            decidedEffectiveSession = 1,
-            decidedLightSession = 1,
-            decidedSocialVisit = 1,
-        }
-    elseif choice.id == "rest" then
-        return { reservedWindow = 1, decidedMissedWindow = 1, decidedRest = 1 }
-    elseif choice.id == "pretend_departed" then
-        return { reservedWindow = 1, decidedMissedWindow = 1, decidedBrokenAppointment = 1 }
-    end
     return {}
 end
 
@@ -749,8 +721,6 @@ local function GenerateArchiveSummary(ledger)
     local trace
     if ledger.facts.HID_REAL_SCHEDULE then
         trace = "没有人继续追问。"
-    elseif ledger.facts.IGNORED_PAIN then
-        trace = "腰部意见仍未得到正式处理。"
     elseif ledger.facts.CHOSE_REST then
         trace = "身体注意到你主动结束了一次计划。"
     elseif ledger.facts.MISSED_NPC_INVITATION then

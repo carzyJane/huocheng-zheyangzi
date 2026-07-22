@@ -42,44 +42,67 @@ function LifeBackgroundData.Copy(background)
     }
 end
 
-function LifeBackgroundData.CareOptions(identityId)
+local function IsHighSchoolStudent(specializationId)
+    return specializationId == "high_school_student"
+end
+
+function LifeBackgroundData.RelationshipOptions(specializationId)
+    if IsHighSchoolStudent(specializationId) then
+        return { LifeBackgroundData.Relationships[1], LifeBackgroundData.Relationships[2] }
+    end
+    return LifeBackgroundData.Relationships
+end
+
+function LifeBackgroundData.CareOptions(identityId, specializationId)
     if identityId == "family_caregiver" then
         return { LifeBackgroundData.CareResponsibilities[2], LifeBackgroundData.CareResponsibilities[3] }
+    end
+    if IsHighSchoolStudent(specializationId) then
+        return { LifeBackgroundData.CareResponsibilities[1], LifeBackgroundData.CareResponsibilities[3] }
     end
     return LifeBackgroundData.CareResponsibilities
 end
 
-function LifeBackgroundData.ResidenceOptions(relationship)
-    if relationship == "single" or relationship == "divorced" then
+function LifeBackgroundData.ResidenceOptions(relationship, specializationId)
+    if IsHighSchoolStudent(specializationId)
+        or relationship == "single" or relationship == "divorced" then
         return { LifeBackgroundData.Residences[1], LifeBackgroundData.Residences[3], LifeBackgroundData.Residences[4] }
     end
     return LifeBackgroundData.Residences
 end
 
-function LifeBackgroundData.Normalize(background, identityId)
+function LifeBackgroundData.Normalize(background, identityId, specializationId)
     local normalized = LifeBackgroundData.Copy(background)
+    if normalized and IsHighSchoolStudent(specializationId) then
+        if normalized.relationship == "married" or normalized.relationship == "divorced" then
+            normalized.relationship = "single"
+        end
+        if normalized.residence == "with_partner" then normalized.residence = "with_parents" end
+        if normalized.care == "children" then normalized.care = "none" end
+    end
     if normalized and (normalized.relationship == "single" or normalized.relationship == "divorced")
         and normalized.residence == "with_partner" then
         normalized.residence = "alone"
     end
     if normalized and identityId == "family_caregiver" and normalized.care == "none" then
-        local options = LifeBackgroundData.CareOptions(identityId)
+        local options = LifeBackgroundData.CareOptions(identityId, specializationId)
         normalized.care = options[1].value
     end
     return normalized
 end
 
-function LifeBackgroundData.Random(identityId)
-    local relationship = LifeBackgroundData.Relationships[math.random(1, #LifeBackgroundData.Relationships)].value
-    local residencePool = LifeBackgroundData.ResidenceOptions(relationship)
-    local careOptions = LifeBackgroundData.CareOptions(identityId)
+function LifeBackgroundData.Random(identityId, specializationId)
+    local relationshipOptions = LifeBackgroundData.RelationshipOptions(specializationId)
+    local relationship = relationshipOptions[math.random(1, #relationshipOptions)].value
+    local residencePool = LifeBackgroundData.ResidenceOptions(relationship, specializationId)
+    local careOptions = LifeBackgroundData.CareOptions(identityId, specializationId)
     local background = {
         relationship = relationship,
         residence = residencePool[math.random(1, #residencePool)].value,
         care = careOptions[math.random(1, #careOptions)].value,
         pet = LifeBackgroundData.Pets[math.random(1, #LifeBackgroundData.Pets)].value,
     }
-    return background
+    return LifeBackgroundData.Normalize(background, identityId, specializationId)
 end
 
 function LifeBackgroundData.Summary(background)
@@ -100,12 +123,6 @@ function LifeBackgroundData.Tags(background)
         "care:" .. background.care,
         "pet:" .. background.pet,
     }
-end
-
-function LifeBackgroundData.ReasonLine(specializationLabel, background)
-    if not background then return nil end
-    local role = specializationLabel and ("当前身份细分登记为“" .. specializationLabel .. "”。") or ""
-    return role .. "生活背景登记为：" .. LifeBackgroundData.Summary(background) .. "。"
 end
 
 return LifeBackgroundData

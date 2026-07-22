@@ -151,11 +151,41 @@ function StateConsistency.Run()
             assert(randomCaregiver.residence ~= "with_partner")
         end
     end
+    local normalizedHighSchool = LifeBackgroundData.Normalize({
+        relationship = "married", residence = "with_partner", care = "children", pet = "none",
+    }, "student", "high_school_student")
+    assert(normalizedHighSchool.relationship == "single")
+    assert(normalizedHighSchool.residence == "with_parents")
+    assert(normalizedHighSchool.care == "none")
+    assert(#LifeBackgroundData.RelationshipOptions("high_school_student") == 2)
+    assert(#LifeBackgroundData.ResidenceOptions("dating", "high_school_student") == 3)
+    assert(#LifeBackgroundData.CareOptions("student", "high_school_student") == 2)
+    for _ = 1, 30 do
+        local randomHighSchool = LifeBackgroundData.Random("student", "high_school_student")
+        assert(randomHighSchool.relationship ~= "married" and randomHighSchool.relationship ~= "divorced")
+        assert(randomHighSchool.residence ~= "with_partner")
+        assert(randomHighSchool.care ~= "children")
+    end
+    local highSchoolProfileWithInvalidBackground = RegistrationData.BuildProfile(
+        "student", "high_school_student", 1, "female", {
+            relationship = "divorced", residence = "with_partner", care = "children", pet = "none",
+        }
+    )
+    assert(not highSchoolProfileWithInvalidBackground.entryReason:find("生活背景登记", 1, true))
+    local highSchoolState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "high_school_student",
+        lifeBackground = {
+            relationship = "married", residence = "with_partner", care = "children", pet = "none",
+        },
+    })
+    assert(highSchoolState.lifeBackground.relationship == "single")
+    assert(highSchoolState.lifeBackground.residence == "with_parents")
+    assert(highSchoolState.lifeBackground.care == "none")
     local contextualProfile = RegistrationData.BuildProfile(
         "student", "graduate_student", 1, "female", lifeBackground
     )
-    assert(contextualProfile.entryReason:find("研究生 / 博士生", 1, true))
-    assert(contextualProfile.entryReason:find("独居", 1, true))
+    assert(not contextualProfile.entryReason:find("当前身份细分登记", 1, true))
+    assert(not contextualProfile.entryReason:find("生活背景登记", 1, true))
     local registeredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         lifeBackground = lifeBackground,
     })
@@ -166,6 +196,33 @@ function StateConsistency.Run()
     assert(FirstYearContent.BodyEvents == nil, "first-year body anomalies must not be fixed to a month")
     assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")
     assert(#Definitions.BodyFollowupEvents == 3, "body event pool must contain three anomaly follow-ups")
+    local expectedBodyEventIds = {
+        shoulder_repetition_warning = true, shoulder_sleep_stiffness = true,
+        shoulder_single_bag_load = true, shoulder_overhead_reach = true,
+        knee_squat_depth_warning = true, knee_stairs_warning = true,
+        knee_unstable_landing = true, knee_long_standing_leg_day = true,
+        wrist_double_shift = true, wrist_pressing_angle = true,
+        wrist_grocery_bags = true, wrist_fall_support = true,
+        waist_after_long_sitting = true, waist_carrying_boxes = true,
+        waist_bracing_lost = true, waist_bend_and_twist = true,
+    }
+    for _, event in ipairs(Definitions.BodyEvents) do
+        assert(expectedBodyEventIds[event.id], "obsolete body event remains in pool: " .. tostring(event.id))
+        expectedBodyEventIds[event.id] = nil
+    end
+    assert(next(expectedBodyEventIds) == nil, "the rebuilt body event pool is missing an event")
+    local expectedFollowups = {
+        existing_anomaly_warning = true,
+        anomaly_compensation_warning = true,
+        anomaly_false_recovery = true,
+    }
+    for _, event in ipairs(Definitions.BodyFollowupEvents) do
+        assert(expectedFollowups[event.id], "obsolete anomaly follow-up remains: " .. tostring(event.id))
+        expectedFollowups[event.id] = nil
+    end
+    assert(next(expectedFollowups) == nil)
+    assert(Definitions.FatigueBodyEvent.id == "fatigue_monthly_decision")
+    assert(Definitions.WaistBlockEvent.id == "waist_level_3_training_block")
     local chanceState = NewState()
     chanceState.time = { absoluteMonth = 1, month = 1, year = 1 }
     assert(MonthEngine.BodyEventChance(chanceState) == 10)
@@ -322,7 +379,7 @@ function StateConsistency.Run()
         { type = "ABNORMAL_PART", partId = "waist", label = "腰部", level = 3, duration = 2 },
     })
     UnifiedState.ApplyGlobalRules(state, ledger, "free_evening", { "high_consumption" })
-    UnifiedState.RecordStateSnapshot(state, ledger, "free_evening", "train_as_planned", before)
+    UnifiedState.RecordStateSnapshot(state, ledger, "free_evening", "high_consumption_test", before)
 
     assert(state.liveState.health == 68, "low energy high-consumption choice must add health cost")
     assert(state.liveState.energy == 23, "high pressure must add the configured energy cost")

@@ -52,7 +52,7 @@ end
 
 function LifeBackgroundEditor.Build(onChange)
     local current, draft = nil, nil
-    local identityId = nil
+    local identityId, specializationId = nil, nil
     local summaryLabel = Label("尚未生成", { width = "100%", fontSize = 11, whiteSpace = "normal" })
     local generatedArea = nil
     local randomButton = nil
@@ -60,7 +60,7 @@ function LifeBackgroundEditor.Build(onChange)
     local relationshipDropdown, residenceDropdown, careDropdown, petDropdown
 
     local function Commit(background)
-        current = LifeBackgroundData.Normalize(background, identityId)
+        current = LifeBackgroundData.Normalize(background, identityId, specializationId)
         summaryLabel:SetText(LifeBackgroundData.Summary(current))
         generatedArea:SetVisible(true)
         randomButton:SetVisible(false)
@@ -69,13 +69,14 @@ function LifeBackgroundEditor.Build(onChange)
     end
 
     local function Generate()
-        return Commit(LifeBackgroundData.Random(identityId))
+        return Commit(LifeBackgroundData.Random(identityId, specializationId))
     end
 
     local function OpenEditor()
         draft = LifeBackgroundData.Copy(current or Generate())
-        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId))
-        residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship))
+        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipOptions(specializationId))
+        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId, specializationId))
+        residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship, specializationId))
         relationshipDropdown:SetValue(draft.relationship)
         residenceDropdown:SetValue(draft.residence)
         careDropdown:SetValue(draft.care)
@@ -85,17 +86,18 @@ function LifeBackgroundEditor.Build(onChange)
 
     relationshipDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Relationships,
         onChange = function(_, value)
+            if not draft then return end
             draft.relationship = value
-            draft = LifeBackgroundData.Normalize(draft, identityId)
-            residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(value))
+            draft = LifeBackgroundData.Normalize(draft, identityId, specializationId)
+            residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship, specializationId))
             residenceDropdown:SetValue(draft.residence)
         end }
     residenceDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Residences,
-        onChange = function(_, value) draft.residence = value end }
+        onChange = function(_, value) if draft then draft.residence = value end end }
     careDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.CareResponsibilities,
-        onChange = function(_, value) draft.care = value end }
+        onChange = function(_, value) if draft then draft.care = value end end }
     petDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Pets,
-        onChange = function(_, value) draft.pet = value end }
+        onChange = function(_, value) if draft then draft.pet = value end end }
 
     local function Field(labelText, control)
         return UI.Panel { width = "100%", gap = 4, children = {
@@ -106,6 +108,7 @@ function LifeBackgroundEditor.Build(onChange)
     modal = UI.Modal {
         title = "生活背景调整", size = "md", isOpen = false, borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 }, contentGap = 10,
+        onClose = function() draft = nil end,
         children = {
             Field("关系状态", relationshipDropdown), Field("居住状态", residenceDropdown),
             Field("照护责任", careDropdown), Field("宠物状态", petDropdown),
@@ -116,7 +119,11 @@ function LifeBackgroundEditor.Build(onChange)
         UI.Button { text = "保存调整", flexGrow = 1, height = 36, fontSize = 11,
             backgroundColor = Theme.header, textColor = Theme.textOnDark,
             borderWidth = 1, borderColor = Theme.accent, borderRadius = 0,
-            onClick = function() Commit(draft); modal:Close() end },
+            onClick = function()
+                local savedDraft = draft
+                modal:Close()
+                Commit(savedDraft)
+            end },
     } })
 
     generatedArea = UI.Panel { width = "100%", gap = 7, visible = false, children = {
@@ -136,12 +143,16 @@ function LifeBackgroundEditor.Build(onChange)
     local function EnsureGenerated()
         return LifeBackgroundData.Copy(current or Generate())
     end
-    local function SetIdentity(value)
+    local function SetIdentity(value, subtype)
         identityId = value
-        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId))
+        specializationId = subtype
+        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipOptions(specializationId))
+        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId, specializationId))
         if current then
-            local normalized = LifeBackgroundData.Normalize(current, identityId)
-            if normalized.care ~= current.care then Commit(normalized) end
+            local normalized = LifeBackgroundData.Normalize(current, identityId, specializationId)
+            if LifeBackgroundData.Summary(normalized) ~= LifeBackgroundData.Summary(current) then
+                Commit(normalized)
+            end
         end
     end
     return section, modal, EnsureGenerated, SetIdentity

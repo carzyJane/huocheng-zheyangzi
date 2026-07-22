@@ -480,7 +480,7 @@ local function BuildSetup(callbacks)
     local submitButton = nil
     local specializationPanel = nil
     local specializationDropdown = nil
-    ---@type fun(value: string)|nil
+    ---@type fun(value: string, subtype: string|nil)|nil
     local setLifeBackgroundIdentity = nil
     local bodyCard, updateBodyCard, rareTalentModal = InitialBodyCard.Build(function(talent, remaining)
         selectedRareTalent = talent
@@ -528,7 +528,7 @@ local function BuildSetup(callbacks)
         borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
         onChange = function(_, value, option)
             selectedIdentity = RegistrationData.FindIdentity(value)
-            if setLifeBackgroundIdentity then setLifeBackgroundIdentity(value) end
+            if setLifeBackgroundIdentity then setLifeBackgroundIdentity(value, nil) end
             selectedSpecialization = nil
             entryReasonIndex = math.random(1, 2)
             local specializations = selectedIdentity.specializations or {}
@@ -543,6 +543,9 @@ local function BuildSetup(callbacks)
         triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
         onChange = function(_, value, option)
             selectedSpecialization = option
+            if setLifeBackgroundIdentity and selectedIdentity then
+                setLifeBackgroundIdentity(selectedIdentity.value, value)
+            end
             RefreshProfile(); UpdateValidation()
         end,
     }

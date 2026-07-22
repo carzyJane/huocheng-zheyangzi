@@ -16,7 +16,9 @@ end
 function GameState.CreateNew(initialWish, annualCommitment, annualRange, registration)
     registration = registration or {}
     local bodyProfile = registration.bodyProfile or {}
-    local lifeBackground = LifeBackgroundData.Normalize(registration.lifeBackground, registration.identityId)
+    local lifeBackground = LifeBackgroundData.Normalize(
+        registration.lifeBackground, registration.identityId, registration.specializationId
+    )
     return {
         saveVersion = 1,
         initialized = true,
