@@ -11,6 +11,7 @@ local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
 local GameMeta = require("data.GameMeta")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
+local EconomySystem = require("simulation.EconomySystem")
 
 local AppView = {}
 
@@ -169,6 +170,10 @@ local function BuildArchiveHeader(state)
         borderRadius = 0,
         children = {
             Label(GameMeta.Name, { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
+            Label("余额 " .. tostring(EconomySystem.Balance(state)), {
+                fontSize = 10, fontColor = Theme.accentDark,
+            }),
+            Label("　", { fontSize = 8 }),
             Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
             Label("　设置", { fontSize = 10, fontColor = Theme.muted }),
         },
@@ -731,6 +736,27 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             end,
         })
     end
+    if ledger.monthlyIncome and ledger.monthlyIncome > 0 then
+        table.insert(content, UI.Panel {
+            width = "100%",
+            minHeight = 30,
+            paddingHorizontal = 8,
+            flexDirection = "row",
+            alignItems = "center",
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.accentDark,
+            backgroundColor = Theme.surfaceRaised,
+            children = {
+                Label("本月固定收入", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }),
+                Label("+" .. tostring(ledger.monthlyIncome), {
+                    fontSize = 11, fontColor = Theme.accentDark,
+                }),
+                Label("　余额 " .. tostring(EconomySystem.Balance(state)), {
+                    fontSize = 10, fontColor = Theme.text,
+                }),
+            },
+        })
+    end
     table.insert(content, PrimaryAction(nextLabel, function(self)
         if advancing then return end
         advancing = true
@@ -757,7 +783,11 @@ local function BuildAnnualReportPage(state, callbacks)
     local report = state.currentYearReport
     local wish = Definitions.WishLabels[report.initialWish] or "未登记"
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
-    return ArchiveSection("ANNUAL REPORT", string.format("第 %02d 年身体运行报告", report.year), "ARCHIVED", {
+    return ArchiveSection("ANNUAL REPORT", string.format(
+        "%s · 第 %02d 年身体运行报告",
+        report.playerName or state.playerName or "本人",
+        report.year
+    ), "ARCHIVED", {
         Label("年初愿望", { fontSize = 10, fontColor = Theme.info }),
         Label(wish, { fontSize = 15 }),
         Divider(Theme.line),

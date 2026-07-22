@@ -1,5 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local EconomyPanel = require("ui.EconomyPanel")
+local EconomySystem = require("simulation.EconomySystem")
 
 local HealthLocationsPage = {}
 
@@ -56,17 +58,24 @@ function HealthLocationsPage.Build(state, callbacks)
             fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal",
         }))
         for _, choice in ipairs(location.event.choices or {}) do
+            local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+            local choiceTitle = "□  " .. choice.text
+            if choice.cost then choiceTitle = choiceTitle .. "　" .. tostring(choice.cost) end
             modalContent:AddChild(UI.Panel {
                 width = "100%", minHeight = 52, padding = 10, gap = 4,
                 borderWidth = 1, borderColor = Theme.lineStrong,
-                backgroundColor = Theme.surface,
-                onClick = function()
+                backgroundColor = affordable and Theme.surface or Theme.surfaceMuted,
+                opacity = affordable and 1 or 0.62,
+                onClick = affordable and function()
                     local result = callbacks.onResolveHealthLocation(location.id, choice.id)
                     if result then ShowResult(location, result) end
-                end,
+                end or nil,
                 children = {
-                    Label("□  " .. choice.text, { fontSize = 13 }),
+                    Label(choiceTitle, { fontSize = 13 }),
                     Label("可能方向：" .. choice.direction, { fontSize = 9, fontColor = Theme.muted }),
+                    not affordable and Label("余额不足。身体维护暂不支持赊账。", {
+                        fontSize = 9, fontColor = Theme.accentDark,
+                    }) or nil,
                 },
             })
         end
@@ -148,6 +157,7 @@ function HealthLocationsPage.Build(state, callbacks)
         })
     end
 
+    local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
     local sectionChildren = {
         UI.Panel {
             width = "100%", paddingHorizontal = 12, paddingVertical = 10,
@@ -160,6 +170,7 @@ function HealthLocationsPage.Build(state, callbacks)
                 }),
             },
         },
+        economyPanel,
         UI.Panel {
             width = "100%", padding = 12, gap = 5,
             children = {
@@ -184,7 +195,10 @@ function HealthLocationsPage.Build(state, callbacks)
         backgroundColor = Theme.background,
         children = sectionChildren,
     }
-    return { section }, modal
+    return { section }, UI.Panel {
+        width = "100%", height = "100%", pointerEvents = "box-none",
+        children = { modal, economyOverlay },
+    }
 end
 
 return HealthLocationsPage

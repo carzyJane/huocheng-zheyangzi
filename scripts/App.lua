@@ -8,6 +8,7 @@ local UnifiedState = require("core.UnifiedState")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local Theme = require("ui.Theme")
+local EconomySystem = require("simulation.EconomySystem")
 
 local App = {}
 
@@ -138,6 +139,9 @@ end
 
 local function Render()
     local callbacks = {
+        getBalance = function()
+            return state_ and EconomySystem.Balance(state_) or 0
+        end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
             if pendingNewGame_ then return end
             pendingNewGame_ = {
@@ -161,6 +165,21 @@ local function Render()
                 SyncSceneObservationState()
                 Save()
             end
+            return result
+        end,
+        onPurchaseVendingItem = function(itemId)
+            local result = EconomySystem.PurchaseVending(state_, state_.currentLedger, itemId)
+            if result and result.ok then Save() end
+            return result
+        end,
+        onPurchaseStoreItem = function(itemId)
+            local result = EconomySystem.PurchaseStoreItem(state_, state_.currentLedger, itemId)
+            if result and result.ok then Save() end
+            return result
+        end,
+        onUseMassageGun = function()
+            local result = EconomySystem.UseMassageGun(state_, state_.currentLedger)
+            if result and result.ok then Save() end
             return result
         end,
         onRefresh = function()
@@ -356,12 +375,14 @@ function App.Start()
     end
     if state_ and state_.initialized then
         UnifiedState.Ensure(state_)
+        EconomySystem.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end
         if state_.phase == "GAME_OVER"
             and state_.currentYearReport
-            and not state_.currentYearReport.verdictTitle then
+            and (not state_.currentYearReport.verdictTitle
+                or not state_.currentYearReport.playerName) then
             state_.currentYearReport = GameOverResult.Build(
                 state_, state_.currentLedger, "health_zero_continue_training"
             )

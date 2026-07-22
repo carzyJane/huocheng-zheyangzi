@@ -318,7 +318,11 @@ local function BuildSummary(report)
             flexDirection = "row",
             gap = 8,
             children = {
-                SummaryCell("最后身份", FormatIdentity(report)),
+                SummaryCell("姓名 / 最后身份", string.format(
+                    "%s\n%s",
+                    report.playerName or "本人",
+                    FormatIdentity(report)
+                )),
                 SummaryCell("存活时间", string.format("第 %02d 年 %02d 月", report.year, report.month)),
             },
         },
@@ -370,7 +374,10 @@ local function BuildReplay(report)
         table.insert(rows, ReplayRow(item.text))
     end
     if #rows == 0 then
-        table.insert(rows, ReplayRow("事故发生得很干净，系统只来得及记录本人停止响应。"))
+        table.insert(rows, ReplayRow(string.format(
+            "事故发生得很干净，系统只来得及记录%s停止响应。",
+            report.playerName or "本人"
+        )))
     end
     local replayChildren = {}
     for _, row in ipairs(rows) do table.insert(replayChildren, row) end

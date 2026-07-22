@@ -13,6 +13,7 @@ local function Label(text, props)
 end
 
 function BodyAnomalyPanel.BuildModal(callbacks)
+    local canAffordCheck = not callbacks.getBalance or callbacks.getBalance() >= 30
     local modal = UI.Modal {
         title = "医院确认",
         size = "sm",
@@ -25,7 +26,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
         contentGap = 10,
         children = {
             Label("要不去医院看看？", { fontSize = 16 }),
-            Label("检查会确认不舒服的具体部位和程度，并消耗本月唯一一次地点处理机会。不会直接恢复健康或缩短异常时间。", {
+            Label("检查费用 30。会确认不舒服的具体部位和程度，并消耗本月唯一一次地点处理机会。不会直接恢复健康或缩短异常时间。", {
                 fontSize = 11,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
@@ -54,19 +55,20 @@ function BodyAnomalyPanel.BuildModal(callbacks)
                 end,
             },
             UI.Button {
-                text = "去检查一下",
+                text = canAffordCheck and "去检查一下　30" or "余额不足",
                 flexGrow = 1,
                 height = 36,
                 fontSize = 10,
-                backgroundColor = Theme.header,
-                textColor = Theme.textOnDark,
+                backgroundColor = canAffordCheck and Theme.header or Theme.surfaceMuted,
+                textColor = canAffordCheck and Theme.textOnDark or Theme.disabled,
                 borderWidth = 1,
-                borderColor = Theme.accent,
+                borderColor = canAffordCheck and Theme.accent or Theme.line,
                 borderRadius = 0,
-                onClick = function()
+                disabled = not canAffordCheck,
+                onClick = canAffordCheck and function()
                     modal:Close()
                     callbacks.onDiagnoseAnomalies()
-                end,
+                end or nil,
             },
         },
     })

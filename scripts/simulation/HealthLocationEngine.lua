@@ -1,6 +1,7 @@
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local EconomySystem = require("simulation.EconomySystem")
 
 local HealthLocationEngine = {}
 
@@ -77,6 +78,7 @@ local function HospitalTreatmentChoices(state)
             },
             reduceAnomaly = true,
             targetAnomalyId = entry.id,
+            cost = 45,
         })
     end
     table.insert(choices, {
@@ -130,6 +132,15 @@ local function LoadLocation(state, live)
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
                         { type = "ADD_FACT", value = "WORK_SUSPENSE" },
                     },
+                },
+                {
+                    id = "work_for_cash", text = "再把身体折现一会儿",
+                    direction = "余额 +10～20 / 精力下降 / 压力上升",
+                    conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
+                    conditionNature = "harmful",
+                    officeEarning = true,
+                    result = { "工资还没发，身体先预支了一点。" },
+                    effects = {},
                 },
             },
         },
@@ -222,6 +233,7 @@ local function HospitalLocation(state, anomaly)
                             { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
                         },
                         treatIllness = true,
+                        cost = 60,
                     },
                 },
             },
@@ -259,6 +271,7 @@ local function HospitalLocation(state, anomaly)
                         id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
                         result = { "检查完成了。", "身体的问题终于从都市传说变成了正式记录。" },
                         effects = {}, diagnoseAnomalies = true,
+                        cost = 30,
                     },
                     {
                         id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
@@ -293,7 +306,7 @@ local function HospitalLocation(state, anomaly)
             choices = {
                 {
                     id = "confirm_healthy", text = "进去确认一下", direction = "占用本月处理次数 / 医生让你走",
-                    result = {}, effects = {},
+                    result = {}, effects = {}, cost = 30,
                 },
             },
         },
@@ -320,6 +333,7 @@ local function MassageLocation()
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -7 },
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 3 },
                     },
+                    cost = 20,
                 },
                 {
                     id = "massage_sore_spots", text = "哪里痛按哪里", direction = "压力下降 / 健康小幅上升",
@@ -330,6 +344,7 @@ local function MassageLocation()
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
                         { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
                     },
+                    cost = 30,
                 },
                 {
                     id = "sleep_on_table", text = "趴着睡一会儿", direction = "精力上升 / 压力下降 / 训练减少",
@@ -341,6 +356,7 @@ local function MassageLocation()
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
                         { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
                     },
+                    cost = 20,
                 },
             },
         },
@@ -368,6 +384,7 @@ local function StreetStallLocation()
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
                         { type = "ADD_FACT", value = "IRREGULAR_MEALS" },
                     },
+                    cost = 18,
                 },
                 {
                     id = "add_egg_and_vegetables", text = "加蛋加菜", direction = "精力上升 / 压力下降",
@@ -377,14 +394,16 @@ local function StreetStallLocation()
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
                         { type = "STATE_DELTA", target = "playerStats.bodyFat", delta = 0.1 },
                     },
+                    cost = 12,
                 },
                 {
-                    id = "smell_and_leave", text = "闻完就走", direction = "健康小幅上升 / 压力小幅上升",
-                    result = { "你走了。", "身体获得一点健康，灵魂失去一次机会。" },
+                    id = "smell_and_leave", text = "买瓶水再走", direction = "健康小幅上升 / 压力小幅上升",
+                    result = { "你花钱买了瓶水，然后走了。", "身体获得一点健康，灵魂失去一次机会。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
                         { type = "STATE_DELTA", target = "liveState.stress", delta = 1 },
                     },
+                    cost = 8,
                 },
             },
         },
@@ -442,7 +461,7 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 2
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 3
         or ledger.healthLocationHandledId or ledger.settlement) then
         return ledger.healthLocations
     end
@@ -456,7 +475,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
         MassageLocation(),
         StreetStallLocation(),
     }
-    ledger.healthLocationsVersion = 2
+    ledger.healthLocationsVersion = 3
     ledger.healthLocationHandledId = nil
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
@@ -502,6 +521,15 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local location = FindLocation(ledger, locationId)
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
+    if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return nil end
+
+    local balanceBefore = EconomySystem.Balance(state)
+    if choice.cost and choice.cost > 0 then
+        EconomySystem.Spend(
+            state, ledger, choice.cost,
+            "health_location_cost:" .. locationId .. ":" .. choiceId
+        )
+    end
 
     if location.name == "医院"
         and not state.activeIllness
@@ -510,7 +538,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         location.selectedChoiceId = choiceId
         location.result = {
             text = { "医生确认你现在身体无碍。", "没病就走，后面还有人真的需要这个位置。" },
-            changes = {},
+            changes = choice.cost and {
+                { label = "余额", delta = -choice.cost },
+            } or {},
         }
         ledger.healthLocationHandledId = locationId
         for _, other in ipairs(ledger.healthLocations) do
@@ -527,8 +557,20 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local live = UnifiedState.Ensure(state)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     local effectLocationId = location.name == "医院" and "hospital" or locationId
+    local effects = choice.effects
+    local officeIncome = nil
+    if choice.officeEarning then
+        officeIncome = math.random(10, 20)
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.energy", delta = -math.random(4, 8) },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = math.random(3, 7) },
+            { type = "ADD_FACT", value = "HEALTH_LOCATION_LOAD_HANDLED" },
+        }
+        EconomySystem.Earn(state, ledger, officeIncome, "office_earning")
+    end
+    effects = EconomySystem.ScaleRecoveryEffects(state, ledger, effects, locationId)
     EffectExecutor.ApplyAll(
-        choice.effects,
+        effects,
         state,
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
@@ -543,6 +585,13 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             state, ledger, conditionSourceId,
             CopyList(choice.conditionTags), choice.conditionNature
         )
+    end
+    if choice.highIntensity then ledger.heavyTraining = true end
+    if choice.officeEarning and math.random(1, 100) <= 15 then
+        OccupationalConditionSystem.AddAggravation(
+            state, ledger, 1, conditionSourceId .. ":extra_shift"
+        )
+        ledger.officeEarningAggravatedCondition = true
     end
     if location.name == "健身房" and before.energy <= 0 then
         UnifiedState.ApplyIllness(
@@ -582,6 +631,11 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     location.handled = true
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
+    local balanceAfter = EconomySystem.Balance(state)
+    if balanceAfter ~= balanceBefore then
+        if #changes >= 3 then table.remove(changes) end
+        table.insert(changes, { label = "余额", delta = balanceAfter - balanceBefore })
+    end
     local relationAfter = state.npcRelations and state.npcRelations.lin_wen
         and state.npcRelations.lin_wen.trust or relationBefore
     if relationAfter ~= relationBefore and #changes < 3 then
@@ -606,7 +660,10 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     ledger.context.sleepQuality = updatedLive.energy
     ledger.context.recoveryCondition = updatedLive.health
     location.result = {
-        text = CopyList(choice.result),
+        text = choice.officeEarning and {
+            "工资还没发，身体先预支了一点。",
+            string.format("余额 +%d。身体决定晚点再提交报销。", officeIncome),
+        } or CopyList(choice.result),
         changes = changes,
     }
     for _, other in ipairs(ledger.healthLocations) do

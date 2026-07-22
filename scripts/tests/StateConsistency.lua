@@ -18,6 +18,8 @@ local CareerEventData = require("data.CareerEventData")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local EconomyData = require("data.EconomyData")
+local EconomySystem = require("simulation.EconomySystem")
 
 local StateConsistency = {}
 
@@ -110,6 +112,8 @@ function StateConsistency.Run()
     AssertCharacter({ health = 60, energy = 55, stress = 50 }, "neutral")
 
     assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
+    assert(#EconomyData.VendingItems == 8, "the first vending pool must contain eight items")
+    assert(#EconomyData.StoreItems == 8, "the first store pool must contain eight items")
     local talentWeight = 0
     for _, talent in ipairs(RareTalentData.Items) do talentWeight = talentWeight + talent.weight end
     assert(talentWeight == 100, "rare talent weights must total one hundred")
@@ -121,6 +125,7 @@ function StateConsistency.Run()
         bodyProfile = { health = 56, energy = 43, stress = 74 },
     })
     assert(locationState.playerName == "小满", "registration name must persist into game state")
+    assert(EconomySystem.Balance(locationState) == 80, "every new profile must start with balance 80")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
@@ -142,6 +147,101 @@ function StateConsistency.Run()
     local stressBeforeAuto = locationState.liveState.stress
     HealthLocationEngine.SettleUnprocessed(locationState, locationState.currentLedger)
     assert(locationState.liveState.stress == math.min(100, stressBeforeAuto + 2))
+
+    local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "graduate_student",
+        bodyProfile = { health = 60, energy = 40, stress = 55 },
+    })
+    economyState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    local economyMonth = EconomySystem.EnsureMonth(economyState, economyState.currentLedger)
+    assert(#economyMonth.storeStock.TRAINING == 3 and #economyMonth.storeStock.MAINTENANCE == 3,
+        "the monthly store must show three training and three maintenance items")
+    local energyBeforeWater = economyState.liveState.energy
+    local waterPurchase = EconomySystem.PurchaseVending(
+        economyState, economyState.currentLedger, "water"
+    )
+    assert(waterPurchase.ok and EconomySystem.Balance(economyState) == 76)
+    assert(economyState.liveState.energy > energyBeforeWater)
+    assert(not EconomySystem.PurchaseVending(
+        economyState, economyState.currentLedger, "banana"
+    ).ok, "the vending machine must allow only one item per month")
+    assert(EconomySystem.CreditMonthlyIncome(economyState, economyState.currentLedger) == 20)
+    assert(EconomySystem.Balance(economyState) == 96,
+        "students must receive twenty each month")
+    assert(EconomySystem.CreditMonthlyIncome(economyState, economyState.currentLedger) == 0,
+        "monthly income must never be credited twice")
+    assert(EconomySystem.MonthlyIncomeFor(locationState) == 100,
+        "all non-student identity groups must receive one hundred per month")
+
+    local officeMoneyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 60, stress = 50 },
+    })
+    officeMoneyState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    HealthLocationEngine.GenerateMonth(officeMoneyState, officeMoneyState.currentLedger)
+    local officeBalanceBefore = EconomySystem.Balance(officeMoneyState)
+    local officeEnergyBefore = officeMoneyState.liveState.energy
+    local officeStressBefore = officeMoneyState.liveState.stress
+    assert(HealthLocationEngine.Resolve(officeMoneyState, "LOAD", "work_for_cash"))
+    local officeIncome = EconomySystem.Balance(officeMoneyState) - officeBalanceBefore
+    assert(officeIncome >= 10 and officeIncome <= 20)
+    assert(officeMoneyState.liveState.energy <= officeEnergyBefore - 4
+        and officeMoneyState.liveState.energy >= officeEnergyBefore - 8)
+    assert(officeMoneyState.liveState.stress >= officeStressBefore + 3
+        and officeMoneyState.liveState.stress <= officeStressBefore + 7)
+
+    local storeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    storeState.economy.balance = 200
+    storeState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    local storeMonth = EconomySystem.EnsureMonth(storeState, storeState.currentLedger)
+    storeMonth.storeStock.TRAINING = { "shaker", "resistance_band", "knee_sleeves" }
+    storeMonth.storeStock.MAINTENANCE = {
+        "heat_patch", "foam_roller", "ergonomic_neck_pillow",
+    }
+    local shakerPurchase = EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "shaker"
+    )
+    assert(shakerPurchase.ok and EconomySystem.Owns(storeState, "shaker"))
+    assert(EconomySystem.VendingPrice(storeState, EconomyData.VendingById.protein_shake) == 12)
+    assert(not EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "shaker"
+    ).ok, "permanent equipment must not be purchased twice")
+    assert(not EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "lifting_belt"
+    ).ok, "items outside the monthly stock must not be purchasable")
+    storeState.activeAnomalies.waist = {
+        part = "腰部", level = 1, remainingMonths = 2, diagnosed = true,
+    }
+    assert(EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "heat_patch"
+    ).ok)
+    assert(storeState.activeAnomalies.waist.remainingMonths == 1,
+        "a heat patch must reduce the longest anomaly duration by one month")
+
+    local brokeHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    brokeHospitalState.economy.balance = 0
+    brokeHospitalState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    UnifiedState.ApplyAbnormalPart(
+        brokeHospitalState, brokeHospitalState.currentLedger, "broke_anomaly",
+        { partId = "knee", label = "膝部", level = 1, duration = 2 }
+    )
+    HealthLocationEngine.GenerateMonth(brokeHospitalState, brokeHospitalState.currentLedger)
+    assert(HealthLocationEngine.Resolve(
+        brokeHospitalState, "HOSPITAL", "diagnose_anomalies"
+    ) == nil, "hospital diagnosis must reject a player who cannot pay the examination fee")
+    assert(brokeHospitalState.currentLedger.healthLocationHandledId == nil
+        and EconomySystem.Balance(brokeHospitalState) == 0)
     assert(#RegistrationData.Identities == 6, "registration must expose six identity groups")
     local streetState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",
@@ -586,6 +686,7 @@ function StateConsistency.Run()
         "the permanent hospital must be able to treat acute exhaustion")
 
     local gameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        playerName = "小满",
         identityId = "student", specializationId = "graduate_student",
         bodyProfile = { health = 0, energy = 20, stress = 80 },
     })
@@ -609,6 +710,12 @@ function StateConsistency.Run()
     assert(gameOverState.currentYearReport.relatedNpcCount == 1)
     assert(#gameOverState.currentYearReport.npcComments == 1)
     assert(gameOverState.currentYearReport.npcComments[1].npcId == "lin_wen")
+    assert(gameOverState.currentYearReport.playerName == "小满")
+    assert(gameOverState.currentYearReport.npcComments[1].comment:find("小满", 1, true),
+        "NPC evaluations must use the registered player name instead of gendered pronouns")
+    assert(not gameOverState.currentYearReport.npcComments[1].comment:find("她", 1, true)
+        and not gameOverState.currentYearReport.npcComments[1].comment:find("他", 1, true),
+        "NPC evaluations must not fall back to gendered player pronouns")
     local rebuiltGameOver = GameOverResult.Build(
         gameOverState, gameOverState.currentLedger, "health_zero_continue_training"
     )

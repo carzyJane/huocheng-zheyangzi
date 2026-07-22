@@ -7,7 +7,6 @@ local InitialBodyCard = require("ui.InitialBodyCard")
 local PlanActionButton = require("ui.PlanActionButton")
 local LifeBackgroundEditor = require("ui.LifeBackgroundEditor")
 local RegistrationData = require("data.RegistrationData")
-local GameMeta = require("data.GameMeta")
 
 local SetupView = {}
 
@@ -37,7 +36,7 @@ local function RandomButton(onClick)
         onClick = onClick,
         children = {
             Label("🎲", { width = 18, fontSize = 10, textAlign = "center" }),
-            Label("好麻烦，完全随机", { fontSize = 10 }),
+            Label("不想填，完全随机", { fontSize = 10 }),
         },
     }
 end
@@ -210,15 +209,7 @@ function SetupView.Build(callbacks)
     local content = UI.Panel { width = "100%", paddingHorizontal = 16, paddingVertical = 16, gap = 26,
         backgroundColor = Theme.surface, borderRadius = 0,
         children = {
-            UI.Panel {
-                width = "100%", gap = 7,
-                children = {
-                    Label(GameMeta.Name, { fontSize = 24, fontWeight = "bold" }),
-                    Label(GameMeta.Description, {
-                        width = "100%", fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal",
-                    }),
-                },
-            },
+            Label("新建本人档案", { fontSize = 20 }),
             identityCard,
             bodyCard,
             reasonPanel,

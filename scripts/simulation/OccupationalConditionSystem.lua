@@ -116,6 +116,16 @@ function OccupationalConditionSystem.AddAggravation(state, ledger, amount, sourc
     local condition = OccupationalConditionSystem.Ensure(state)
     amount = math.max(0, amount or 0)
     if amount == 0 then return false end
+    local ownsNeckPillow = state.economy
+        and state.economy.ownedItems
+        and state.economy.ownedItems.ergonomic_neck_pillow == true
+    local isOfficeWorker = state.identity and state.identity.category == "office_worker"
+    local absoluteMonth = state.time and state.time.absoluteMonth or 1
+    if ownsNeckPillow and isOfficeWorker and absoluteMonth % 3 == 0
+        and (not ledger or not ledger.neckPillowPreventedAggravation) then
+        if ledger then ledger.neckPillowPreventedAggravation = true end
+        return false
+    end
     if ledger then ledger.occupationalHadNegativeBehavior = true end
     local levelBefore = condition.level
     condition.aggravationProgress = condition.aggravationProgress + amount

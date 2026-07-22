@@ -8,6 +8,7 @@ local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local EconomySystem = require("simulation.EconomySystem")
 
 local MonthEngine = {}
 
@@ -255,6 +256,11 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         weight = weight + OccupationalConditionSystem.RelatedEventWeightBonus(
             state, event.partId
         )
+        if event.partId == "knee" and EconomySystem.Owns(state, "knee_sleeves") then
+            weight = math.max(1, math.floor(weight * 0.9 + 0.5))
+        elseif event.partId == "waist" and EconomySystem.Owns(state, "lifting_belt") then
+            weight = math.max(1, math.floor(weight * 0.9 + 0.5))
+        end
         AddCandidate(event, weight)
     end
 
@@ -450,6 +456,7 @@ function MonthEngine.PrepareMonth(state)
     ledger.context.recoveryCondition = current.health
     ledger.responseEvent = forcedEvent or comboEvent or scheduledResponseEvent or bodyEvent
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
+    EconomySystem.EnsureMonth(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
 
     state.currentLedger = ledger
@@ -630,6 +637,7 @@ local function GenerateAnnualReport(state)
     end
 
     return {
+        playerName = state.playerName or "本人",
         year = state.time.year,
         initialWish = state.initialWish,
         commitment = plan and plan.commitment or "KEEP_REGULAR",
@@ -686,6 +694,19 @@ local function SettleMonth(state, ledger)
         UnifiedState.ApplyDelta(state, ledger, "month_body_wear", "liveState.health", -healthWear)
     end
 
+    if (ledger.training.actualVisits or 0) > 0
+        and EconomySystem.Owns(state, "resistance_band") then
+        UnifiedState.ApplyDelta(
+            state, ledger, "equipment:resistance_band", "liveState.health", 3
+        )
+    end
+    local economyMonth = EconomySystem.EnsureMonth(state, ledger)
+    if (ledger.training.actualVisits or 0) > 0 and economyMonth.flags.proteinShake then
+        UnifiedState.ApplyDelta(
+            state, ledger, "vending:protein_shake", "liveState.health", 1
+        )
+    end
+
     local lightSessions = ledger.training.lightSessions or 0
     local regularSessions = math.max(0, sessions - lightSessions)
     local live = UnifiedState.Ensure(state)
@@ -706,6 +727,9 @@ local function SettleMonth(state, ledger)
     }
     local recoveryModifier = (ledger.trainingGrowthModifier or 1.0)
         * (ledger.occupationalTrainingEfficiencyMultiplier or 1.0)
+    if ledger.heavyTraining and EconomySystem.Owns(state, "lifting_belt") then
+        recoveryModifier = recoveryModifier * 1.05
+    end
     if averages.energy < 40 or averages.stress >= 70 or averages.health < 50 then
         recoveryModifier = recoveryModifier * 0.4
     elseif averages.energy < 60 or averages.stress >= 40 then
@@ -1109,13 +1133,17 @@ function MonthEngine.ResolveMonth(state, choiceId)
                 selected.bodyEventChanceBonusMonths
             )
         end
-        ledger.trainingGrowthModifier = selected.trainingGrowthModifier
+        if selected.trainingGrowthModifier then
+            ledger.trainingGrowthModifier = (ledger.trainingGrowthModifier or 1)
+                * selected.trainingGrowthModifier
+        end
         ledger.trainingSessionMultiplier = selected.trainingSessionMultiplier
         ledger.trainingSessionDelta = selected.trainingSessionDelta
         if selected.trainingBlocked then
             ledger.trainingBlocked = true
             ledger.absenceReason = selected.absenceReason
         end
+        if selected.highIntensity then ledger.heavyTraining = true end
         local waist = state.activeAnomalies and state.activeAnomalies.waist
         if waist and (waist.level or 1) >= 3 then
             ledger.trainingBlocked = true
@@ -1144,6 +1172,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         UnifiedState.ApplyIllness(state, ledger, "month_training:zero_energy")
     end
     SettleMonth(state, ledger)
+    EconomySystem.CreditMonthlyIncome(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
 
     ledger.aftermath = SelectAftermath(state, ledger)

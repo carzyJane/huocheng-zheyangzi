@@ -1,6 +1,7 @@
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local RareTalentData = require("data.RareTalentData")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local EconomyData = require("data.EconomyData")
 
 local GameState = {}
 
@@ -55,6 +56,14 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             RareTalentData.MaxFreeDraws,
             registration.rareTalentDrawsRemaining or RareTalentData.MaxFreeDraws
         )),
+
+        economy = {
+            balance = EconomyData.InitialBalance,
+            totalEarned = 0,
+            totalSpent = 0,
+            ownedItems = {},
+            purchaseHistory = {},
+        },
 
         initialWish = initialWish,
         annualPlans = {
