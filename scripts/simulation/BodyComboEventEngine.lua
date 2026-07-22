@@ -63,8 +63,9 @@ function BodyComboEventEngine.Select(state)
         if matched then
             if not matchedId then matchedId = event.id end
             if event.id == "body_shutdown" then
-                canTrigger = combo.lastTriggeredEventId ~= event.id
-                    or combo.lastTriggeredMonth ~= absoluteMonth - 1
+                -- 危险状态不能被连续月份冷却静音。只要仍处于关机区间，
+                -- 每个月都必须让玩家重新决定是否停止训练。
+                canTrigger = true
             else
                 canTrigger = outside >= 2
             end

@@ -306,6 +306,13 @@ function StateConsistency.Run()
     assert(comboEvent and comboEvent.id == "continue_this_month")
     assert(BodyComboEventEngine.Select(comboState) == nil,
         "a combo event must not repeat while the state remains in the same zone")
+    local shutdownState = NewState()
+    shutdownState.time = { absoluteMonth = 12, month = 12, year = 1 }
+    shutdownState.liveState = { health = 17, energy = 0, stress = 87 }
+    assert(BodyComboEventEngine.Select(shutdownState).id == "body_shutdown")
+    shutdownState.time = { absoluteMonth = 13, month = 1, year = 2 }
+    assert(BodyComboEventEngine.Select(shutdownState).id == "body_shutdown",
+        "body shutdown must remain actionable in consecutive dangerous months")
     assert(BodyComboEventEngine.ResolveVisits("half", 4) == 2)
     assert(BodyComboEventEngine.ResolveVisits("planned_plus_one", 4) == 5)
     assert(Definitions.WaistBlockEvent.id == "waist_level_3_training_block")
