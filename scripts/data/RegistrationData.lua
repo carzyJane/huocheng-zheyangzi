@@ -135,6 +135,7 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
     return {
         health = health, energy = energy, stress = stress,
         occupationalCondition = condition,
+        occupationalConditionSummary = conditionConfig.summary,
         occupationRemarks = { conditionConfig.remarks[1], conditionConfig.remarks[2] },
         bodyTags = {
             OccupationalConditionSystem.Label(condition),

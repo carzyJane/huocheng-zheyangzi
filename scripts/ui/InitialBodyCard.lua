@@ -44,7 +44,95 @@ function InitialBodyCard.Build(onRareTalentChange)
     local bodyTypeLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local strengthLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local enduranceLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
-    local tagsPanel = UI.Panel { width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 6 }
+    local conditionNameLabel = Label("尚未生成", {
+        flexGrow = 1,
+        fontSize = 12,
+        fontWeight = "bold",
+        whiteSpace = "normal",
+    })
+    local conditionLevelLabel = Label("Lv.1", { fontSize = 10 })
+    local conditionSummaryLabel = Label("尚未生成职业身体备注", {
+        width = "100%",
+        fontSize = 10,
+        fontColor = Theme.muted,
+        whiteSpace = "normal",
+        wordBreak = "break-word",
+    })
+    local conditionCard = UI.Panel {
+        width = "100%",
+        minHeight = 62,
+        paddingHorizontal = 10,
+        paddingVertical = 8,
+        gap = 6,
+        borderWidth = 1,
+        borderLeftWidth = 4,
+        borderColor = Theme.lineStrong,
+        borderLeftColor = Theme.accentDark,
+        borderRadius = 0,
+        backgroundColor = Theme.surface,
+        children = {
+            UI.Panel {
+                width = "100%",
+                minHeight = 22,
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 5,
+                children = {
+                    UI.Panel {
+                        flexShrink = 0,
+                        paddingHorizontal = 7,
+                        paddingVertical = 4,
+                        backgroundColor = Theme.line,
+                        borderWidth = 1,
+                        borderColor = Theme.lineStrong,
+                        borderRadius = 0,
+                        children = {
+                            Label("职业基础病", {
+                                fontSize = 9,
+                                fontColor = Theme.textOnDark,
+                            }),
+                        },
+                    },
+                    Label("：", { flexShrink = 0, fontSize = 11, fontColor = Theme.muted }),
+                    conditionNameLabel,
+                    UI.Panel {
+                        flexShrink = 0,
+                        paddingHorizontal = 7,
+                        paddingVertical = 3,
+                        borderWidth = 1,
+                        borderColor = Theme.line,
+                        borderRadius = 0,
+                        backgroundColor = Theme.background,
+                        children = { conditionLevelLabel },
+                    },
+                },
+            },
+            conditionSummaryLabel,
+        },
+    }
+    local firstRemarkLabel = Label("尚未生成", { fontSize = 9 })
+    local secondRemarkLabel = Label("尚未生成", { fontSize = 9 })
+    local function RemarkTag(label)
+        return UI.Panel {
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 0,
+            backgroundColor = Theme.surface,
+            children = { label },
+        }
+    end
+    local remarkTags = UI.Panel {
+        flexGrow = 1,
+        flexDirection = "row",
+        flexWrap = "wrap",
+        gap = 6,
+        children = {
+            RemarkTag(firstRemarkLabel),
+            RemarkTag(secondRemarkLabel),
+        },
+    }
     local rareTalentButton, rareTalentModal, drawRareTalent = RareTalentEntry.Build(onRareTalentChange)
 
     local card = UI.Panel {
@@ -63,15 +151,15 @@ function InitialBodyCard.Build(onRareTalentChange)
                 ImpressionCell("耐力", enduranceLabel),
             } },
             UI.Panel { width = "100%", gap = 8, children = {
-                UI.Panel { width = "100%", gap = 6, children = {
-                    Label("身体备注", { fontSize = 9, fontColor = Theme.info }),
-                    tagsPanel,
-                } },
+                Label("身体备注", { fontSize = 10, fontColor = Theme.info }),
+                conditionCard,
                 UI.Panel {
                     width = "100%",
                     flexDirection = "row",
-                    justifyContent = "flex-end",
-                    children = { rareTalentButton },
+                    alignItems = "center",
+                    justifyContent = "space-between",
+                    gap = 8,
+                    children = { remarkTags, rareTalentButton },
                 },
             } },
         },
@@ -84,17 +172,14 @@ function InitialBodyCard.Build(onRareTalentChange)
         bodyTypeLabel:SetText(profile.bodyType)
         strengthLabel:SetText(profile.strength)
         enduranceLabel:SetText(profile.endurance)
-        tagsPanel:ClearChildren()
-        for index, tag in ipairs(profile.bodyTags or {}) do
-            local occupational = index == 1
-            tagsPanel:AddChild(UI.Panel {
-                paddingHorizontal = 7, paddingVertical = 4,
-                borderWidth = occupational and 2 or 1,
-                borderColor = occupational and Theme.accentDark or Theme.line,
-                backgroundColor = occupational and Theme.accentSoft or Theme.surfaceRaised,
-                children = { Label(tag, { fontSize = 9, fontWeight = occupational and "bold" or nil }) },
-            })
-        end
+        local condition = profile.occupationalCondition or {}
+        conditionNameLabel:SetText(condition.name or "未登记")
+        conditionLevelLabel:SetText(condition.level == 0 and "已缓解"
+            or ("Lv." .. tostring(condition.level or 1)))
+        conditionSummaryLabel:SetText(profile.occupationalConditionSummary or "职业留下的长期身体问题")
+        firstRemarkLabel:SetText(profile.occupationRemarks and profile.occupationRemarks[1] or "未登记")
+        secondRemarkLabel:SetText(profile.occupationRemarks and profile.occupationRemarks[2] or "未登记")
+        UI.MarkLayoutDirty()
     end
 
     return card, Update, rareTalentModal, drawRareTalent
