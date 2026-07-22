@@ -2,6 +2,8 @@ local OccupationalConditionSystem = require("simulation.OccupationalConditionSys
 
 local UnifiedState = {}
 
+local STATE_SCHEMA_VERSION = 1
+
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
 end
@@ -18,24 +20,43 @@ end
 
 function UnifiedState.Ensure(state)
     OccupationalConditionSystem.Ensure(state)
-    state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
-    local oldCurrent = state.currentBodyState or {}
-    state.liveState = state.liveState or {
-        health = Clamp(oldCurrent.bodyReserve or 72, 0, 100),
-        energy = state.visibleState and state.visibleState.energy or Clamp(100 - (oldCurrent.fatigue or 35), 0, 100),
-        stress = state.playerStats and state.playerStats.stress or state.visibleState and state.visibleState.stress or 35,
-    }
-    state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
-    for _, anomaly in pairs(state.activeAnomalies) do
-        anomaly.diagnosed = anomaly.diagnosed == true
-        if not anomaly.diagnosed then anomaly.diagnosedMonth = nil end
+    if state.unifiedStateVersion ~= STATE_SCHEMA_VERSION then
+        state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
+        local oldCurrent = state.currentBodyState or {}
+        state.liveState = state.liveState or {
+            health = Clamp(oldCurrent.bodyReserve or 72, 0, 100),
+            energy = state.visibleState and state.visibleState.energy or Clamp(100 - (oldCurrent.fatigue or 35), 0, 100),
+            stress = state.playerStats and state.playerStats.stress or state.visibleState and state.visibleState.stress or 35,
+        }
+        state.activeAnomalies = state.activeAnomalies or oldCurrent.abnormalParts or {}
+        for _, anomaly in pairs(state.activeAnomalies) do
+            anomaly.diagnosed = anomaly.diagnosed == true
+            if not anomaly.diagnosed then anomaly.diagnosedMonth = nil end
+        end
+        state.npcRelations = state.npcRelations or {}
+        state.npcRelations.lin_lan = nil
+        if state.profileNpcId == "lin_lan" then state.profileNpcId = nil end
+        state.playerStats = state.playerStats or {
+            weight = state.body and state.body.weightKg or 62.4,
+            bodyFat = state.body and state.body.bodyFatPercent or 24.7,
+            muscleMass = state.body and state.body.muscleMassKg or 23.8,
+            strength = state.body and state.body.strength or 10,
+            endurance = state.body and state.body.conditioning or 30,
+        }
+        state.playerStats.stress = nil
+        state.currentBodyState = nil
+        state.visibleState = nil
+        state.playerGender = nil
+        if state.tendencies then state.tendencies.trainingStability = nil end
+        if state.body then state.body.bodyDebt = nil end
+        state.unifiedStateVersion = STATE_SCHEMA_VERSION
     end
+    state.gender = state.gender or "female"
+    state.liveState = state.liveState or { health = 72, energy = 65, stress = 35 }
+    state.activeAnomalies = state.activeAnomalies or {}
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
     state.npcRelations = state.npcRelations or {}
-    local retiredNpcId = "lin_" .. "lan"
-    state.npcRelations[retiredNpcId] = nil
-    if state.profileNpcId == retiredNpcId then state.profileNpcId = nil end
     state.npcRelations.lin_wen = state.npcRelations.lin_wen or {
         stage = "FAMILIAR_FACE",
         trust = 0,
@@ -45,19 +66,13 @@ function UnifiedState.Ensure(state)
         relationshipResult = nil,
         revealedRecord = false,
     }
-
     state.playerStats = state.playerStats or {
-        weight = state.body and state.body.weightKg or 62.4,
-        bodyFat = state.body and state.body.bodyFatPercent or 24.7,
-        muscleMass = state.body and state.body.muscleMassKg or 23.8,
-        strength = state.body and state.body.strength or 10,
-        endurance = state.body and state.body.conditioning or 30,
+        weight = 62.4,
+        bodyFat = 24.7,
+        muscleMass = 23.8,
+        strength = 10,
+        endurance = 30,
     }
-    state.playerStats.stress = nil
-    state.currentBodyState = nil
-    state.visibleState = nil
-    if state.tendencies then state.tendencies.trainingStability = nil end
-    if state.body then state.body.bodyDebt = nil end
     UnifiedState.SyncLegacy(state)
     return state.liveState, state.playerStats
 end

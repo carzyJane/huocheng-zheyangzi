@@ -43,7 +43,7 @@ local function Clamp(value)
 end
 
 local function Gender(state)
-    return state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
+    return state.gender or "female"
 end
 
 local function StrengthIndex(score)

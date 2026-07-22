@@ -637,7 +637,6 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local result = snapshot.resultText or ledger.directResult or { "本月没有需要本人回应的事项。" }
     local choiceChanges = snapshot.choiceChanges or {}
     local monthlyChanges = snapshot.monthlyChanges or snapshot.visibleChanges or {}
-    local archive = ledger.archiveSummary or { "月份已归档。" }
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
@@ -731,17 +730,6 @@ local function BuildResponseResultSection(state, ledger, callbacks)
                 callbacks.onNavigate("PROFILE")
             end,
         })
-    end
-    table.insert(content, Divider(Theme.lineStrong))
-    table.insert(content, Label(string.format("%02d 月已归档", state.time.month), {
-        fontSize = 11,
-        fontColor = Theme.success,
-    }))
-    for index, line in ipairs(archive) do
-        table.insert(content, NpcLinkedText(line, {
-            fontSize = 14,
-            fontColor = index == 1 and Theme.text or Theme.muted,
-        }, callbacks))
     end
     table.insert(content, PrimaryAction(nextLabel, function(self)
         if advancing then return end
@@ -1251,6 +1239,7 @@ function AppView.Build(state, callbacks)
     return UI.Panel {
         width = "100%",
         height = "100%",
+        pointerEvents = "box-none",
         backgroundColor = Theme.backgroundSecondary,
         justifyContent = "center",
         alignItems = "center",

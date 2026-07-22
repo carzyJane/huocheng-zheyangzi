@@ -1,8 +1,4 @@
-local CareerEventData = require("data.CareerEventData")
-
-local FirstYearContent = {}
-
-FirstYearContent.CareerEvents = CareerEventData.AllEvents
+local NpcEventData = {}
 
 local function LinWenChoice(id, text, trust, result, extraEffects)
     local effects = {
@@ -13,7 +9,7 @@ local function LinWenChoice(id, text, trust, result, extraEffects)
     return { id = id, text = text, effects = effects, resultText = result }
 end
 
-FirstYearContent.NpcEvents = {
+NpcEventData.Events = {
     {
         id = "lin_wen_small_plate", month = 2, title = "最小的杠铃片",
         body = "一位退休阿姨请你递一下最小的杠铃片。她训练结束后，又把它单独擦了一遍。",
@@ -66,7 +62,7 @@ FirstYearContent.NpcEvents = {
     },
 }
 
-for _, event in ipairs(FirstYearContent.NpcEvents) do
+for _, event in ipairs(NpcEventData.Events) do
     event.kind = "RESPONSE"
     event.category = "npc"
     event.priority = 100
@@ -76,4 +72,4 @@ for _, event in ipairs(FirstYearContent.NpcEvents) do
     }
 end
 
-return FirstYearContent
+return NpcEventData

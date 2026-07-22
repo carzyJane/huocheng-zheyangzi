@@ -7,6 +7,7 @@ local MonthlyScene = require("ui.MonthlyScene")
 local UnifiedState = require("core.UnifiedState")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local GameOverResult = require("simulation.GameOverResult")
+local Theme = require("ui.Theme")
 
 local App = {}
 
@@ -19,6 +20,48 @@ local DEBUG_ANNUAL_RANGE = { 2, 2 }
 
 ---@type table|nil
 local state_ = nil
+local pendingNewGame_ = nil
+local mainViewProbeStartedAt_ = nil
+
+local function NowMs()
+    return GetTime():GetElapsedTime() * 1000
+end
+
+local function BuildEnteringView()
+    return UI.Panel {
+        width = "100%",
+        height = "100%",
+        pointerEvents = "box-none",
+        justifyContent = "center",
+        alignItems = "center",
+        backgroundColor = Theme.backgroundSecondary,
+        children = {
+            UI.Panel {
+                width = "86%",
+                maxWidth = 420,
+                paddingHorizontal = 18,
+                paddingVertical = 22,
+                gap = 8,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                backgroundColor = Theme.surface,
+                children = {
+                    UI.Label {
+                        text = "正在把本人塞进这一年……",
+                        fontSize = 15,
+                        fontColor = Theme.text,
+                    },
+                    UI.Label {
+                        text = "身体数据正在互相认识，稍等一下。",
+                        fontSize = 10,
+                        fontColor = Theme.muted,
+                    },
+                },
+            },
+        },
+    }
+end
 
 local function Save()
     if state_ then
@@ -96,10 +139,15 @@ end
 local function Render()
     local callbacks = {
         onCreateGame = function(initialWish, commitment, annualRange, registration)
-            state_ = GameState.CreateNew(initialWish, commitment, annualRange, registration)
-            PrepareMonth()
-            Save()
-            Render()
+            if pendingNewGame_ then return end
+            pendingNewGame_ = {
+                initialWish = initialWish,
+                commitment = commitment,
+                annualRange = annualRange,
+                registration = registration,
+                stage = "release_setup",
+                startedAt = NowMs(),
+            }
         end,
         onNavigate = function(pageId)
             state_.currentPage = pageId
@@ -248,7 +296,49 @@ local function Render()
         end,
     }
 
-    UI.SetRoot(AppView.Build(state_, callbacks), true)
+    local startedAt = NowMs()
+    local root = AppView.Build(state_, callbacks)
+    local buildMs = NowMs() - startedAt
+    UI.SetRoot(root, true)
+    if buildMs >= 8 then
+        print(string.format("[Performance] AppView.Build %.1fms", buildMs))
+    end
+end
+
+function App.Update()
+    if mainViewProbeStartedAt_ then
+        print(string.format(
+            "[Performance] enter game visible %.1fms",
+            NowMs() - mainViewProbeStartedAt_
+        ))
+        mainViewProbeStartedAt_ = nil
+    end
+    if not pendingNewGame_ then return end
+    if pendingNewGame_.stage == "release_setup" then
+        -- 不在按钮点击回调内部销毁按钮所在的整棵树。
+        -- 先切到很轻的过渡页，下一帧再构建主界面。
+        UI.SetRoot(BuildEnteringView(), true)
+        pendingNewGame_.stage = "build_game"
+        return
+    end
+
+    local request = pendingNewGame_
+    pendingNewGame_ = nil
+    local startedAt = NowMs()
+    state_ = GameState.CreateNew(
+        request.initialWish,
+        request.commitment,
+        request.annualRange,
+        request.registration
+    )
+    PrepareMonth()
+    Save()
+    print(string.format(
+        "[Performance] new game data ready %.1fms",
+        NowMs() - startedAt
+    ))
+    mainViewProbeStartedAt_ = request.startedAt
+    Render()
 end
 
 function App.Start()
@@ -307,6 +397,8 @@ end
 function App.Stop()
     Save()
     state_ = nil
+    pendingNewGame_ = nil
+    mainViewProbeStartedAt_ = nil
 end
 
 return App

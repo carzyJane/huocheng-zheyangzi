@@ -258,6 +258,7 @@ function SetupView.Build(callbacks)
 
     return UI.Panel {
         width = "100%", height = "100%",
+        pointerEvents = "box-none",
         backgroundColor = Theme.backgroundSecondary,
         children = {
             UI.SafeAreaView {

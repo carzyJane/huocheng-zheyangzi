@@ -21,7 +21,12 @@ function Start()
 
     math.randomseed(os.time())
     App.Start()
+    SubscribeToEvent("Update", "HandleAppDeferredUpdate")
     print("[活成这个样子] application started")
+end
+
+function HandleAppDeferredUpdate(eventType, eventData)
+    App.Update()
 end
 
 function Stop()

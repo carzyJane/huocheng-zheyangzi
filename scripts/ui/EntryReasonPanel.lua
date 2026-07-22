@@ -18,6 +18,7 @@ local function BodyLabel(text)
         lineHeight = 1.4,
         whiteSpace = "normal",
         wordBreak = "break-word",
+        flexShrink = 0,
     })
 end
 
@@ -40,12 +41,14 @@ function EntryReasonPanel.Build()
     local decisionText = Label("尚未形成本人判断。", {
         width = "100%", fontSize = 14, lineHeight = 1.35,
         whiteSpace = "normal", wordBreak = "break-word",
+        flexShrink = 0,
     })
     local resultText = BodyLabel("尚未登记健身房结果。")
     local conclusionText = Label("等待登记", { fontSize = 14, fontColor = Theme.accentDark })
 
     local resultPanel = UI.Panel {
         width = "100%", paddingHorizontal = 10, paddingVertical = 9, gap = 5,
+        flexShrink = 0,
         backgroundColor = { Theme.accentSoft[1], Theme.accentSoft[2], Theme.accentSoft[3], 110 },
         children = {
             SectionLabel("登记结果"),
@@ -56,6 +59,7 @@ function EntryReasonPanel.Build()
 
     local panel = UI.Panel {
         width = "100%",
+        flexShrink = 0,
         paddingHorizontal = 14,
         paddingVertical = 12,
         gap = 9,
@@ -79,6 +83,7 @@ function EntryReasonPanel.Build()
         decisionText:SetText(paragraphs[2] or "本人尚未形成判断。")
         resultText:SetText(paragraphs[3] or "尚未登记结果。")
         conclusionText:SetText(paragraphs[3] and "年卡已办理" or "等待登记")
+        UI.MarkLayoutDirty()
     end
 
     return panel, SetContent

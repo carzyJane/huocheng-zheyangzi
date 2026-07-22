@@ -1,4 +1,4 @@
-local FirstYearContent = require("data.FirstYearContent")
+local NpcEventData = require("data.NpcEventData")
 local BodyEventData = require("data.BodyEventData")
 
 local Definitions = {}
@@ -44,59 +44,13 @@ for _, commitment in ipairs(Definitions.AnnualCommitments) do
     Definitions.AnnualCommitmentLabels[commitment.id] = commitment.label
 end
 
-Definitions.FixedEvents = {
-    {
-        id = "broken_sleep",
-        kind = "FIXED",
-        title = "睡眠连续性未达标",
-        body = "你连续几天睡前仍在处理白天没有处理完的事情。事情没有因此变少。",
-        status = "观察中",
-        handling = "已纳入身体意见",
-        conditions = {},
-        facts = { "BROKEN_SLEEP" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -18 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 6 },
-        },
-        weight = 8,
-    },
-    {
-        id = "canteen_schedule",
-        kind = "FIXED",
-        title = "进食时间发生漂移",
-        body = "你赶在本日供餐系统停止以前吃到了东西。身体将此登记为按时吃饭。",
-        status = "已发生",
-        handling = "口径暂不调整",
-        conditions = {},
-        facts = { "IRREGULAR_MEALS" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
-        },
-        weight = 7,
-    },
-    {
-        id = "gym_card_found",
-        kind = "FIXED",
-        title = "会员身份得到确认",
-        body = "你在一个很久没有打开的夹层里找到健身卡。卡片比训练计划保存得更完整。",
-        status = "已归档",
-        handling = "健身房可达性略有恢复",
-        conditions = {},
-        facts = { "GYM_ACCESSIBLE" },
-        effects = {
-            { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-        },
-        weight = 6,
-    },
-}
-
 Definitions.BodyEvents = BodyEventData.Events
 Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
 Definitions.WaistBlockEvent = BodyEventData.WaistBlockEvent
 
 Definitions.ResponseEvents = {}
 
-for _, event in ipairs(FirstYearContent.NpcEvents) do
+for _, event in ipairs(NpcEventData.Events) do
     table.insert(Definitions.ResponseEvents, event)
 end
 
@@ -121,30 +75,6 @@ Definitions.AftermathEvents = {
         title = "缺席记录",
         body = "你没有主动放弃训练。本月也没有向你提供完整的训练条件。",
         conditions = { { type = "FACT", value = "NO_GYM" } },
-    },
-}
-
-Definitions.Locations = {
-    {
-        id = "WORK",
-        symbol = "■",
-        name = "本月负荷地点",
-        baseStatus = "仍在运行",
-        description = "工作、学业或照护责任在此占用时间。",
-    },
-    {
-        id = "GYM",
-        symbol = "■",
-        name = "健身房",
-        baseStatus = "正常营业",
-        description = "长期固定地点。出现不等于完成训练。",
-    },
-    {
-        id = "HOME",
-        symbol = "■",
-        name = "住处",
-        baseStatus = "可用于恢复",
-        description = "该功能是否被使用取决于实际睡眠。",
     },
 }
 

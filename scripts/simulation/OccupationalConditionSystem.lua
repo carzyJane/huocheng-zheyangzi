@@ -2,6 +2,8 @@ local Data = require("data.OccupationalConditionData")
 
 local OccupationalConditionSystem = {}
 
+local CONDITION_SCHEMA_VERSION = 1
+
 local function CopyList(values)
     local copied = {}
     for _, value in ipairs(values or {}) do table.insert(copied, value) end
@@ -41,6 +43,7 @@ function OccupationalConditionSystem.Create(occupation)
         helpfulTags = CopyList(config.helpfulTags),
         harmfulTags = CopyList(config.harmfulTags),
         relatedBodyParts = CopyList(config.relatedBodyParts),
+        definitionVersion = CONDITION_SCHEMA_VERSION,
         lastDirection = nil,
         lastChangedMonth = nil,
     }
@@ -69,12 +72,18 @@ function OccupationalConditionSystem.Ensure(state)
         condition.status = condition.level == 0 and "relieved" or "active"
         condition.reliefProgress = math.max(0, condition.reliefProgress or 0)
         condition.aggravationProgress = math.max(0, condition.aggravationProgress or 0)
-        condition.helpfulTags = CopyList(config.helpfulTags)
-        condition.harmfulTags = CopyList(config.harmfulTags)
-        condition.relatedBodyParts = CopyList(config.relatedBodyParts)
-        condition.name = config.conditionName
+        if condition.definitionVersion ~= CONDITION_SCHEMA_VERSION then
+            condition.helpfulTags = CopyList(config.helpfulTags)
+            condition.harmfulTags = CopyList(config.harmfulTags)
+            condition.relatedBodyParts = CopyList(config.relatedBodyParts)
+            condition.name = config.conditionName
+            condition.definitionVersion = CONDITION_SCHEMA_VERSION
+        end
     end
-    state.occupationRemarks = CopyList(config.remarks)
+    if state.occupationRemarks == nil or state.occupationRemarksVersion ~= CONDITION_SCHEMA_VERSION then
+        state.occupationRemarks = CopyList(config.remarks)
+        state.occupationRemarksVersion = CONDITION_SCHEMA_VERSION
+    end
     return condition
 end
 

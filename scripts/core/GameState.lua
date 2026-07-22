@@ -22,6 +22,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     )
     local state = {
         saveVersion = 1,
+        unifiedStateVersion = 1,
         initialized = true,
         playerName = registration.playerName or "本人",
         gender = registration.gender or "female",
@@ -153,7 +154,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         history = {},
     }
     state.occupationalCondition = OccupationalConditionSystem.Create(state.identity.category)
-    state.occupationRemarks = OccupationalConditionSystem.Config(state).remarks
+    OccupationalConditionSystem.Ensure(state)
     return state
 end
 

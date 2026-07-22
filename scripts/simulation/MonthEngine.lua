@@ -64,18 +64,6 @@ local function CopyEvent(event)
     }
 end
 
-local function Shuffle(items)
-    local result = {}
-    for i, item in ipairs(items) do
-        result[i] = item
-    end
-    for i = #result, 2, -1 do
-        local j = math.random(1, i)
-        result[i], result[j] = result[j], result[i]
-    end
-    return result
-end
-
 local function AddEventFacts(event, ledger)
     for _, fact in ipairs(event.facts or {}) do
         EffectExecutor.AddFact(ledger, fact)
@@ -166,36 +154,6 @@ local function ApplyMonthlyWorkStress(state, ledger)
         minimum = energyMinimum,
         maximum = energyMaximum,
     }
-end
-
-local function SelectFixedEvents(state, ledger)
-    local eligible = {}
-    for _, event in ipairs(Definitions.FixedEvents) do
-        if ConditionEvaluator.CheckAll(event.conditions, state, ledger) then
-            table.insert(eligible, event)
-        end
-    end
-
-    local selected = {}
-    local careerEvent = nil
-    local otherEvents = {}
-    for _, event in ipairs(eligible) do
-        if event.category == "career" and not careerEvent then careerEvent = event
-        else table.insert(otherEvents, event) end
-    end
-    local ordered = {}
-    if careerEvent then table.insert(ordered, careerEvent) end
-    local shuffled = Shuffle(otherEvents)
-    if #ordered < 2 and shuffled[1] then table.insert(ordered, shuffled[1]) end
-    for _, event in ipairs(ordered) do
-        table.insert(selected, CopyEvent(event))
-        AddEventFacts(event, ledger)
-        local live = UnifiedState.Ensure(state)
-        local before = { health = live.health, energy = live.energy, stress = live.stress }
-        UnifiedState.ApplyEffects(state, ledger, event.id, event.effects)
-        UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
-    end
-    return selected
 end
 
 local function ApplyCareerEvent(state, ledger)
@@ -464,13 +422,14 @@ function MonthEngine.PrepareMonth(state)
     ledger.monthTrainingDecision = state.monthTrainingDecision
     state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
-    ledger.events = SelectFixedEvents(state, ledger)
+    ledger.events = {}
     local careerEvent = ApplyCareerEvent(state, ledger)
     if careerEvent then table.insert(ledger.events, 1, careerEvent) end
     ApplyMonthlyWorkStress(state, ledger)
     local forcedEvent = nil
     local comboEvent = nil
     local bodyEvent = nil
+    local scheduledResponseEvent = nil
     if BodyComboEventEngine.IsMatched("health_zero_warning", state) then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
@@ -481,12 +440,15 @@ function MonthEngine.PrepareMonth(state)
             if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
         end
     end
-    if not forcedEvent and not comboEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+    if not forcedEvent and not comboEvent then
+        scheduledResponseEvent = SelectResponseEvent(state, ledger)
+        if not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+    end
     BodyComboEventEngine.AdvanceChanceBonusMonth(state)
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
-    ledger.responseEvent = forcedEvent or comboEvent or bodyEvent or SelectResponseEvent(state, ledger)
+    ledger.responseEvent = forcedEvent or comboEvent or scheduledResponseEvent or bodyEvent
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     HealthLocationEngine.GenerateMonth(state, ledger)
 
@@ -499,15 +461,6 @@ function MonthEngine.ReconcileCurrentLedger(state)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement or #(ledger.statChanges or {}) > 0 then return false end
     ledger.statChanges = ledger.statChanges or {}
-    local byId = {}
-    for _, definition in ipairs(Definitions.FixedEvents) do byId[definition.id] = definition end
-    for _, event in ipairs(ledger.events or {}) do
-        local definition = byId[event.id]
-        if definition then
-            event.effects = definition.effects
-            UnifiedState.ApplyEffects(state, ledger, definition.id, definition.effects)
-        end
-    end
     local current = UnifiedState.Ensure(state)
     ledger.context = ledger.context or {}
     ledger.context.sleepQuality = current.energy

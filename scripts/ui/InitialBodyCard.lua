@@ -62,13 +62,17 @@ function InitialBodyCard.Build(onRareTalentChange)
                 ImpressionCell("力量", strengthLabel),
                 ImpressionCell("耐力", enduranceLabel),
             } },
-            UI.Panel { width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 10,
-                alignItems = "flex-end", children = {
-                UI.Panel { flexGrow = 1, minWidth = 180, gap = 6, children = {
+            UI.Panel { width = "100%", gap = 8, children = {
+                UI.Panel { width = "100%", gap = 6, children = {
                     Label("身体备注", { fontSize = 9, fontColor = Theme.info }),
                     tagsPanel,
                 } },
-                rareTalentButton,
+                UI.Panel {
+                    width = "100%",
+                    flexDirection = "row",
+                    justifyContent = "flex-end",
+                    children = { rareTalentButton },
+                },
             } },
         },
     }

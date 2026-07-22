@@ -1,6 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
 local BodyImpressions = require("simulation.BodyImpressions")
-local FirstYearContent = require("data.FirstYearContent")
+local NpcEventData = require("data.NpcEventData")
 local RegistrationData = require("data.RegistrationData")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local GameState = require("core.GameState")
@@ -329,7 +329,7 @@ function StateConsistency.Run()
     })
     assert(#registeredState.lifeTags == 4)
     assert(ConditionEvaluator.Check({ type = "LIFE_TAG", value = "pet:has_pet" }, registeredState, nil))
-    assert(#FirstYearContent.CareerEvents == 114, "complete career event data must contain 114 unique events")
+    assert(#CareerEventData.AllEvents == 114, "complete career event data must contain 114 unique events")
     local roleCases = {
         { "student", "high_school_student", "STU-H-" },
         { "student", "graduate_student", "STU-G-" },
@@ -357,8 +357,23 @@ function StateConsistency.Run()
         assert(CareerEventEngine.Select(roleState, 1, 1).polarity == "正面")
         assert(CareerEventEngine.Select(roleState, 100, 1).polarity == "负面")
     end
-    assert(#FirstYearContent.NpcEvents == 6, "Lin Wen relationship line must span six first-year events")
-    assert(FirstYearContent.BodyEvents == nil, "first-year body anomalies must not be fixed to a month")
+    assert(#NpcEventData.Events == 6, "Lin Wen relationship line must span six first-year events")
+    assert(Definitions.FixedEvents == nil,
+        "obsolete always-on fixed events must not return to the monthly pipeline")
+    assert(Definitions.Locations == nil,
+        "obsolete three-location definitions must not coexist with HealthLocationEngine")
+    local npcPriorityState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student",
+        specializationId = "graduate_student",
+    })
+    npcPriorityState.time.absoluteMonth = 2
+    npcPriorityState.time.month = 2
+    MonthEngine.PrepareMonth(npcPriorityState)
+    assert(#npcPriorityState.currentLedger.events == 1
+        and npcPriorityState.currentLedger.events[1].category == "career",
+        "each month must archive one career event instead of obsolete generic fixed events")
+    assert(npcPriorityState.currentLedger.responseEvent.id == "lin_wen_small_plate",
+        "scheduled relationship events must not be swallowed by random body events")
     assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")
     assert(#Definitions.BodyFollowupEvents == 3, "body event pool must contain three anomaly follow-ups")
     local expectedBodyEventIds = {
