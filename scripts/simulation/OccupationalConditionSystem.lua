@@ -209,7 +209,7 @@ end
 
 function OccupationalConditionSystem.LevelDescription(condition)
     local descriptions = {
-        [0] = "已缓解，目前不再提供负面影响。",
+        [0] = "已缓解，目前不再产生负面影响。",
         [1] = "偶尔出现，不影响正常活动。",
         [2] = "反复不适，相关负面事件更容易出现。",
         [3] = "已经开始影响生活和训练。",
