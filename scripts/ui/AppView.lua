@@ -1277,7 +1277,9 @@ function AppView.Build(state, callbacks)
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
         pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
         pageOverlay = UI.Panel {
-            width = "100%", height = "100%", pointerEvents = "box-none",
+            position = "absolute",
+            left = 0, right = 0, top = 0, bottom = 0,
+            pointerEvents = "box-none",
             children = { hospitalModal, economyOverlay },
         }
     end
