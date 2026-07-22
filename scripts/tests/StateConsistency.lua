@@ -17,6 +17,7 @@ local BodyComboEventData = require("data.BodyComboEventData")
 local CareerEventData = require("data.CareerEventData")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 local StateConsistency = {}
 
@@ -160,6 +161,82 @@ function StateConsistency.Run()
         "eating at the street stall must increase internal body fat")
     assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
     assert(#RegistrationData.RandomNames >= 10, "full random registration needs a usable neutral name pool")
+    local expectedConditions = {
+        student = "student_neck_stiffness",
+        office_worker = "office_cervical_curve",
+        public_institution = "public_lower_back_strain",
+        platform_worker = "platform_knee_ankle_strain",
+        family_caregiver = "caregiver_lumbosacral_strain",
+        freelancer = "freelancer_circadian_drift",
+    }
+    for occupation, conditionId in pairs(expectedConditions) do
+        local conditionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = occupation,
+            bodyProfile = { health = 60, energy = 60, stress = 50 },
+        })
+        assert(conditionState.occupationalCondition.id == conditionId)
+        assert(conditionState.occupationalCondition.level == 1)
+        assert(#conditionState.occupationRemarks == 2)
+        assert(next(conditionState.activeAnomalies) == nil,
+            "occupational conditions must not be stored as active anomalies")
+    end
+    local occupationalProfile = RegistrationData.BuildProfile("platform_worker", "delivery_rider", 1, "female")
+    assert(#occupationalProfile.bodyTags == 3)
+    assert(occupationalProfile.bodyTags[1]:find("职业基础病：膝踝慢性劳损", 1, true))
+    assert(occupationalProfile.bodyTags[2] == "工作即有氧")
+    assert(occupationalProfile.bodyTags[3] == "下肢持续在线")
+    local migratedConditionState = NewState()
+    migratedConditionState.identity = { category = "office_worker" }
+    UnifiedState.Ensure(migratedConditionState)
+    assert(migratedConditionState.occupationalCondition.id == "office_cervical_curve")
+    assert(#migratedConditionState.occupationRemarks == 2)
+    OccupationalConditionSystem.ChangeOccupation(migratedConditionState, "freelancer")
+    assert(migratedConditionState.occupationalCondition.id == "freelancer_circadian_drift")
+    assert(migratedConditionState.occupationRemarks[1] == "工位随机生成")
+    local progressionLedger = { year = 1, month = 1, facts = {}, statChanges = {} }
+    local progressionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker",
+    })
+    for index = 1, 4 do
+        OccupationalConditionSystem.AddRelief(progressionState, progressionLedger, 1, "test_relief_" .. index)
+    end
+    assert(progressionState.occupationalCondition.level == 0)
+    assert(progressionState.occupationalCondition.status == "relieved")
+    assert(OccupationalConditionSystem.Label(progressionState.occupationalCondition):find("已缓解", 1, true))
+    for index = 1, 3 do
+        OccupationalConditionSystem.AddAggravation(progressionState, progressionLedger, 1, "test_aggravation_" .. index)
+    end
+    assert(progressionState.occupationalCondition.level == 1)
+    assert(progressionState.occupationalCondition.status == "active")
+    progressionState.occupationalCondition.level = 2
+    assert(MonthEngine.BodyEventChance(progressionState) == 20,
+        "a recurring occupational condition must add ten percent body-event chance")
+    assert(CareerEventEngine.Select(progressionState, 45, 1).polarity == "负面",
+        "a recurring occupational condition must raise related negative career-event chance")
+    local tagState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "platform_worker",
+    })
+    local tagLedger = { year = 1, month = 1, facts = {}, statChanges = {} }
+    OccupationalConditionSystem.ApplyTags(tagState, tagLedger, "test_tags", {
+        "LOW_IMPACT_CARDIO", "KNEE_STABILITY", "GLUTE_STRENGTH",
+    }, "helpful")
+    assert(tagState.occupationalCondition.reliefProgress == 1,
+        "one activity must count at most one occupational-condition relief point")
+    UnifiedState.ApplyAbnormalPart(tagState, tagLedger, "test_related_anomaly", {
+        partId = "knee", label = "膝部", level = 1, duration = 1,
+    })
+    assert(tagState.occupationalCondition.aggravationProgress == 1)
+    assert(tagState.activeAnomalies.knee ~= nil)
+    local levelThreeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker",
+    })
+    levelThreeState.occupationalCondition.level = 3
+    local levelThreeLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {},
+        training = { actualVisits = 4 }, careerEventPolarity = "正面",
+    }
+    OccupationalConditionSystem.SettleMonth(levelThreeState, levelThreeLedger)
+    assert(levelThreeLedger.occupationalTrainingEfficiencyMultiplier == 0.9)
     local roleCount = 0
     for _, identity in ipairs(RegistrationData.Identities) do
         roleCount = roleCount + math.max(1, #(identity.specializations or {}))

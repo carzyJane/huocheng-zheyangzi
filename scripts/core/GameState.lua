@@ -1,5 +1,6 @@
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local RareTalentData = require("data.RareTalentData")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 local GameState = {}
 
@@ -19,7 +20,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     local lifeBackground = LifeBackgroundData.Normalize(
         registration.lifeBackground, registration.identityId, registration.specializationId
     )
-    return {
+    local state = {
         saveVersion = 1,
         initialized = true,
         playerName = registration.playerName or "本人",
@@ -43,6 +44,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
                 or (registration.identityLabel or "学生"),
             specializationName = registration.specializationLabel,
         },
+        occupation = registration.identityId or "student",
         entryReason = registration.entryReason,
         lifeBackground = lifeBackground,
         lifeTags = LifeBackgroundData.Tags(lifeBackground),
@@ -150,6 +152,9 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         currentLedger = nil,
         history = {},
     }
+    state.occupationalCondition = OccupationalConditionSystem.Create(state.identity.category)
+    state.occupationRemarks = OccupationalConditionSystem.Config(state).remarks
+    return state
 end
 
 function GameState.RegisterAnnualPlan(state, commitment, annualRange)

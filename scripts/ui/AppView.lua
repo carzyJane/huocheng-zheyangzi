@@ -10,6 +10,7 @@ local HealthLocationsPage = require("ui.HealthLocationsPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
 local GameMeta = require("data.GameMeta")
+local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 
 local AppView = {}
 
@@ -912,6 +913,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 onClick = function(self) callbacks.onNavigate("MONTH") end,
             },
             Divider(Theme.lineStrong),
+            OccupationalConditionTags.Build(state),
+            Divider(Theme.line),
             buildAnomalySummary(),
             Divider(Theme.line),
             Label("身体印象", { fontSize = 10, fontColor = Theme.info }),

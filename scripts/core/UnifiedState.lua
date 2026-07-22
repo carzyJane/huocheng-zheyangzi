@@ -1,3 +1,5 @@
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+
 local UnifiedState = {}
 
 local function Clamp(value, minimum, maximum)
@@ -15,6 +17,7 @@ local function Round(value, digits)
 end
 
 function UnifiedState.Ensure(state)
+    OccupationalConditionSystem.Ensure(state)
     state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
     local oldCurrent = state.currentBodyState or {}
     state.liveState = state.liveState or {
@@ -308,6 +311,9 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
         diagnosedMonth = wasDiagnosed and beforePart.diagnosedMonth or nil,
         createdMonth = createdMonth,
     }
+    OccupationalConditionSystem.ApplyRelatedAnomaly(
+        state, ledger, sourceId, key
+    )
     RecordChange(ledger, sourceId, "activeAnomalies." .. key, before, after - before, after)
     UnifiedState.SyncLegacy(state)
 end

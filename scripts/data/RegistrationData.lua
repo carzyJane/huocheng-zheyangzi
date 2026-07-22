@@ -1,4 +1,5 @@
 local RegistrationData = {}
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 RegistrationData.Genders = {
     { value = "male", label = "男性" },
@@ -36,12 +37,12 @@ RegistrationData.Identities = {
 }
 
 RegistrationData.BaseStats = {
-    office_worker = { health = 56, energy = 48, stress = 68, tags = { "长期久坐", "腰背紧张", "下班电量可疑" } },
-    student = { health = 75, energy = 89, stress = 32, tags = { "年轻电池", "作息弹性", "食堂随机补给" } },
-    public_institution = { health = 61, energy = 48, stress = 64, tags = { "安排密集", "休息不稳定", "临时通知常驻" } },
-    platform_worker = { health = 62, energy = 42, stress = 68, tags = { "工作即有氧", "电量归平台", "下肢持续在线" } },
-    family_caregiver = { health = 58, energy = 60, stress = 84, tags = { "随时能扛", "没有下班", "后台程序过多" } },
-    freelancer = { health = 62, energy = 66, stress = 54, tags = { "作息漂移", "能量到账随机", "人生半径可疑" } },
+    office_worker = { health = 56, energy = 48, stress = 68 },
+    student = { health = 75, energy = 89, stress = 32 },
+    public_institution = { health = 61, energy = 48, stress = 64 },
+    platform_worker = { health = 62, energy = 42, stress = 68 },
+    family_caregiver = { health = 58, energy = 60, stress = 84 },
+    freelancer = { health = 62, energy = 66, stress = 54 },
 }
 
 RegistrationData.SpecializationAdjustments = {
@@ -127,9 +128,19 @@ function RegistrationData.BuildProfile(identityId, specializationId, reasonIndex
         public_institution = "松软人类", platform_worker = slimTrainedLabel,
         family_caregiver = "松软人类", freelancer = "泡芙人",
     }
+    local condition = OccupationalConditionSystem.Create(identityId)
+    local conditionConfig = OccupationalConditionSystem.Config({
+        identity = { category = identityId }, occupationalCondition = condition,
+    })
     return {
         health = health, energy = energy, stress = stress,
-        bodyTags = base.tags,
+        occupationalCondition = condition,
+        occupationRemarks = { conditionConfig.remarks[1], conditionConfig.remarks[2] },
+        bodyTags = {
+            OccupationalConditionSystem.Label(condition),
+            conditionConfig.remarks[1],
+            conditionConfig.remarks[2],
+        },
         bodyType = bodyTypes[identityId] or "松软人类",
         strength = health < 60 and "拎水需要换手" or "勉强能扛",
         endurance = energy < 45 and "两层楼后开始谈判" or "三分钟电量",

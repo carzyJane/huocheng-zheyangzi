@@ -81,11 +81,14 @@ function InitialBodyCard.Build(onRareTalentChange)
         strengthLabel:SetText(profile.strength)
         enduranceLabel:SetText(profile.endurance)
         tagsPanel:ClearChildren()
-        for _, tag in ipairs(profile.bodyTags or {}) do
+        for index, tag in ipairs(profile.bodyTags or {}) do
+            local occupational = index == 1
             tagsPanel:AddChild(UI.Panel {
                 paddingHorizontal = 7, paddingVertical = 4,
-                borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surfaceRaised,
-                children = { Label(tag, { fontSize = 9 }) },
+                borderWidth = occupational and 2 or 1,
+                borderColor = occupational and Theme.accentDark or Theme.line,
+                backgroundColor = occupational and Theme.accentSoft or Theme.surfaceRaised,
+                children = { Label(tag, { fontSize = 9, fontWeight = occupational and "bold" or nil }) },
             })
         end
     end

@@ -1,5 +1,6 @@
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 local HealthLocationEngine = {}
 
@@ -110,6 +111,8 @@ local function LoadLocation(state, live)
             choices = {
                 {
                     id = "finish_load", text = "继续做完", direction = "精力下降 / 压力上升",
+                    conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
+                    conditionNature = "harmful",
                     result = { "你把事情继续做了下去。", "本月的负荷暂时不再追加，但今晚已经被使用。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
@@ -119,6 +122,8 @@ local function LoadLocation(state, live)
                 },
                 {
                     id = "leave_to_sleep", text = "先回去睡觉", direction = "精力上升 / 压力下降",
+                    conditionTags = { "SLEEP_REGULARITY", "BREAK_LONG_SITTING" },
+                    conditionNature = "helpful",
                     result = { "你准时离开了。", "身体收回了一部分今晚，事情保留了下月发言权。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 5 },
@@ -154,6 +159,11 @@ local function ActivityLocation(state, ledger, live, anomaly)
             choices = {
                 {
                     id = "planned_training", text = "按计划完成训练", direction = "健康上升 / 精力下降 / 成长",
+                    conditionTags = {
+                        "UPPER_BACK", "SCAPULAR_STABILITY", "CORE_STABILITY",
+                        "GLUTE_STRENGTH", "KNEE_STABILITY", "FIXED_TRAINING_TIME",
+                    },
+                    conditionNature = "helpful",
                     result = { "你完成了计划内训练。", "没有额外表演，训练仍然留下了可靠记录。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
@@ -163,6 +173,8 @@ local function ActivityLocation(state, ledger, live, anomaly)
                 },
                 {
                     id = "train_with_lin_wen", text = "和林稳一起加一组", direction = "成长上升 / 压力下降 / 关系",
+                    conditionTags = { "UPPER_BACK", "GLUTE_STRENGTH", "HEAVY_LOAD" },
+                    highIntensity = true,
                     result = { "你和林稳一起多做了一组。", "她没有鼓掌，只把下一片杠铃放到了你够得到的位置。" },
                     effects = {
                         { type = "STATE_DELTA", target = "playerStats.strength", delta = 2 },
@@ -172,6 +184,11 @@ local function ActivityLocation(state, ledger, live, anomaly)
                 },
                 {
                     id = "light_recovery", text = "改做轻量恢复", direction = "健康上升 / 精力恢复",
+                    conditionTags = {
+                        "NECK_MOBILITY", "LOW_IMPACT_CARDIO", "LOW_INTENSITY_RECOVERY",
+                        "HIP_MOBILITY", "WALKING",
+                    },
+                    conditionNature = "helpful",
                     result = { "你把训练改成了轻量活动。", "今天没有突破，身体也没有提交新的反对材料。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
@@ -296,6 +313,8 @@ local function MassageLocation()
             choices = {
                 {
                     id = "serious_massage", text = "认真按一按", direction = "压力下降 / 精力恢复",
+                    conditionTags = { "NECK_MOBILITY", "LOW_INTENSITY_RECOVERY" },
+                    conditionNature = "helpful",
                     result = { "按摩结束了。", "压力短暂离开身体，回到了它熟悉的生活里。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -7 },
@@ -304,6 +323,8 @@ local function MassageLocation()
                 },
                 {
                     id = "massage_sore_spots", text = "哪里痛按哪里", direction = "压力下降 / 健康小幅上升",
+                    conditionTags = { "NECK_MOBILITY", "HIP_MOBILITY", "LOW_INTENSITY_RECOVERY" },
+                    conditionNature = "helpful",
                     result = { "师傅处理了一些僵硬。", "剩下的问题建议通过辞职或投胎解决。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
@@ -312,6 +333,8 @@ local function MassageLocation()
                 },
                 {
                     id = "sleep_on_table", text = "趴着睡一会儿", direction = "精力上升 / 压力下降 / 训练减少",
+                    conditionTags = { "SLEEP_REGULARITY", "LOW_INTENSITY_RECOVERY" },
+                    conditionNature = "helpful",
                     result = { "你睡着了。", "这是本月少数真正完成的恢复项目。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 6 },
@@ -383,6 +406,8 @@ local function HomeLocation(live)
             choices = {
                 {
                     id = "serious_sleep", text = "认真补觉", direction = "精力上升 / 压力下降 / 训练减少",
+                    conditionTags = { "SLEEP_REGULARITY", "LOW_INTENSITY_RECOVERY" },
+                    conditionNature = "helpful",
                     result = { "你认真睡了一次。", "世界没有因此停摆，只是少获得了几个小时的你。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 8 },
@@ -400,6 +425,8 @@ local function HomeLocation(live)
                 },
                 {
                     id = "scroll_until_late", text = "躺着刷到凌晨", direction = "压力下降 / 精力下降",
+                    conditionTags = { "SLEEP_DISRUPTION", "STAY_INDOORS" },
+                    conditionNature = "harmful",
                     result = { "你暂时忘记了压力。", "精力也借此机会离开了现场。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
@@ -506,6 +533,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
+    local conditionSourceId = "health_location:" .. effectLocationId .. ":" .. choiceId
+    if choice.highIntensity and before.energy < 30 then
+        OccupationalConditionSystem.AddAggravation(
+            state, ledger, 2, conditionSourceId .. ":exhausted_training"
+        )
+    else
+        OccupationalConditionSystem.ApplyTags(
+            state, ledger, conditionSourceId,
+            CopyList(choice.conditionTags), choice.conditionNature
+        )
+    end
     if location.name == "健身房" and before.energy <= 0 then
         UnifiedState.ApplyIllness(
             state, ledger, "health_location:gym:zero_energy_training"
@@ -531,6 +569,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             UnifiedState.AdjustAnomaly(
                 state, ledger, "health_location:hospital", anomalyId,
                 { levelDelta = -1 }
+            )
+            OccupationalConditionSystem.ApplyTreatment(
+                state, ledger, "health_location:hospital", anomalyId
             )
         end
         UnifiedState.SyncLegacy(state)

@@ -7,6 +7,7 @@ local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 local MonthEngine = {}
 
@@ -206,6 +207,8 @@ local function ApplyCareerEvent(state, ledger)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     UnifiedState.ApplyEffects(state, ledger, event.id, event.effects)
     UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
+    ledger.careerEventPolarity = copied.polarity
+    ledger.careerEventId = copied.id
     return copied
 end
 
@@ -217,7 +220,8 @@ function MonthEngine.BodyEventChance(state)
     local combo = BodyComboEventEngine.Ensure(state)
     local bonus = combo.bodyEventChanceBonusRemainingMonths > 0
         and combo.bodyEventChanceBonus or 0
-    return math.min(30, chance + bonus)
+    local occupationalBonus = OccupationalConditionSystem.RelatedEventChanceBonus(state)
+    return math.min(30, chance + bonus + occupationalBonus)
 end
 
 local function SelectForcedTrainingEvent(state, ledger)
@@ -290,6 +294,9 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
             or (boost.stressAtLeast and live.stress >= boost.stressAtLeast)) then
             weight = weight + 8
         end
+        weight = weight + OccupationalConditionSystem.RelatedEventWeightBonus(
+            state, event.partId
+        )
         AddCandidate(event, weight)
     end
 
@@ -693,6 +700,13 @@ end
 
 local function SettleMonth(state, ledger)
     local current, stats = UnifiedState.Ensure(state)
+    local occupationalCondition = OccupationalConditionSystem.SettleMonth(state, ledger)
+    if occupationalCondition.level >= 3 then
+        UnifiedState.ApplyDelta(
+            state, ledger, "occupational_condition:monthly_health",
+            "liveState.health", -2
+        )
+    end
     local attributeBefore = ledger.bodyAttributeBefore or {
         weightKg = stats.weight,
         bodyFatPercent = stats.bodyFat,
@@ -737,7 +751,8 @@ local function SettleMonth(state, ledger)
         energy = energyTotal / samples,
         stress = stressTotal / samples,
     }
-    local recoveryModifier = ledger.trainingGrowthModifier or 1.0
+    local recoveryModifier = (ledger.trainingGrowthModifier or 1.0)
+        * (ledger.occupationalTrainingEfficiencyMultiplier or 1.0)
     if averages.energy < 40 or averages.stress >= 70 or averages.health < 50 then
         recoveryModifier = recoveryModifier * 0.4
     elseif averages.energy < 60 or averages.stress >= 40 then
@@ -1106,6 +1121,18 @@ function MonthEngine.ResolveMonth(state, choiceId)
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
+        local conditionTags = {}
+        for _, tag in ipairs(selected.conditionTags or {}) do table.insert(conditionTags, tag) end
+        if selected.highConsumption and liveBefore.energy < 30 then
+            OccupationalConditionSystem.AddAggravation(
+                state, ledger, 2, "choice:" .. selected.id .. ":exhausted_training"
+            )
+        else
+            OccupationalConditionSystem.ApplyTags(
+                state, ledger, "choice:" .. selected.id,
+                conditionTags, selected.conditionNature
+            )
+        end
         if selected.trainingDecision then
             local decision = ledger.monthTrainingDecision or state.monthTrainingDecision
             decision.resolved = true

@@ -1,4 +1,5 @@
 local CareerEventData = require("data.CareerEventData")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 
 local CareerEventEngine = {}
 
@@ -14,7 +15,8 @@ end
 
 function CareerEventEngine.Select(state, polarityRoll, eventRoll)
     local pool = CareerEventData.PoolFor(state)
-    local polarity = (polarityRoll or math.random(1, 100)) <= 50 and "正面" or "负面"
+    local positiveThreshold = 50 - OccupationalConditionSystem.CareerNegativeEventChanceBonus(state)
+    local polarity = (polarityRoll or math.random(1, 100)) <= positiveThreshold and "正面" or "负面"
     local used = UsedCareerEventIds(state)
     local candidates = {}
     for _, event in ipairs(pool) do
