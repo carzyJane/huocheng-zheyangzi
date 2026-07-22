@@ -12,6 +12,7 @@ local GameOverPage = require("ui.GameOverPage")
 local GameMeta = require("data.GameMeta")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local EconomySystem = require("simulation.EconomySystem")
+local EconomyPanel = require("ui.EconomyPanel")
 
 local AppView = {}
 
@@ -180,7 +181,7 @@ local function BuildArchiveHeader(state)
     }
 end
 
-local function BuildPixelScenePanel(state, callbacks)
+local function BuildPixelScenePanel(state, callbacks, sceneActions)
     local scene = MonthlyScene.Resolve(state)
     local progress = state.sceneObservationProgress or {}
     local discovered = progress.discoveredHotspots or {}
@@ -288,6 +289,36 @@ local function BuildPixelScenePanel(state, callbacks)
         return panel
     end
 
+    local function VendingHotspot()
+        local panel = UI.Panel {
+            id = "sceneHotspot-vending",
+            position = "absolute",
+            left = "89.5%",
+            top = "12%",
+            width = "10.5%",
+            height = "68%",
+            backgroundColor = { 0, 0, 0, 0 },
+            borderWidth = 0,
+            cursor = "pointer",
+            ariaLabel = "打开自动贩卖机",
+            accessibilityLabel = "打开自动贩卖机",
+            onClick = function()
+                if sceneActions and sceneActions.openVending then
+                    sceneActions.openVending()
+                end
+            end,
+        }
+        panel.focusable = true
+        function panel:OnKeyDown(key)
+            if key == KEY_RETURN or key == KEY_SPACE then
+                if sceneActions and sceneActions.openVending then
+                    sceneActions.openVending()
+                end
+            end
+        end
+        return panel
+    end
+
     local windowLayer = SceneLayer(scene.assets.window)
     local baseLayer = SceneLayer(scene.assets.base)
     local equipmentLayer = SceneLayer(scene.assets.equipment)
@@ -306,6 +337,7 @@ local function BuildPixelScenePanel(state, callbacks)
         Hotspot("window", "观察窗外", "31%", "8%", "57%", "58%"),
         Hotspot("equipment", "观察器械", "2%", "10%", "28%", "64%"),
         Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
+        VendingHotspot(),
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
@@ -833,7 +865,7 @@ local function BuildAnnualReportPage(state, callbacks)
     }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end
 
-local function BuildMonthPage(state, callbacks, buildAnomalySummary)
+local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneActions)
     if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN")
         and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
@@ -852,14 +884,14 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary)
 
     if state.phase == "MONTH_RESULT" then
         return {
-            BuildPixelScenePanel(state, callbacks),
+            BuildPixelScenePanel(state, callbacks, sceneActions),
             BuildLiveStatus(state),
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel(state, callbacks), BuildLiveStatus(state) }
+    local children = { BuildPixelScenePanel(state, callbacks, sceneActions), BuildLiveStatus(state) }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -1242,8 +1274,12 @@ function AppView.Build(state, callbacks)
         pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
         pageOverlay = hospitalModal
     else
-        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary)
-        pageOverlay = hospitalModal
+        local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
+        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
+        pageOverlay = UI.Panel {
+            width = "100%", height = "100%", pointerEvents = "box-none",
+            children = { hospitalModal, economyOverlay },
+        }
     end
     if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {

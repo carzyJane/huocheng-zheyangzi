@@ -43,7 +43,7 @@ MonthlyScene.TutorialSteps = {
     {
         hotspot = "equipment",
         title = "观察器械",
-        body = "器械与周边物件会留下训练、场馆和人物活动的痕迹。",
+        body = "左侧器械与周边物件会留下训练、场馆和人物活动的痕迹。右侧贩卖机可以直接购买补给。",
     },
     {
         hotspot = "window",

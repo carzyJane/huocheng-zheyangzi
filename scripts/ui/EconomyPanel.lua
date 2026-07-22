@@ -32,7 +32,7 @@ local function ActionButton(text, enabled, onClick)
 end
 
 local function ProductCard(item, price, buttonText, enabled, onClick)
-    return UI.Panel {
+    local entryPanel = UI.Panel {
         width = "100%",
         paddingHorizontal = 10,
         paddingVertical = 9,
@@ -237,10 +237,12 @@ function EconomyPanel.Build(state, callbacks)
         UI.Panel {
             width = "100%", flexDirection = "row", alignItems = "center",
             children = {
-                Label("钱不会解决人生，但可以购买一点缓冲。", {
-                    flexGrow = 1, fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal",
+                Label("消费入口", { flexGrow = 1, fontSize = 9, fontColor = Theme.info }),
+                Label("今天怎么办 / 以后少遭一点罪", {
+                    fontSize = 8, fontColor = Theme.disabled,
                 }),
-                AddBalanceLabel({ fontSize = 12, fontColor = Theme.accentDark }),
+                Label("　", { fontSize = 7 }),
+                AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
             },
         },
         UI.Panel {
@@ -248,7 +250,7 @@ function EconomyPanel.Build(state, callbacks)
             children = {
                 UI.Button {
                     text = month.vendingPurchased and "贩卖机 · 已购买" or "自动贩卖机",
-                    flexGrow = 1, height = 34, fontSize = 10,
+                    flexGrow = 1, height = 30, fontSize = 9,
                     backgroundColor = Theme.surface, textColor = Theme.text,
                     borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
                     onClick = function()
@@ -258,7 +260,7 @@ function EconomyPanel.Build(state, callbacks)
                 },
                 UI.Button {
                     text = "身体自救商店",
-                    flexGrow = 1, height = 34, fontSize = 10,
+                    flexGrow = 1, height = 30, fontSize = 9,
                     backgroundColor = Theme.surface, textColor = Theme.text,
                     borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
                     onClick = function()
@@ -301,8 +303,9 @@ function EconomyPanel.Build(state, callbacks)
 
     return UI.Panel {
         width = "100%",
-        padding = 11,
-        gap = 8,
+        paddingHorizontal = 9,
+        paddingVertical = 8,
+        gap = 6,
         borderWidth = 1,
         borderColor = Theme.lineStrong,
         borderLeftWidth = 3,
@@ -310,10 +313,23 @@ function EconomyPanel.Build(state, callbacks)
         borderRadius = 0,
         backgroundColor = Theme.surfaceRaised,
         children = entryChildren,
-    }, UI.Panel {
+    }
+    local overlay = UI.Panel {
         width = "100%", height = "100%", pointerEvents = "box-none",
         children = { vendingModal, storeModal },
     }
+    local actions = {
+        openVending = function()
+            RefreshVending()
+            vendingModal:Open()
+        end,
+        openStore = function()
+            RefreshTabs()
+            RefreshStore()
+            storeModal:Open()
+        end,
+    }
+    return entryPanel, overlay, actions
 end
 
 return EconomyPanel
