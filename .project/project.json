@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "project_id": "p_i0lc",
+  "author": {
+    "id": "1427832885"
+  },
+  "entry": "main.lua",
+  "version": "1.0.0",
+  "taptap_publish": {
+    "title": "活成这样子",
+    "description": "一款按月把人活坏，再试图练回来的荒诞养成游戏。工作、关系、睡眠和训练会共同改造你的身体，而腰痛、体脂、肌肉和黑眼圈会负责当场揭穿你。",
+    "category": "simulation",
+    "screen_orientation": "landscape",
+    "collection_type": "sce",
+    "trial_note": "我们不打算教你自律，只想看看一个普通人被工作、失眠、恋爱、家庭责任、冲动办卡和健身房怪人轮番捶打之后，最后会活成什么样。\n\n每个月做几个看似普通的选择，身体替你记账，NPC在背后蛐蛐你，年度计划反复被生活撕碎。你可能练出肌肉，也可能只练出腰伤、年卡和一段解释不清的人际关系。\n\n没有完美人生，也没有标准身材。能不能变强不知道，反正日子已经开始了。\n\n人生没有撤回键，但腰椎会保留聊天记录。 🧾🦴",
+    "transparent": false,
+    "app_platforms": "1,2",
+    "developer_id": 427435,
+    "app_id": 891354,
+    "miniapp_id": "tapmcodbunfdk259w7"
+  },
+  "assets": {
+    "icon": "",
+    "screenshots": [],
+    "promotional_image": ""
+  },
+  "metadata": {
+    "updated_at": "2026-07-22T07:35:51.152Z"
+  },
+  "test_qrcode": {
+    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1784705751044.png",
+    "generated_at": "2026-07-22T07:35:51.152Z"
+  }
+}

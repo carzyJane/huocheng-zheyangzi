@@ -175,6 +175,7 @@ function UnifiedState.BeginMonth(state)
     current.energy = Clamp(current.energy + recoveredEnergy, 0, 100)
     current.stress = Clamp(current.stress - relievedStress, 0, 100)
     if not hasAnomaly and recovery.health > 0 then
+        ---@type number
         local healthGain = recovery.health
         if current.health >= 95 then healthGain = 0
         elseif current.health >= 85 then healthGain = healthGain * 0.25
