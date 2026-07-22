@@ -5,7 +5,7 @@
     "id": "1427832885"
   },
   "entry": "main.lua",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "taptap_publish": {
     "title": "活成这样子",
     "description": "一款按月把人活坏，再试图练回来的荒诞养成游戏。工作、关系、睡眠和训练会共同改造你的身体，而腰痛、体脂、肌肉和黑眼圈会负责当场揭穿你。",
@@ -26,10 +26,10 @@
     "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png"
   },
   "metadata": {
-    "updated_at": "2026-07-22T07:39:00.151Z"
+    "updated_at": "2026-07-22T07:46:31.555Z"
   },
   "test_qrcode": {
-    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1784705939992.png",
-    "generated_at": "2026-07-22T07:39:00.151Z"
+    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1784706391423.png",
+    "generated_at": "2026-07-22T07:46:31.555Z"
   }
 }
