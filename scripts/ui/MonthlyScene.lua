@@ -8,6 +8,7 @@ local ASSET_ROOT = "image/ui/scene/"
 local OBSERVATIONS = {
     character = {
         unwell = "[ 本人观察 ]<br>身体不适。身上有个地方不太对，但它暂时不肯说是哪儿。",
+        sick = "[ 本人观察 ]<br>生病。今天不健身，今天活着就算打卡。",
         exhausted = "[ 本人观察 ]<br>耗竭。不想练了，只想躺在床上吃精加工糖油混合物。",
         tired = "[ 本人观察 ]<br>疲惫。皮质醇已经有点爆炸。",
         neutral = "[ 本人观察 ]<br>状态一般。能练，但也不是非练不可。",
@@ -81,6 +82,9 @@ local function ResolveCharacter(state)
     end
     if trainingDecisionCompleted and thisMonthGymVisits == 0 then
         return "empty", "character-empty.png"
+    end
+    if state.activeIllness then
+        return "sick", "character-waist-pain.png"
     end
     if next(state.activeAnomalies or {}) then
         return "unwell", "character-unwell.png"

@@ -412,7 +412,8 @@ local function CalculateTrainingPreview(state, context, plannedSessions)
 end
 
 function MonthEngine.PrepareMonth(state)
-    UnifiedState.Ensure(state)
+    local liveBeforeMonthRecovery = UnifiedState.Ensure(state)
+    local healthZeroAtMonthStart = liveBeforeMonthRecovery.health <= 0
     if (state.time.absoluteMonth or 1) > 1 then
         UnifiedState.BeginMonth(state)
     end
@@ -453,17 +454,24 @@ function MonthEngine.PrepareMonth(state)
         absenceReason = nil,
     }
     ledger.monthTrainingDecision = state.monthTrainingDecision
+    state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
     ledger.events = SelectFixedEvents(state, ledger)
     local careerEvent = ApplyCareerEvent(state, ledger)
     if careerEvent then table.insert(ledger.events, 1, careerEvent) end
     ApplyMonthlyWorkStress(state, ledger)
-    local forcedEvent = SelectForcedTrainingEvent(state, ledger)
+    local forcedEvent = nil
     local comboEvent = nil
     local bodyEvent = nil
-    if not forcedEvent then
+    if BodyComboEventEngine.IsMatched("health_zero_warning", state) then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
+    else
+        forcedEvent = SelectForcedTrainingEvent(state, ledger)
+        if not forcedEvent then
+            local selectedCombo = BodyComboEventEngine.Select(state)
+            if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
+        end
     end
     if not forcedEvent and not comboEvent then bodyEvent = SelectBodyEvent(state, ledger) end
     BodyComboEventEngine.AdvanceChanceBonusMonth(state)
@@ -1035,6 +1043,36 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     }
 end
 
+local function GenerateGameOverReport(state, ledger)
+    local visits, effective = 0, 0
+    for _, month in ipairs(state.history or {}) do
+        visits = visits + (month.training and (month.training.actualVisits or month.training.gymVisits) or 0)
+        effective = effective + (month.training and month.training.effectiveSessions or 0)
+    end
+    local identity = state.identity and state.identity.displayName or "未登记身份"
+    return {
+        isGameOver = true,
+        year = state.time.year,
+        initialWish = state.initialWish,
+        commitment = ledger.annualPlan and ledger.annualPlan.commitment or "KEEP_REGULAR",
+        actualText = string.format(
+            "你以%s的身份来到这里，一共留下了 %d 次到店记录。最后一次没有进入普通训练统计。",
+            identity, visits
+        ),
+        bodyText = "健康归零以后，你仍然选择继续训练。身体执行了唯一仍然可用的退出方案。",
+        lifeState = "运行终止",
+        importantPerson = "本人",
+        importantPersonText = "所有人都建议休息。最后只有身体真正执行了这项建议。",
+        endingTitle = "再去你会死",
+        endingText = string.format(
+            "你完成了 %d 次有效训练。第 %02d 年 %02d 月，本人因拒绝停止而结束本局。",
+            effective, state.time.year, state.time.month
+        ),
+        unlocks = {},
+        gameOverReason = "health_zero_training",
+    }
+end
+
 function MonthEngine.ResolveMonth(state, choiceId)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then
@@ -1058,6 +1096,19 @@ function MonthEngine.ResolveMonth(state, choiceId)
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
         ledger.selectedResultText = selected.resultText
+        if selected.gameOver then
+            ledger.directResult = selected.resultText
+            ledger.gameOver = true
+            ledger.settlement = {
+                headline = "本人运行已经终止。",
+                detail = "该选择不再进入普通月份结算。",
+            }
+            state.currentYearReport = GenerateGameOverReport(state, ledger)
+            table.insert(state.history, ledger)
+            state.phase = "GAME_OVER"
+            print("[MonthEngine] game over: health-zero training choice")
+            return true
+        end
         local decisionRecord = ledger.bodyAdviceDecisionRecord or {}
         local viewed = decisionRecord.viewedBodyAdviceBeforeDecision == true
         local againstAdvice = false
@@ -1078,6 +1129,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         local liveBefore = UnifiedState.Ensure(state)
         liveBefore = { health = liveBefore.health, energy = liveBefore.energy, stress = liveBefore.stress }
+        if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
@@ -1133,6 +1185,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
 
     HealthLocationEngine.SettleUnprocessed(state, ledger)
     SimulateTraining(state, ledger)
+    local liveBeforeTrainingSettlement = UnifiedState.Ensure(state)
+    if (ledger.training.actualVisits or 0) > 0
+        and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then
+        UnifiedState.ApplyIllness(state, ledger, "month_training:zero_energy")
+    end
     SettleMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
 

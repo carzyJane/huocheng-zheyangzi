@@ -8,6 +8,9 @@ local function HasAnomalies(state)
 end
 
 local MATCHERS = {
+    health_zero_warning = function(live)
+        return live.health <= 0
+    end,
     body_shutdown = function(live)
         return live.health <= 30 and live.energy <= 20 and live.stress >= 80
     end,
@@ -45,6 +48,7 @@ function BodyComboEventEngine.Ensure(state)
 end
 
 function BodyComboEventEngine.IsMatched(eventId, state)
+    if eventId == "health_zero_warning" and state.healthZeroAtMonthStart then return true end
     local matcher = MATCHERS[eventId]
     if not matcher then return false end
     return matcher(UnifiedState.Ensure(state), state)
@@ -62,7 +66,7 @@ function BodyComboEventEngine.Select(state)
         local canTrigger = false
         if matched then
             if not matchedId then matchedId = event.id end
-            if event.id == "body_shutdown" then
+            if event.id == "health_zero_warning" or event.id == "body_shutdown" then
                 -- 危险状态不能被连续月份冷却静音。只要仍处于关机区间，
                 -- 每个月都必须让玩家重新决定是否停止训练。
                 canTrigger = true
@@ -79,6 +83,7 @@ function BodyComboEventEngine.Select(state)
         combo.lastTriggeredEventId = selected.id
         combo.lastTriggeredMonth = absoluteMonth
     end
+    state.healthZeroAtMonthStart = nil
     return selected
 end
 

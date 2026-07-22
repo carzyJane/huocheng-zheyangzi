@@ -44,6 +44,7 @@ function StateConsistency.Run()
         local characterState = {
             liveState = liveState,
             activeAnomalies = options.activeAnomalies or {},
+            activeIllness = options.activeIllness,
             history = options.history or {},
         }
         local actual = MonthlyScene.ResolveCharacterState(characterState)
@@ -52,6 +53,9 @@ function StateConsistency.Run()
 
     AssertCharacter({ health = 80, energy = 80, stress = 20 }, "unwell", {
         activeAnomalies = { shoulder = { part = "肩部", level = 2 } },
+    })
+    AssertCharacter({ health = 80, energy = 80, stress = 20 }, "sick", {
+        activeIllness = { id = "zero_energy_illness", remainingMonths = 2 },
     })
     local pendingBlockedCharacter = {
         liveState = { health = 80, energy = 80, stress = 20 },
@@ -298,7 +302,7 @@ function StateConsistency.Run()
         expectedFollowups[event.id] = nil
     end
     assert(next(expectedFollowups) == nil)
-    assert(#BodyComboEventData.Events == 6, "body combo system must expose six priority events")
+    assert(#BodyComboEventData.Events == 7, "body combo system must expose seven priority events")
     local comboState = NewState()
     comboState.time = { absoluteMonth = 1, month = 1, year = 1 }
     comboState.liveState = { health = 51, energy = 0, stress = 61 }
@@ -313,6 +317,20 @@ function StateConsistency.Run()
     shutdownState.time = { absoluteMonth = 13, month = 1, year = 2 }
     assert(BodyComboEventEngine.Select(shutdownState).id == "body_shutdown",
         "body shutdown must remain actionable in consecutive dangerous months")
+    local healthZeroState = NewState()
+    healthZeroState.time = { absoluteMonth = 2, month = 2, year = 1 }
+    healthZeroState.liveState = { health = 0, energy = 0, stress = 100 }
+    assert(BodyComboEventEngine.Select(healthZeroState).id == "health_zero_warning",
+        "health zero must override every other body combo event")
+    healthZeroState.time = { absoluteMonth = 3, month = 3, year = 1 }
+    assert(BodyComboEventEngine.Select(healthZeroState).id == "health_zero_warning",
+        "health-zero warning must remain actionable in consecutive months")
+    local recoveredAfterStartState = NewState()
+    recoveredAfterStartState.time = { absoluteMonth = 4, month = 4, year = 1 }
+    recoveredAfterStartState.liveState.health = 9
+    recoveredAfterStartState.healthZeroAtMonthStart = true
+    assert(BodyComboEventEngine.Select(recoveredAfterStartState).id == "health_zero_warning",
+        "month-start health zero must not be hidden by later automatic recovery")
     assert(BodyComboEventEngine.ResolveVisits("half", 4) == 2)
     assert(BodyComboEventEngine.ResolveVisits("planned_plus_one", 4) == 5)
     assert(Definitions.WaistBlockEvent.id == "waist_level_3_training_block")
@@ -426,6 +444,59 @@ function StateConsistency.Run()
         and hospitalLive.energy == beforeDiagnosis.energy
         and hospitalLive.stress == beforeDiagnosis.stress,
         "diagnosis must not directly change live-state values")
+
+    local zeroEnergyGymState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    zeroEnergyGymState.liveState.energy = 0
+    zeroEnergyGymState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    HealthLocationEngine.GenerateMonth(zeroEnergyGymState, zeroEnergyGymState.currentLedger)
+    local zeroEnergyHealthBefore = zeroEnergyGymState.liveState.health
+    HealthLocationEngine.Resolve(zeroEnergyGymState, "ACTIVITY", "planned_training")
+    assert(zeroEnergyGymState.activeIllness
+        and zeroEnergyGymState.activeIllness.id == "zero_energy_illness",
+        "entering the gym at zero energy must always create an illness")
+    assert(zeroEnergyGymState.currentLedger.illnessTriggered == true)
+    assert(MonthlyScene.ResolveCharacterState(zeroEnergyGymState) == "sick")
+    local healthAfterFirstIllness = zeroEnergyGymState.liveState.health
+    UnifiedState.ApplyIllness(
+        zeroEnergyGymState,
+        zeroEnergyGymState.currentLedger,
+        "month_training:zero_energy"
+    )
+    assert(zeroEnergyGymState.liveState.health == healthAfterFirstIllness,
+        "the same zero-energy training month must not charge illness damage twice")
+    assert(healthAfterFirstIllness < zeroEnergyHealthBefore + 6,
+        "zero-energy gym attendance must leave a real health cost")
+
+    local gameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "graduate_student",
+        bodyProfile = { health = 0, energy = 20, stress = 80 },
+    })
+    gameOverState.activeAnomalies.waist = {
+        part = "腰部", level = 3, remainingMonths = 2, diagnosed = true,
+    }
+    MonthEngine.PrepareMonth(gameOverState)
+    assert(gameOverState.currentLedger.responseEvent.id == "health_zero_warning",
+        "health-zero warning must outrank forced injury and ordinary monthly events")
+    assert(MonthEngine.ResolveMonth(gameOverState, "health_zero_keep_training"))
+    assert(gameOverState.phase == "GAME_OVER")
+    assert(gameOverState.currentYearReport and gameOverState.currentYearReport.isGameOver == true)
+    assert(gameOverState.currentLedger.gameOver == true)
+    assert(gameOverState.currentLedger.training == nil,
+        "game over must bypass ordinary training simulation")
+    assert(#gameOverState.history == 1 and gameOverState.history[1] == gameOverState.currentLedger)
+
+    local healthZeroRestState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        bodyProfile = { health = 0, energy = 0, stress = 90 },
+    })
+    MonthEngine.PrepareMonth(healthZeroRestState)
+    assert(MonthEngine.ResolveMonth(healthZeroRestState, "health_zero_stop"))
+    assert(healthZeroRestState.phase == "MONTH_RESULT")
+    assert(healthZeroRestState.currentLedger.training.actualVisits == 0)
+    assert(healthZeroRestState.activeIllness == nil,
+        "choosing emergency rest at zero health and energy must not create an illness")
 
     local deferredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     UnifiedState.ApplyAbnormalPart(deferredState, NewLedger(), "test_anomaly", {

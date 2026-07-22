@@ -5,6 +5,12 @@ local BodyData = {}
 
 function BodyData.Current(state)
     UnifiedState.Ensure(state)
+    if state.activeIllness then
+        return {
+            currentPainAreas = state.activeIllness.label .. "：身体已经请病假",
+            currentBodyComment = state.activeIllness.description,
+        }
+    end
     local painLabel = "暂无公开异常"
     local strongest = nil
     local hasUndiagnosed = false
@@ -41,6 +47,17 @@ function BodyData.AnomalySummary(state)
             diagnosedMonth = anomaly.diagnosedMonth,
         })
     end
+    if state.activeIllness then
+        table.insert(anomalies, {
+            id = state.activeIllness.id,
+            part = state.activeIllness.label,
+            level = 1,
+            levelLabel = "身体已经请病假",
+            remainingMonths = state.activeIllness.remainingMonths or 1,
+            sourceEventId = state.activeIllness.sourceEventId,
+            diagnosed = true,
+        })
+    end
     table.sort(anomalies, function(a, b)
         if a.level == b.level then return a.part < b.part end
         return a.level > b.level
@@ -57,7 +74,11 @@ function BodyData.AnomalySummary(state)
             anomalies = anomalies,
         }
     end
-    return { state = "DIAGNOSED", title = "", anomalies = anomalies }
+    return {
+        state = "DIAGNOSED",
+        title = state.activeIllness and "生病了" or "",
+        anomalies = anomalies,
+    }
 end
 
 function BodyData.Profile(state)

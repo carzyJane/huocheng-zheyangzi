@@ -22,6 +22,7 @@ local function Choice(id, text, health, energy, stress, visits, options)
         trainingGrowthModifier = options.trainingGrowthModifier,
         bodyEventChanceBonus = options.bodyEventChanceBonus,
         bodyEventChanceBonusMonths = options.bodyEventChanceBonusMonths,
+        gameOver = options.gameOver == true,
         resultText = options.resultText,
     }
 end
@@ -40,6 +41,21 @@ local function Event(id, priority, title, body, choices)
 end
 
 BodyComboEventData.Events = {
+    Event("health_zero_warning", 110, "身体已经停止提供担保",
+        "健康已经归零。身体不再讨论训练效果，只讨论本人是否还准备继续存在。", {
+            Choice("health_zero_stop", "本月停止训练", 8, 12, -10, 0, {
+                absenceReason = "health_zero_emergency",
+                resultText = { "你停止了训练。", "身体暂时同意继续观察这个人生。" },
+            }),
+            Choice("health_zero_hospital", "立刻去医院", 15, 8, -8, 0, {
+                absenceReason = "health_zero_hospital",
+                resultText = { "你把训练计划留在了门外。", "医院先处理本人，进度以后再说。" },
+            }),
+            Choice("health_zero_keep_training", "还去健身房（再去你会死）", 0, 0, 0, "planned", {
+                gameOver = true,
+                resultText = { "你还是去了健身房。", "身体停止参与后续结算。" },
+            }),
+        }),
     Event("body_shutdown", 100, "身体已经不准备配合了",
         "醒来以后，你花了一点时间确认今天是哪一天。训练计划还在，工作也还在。只有身体已经单方面退出了讨论。", {
             Choice("stop_training", "本月停止训练", 8, 18, -15, 0, {

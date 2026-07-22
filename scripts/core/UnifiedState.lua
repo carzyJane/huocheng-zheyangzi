@@ -194,6 +194,10 @@ function UnifiedState.BeginMonth(state)
         },
     }
     local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    if state.activeIllness then
+        state.activeIllness.remainingMonths = (state.activeIllness.remainingMonths or 1) - 1
+        if state.activeIllness.remainingMonths <= 0 then state.activeIllness = nil end
+    end
     for key, part in pairs(state.activeAnomalies) do
         local mayProgress = not part.createdMonth or currentMonth > part.createdMonth + 1
         if mayProgress and part.remainingMonths and current.stress < 80 then
@@ -206,6 +210,26 @@ function UnifiedState.BeginMonth(state)
         end
     end
     UnifiedState.SyncLegacy(state)
+end
+
+function UnifiedState.ApplyIllness(state, ledger, sourceId)
+    local current = UnifiedState.Ensure(state)
+    local alreadyTriggeredThisMonth = ledger and ledger.illnessTriggered == true
+    state.activeIllness = {
+        id = "zero_energy_illness",
+        label = "急性透支",
+        description = "精力归零以后继续训练，身体把普通疲劳升级成了疾病。",
+        remainingMonths = math.max(
+            state.activeIllness and state.activeIllness.remainingMonths or 0,
+            2
+        ),
+        sourceEventId = sourceId,
+    }
+    if ledger then ledger.illnessTriggered = true end
+    if not alreadyTriggeredThisMonth and current.health > 0 then
+        UnifiedState.ApplyDelta(state, ledger, sourceId, "liveState.health", -5)
+    end
+    return not alreadyTriggeredThisMonth
 end
 
 local function RecordChange(ledger, sourceId, target, before, delta, after)

@@ -83,6 +83,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
 
         activeAnomalies = {},
+        activeIllness = nil,
         diagnosisHistory = {},
         stateHistory = {},
         monthTrainingDecision = nil,

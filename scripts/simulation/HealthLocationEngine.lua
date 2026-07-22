@@ -466,6 +466,11 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
+    if location.name == "健身房" and before.energy <= 0 then
+        UnifiedState.ApplyIllness(
+            state, ledger, "health_location:gym:zero_energy_training"
+        )
+    end
     local diagnosedNow = false
     if choice.diagnoseAnomalies then
         diagnosedNow = UnifiedState.DiagnoseAllAnomalies(

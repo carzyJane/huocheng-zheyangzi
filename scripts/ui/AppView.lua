@@ -937,6 +937,27 @@ end
 
 local function BuildAnnualReportPage(state, callbacks)
     local report = state.currentYearReport
+    if report.isGameOver then
+        return ArchiveSection("LIFE REPORT", "人生运行终止报告", "GAME OVER", {
+            Label("最后身份", { fontSize = 10, fontColor = Theme.info }),
+            Label(state.identity and state.identity.displayName or "本人", { fontSize = 15 }),
+            Divider(Theme.line),
+            Label("实际发生", { fontSize = 10, fontColor = Theme.info }),
+            Label(report.actualText, { fontSize = 14, whiteSpace = "normal" }),
+            Label("身体结果", { fontSize = 10, fontColor = Theme.info }),
+            Label(report.bodyText, { fontSize = 14, whiteSpace = "normal" }),
+            Label("生活状态", { fontSize = 10, fontColor = Theme.info }),
+            Label(report.lifeState, { fontSize = 14 }),
+            Divider(Theme.lineStrong),
+            Label("人生结果", { fontSize = 10, fontColor = Theme.info }),
+            Label(report.endingTitle, { fontSize = 19, fontColor = Theme.accentDark }),
+            Label(report.endingText, { fontSize = 13, fontColor = Theme.muted, whiteSpace = "normal" }),
+            Label("系统备注", { fontSize = 10, fontColor = Theme.info }),
+            Label("健康归零不是新的训练区间。该存档已停止继续推进。", {
+                fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal",
+            }),
+        }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.accentDark })
+    end
     local wish = Definitions.WishLabels[report.initialWish] or "未登记"
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
     return ArchiveSection("ANNUAL REPORT", string.format("第 %02d 年身体运行报告", report.year), "ARCHIVED", {
@@ -986,7 +1007,8 @@ local function BuildAnnualReportPage(state, callbacks)
 end
 
 local function BuildMonthPage(state, callbacks, buildAnomalySummary)
-    if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN") and state.currentYearReport then
+    if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN" or state.phase == "GAME_OVER")
+        and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
     end
     local ledger = state.currentLedger
@@ -1457,7 +1479,9 @@ function AppView.Build(state, callbacks)
                                     },
                                 },
                             },
-                            BuildArchiveNavigation(state, callbacks),
+                            state.phase == "GAME_OVER"
+                                and UI.Panel { width = "100%", height = 0 }
+                                or BuildArchiveNavigation(state, callbacks),
                         },
                     },
                 },
