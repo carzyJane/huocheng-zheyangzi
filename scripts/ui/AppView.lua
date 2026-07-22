@@ -3,14 +3,9 @@ local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
 local AnnualPlanModal = require("ui.AnnualPlanModal")
-local GenderSelector = require("ui.GenderSelector")
-local EntryReasonPanel = require("ui.EntryReasonPanel")
-local InitialBodyCard = require("ui.InitialBodyCard")
-local PlanActionButton = require("ui.PlanActionButton")
-local LifeBackgroundEditor = require("ui.LifeBackgroundEditor")
+local SetupView = require("ui.SetupView")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
-local RegistrationData = require("data.RegistrationData")
 local HealthLocationsPage = require("ui.HealthLocationsPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
@@ -190,13 +185,11 @@ local function BuildPixelScenePanel(state, callbacks)
     local tutorialStepIndex = math.max(1, math.min(3, progress.tutorialStep or 1))
     local tutorialStep = MonthlyScene.TutorialSteps[tutorialStepIndex]
     local hasSickBodyDetails = scene.characterVariant == "sick"
-    local narrationHeight = hasSickBodyDetails and 50 or 32
-    local observationBarHeight = hasSickBodyDetails and 60 or 42
     local tutorialNarration = "场景中有可观察内容。<br>点击本人、器械或窗外查看。"
     local initialNarration = tutorialCompleted and scene.observations.defaultNarration or tutorialNarration
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
-        height = narrationHeight,
+        height = 32,
         fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
@@ -392,7 +385,7 @@ local function BuildPixelScenePanel(state, callbacks)
             left = 0,
             right = 0,
             bottom = 0,
-            height = observationBarHeight,
+            height = 42,
             justifyContent = "flex-start",
             paddingHorizontal = 9,
             paddingTop = 5,
@@ -482,194 +475,6 @@ local function BuildLiveStatus(state)
         borderBottomWidth = 1,
         borderColor = Theme.line,
         children = children,
-    }
-end
-
-local function BuildSetup(callbacks)
-    local selectedGender, selectedIdentity, selectedSpecialization, selectedLifeBackground = nil, nil, nil, nil
-    local selectedRareTalent, rareTalentDrawsRemaining = nil, 10
-    local entryReasonIndex = 1
-    local generatedProfile = nil
-    local statusLabel = Label("处理状态：尚未选择性别", { fontSize = 10, fontColor = Theme.muted })
-    local submitButton = nil
-    local specializationPanel = nil
-    local specializationDropdown = nil
-    ---@type fun(value: string, subtype: string|nil)|nil
-    local setLifeBackgroundIdentity = nil
-    local bodyCard, updateBodyCard, rareTalentModal = InitialBodyCard.Build(function(talent, remaining)
-        selectedRareTalent = talent
-        rareTalentDrawsRemaining = remaining
-    end)
-    local reasonPanel, setReasonContent = EntryReasonPanel.Build()
-
-    local function UpdateValidation()
-        local message
-        if not selectedGender then message = "处理状态：尚未选择性别"
-        elseif not selectedIdentity then message = "处理状态：尚未选择当前身份"
-        elseif #(selectedIdentity.specializations or {}) > 0 and not selectedSpecialization then
-            message = "处理状态：尚未选择职业细分"
-        else message = "处理状态：本人档案已生成，可以制定年度计划" end
-        statusLabel:SetText(message)
-        local complete = selectedGender and selectedIdentity
-            and (#(selectedIdentity.specializations or {}) == 0 or selectedSpecialization)
-        submitButton:SetDisabled(not complete)
-        submitButton:SetOpacity(complete and 1 or 0.55)
-    end
-
-    local function RefreshProfile()
-        if not selectedIdentity then return end
-        local specializationId = selectedSpecialization and selectedSpecialization.value or nil
-        generatedProfile = RegistrationData.BuildProfile(
-            selectedIdentity.value, specializationId, entryReasonIndex, selectedGender, selectedLifeBackground
-        )
-        updateBodyCard(generatedProfile)
-        setReasonContent(generatedProfile.entryReason)
-    end
-
-    local function FieldBlock(labelText, control)
-        return UI.Panel { width = "100%", gap = 5, children = {
-            Label(labelText, { fontSize = 9, fontColor = Theme.info }), control,
-        } }
-    end
-
-    local genderControl = GenderSelector.Build(function(value)
-        selectedGender = value
-        if selectedIdentity then RefreshProfile() end
-        UpdateValidation()
-    end)
-    local identityDropdown = UI.Dropdown {
-        width = "100%", height = 36, options = RegistrationData.Identities, placeholder = "请选择当前身份",
-        borderRadius = 0, triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
-        onChange = function(_, value, option)
-            selectedIdentity = RegistrationData.FindIdentity(value)
-            if setLifeBackgroundIdentity then setLifeBackgroundIdentity(value, nil) end
-            selectedSpecialization = nil
-            entryReasonIndex = math.random(1, 2)
-            local specializations = selectedIdentity.specializations or {}
-            specializationPanel:SetVisible(#specializations > 0)
-            specializationDropdown:SetOptions(specializations)
-            specializationDropdown:SetValue(nil)
-            RefreshProfile(); UpdateValidation()
-        end,
-    }
-    specializationDropdown = UI.Dropdown {
-        width = "100%", height = 36, options = {}, placeholder = "请选择职业细分", borderRadius = 0,
-        triggerBgColor = Theme.surface, borderColor = Theme.lineStrong,
-        onChange = function(_, value, option)
-            selectedSpecialization = option
-            if setLifeBackgroundIdentity and selectedIdentity then
-                setLifeBackgroundIdentity(selectedIdentity.value, value)
-            end
-            RefreshProfile(); UpdateValidation()
-        end,
-    }
-    specializationPanel = FieldBlock("职业细分", specializationDropdown)
-    specializationPanel:SetVisible(false)
-
-    local lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground
-    lifeBackgroundSection, lifeBackgroundModal, ensureLifeBackground, setLifeBackgroundIdentity = LifeBackgroundEditor.Build(function(background)
-        selectedLifeBackground = background
-        if selectedIdentity then RefreshProfile() end
-    end)
-
-    local identityCard = UI.Panel {
-        width = "100%", padding = 14, gap = 12,
-        borderWidth = 1, borderColor = Theme.lineStrong, backgroundColor = Theme.surface,
-        children = {
-            Label("01 身份登记", { fontSize = 12, fontColor = Theme.info }),
-            FieldBlock("性别", genderControl),
-            FieldBlock("当前身份", identityDropdown),
-            specializationPanel,
-            lifeBackgroundSection,
-        },
-    }
-
-    local annualPlanModal = AnnualPlanModal.Build(function(commitment)
-        if not generatedProfile then return end
-        local lifeBackground = selectedLifeBackground or ensureLifeBackground()
-        callbacks.onCreateGame("JUST_TRY", commitment.id, commitment.hiddenWeeklyTargetRange, {
-            gender = selectedGender,
-            identityId = selectedIdentity.value,
-            identityLabel = selectedIdentity.label,
-            specializationId = selectedSpecialization and selectedSpecialization.value or nil,
-            specializationLabel = selectedSpecialization and selectedSpecialization.label or nil,
-            bodyProfile = generatedProfile,
-            entryReason = generatedProfile.entryReason,
-            lifeBackground = lifeBackground,
-            rareTalent = selectedRareTalent,
-            rareTalentDrawsRemaining = rareTalentDrawsRemaining,
-        })
-    end)
-
-    submitButton = PlanActionButton.Build("开始制定今年健身计划  →", function(self)
-        if generatedProfile then
-            selectedLifeBackground = selectedLifeBackground or ensureLifeBackground()
-            RefreshProfile()
-            annualPlanModal:Open()
-        end
-    end, true)
-
-    local actionPanel = UI.Panel {
-        width = "100%",
-        paddingTop = 4,
-        gap = 9,
-        children = { statusLabel, submitButton },
-    }
-
-    local content = UI.Panel { width = "100%", paddingHorizontal = 16, paddingVertical = 16, gap = 26,
-        backgroundColor = Theme.surface, borderRadius = 0,
-        children = {
-            UI.Panel {
-                width = "100%", gap = 7,
-                children = {
-                    Label(GameMeta.Name, { fontSize = 24, fontWeight = "bold" }),
-                    Label(GameMeta.Description, {
-                        width = "100%", fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal",
-                    }),
-                },
-            },
-            Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
-            Label("新建本人档案", { fontSize = 20 }),
-            identityCard,
-            bodyCard,
-            reasonPanel,
-            actionPanel,
-        } }
-
-    return UI.Panel {
-        width = "100%", height = "100%",
-        backgroundColor = Theme.backgroundSecondary,
-        children = {
-            UI.SafeAreaView {
-                width = "100%", height = "100%",
-                nativeMenuInset = true,
-                padding = 6,
-                children = {
-                    UI.Panel {
-                        width = "100%", height = "100%",
-                        padding = 7,
-                        flexDirection = "column",
-                        backgroundColor = Theme.header,
-                        backgroundImage = "image/ui/frame-outer-96.png",
-                        backgroundFit = "sliced",
-                        backgroundSlice = { 18, 18, 18, 18 },
-                        borderRadius = 0,
-                        children = {
-                            UI.ScrollView {
-                                width = "100%", flexGrow = 1, flexBasis = 0,
-                                scrollY = true,
-                                showScrollbar = false,
-                                backgroundColor = Theme.surface,
-                                children = { content },
-                            },
-                        },
-                    },
-                },
-            },
-            annualPlanModal,
-            lifeBackgroundModal,
-            rareTalentModal,
-        },
     }
 end
 
@@ -1399,7 +1204,7 @@ end
 
 function AppView.Build(state, callbacks)
     if not state or not state.initialized then
-        return BuildSetup(callbacks)
+        return SetupView.Build(callbacks)
     end
 
     local pageChildren = nil

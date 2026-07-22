@@ -6,6 +6,15 @@ RegistrationData.Genders = {
     { value = "nonbinary", label = "非二元" },
 }
 
+RegistrationData.RandomNames = {
+    "小满", "阿遥", "林野", "陈默", "周周", "一凡",
+    "麦麦", "南星", "可乐", "陆仁", "何必", "小迟",
+}
+
+function RegistrationData.RandomName()
+    return RegistrationData.RandomNames[math.random(1, #RegistrationData.RandomNames)]
+end
+
 RegistrationData.Identities = {
     { value = "student", label = "学生", specializations = {
         { value = "high_school_student", label = "高中生" },

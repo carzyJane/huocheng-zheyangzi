@@ -45,7 +45,7 @@ function InitialBodyCard.Build(onRareTalentChange)
     local strengthLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local enduranceLabel = Label("尚未生成", { fontSize = 12, whiteSpace = "normal" })
     local tagsPanel = UI.Panel { width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 6 }
-    local rareTalentButton, rareTalentModal = RareTalentEntry.Build(onRareTalentChange)
+    local rareTalentButton, rareTalentModal, drawRareTalent = RareTalentEntry.Build(onRareTalentChange)
 
     local card = UI.Panel {
         width = "100%", padding = 14, gap = 12,
@@ -90,7 +90,7 @@ function InitialBodyCard.Build(onRareTalentChange)
         end
     end
 
-    return card, Update, rareTalentModal
+    return card, Update, rareTalentModal, drawRareTalent
 end
 
 return InitialBodyCard

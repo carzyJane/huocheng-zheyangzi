@@ -155,7 +155,7 @@ function LifeBackgroundEditor.Build(onChange)
             end
         end
     end
-    return section, modal, EnsureGenerated, SetIdentity
+    return section, modal, EnsureGenerated, SetIdentity, Generate
 end
 
 return LifeBackgroundEditor

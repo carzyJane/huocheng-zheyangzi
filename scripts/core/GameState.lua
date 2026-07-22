@@ -22,7 +22,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     return {
         saveVersion = 1,
         initialized = true,
-        playerName = "本人",
+        playerName = registration.playerName or "本人",
         gender = registration.gender or "female",
         currentPage = "MONTH",
         phase = "MONTH_ACTIVE",

@@ -133,7 +133,7 @@ function RareTalentEntry.Build(onChange)
     })
     RefreshButtons()
 
-    return entryButton, modal
+    return entryButton, modal, DrawTalent
 end
 
 return RareTalentEntry

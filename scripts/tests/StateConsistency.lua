@@ -115,9 +115,11 @@ function StateConsistency.Run()
     assert(RareTalentData.Draw(1).id == "muscle_local_cache")
     assert(RareTalentData.Draw(100).id == "emergency_body_battery")
     local locationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        playerName = "小满",
         identityId = "office_worker", specializationId = "technical_role",
         bodyProfile = { health = 56, energy = 43, stress = 74 },
     })
+    assert(locationState.playerName == "小满", "registration name must persist into game state")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
@@ -157,6 +159,7 @@ function StateConsistency.Run()
     assert(streetState.playerStats.bodyFat > bodyFatBeforeStall,
         "eating at the street stall must increase internal body fat")
     assert(#RegistrationData.Genders == 3, "registration must expose male, female, and nonbinary choices")
+    assert(#RegistrationData.RandomNames >= 10, "full random registration needs a usable neutral name pool")
     local roleCount = 0
     for _, identity in ipairs(RegistrationData.Identities) do
         roleCount = roleCount + math.max(1, #(identity.specializations or {}))

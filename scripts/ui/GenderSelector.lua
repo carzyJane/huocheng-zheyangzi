@@ -49,7 +49,16 @@ function GenderSelector.Build(onChange)
         control:AddChild(button)
     end
 
-    return control
+    local function SetValue(value)
+        for index, option in ipairs(RegistrationData.Genders) do
+            if option.value == value then
+                Select(value, index)
+                return
+            end
+        end
+    end
+
+    return control, SetValue
 end
 
 return GenderSelector
