@@ -1,9 +1,10 @@
 local UI = require("urhox-libs/UI")
 local App = require("App")
 local GameUITheme = require("ui.GameUITheme")
+local GameMeta = require("data.GameMeta")
 
 function Start()
-    graphics.windowTitle = "人生运行管理系统"
+    graphics.windowTitle = GameMeta.Name
 
     UI.Init({
         theme = GameUITheme,
@@ -20,11 +21,11 @@ function Start()
 
     math.randomseed(os.time())
     App.Start()
-    print("[LifeArchive] application started")
+    print("[活成这个样子] application started")
 end
 
 function Stop()
     App.Stop()
     UI.Shutdown()
-    print("[LifeArchive] application stopped")
+    print("[活成这个样子] application stopped")
 end

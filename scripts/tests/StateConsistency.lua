@@ -16,6 +16,7 @@ local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local BodyComboEventData = require("data.BodyComboEventData")
 local CareerEventData = require("data.CareerEventData")
 local CareerEventEngine = require("simulation.CareerEventEngine")
+local GameOverResult = require("simulation.GameOverResult")
 
 local StateConsistency = {}
 
@@ -477,12 +478,29 @@ function StateConsistency.Run()
     gameOverState.activeAnomalies.waist = {
         part = "腰部", level = 3, remainingMonths = 2, diagnosed = true,
     }
+    gameOverState.npcRelations.lin_wen.trust = 80
+    gameOverState.npcRelations.lin_wen.sharedExperiences["一起卸过杠铃片"] = true
     MonthEngine.PrepareMonth(gameOverState)
     assert(gameOverState.currentLedger.responseEvent.id == "health_zero_warning",
         "health-zero warning must outrank forced injury and ordinary monthly events")
     assert(MonthEngine.ResolveMonth(gameOverState, "health_zero_keep_training"))
     assert(gameOverState.phase == "GAME_OVER")
     assert(gameOverState.currentYearReport and gameOverState.currentYearReport.isGameOver == true)
+    assert(gameOverState.currentYearReport.endReason == "health_zero_continue_training")
+    assert(gameOverState.currentYearReport.verdictTitle == "你把自己练成了一次性耗材")
+    assert(gameOverState.currentYearReport.finalResultTitle == "再去你会死")
+    assert(#gameOverState.currentYearReport.replayItems <= 3)
+    assert(#gameOverState.currentYearReport.historyRecords == 1
+        and gameOverState.currentYearReport.historyRecords[1].gameOver == true)
+    assert(gameOverState.currentYearReport.relatedNpcCount == 1)
+    assert(#gameOverState.currentYearReport.npcComments == 1)
+    assert(gameOverState.currentYearReport.npcComments[1].npcId == "lin_wen")
+    local rebuiltGameOver = GameOverResult.Build(
+        gameOverState, gameOverState.currentLedger, "health_zero_continue_training"
+    )
+    assert(rebuiltGameOver.npcComments[1].commentId
+        == gameOverState.currentYearReport.npcComments[1].commentId,
+        "game-over NPC comments must remain stable when the page is rebuilt")
     assert(gameOverState.currentLedger.gameOver == true)
     assert(gameOverState.currentLedger.training == nil,
         "game over must bypass ordinary training simulation")
@@ -497,6 +515,25 @@ function StateConsistency.Run()
     assert(healthZeroRestState.currentLedger.training.actualVisits == 0)
     assert(healthZeroRestState.activeIllness == nil,
         "choosing emergency rest at zero health and energy must not create an illness")
+    local noNpcGameOver = GameOverResult.Build(
+        healthZeroRestState, healthZeroRestState.currentLedger, "health_zero_continue_training"
+    )
+    assert(noNpcGameOver.relatedNpcCount == 0 and #noNpcGameOver.npcComments == 0,
+        "game-over results must not invent comments from NPCs the player never met")
+    local crowdedGameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    for index, npcId in ipairs({
+        "lin_wen", "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
+    }) do
+        crowdedGameOverState.npcRelations[npcId] = {
+            trust = index * 10, interactionCount = index, sharedExperiences = {},
+            monthsSinceLastSeen = 6 - index,
+        }
+    end
+    local crowdedGameOver = GameOverResult.Build(
+        crowdedGameOverState, nil, "health_zero_continue_training"
+    )
+    assert(crowdedGameOver.relatedNpcCount == 4 and #crowdedGameOver.npcComments == 4,
+        "game-over comments must keep only the four most relevant contacted NPCs")
 
     local deferredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     UnifiedState.ApplyAbnormalPart(deferredState, NewLedger(), "test_anomaly", {

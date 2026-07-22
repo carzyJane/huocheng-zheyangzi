@@ -54,4 +54,16 @@ function SaveSystem.Save(state)
     return true
 end
 
+function SaveSystem.Reset()
+    local file = File(SAVE_FILE, FILE_WRITE)
+    if not file:IsOpen() then
+        print("[SaveSystem] cannot reset save")
+        return false
+    end
+    file:WriteString(cjson.encode({ saveVersion = SAVE_VERSION }))
+    file:Close()
+    print("[SaveSystem] save reset")
+    return true
+end
+
 return SaveSystem

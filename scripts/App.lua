@@ -6,6 +6,7 @@ local AppView = require("ui.AppView")
 local MonthlyScene = require("ui.MonthlyScene")
 local UnifiedState = require("core.UnifiedState")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
+local GameOverResult = require("simulation.GameOverResult")
 
 local App = {}
 
@@ -239,6 +240,12 @@ local function Render()
             Save()
             Render()
         end,
+        onRestartGame = function()
+            if SaveSystem.Reset() then
+                state_ = nil
+                Render()
+            end
+        end,
     }
 
     UI.SetRoot(AppView.Build(state_, callbacks), true)
@@ -261,6 +268,13 @@ function App.Start()
         UnifiedState.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
+        end
+        if state_.phase == "GAME_OVER"
+            and state_.currentYearReport
+            and not state_.currentYearReport.verdictTitle then
+            state_.currentYearReport = GameOverResult.Build(
+                state_, state_.currentLedger, "health_zero_continue_training"
+            )
         end
     end
     if state_ and state_.body then

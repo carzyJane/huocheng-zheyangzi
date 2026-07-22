@@ -13,6 +13,8 @@ local UnifiedState = require("core.UnifiedState")
 local RegistrationData = require("data.RegistrationData")
 local HealthLocationsPage = require("ui.HealthLocationsPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
+local GameOverPage = require("ui.GameOverPage")
+local GameMeta = require("data.GameMeta")
 
 local AppView = {}
 
@@ -165,7 +167,7 @@ local function BuildArchiveHeader(state)
         borderColor = Theme.lineStrong,
         borderRadius = 0,
         children = {
-            Label("LIFE_SYSTEM", { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
+            Label(GameMeta.Name, { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
             Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
             Label("　设置", { fontSize = 10, fontColor = Theme.muted }),
         },
@@ -604,6 +606,15 @@ local function BuildSetup(callbacks)
     local content = UI.Panel { width = "100%", paddingHorizontal = 16, paddingVertical = 16, gap = 26,
         backgroundColor = Theme.surface, borderRadius = 0,
         children = {
+            UI.Panel {
+                width = "100%", gap = 7,
+                children = {
+                    Label(GameMeta.Name, { fontSize = 24, fontWeight = "bold" }),
+                    Label(GameMeta.Description, {
+                        width = "100%", fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal",
+                    }),
+                },
+            },
             Label("REGISTRATION / YEAR 01", { fontSize = 10, fontColor = Theme.info }),
             Label("新建本人档案", { fontSize = 20 }),
             identityCard,
@@ -937,27 +948,6 @@ end
 
 local function BuildAnnualReportPage(state, callbacks)
     local report = state.currentYearReport
-    if report.isGameOver then
-        return ArchiveSection("LIFE REPORT", "人生运行终止报告", "GAME OVER", {
-            Label("最后身份", { fontSize = 10, fontColor = Theme.info }),
-            Label(state.identity and state.identity.displayName or "本人", { fontSize = 15 }),
-            Divider(Theme.line),
-            Label("实际发生", { fontSize = 10, fontColor = Theme.info }),
-            Label(report.actualText, { fontSize = 14, whiteSpace = "normal" }),
-            Label("身体结果", { fontSize = 10, fontColor = Theme.info }),
-            Label(report.bodyText, { fontSize = 14, whiteSpace = "normal" }),
-            Label("生活状态", { fontSize = 10, fontColor = Theme.info }),
-            Label(report.lifeState, { fontSize = 14 }),
-            Divider(Theme.lineStrong),
-            Label("人生结果", { fontSize = 10, fontColor = Theme.info }),
-            Label(report.endingTitle, { fontSize = 19, fontColor = Theme.accentDark }),
-            Label(report.endingText, { fontSize = 13, fontColor = Theme.muted, whiteSpace = "normal" }),
-            Label("系统备注", { fontSize = 10, fontColor = Theme.info }),
-            Label("健康归零不是新的训练区间。该存档已停止继续推进。", {
-                fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal",
-            }),
-        }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.accentDark })
-    end
     local wish = Definitions.WishLabels[report.initialWish] or "未登记"
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
     return ArchiveSection("ANNUAL REPORT", string.format("第 %02d 年身体运行报告", report.year), "ARCHIVED", {
@@ -1007,7 +997,7 @@ local function BuildAnnualReportPage(state, callbacks)
 end
 
 local function BuildMonthPage(state, callbacks, buildAnomalySummary)
-    if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN" or state.phase == "GAME_OVER")
+    if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN")
         and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
     end
@@ -1405,7 +1395,9 @@ function AppView.Build(state, callbacks)
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, function() hospitalModal:Open() end)
     end
-    if state.currentPage == "LOCATIONS" then
+    if state.phase == "GAME_OVER" and state.currentYearReport then
+        pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
+    elseif state.currentPage == "LOCATIONS" then
         pageChildren, pageOverlay = HealthLocationsPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
         pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
@@ -1414,7 +1406,7 @@ function AppView.Build(state, callbacks)
         pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary)
         pageOverlay = hospitalModal
     end
-    if state.currentPage ~= "LOCATIONS" then
+    if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
             fontSize = 9,
             fontColor = Theme.disabled,
