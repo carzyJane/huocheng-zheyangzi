@@ -251,7 +251,8 @@ function SetupView.Build(callbacks)
     return UI.Panel {
         width = "100%", height = "100%",
         pointerEvents = "box-none",
-        backgroundColor = Theme.backgroundSecondary,
+        -- 安全区之外也铺满游戏主色，避免灵动岛下方出现断开的浅色空带。
+        backgroundColor = Theme.header,
         children = {
             UI.SafeAreaView {
                 width = "100%", height = "100%",

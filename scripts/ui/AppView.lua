@@ -853,7 +853,13 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             backgroundColor = Theme.surfaceRaised,
             children = {
                 Label(EconomySystem.MonthlyIncomeText(state, ledger.monthlyIncome), {
-                    flexGrow = 1, fontSize = 10, fontColor = Theme.muted,
+                    flexGrow = 1,
+                    height = 22,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
+                    lineHeight = 1.2,
+                    fontSize = 10,
+                    fontColor = Theme.muted,
                     whiteSpace = "normal",
                 }),
                 MoneyDisplay.Balance(EconomySystem.Balance(state), {
@@ -1451,7 +1457,9 @@ function AppView.Build(state, callbacks)
         width = "100%",
         height = "100%",
         pointerEvents = "box-none",
-        backgroundColor = Theme.backgroundSecondary,
+        -- 背景延伸到 iPhone 灵动岛与 TapTap 原生菜单区域；
+        -- 可交互内容仍由 SafeAreaView 负责避让。
+        backgroundColor = Theme.header,
         justifyContent = "center",
         alignItems = "center",
         children = {

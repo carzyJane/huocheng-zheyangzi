@@ -58,6 +58,55 @@ function LocationChrome.LocationTopBar(state, callbacks)
             },
         }
     end
+    local topChildren = {
+        UI.Panel {
+            width = "100%",
+            height = 32,
+            flexDirection = "row",
+            alignItems = "center",
+            paddingHorizontal = 11,
+            children = {
+                Label(GameMeta.Name, {
+                    flexGrow = 1, minWidth = 0, maxLines = 1,
+                    fontSize = 11, fontColor = Theme.text,
+                }),
+                MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                    fontSize = 10, iconSize = 14,
+                    fontColor = Theme.accentDark,
+                }),
+                UI.Panel {
+                    height = 28,
+                    paddingLeft = 10,
+                    justifyContent = "center",
+                    onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                    children = {
+                        Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                    },
+                },
+            },
+        },
+    }
+    if state.currentPage == "MONTH" then
+        table.insert(topChildren, UI.Panel {
+            width = "100%",
+            minHeight = 36,
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            flexDirection = "row",
+            alignItems = "stretch",
+            backgroundColor = Theme.background,
+            borderTopWidth = 1,
+            borderTopColor = Theme.line,
+            children = {
+                LocationChrome.StatusCell(PixelIcon.Paths.age, "年龄",
+                    string.format("%d岁", GameState.GetCurrentAge(state)), false, Theme.lineStrong),
+                LocationChrome.StatusCell(PixelIcon.Paths.clock, "活了",
+                    GameState.GetSurvivalText(state), true),
+                LocationChrome.StatusCell(PixelIcon.Paths.calendar, "",
+                    string.format("第%d年 %02d月", state.time.year, state.time.month), true),
+            },
+        })
+    end
     return UI.Panel {
         width = "100%",
         flexShrink = 0,
@@ -65,53 +114,7 @@ function LocationChrome.LocationTopBar(state, callbacks)
         borderBottomWidth = 1,
         borderBottomColor = Theme.lineStrong,
         borderRadius = 0,
-        children = {
-            UI.Panel {
-                width = "100%",
-                height = 32,
-                flexDirection = "row",
-                alignItems = "center",
-                paddingHorizontal = 11,
-                children = {
-                    Label(GameMeta.Name, {
-                        flexGrow = 1, minWidth = 0, maxLines = 1,
-                        fontSize = 11, fontColor = Theme.text,
-                    }),
-                    MoneyDisplay.Amount(EconomySystem.Balance(state), {
-                        fontSize = 10, iconSize = 14,
-                        fontColor = Theme.accentDark,
-                    }),
-                    UI.Panel {
-                        height = 28,
-                        paddingLeft = 10,
-                        justifyContent = "center",
-                        onClick = callbacks and callbacks.onOpenTestConsole or nil,
-                        children = {
-                            Label("测试", { fontSize = 10, fontColor = Theme.muted }),
-                        },
-                    },
-                },
-            },
-            UI.Panel {
-                width = "100%",
-                minHeight = 36,
-                paddingHorizontal = 8,
-                paddingVertical = 5,
-                flexDirection = "row",
-                alignItems = "stretch",
-                backgroundColor = Theme.background,
-                borderTopWidth = 1,
-                borderTopColor = Theme.line,
-                children = {
-                    LocationChrome.StatusCell(PixelIcon.Paths.age, "年龄",
-                        string.format("%d岁", GameState.GetCurrentAge(state)), false, Theme.lineStrong),
-                    LocationChrome.StatusCell(PixelIcon.Paths.clock, "活了",
-                        GameState.GetSurvivalText(state), true),
-                    LocationChrome.StatusCell(PixelIcon.Paths.calendar, "",
-                        string.format("第%d年 %02d月", state.time.year, state.time.month), true),
-                },
-            },
-        },
+        children = topChildren,
     }
 end
 
