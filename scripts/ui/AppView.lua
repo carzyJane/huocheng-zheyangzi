@@ -1218,12 +1218,12 @@ local function BuildArchiveNavigation(state, callbacks)
         if page.id == "LOCATIONS" and hasPendingLocation then
             table.insert(pageChildren, UI.Panel {
                 position = "absolute",
-                right = 7,
-                top = 5,
-                width = 14,
-                height = 14,
-                backgroundImage = "image/ui/observation-icons/alert-circle.png",
-                backgroundFit = "fill",
+                right = 11,
+                top = 8,
+                width = 7,
+                height = 7,
+                backgroundColor = Theme.accent,
+                borderRadius = 4,
                 pointerEvents = "none",
             })
         end

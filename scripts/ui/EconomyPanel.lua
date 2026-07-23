@@ -64,6 +64,70 @@ local function ProductCard(item, price, buttonText, enabled, onClick)
     }
 end
 
+local function ShopEntryButton(props)
+    local centerChildren = {
+        Label(props.title, { fontSize = 13, fontWeight = "bold" }),
+        Label(props.subtitle, {
+            fontSize = 9,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+            maxLines = 2,
+        }),
+    }
+    if props.status then
+        table.insert(centerChildren, UI.Panel {
+            alignSelf = "flex-start",
+            paddingHorizontal = 6,
+            paddingVertical = 2,
+            borderWidth = 1,
+            borderColor = Theme.accentDark,
+            borderRadius = 2,
+            backgroundColor = Theme.accentSoft,
+            children = {
+                Label(props.status, { fontSize = 8, fontColor = Theme.accentDark }),
+            },
+        })
+    end
+    return UI.Button {
+        width = "100%",
+        minHeight = 66,
+        paddingHorizontal = 12,
+        paddingVertical = 10,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 10,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderRadius = 4,
+        backgroundColor = Theme.surface,
+        hoverBackgroundColor = Theme.surfaceRaised,
+        pressedBackgroundColor = Theme.backgroundSecondary,
+        onClick = props.onClick,
+        children = {
+            UI.Panel {
+                width = 34,
+                height = 34,
+                flexShrink = 0,
+                justifyContent = "center",
+                alignItems = "center",
+                backgroundColor = Theme.header,
+                borderRadius = 2,
+                children = {
+                    Label(props.icon, { fontSize = 15, fontColor = Theme.accent }),
+                },
+            },
+            UI.Panel {
+                flexGrow = 1,
+                flexShrink = 1,
+                minWidth = 0,
+                gap = 3,
+                children = centerChildren,
+            },
+            Label("→", { fontSize = 16, fontColor = Theme.lineStrong, flexShrink = 0 }),
+        },
+    }
+end
+
 function EconomyPanel.Build(state, callbacks)
     local ledger = state.currentLedger
     local economy = EconomySystem.Ensure(state)
@@ -237,39 +301,32 @@ function EconomyPanel.Build(state, callbacks)
         UI.Panel {
             width = "100%", flexDirection = "row", alignItems = "center",
             children = {
-                Label("消费入口", { flexGrow = 1, fontSize = 9, fontColor = Theme.info }),
+                Label("消费入口", { fontSize = 15, fontWeight = "bold" }),
                 Label("今天怎么办 / 以后少遭一点罪", {
-                    fontSize = 8, fontColor = Theme.disabled,
+                    flexGrow = 1, fontSize = 8, fontColor = Theme.disabled, textAlign = "center",
                 }),
-                Label("　", { fontSize = 7 }),
                 AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
             },
         },
-        UI.Panel {
-            width = "100%", flexDirection = "row", gap = 7,
-            children = {
-                UI.Button {
-                    text = month.vendingPurchased and "贩卖机 · 已购买" or "自动贩卖机",
-                    flexGrow = 1, height = 30, fontSize = 9,
-                    backgroundColor = Theme.surface, textColor = Theme.text,
-                    borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
-                    onClick = function()
-                        RefreshVending()
-                        vendingModal:Open()
-                    end,
-                },
-                UI.Button {
-                    text = "身体自救商店",
-                    flexGrow = 1, height = 30, fontSize = 9,
-                    backgroundColor = Theme.surface, textColor = Theme.text,
-                    borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
-                    onClick = function()
-                        RefreshTabs()
-                        RefreshStore()
-                        storeModal:Open()
-                    end,
-                },
-            },
+        ShopEntryButton {
+            icon = "▣",
+            title = "自动贩卖机",
+            subtitle = "便宜、即时、本次生效",
+            status = month.vendingPurchased and "已购买" or nil,
+            onClick = function()
+                RefreshVending()
+                vendingModal:Open()
+            end,
+        },
+        ShopEntryButton {
+            icon = "◇",
+            title = "身体自救商店",
+            subtitle = "装备、恢复与长期增益",
+            onClick = function()
+                RefreshTabs()
+                RefreshStore()
+                storeModal:Open()
+            end,
         },
     }
     if EconomySystem.Owns(state, "ancestral_massage_gun") then
@@ -303,15 +360,9 @@ function EconomyPanel.Build(state, callbacks)
 
     local entryPanel = UI.Panel {
         width = "100%",
-        paddingHorizontal = 9,
-        paddingVertical = 8,
-        gap = 6,
-        borderWidth = 1,
-        borderColor = Theme.lineStrong,
-        borderLeftWidth = 3,
-        borderLeftColor = Theme.accentDark,
-        borderRadius = 0,
-        backgroundColor = Theme.surfaceRaised,
+        marginTop = 7,
+        gap = 8,
+        backgroundColor = Theme.background,
         children = entryChildren,
     }
     local overlay = UI.Panel {

@@ -197,7 +197,7 @@ function StateConsistency.Run()
         and officeMoneyState.liveState.stress <= officeStressBefore + 7)
 
     local storeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    storeState.economy.balance = 200
+    storeState.economy.balance = 2000
     storeState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
     }

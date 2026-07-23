@@ -63,36 +63,36 @@ EconomyData.VendingItems = {
 
 EconomyData.StoreItems = {
     {
-        id = "shaker", category = "TRAINING", name = "摇摇杯", price = 25, permanent = true,
+        id = "shaker", category = "TRAINING", name = "摇摇杯", price = 250, permanent = true,
         effectText = "蛋白奶昔价格 -2", description = "密封与否，取决于你摇之前有没有认真看。",
     },
     {
-        id = "resistance_band", category = "TRAINING", name = "弹力带", price = 45, permanent = true,
+        id = "resistance_band", category = "TRAINING", name = "弹力带", price = 450, permanent = true,
         effectText = "每月首次训练额外健康 +3", description = "看起来很轻，拉开以后开始谈条件。",
     },
     {
-        id = "knee_sleeves", category = "TRAINING", name = "护膝", price = 70, permanent = true,
+        id = "knee_sleeves", category = "TRAINING", name = "护膝", price = 700, permanent = true,
         effectText = "膝部异常风险 -10%", description = "膝盖没有变年轻，只是获得了包装。",
     },
     {
-        id = "lifting_belt", category = "TRAINING", name = "力量腰带", price = 90, permanent = true,
+        id = "lifting_belt", category = "TRAINING", name = "力量腰带", price = 900, permanent = true,
         effectText = "腰部风险 -10% / 重训练收益 +5%", description = "不能替你发力，但看起来知道自己在干什么。",
     },
     {
-        id = "heat_patch", category = "MAINTENANCE", name = "热敷贴", price = 15, permanent = false,
+        id = "heat_patch", category = "MAINTENANCE", name = "热敷贴", price = 150, permanent = false,
         effectText = "最严重异常持续时间 -1 月", description = "把身体投诉暂时盖上一张温热的已读。",
         requiresAnomaly = true,
     },
     {
-        id = "foam_roller", category = "MAINTENANCE", name = "泡沫轴", price = 50, permanent = true,
+        id = "foam_roller", category = "MAINTENANCE", name = "泡沫轴", price = 500, permanent = true,
         effectText = "每月首次按摩或恢复效果 +20%", description = "一根让你主动寻找疼痛的圆柱体。",
     },
     {
-        id = "ergonomic_neck_pillow", category = "MAINTENANCE", name = "人体工学颈枕", price = 65, permanent = true,
+        id = "ergonomic_neck_pillow", category = "MAINTENANCE", name = "人体工学颈枕", price = 650, permanent = true,
         effectText = "坐班职业基础病恶化概率下降", description = "公司不会放过你，枕头准备试试。",
     },
     {
-        id = "ancestral_massage_gun", category = "MAINTENANCE", name = "祖传筋膜枪", price = 85, permanent = true,
+        id = "ancestral_massage_gun", category = "MAINTENANCE", name = "祖传筋膜枪", price = 850, permanent = true,
         effectText = "每月可主动降低压力 5", description = "祖传年份不详，震动倒是非常具体。",
     },
 }

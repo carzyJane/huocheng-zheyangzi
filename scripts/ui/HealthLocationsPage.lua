@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local EconomyPanel = require("ui.EconomyPanel")
 local EconomySystem = require("simulation.EconomySystem")
+local LocationPageComponents = require("ui.LocationPageComponents")
 
 local HealthLocationsPage = {}
 
@@ -13,21 +14,11 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function Join(items, separator)
-    return table.concat(items or {}, separator or "、")
-end
-
 local function ChangeText(change)
     if change.text then return string.format("%s　%s", change.label, change.text) end
     local delta = change.delta or 0
     return string.format("%s　%s%s", change.label, delta > 0 and "+" or "", tostring(delta))
 end
-
-local SERVICE_COPY = {
-    HOSPITAL = "检查与处理异常",
-    MASSAGE = "缓解压力和疲劳",
-    STREET = "即时快乐，身体记账",
-}
 
 function HealthLocationsPage.Build(state, callbacks)
     local ledger = state.currentLedger or {}
@@ -118,149 +109,40 @@ function HealthLocationsPage.Build(state, callbacks)
         return handled, locked, actionText
     end
 
-    local function BuildCoreCard(location, index)
-        local handled, locked, actionText = InteractionState(location)
-        local resultSummary = nil
-        if handled and location.result and location.result.text then
-            resultSummary = UI.Panel {
-                width = "100%", paddingTop = 5, gap = 2,
-                borderTopWidth = 1, borderTopColor = Theme.line,
-                children = {
-                    Label("本月处理结果：", { fontSize = 9, fontColor = Theme.info }),
-                    Label(Join(location.result.text, " "), {
-                        fontSize = 9, fontColor = Theme.muted,
-                        whiteSpace = "normal", maxLines = 2,
-                    }),
-                },
-            }
-        end
-        local cardChildren = {
-            UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
-                children = {
-                    Label(string.format("%02d  %s", index, location.name), {
-                        flexGrow = 1, fontSize = 13, fontWeight = "bold",
-                    }),
-                    Label(location.status, {
-                        fontSize = 9,
-                        fontColor = handled and Theme.accentDark or (locked and Theme.disabled or Theme.success),
-                    }),
-                },
-            },
-            Label(location.description, {
-                fontSize = 10, fontColor = Theme.muted,
-                whiteSpace = "normal", maxLines = 2,
-            }),
-            UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
-                children = {
-                    Label("信号：" .. Join(location.signals, " / "), {
-                        flexGrow = 1, fontSize = 9, fontColor = Theme.info,
-                        whiteSpace = "normal", maxLines = 2,
-                    }),
-                    Label(actionText, {
-                        fontSize = 9,
-                        fontColor = locked and Theme.disabled
-                            or (handled and Theme.accentDark or Theme.lineStrong),
-                    }),
-                },
-            },
-        }
-        if resultSummary then table.insert(cardChildren, resultSummary) end
-        return UI.Panel {
-            width = "100%", paddingHorizontal = 10, paddingVertical = 8, gap = 5,
-            borderWidth = 1, borderColor = handled and Theme.accentDark or Theme.lineStrong,
-            borderLeftWidth = handled and 3 or 1,
-            borderLeftColor = handled and Theme.accentDark or Theme.lineStrong,
-            backgroundColor = locked and Theme.surfaceMuted or Theme.surface,
-            opacity = locked and 0.62 or 1,
-            onClick = (not handled and not locked) and function() OpenLocation(location) end or nil,
-            children = cardChildren,
-        }
-    end
-
-    local function BuildServiceCard(location)
-        local handled, locked, actionText = InteractionState(location)
-        return UI.Panel {
-            minHeight = 82,
-            paddingHorizontal = 7,
-            paddingVertical = 7,
-            gap = 4,
-            borderWidth = 1,
-            borderColor = handled and Theme.accentDark or Theme.lineStrong,
-            backgroundColor = locked and Theme.surfaceMuted or Theme.surface,
-            opacity = locked and 0.62 or 1,
-            onClick = (not handled and not locked) and function() OpenLocation(location) end or nil,
-            children = {
-                Label(location.name, { fontSize = 11, fontWeight = "bold" }),
-                Label(location.status, {
-                    fontSize = 8,
-                    fontColor = handled and Theme.accentDark
-                        or (locked and Theme.disabled or Theme.success),
-                }),
-                Label(SERVICE_COPY[location.id] or location.description, {
-                    flexGrow = 1,
-                    fontSize = 8,
-                    fontColor = Theme.muted,
-                    whiteSpace = "normal",
-                    maxLines = 2,
-                }),
-                Label(actionText, {
-                    fontSize = 8,
-                    textAlign = "right",
-                    fontColor = locked and Theme.disabled
-                        or (handled and Theme.accentDark or Theme.lineStrong),
-                }),
-            },
-        }
-    end
-
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
     local coreCards = {}
-    local serviceGrid = UI.SimpleGrid { columns = 3, gap = 6 }
-    for index, location in ipairs(locations) do
-        if location.id == "LOAD" or location.id == "ACTIVITY" or location.id == "RECOVERY" then
-            table.insert(coreCards, BuildCoreCard(location, index))
+    local serviceCards = {}
+    local coreIndex = 0
+    for _, location in ipairs(locations) do
+        local cardLocation = location
+        local handled, locked, actionText = InteractionState(cardLocation)
+        if cardLocation.id == "LOAD" or cardLocation.id == "ACTIVITY" or cardLocation.id == "RECOVERY" then
+            coreIndex = coreIndex + 1
+            table.insert(coreCards, LocationPageComponents.BuildHealthSceneCard {
+                location = cardLocation,
+                index = coreIndex,
+                handled = handled,
+                locked = locked,
+                actionText = actionText,
+                onOpen = function() OpenLocation(cardLocation) end,
+            })
         else
-            serviceGrid:AddChild(BuildServiceCard(location))
+            table.insert(serviceCards, LocationPageComponents.BuildServiceEntryCard {
+                location = cardLocation,
+                handled = handled,
+                locked = locked,
+                actionText = actionText,
+                onOpen = function() OpenLocation(cardLocation) end,
+            })
         end
     end
     local sectionChildren = {
-        UI.Panel {
-            width = "100%", paddingHorizontal = 12, paddingVertical = 10,
-            flexDirection = "row", alignItems = "center",
-            backgroundColor = Theme.header,
-            children = {
-                Label("本月健康现场", { flexGrow = 1, fontSize = 16, fontColor = Theme.textOnDark }),
-                Label((ledger.healthLocationHandledId or monthClosed) and "可处理 00 次" or "可处理 01 次", {
-                    fontSize = 10, fontColor = Theme.accent,
-                }),
-            },
-        },
-        UI.Panel {
-            width = "100%", paddingHorizontal = 10, paddingVertical = 8, gap = 3,
-            children = {
-                Label("生活会在所有地方继续。你只能主动处理其中一件。", {
-                    fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal",
-                }),
-            },
-        },
-        Label("主要健康现场", { fontSize = 9, fontColor = Theme.info }),
+        LocationPageComponents.BuildMonthlyHeader(
+            (ledger.healthLocationHandledId or monthClosed) and 0 or 1
+        ),
     }
     for _, card in ipairs(coreCards) do table.insert(sectionChildren, card) end
-    table.insert(sectionChildren, UI.Panel {
-        width = "100%", gap = 6, paddingTop = 2,
-        children = {
-            UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center",
-                children = {
-                    Label("常驻服务", { flexGrow = 1, fontSize = 9, fontColor = Theme.info }),
-                    Label("医院 / 按摩 / 路边摊", { fontSize = 8, fontColor = Theme.disabled }),
-                },
-            },
-            serviceGrid,
-        },
-    })
+    table.insert(sectionChildren, LocationPageComponents.BuildPermanentServices(serviceCards))
     table.insert(sectionChildren, economyPanel)
     table.insert(sectionChildren, Label("本页面根据身份、身体状态与本月事件自动生成。", {
         fontSize = 8, fontColor = Theme.disabled, textAlign = "right", marginTop = 4,
@@ -272,7 +154,10 @@ function HealthLocationsPage.Build(state, callbacks)
     end
 
     local section = UI.Panel {
-        width = "100%", gap = 7,
+        width = "100%", gap = 11,
+        paddingHorizontal = 7,
+        paddingTop = 7,
+        paddingBottom = 10,
         backgroundColor = Theme.background,
         children = sectionChildren,
     }
