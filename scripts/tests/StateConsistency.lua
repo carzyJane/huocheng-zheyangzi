@@ -219,20 +219,30 @@ function StateConsistency.Run()
         "a health scene must not remain actionable after a gym event consumes the slot")
     assert(FindHealthLocation(locationState, "RECOVERY").locked,
         "all unselected monthly health scenes must lock immediately")
-    assert(not FindHealthLocation(locationState, "STREET_STALL").locked,
-        "permanent services must not be locked by the monthly health-scene action")
+    assert(FindHealthLocation(locationState, "STREET_STALL").locked,
+        "permanent services must share the monthly health-scene action")
     assert(HealthLocationEngine.Resolve(locationState, "RECOVERY", "serious_sleep") == nil,
         "only one health location may be handled per month")
-    local energyBeforeMassage = locationState.liveState.energy
-    local balanceBeforeMassage = EconomySystem.Balance(locationState)
-    assert(HealthLocationEngine.Resolve(locationState, "MASSAGE", "serious_massage"),
-        "permanent services must remain available after the health-scene action is used")
-    assert(locationState.liveState.energy == math.min(100, energyBeforeMassage + 20)
-        and EconomySystem.Balance(locationState) == balanceBeforeMassage - 50,
-        "massage must restore 20 energy and cost 50")
+    assert(HealthLocationEngine.Resolve(locationState, "MASSAGE", "serious_massage") == nil,
+        "permanent services must not provide a second monthly handling action")
     local stressBeforeAuto = locationState.liveState.stress
     HealthLocationEngine.SettleUnprocessed(locationState, locationState.currentLedger)
     assert(locationState.liveState.stress == stressBeforeAuto)
+
+    local massageState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    massageState.economy.balance = 100
+    massageState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(massageState, massageState.currentLedger)
+    local energyBeforeMassage = massageState.liveState.energy
+    assert(HealthLocationEngine.Resolve(massageState, "MASSAGE", "serious_massage"))
+    assert(massageState.liveState.energy == math.min(100, energyBeforeMassage + 20)
+        and EconomySystem.Balance(massageState) == 50,
+        "massage must restore 20 energy and cost 50")
+    assert(massageState.currentLedger.healthLocationHandledId == "MASSAGE",
+        "massage must consume the shared monthly health-scene action")
 
     local healthySceneState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         bodyProfile = { health = 82, energy = 80, stress = 30 },

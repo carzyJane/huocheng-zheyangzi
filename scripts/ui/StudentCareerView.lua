@@ -2,6 +2,8 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local StudentCareerData = require("data.StudentCareerData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local ForcedDecisionPage = require("ui.ForcedDecisionPage")
+local PixelIcon = require("ui.PixelIcon")
 
 local StudentCareerView = {}
 
@@ -141,23 +143,54 @@ end
 local function BuildTransition(state, callbacks)
     local event = StudentCareerSystem.TransitionEvent(state)
     if not event then return nil end
-    local actions = {}
+    local stage = state.studentCareer and state.studentCareer.stage or "high_school"
+    local currentStageName = StudentCareerData.StageLabels[stage] or "学生"
+    local descriptions = {
+        high_school = "有人替你准备好了下一步去向。仿佛只要在纸上打一个勾，人生就会自动换轨。",
+        undergraduate = "校园卡准备失效。招聘软件和招生简章同时认为，下一步应该由它们替你安排。",
+        graduate = "论文终于同意你毕业。招聘软件说经验不足，博士招生简章说还能继续证明自己。",
+        phd = "学生身份即将失效。这次没有更高一级的学生证，可以继续替你推迟社会。",
+    }
+    local options = {}
     if event.continueStage then
-        table.insert(actions, ActionButton(
-            event.continueText,
-            event.continueDescription .. "\n" .. event.risk .. " 学生月收入仍为 20。",
-            function() callbacks.onContinueStudentStage() end,
-            true
-        ))
+        local nextStageName = StudentCareerData.StageLabels[event.continueStage] or "下一阶段学生"
+        table.insert(options, {
+            id = "continue_education",
+            title = event.continueText,
+            description = event.continueDescription,
+            resultSummary = string.format("身份变化：%s → %s", currentStageName, nextStageName),
+            confirmHint = event.risk .. " 此选择将改变后续职业事件池。",
+            confirmText = "确认" .. event.continueText,
+            icon = PixelIcon.Paths.graduation,
+            accent = "orange",
+        })
     end
     local workTitle = event.continueStage and "开始工作" or "进入下一种生活"
-    table.insert(actions, ActionButton(
-        workTitle,
-        "结束学生身份，选择一种非学生职业。从下一个完整月份开始，每月活钱将在 50～150 之间重新随机。",
-        function() callbacks.onBeginStudentWorkforce() end,
-        not event.continueStage
-    ))
-    return EventCard(event.id, event.title, event.body, actions)
+    table.insert(options, {
+        id = "start_working",
+        title = workTitle,
+        description = "提前进入社会，获得一份尚未证明可靠的收入。从下一个完整月份开始，每月活钱将在 50～150 之间确定。",
+        resultSummary = string.format("身份变化：%s → 社会人", currentStageName),
+        confirmHint = "学生身份将在确认后结束。职业和身体会继续各自留下记录。",
+        confirmText = "确认" .. workTitle,
+        icon = PixelIcon.Paths.hierarchy,
+        accent = event.continueStage and "default" or "orange",
+    })
+    return ForcedDecisionPage.Build {
+        event = {
+            id = event.id,
+            category = "FORCED_DECISION",
+            title = event.title,
+            description = descriptions[stage] or event.body,
+            image = PixelIcon.Paths.warning,
+            warningText = "此事项已进入人生流程，无法通过沉默自动结案。",
+            options = options,
+        },
+        onConfirm = function(optionId)
+            if optionId == "continue_education" then callbacks.onContinueStudentStage()
+            elseif optionId == "start_working" then callbacks.onBeginStudentWorkforce() end
+        end,
+    }
 end
 
 local function FindOccupation(value)

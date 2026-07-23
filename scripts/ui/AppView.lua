@@ -26,6 +26,13 @@ local DebugTestPanel = require("ui.DebugTestPanel")
 
 local AppView = {}
 
+local FORCED_CAREER_PHASES = {
+    STUDENT_TRANSITION = true,
+    STUDENT_OCCUPATION_SELECT = true,
+    OCCUPATIONAL_DISEASE_EVENT = true,
+    STUDENT_CAREER_RESULT = true,
+}
+
 local function Label(text, props)
     props = props or {}
     props.text = text
@@ -1370,6 +1377,7 @@ function AppView.Build(state, callbacks)
 
     local pageChildren = nil
     local pageOverlay = nil
+    local forcedCareerPage = FORCED_CAREER_PHASES[state.phase] == true
     local debugTestModal = DebugTestPanel.Build(state, callbacks)
     local hospitalModal = BodyAnomalyPanel.BuildModal(callbacks)
     local function BuildAnomalySummary()
@@ -1377,6 +1385,15 @@ function AppView.Build(state, callbacks)
     end
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
+    elseif forcedCareerPage then
+        local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
+        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
+        pageOverlay = UI.Panel {
+            position = "absolute",
+            left = 0, right = 0, top = 0, bottom = 0,
+            pointerEvents = "box-none",
+            children = { hospitalModal, economyOverlay },
+        }
     elseif state.currentPage == "LOCATIONS" then
         pageChildren, pageOverlay = LocationPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
@@ -1392,7 +1409,8 @@ function AppView.Build(state, callbacks)
             children = { hospitalModal, economyOverlay },
         }
     end
-    if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER" then
+    if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER"
+        and not forcedCareerPage then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
             fontSize = 9,
             fontColor = Theme.disabled,

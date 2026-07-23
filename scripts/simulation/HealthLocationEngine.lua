@@ -586,27 +586,25 @@ local function IsMonthlyHealthScene(location)
 end
 
 local function CanHandleLocation(ledger, location)
-    if IsMonthlyHealthScene(location) then return ledger.healthLocationHandledId == nil end
+    if ledger.healthLocationHandledId then return false end
+    if IsMonthlyHealthScene(location) then return true end
     return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[location.id])
 end
 
 local function ConsumeHealthSceneAction(ledger, selectedLocationId)
     ledger.healthLocationHandledId = selectedLocationId
     for _, other in ipairs(ledger.healthLocations or {}) do
-        if IsMonthlyHealthScene(other) and other.id ~= selectedLocationId then
-            other.locked = true
-        end
+        if other.id ~= selectedLocationId then other.locked = true end
     end
 end
 
 local function MarkLocationHandled(ledger, location)
     location.handled = true
-    if IsMonthlyHealthScene(location) then
-        ConsumeHealthSceneAction(ledger, location.id)
-    else
+    if not IsMonthlyHealthScene(location) then
         ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
         ledger.serviceLocationHandledIds[location.id] = true
     end
+    ConsumeHealthSceneAction(ledger, location.id)
 end
 
 local function CaptureChanges(ledger, startIndex)
@@ -652,7 +650,6 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     if not location or not CanHandleLocation(ledger, location) then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
-    if choice.consumeHealthSceneAction and ledger.healthLocationHandledId then return nil end
     if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return nil end
 
     local balanceBefore = EconomySystem.Balance(state)
@@ -770,9 +767,6 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
 
     MarkLocationHandled(ledger, location)
-    if choice.consumeHealthSceneAction then
-        ConsumeHealthSceneAction(ledger, location.id)
-    end
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
     local balanceAfter = EconomySystem.Balance(state)
@@ -962,7 +956,8 @@ end
 function HealthLocationEngine.IsServiceAvailable(state, locationId)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then return false end
-    return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[locationId])
+    return ledger.healthLocationHandledId == nil
+        and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[locationId])
 end
 
 function HealthLocationEngine.SettleUnprocessed(state, ledger)

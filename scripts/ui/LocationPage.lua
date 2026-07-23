@@ -436,8 +436,7 @@ function LocationPage.Build(state, callbacks)
             or location.id == "RECOVERY" or location.id == "ACTIVITY"
         local locked = monthClosed and not handled
         if isHealthScene and ledger.healthLocationHandledId and not handled then locked = true end
-        if location.consumesHealthSceneAction
-            and ledger.healthLocationHandledId and not handled then locked = true end
+        if ledger.healthLocationHandledId and not handled then locked = true end
         local actionText = handled and "本月已处理" or (locked and "本月未处理" or "进入处理  →")
         return handled, locked, actionText
     end

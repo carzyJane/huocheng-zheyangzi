@@ -8,6 +8,17 @@ local GameState = require("core.GameState")
 
 local LocationChrome = {}
 
+local FORCED_CAREER_PHASES = {
+    STUDENT_TRANSITION = true,
+    STUDENT_OCCUPATION_SELECT = true,
+    OCCUPATIONAL_DISEASE_EVENT = true,
+    STUDENT_CAREER_RESULT = true,
+}
+
+local function IsForcedCareerPage(state)
+    return FORCED_CAREER_PHASES[state.phase] == true
+end
+
 local function Label(text, props)
     props = props or {}
     props.text = text
@@ -17,6 +28,46 @@ local function Label(text, props)
 end
 
 function LocationChrome.LocationTopBar(state, callbacks)
+    if IsForcedCareerPage(state) then
+        return UI.Panel {
+            width = "100%",
+            height = 46,
+            flexShrink = 0,
+            paddingHorizontal = 12,
+            flexDirection = "row",
+            alignItems = "center",
+            backgroundColor = Theme.surface,
+            borderBottomWidth = 1,
+            borderBottomColor = Theme.lineStrong,
+            borderRadius = 0,
+            children = {
+                Label("本月处理", {
+                    flexGrow = 1,
+                    fontSize = 11,
+                    fontWeight = "bold",
+                }),
+                Label(string.format("第%d年 · %02d月", state.time.year, state.time.month), {
+                    fontSize = 10,
+                    fontColor = Theme.muted,
+                }),
+                UI.Panel {
+                    flexGrow = 1,
+                    flexDirection = "row",
+                    justifyContent = "flex-end",
+                    alignItems = "center",
+                    gap = 4,
+                    children = {
+                        PixelIcon.Build(PixelIcon.Paths.warning, 14, { imageTint = Theme.danger }),
+                        Label("强制处理", {
+                            fontSize = 10,
+                            fontWeight = "bold",
+                            fontColor = Theme.danger,
+                        }),
+                    },
+                },
+            },
+        }
+    end
     return UI.Panel {
         width = "100%",
         flexShrink = 0,
@@ -111,6 +162,7 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         { id = "PROFILE", label = "[本人]" },
     }
     local children = {}
+    local forcedCareerPage = IsForcedCareerPage(state)
     local ledger = state.currentLedger
     local hasPendingLocation = ledger
         and ledger.settlement == nil
@@ -119,14 +171,16 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         and #(ledger.healthLocations or {}) > 0
     for _, page in ipairs(pages) do
         local pageId = page.id
-        local active = state.currentPage == pageId
+        local active = (forcedCareerPage and pageId == "MONTH")
+            or (not forcedCareerPage and state.currentPage == pageId)
+        local forcedDisabled = forcedCareerPage and pageId ~= "MONTH"
         local pageChildren = {
             Label(page.label, {
                 fontSize = 13,
                 fontColor = active and Theme.textOnDark or Theme.muted,
             }),
         }
-        if pageId == "LOCATIONS" and hasPendingLocation then
+        if pageId == "LOCATIONS" and hasPendingLocation and not forcedCareerPage then
             table.insert(pageChildren, UI.Panel {
                 position = "absolute",
                 right = 7,
@@ -157,8 +211,10 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
             backgroundColor = active and Theme.header or Theme.background,
             hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
             pressedBackgroundColor = active and Theme.headerSecondary or Theme.surfaceMuted,
+            disabled = forcedDisabled,
+            opacity = forcedDisabled and 0.42 or 1,
             children = pageChildren,
-            onClick = function() callbacks.onNavigate(pageId) end,
+            onClick = forcedDisabled and nil or function() callbacks.onNavigate(pageId) end,
         })
     end
     return UI.Panel {
