@@ -10,6 +10,8 @@ local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
+local StudentCareerView = require("ui.StudentCareerView")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
@@ -18,6 +20,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
+local MoneyDisplay = require("ui.MoneyDisplay")
 
 local AppView = {}
 
@@ -834,12 +837,12 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             borderLeftColor = Theme.accentDark,
             backgroundColor = Theme.surfaceRaised,
             children = {
-                Label("本月固定收入", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }),
-                Label("+" .. tostring(ledger.monthlyIncome), {
-                    fontSize = 11, fontColor = Theme.accentDark,
+                Label(EconomySystem.MonthlyIncomeText(state, ledger.monthlyIncome), {
+                    flexGrow = 1, fontSize = 10, fontColor = Theme.muted,
+                    whiteSpace = "normal",
                 }),
-                Label("　余额 " .. tostring(EconomySystem.Balance(state)), {
-                    fontSize = 10, fontColor = Theme.text,
+                MoneyDisplay.Balance(EconomySystem.Balance(state), {
+                    fontSize = 10, iconSize = 14, fontColor = Theme.text,
                 }),
             },
         })
@@ -921,6 +924,8 @@ local function BuildAnnualReportPage(state, callbacks)
 end
 
 local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneActions)
+    local careerPage = StudentCareerView.Build(state, callbacks)
+    if careerPage then return { careerPage } end
     if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN")
         and state.currentYearReport then
         return { BuildAnnualReportPage(state, callbacks) }
@@ -1234,9 +1239,13 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end)
     tabRefs = builtTabRefs
 
+    local identityDisplay = state.identity.displayName
+    if state.occupation == "student" and state.studentCareer then
+        identityDisplay = identityDisplay .. "\n" .. StudentCareerSystem.StageProgressText(state)
+    end
     local profileContent = {
         ProfileComponents.ProfileHeroHeader(),
-        ProfileComponents.IdentitySummary(state.identity.displayName, wish),
+        ProfileComponents.IdentitySummary(identityDisplay, wish),
         tabRow,
         contentPanel,
     }

@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local BodyData = require("simulation.BodyData")
 local PixelIcon = require("ui.PixelIcon")
+local MoneyDisplay = require("ui.MoneyDisplay")
 
 local BodyAnomalyPanel = {}
 
@@ -56,16 +57,29 @@ function BodyAnomalyPanel.BuildModal(callbacks)
                 end,
             },
             UI.Button {
-                text = canAffordCheck and "去医院处理　200" or "余额不足",
                 flexGrow = 1,
                 height = 36,
+                paddingHorizontal = 9,
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 5,
                 fontSize = 10,
-                backgroundColor = canAffordCheck and Theme.header or Theme.surfaceMuted,
-                textColor = canAffordCheck and Theme.textOnDark or Theme.disabled,
+                backgroundColor = canAffordCheck and Theme.accentSoft or Theme.surfaceMuted,
+                hoverBackgroundColor = canAffordCheck and Theme.surfaceRaised or Theme.surfaceMuted,
+                pressedBackgroundColor = canAffordCheck and Theme.backgroundSecondary or Theme.surfaceMuted,
+                textColor = canAffordCheck and Theme.accentDark or Theme.disabled,
                 borderWidth = 1,
                 borderColor = canAffordCheck and Theme.accent or Theme.line,
                 borderRadius = 0,
                 disabled = not canAffordCheck,
+                children = canAffordCheck and {
+                    Label("去医院处理", { flexGrow = 1, fontSize = 10, fontColor = Theme.accentDark }),
+                    MoneyDisplay.Amount(200, {
+                        fontSize = 10, iconSize = 14, fontColor = Theme.accentDark,
+                    }),
+                } or {
+                    Label("活钱不足", { fontSize = 10, fontColor = Theme.disabled }),
+                },
                 onClick = canAffordCheck and function()
                     modal:Close()
                     callbacks.onDiagnoseAnomalies()

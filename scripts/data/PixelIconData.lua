@@ -18,7 +18,6 @@ return {
     calendar = STREAMLINE .. "Interface-Essential-Calendar-Appointment--Streamline-Pixel.png",
     warning = STREAMLINE .. "Interface-Essential-Alert-Circle-1--Streamline-Pixel.png",
     tree = STREAMLINE .. "Ecology-Tree--Streamline-Pixel.png",
-    recovery = STREAMLINE .. "Ecology-Wood-Plant-Grow--Streamline-Pixel.png",
     key = STREAMLINE .. "Interface-Essential-Key-1--Streamline-Pixel.png",
     camera = STREAMLINE .. "Photography-Camera-1--Streamline-Pixel.png",
     cameraFlash = STREAMLINE .. "Photography-Light-Mode-Flash-On--Streamline-Pixel.png",

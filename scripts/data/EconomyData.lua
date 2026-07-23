@@ -1,5 +1,7 @@
 local EconomyData = {}
 
+EconomyData.CurrencyName = "活钱"
+EconomyData.CurrencyIcon = "image/ui/living-money-icon.png"
 EconomyData.InitialBalance = 80
 
 EconomyData.MonthlyIncome = {
@@ -7,8 +9,8 @@ EconomyData.MonthlyIncome = {
     office_worker = 100,
     public_institution = 100,
     platform_worker = 100,
-    family_caregiver = 100,
-    freelancer = 100,
+    family_caregiver = 60,
+    freelancer = 87,
 }
 
 EconomyData.VendingItems = {

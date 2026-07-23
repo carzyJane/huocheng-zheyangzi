@@ -29,6 +29,7 @@ local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcProfileService = require("simulation.NpcProfileService")
 local PixelIconData = require("data.PixelIconData")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
 local StateConsistency = {}
 
@@ -143,6 +144,8 @@ function StateConsistency.Run()
     assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
     assert(#EconomyData.VendingItems == 8, "the first vending pool must contain eight items")
     assert(#EconomyData.StoreItems == 8, "the first store pool must contain eight items")
+    assert(EconomyData.CurrencyName == "活钱"
+        and EconomyData.CurrencyIcon == "image/ui/living-money-icon.png")
     local talentWeight = 0
     for _, talent in ipairs(RareTalentData.Items) do talentWeight = talentWeight + talent.weight end
     assert(talentWeight == 100, "rare talent weights must total one hundred")
@@ -184,6 +187,10 @@ function StateConsistency.Run()
     assert(trainingLocations[3].iconPath == PixelIconData.tennisCourt)
     assert(trainingLocations[2].status == "locked" and trainingLocations[2].unlockCondition,
         "future training locations must remain visible without entering gameplay logic")
+    locationState.unlockedTrainingLocations = { "climbing_gym" }
+    local locationsAfterUnlock = LocationPresentationData.ResolveTrainingLocations(locationState)
+    assert(#locationsAfterUnlock == 12 and locationsAfterUnlock[2].status == "available",
+        "unlocking a venue must keep it inside the same special-location pool")
     local monthlyNpcPreviews = trainingLocations[1].npcPreviews
     assert(#monthlyNpcPreviews == 3 and monthlyNpcPreviews[1].npcId == "lin_wen")
     assert(monthlyNpcPreviews[1].featured and monthlyNpcPreviews[1].probability == nil,
@@ -268,7 +275,121 @@ function StateConsistency.Run()
     assert(EconomySystem.CreditMonthlyIncome(economyState, economyState.currentLedger) == 0,
         "monthly income must never be credited twice")
     assert(EconomySystem.MonthlyIncomeFor(locationState) == 100,
-        "all non-student identity groups must receive one hundred per month")
+        "office workers must receive one hundred per month")
+    local freelanceIncomeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "freelancer",
+    })
+    local caregiverIncomeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "family_caregiver",
+    })
+    assert(EconomySystem.MonthlyIncomeFor(freelanceIncomeState) == 87)
+    assert(EconomySystem.MonthlyIncomeFor(caregiverIncomeState) == 60)
+    assert(EconomySystem.MonthlyIncomeText(freelanceIncomeState, 87)
+        == "一笔拖了两个月的尾款到账，活钱 +87")
+
+    local studentCareerState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "high_school_student",
+    })
+    for completedMonth = 1, 35 do
+        assert(StudentCareerSystem.CompleteSettledMonth(studentCareerState, {
+            year = math.floor((completedMonth - 1) / 12) + 1,
+            month = ((completedMonth - 1) % 12) + 1,
+        }))
+    end
+    assert(studentCareerState.studentCareer.monthsInStage == 35
+        and not studentCareerState.studentCareer.transitionRequired,
+        "student graduation must not trigger before the thirty-sixth settled month")
+    local graduationLedger = { year = 3, month = 12 }
+    assert(StudentCareerSystem.CompleteSettledMonth(studentCareerState, graduationLedger))
+    assert(studentCareerState.studentCareer.monthsInStage == 36
+        and studentCareerState.studentCareer.transitionRequired
+        and StudentCareerSystem.PendingType(studentCareerState) == "STUDENT_TRANSITION",
+        "the thirty-sixth settled student month must require graduation handling")
+    assert(not StudentCareerSystem.CompleteSettledMonth(studentCareerState, { year = 3, month = 12 })
+        and studentCareerState.studentCareer.monthsInStage == 36,
+        "rebuilding the same month must not advance student progress twice")
+    local studyResult = StudentCareerSystem.ContinueStudy(studentCareerState)
+    assert(studyResult and studentCareerState.studentCareer.stage == "undergraduate"
+        and studentCareerState.studentCareer.monthsInStage == 0
+        and studentCareerState.incomeMode == "student_fixed",
+        "continuing study must reset only the new stage clock and keep student income")
+    assert(studentCareerState.occupationRemarks[1] == "早八偶发"
+        and studentCareerState.identity.subtype == "undergraduate_student",
+        "continuing study must switch stage remarks and event-pool routing")
+    assert(#studentCareerState.education.history == 1
+        and studentCareerState.education.history[1].stage == "high_school")
+
+    local phdCareerState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "phd_student",
+    })
+    phdCareerState.studentCareer.monthsInStage = 36
+    phdCareerState.studentCareer.transitionRequired = true
+    phdCareerState.studentCareer.transitionEventId = "PHD_STAGE_TRANSITION"
+    assert(StudentCareerSystem.TransitionEvent(phdCareerState).continueStage == nil,
+        "doctoral graduation must not expose another student stage")
+    assert(StudentCareerSystem.BeginWorkforceSelection(phdCareerState))
+    local balanceBeforeWorkforce = EconomySystem.Balance(phdCareerState)
+    local workforceResult = StudentCareerSystem.TransitionToOccupation(
+        phdCareerState, "office_worker", "technical_role"
+    )
+    assert(workforceResult and phdCareerState.occupation == "office_worker"
+        and phdCareerState.studentCareer == nil
+        and phdCareerState.enteredWorkforceFromStudent
+        and phdCareerState.socialWork.monthsWorkedAfterStudent == 0)
+    assert(EconomySystem.Balance(phdCareerState) == balanceBeforeWorkforce,
+        "confirming a post-student occupation must not immediately credit income")
+    local firstWorkLedger = { year = 4, month = 1, statChanges = {} }
+    local firstWorkIncome = EconomySystem.CreditMonthlyIncome(phdCareerState, firstWorkLedger)
+    assert(firstWorkIncome >= 50 and firstWorkIncome <= 150,
+        "the first complete post-student work month must credit between fifty and one hundred fifty")
+    local workBalanceAfterIncome = EconomySystem.Balance(phdCareerState)
+    assert(EconomySystem.CreditMonthlyIncome(
+        phdCareerState, { year = 4, month = 1, statChanges = {} }
+    ) == 0 and EconomySystem.Balance(phdCareerState) == workBalanceAfterIncome,
+        "state-level income settlement must survive a rebuilt ledger")
+    for workedMonth = 1, 35 do
+        local absolute = 36 + workedMonth
+        StudentCareerSystem.CompleteSettledMonth(phdCareerState, {
+            year = math.floor((absolute - 1) / 12) + 1,
+            month = ((absolute - 1) % 12) + 1,
+        })
+    end
+    assert(phdCareerState.socialWork.monthsWorkedAfterStudent == 35
+        and not phdCareerState.socialWork.occupationalDiseaseEventRequired,
+        "post-student occupational disease must not trigger after thirty-five work months")
+    StudentCareerSystem.CompleteSettledMonth(phdCareerState, { year = 6, month = 12 })
+    assert(phdCareerState.socialWork.monthsWorkedAfterStudent == 36
+        and StudentCareerSystem.PendingType(phdCareerState) == "OCCUPATIONAL_DISEASE_EVENT")
+    local diseaseResult = StudentCareerSystem.ResolveOccupationalDisease(phdCareerState)
+    assert(diseaseResult and diseaseResult.type == "added"
+        and #phdCareerState.occupationalConditions == 2,
+        "three years of work must add a new occupational condition without deleting the student condition")
+    assert(StudentCareerSystem.ResolveOccupationalDisease(phdCareerState) == nil,
+        "the post-student occupational disease event must resolve only once")
+    local repeatedDisease = OccupationalConditionSystem.Grant(
+        phdCareerState, "office_worker", "重复测试"
+    )
+    assert(repeatedDisease.type == "upgraded"
+        and #phdCareerState.occupationalConditions == 2,
+        "granting the same condition id must upgrade instead of duplicate")
+    for _ = 1, 6 do
+        OccupationalConditionSystem.Grant(phdCareerState, "office_worker", "封顶测试")
+    end
+    assert(repeatedDisease.condition.level == 4
+        and #phdCareerState.occupationalConditions == 2,
+        "occupational condition upgrades must stop at level four")
+
+    local legacyStudentState = {
+        occupation = "student",
+        identity = { category = "student", subtype = "博士生" },
+        time = { year = 2, month = 4, absoluteMonth = 16 },
+        occupationalCondition = OccupationalConditionSystem.Create("student"),
+    }
+    StudentCareerSystem.Ensure(legacyStudentState)
+    OccupationalConditionSystem.EnsureAll(legacyStudentState)
+    assert(legacyStudentState.studentCareer.stage == "phd"
+        and #legacyStudentState.occupationalConditions == 1,
+        "legacy student stages and single occupational conditions must migrate without duplication")
 
     local officeMoneyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker", specializationId = "technical_role",
@@ -392,6 +513,8 @@ function StateConsistency.Run()
     assert(#migratedConditionState.occupationRemarks == 2)
     OccupationalConditionSystem.ChangeOccupation(migratedConditionState, "freelancer")
     assert(migratedConditionState.occupationalCondition.id == "freelancer_circadian_drift")
+    assert(#migratedConditionState.occupationalConditions == 2,
+        "changing occupation must retain the previous occupational condition")
     assert(migratedConditionState.occupationRemarks[1] == "工位随机生成")
     local migratedNpcState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     migratedNpcState.unifiedStateVersion = 1
@@ -462,7 +585,8 @@ function StateConsistency.Run()
     for _, identity in ipairs(RegistrationData.Identities) do
         roleCount = roleCount + math.max(1, #(identity.specializations or {}))
     end
-    assert(roleCount == 9, "registration must expose the nine actual roles defined by RandomEvent.md")
+    assert(roleCount == 11,
+        "registration must expose four student stages plus the seven non-student role variants")
     assert(#RegistrationData.FindIdentity("family_caregiver").specializations == 0)
     local caregiverProfile = RegistrationData.BuildProfile("family_caregiver", nil, 1, "female")
     assert(caregiverProfile.health == 58 and caregiverProfile.energy == 60 and caregiverProfile.stress == 84)
@@ -596,26 +720,30 @@ function StateConsistency.Run()
     assert(#NpcPresentationData.KnownIds(npcPriorityState) == 0)
     assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == nil)
     MonthEngine.PrepareMonth(npcPriorityState)
-    local initialActivity = FindHealthLocation(npcPriorityState, "ACTIVITY")
-    assert(initialActivity.npcIntroEvent.id == "linwen_intro_small_plate")
-    assert(initialActivity.status == "本月有事")
+    assert(FindHealthLocation(npcPriorityState, "ACTIVITY") == nil,
+        "the gym must stay out of monthly health scenes even when it has an event")
     assert(CountMonthlyHealthScenes(npcPriorityState) >= 1
         and CountMonthlyHealthScenes(npcPriorityState) <= 3,
         "special months must still keep the monthly health-scene count between one and three")
     local initialTrainingLocations = LocationPresentationData.ResolveTrainingLocations(npcPriorityState)
-    assert(initialTrainingLocations[1].promotedToHealthScene,
-        "a special gym month must be marked for removal from ordinary training cards")
+    local initialGym = initialTrainingLocations[1]
+    assert(initialGym.id == "gym" and initialGym.npcIntroEvent.id == "linwen_intro_small_plate")
+    assert(initialGym.currentStatus == "本月有事",
+        "gym story events must be shown inside the special-location section")
     assert(HealthLocationEngine.ResolveTrainingLocation(
         npcPriorityState, "gym", "planned_training"
-    ) == nil, "a promoted gym must not remain independently actionable in the same month")
-    for _, choice in ipairs(initialActivity.event.choices) do
+    ) == nil, "ordinary gym choices must wait until the introduction event is handled")
+    for _, choice in ipairs(initialGym.event.choices) do
         assert(choice.id ~= "train_with_lin_wen",
             "ordinary NPC training must stay hidden before the introduction")
     end
     local introResult = HealthLocationEngine.ResolveNpcIntro(
-        npcPriorityState, "ACTIVITY", "linwen_intro_small_plate", "linwen_intro_help"
+        npcPriorityState, "gym", "linwen_intro_small_plate", "linwen_intro_help"
     )
     assert(introResult and initialLinWen.introCompleted)
+    assert(npcPriorityState.currentLedger.healthLocationHandledId == nil
+        and npcPriorityState.currentLedger.trainingLocationHandledIds.gym,
+        "gym introductions must use the special-location action instead of health-scene handling")
     assert(initialLinWen.awarenessStage == "INTRODUCED" and initialLinWen.discovered)
     assert(#NpcPresentationData.KnownIds(npcPriorityState) == 1)
     assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == "健身房常客")

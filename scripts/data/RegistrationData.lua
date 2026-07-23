@@ -19,7 +19,9 @@ end
 RegistrationData.Identities = {
     { value = "student", label = "学生", specializations = {
         { value = "high_school_student", label = "高中生" },
-        { value = "graduate_student", label = "研究生 / 博士生" },
+        { value = "undergraduate_student", label = "大学生" },
+        { value = "graduate_student", label = "研究生" },
+        { value = "phd_student", label = "博士生" },
     } },
     { value = "office_worker", label = "办公室职员", specializations = {
         { value = "technical_role", label = "技术岗位" },
@@ -47,7 +49,9 @@ RegistrationData.BaseStats = {
 
 RegistrationData.SpecializationAdjustments = {
     high_school_student = { health = 3, energy = 5, stress = 8 },
+    undergraduate_student = { health = 0, energy = 0, stress = 8 },
     graduate_student = { health = -2, energy = -7, stress = 16 },
+    phd_student = { health = -4, energy = -10, stress = 20 },
     technical_role = { energy = -5, stress = 6 },
     administrative_role = { health = -2, energy = 1, stress = 3 },
     medical_care = { health = -3, energy = -9, stress = 12 },

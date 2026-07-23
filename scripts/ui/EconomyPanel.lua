@@ -3,6 +3,7 @@ local Theme = require("ui.Theme")
 local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
 local SpendingComponents = require("ui.SpendingComponents")
+local MoneyDisplay = require("ui.MoneyDisplay")
 
 local EconomyPanel = {}
 
@@ -50,7 +51,9 @@ local function ProductCard(item, price, buttonText, enabled, onClick)
                 gap = 8,
                 children = {
                     Label(item.name, { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
-                    Label(tostring(price), { fontSize = 11, fontColor = Theme.accentDark }),
+                    MoneyDisplay.Amount(price, {
+                        fontSize = 11, iconSize = 15, fontColor = Theme.accentDark,
+                    }),
                 },
             },
             Label(item.effectText, { fontSize = 10, fontColor = Theme.lineStrong, whiteSpace = "normal" }),
@@ -85,12 +88,14 @@ function EconomyPanel.Build(state, callbacks)
     local tabRefs = {}
 
     local function RefreshBalance()
-        local text = "余额 " .. tostring(EconomySystem.Balance(state))
-        for _, label in ipairs(balanceLabels) do label:SetText(text) end
+        local balance = EconomySystem.Balance(state)
+        for _, label in ipairs(balanceLabels) do MoneyDisplay.SetValue(label, balance) end
     end
 
     local function AddBalanceLabel(props)
-        local label = Label("余额 " .. tostring(economy.balance), props)
+        props = props or {}
+        props.iconSize = props.iconSize or 14
+        local label = MoneyDisplay.Balance(economy.balance, props)
         table.insert(balanceLabels, label)
         return label
     end
@@ -104,10 +109,10 @@ function EconomyPanel.Build(state, callbacks)
             local enabled = not purchased and affordable
             local buttonText = month.vendingPurchased and "本月已购买"
                 or (monthClosed and "本月已结束"
-                    or (affordable and ("购买　" .. price) or "余额不足"))
+                    or (affordable and "购买" or "活钱不足"))
             vendingList:AddChild(ProductCard(item, price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseVendingItem(item.id)
-                vendingMessage:SetText(result and result.message or "机器没有响应。可能也在等发工资。")
+                vendingMessage:SetText(result and result.message or "机器没有响应。可能也在等活钱到账。")
                 RefreshBalance()
                 RefreshVending()
                 UI.MarkLayoutDirty()
@@ -142,7 +147,7 @@ function EconomyPanel.Build(state, callbacks)
             local buttonText = purchased and "本月已购买"
                 or (monthClosed and "本月已结束"
                     or (needsAnomaly and "当前无身体异常"
-                        or (affordable and ("购买　" .. item.price) or "余额不足")))
+                        or (affordable and "购买" or "活钱不足")))
             storeList:AddChild(ProductCard(item, item.price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseStoreItem(item.id)
                 storeMessage:SetText(result and result.message or "商店没有响应。")
@@ -253,16 +258,16 @@ function EconomyPanel.Build(state, callbacks)
         if storeAffordable then break end
     end
     local vendingStatus = month.vendingPurchased and "已购买"
-        or (not vendingAffordable and "余额不足" or nil)
-    local storeStatus = not storeAffordable and "余额不足" or nil
+        or (not vendingAffordable and "活钱不足" or nil)
+    local storeStatus = not storeAffordable and "活钱不足" or nil
     local spendingEntries = {
         {
             icon = "▣",
             title = "自动贩卖机",
             subtitle = "便宜、即时、本次生效",
             status = vendingStatus,
-            statusColor = vendingStatus == "余额不足" and Theme.disabled or nil,
-            statusBackground = vendingStatus == "余额不足" and Theme.surfaceMuted or nil,
+            statusColor = vendingStatus == "活钱不足" and Theme.disabled or nil,
+            statusBackground = vendingStatus == "活钱不足" and Theme.surfaceMuted or nil,
             onClick = function()
                 RefreshVending()
                 vendingModal:Open()

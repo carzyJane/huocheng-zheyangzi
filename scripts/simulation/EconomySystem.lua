@@ -28,6 +28,7 @@ function EconomySystem.Ensure(state)
     economy.totalSpent = math.max(0, economy.totalSpent or 0)
     economy.ownedItems = economy.ownedItems or {}
     economy.purchaseHistory = economy.purchaseHistory or {}
+    economy.incomeSettlements = economy.incomeSettlements or {}
     return economy
 end
 
@@ -57,16 +58,53 @@ end
 
 function EconomySystem.MonthlyIncomeFor(state)
     local category = state.identity and state.identity.category or state.occupation or "student"
+    if category == "student" then return EconomyData.MonthlyIncome.student or 20 end
+    if state.incomeMode == "post_student_random" then return math.random(50, 150) end
     return EconomyData.MonthlyIncome[category] or 100
 end
 
+function EconomySystem.MonthlyIncomeText(state, amount)
+    local identity = state.identity or {}
+    local category = identity.category or state.occupation or "student"
+    local subtype = identity.subtype
+    local prefix = "本月生活折现成功"
+    if category == "office_worker" then
+        prefix = "本月受气费到账"
+    elseif category == "public_institution" and subtype == "medical_care" then
+        prefix = "夜班折旧补偿到账"
+    elseif category == "public_institution" then
+        prefix = "耐心损耗折现成功"
+    elseif category == "student" then
+        prefix = "家庭生存拨款到账"
+    elseif category == "freelancer" then
+        prefix = "一笔拖了两个月的尾款到账"
+    elseif category == "family_caregiver" then
+        prefix = "从家庭公共账户里抠出一点"
+    elseif category == "platform_worker" then
+        prefix = "爬楼折旧补偿到账"
+    end
+    return string.format("%s，活钱 +%d", prefix, amount or 0)
+end
+
 function EconomySystem.CreditMonthlyIncome(state, ledger)
-    EconomySystem.Ensure(state)
+    local economy = EconomySystem.Ensure(state)
     if ledger.monthlyIncomeCredited then return 0 end
+    local year = ledger.year or (state.time and state.time.year) or 1
+    local month = ledger.month or (state.time and state.time.month) or 1
+    local settlementKey = string.format("%d-%02d", year, month)
+    local settledAmount = economy.incomeSettlements[settlementKey]
+    if settledAmount ~= nil then
+        ledger.monthlyIncomeCredited = true
+        ledger.monthlyIncome = settledAmount
+        ledger.monthlyIncomeSettlementKey = settlementKey
+        return 0
+    end
     local amount = EconomySystem.MonthlyIncomeFor(state)
     EconomySystem.Earn(state, ledger, amount, "monthly_income")
+    economy.incomeSettlements[settlementKey] = amount
     ledger.monthlyIncomeCredited = true
     ledger.monthlyIncome = amount
+    ledger.monthlyIncomeSettlementKey = settlementKey
     return amount
 end
 
@@ -122,7 +160,7 @@ function EconomySystem.PurchaseVending(state, ledger, itemId)
     end
     local price = EconomySystem.VendingPrice(state, item)
     if not EconomySystem.Spend(state, ledger, price, "vending:" .. item.id) then
-        return { ok = false, message = "余额不足。你的意志力暂不支持扫码。" }
+        return { ok = false, message = "活钱不够。你的意志力暂不支持扫码。" }
     end
     UnifiedState.ApplyEffects(state, ledger, "vending:" .. item.id, item.effects)
     month.vendingPurchased = true
@@ -183,7 +221,7 @@ function EconomySystem.PurchaseStoreItem(state, ledger, itemId)
         return { ok = false, message = "身体目前无异常。先别给正常皮肤贴工伤证明。" }
     end
     if not EconomySystem.Spend(state, ledger, item.price, "store:" .. item.id) then
-        return { ok = false, message = "余额不足。沉没成本也需要启动资金。" }
+        return { ok = false, message = "活钱不够。沉没成本也需要启动资金。" }
     end
     if item.permanent then economy.ownedItems[item.id] = true end
     month.storePurchases[item.id] = true

@@ -8,6 +8,7 @@ local TrainingLocationComponents = require("ui.TrainingLocationComponents")
 local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
 local PixelIcon = require("ui.PixelIcon")
+local MoneyDisplay = require("ui.MoneyDisplay")
 
 local LocationPage = {}
 
@@ -95,7 +96,21 @@ function LocationPage.Build(state, callbacks)
         local function AddChoiceButton(choice, onResolve)
             local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
             local choiceTitle = "□  " .. choice.text
-            if choice.cost then choiceTitle = choiceTitle .. "　" .. tostring(choice.cost) end
+            local choiceHeader = choice.cost and UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 7,
+                children = {
+                    Label(choiceTitle, { flexGrow = 1, fontSize = 13 }),
+                    MoneyDisplay.Amount(choice.cost, {
+                        fontSize = 11, iconSize = 15, fontColor = Theme.accentDark,
+                    }),
+                },
+            } or Label(choiceTitle, { fontSize = 13 })
+            local insufficientText = location.id == "STREET_STALL"
+                and "活钱不够。摊主允许你站在旁边闻一会儿。"
+                or "活钱不够。身体维护暂不支持赊账。"
             eventContent:AddChild(UI.Button {
                 width = "100%",
                 height = "auto",
@@ -118,11 +133,11 @@ function LocationPage.Build(state, callbacks)
                     if result then ShowResult(location, result) end
                 end or nil,
                 children = {
-                    Label(choiceTitle, { fontSize = 13 }),
+                    choiceHeader,
                     Label("可能方向：" .. (choice.direction or "关系变化"), {
                         fontSize = 9, fontColor = Theme.muted,
                     }),
-                    not affordable and Label("余额不足。身体维护暂不支持赊账。", {
+                    not affordable and Label(insufficientText, {
                         fontSize = 9,
                         fontColor = Theme.accentDark,
                     }) or nil,
@@ -275,6 +290,47 @@ function LocationPage.Build(state, callbacks)
         end
         if location.handled and location.result then
             ShowTrainingResult(location.result)
+        elseif location.npcIntroEvent then
+            local introEvent = location.npcIntroEvent
+            trainingContent:AddChild(Label(location.npcIntroPrompt or introEvent.title, {
+                fontSize = 14,
+                whiteSpace = "normal",
+            }))
+            trainingContent:AddChild(Label(introEvent.body, {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
+            for _, choice in ipairs(introEvent.choices or {}) do
+                local introChoice = choice
+                trainingContent:AddChild(UI.Button {
+                    width = "100%",
+                    height = "auto",
+                    minHeight = 48,
+                    paddingHorizontal = 10,
+                    paddingVertical = 9,
+                    gap = 4,
+                    alignItems = "stretch",
+                    borderWidth = 1,
+                    borderColor = Theme.lineStrong,
+                    borderRadius = 0,
+                    backgroundColor = Theme.surface,
+                    hoverBackgroundColor = Theme.surfaceRaised,
+                    pressedBackgroundColor = Theme.backgroundSecondary,
+                    onClick = function()
+                        local result = callbacks.onResolveNpcLocationEvent(
+                            location.id, introEvent.id, introChoice.id
+                        )
+                        if result then ShowTrainingResult(result) end
+                    end,
+                    children = {
+                        Label("□  " .. introChoice.text, { fontSize = 12 }),
+                        Label("可能方向：" .. (introChoice.direction or "关系变化"), {
+                            fontSize = 9, fontColor = Theme.muted,
+                        }),
+                    },
+                })
+            end
         elseif location.event then
             trainingContent:AddChild(Label(location.event.title, { fontSize = 14 }))
             trainingContent:AddChild(Label(location.event.body, {
@@ -391,7 +447,6 @@ function LocationPage.Build(state, callbacks)
 
     local healthScenes = {}
     local serviceEntries = {}
-    local monthlyTrainingLocationIds = {}
     for _, location in ipairs(locations) do
         local cardLocation = location
         local handled, locked, actionText = InteractionState(cardLocation)
@@ -399,9 +454,6 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经用完。这个地点仍会在月底进行轻量结算。", "本月暂不可处理")
         end
         if cardLocation.id == "LOAD" or cardLocation.id == "ACTIVITY" or cardLocation.id == "RECOVERY" then
-            if cardLocation.id == "ACTIVITY" then
-                monthlyTrainingLocationIds[cardLocation.trainingLocationId or "gym"] = true
-            end
             table.insert(healthScenes, {
                 location = HealthScenePresentation(cardLocation),
                 handled = handled,
@@ -428,15 +480,10 @@ function LocationPage.Build(state, callbacks)
         end
     end
 
-    local unlockedTraining = {}
-    local lockedTraining = {}
+    local specialLocations = {}
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
         if monthClosed and location.status ~= "locked" then location.status = "unavailable" end
-        if location.status == "locked" then
-            table.insert(lockedTraining, location)
-        elseif not monthlyTrainingLocationIds[location.id] then
-            table.insert(unlockedTraining, location)
-        end
+        table.insert(specialLocations, location)
     end
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
@@ -449,19 +496,12 @@ function LocationPage.Build(state, callbacks)
             onUnknownNpc = OnUnknownNpc,
         },
     }
-    if #unlockedTraining > 0 then
-        table.insert(sectionChildren, TrainingLocationComponents.TrainingLocationSection {
-            locations = unlockedTraining,
-            onOpenLocation = OpenTrainingLocation,
-            onUnavailable = function()
-                ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
-            end,
-            onOpenNpc = callbacks.onOpenNpc,
-            onUnknownNpc = OnUnknownNpc,
-        })
-    end
     table.insert(sectionChildren, TrainingLocationComponents.LockedLocationSection {
-        locations = lockedTraining,
+        locations = specialLocations,
+        onOpenLocation = OpenTrainingLocation,
+        onUnavailable = function()
+            ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
+        end,
         onOpenNpc = callbacks.onOpenNpc,
         onUnknownNpc = OnUnknownNpc,
     })

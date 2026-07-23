@@ -30,11 +30,13 @@ local function Record(ledger, condition, direction, amount, sourceId, levelBefor
     })
 end
 
-function OccupationalConditionSystem.Create(occupation)
+function OccupationalConditionSystem.Create(occupation, state, acquireReason)
     local config = Data.Get(occupation)
     return {
         id = config.conditionId,
         occupation = config.occupation,
+        sourceOccupation = config.occupation,
+        sourceStudentStage = state and state.studentCareer and state.studentCareer.stage or nil,
         name = config.conditionName,
         level = 1,
         status = "active",
@@ -46,32 +48,44 @@ function OccupationalConditionSystem.Create(occupation)
         definitionVersion = CONDITION_SCHEMA_VERSION,
         lastDirection = nil,
         lastChangedMonth = nil,
+        acquiredAtGameYear = state and state.time and state.time.year or 1,
+        acquiredAtGameMonth = state and state.time and state.time.month or 1,
+        acquireReason = acquireReason,
     }
 end
 
 function OccupationalConditionSystem.ChangeOccupation(state, nextOccupation)
     local config = Data.Get(nextOccupation)
+    OccupationalConditionSystem.EnsureAll(state)
     state.identity = state.identity or {}
     state.identity.category = config.occupation
     state.occupation = config.occupation
-    state.occupationalCondition = OccupationalConditionSystem.Create(config.occupation)
+    local result = OccupationalConditionSystem.Grant(state, config.occupation)
     state.occupationRemarks = CopyList(config.remarks)
-    return state.occupationalCondition
+    return result.condition
 end
 
-function OccupationalConditionSystem.Ensure(state)
+function OccupationalConditionSystem.EnsureAll(state)
     local occupation = state.identity and state.identity.category or state.occupation or "student"
-    local config = Data.Get(occupation)
-    state.occupation = config.occupation
-    local condition = state.occupationalCondition
-    if not condition or condition.occupation ~= config.occupation or condition.id ~= config.conditionId then
-        condition = OccupationalConditionSystem.Create(config.occupation)
-        state.occupationalCondition = condition
-    else
+    state.occupationalConditions = state.occupationalConditions or {}
+    if #state.occupationalConditions == 0 and state.occupationalCondition then
+        table.insert(state.occupationalConditions, state.occupationalCondition)
+    end
+    if #state.occupationalConditions == 0 and not state.enteredWorkforceFromStudent then
+        table.insert(state.occupationalConditions, OccupationalConditionSystem.Create(occupation, state))
+    end
+    for _, condition in ipairs(state.occupationalConditions) do
+        local config = Data.Get(condition.sourceOccupation or condition.occupation or occupation)
+        condition.occupation = condition.occupation or config.occupation
+        condition.sourceOccupation = condition.sourceOccupation or condition.occupation
         condition.level = math.max(0, math.min(4, condition.level or 1))
         condition.status = condition.level == 0 and "relieved" or "active"
         condition.reliefProgress = math.max(0, condition.reliefProgress or 0)
         condition.aggravationProgress = math.max(0, condition.aggravationProgress or 0)
+        condition.acquiredAtGameYear = condition.acquiredAtGameYear
+            or (state.time and state.time.year) or 1
+        condition.acquiredAtGameMonth = condition.acquiredAtGameMonth
+            or (state.time and state.time.month) or 1
         if condition.definitionVersion ~= CONDITION_SCHEMA_VERSION then
             condition.helpfulTags = CopyList(config.helpfulTags)
             condition.harmfulTags = CopyList(config.harmfulTags)
@@ -80,6 +94,35 @@ function OccupationalConditionSystem.Ensure(state)
             condition.definitionVersion = CONDITION_SCHEMA_VERSION
         end
     end
+    return state.occupationalConditions
+end
+
+local function PrimaryCondition(state)
+    local conditions = OccupationalConditionSystem.EnsureAll(state)
+    local currentOccupation = state.identity and state.identity.category or state.occupation
+    local selected = nil
+    for _, condition in ipairs(conditions) do
+        if (condition.sourceOccupation or condition.occupation) == currentOccupation
+            and (not selected or (condition.level or 0) > (selected.level or 0)) then
+            selected = condition
+        end
+    end
+    if selected then return selected end
+    for _, condition in ipairs(conditions) do
+        if not selected or (condition.level or 0) > (selected.level or 0) then
+            selected = condition
+        end
+    end
+    return selected
+end
+
+function OccupationalConditionSystem.Ensure(state)
+    local occupation = state.identity and state.identity.category or state.occupation or "student"
+    local config = Data.Get(occupation)
+    state.occupation = config.occupation
+    OccupationalConditionSystem.EnsureAll(state)
+    local condition = PrimaryCondition(state)
+    state.occupationalCondition = condition
     if state.occupationRemarks == nil or state.occupationRemarksVersion ~= CONDITION_SCHEMA_VERSION then
         state.occupationRemarks = CopyList(config.remarks)
         state.occupationRemarksVersion = CONDITION_SCHEMA_VERSION
@@ -87,8 +130,31 @@ function OccupationalConditionSystem.Ensure(state)
     return condition
 end
 
-function OccupationalConditionSystem.AddRelief(state, ledger, amount, sourceId)
-    local condition = OccupationalConditionSystem.Ensure(state)
+function OccupationalConditionSystem.Grant(state, occupation, acquireReason)
+    local config = Data.Get(occupation)
+    local conditions = OccupationalConditionSystem.EnsureAll(state)
+    for _, condition in ipairs(conditions) do
+        if condition.id == config.conditionId then
+            local previousLevel = condition.level or 1
+            condition.level = math.min(4, previousLevel + 1)
+            condition.status = "active"
+            condition.reliefProgress = 0
+            condition.aggravationProgress = 0
+            condition.lastDirection = "aggravation"
+            condition.lastChangedMonth = state.time and state.time.absoluteMonth or nil
+            state.occupationalCondition = condition
+            return { type = "upgraded", previousLevel = previousLevel, condition = condition }
+        end
+    end
+    local condition = OccupationalConditionSystem.Create(occupation, state, acquireReason)
+    table.insert(conditions, condition)
+    state.occupationalCondition = condition
+    return { type = "added", condition = condition }
+end
+
+function OccupationalConditionSystem.AddRelief(state, ledger, amount, sourceId, targetCondition)
+    local condition = targetCondition or OccupationalConditionSystem.Ensure(state)
+    if not condition then return false end
     amount = math.max(0, amount or 0)
     if amount == 0 then return false end
     if ledger then ledger.occupationalHadHelpfulBehavior = true end
@@ -112,14 +178,15 @@ function OccupationalConditionSystem.AddRelief(state, ledger, amount, sourceId)
     return condition.level ~= levelBefore
 end
 
-function OccupationalConditionSystem.AddAggravation(state, ledger, amount, sourceId)
-    local condition = OccupationalConditionSystem.Ensure(state)
+function OccupationalConditionSystem.AddAggravation(state, ledger, amount, sourceId, targetCondition)
+    local condition = targetCondition or OccupationalConditionSystem.Ensure(state)
+    if not condition then return false end
     amount = math.max(0, amount or 0)
     if amount == 0 then return false end
     local ownsNeckPillow = state.economy
         and state.economy.ownedItems
         and state.economy.ownedItems.ergonomic_neck_pillow == true
-    local isOfficeWorker = state.identity and state.identity.category == "office_worker"
+    local isOfficeWorker = (condition.sourceOccupation or condition.occupation) == "office_worker"
     local absoluteMonth = state.time and state.time.absoluteMonth or 1
     if ownsNeckPillow and isOfficeWorker and absoluteMonth % 3 == 0
         and (not ledger or not ledger.neckPillowPreventedAggravation) then
@@ -142,33 +209,52 @@ function OccupationalConditionSystem.AddAggravation(state, ledger, amount, sourc
 end
 
 function OccupationalConditionSystem.ApplyTags(state, ledger, sourceId, tags, nature)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    local helpful, harmful = false, false
-    for _, tag in ipairs(tags or {}) do
-        helpful = helpful or Contains(condition.helpfulTags, tag)
-        harmful = harmful or Contains(condition.harmfulTags, tag)
+    local changed = false
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        local helpful, harmful = false, false
+        for _, tag in ipairs(tags or {}) do
+            helpful = helpful or Contains(condition.helpfulTags, tag)
+            harmful = harmful or Contains(condition.harmfulTags, tag)
+        end
+        if helpful and harmful then
+            if nature == "harmful" then helpful = false else harmful = false end
+        end
+        if harmful then
+            changed = OccupationalConditionSystem.AddAggravation(
+                state, ledger, 1, sourceId, condition
+            ) or changed
+        elseif helpful then
+            changed = OccupationalConditionSystem.AddRelief(
+                state, ledger, 1, sourceId, condition
+            ) or changed
+        end
     end
-    if helpful and harmful then
-        if nature == "harmful" then helpful = false else harmful = false end
-    end
-    if harmful then
-        return OccupationalConditionSystem.AddAggravation(state, ledger, 1, sourceId)
-    elseif helpful then
-        return OccupationalConditionSystem.AddRelief(state, ledger, 1, sourceId)
-    end
-    return false
+    return changed
 end
 
 function OccupationalConditionSystem.ApplyTreatment(state, ledger, sourceId, partId)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    if not partId or not Contains(condition.relatedBodyParts, partId) then return false end
-    return OccupationalConditionSystem.AddRelief(state, ledger, 2, sourceId)
+    if not partId then return false end
+    local changed = false
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if Contains(condition.relatedBodyParts, partId) then
+            changed = OccupationalConditionSystem.AddRelief(
+                state, ledger, 2, sourceId, condition
+            ) or changed
+        end
+    end
+    return changed
 end
 
 function OccupationalConditionSystem.ApplyRelatedAnomaly(state, ledger, sourceId, partId)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    if not Contains(condition.relatedBodyParts, partId) then return false end
-    return OccupationalConditionSystem.AddAggravation(state, ledger, 1, sourceId)
+    local changed = false
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if Contains(condition.relatedBodyParts, partId) then
+            changed = OccupationalConditionSystem.AddAggravation(
+                state, ledger, 1, sourceId, condition
+            ) or changed
+        end
+    end
+    return changed
 end
 
 function OccupationalConditionSystem.SettleMonth(state, ledger)
@@ -205,7 +291,14 @@ function OccupationalConditionSystem.SettleMonth(state, ledger)
             state, ledger, 1, "occupational:no_related_negative_behavior"
         )
     end
-    if condition.level >= 3 then ledger.occupationalTrainingEfficiencyMultiplier = 0.9 end
+    for _, item in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if item.level >= 3 then
+            ledger.occupationalTrainingEfficiencyMultiplier = 0.9
+            break
+        end
+    end
+    condition = PrimaryCondition(state)
+    state.occupationalCondition = condition
     return condition
 end
 
@@ -234,25 +327,35 @@ function OccupationalConditionSystem.TrendDescription(condition)
     return "目前较为稳定。"
 end
 
-function OccupationalConditionSystem.Config(state)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    return Data.Get(condition.occupation)
+function OccupationalConditionSystem.Config(state, condition)
+    condition = condition or OccupationalConditionSystem.Ensure(state)
+    local occupation = condition and (condition.sourceOccupation or condition.occupation)
+        or (state.identity and state.identity.category) or state.occupation
+    return Data.Get(occupation)
 end
 
 function OccupationalConditionSystem.RelatedEventChanceBonus(state)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    return condition.level >= 2 and #condition.relatedBodyParts > 0 and 10 or 0
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if condition.level >= 2 and #condition.relatedBodyParts > 0 then return 10 end
+    end
+    return 0
 end
 
 function OccupationalConditionSystem.CareerNegativeEventChanceBonus(state)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    return condition.level >= 2 and 10 or 0
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if condition.level >= 2 then return 10 end
+    end
+    return 0
 end
 
 function OccupationalConditionSystem.RelatedEventWeightBonus(state, partId)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    if condition.level < 2 or not Contains(condition.relatedBodyParts, partId) then return 0 end
-    return condition.level >= 4 and 20 or 10
+    local bonus = 0
+    for _, condition in ipairs(OccupationalConditionSystem.EnsureAll(state)) do
+        if condition.level >= 2 and Contains(condition.relatedBodyParts, partId) then
+            bonus = math.max(bonus, condition.level >= 4 and 20 or 10)
+        end
+    end
+    return bonus
 end
 
 return OccupationalConditionSystem

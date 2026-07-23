@@ -3,6 +3,7 @@ local Theme = require("ui.Theme")
 local GameMeta = require("data.GameMeta")
 local EconomySystem = require("simulation.EconomySystem")
 local PixelIcon = require("ui.PixelIcon")
+local MoneyDisplay = require("ui.MoneyDisplay")
 
 local LocationChrome = {}
 
@@ -27,8 +28,8 @@ function LocationChrome.LocationTopBar(state)
         borderRadius = 0,
         children = {
             Label(GameMeta.Name, { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
-            Label("余额 " .. tostring(EconomySystem.Balance(state)), {
-                fontSize = 10,
+            MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                fontSize = 10, iconSize = 14,
                 fontColor = Theme.accentDark,
             }),
             Label("　", { fontSize = 8 }),

@@ -13,6 +13,7 @@ local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcLifecycleService = require("simulation.NpcLifecycleService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
 local MonthEngine = {}
 
@@ -397,6 +398,10 @@ local function CalculateTrainingPreview(state, context, plannedSessions)
 end
 
 function MonthEngine.PrepareMonth(state)
+    if StudentCareerSystem.PendingType(state) then
+        print("[MonthEngine] skipped month preparation: mandatory career event pending")
+        return false
+    end
     local liveBeforeMonthRecovery = UnifiedState.Ensure(state)
     NpcLifecycleService.AdvanceMonth(state)
     local healthZeroAtMonthStart = liveBeforeMonthRecovery.health <= 0
@@ -482,6 +487,7 @@ function MonthEngine.PrepareMonth(state)
     state.currentLedger = ledger
     state.phase = "MONTH_ACTIVE"
     print(string.format("[MonthEngine] prepared year %d month %d", ledger.year, ledger.month))
+    return true
 end
 
 function MonthEngine.ReconcileCurrentLedger(state)
@@ -700,7 +706,7 @@ end
 local function SettleMonth(state, ledger)
     local current, stats = UnifiedState.Ensure(state)
     local occupationalCondition = OccupationalConditionSystem.SettleMonth(state, ledger)
-    if occupationalCondition.level >= 3 then
+    if occupationalCondition and occupationalCondition.level >= 3 then
         UnifiedState.ApplyDelta(
             state, ledger, "occupational_condition:monthly_health",
             "liveState.health", -2
@@ -1213,6 +1219,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     end
     SettleMonth(state, ledger)
     EconomySystem.CreditMonthlyIncome(state, ledger)
+    StudentCareerSystem.CompleteSettledMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
 
     ledger.aftermath = SelectAftermath(state, ledger)

@@ -109,11 +109,11 @@ local function LoadLocation(state, live)
                 },
                 {
                     id = "work_for_cash", text = "再把身体折现一会儿",
-                    direction = "余额 +10～20 / 精力下降 / 压力上升",
+                    direction = "活钱 +10～20 / 精力下降 / 压力上升",
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
                     conditionNature = "harmful",
                     officeEarning = true,
-                    result = { "工资还没发，身体先预支了一点。" },
+                    result = { "活钱还没到账，身体先预支了一点。" },
                     effects = {},
                 },
             },
@@ -245,19 +245,6 @@ local function ActivityLocation(state, ledger, live, anomaly)
     return location
 end
 
-local function ShouldPromoteGym(state, gymLocation, anomaly)
-    if gymLocation.npcIntroEvent then
-        return true, "本月有事", gymLocation.npcIntroPrompt
-    end
-    if state.activeIllness then
-        return true, "本月有事", "身体正在急性透支，训练计划需要当面解释。"
-    end
-    if anomaly and (anomaly.level or 1) >= 3 then
-        return true, "本月有事", "身体异常已经明显影响本月训练。"
-    end
-    return false
-end
-
 local function EventHasLocation(event, locationId)
     for _, configuredLocationId in ipairs(event and event.locationIds or {}) do
         if configuredLocationId == locationId then return true end
@@ -364,7 +351,7 @@ local function HospitalLocation(state, anomaly)
         signals = { "恢复良好" }, impacts = { "身体异常", "健康" },
         event = {
             id = "hospital_clear", title = "没有伤病，也可以花钱恢复",
-            body = "检查没有发现明确伤病。医院仍然可以把健康往上抬一点，前提是余额先往下走。",
+            body = "检查没有发现明确伤病。医院仍然可以把健康往上抬一点，前提是活钱先往下走。",
             choices = {
                 {
                     id = "confirm_healthy", text = "做一次健康恢复",
@@ -530,7 +517,7 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 5
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 6
         or ledger.settlement) then
         return ledger.healthLocations
     end
@@ -538,26 +525,20 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     local anomaly = FirstAnomaly(state)
     local gymLocation = ActivityLocation(state, ledger, live, anomaly)
     local homeLocation = HomeLocation(live)
-    local promoteGym, promotedStatus, promotedDescription = ShouldPromoteGym(
-        state, gymLocation, anomaly
-    )
     ledger.trainingLocationEvents = { gym = gymLocation }
-    ledger.promotedTrainingLocationIds = promoteGym and { gym = true } or {}
+    ledger.promotedTrainingLocationIds = {}
     local healthLocations = { LoadLocation(state, live) }
-    if promoteGym then
-        gymLocation.status = promotedStatus
-        gymLocation.description = promotedDescription or gymLocation.description
-        gymLocation.promotedToHealthScene = true
-        table.insert(healthLocations, gymLocation)
-    end
     if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
     table.insert(healthLocations, HospitalLocation(state, anomaly))
     table.insert(healthLocations, MassageLocation())
     table.insert(healthLocations, StreetStallLocation())
     ledger.healthLocations = healthLocations
-    ledger.healthLocationsVersion = 5
+    ledger.healthLocationsVersion = 6
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
+    if ledger.healthLocationHandledId == "ACTIVITY" then
+        ledger.trainingLocationHandledIds.gym = true
+    end
     if ledger.healthLocationHandledId then
         for _, location in ipairs(ledger.healthLocations) do
             local isHealthScene = location.id == "LOAD"
@@ -794,7 +775,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local balanceAfter = EconomySystem.Balance(state)
     if balanceAfter ~= balanceBefore then
         if #changes >= 3 then table.remove(changes) end
-        table.insert(changes, { label = "余额", delta = balanceAfter - balanceBefore })
+        table.insert(changes, { label = "活钱", delta = balanceAfter - balanceBefore })
     end
     for npcId, relationBefore in pairs(npcTrustBefore) do
         local npcState = NpcRelationshipService.EnsureState(state, npcId)
@@ -829,8 +810,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     ledger.context.recoveryCondition = updatedLive.health
     location.result = {
         text = choice.officeEarning and {
-            "工资还没发，身体先预支了一点。",
-            string.format("余额 +%d。身体决定晚点再提交报销。", officeIncome),
+            "活钱还没到账，身体先预支了一点。",
+            string.format("活钱 +%d。身体决定晚点再提交报销。", officeIncome),
         } or CopyList(choice.result),
         changes = changes,
     }
@@ -841,11 +822,10 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then return nil end
     HealthLocationEngine.GenerateMonth(state, ledger)
-    if ledger.promotedTrainingLocationIds
-        and ledger.promotedTrainingLocationIds[trainingLocationId] then return nil end
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
+    if location and location.npcIntroEvent then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
 
@@ -915,9 +895,20 @@ end
 
 function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choiceId)
     local ledger = state.currentLedger
-    if not ledger or ledger.settlement or ledger.healthLocationHandledId then return nil end
+    if not ledger or ledger.settlement then return nil end
     HealthLocationEngine.GenerateMonth(state, ledger)
     local location = FindLocation(ledger, locationId)
+    local isTrainingLocation = false
+    if not location then
+        location = FindTrainingLocation(ledger, locationId)
+        isTrainingLocation = location ~= nil
+    end
+    if isTrainingLocation then
+        ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
+        if ledger.trainingLocationHandledIds[locationId] then return nil end
+    elseif ledger.healthLocationHandledId then
+        return nil
+    end
     local event = NpcEventService.Get(eventId)
     if not location or not event or event.type ~= "INTRO"
         or not location.npcIntroEvent or location.npcIntroEvent.id ~= eventId
@@ -940,7 +931,12 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
         locationId = location.trainingLocationId or locationId,
         eventId = event.id,
     }
-    MarkLocationHandled(ledger, location)
+    if isTrainingLocation then
+        ledger.trainingLocationHandledIds[locationId] = true
+        location.handled = true
+    else
+        MarkLocationHandled(ledger, location)
+    end
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
     local changes = {}

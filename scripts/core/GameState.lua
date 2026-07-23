@@ -2,6 +2,7 @@ local LifeBackgroundData = require("data.LifeBackgroundData")
 local RareTalentData = require("data.RareTalentData")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomyData = require("data.EconomyData")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
 local GameState = {}
 
@@ -64,6 +65,19 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             ownedItems = {},
             purchaseHistory = {},
         },
+        incomeMode = (registration.identityId or "student") == "student"
+            and "student_fixed" or "occupation_fixed",
+        enteredWorkforceFromStudent = false,
+        education = { highestCompletedLevel = nil, history = {} },
+        socialWork = {
+            enabled = false,
+            monthsWorkedAfterStudent = 0,
+            firstOccupationAfterStudent = nil,
+            occupationalDiseaseEventRequired = false,
+            occupationalDiseaseEventResolved = false,
+        },
+        careerHistory = {},
+        careerProgressSettlementKeys = {},
 
         initialWish = initialWish,
         annualPlans = {
@@ -178,7 +192,11 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         history = {},
     }
     state.npcRelations = state.npcStates
-    state.occupationalCondition = OccupationalConditionSystem.Create(state.identity.category)
+    StudentCareerSystem.Ensure(state)
+    state.occupationalConditions = {
+        OccupationalConditionSystem.Create(state.identity.category, state),
+    }
+    state.occupationalCondition = state.occupationalConditions[1]
     OccupationalConditionSystem.Ensure(state)
     return state
 end

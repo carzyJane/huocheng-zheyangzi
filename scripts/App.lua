@@ -9,6 +9,9 @@ local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local Theme = require("ui.Theme")
 local EconomySystem = require("simulation.EconomySystem")
+local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local StudentCareerData = require("data.StudentCareerData")
 
 local App = {}
 
@@ -126,8 +129,9 @@ local function SyncSceneObservationState()
 end
 
 local function PrepareMonth()
-    MonthEngine.PrepareMonth(state_)
+    if not MonthEngine.PrepareMonth(state_) then return false end
     SyncSceneObservationState()
+    return true
 end
 
 local function Contains(list, value)
@@ -138,6 +142,17 @@ local function Contains(list, value)
 end
 
 local function Render()
+    local function CareerActionBlocked()
+        return StudentCareerSystem.PendingType(state_) ~= nil
+            or state_.phase == "STUDENT_CAREER_RESULT"
+    end
+
+    local function OpenPendingCareerEvent()
+        local pending = StudentCareerSystem.ApplyPendingPhase(state_)
+        if pending then state_.currentPage = "MONTH" end
+        return pending
+    end
+
     local callbacks = {
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
@@ -160,6 +175,7 @@ local function Render()
             Render()
         end,
         onResolveHealthLocation = function(locationId, choiceId)
+            if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)
             if result then
                 SyncSceneObservationState()
@@ -168,6 +184,7 @@ local function Render()
             return result
         end,
         onResolveNpcLocationEvent = function(locationId, eventId, choiceId)
+            if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.ResolveNpcIntro(
                 state_, locationId, eventId, choiceId
             )
@@ -178,6 +195,7 @@ local function Render()
             return result
         end,
         onResolveTrainingLocation = function(trainingLocationId, choiceId)
+            if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.ResolveTrainingLocation(
                 state_, trainingLocationId, choiceId
             )
@@ -188,16 +206,25 @@ local function Render()
             return result
         end,
         onPurchaseVendingItem = function(itemId)
+            if CareerActionBlocked() then
+                return { ok = false, message = "先把毕业或职业病处理完。贩卖机暂不参与人生转场。" }
+            end
             local result = EconomySystem.PurchaseVending(state_, state_.currentLedger, itemId)
             if result and result.ok then Save() end
             return result
         end,
         onPurchaseStoreItem = function(itemId)
+            if CareerActionBlocked() then
+                return { ok = false, message = "强制事件还在门口。商店决定先不收这笔活钱。" }
+            end
             local result = EconomySystem.PurchaseStoreItem(state_, state_.currentLedger, itemId)
             if result and result.ok then Save() end
             return result
         end,
         onUseMassageGun = function()
+            if CareerActionBlocked() then
+                return { ok = false, message = "身份还没落地，筋膜枪拒绝替系统转场。" }
+            end
             local result = EconomySystem.UseMassageGun(state_, state_.currentLedger)
             if result and result.ok then Save() end
             return result
@@ -207,6 +234,7 @@ local function Render()
             Render()
         end,
         onDiagnoseAnomalies = function()
+            if CareerActionBlocked() then return end
             local ledger = state_.currentLedger
             if ledger and not ledger.settlement
                 and HealthLocationEngine.IsServiceAvailable(state_, "HOSPITAL") then
@@ -249,11 +277,17 @@ local function Render()
             Render()
         end,
         onPrepareMonth = function()
+            if OpenPendingCareerEvent() then
+                Save()
+                Render()
+                return
+            end
             PrepareMonth()
             Save()
             Render()
         end,
         onResolveMonth = function(choiceId)
+            if CareerActionBlocked() then return end
             if MonthEngine.ResolveMonth(state_, choiceId) then
                 SyncSceneObservationState()
                 Save()
@@ -294,6 +328,11 @@ local function Render()
             Render()
         end,
         onBeginNextYearPlan = function()
+            if OpenPendingCareerEvent() then
+                Save()
+                Render()
+                return
+            end
             if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN then
                 GameState.AdvanceMonth(state_)
                 GameState.RegisterAnnualPlan(state_, DEBUG_ANNUAL_COMMITMENT, DEBUG_ANNUAL_RANGE)
@@ -309,6 +348,11 @@ local function Render()
             end
         end,
         onRegisterAnnualPlan = function(commitment, annualRange)
+            if OpenPendingCareerEvent() then
+                Save()
+                Render()
+                return
+            end
             GameState.AdvanceMonth(state_)
             GameState.RegisterAnnualPlan(state_, commitment, annualRange)
             state_.currentYearReport = nil
@@ -319,6 +363,89 @@ local function Render()
         onNextMonth = function()
             if state_.time.month == 12 and state_.currentYearReport then
                 state_.phase = "YEAR_REPORT"
+            elseif OpenPendingCareerEvent() then
+                -- 强制事件占住月份推进，处理完成后再进入下个月。
+            else
+                GameState.AdvanceMonth(state_)
+                PrepareMonth()
+            end
+            Save()
+            Render()
+        end,
+        onContinueStudentStage = function()
+            local result = StudentCareerSystem.ContinueStudy(state_)
+            if not result then return end
+            state_.studentOccupationSelectionDraft = nil
+            state_.studentCareerResult = {
+                title = "《学籍已经续上，未来没有随单附赠》",
+                body = result.text[1],
+                text = { result.text[2], result.text[3] },
+            }
+            state_.phase = "STUDENT_CAREER_RESULT"
+            Save()
+            Render()
+        end,
+        onBeginStudentWorkforce = function()
+            if not StudentCareerSystem.BeginWorkforceSelection(state_) then return end
+            state_.studentOccupationSelectionDraft = state_.studentOccupationSelectionDraft or {}
+            state_.phase = "STUDENT_OCCUPATION_SELECT"
+            Save()
+            Render()
+        end,
+        onUpdateStudentOccupationDraft = function(occupationId, specializationId)
+            state_.studentOccupationSelectionDraft = {
+                occupationId = occupationId,
+                specializationId = specializationId,
+            }
+            Save()
+        end,
+        onSelectStudentOccupation = function(occupationId, specializationId)
+            local result = StudentCareerSystem.TransitionToOccupation(
+                state_, occupationId, specializationId
+            )
+            if not result then return end
+            state_.studentOccupationSelectionDraft = nil
+            state_.studentCareerResult = {
+                title = "《学生身份已经停止续费》",
+                body = result.text[1],
+                text = { result.text[2], result.text[3] },
+            }
+            state_.phase = "STUDENT_CAREER_RESULT"
+            Save()
+            Render()
+        end,
+        onResolvePostStudentDisease = function()
+            local result = StudentCareerSystem.ResolveOccupationalDisease(state_)
+            if not result then return end
+            local condition = result.condition
+            local resultLine = result.type == "upgraded"
+                and string.format("%s Lv.%d → Lv.%d", condition.name, result.previousLevel, condition.level)
+                or string.format("%s Lv.%d", condition.name, condition.level)
+            state_.studentCareerResult = {
+                title = result.type == "upgraded"
+                    and "《旧问题确认这不是偶发情况》"
+                    or "《身体收下了迟到的入职礼物》",
+                body = result.type == "upgraded"
+                    and "原有职业基础病加重：" .. resultLine
+                    or "职业基础病新增：" .. resultLine,
+                text = {
+                    result.reason,
+                    result.type == "upgraded"
+                        and (condition.level >= 4
+                            and "该问题已经没有更高的等级可以申请。"
+                            or "身体确认这不是偶发情况。")
+                        or (StudentCareerData.AcquireAftermath[state_.occupation]
+                            or "旧病不走，新病入住。"),
+                },
+            }
+            state_.phase = "STUDENT_CAREER_RESULT"
+            Save()
+            Render()
+        end,
+        onFinishStudentCareerResult = function()
+            state_.studentCareerResult = nil
+            if state_.currentYearReport then
+                state_.phase = "ANNUAL_PLAN"
             else
                 GameState.AdvanceMonth(state_)
                 PrepareMonth()
@@ -395,6 +522,8 @@ function App.Start()
     if state_ and state_.initialized then
         UnifiedState.Ensure(state_)
         EconomySystem.Ensure(state_)
+        OccupationalConditionSystem.EnsureAll(state_)
+        StudentCareerSystem.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end
@@ -422,8 +551,18 @@ function App.Start()
             },
         }
     end
-    if state_ and state_.initialized and not state_.currentLedger then
+    if state_ and state_.initialized and not state_.currentLedger
+        and not StudentCareerSystem.PendingType(state_) then
         PrepareMonth()
+    end
+    if state_ and state_.initialized and StudentCareerSystem.PendingType(state_)
+        and state_.phase ~= "MONTH_RESULT"
+        and state_.phase ~= "YEAR_REPORT"
+        and state_.phase ~= "STUDENT_TRANSITION"
+        and state_.phase ~= "STUDENT_OCCUPATION_SELECT"
+        and state_.phase ~= "OCCUPATIONAL_DISEASE_EVENT"
+        and state_.phase ~= "STUDENT_CAREER_RESULT" then
+        StudentCareerSystem.ApplyPendingPhase(state_)
     end
     if state_ and state_.initialized then
         EnsureSceneObservationProgress()

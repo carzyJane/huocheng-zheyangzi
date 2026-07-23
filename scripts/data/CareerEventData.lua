@@ -1,4 +1,5 @@
 local CareerEventData = {}
+local StudentCareerData = require("data.StudentCareerData")
 
 local function E(id, polarity, title, body, health, energy, stress)
     return {
@@ -42,6 +43,8 @@ CareerEventData.Groups = {
         E("STU-G-N02", "负面", "导师临时召回", "你刚换好训练服，课题突然病危。", -1, -5, 5),
         E("STU-G-N03", "负面", "实验再次失败", "数据拒绝复现。哑铃仍然是少数稳定存在的东西。", -1, -5, 5),
     },
+    undergraduate_student = {},
+    phd_student = {},
     office_common = {
         E("OFF-C-P01", "正面", "会议临时取消", "你下楼走了一圈。空闲时间没有立刻被重新分配。", 0, 3, -3),
         E("OFF-C-P02", "正面", "午休无人打扰", "你完整吃完了饭，没有人用“顺便”召唤你。", 0, 3, -3),
@@ -179,7 +182,11 @@ function CareerEventData.PoolFor(state)
         Append(pool, CareerEventData.Groups[mapping.standalone])
     else
         Append(pool, CareerEventData.Groups[mapping.common])
-        Append(pool, CareerEventData.Groups[mapping[identity.subtype] or mapping.default])
+        local subtype = identity.subtype
+        if identity.category == "student" and state.studentCareer then
+            subtype = StudentCareerData.EventPoolKeys[state.studentCareer.stage] or subtype
+        end
+        Append(pool, CareerEventData.Groups[mapping[subtype] or subtype or mapping.default])
     end
     return pool
 end

@@ -228,8 +228,55 @@ function TrainingLocationComponents.LockedLocationSection(props)
     local expanded = false
     local count = #(props.locations or {})
     local arrow = Label("v", { fontSize = 11, fontColor = Theme.muted })
-    local grid = BuildGrid(props.locations, TrainingLocationComponents.LockedLocationCard, props)
-    grid:SetVisible(false)
+    local featuredLocation = nil
+    local otherLocations = {}
+    for _, location in ipairs(props.locations or {}) do
+        if location.id == "gym" and not featuredLocation then
+            featuredLocation = location
+        else
+            table.insert(otherLocations, location)
+        end
+    end
+    local contentChildren = {}
+    if featuredLocation then
+        local gymLocation = featuredLocation
+        table.insert(contentChildren, TrainingLocationComponents.TrainingLocationCard {
+            location = gymLocation,
+            featured = true,
+            onOpen = function()
+                if props.onOpenLocation then props.onOpenLocation(gymLocation) end
+            end,
+            onUnavailable = props.onUnavailable,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+        })
+    end
+    if #otherLocations > 0 then
+        local grid = UI.SimpleGrid { columns = 2, gap = 8 }
+        for _, location in ipairs(otherLocations) do
+            local cardLocation = location
+            local builder = cardLocation.status == "locked"
+                and TrainingLocationComponents.LockedLocationCard
+                or TrainingLocationComponents.TrainingLocationCard
+            grid:AddChild(builder {
+                location = cardLocation,
+                onOpen = function()
+                    if props.onOpenLocation then props.onOpenLocation(cardLocation) end
+                end,
+                onUnavailable = props.onUnavailable,
+                onOpenNpc = props.onOpenNpc,
+                onUnknownNpc = props.onUnknownNpc,
+                featured = false,
+            })
+        end
+        table.insert(contentChildren, grid)
+    end
+    local specialContent = UI.Panel {
+        width = "100%",
+        gap = 8,
+        children = contentChildren,
+    }
+    specialContent:SetVisible(false)
     local header = UI.Button {
         width = "100%",
         minHeight = 38,
@@ -246,7 +293,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
         pressedBackgroundColor = Theme.surfaceMuted,
         children = {
             Label("▣", { fontSize = 11, fontColor = Theme.disabled }),
-            Label("待解锁场地（" .. tostring(count) .. "）", {
+            Label("特殊场地（" .. tostring(count) .. "）", {
                 flexGrow = 1,
                 fontSize = 13,
                 fontWeight = "bold",
@@ -257,14 +304,14 @@ function TrainingLocationComponents.LockedLocationSection(props)
         onClick = function()
             expanded = not expanded
             arrow:SetText(expanded and "^" or "v")
-            grid:SetVisible(expanded)
+            specialContent:SetVisible(expanded)
             UI.MarkLayoutDirty()
         end,
     }
     return UI.Panel {
         width = "100%",
         gap = 8,
-        children = { header, grid },
+        children = { header, specialContent },
     }
 end
 

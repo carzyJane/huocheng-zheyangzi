@@ -175,7 +175,6 @@ function LocationPresentationData.ResolveTrainingLocations(state)
     local conditionMet = ToSet(state.trainingLocationConditionsMet)
     local ledger = state.currentLedger or {}
     local runtimeLocations = ledger.trainingLocationEvents or {}
-    local promotedLocations = ledger.promotedTrainingLocationIds or {}
     local handledLocations = ledger.trainingLocationHandledIds or {}
     local resolved = {}
     for _, definition in ipairs(LocationPresentationData.TrainingLocations) do
@@ -198,14 +197,16 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             unlockCondition = definition.unlockCondition,
             conditionMet = conditionMet[definition.id] == true,
             status = status,
-            currentStatus = runtime and runtime.currentStatus
+            currentStatus = runtime and runtime.npcIntroEvent and "本月有事"
+                or runtime and runtime.currentStatus
                 or (status == "available" and "可前往" or nil),
             expectedVisits = runtime and runtime.expectedVisits,
             trainingPlan = runtime and runtime.trainingPlan,
             event = runtime and runtime.event,
+            npcIntroEvent = runtime and runtime.npcIntroEvent,
+            npcIntroPrompt = runtime and runtime.npcIntroPrompt,
             result = runtime and runtime.result,
             handled = handledLocations[definition.id] == true,
-            promotedToHealthScene = promotedLocations[definition.id] == true,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(
                 state,
                 npcPoolIds,

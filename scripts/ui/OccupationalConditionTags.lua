@@ -13,32 +13,71 @@ local function Label(text, props)
 end
 
 local LEVEL_STYLES = {
-    [0] = {
-        accent = { 91, 119, 96, 255 },
-        statusBackground = { 210, 222, 212, 255 },
-        statusBorder = { 112, 139, 117, 255 },
-    },
-    [1] = {
-        accent = { 151, 125, 76, 255 },
-        statusBackground = { 230, 220, 193, 255 },
-        statusBorder = { 158, 132, 82, 255 },
-    },
-    [2] = {
-        accent = { 169, 126, 55, 255 },
-        statusBackground = { 225, 207, 160, 255 },
-        statusBorder = { 169, 126, 55, 255 },
-    },
-    [3] = {
-        accent = { 158, 94, 45, 255 },
-        statusBackground = { 220, 187, 151, 255 },
-        statusBorder = { 158, 94, 45, 255 },
-    },
-    [4] = {
-        accent = { 139, 76, 70, 255 },
-        statusBackground = { 218, 181, 174, 255 },
-        statusBorder = { 139, 76, 70, 255 },
-    },
+    [0] = { accent = { 91, 119, 96, 255 }, background = { 210, 222, 212, 255 } },
+    [1] = { accent = { 151, 125, 76, 255 }, background = { 230, 220, 193, 255 } },
+    [2] = { accent = { 169, 126, 55, 255 }, background = { 225, 207, 160, 255 } },
+    [3] = { accent = { 158, 94, 45, 255 }, background = { 220, 187, 151, 255 } },
+    [4] = { accent = { 139, 76, 70, 255 }, background = { 218, 181, 174, 255 } },
 }
+
+local function StatusText(condition)
+    if condition.level == 0 or condition.status == "relieved" then return "已缓解" end
+    return "Lv." .. tostring(condition.level or 1)
+end
+
+local function StatusTag(condition)
+    local style = LEVEL_STYLES[condition.level or 1] or LEVEL_STYLES[1]
+    return UI.Panel {
+        flexShrink = 0,
+        paddingHorizontal = 6,
+        paddingVertical = 2,
+        borderWidth = 1,
+        borderColor = style.accent,
+        borderRadius = 0,
+        backgroundColor = style.background,
+        children = { Label(StatusText(condition), { fontSize = 8 }) },
+    }
+end
+
+local function ConditionRow(state, condition)
+    local config = OccupationalConditionSystem.Config(state, condition)
+    return UI.Panel {
+        width = "100%",
+        minWidth = 0,
+        paddingVertical = 8,
+        gap = 4,
+        children = {
+            UI.Panel {
+                width = "100%",
+                minWidth = 0,
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 8,
+                children = {
+                    Label(condition.name or config.conditionName, {
+                        minWidth = 0,
+                        flexGrow = 1,
+                        fontSize = 12,
+                        fontWeight = "bold",
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                        maxLines = 2,
+                    }),
+                    StatusTag(condition),
+                },
+            },
+            Label(config.summary or config.description or "职业留下的长期身体问题", {
+                width = "100%",
+                minWidth = 0,
+                fontSize = 9,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+                maxLines = 1,
+            }),
+        },
+    }
+end
 
 local function RemarkTag(text)
     return UI.Panel {
@@ -50,173 +89,76 @@ local function RemarkTag(text)
         borderColor = Theme.line,
         borderRadius = 0,
         backgroundColor = Theme.surfaceRaised,
-        children = { Label(text, { fontSize = 9 }) },
-    }
-end
-
-local function StatusLabel(condition)
-    if condition.level == 0 or condition.status == "relieved" then return "已缓解" end
-    return "Lv." .. tostring(condition.level or 1)
-end
-
-local function CompactPhrases(text)
-    return (text or "未记录"):gsub("。$", "")
-end
-
-local function DetailRow(title, body, color)
-    return UI.Panel {
-        width = "100%",
-        gap = 2,
-        children = {
-            Label(title, { fontSize = 8, fontColor = Theme.info }),
-            Label(body, {
-                width = "100%",
-                fontSize = 10,
-                fontColor = color or Theme.text,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-            }),
-        },
+        children = { Label(text or "未登记", { fontSize = 9 }) },
     }
 end
 
 function OccupationalConditionTags.Build(state)
-    local condition = OccupationalConditionSystem.Ensure(state)
-    local config = OccupationalConditionSystem.Config(state)
-    local style = LEVEL_STYLES[condition.level] or LEVEL_STYLES[1]
-    local expanded = false
-
-    local arrowLabel = Label("›", {
-        width = 14,
-        fontSize = 16,
-        fontColor = Theme.info,
-        textAlign = "right",
-    })
-    local statusTag = UI.Panel {
-        flexShrink = 0,
-        paddingHorizontal = 6,
-        paddingVertical = 2,
-        borderWidth = 1,
-        borderColor = style.statusBorder,
-        borderRadius = 0,
-        backgroundColor = style.statusBackground,
-        children = {
-            Label(StatusLabel(condition), {
-                fontSize = 8,
-                fontColor = Theme.text,
-            }),
+    local conditions = OccupationalConditionSystem.EnsureAll(state)
+    OccupationalConditionSystem.Ensure(state)
+    local conditionChildren = {
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            children = {
+                Label("职业基础病", {
+                    flexGrow = 1,
+                    fontSize = 9,
+                    fontColor = Theme.info,
+                }),
+                Label(string.format("%d 项", #conditions), {
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                }),
+            },
         },
     }
-    local details = UI.Panel {
-        width = "100%",
-        visible = false,
-        opacity = 0,
-        paddingTop = 8,
-        gap = 8,
-        borderTopWidth = 1,
-        borderTopColor = Theme.line,
-        children = {
-            DetailRow("当前状态", OccupationalConditionSystem.LevelDescription(condition)),
-            DetailRow("可能缓解", CompactPhrases(config.helpfulSummary), style.accent),
-            DetailRow("可能加重", CompactPhrases(config.harmfulSummary), Theme.accentDark),
-            DetailRow("最近趋势", OccupationalConditionSystem.TrendDescription(condition), Theme.muted),
-        },
-    }
-
-    local function ToggleDetails()
-        expanded = not expanded
-        arrowLabel:SetText(expanded and "⌄" or "›")
-        if expanded then
-            details:SetVisible(true)
-            details:SetOpacity(0)
-            UI.MarkLayoutDirty()
-            details:Animate({
-                keyframes = { [0] = { opacity = 0 }, [1] = { opacity = 1 } },
-                duration = 0.16,
-                fillMode = "forwards",
-            })
-        else
-            details:Animate({
-                keyframes = { [0] = { opacity = 1 }, [1] = { opacity = 0 } },
-                duration = 0.12,
-                fillMode = "forwards",
-                onComplete = function()
-                    details:SetVisible(false)
-                    UI.MarkLayoutDirty()
-                end,
+    for index, condition in ipairs(conditions) do
+        table.insert(conditionChildren, ConditionRow(state, condition))
+        if index < #conditions then
+            table.insert(conditionChildren, UI.Divider {
+                thickness = 1,
+                color = Theme.line,
+                spacing = 0,
             })
         end
     end
 
-    local conditionCard = UI.Panel {
+    local remarks = state.occupationRemarks or {}
+    return UI.Panel {
         width = "100%",
-        height = "auto",
-        minHeight = 98,
-        flexShrink = 0,
-        paddingHorizontal = 11,
-        paddingTop = 10,
-        paddingBottom = 12,
-        gap = 7,
-        borderWidth = 1,
-        borderLeftWidth = 3,
-        borderColor = Theme.line,
-        borderLeftColor = style.accent,
-        borderRadius = 3,
-        backgroundColor = Theme.surface,
-        cursor = "pointer",
-        onClick = function() ToggleDetails() end,
+        gap = 8,
         children = {
+            Label("身体备注", {
+                fontSize = 13,
+                fontWeight = "bold",
+            }),
             UI.Panel {
                 width = "100%",
-                minHeight = 18,
-                flexDirection = "row",
-                alignItems = "center",
-                gap = 7,
-                children = {
-                    Label("身体备注", {
-                        flexGrow = 1,
-                        fontSize = 13,
-                        fontWeight = "bold",
-                        fontColor = Theme.text,
-                    }),
-                    statusTag,
-                    arrowLabel,
-                },
+                minWidth = 0,
+                paddingHorizontal = 11,
+                paddingVertical = 8,
+                borderWidth = 1,
+                borderLeftWidth = 3,
+                borderColor = Theme.line,
+                borderLeftColor = Theme.accentDark,
+                borderRadius = 0,
+                backgroundColor = Theme.surface,
+                children = conditionChildren,
             },
-            Label("职业基础病", {
-                fontSize = 8,
-                fontColor = style.accent,
-            }),
-            Label(condition.name, {
-                width = "100%",
-                fontSize = 16,
-                fontWeight = "bold",
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-            }),
-            Label(config.summary or CompactPhrases(config.description), {
-                width = "100%",
-                fontSize = 10,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-                maxLines = 2,
-            }),
             UI.Panel {
                 width = "100%",
                 flexDirection = "row",
                 flexWrap = "wrap",
                 gap = 8,
                 children = {
-                    RemarkTag(state.occupationRemarks[1]),
-                    RemarkTag(state.occupationRemarks[2]),
+                    RemarkTag(remarks[1]),
+                    RemarkTag(remarks[2]),
                 },
             },
-            details,
         },
     }
-
-    return conditionCard
 end
 
 return OccupationalConditionTags
