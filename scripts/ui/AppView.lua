@@ -30,6 +30,8 @@ local FORCED_CAREER_PHASES = {
     STUDENT_TRANSITION = true,
     STUDENT_OCCUPATION_SELECT = true,
     OCCUPATIONAL_DISEASE_EVENT = true,
+    SOCIAL_JOB_LOSS_EVENT = true,
+    UNEMPLOYMENT_TO_FREELANCER_EVENT = true,
     STUDENT_CAREER_RESULT = true,
 }
 
@@ -1341,6 +1343,11 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     if state.occupation == "student" and state.studentCareer then
         identityDisplay = identityDisplay .. string.format(
             "\n第 %d / 3 年", StudentCareerSystem.StageYear(state)
+        )
+    elseif state.employmentStatus == "unemployed" and state.unemploymentState then
+        identityDisplay = identityDisplay .. string.format(
+            "\n失业中 · 第 %d / 12 月",
+            state.unemploymentState.monthsUnemployed or 0
         )
     end
     local profileContent = {

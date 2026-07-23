@@ -147,6 +147,7 @@ function MonthEngine.MonthlyLifeEnergyCostRange(state)
 end
 
 local function ApplyMonthlyWorkStress(state, ledger)
+    if state.employmentStatus == "unemployed" then return end
     local minimum, maximum = MonthEngine.MonthlyWorkStressRange(state)
     local delta = math.random(minimum, maximum)
     local energyMinimum, energyMaximum = MonthEngine.MonthlyLifeEnergyCostRange(state)
@@ -172,6 +173,7 @@ local function ApplyMonthlyWorkStress(state, ledger)
 end
 
 local function ApplyCareerEvent(state, ledger)
+    if state.employmentStatus == "unemployed" then return nil end
     local event = CareerEventEngine.Select(state)
     if not event then return nil end
     local copied = CopyEvent(event)
@@ -895,6 +897,14 @@ local function GenerateArchiveSummary(ledger)
     end
     local summary = { execution }
     if trace then table.insert(summary, trace) end
+    if ledger.unemploymentSummary then
+        local unemployment = ledger.unemploymentSummary
+        table.insert(summary, string.format(
+            "失业第 %d / 12 个月｜收入 0｜压力 +1｜精力 -1｜健康 +1",
+            unemployment.month
+        ))
+        table.insert(summary, unemployment.comment)
+    end
     return summary
 end
 
@@ -1233,6 +1243,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then
         UnifiedState.ApplyIllness(state, ledger, "month_training:zero_energy")
     end
+    StudentCareerSystem.SettleEmploymentMonth(state, ledger)
     SettleMonth(state, ledger)
     EconomySystem.CreditMonthlyIncome(state, ledger)
     StudentCareerSystem.CompleteSettledMonth(state, ledger)

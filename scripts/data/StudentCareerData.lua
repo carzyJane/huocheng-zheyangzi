@@ -94,4 +94,38 @@ StudentCareerData.AcquireAftermath = {
     freelancer = "时间仍然存在，只是不再对你公开营业。",
 }
 
+StudentCareerData.UnemploymentTriggerMonthForTesting = 60
+
+StudentCareerData.JobLossEvent = {
+    id = "SOCIAL_JOB_LOSS_EVENT",
+    category = "FORCED_DECISION",
+    title = "《人力资源终于想起了你》",
+    description = "你已经在社会里工作了很多年。今天，有人邀请你参加一场没有会议纪要的会议。对方反复强调这不是针对你，只是你的账号、工位和未来恰好需要同时被收回。",
+    confirmText = "领取离职祝福",
+}
+
+StudentCareerData.JobLossReasons = {
+    office_worker = "公司上线了一套自动生成周报的系统。管理层读完后认为，真正持续创造价值的是周报本身。公司留下了你的文档，并祝你未来一切顺利。",
+    public_institution = "新的考勤系统发现你连续多年都在同一个时间出现。系统认为正常人不可能如此稳定，于是将你标记为重复数据。岗位仍然存在，只是坐在那里的人不再是你。",
+    platform_worker = "平台升级了路线算法。算法发现你会绕开积水、施工路段和没有电梯的七楼。你的行为过于接近人类，不符合最新效率模型。",
+    family_caregiver = "家里突然宣布所有人已经能够照顾好自己。三天后，他们开始轮流询问你为什么还没有找到一份正式工作。遗憾的是，这份工作从未提供工资和离职证明。",
+    freelancer = "合作最久的甲方说，这个版本真的已经是最后一版。后来你才发现，‘最后’指的是他们整个公司。项目、尾款和联系人在同一天停止回复。",
+}
+
+StudentCareerData.FreelancerTransitionEvent = {
+    id = "UNEMPLOYMENT_TO_FREELANCER_EVENT",
+    category = "FORCED_DECISION",
+    title = "《你找到了一个无法归类的谋生手段》",
+    description = "失业已经过去一年。你在一个早已忘记为什么加入的群里接到了一些很难写进简历的零活。这些工作彼此毫无关系，唯一的共同点是，每个月总有人愿意转给你 50 活钱。",
+    confirmText = "先接下来再说",
+}
+
+StudentCareerData.UnemploymentComments = {
+    "身体恢复了一点，银行卡没有。",
+    "早高峰与你无关了，房租仍然有关。",
+    "你更新了简历，也更新了对自己的怀疑。",
+    "今天没有上班，消息列表仍然令人疲惫。",
+    "白天突然变得很长，余额没有。",
+}
+
 return StudentCareerData

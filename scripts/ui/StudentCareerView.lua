@@ -216,8 +216,9 @@ local function BuildOccupationSelection(state, callbacks)
     local confirmButton = nil
 
     local function IsComplete()
-        return selectedOccupation
-            and (#(selectedOccupation.specializations or {}) == 0 or selectedSpecialization)
+        if not selectedOccupation then return false end
+        if #(selectedOccupation.specializations or {}) == 0 then return true end
+        return selectedSpecialization ~= nil
     end
 
     local function RefreshValidation()
@@ -321,6 +322,57 @@ local function BuildDiseaseEvent(state, callbacks)
     )
 end
 
+local function BuildJobLoss(state, callbacks)
+    local occupation = state.occupation
+    local reason = StudentCareerData.JobLossReasons[occupation]
+        or "岗位仍在运行，只是不再需要本人参与。"
+    return ForcedDecisionPage.Build {
+        event = {
+            id = StudentCareerData.JobLossEvent.id,
+            category = "FORCED_DECISION",
+            title = StudentCareerData.JobLossEvent.title,
+            description = StudentCareerData.JobLossEvent.description .. "\n\n" .. reason,
+            image = PixelIcon.Paths.brokenLink,
+            warningText = "此事项已进入人生流程，无法通过沉默自动结案。",
+            options = {{
+                id = "accept_job_loss",
+                title = "领取离职祝福",
+                description = "职业记录保留，收入立即归零。失业状态持续 12 个完整月份。",
+                resultSummary = "就业状态：在职 → 失业中",
+                confirmHint = "未来一年会轻微恢复健康，也会稳定失去工资。",
+                confirmText = "确认领取离职祝福",
+                icon = PixelIcon.Paths.brokenLink,
+                accent = "orange",
+            }},
+        },
+        onConfirm = function() callbacks.onConfirmJobLoss() end,
+    }
+end
+
+local function BuildFreelancerTransition(state, callbacks)
+    return ForcedDecisionPage.Build {
+        event = {
+            id = StudentCareerData.FreelancerTransitionEvent.id,
+            category = "FORCED_DECISION",
+            title = StudentCareerData.FreelancerTransitionEvent.title,
+            description = StudentCareerData.FreelancerTransitionEvent.description,
+            image = PixelIcon.Paths.liveStatus,
+            warningText = "失业期已结算完毕，生活决定给这件事换一个比较体面的名称。",
+            options = {{
+                id = "accept_freelance_work",
+                title = "先接下来再说",
+                description = "转为自由职业者。下一个完整月份起固定获得 50 活钱。",
+                resultSummary = "就业状态：失业中 → 自由职业者",
+                confirmHint = "工作内容无法归类，收入至少开始重新出现。",
+                confirmText = "确认先活下来",
+                icon = PixelIcon.Paths.liveStatus,
+                accent = "orange",
+            }},
+        },
+        onConfirm = function() callbacks.onConfirmFreelancerTransition() end,
+    }
+end
+
 local function BuildResult(state, callbacks)
     local result = state.studentCareerResult or {}
     local lines = result.text or { "状态已经更新。" }
@@ -348,6 +400,10 @@ function StudentCareerView.Build(state, callbacks)
     if state.phase == "STUDENT_TRANSITION" then return BuildTransition(state, callbacks) end
     if state.phase == "STUDENT_OCCUPATION_SELECT" then return BuildOccupationSelection(state, callbacks) end
     if state.phase == "OCCUPATIONAL_DISEASE_EVENT" then return BuildDiseaseEvent(state, callbacks) end
+    if state.phase == "SOCIAL_JOB_LOSS_EVENT" then return BuildJobLoss(state, callbacks) end
+    if state.phase == "UNEMPLOYMENT_TO_FREELANCER_EVENT" then
+        return BuildFreelancerTransition(state, callbacks)
+    end
     if state.phase == "STUDENT_CAREER_RESULT" then return BuildResult(state, callbacks) end
     return nil
 end

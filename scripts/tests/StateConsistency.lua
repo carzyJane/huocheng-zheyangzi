@@ -352,6 +352,9 @@ function StateConsistency.Run()
     assert(StudentCareerSystem.TransitionEvent(phdCareerState).continueStage == nil,
         "doctoral graduation must not expose another student stage")
     assert(StudentCareerSystem.BeginWorkforceSelection(phdCareerState))
+    assert(StudentCareerSystem.TransitionToOccupation(
+        phdCareerState, "office_worker", nil
+    ) == nil, "occupations with specializations must reject an incomplete selection")
     local balanceBeforeWorkforce = EconomySystem.Balance(phdCareerState)
     local workforceResult = StudentCareerSystem.TransitionToOccupation(
         phdCareerState, "office_worker", "technical_role"
@@ -402,6 +405,64 @@ function StateConsistency.Run()
     assert(repeatedDisease.condition.level == 4
         and #phdCareerState.occupationalConditions == 2,
         "occupational condition upgrades must stop at level four")
+
+    local unemploymentState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+            bodyProfile = { health = 50, energy = 60, stress = 40 },
+        }
+    )
+    assert(unemploymentState.unemploymentState.triggerMonth == 60,
+        "social careers must use the fixed fifth-year unemployment trigger during testing")
+    unemploymentState.totalSocialWorkMonths = 58
+    StudentCareerSystem.CompleteSettledMonth(unemploymentState, { year = 5, month = 11 })
+    assert(unemploymentState.totalSocialWorkMonths == 59
+        and StudentCareerSystem.PendingType(unemploymentState) == nil,
+        "job loss must not trigger in the fifty-ninth settled work month")
+    StudentCareerSystem.CompleteSettledMonth(unemploymentState, { year = 5, month = 12 })
+    assert(unemploymentState.totalSocialWorkMonths == 60
+        and StudentCareerSystem.PendingType(unemploymentState) == "SOCIAL_JOB_LOSS_EVENT",
+        "the sixtieth settled work month must require the job-loss event")
+    local conditionsBeforeJobLoss = #unemploymentState.occupationalConditions
+    local anomaliesBeforeJobLoss = unemploymentState.activeAnomalies
+    assert(StudentCareerSystem.EnterUnemployment(unemploymentState)
+        and StudentCareerSystem.EnterUnemployment(unemploymentState) == nil,
+        "job loss must resolve exactly once")
+    assert(EconomySystem.MonthlyIncomeFor(unemploymentState) == 0,
+        "unemployed characters must receive zero monthly income")
+    local beforeUnemployment = {
+        health = unemploymentState.liveState.health,
+        energy = unemploymentState.liveState.energy,
+        stress = unemploymentState.liveState.stress,
+    }
+    for month = 1, 12 do
+        local ledger = { year = 6, month = month, statChanges = {}, stateHistory = {} }
+        assert(StudentCareerSystem.SettleEmploymentMonth(unemploymentState, ledger))
+        assert(not StudentCareerSystem.SettleEmploymentMonth(unemploymentState, ledger),
+            "the same unemployment month must not settle twice")
+        StudentCareerSystem.CompleteSettledMonth(unemploymentState, ledger)
+    end
+    assert(unemploymentState.unemploymentState.monthsUnemployed == 12
+        and unemploymentState.totalSocialWorkMonths == 60
+        and StudentCareerSystem.PendingType(unemploymentState)
+            == "UNEMPLOYMENT_TO_FREELANCER_EVENT",
+        "twelve unemployment months must pause work tenure and require a livelihood transition")
+    assert(unemploymentState.liveState.health == math.min(100, beforeUnemployment.health + 12)
+        and unemploymentState.liveState.energy == math.max(0, beforeUnemployment.energy - 12)
+        and unemploymentState.liveState.stress == math.min(100, beforeUnemployment.stress + 12),
+        "unemployment monthly body changes must settle exactly once")
+    assert(StudentCareerSystem.BecomeFreelancerAfterUnemployment(unemploymentState)
+        and StudentCareerSystem.BecomeFreelancerAfterUnemployment(unemploymentState) == nil,
+        "the post-unemployment freelancer transition must resolve exactly once")
+    StudentCareerSystem.Ensure(unemploymentState)
+    assert(unemploymentState.occupation == "freelancer"
+        and unemploymentState.incomeMode == "post_unemployment_fixed"
+        and EconomySystem.MonthlyIncomeFor(unemploymentState) == 50
+        and unemploymentState.unemploymentState.isResolved,
+        "post-unemployment freelance income must remain fixed after state migration")
+    assert(#unemploymentState.occupationalConditions == conditionsBeforeJobLoss
+        and unemploymentState.activeAnomalies == anomaliesBeforeJobLoss,
+        "job loss and career transition must preserve existing body records")
 
     local legacyStudentState = {
         occupation = "student",

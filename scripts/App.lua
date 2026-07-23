@@ -456,6 +456,30 @@ local function Render()
             Save()
             Render()
         end,
+        onConfirmJobLoss = function()
+            local result = StudentCareerSystem.EnterUnemployment(state_)
+            if not result then return end
+            state_.studentCareerResult = {
+                title = "《离职祝福已经签收》",
+                body = result.text[1],
+                text = { result.text[2] },
+            }
+            state_.phase = "STUDENT_CAREER_RESULT"
+            Save()
+            Render()
+        end,
+        onConfirmFreelancerTransition = function()
+            local result = StudentCareerSystem.BecomeFreelancerAfterUnemployment(state_)
+            if not result then return end
+            state_.studentCareerResult = {
+                title = "《谋生方式已经无法归类》",
+                body = result.text[1],
+                text = { result.text[2], result.text[3] },
+            }
+            state_.phase = "STUDENT_CAREER_RESULT"
+            Save()
+            Render()
+        end,
         onFinishStudentCareerResult = function()
             if state_.phase ~= "STUDENT_CAREER_RESULT" or not state_.studentCareerResult then return end
             state_.studentCareerResult = nil

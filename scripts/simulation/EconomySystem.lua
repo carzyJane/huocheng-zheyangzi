@@ -57,6 +57,12 @@ function EconomySystem.Spend(state, ledger, amount, sourceId)
 end
 
 function EconomySystem.MonthlyIncomeFor(state)
+    if state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
+        return 0
+    end
+    if state.incomeMode == "post_unemployment_fixed" then
+        return state.fixedMonthlyIncome or 50
+    end
     local category = state.identity and state.identity.category or state.occupation or "student"
     if category == "student" then return EconomyData.MonthlyIncome.student or 20 end
     if state.incomeMode == "post_student_random" then return math.random(50, 150) end
@@ -68,7 +74,11 @@ function EconomySystem.MonthlyIncomeText(state, amount)
     local category = identity.category or state.occupation or "student"
     local subtype = identity.subtype
     local prefix = "本月生活折现成功"
-    if category == "office_worker" then
+    if state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
+        return "本月没有工资到账，活钱 +0"
+    elseif state.incomeMode == "post_unemployment_fixed" then
+        return string.format("神秘零活款到账，活钱 +%d", amount or 0)
+    elseif category == "office_worker" then
         prefix = "本月受气费到账"
     elseif category == "public_institution" and subtype == "medical_care" then
         prefix = "夜班折旧补偿到账"
@@ -97,6 +107,7 @@ function EconomySystem.CreditMonthlyIncome(state, ledger)
         ledger.monthlyIncomeCredited = true
         ledger.monthlyIncome = settledAmount
         ledger.monthlyIncomeSettlementKey = settlementKey
+        state.lastMonthlyIncome = settledAmount
         return 0
     end
     local amount = EconomySystem.MonthlyIncomeFor(state)
@@ -105,6 +116,7 @@ function EconomySystem.CreditMonthlyIncome(state, ledger)
     ledger.monthlyIncomeCredited = true
     ledger.monthlyIncome = amount
     ledger.monthlyIncomeSettlementKey = settlementKey
+    state.lastMonthlyIncome = amount
     return amount
 end
 

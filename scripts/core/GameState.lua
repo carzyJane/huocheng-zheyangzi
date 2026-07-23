@@ -107,6 +107,19 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
         careerHistory = {},
         careerProgressSettlementKeys = {},
+        employmentStatus = "employed",
+        totalSocialWorkMonths = 0,
+        fixedMonthlyIncome = nil,
+        lastMonthlyIncome = 0,
+        unemploymentState = {
+            triggerMonth = (registration.identityId or "student") == "student" and nil or 60,
+            hasTriggered = false,
+            isUnemployed = false,
+            monthsUnemployed = 0,
+            isResolved = false,
+            previousOccupation = nil,
+            pendingForcedEvent = nil,
+        },
 
         initialWish = initialWish,
         annualPlans = {

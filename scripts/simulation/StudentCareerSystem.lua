@@ -2,6 +2,7 @@ local Data = require("data.StudentCareerData")
 local RegistrationData = require("data.RegistrationData")
 local OccupationalConditionData = require("data.OccupationalConditionData")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local UnifiedState = require("core.UnifiedState")
 
 local StudentCareerSystem = {}
 
@@ -81,8 +82,56 @@ function StudentCareerSystem.Ensure(state)
     work.monthsWorkedAfterStudent = math.max(0, work.monthsWorkedAfterStudent or 0)
     work.occupationalDiseaseEventRequired = work.occupationalDiseaseEventRequired == true
     work.occupationalDiseaseEventResolved = work.occupationalDiseaseEventResolved == true
-    if state.enteredWorkforceFromStudent then state.incomeMode = "post_student_random" end
+    if state.enteredWorkforceFromStudent
+        and state.incomeMode ~= "unemployed"
+        and state.incomeMode ~= "post_unemployment_fixed" then
+        state.incomeMode = "post_student_random"
+    end
+    state.totalSocialWorkMonths = math.max(
+        0,
+        state.totalSocialWorkMonths or work.monthsWorkedAfterStudent or 0
+    )
+    state.employmentStatus = state.employmentStatus or "employed"
+    if not state.unemploymentState then
+        state.unemploymentState = {
+            triggerMonth = state.occupation == "student"
+                and nil or Data.UnemploymentTriggerMonthForTesting,
+            hasTriggered = false,
+            isUnemployed = false,
+            monthsUnemployed = 0,
+            isResolved = false,
+            previousOccupation = nil,
+            pendingForcedEvent = nil,
+        }
+    end
+    local unemployment = state.unemploymentState
+    if state.occupation ~= "student" and unemployment.triggerMonth == nil then
+        unemployment.triggerMonth = Data.UnemploymentTriggerMonthForTesting
+    end
+    unemployment.hasTriggered = unemployment.hasTriggered == true
+    unemployment.isUnemployed = unemployment.isUnemployed == true
+    unemployment.monthsUnemployed = math.max(0, unemployment.monthsUnemployed or 0)
+    unemployment.isResolved = unemployment.isResolved == true
+    if unemployment.isUnemployed then
+        state.employmentStatus = "unemployed"
+        state.incomeMode = "unemployed"
+    end
+    if state.occupation ~= "student" and state.employmentStatus == "employed"
+        and not unemployment.hasTriggered and not unemployment.isResolved
+        and state.totalSocialWorkMonths >= (unemployment.triggerMonth or math.huge) then
+        unemployment.pendingForcedEvent = unemployment.pendingForcedEvent or "job_loss"
+    end
     return state.studentCareer
+end
+
+function StudentCareerSystem.InitializeSocialCareer(state)
+    StudentCareerSystem.Ensure(state)
+    local unemployment = state.unemploymentState
+    if unemployment.triggerMonth == nil then
+        unemployment.triggerMonth = Data.UnemploymentTriggerMonthForTesting
+    end
+    state.employmentStatus = "employed"
+    return unemployment
 end
 
 function StudentCareerSystem.StageYear(state)
@@ -133,11 +182,51 @@ function StudentCareerSystem.CompleteSettledMonth(state, ledger)
             career.transitionRequired = true
             career.transitionEventId = Data.TransitionEvents[career.stage].id
         end
-    elseif state.socialWork.enabled and not state.socialWork.occupationalDiseaseEventResolved then
+    elseif state.employmentStatus == "employed"
+        and state.socialWork.enabled
+        and not state.socialWork.occupationalDiseaseEventResolved then
         state.socialWork.monthsWorkedAfterStudent = state.socialWork.monthsWorkedAfterStudent + 1
         if state.socialWork.monthsWorkedAfterStudent >= 36 then
             state.socialWork.occupationalDiseaseEventRequired = true
         end
+    end
+    local unemployment = state.unemploymentState
+    if state.occupation ~= "student" and state.employmentStatus == "employed" then
+        state.totalSocialWorkMonths = state.totalSocialWorkMonths + 1
+        if not unemployment.hasTriggered and not unemployment.isResolved
+            and state.totalSocialWorkMonths >= (unemployment.triggerMonth or math.huge) then
+            unemployment.pendingForcedEvent = "job_loss"
+        end
+    end
+    return true
+end
+
+function StudentCareerSystem.SettleEmploymentMonth(state, ledger)
+    StudentCareerSystem.Ensure(state)
+    if not ledger or ledger.employmentMonthApplied then return false end
+    ledger.employmentMonthApplied = true
+    if state.employmentStatus ~= "unemployed" then return false end
+    local unemployment = state.unemploymentState
+    local before = UnifiedState.Ensure(state)
+    before = { health = before.health, energy = before.energy, stress = before.stress }
+    UnifiedState.ApplyDelta(state, ledger, "unemployment_month", "liveState.stress", 1)
+    UnifiedState.ApplyDelta(state, ledger, "unemployment_month", "liveState.energy", -1)
+    UnifiedState.ApplyDelta(state, ledger, "unemployment_month", "liveState.health", 1)
+    UnifiedState.RecordStateSnapshot(state, ledger, "unemployment_month", nil, before)
+    unemployment.monthsUnemployed = math.min(12, unemployment.monthsUnemployed + 1)
+    state.lastMonthlyIncome = 0
+    ledger.unemploymentSummary = {
+        month = unemployment.monthsUnemployed,
+        income = 0,
+        health = 1,
+        energy = -1,
+        stress = 1,
+        comment = Data.UnemploymentComments[
+            ((unemployment.monthsUnemployed - 1) % #Data.UnemploymentComments) + 1
+        ],
+    }
+    if unemployment.monthsUnemployed >= 12 and not unemployment.isResolved then
+        unemployment.pendingForcedEvent = "mysterious_livelihood"
     end
     return true
 end
@@ -157,6 +246,11 @@ function StudentCareerSystem.PendingType(state)
     if state.socialWork.occupationalDiseaseEventRequired
         and not state.socialWork.occupationalDiseaseEventResolved then
         return "OCCUPATIONAL_DISEASE_EVENT"
+    end
+    local unemployment = state.unemploymentState
+    if unemployment.pendingForcedEvent == "job_loss" then return "SOCIAL_JOB_LOSS_EVENT" end
+    if unemployment.pendingForcedEvent == "mysterious_livelihood" then
+        return "UNEMPLOYMENT_TO_FREELANCER_EVENT"
     end
     return nil
 end
@@ -241,6 +335,7 @@ function StudentCareerSystem.TransitionToOccupation(state, occupationId, special
         occupationalDiseaseEventRequired = false,
         occupationalDiseaseEventResolved = false,
     }
+    StudentCareerSystem.InitializeSocialCareer(state)
     state.occupationRemarks = CopyList(OccupationalConditionData.Get(selected.value).remarks)
     state.occupationRemarksVersion = 1
     table.insert(state.careerHistory, {
@@ -259,6 +354,80 @@ function StudentCareerSystem.TransitionToOccupation(state, occupationId, special
             "身份变更：" .. Data.StageLabels[previousStage] .. " → " .. state.identity.displayName,
             "学生身份结束。从下一个完整月份开始，每月活钱将在 50～150 之间重新结算。",
             "原有职业基础病继续保留。新的职业病将在工作满三年后结算。",
+        },
+    }
+end
+
+function StudentCareerSystem.EnterUnemployment(state)
+    StudentCareerSystem.Ensure(state)
+    local unemployment = state.unemploymentState
+    if unemployment.hasTriggered or unemployment.isResolved
+        or unemployment.pendingForcedEvent ~= "job_loss" then return nil end
+    unemployment.previousOccupation = state.occupation
+    unemployment.hasTriggered = true
+    unemployment.isUnemployed = true
+    unemployment.monthsUnemployed = 0
+    unemployment.pendingForcedEvent = nil
+    state.employmentStatus = "unemployed"
+    state.incomeMode = "unemployed"
+    state.lastMonthlyIncome = 0
+    state.occupationRemarks = { "白天突然很长", "消息通知仍然紧张" }
+    table.insert(state.careerHistory, {
+        type = "job_loss",
+        occupation = state.occupation,
+        transitionType = "social_job_loss",
+        gameYear = state.time.year,
+        gameMonth = state.time.month,
+    })
+    return {
+        previousOccupation = state.occupation,
+        text = {
+            Data.JobLossReasons[state.occupation] or "岗位仍在运行，只是不再需要本人参与。",
+            "未来 12 个月收入为 0。身体获得了一点没有工资的恢复时间。",
+        },
+    }
+end
+
+function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
+    StudentCareerSystem.Ensure(state)
+    local unemployment = state.unemploymentState
+    if unemployment.isResolved or not unemployment.isUnemployed
+        or unemployment.monthsUnemployed < 12
+        or unemployment.pendingForcedEvent ~= "mysterious_livelihood" then return nil end
+    local previousOccupation = unemployment.previousOccupation or state.occupation
+    state.occupation = "freelancer"
+    state.identity = state.identity or {}
+    state.identity.category = "freelancer"
+    state.identity.subtype = nil
+    state.identity.specializationName = nil
+    state.identity.displayName = "自由职业者"
+    state.employmentStatus = "employed"
+    state.incomeMode = "post_unemployment_fixed"
+    state.fixedMonthlyIncome = 50
+    state.lastMonthlyIncome = 0
+    unemployment.isUnemployed = false
+    unemployment.isResolved = true
+    unemployment.pendingForcedEvent = nil
+    state.occupationRemarks = CopyList(OccupationalConditionData.Get("freelancer").remarks)
+    state.occupationRemarksVersion = 1
+    state.socialWork.enabled = false
+    state.socialWork.occupationalDiseaseEventRequired = false
+    state.socialWork.occupationalDiseaseEventResolved = true
+    table.insert(state.careerHistory, {
+        fromOccupation = previousOccupation,
+        toOccupation = "freelancer",
+        transitionType = "post_unemployment_freelancer",
+        gameYear = state.time.year,
+        gameMonth = state.time.month,
+    })
+    return {
+        previousOccupation = previousOccupation,
+        text = {
+            previousOccupation == "freelancer"
+                and "身份变更：自由职业者 → 更自由的自由职业者"
+                or "身份变更：自由职业者",
+            "从下一个完整月份开始，每月固定获得 50 活钱。",
+            "工作内容无法归类，稳定程度暂时还能活。",
         },
     }
 end
