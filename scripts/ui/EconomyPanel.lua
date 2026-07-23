@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
+local SpendingComponents = require("ui.SpendingComponents")
 
 local EconomyPanel = {}
 
@@ -60,70 +61,6 @@ local function ProductCard(item, price, buttonText, enabled, onClick)
                 wordBreak = "break-word",
             }),
             ActionButton(buttonText, enabled, onClick),
-        },
-    }
-end
-
-local function ShopEntryButton(props)
-    local centerChildren = {
-        Label(props.title, { fontSize = 13, fontWeight = "bold" }),
-        Label(props.subtitle, {
-            fontSize = 9,
-            fontColor = Theme.muted,
-            whiteSpace = "normal",
-            maxLines = 2,
-        }),
-    }
-    if props.status then
-        table.insert(centerChildren, UI.Panel {
-            alignSelf = "flex-start",
-            paddingHorizontal = 6,
-            paddingVertical = 2,
-            borderWidth = 1,
-            borderColor = Theme.accentDark,
-            borderRadius = 2,
-            backgroundColor = Theme.accentSoft,
-            children = {
-                Label(props.status, { fontSize = 8, fontColor = Theme.accentDark }),
-            },
-        })
-    end
-    return UI.Button {
-        width = "100%",
-        minHeight = 66,
-        paddingHorizontal = 12,
-        paddingVertical = 10,
-        flexDirection = "row",
-        alignItems = "center",
-        gap = 10,
-        borderWidth = 1,
-        borderColor = Theme.line,
-        borderRadius = 4,
-        backgroundColor = Theme.surface,
-        hoverBackgroundColor = Theme.surfaceRaised,
-        pressedBackgroundColor = Theme.backgroundSecondary,
-        onClick = props.onClick,
-        children = {
-            UI.Panel {
-                width = 34,
-                height = 34,
-                flexShrink = 0,
-                justifyContent = "center",
-                alignItems = "center",
-                backgroundColor = Theme.header,
-                borderRadius = 2,
-                children = {
-                    Label(props.icon, { fontSize = 15, fontColor = Theme.accent }),
-                },
-            },
-            UI.Panel {
-                flexGrow = 1,
-                flexShrink = 1,
-                minWidth = 0,
-                gap = 3,
-                children = centerChildren,
-            },
-            Label("→", { fontSize = 16, fontColor = Theme.lineStrong, flexShrink = 0 }),
         },
     }
 end
@@ -297,31 +234,47 @@ function EconomyPanel.Build(state, callbacks)
         },
     }
 
-    local entryChildren = {
-        UI.Panel {
-            width = "100%", flexDirection = "row", alignItems = "center",
-            children = {
-                Label("消费入口", { fontSize = 15, fontWeight = "bold" }),
-                Label("今天怎么办 / 以后少遭一点罪", {
-                    flexGrow = 1, fontSize = 8, fontColor = Theme.disabled, textAlign = "center",
-                }),
-                AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
-            },
-        },
-        ShopEntryButton {
+    local balance = EconomySystem.Balance(state)
+    local vendingAffordable = false
+    for _, item in ipairs(EconomyData.VendingItems) do
+        if EconomySystem.VendingPrice(state, item) <= balance then
+            vendingAffordable = true
+            break
+        end
+    end
+    local storeAffordable = false
+    for _, category in ipairs({ "TRAINING", "MAINTENANCE" }) do
+        for _, item in ipairs(EconomySystem.MonthStock(state, ledger, category)) do
+            if item.price <= balance then
+                storeAffordable = true
+                break
+            end
+        end
+        if storeAffordable then break end
+    end
+    local vendingStatus = month.vendingPurchased and "已购买"
+        or (not vendingAffordable and "余额不足" or nil)
+    local storeStatus = not storeAffordable and "余额不足" or nil
+    local spendingEntries = {
+        {
             icon = "▣",
             title = "自动贩卖机",
             subtitle = "便宜、即时、本次生效",
-            status = month.vendingPurchased and "已购买" or nil,
+            status = vendingStatus,
+            statusColor = vendingStatus == "余额不足" and Theme.disabled or nil,
+            statusBackground = vendingStatus == "余额不足" and Theme.surfaceMuted or nil,
             onClick = function()
                 RefreshVending()
                 vendingModal:Open()
             end,
         },
-        ShopEntryButton {
+        {
             icon = "◇",
             title = "身体自救商店",
             subtitle = "装备、恢复与长期增益",
+            status = storeStatus,
+            statusColor = storeStatus and Theme.disabled or nil,
+            statusBackground = storeStatus and Theme.surfaceMuted or nil,
             onClick = function()
                 RefreshTabs()
                 RefreshStore()
@@ -329,6 +282,7 @@ function EconomyPanel.Build(state, callbacks)
             end,
         },
     }
+    local extraChildren = {}
     if EconomySystem.Owns(state, "ancestral_massage_gun") then
         local used = month.massageGunUsed or monthClosed
         local equipmentMessage = Label("", { fontSize = 9, fontColor = Theme.muted })
@@ -350,20 +304,18 @@ function EconomyPanel.Build(state, callbacks)
                 end
             end
         )
-        table.insert(entryChildren, massageButton)
-        table.insert(entryChildren, equipmentMessage)
+        table.insert(extraChildren, massageButton)
+        table.insert(extraChildren, equipmentMessage)
     end
 
     RefreshTabs()
     RefreshVending()
     RefreshStore()
 
-    local entryPanel = UI.Panel {
-        width = "100%",
-        marginTop = 7,
-        gap = 8,
-        backgroundColor = Theme.background,
-        children = entryChildren,
+    local entryPanel = SpendingComponents.SpendingSection {
+        balanceLabel = AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
+        entries = spendingEntries,
+        extraChildren = extraChildren,
     }
     local overlay = UI.Panel {
         position = "absolute",

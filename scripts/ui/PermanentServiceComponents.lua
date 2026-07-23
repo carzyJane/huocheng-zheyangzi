@@ -1,0 +1,142 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local NpcPreviewRow = require("ui.NpcPreviewRow")
+
+local PermanentServiceComponents = {}
+
+local SERVICE_PRESENTATION = {
+    HOSPITAL = { icon = "＋", description = "检查与处理身体异常" },
+    MASSAGE = { icon = "≈", description = "缓解压力与身体疲劳" },
+    STREET = { icon = "▤", description = "脂肪上升，压力下降" },
+}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+function PermanentServiceComponents.ServiceLocationCard(props)
+    local location = props.location
+    local presentation = SERVICE_PRESENTATION[location.id] or {
+        icon = location.icon or "◇",
+        description = location.description,
+    }
+    local content = {
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 5,
+            children = {
+                UI.Panel {
+                    width = 24,
+                    height = 24,
+                    flexShrink = 0,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    backgroundColor = Theme.header,
+                    borderRadius = 2,
+                    children = {
+                        Label(presentation.icon, { fontSize = 11, fontColor = Theme.accent }),
+                    },
+                },
+                Label(location.name, {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    fontSize = 11,
+                    fontWeight = "bold",
+                    maxLines = 1,
+                }),
+            },
+        },
+        Label(presentation.description, {
+            flexGrow = 1,
+            minHeight = 28,
+            fontSize = 8,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+            maxLines = 2,
+        }),
+    }
+    if #(props.specialNpcPreviews or {}) > 0 then
+        table.insert(content, NpcPreviewRow.Build {
+            label = "特殊人物：",
+            previews = props.specialNpcPreviews,
+            maxVisible = 1,
+            compact = true,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+        })
+    end
+    table.insert(content, Label(props.actionText, {
+        fontSize = 8,
+        textAlign = "right",
+        fontColor = props.locked and Theme.disabled
+            or (props.handled and Theme.accentDark or Theme.lineStrong),
+        whiteSpace = "normal",
+        maxLines = 2,
+    }))
+    return UI.Button {
+        minHeight = 114,
+        paddingHorizontal = 8,
+        paddingVertical = 9,
+        gap = 6,
+        borderWidth = 1,
+        borderColor = props.handled and Theme.accentDark or Theme.line,
+        borderRadius = 3,
+        backgroundColor = props.locked and Theme.surfaceMuted or Theme.surface,
+        hoverBackgroundColor = props.locked and Theme.surfaceMuted or Theme.surfaceRaised,
+        pressedBackgroundColor = props.locked and Theme.surfaceMuted or Theme.backgroundSecondary,
+        disabledBackgroundColor = props.locked and Theme.surfaceMuted or Theme.surface,
+        disabled = props.handled,
+        opacity = props.locked and 0.62 or 1,
+        onClick = props.handled and nil or (props.locked and props.onUnavailable or props.onOpen),
+        children = content,
+    }
+end
+
+function PermanentServiceComponents.PermanentServiceSection(props)
+    local grid = UI.SimpleGrid { columns = 3, gap = 7 }
+    for _, service in ipairs(props.services or {}) do
+        local card = service
+        grid:AddChild(PermanentServiceComponents.ServiceLocationCard {
+            location = card.location,
+            handled = card.handled,
+            locked = card.locked,
+            actionText = card.actionText,
+            specialNpcPreviews = card.specialNpcPreviews,
+            onOpen = card.onOpen,
+            onUnavailable = card.onUnavailable,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+        })
+    end
+    return UI.Panel {
+        width = "100%",
+        gap = 9,
+        children = {
+            UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label("常驻服务", {
+                        flexGrow = 1,
+                        fontSize = 16,
+                        fontWeight = "bold",
+                    }),
+                    Label("医院 / 按摩 / 路边摊", {
+                        fontSize = 9,
+                        fontColor = Theme.disabled,
+                    }),
+                },
+            },
+            grid,
+        },
+    }
+end
+
+return PermanentServiceComponents

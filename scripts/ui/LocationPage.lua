@@ -1,0 +1,346 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local EconomyPanel = require("ui.EconomyPanel")
+local EconomySystem = require("simulation.EconomySystem")
+local LocationPresentationData = require("data.LocationPresentationData")
+local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
+local TrainingLocationComponents = require("ui.TrainingLocationComponents")
+local PermanentServiceComponents = require("ui.PermanentServiceComponents")
+local NpcPreviewRow = require("ui.NpcPreviewRow")
+
+local LocationPage = {}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+local function ChangeText(change)
+    if change.text then return string.format("%s　%s", change.label, change.text) end
+    local delta = change.delta or 0
+    return string.format("%s　%s%s", change.label, delta > 0 and "+" or "", tostring(delta))
+end
+
+local function HealthScenePresentation(location)
+    local presentation = {}
+    for key, value in pairs(location) do presentation[key] = value end
+    presentation.description = (location.description or "")
+        :gsub("本月可能遇见：[^。]+。", "")
+        :gsub("本月可能遇见：[^。]+$", "")
+    return presentation
+end
+
+function LocationPage.Build(state, callbacks)
+    local ledger = state.currentLedger or {}
+    local locations = ledger.healthLocations or {}
+    local eventModal = nil
+    local noticeModal = nil
+    local trainingModal = nil
+    local eventContent = UI.Panel { width = "100%", gap = 10 }
+    local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
+    local trainingContent = UI.Panel { width = "100%", gap = 9 }
+
+    local function ShowNotice(message, title)
+        noticeText:SetText(message)
+        noticeModal:SetTitle(title or "地点提示")
+        noticeModal:Open()
+    end
+
+    local function OnUnknownNpc(kind)
+        if kind == "heard" then
+            ShowNotice("有人在这里反复提到此人。你听说过，但还没有真正见过。", "听说过的人")
+        else
+            ShowNotice("你暂时无法从这团像素中确认来者是谁。", "暂时无法确认")
+        end
+    end
+
+    local function ShowResult(location, result)
+        eventContent:ClearChildren()
+        eventContent:AddChild(Label("处理结果", { fontSize = 10, fontColor = Theme.info }))
+        for _, line in ipairs(result.text or {}) do
+            eventContent:AddChild(Label(line, { fontSize = 13, whiteSpace = "normal" }))
+        end
+        if #(result.changes or {}) > 0 then
+            local changes = UI.Panel {
+                width = "100%",
+                padding = 10,
+                gap = 5,
+                backgroundColor = Theme.surfaceRaised,
+                borderLeftWidth = 3,
+                borderLeftColor = Theme.accentDark,
+            }
+            for _, change in ipairs(result.changes) do
+                changes:AddChild(Label(ChangeText(change), { fontSize = 11 }))
+            end
+            eventContent:AddChild(changes)
+        end
+        eventModal:SetTitle(location.name .. " / 已处理")
+    end
+
+    local function OpenLocation(location)
+        if ledger.healthLocationHandledId or location.locked or location.handled then
+            ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
+            return
+        end
+        eventModal:SetTitle(location.name)
+        eventContent:ClearChildren()
+        eventContent:AddChild(Label(location.event.title, { fontSize = 16 }))
+        eventContent:AddChild(Label(location.event.body, {
+            fontSize = 12,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+        }))
+        for _, choice in ipairs(location.event.choices or {}) do
+            local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+            local choiceTitle = "□  " .. choice.text
+            if choice.cost then choiceTitle = choiceTitle .. "　" .. tostring(choice.cost) end
+            eventContent:AddChild(UI.Button {
+                width = "100%",
+                minHeight = 52,
+                paddingHorizontal = 10,
+                paddingVertical = 10,
+                gap = 4,
+                alignItems = "stretch",
+                borderWidth = 1,
+                borderColor = affordable and Theme.lineStrong or Theme.line,
+                borderRadius = 2,
+                backgroundColor = affordable and Theme.surface or Theme.surfaceMuted,
+                hoverBackgroundColor = affordable and Theme.surfaceRaised or Theme.surfaceMuted,
+                pressedBackgroundColor = affordable and Theme.backgroundSecondary or Theme.surfaceMuted,
+                disabledBackgroundColor = Theme.surfaceMuted,
+                disabled = not affordable,
+                opacity = affordable and 1 or 0.62,
+                onClick = affordable and function()
+                    local result = callbacks.onResolveHealthLocation(location.id, choice.id)
+                    if result then ShowResult(location, result) end
+                end or nil,
+                children = {
+                    Label(choiceTitle, { fontSize = 13 }),
+                    Label("可能方向：" .. choice.direction, { fontSize = 9, fontColor = Theme.muted }),
+                    not affordable and Label("余额不足。身体维护暂不支持赊账。", {
+                        fontSize = 9,
+                        fontColor = Theme.accentDark,
+                    }) or nil,
+                },
+            })
+        end
+        eventModal:Open()
+    end
+
+    local function OpenTrainingLocation(location)
+        trainingContent:ClearChildren()
+        trainingContent:AddChild(UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
+            children = {
+                UI.Panel {
+                    width = 34,
+                    height = 34,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    backgroundColor = Theme.header,
+                    borderRadius = 2,
+                    children = { Label(location.icon, { fontSize = 15, fontColor = Theme.accent }) },
+                },
+                UI.Panel {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    gap = 3,
+                    children = {
+                        Label(location.title, { fontSize = 16, fontWeight = "bold" }),
+                        Label(table.concat(location.traits or {}, " / "), {
+                            fontSize = 10,
+                            fontColor = Theme.muted,
+                        }),
+                    },
+                },
+            },
+        })
+        trainingContent:AddChild(NpcPreviewRow.Build {
+            label = "可能遇见：",
+            previews = location.npcPreviews,
+            maxVisible = 3,
+            onOpenNpc = callbacks.onOpenNpc,
+            onUnknownNpc = OnUnknownNpc,
+        })
+        trainingContent:AddChild(Label(
+            "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
+            { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
+        ))
+        trainingModal:SetTitle(location.title)
+        trainingModal:Open()
+    end
+
+    eventModal = UI.Modal {
+        title = "健康现场",
+        size = "md",
+        isOpen = false,
+        closeOnOverlay = false,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 10,
+        onClose = function() callbacks.onRefresh() end,
+        children = { eventContent },
+    }
+    eventModal:SetFooter(UI.Panel {
+        width = "100%",
+        alignItems = "flex-end",
+        children = {
+            UI.Button {
+                text = "关闭",
+                width = 88,
+                height = 34,
+                fontSize = 10,
+                backgroundColor = Theme.surface,
+                textColor = Theme.text,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                onClick = function() eventModal:Close() end,
+            },
+        },
+    })
+    noticeModal = UI.Modal {
+        title = "地点提示",
+        size = "sm",
+        isOpen = false,
+        closeOnOverlay = true,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 16, 18, 16, 18 },
+        children = { noticeText },
+    }
+    trainingModal = UI.Modal {
+        title = "训练去处",
+        size = "sm",
+        isOpen = false,
+        closeOnOverlay = true,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 16, 18, 16, 18 },
+        children = { trainingContent },
+    }
+
+    local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
+    local function InteractionState(location)
+        local handled = location.handled == true
+        local locked = (ledger.healthLocationHandledId and not handled) or (monthClosed and not handled)
+        local actionText = handled and "本月已处理" or (locked and "本月未处理" or "进入处理  →")
+        return handled, locked, actionText
+    end
+
+    local healthScenes = {}
+    local serviceEntries = {}
+    for _, location in ipairs(locations) do
+        local cardLocation = location
+        local handled, locked, actionText = InteractionState(cardLocation)
+        local onUnavailable = function()
+            ShowNotice("本月唯一一次主动处理已经用完。这个地点仍会在月底进行轻量结算。", "本月暂不可处理")
+        end
+        if cardLocation.id == "LOAD" or cardLocation.id == "ACTIVITY" or cardLocation.id == "RECOVERY" then
+            table.insert(healthScenes, {
+                location = HealthScenePresentation(cardLocation),
+                handled = handled,
+                locked = locked,
+                actionText = actionText,
+                npcPreviews = LocationPresentationData.MonthlyNpcPreviews(state, cardLocation),
+                onOpen = function() OpenLocation(cardLocation) end,
+                onUnavailable = onUnavailable,
+            })
+        else
+            table.insert(serviceEntries, {
+                location = cardLocation,
+                handled = handled,
+                locked = locked,
+                actionText = actionText,
+                specialNpcPreviews = LocationPresentationData.ResolveNpcPreviews(
+                    state,
+                    cardLocation.specialNpcIds or {},
+                    cardLocation.monthlyFeaturedNpcIds or {}
+                ),
+                onOpen = function() OpenLocation(cardLocation) end,
+                onUnavailable = onUnavailable,
+            })
+        end
+    end
+
+    local unlockedTraining = {}
+    local lockedTraining = {}
+    for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
+        if location.status == "locked" then
+            table.insert(lockedTraining, location)
+        else
+            table.insert(unlockedTraining, location)
+        end
+    end
+
+    local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
+    local remainingActions = (ledger.healthLocationHandledId or monthClosed) and 0 or 1
+    local section = UI.Panel {
+        width = "100%",
+        gap = 19,
+        paddingHorizontal = 7,
+        paddingTop = 7,
+        paddingBottom = 22,
+        backgroundColor = Theme.background,
+        children = {
+            MonthlyHealthComponents.MonthlyHealthHeader(remainingActions),
+            MonthlyHealthComponents.HealthSceneSection {
+                scenes = healthScenes,
+                onOpenNpc = callbacks.onOpenNpc,
+                onUnknownNpc = OnUnknownNpc,
+            },
+            TrainingLocationComponents.TrainingLocationSection {
+                locations = unlockedTraining,
+                onOpenLocation = OpenTrainingLocation,
+                onUnavailable = function()
+                    ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
+                end,
+                onOpenNpc = callbacks.onOpenNpc,
+                onUnknownNpc = OnUnknownNpc,
+            },
+            TrainingLocationComponents.LockedLocationSection {
+                locations = lockedTraining,
+                onOpenNpc = callbacks.onOpenNpc,
+                onUnknownNpc = OnUnknownNpc,
+            },
+            PermanentServiceComponents.PermanentServiceSection {
+                services = serviceEntries,
+                onOpenNpc = callbacks.onOpenNpc,
+                onUnknownNpc = OnUnknownNpc,
+            },
+            economyPanel,
+            Label("本页面根据身份、身体状态与本月事件自动生成。", {
+                fontSize = 8,
+                fontColor = Theme.disabled,
+                textAlign = "right",
+                marginTop = 3,
+            }),
+            ledger.healthLocationsEasterEgg and Label("部分事实未经本人批准。", {
+                fontSize = 9,
+                fontColor = Theme.disabled,
+                textAlign = "right",
+            }) or nil,
+        },
+    }
+    return { section }, UI.Panel {
+        position = "absolute",
+        left = 0,
+        right = 0,
+        top = 0,
+        bottom = 0,
+        pointerEvents = "box-none",
+        children = { eventModal, noticeModal, trainingModal, economyOverlay },
+    }
+end
+
+return LocationPage

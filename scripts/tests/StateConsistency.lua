@@ -20,6 +20,7 @@ local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
+local LocationPresentationData = require("data.LocationPresentationData")
 
 local StateConsistency = {}
 
@@ -138,6 +139,18 @@ function StateConsistency.Run()
     for _, location in ipairs(locations) do
         assert(#location.signals <= 2 and #location.impacts <= 3)
     end
+    local trainingLocations = LocationPresentationData.ResolveTrainingLocations(locationState)
+    assert(#trainingLocations == 12,
+        "the location page catalog must support twelve data-driven training locations")
+    assert(trainingLocations[1].id == "gym" and trainingLocations[1].status == "available")
+    assert(trainingLocations[2].status == "locked" and trainingLocations[2].unlockCondition,
+        "future training locations must remain visible without entering gameplay logic")
+    local monthlyNpcPreviews = LocationPresentationData.MonthlyNpcPreviews(
+        locationState, locations[2]
+    )
+    assert(#monthlyNpcPreviews == 1 and monthlyNpcPreviews[1].npcId == "lin_wen")
+    assert(monthlyNpcPreviews[1].featured and monthlyNpcPreviews[1].probability == nil,
+        "location NPC previews must never expose concrete probabilities")
     local locationResult = HealthLocationEngine.Resolve(locationState, "ACTIVITY", "planned_training")
     assert(locationResult and locationState.currentLedger.healthLocationHandledId == "ACTIVITY")
     assert(locations[1].locked and locations[3].locked and locations[6].locked,

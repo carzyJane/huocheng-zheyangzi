@@ -1,0 +1,265 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local NpcPreviewRow = require("ui.NpcPreviewRow")
+
+local MonthlyHealthComponents = {}
+
+local NEGATIVE_SIGNALS = {
+    ["压力上升"] = true,
+    ["精力不足"] = true,
+    ["精力下降"] = true,
+    ["睡眠较差"] = true,
+    ["久坐严重"] = true,
+    ["训练过量"] = true,
+    ["恢复不足"] = true,
+    ["身体异常"] = true,
+    ["关系波动"] = true,
+    ["饮食混乱"] = true,
+}
+
+local POSITIVE_SIGNALS = {
+    ["压力缓解"] = true,
+    ["精力稳定"] = true,
+    ["睡眠良好"] = true,
+    ["训练稳定"] = true,
+    ["恢复良好"] = true,
+    ["饮食稳定"] = true,
+}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+local function SignalTag(signal)
+    local negative = NEGATIVE_SIGNALS[signal] == true
+    local positive = POSITIVE_SIGNALS[signal] == true
+    local borderColor = negative and Theme.accentDark or (positive and Theme.success or Theme.line)
+    local backgroundColor = negative and Theme.accentSoft
+        or (positive and Theme.surfaceRaised or Theme.backgroundSecondary)
+    return UI.Panel {
+        minHeight = 20,
+        paddingHorizontal = 6,
+        paddingVertical = 3,
+        justifyContent = "center",
+        borderWidth = 1,
+        borderColor = borderColor,
+        borderRadius = 2,
+        backgroundColor = backgroundColor,
+        children = {
+            Label(signal, {
+                fontSize = 9,
+                fontColor = negative and Theme.accentDark or (positive and Theme.success or Theme.muted),
+            }),
+        },
+    }
+end
+
+local function StatusTag(text, handled)
+    return UI.Panel {
+        paddingHorizontal = 7,
+        paddingVertical = 4,
+        borderWidth = 1,
+        borderColor = handled and Theme.accentDark or Theme.lineStrong,
+        borderRadius = 2,
+        backgroundColor = handled and Theme.accentSoft or Theme.backgroundSecondary,
+        children = {
+            Label(text, {
+                fontSize = 9,
+                fontColor = handled and Theme.accentDark or Theme.text,
+                textAlign = "right",
+                maxLines = 1,
+            }),
+        },
+    }
+end
+
+function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
+    return UI.Panel {
+        width = "100%",
+        gap = 8,
+        children = {
+            UI.Panel {
+                width = "100%",
+                minHeight = 58,
+                paddingHorizontal = 14,
+                paddingVertical = 12,
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 9,
+                backgroundColor = Theme.header,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 2,
+                children = {
+                    Label("╱╲╱", { fontSize = 11, fontColor = Theme.accent, flexShrink = 0 }),
+                    Label("本月健康现场", {
+                        flexGrow = 1,
+                        fontSize = 19,
+                        fontWeight = "bold",
+                        fontColor = Theme.textOnDark,
+                    }),
+                    UI.Panel {
+                        paddingHorizontal = 8,
+                        paddingVertical = 5,
+                        borderWidth = 1,
+                        borderColor = Theme.accent,
+                        borderRadius = 2,
+                        children = {
+                            Label(string.format("可处理 %02d 次", remainingActions), {
+                                fontSize = 10,
+                                fontColor = Theme.accent,
+                            }),
+                        },
+                    },
+                },
+            },
+            Label("生活会在所有地方继续。你只能主动处理其中一件。", {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }),
+        },
+    }
+end
+
+function MonthlyHealthComponents.HealthSceneCard(props)
+    local location = props.location
+    local handled = props.handled
+    local locked = props.locked
+    local signals = {}
+    for index, signal in ipairs(location.signals or {}) do
+        if index > 3 then break end
+        table.insert(signals, SignalTag(signal))
+    end
+    local infoChildren = {
+        Label(location.name, {
+            fontSize = 16,
+            fontWeight = "bold",
+            fontColor = Theme.text,
+            maxLines = 1,
+        }),
+        Label(location.description, {
+            fontSize = 11,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+            wordBreak = "break-word",
+            maxLines = 2,
+        }),
+        NpcPreviewRow.Build {
+            label = "本月可能遇见：",
+            previews = props.npcPreviews,
+            maxVisible = 2,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+        },
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            flexWrap = "wrap",
+            gap = 5,
+            children = signals,
+        },
+    }
+    if handled and location.result and location.result.text then
+        table.insert(infoChildren, UI.Panel {
+            width = "100%",
+            paddingTop = 5,
+            children = {
+                Label("本月处理结果：" .. table.concat(location.result.text, " "), {
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                    maxLines = 2,
+                }),
+            },
+        })
+    end
+    return UI.Button {
+        width = "100%",
+        minHeight = 132,
+        paddingHorizontal = 12,
+        paddingVertical = 12,
+        flexDirection = "row",
+        alignItems = "stretch",
+        gap = 8,
+        borderWidth = 1,
+        borderColor = handled and Theme.accentDark or Theme.line,
+        borderRadius = 3,
+        backgroundColor = locked and Theme.surfaceMuted or Theme.surface,
+        hoverBackgroundColor = locked and Theme.surfaceMuted or Theme.surfaceRaised,
+        pressedBackgroundColor = locked and Theme.surfaceMuted or Theme.backgroundSecondary,
+        disabledBackgroundColor = locked and Theme.surfaceMuted or Theme.surface,
+        disabled = handled,
+        opacity = locked and 0.62 or 1,
+        onClick = (not handled and not locked) and props.onOpen or props.onUnavailable,
+        children = {
+            UI.Panel {
+                width = 42,
+                flexShrink = 0,
+                justifyContent = "space-between",
+                alignItems = "center",
+                paddingVertical = 9,
+                backgroundColor = Theme.header,
+                borderRadius = 2,
+                children = {
+                    Label(string.format("%02d", props.index), {
+                        fontSize = 17,
+                        fontWeight = "bold",
+                        fontColor = Theme.textOnDark,
+                    }),
+                    Label("· · ·", { fontSize = 7, fontColor = Theme.accent }),
+                },
+            },
+            UI.Panel {
+                flexGrow = 1,
+                flexShrink = 1,
+                minWidth = 0,
+                gap = 7,
+                children = infoChildren,
+            },
+            UI.Panel {
+                width = 72,
+                flexShrink = 0,
+                alignItems = "flex-end",
+                justifyContent = "space-between",
+                gap = 10,
+                children = {
+                    StatusTag(handled and "本月已处理" or location.status, handled),
+                    Label(props.actionText, {
+                        fontSize = 9,
+                        fontColor = locked and Theme.disabled
+                            or (handled and Theme.accentDark or Theme.lineStrong),
+                        textAlign = "right",
+                        whiteSpace = "normal",
+                        maxLines = 2,
+                    }),
+                },
+            },
+        },
+    }
+end
+
+function MonthlyHealthComponents.HealthSceneSection(props)
+    local cards = {}
+    for index, scene in ipairs(props.scenes or {}) do
+        table.insert(cards, MonthlyHealthComponents.HealthSceneCard {
+            location = scene.location,
+            index = index,
+            handled = scene.handled,
+            locked = scene.locked,
+            actionText = scene.actionText,
+            npcPreviews = scene.npcPreviews,
+            onOpen = scene.onOpen,
+            onUnavailable = scene.onUnavailable,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+        })
+    end
+    return UI.Panel { width = "100%", gap = 10, children = cards }
+end
+
+return MonthlyHealthComponents

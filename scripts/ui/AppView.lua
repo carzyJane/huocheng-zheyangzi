@@ -6,13 +6,14 @@ local AnnualPlanModal = require("ui.AnnualPlanModal")
 local SetupView = require("ui.SetupView")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
-local HealthLocationsPage = require("ui.HealthLocationsPage")
+local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
-local GameMeta = require("data.GameMeta")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local EconomySystem = require("simulation.EconomySystem")
 local EconomyPanel = require("ui.EconomyPanel")
+local LocationChrome = require("ui.LocationChrome")
+local NpcPresentationData = require("data.NpcPresentationData")
 
 local AppView = {}
 
@@ -25,9 +26,7 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local NPC_LINKS = {
-    { id = "lin_wen", name = "林稳" },
-}
+local NPC_LINKS = NpcPresentationData.LinkEntries()
 local function DecorateNpcLinks(text)
     local content = text or ""
     for _, npc in ipairs(NPC_LINKS) do
@@ -155,29 +154,6 @@ local function PrimaryAction(text, onClick, disabled)
         borderRadius = 2,
         fontSize = 12,
         onClick = onClick,
-    }
-end
-
-local function BuildArchiveHeader(state)
-    return UI.Panel {
-        width = "100%",
-        height = 32,
-        flexDirection = "row",
-        alignItems = "center",
-        paddingHorizontal = 11,
-        backgroundColor = Theme.surface,
-        borderWidth = 2,
-        borderColor = Theme.lineStrong,
-        borderRadius = 0,
-        children = {
-            Label(GameMeta.Name, { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
-            Label("余额 " .. tostring(EconomySystem.Balance(state)), {
-                fontSize = 10, fontColor = Theme.accentDark,
-            }),
-            Label("　", { fontSize = 8 }),
-            Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
-            Label("　设置", { fontSize = 10, fontColor = Theme.muted }),
-        },
     }
 end
 
@@ -907,9 +883,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
 end
 
 local function BuildProfilePage(state, callbacks, buildAnomalySummary)
-    local npcConfigs = {
-        lin_wen = { name = "林稳", code = "NPC-001", subtitle = "退休物理老师 / 长期训练者", schedule = "周二、周五" },
-    }
     local wish = Definitions.WishLabels[state.initialWish] or "未登记"
     local contentPanel = UI.Panel { width = "100%", gap = 10 }
     local tabRefs = {}
@@ -980,8 +953,11 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
 
     local function BuildNpcDetail()
         local npcId = state.profileNpcId or "lin_wen"
-        local config = npcConfigs[npcId] or npcConfigs.lin_wen
+        local config = NpcPresentationData.Get(state, npcId)
+            or NpcPresentationData.Get(state, "lin_wen")
         local npcRelation = state.npcRelations[npcId] or state.npcRelations.lin_wen
+        local sharedExperiences = npcRelation.sharedExperiences or {}
+        local currentNpcState = npcRelation.currentState or "暂无新的观察记录。"
         local relationLabels = {
             FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
         }
@@ -1011,11 +987,11 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             FieldRow("通常出现", config.schedule),
             FieldRow("当前关系", relationLabels[npcRelation.stage] or "眼熟"),
             Label("最近观察", { fontSize = 10, fontColor = Theme.info }),
-            Label(npcRelation.currentState, { fontSize = 13 }),
+            Label(currentNpcState, { fontSize = 13 }),
             Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
         }
         local hasExperience = false
-        for text, present in pairs(npcRelation.sharedExperiences) do
+        for text, present in pairs(sharedExperiences) do
             if present then
                 hasExperience = true
                 table.insert(children, Label("· " .. text, { fontSize = 12, fontColor = Theme.muted }))
@@ -1032,12 +1008,13 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
         }
         local children = { Label("人物关系", { fontSize = 10, fontColor = Theme.info }) }
-        for _, npcId in ipairs({ "lin_wen" }) do
-            local config = npcConfigs[npcId]
+        for _, npcId in ipairs(NpcPresentationData.KnownIds(state)) do
+            local config = NpcPresentationData.Get(state, npcId)
             local npcRelation = state.npcRelations[npcId]
+            local monthsSinceLastSeen = npcRelation.monthsSinceLastSeen or 0
             local relationText = relationLabels[npcRelation.stage] or "眼熟"
-            local recentText = npcRelation.monthsSinceLastSeen == 0 and "本月有记录"
-                or (tostring(npcRelation.monthsSinceLastSeen) .. " 个月未见")
+            local recentText = monthsSinceLastSeen == 0 and "本月有记录"
+                or (tostring(monthsSinceLastSeen) .. " 个月未见")
             table.insert(children, UI.Panel {
                 width = "100%", minHeight = 66, padding = 10, flexDirection = "row", alignItems = "center",
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
@@ -1180,7 +1157,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         backgroundColor = Theme.surface,
         titleBar = true,
     })
-    if state.profileNpcId and npcConfigs[state.profileNpcId] then
+    if state.profileNpcId and NpcPresentationData.Get(state, state.profileNpcId) then
         SetActiveTab("RELATIONS")
         contentPanel:ClearChildren()
         contentPanel:AddChild(BuildNpcDetail())
@@ -1192,67 +1169,6 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         SetActiveTab("OVERVIEW")
     end
     return { root }
-end
-
-local function BuildArchiveNavigation(state, callbacks)
-    local pages = {
-        { id = "MONTH", label = "[本月]" },
-        { id = "LOCATIONS", label = "[地点]" },
-        { id = "PROFILE", label = "[本人]" },
-    }
-    local children = {}
-    local ledger = state.currentLedger
-    local hasPendingLocation = ledger
-        and ledger.settlement == nil
-        and ledger.healthLocationHandledId == nil
-        and ledger.healthLocationsAutoSettled ~= true
-        and #(ledger.healthLocations or {}) > 0
-    for _, page in ipairs(pages) do
-        local active = state.currentPage == page.id
-        local pageChildren = {
-            Label(page.label, {
-                fontSize = 13,
-                fontColor = active and Theme.textOnDark or Theme.muted,
-            }),
-        }
-        if page.id == "LOCATIONS" and hasPendingLocation then
-            table.insert(pageChildren, UI.Panel {
-                position = "absolute",
-                right = 11,
-                top = 8,
-                width = 7,
-                height = 7,
-                backgroundColor = Theme.accent,
-                borderRadius = 4,
-                pointerEvents = "none",
-            })
-        end
-        table.insert(children, UI.Panel {
-            flexGrow = 1,
-            height = 48,
-            justifyContent = "center",
-            alignItems = "center",
-            borderTopWidth = active and 2 or 1,
-            borderTopColor = active and Theme.accent or Theme.line,
-            backgroundColor = active and Theme.header or Theme.background,
-            children = pageChildren,
-            onClick = function(self)
-                callbacks.onNavigate(page.id)
-            end,
-        })
-    end
-    return UI.Panel {
-        width = "100%",
-        height = 62,
-        paddingHorizontal = 6,
-        paddingVertical = 6,
-        flexDirection = "row",
-        backgroundColor = Theme.background,
-        borderTopWidth = 1,
-        borderTopColor = Theme.lineStrong,
-        borderRadius = 0,
-        children = children,
-    }
 end
 
 function AppView.Build(state, callbacks)
@@ -1269,7 +1185,7 @@ function AppView.Build(state, callbacks)
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
     elseif state.currentPage == "LOCATIONS" then
-        pageChildren, pageOverlay = HealthLocationsPage.Build(state, callbacks)
+        pageChildren, pageOverlay = LocationPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
         pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
         pageOverlay = hospitalModal
@@ -1331,7 +1247,7 @@ function AppView.Build(state, callbacks)
                         backgroundSlice = { 18, 18, 18, 18 },
                         borderRadius = 0,
                         children = {
-                            BuildArchiveHeader(state),
+                            LocationChrome.LocationTopBar(state),
                             UI.ScrollView {
                                 width = "100%",
                                 flexGrow = 1,
@@ -1351,7 +1267,7 @@ function AppView.Build(state, callbacks)
                             },
                             state.phase == "GAME_OVER"
                                 and UI.Panel { width = "100%", height = 0 }
-                                or BuildArchiveNavigation(state, callbacks),
+                                or LocationChrome.LocationBottomNavigation(state, callbacks),
                         },
                     },
                 },
