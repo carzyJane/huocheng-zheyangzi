@@ -16,6 +16,7 @@ LocationPresentationData.TrainingLocations = {
             { npcId = "gym_unknown_02", weight = 20 },
         },
         npcPoolIds = { "lin_wen", "gym_unknown_01", "gym_unknown_02" },
+        monthlyFeaturedNpcIds = { "lin_wen" },
         defaultUnlocked = true,
     },
     {
@@ -172,9 +173,14 @@ function LocationPresentationData.ResolveTrainingLocations(state)
     local newlyUnlocked = ToSet(state.newTrainingLocationIds)
     local unavailable = ToSet(state.unavailableTrainingLocationIds)
     local conditionMet = ToSet(state.trainingLocationConditionsMet)
+    local ledger = state.currentLedger or {}
+    local runtimeLocations = ledger.trainingLocationEvents or {}
+    local promotedLocations = ledger.promotedTrainingLocationIds or {}
+    local handledLocations = ledger.trainingLocationHandledIds or {}
     local resolved = {}
     for _, definition in ipairs(LocationPresentationData.TrainingLocations) do
         local npcPoolIds = NpcIdsFromPool(definition)
+        local runtime = runtimeLocations[definition.id]
         local isUnlocked = definition.defaultUnlocked or unlocked[definition.id] == true
         local status = "locked"
         if isUnlocked then
@@ -192,6 +198,14 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             unlockCondition = definition.unlockCondition,
             conditionMet = conditionMet[definition.id] == true,
             status = status,
+            currentStatus = runtime and runtime.currentStatus
+                or (status == "available" and "可前往" or nil),
+            expectedVisits = runtime and runtime.expectedVisits,
+            trainingPlan = runtime and runtime.trainingPlan,
+            event = runtime and runtime.event,
+            result = runtime and runtime.result,
+            handled = handledLocations[definition.id] == true,
+            promotedToHealthScene = promotedLocations[definition.id] == true,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(
                 state,
                 npcPoolIds,

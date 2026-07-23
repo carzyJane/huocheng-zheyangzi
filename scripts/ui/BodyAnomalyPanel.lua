@@ -14,7 +14,7 @@ local function Label(text, props)
 end
 
 function BodyAnomalyPanel.BuildModal(callbacks)
-    local canAffordCheck = not callbacks.getBalance or callbacks.getBalance() >= 30
+    local canAffordCheck = not callbacks.getBalance or callbacks.getBalance() >= 200
     local modal = UI.Modal {
         title = "医院确认",
         size = "sm",
@@ -27,7 +27,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
         contentGap = 10,
         children = {
             Label("要不去医院看看？", { fontSize = 16 }),
-            Label("检查费用 30。会确认不舒服的具体部位和程度，并消耗本月唯一一次地点处理机会。不会直接恢复健康或缩短异常时间。", {
+            Label("本次处理费用 200。会确认全部身体异常，随机让其中一项下降 1 级，健康 +35，并消耗本月唯一一次健康现场处理机会。", {
                 fontSize = 11,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
@@ -56,7 +56,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
                 end,
             },
             UI.Button {
-                text = canAffordCheck and "去检查一下　30" or "余额不足",
+                text = canAffordCheck and "去医院处理　200" or "余额不足",
                 flexGrow = 1,
                 height = 36,
                 fontSize = 10,
@@ -82,6 +82,7 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local locationActionAvailable = ledger ~= nil
         and ledger.settlement == nil
         and ledger.healthLocationHandledId == nil
+        and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds.HOSPITAL)
     local statusColor = summary.state == "CLEAR" and Theme.success
         or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)
     local children = {

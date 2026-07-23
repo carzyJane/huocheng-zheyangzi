@@ -1,5 +1,6 @@
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
+local Definitions = require("data.Definitions")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local NpcData = require("data.NpcData")
@@ -53,44 +54,13 @@ local function HasUndiagnosedAnomaly(state)
     return false
 end
 
-local function HospitalTreatmentChoices(state)
-    local entries = {}
-    for id, anomaly in pairs(state.activeAnomalies or {}) do
-        if anomaly.diagnosed then
-            table.insert(entries, { id = id, anomaly = anomaly })
-        end
-    end
-    table.sort(entries, function(a, b)
-        local aLevel, bLevel = a.anomaly.level or 1, b.anomaly.level or 1
-        if aLevel == bLevel then return a.id < b.id end
-        return aLevel > bLevel
-    end)
-    local choices = {}
-    for _, entry in ipairs(entries) do
-        local part = entry.anomaly.part or entry.id
-        table.insert(choices, {
-            id = "treat_anomaly_" .. entry.id,
-            text = "处理" .. part,
-            direction = part .. "异常下降一级 / 健康上升 / 训练减少",
-            result = {
-                "你选择先处理" .. part .. "。",
-                "它下降了一级，暂时撤回了一部分正式抗议。",
-            },
-            effects = {
-                { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
-                { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
-            },
-            reduceAnomaly = true,
-            targetAnomalyId = entry.id,
-            cost = 45,
-        })
-    end
-    table.insert(choices, {
-        id = "delay_hospital_treatment", text = "再观察一阵", direction = "暂无即时变化 / 保留风险",
-        result = { "你决定再观察一阵。", "异常继续观察你如何使用剩下的身体。" },
-        effects = {},
-    })
-    return choices
+local function RandomAnomaly(state)
+    local ids = {}
+    for id in pairs(state.activeAnomalies or {}) do table.insert(ids, id) end
+    table.sort(ids)
+    if #ids == 0 then return nil, nil end
+    local id = ids[math.random(1, #ids)]
+    return id, state.activeAnomalies[id]
 end
 
 local function LoadLocation(state, live)
@@ -158,6 +128,9 @@ end
 local function ActivityLocation(state, ledger, live, anomaly)
     local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
     local hasAnomaly = anomaly ~= nil
+    local trainingStatus = hasAnomaly and "训练受限"
+        or (live.energy < 35 and "精力不足"
+            or (live.stress > 78 and "训练过量" or "计划执行中"))
     local linWenAvailable = NpcEncounterService.CanAppear(state, "lin_wen", "gym")
     local linWenState = NpcRelationshipService.EnsureState(state, "lin_wen")
     local linWenIntroduced = linWenState and linWenState.introCompleted == true
@@ -201,10 +174,14 @@ local function ActivityLocation(state, ledger, live, anomaly)
     local location = {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
         trainingLocationId = "gym",
+        expectedVisits = string.format("%d～%d 次", preview.minimum, preview.maximum),
+        trainingPlan = Definitions.AnnualCommitmentLabels[
+            ledger.annualPlan and ledger.annualPlan.commitment
+        ] or "本月按现有计划训练",
+        currentStatus = trainingStatus,
         monthlyNpcIds = linWenAvailable and { "lin_wen" } or {},
         monthlyFeaturedNpcIds = linWenAvailable and { "lin_wen" } or {},
-        status = hasAnomaly and "训练受限"
-            or (live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中")),
+        status = trainingStatus,
         description = activityDescription,
         signals = hasAnomaly and { "身体异常", "训练稳定" }
             or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
@@ -268,6 +245,19 @@ local function ActivityLocation(state, ledger, live, anomaly)
     return location
 end
 
+local function ShouldPromoteGym(state, gymLocation, anomaly)
+    if gymLocation.npcIntroEvent then
+        return true, "本月有事", gymLocation.npcIntroPrompt
+    end
+    if state.activeIllness then
+        return true, "本月有事", "身体正在急性透支，训练计划需要当面解释。"
+    end
+    if anomaly and (anomaly.level or 1) >= 3 then
+        return true, "本月有事", "身体异常已经明显影响本月训练。"
+    end
+    return false
+end
+
 local function EventHasLocation(event, locationId)
     for _, configuredLocationId in ipairs(event and event.locationIds or {}) do
         if configuredLocationId == locationId then return true end
@@ -279,6 +269,7 @@ local function HospitalLocation(state, anomaly)
     if state.activeIllness then
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            consumesHealthSceneAction = true,
             description = "急性透支仍在。体温计已经比训练计划更了解你。",
             signals = { "身体异常", "精力不足" },
             impacts = { "健康", "精力", "训练安排" },
@@ -287,15 +278,19 @@ local function HospitalLocation(state, anomaly)
                 body = "医生看完记录，建议你先把活着处理好，再讨论今天练什么。",
                 choices = {
                     {
-                        id = "treat_acute_illness", text = "接受处理", direction = "解除急性透支 / 健康上升 / 精力恢复",
-                        result = { "急性透支得到处理。", "身体暂时撤回了请病假申请。" },
+                        id = "treat_acute_illness", text = "接受处理",
+                        direction = anomaly and "解除急性透支 / 随机伤病 -1级 / 健康 +35"
+                            or "解除急性透支 / 健康 +35",
+                        result = { "急性透支得到处理。", "医院收费很具体，活着的感觉也具体了一点。" },
                         effects = {
-                            { type = "STATE_DELTA", target = "liveState.health", delta = 5 },
-                            { type = "STATE_DELTA", target = "liveState.energy", delta = 4 },
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
                             { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
                         },
                         treatIllness = true,
-                        cost = 60,
+                        diagnoseAnomalies = anomaly ~= nil,
+                        reduceRandomAnomaly = anomaly ~= nil,
+                        consumeHealthSceneAction = true,
+                        cost = 200,
                     },
                 },
             },
@@ -303,26 +298,9 @@ local function HospitalLocation(state, anomaly)
         }
     end
     if anomaly and HasUndiagnosedAnomaly(state) then
-        if not UnifiedState.HospitalPromptAvailable(state) then
-            return {
-                id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "暂缓检查",
-                description = "你决定继续观察。医院仍在，只是本月不再追着你挂号。",
-                signals = { "身体异常", "情况未确认" }, impacts = { "身体异常", "后续处理" },
-                event = {
-                    id = "hospital_observation", title = "本月继续观察",
-                    body = "身体的不舒服仍然匿名存在。医院尊重你的拖延，但不负责替它消失。",
-                    choices = {
-                        {
-                            id = "continue_observation", text = "继续观察", direction = "暂无即时变化 / 保持未诊断",
-                            result = { "你继续观察。", "医院和异常都没有因此消失。" }, effects = {},
-                        },
-                    },
-                },
-                auto = { text = "医院保持开放。未诊断异常继续保持匿名。", effects = {} },
-            }
-        end
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            consumesHealthSceneAction = true,
             description = "身体已经提交了故障报告。目前唯一的问题是，你还没有阅读。",
             signals = { "身体异常", "情况未确认" }, impacts = { "身体异常", "后续处理" },
             event = {
@@ -330,10 +308,17 @@ local function HospitalLocation(state, anomaly)
                 body = "疼痛不会因为没有挂号就失去法律效力。医生准备把“应该没事”翻译成一些需要认真对待的词。",
                 choices = {
                     {
-                        id = "diagnose_anomalies", text = "去检查一下", direction = "确认异常部位 / 开放康复处理",
-                        result = { "检查完成了。", "身体的问题终于从都市传说变成了正式记录。" },
-                        effects = {}, diagnoseAnomalies = true,
-                        cost = 30,
+                        id = "diagnose_anomalies", text = "去医院处理",
+                        direction = "确认全部异常 / 随机一项伤病 -1级 / 健康 +35",
+                        result = { "检查和处理完成了。", "身体的问题从都市传说变成记录，又被往回按了一级。" },
+                        effects = {
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                            { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                        },
+                        diagnoseAnomalies = true,
+                        reduceRandomAnomaly = true,
+                        consumeHealthSceneAction = true,
+                        cost = 200,
                     },
                     {
                         id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
@@ -348,27 +333,48 @@ local function HospitalLocation(state, anomaly)
     if anomaly then
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
+            consumesHealthSceneAction = true,
             description = "身体已经提交了故障报告。目前唯一的问题是，你还没有认真处理。",
             signals = { "身体异常", "训练受限" }, impacts = { "健康", "身体异常", "训练安排" },
             event = {
                 id = "hospital_treatment", title = "身体希望获得一个正式说法",
                 body = "疼痛不会因为已经确诊就自动失去法律效力。医生准备处理它，你则需要暂时放下英雄主义。",
-                choices = HospitalTreatmentChoices(state),
+                choices = {
+                    {
+                        id = "treat_random_anomaly", text = "处理一项伤病",
+                        direction = "随机一项伤病 -1级 / 健康 +35",
+                        result = { "医院处理了一项身体异常。", "收费单和恢复效果都拒绝含蓄。" },
+                        effects = {
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                            { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                        },
+                        reduceRandomAnomaly = true,
+                        consumeHealthSceneAction = true,
+                        cost = 200,
+                    },
+                },
             },
             auto = { text = "医院没有被使用。故障报告继续保持有效。", effects = {} },
         }
     end
     return {
         id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "身体无碍",
-        description = "医院始终在这里。身体没事时，医生更希望你出去正常生活。",
+        consumesHealthSceneAction = true,
+        description = "没有明确伤病也可以进去。医学负责恢复健康，账单负责维持现实感。",
         signals = { "恢复良好" }, impacts = { "身体异常", "健康" },
         event = {
-            id = "hospital_clear", title = "本人目前没有需要处理的异常",
-            body = "你可以进去确认一次。医生也可以再次确认：没病就走。",
+            id = "hospital_clear", title = "没有伤病，也可以花钱恢复",
+            body = "检查没有发现明确伤病。医院仍然可以把健康往上抬一点，前提是余额先往下走。",
             choices = {
                 {
-                    id = "confirm_healthy", text = "进去确认一下", direction = "占用本月处理次数 / 医生让你走",
-                    result = {}, effects = {}, cost = 30,
+                    id = "confirm_healthy", text = "做一次健康恢复",
+                    direction = "健康 +35 / 占用本月处理次数",
+                    result = { "医院确认你暂时没有伤病。", "钱还是收了，健康也确实回来了一些。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                    },
+                    consumeHealthSceneAction = true,
+                    cost = 100,
                 },
             },
         },
@@ -387,38 +393,39 @@ local function MassageLocation()
             body = "师傅只碰了一下肩膀，就沉默了。这份沉默通常意味着：你活得很努力，或者坐得很歪。",
             choices = {
                 {
-                    id = "serious_massage", text = "认真按一按", direction = "压力下降 / 精力恢复",
+                    id = "serious_massage", text = "认真按一按", direction = "精力 +20 / 压力下降",
                     conditionTags = { "NECK_MOBILITY", "LOW_INTENSITY_RECOVERY" },
                     conditionNature = "helpful",
                     result = { "按摩结束了。", "压力短暂离开身体，回到了它熟悉的生活里。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -7 },
-                        { type = "STATE_DELTA", target = "liveState.energy", delta = 3 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 20 },
                     },
-                    cost = 20,
+                    cost = 50,
                 },
                 {
-                    id = "massage_sore_spots", text = "哪里痛按哪里", direction = "压力下降 / 健康小幅上升",
+                    id = "massage_sore_spots", text = "哪里痛按哪里", direction = "精力 +20 / 压力下降 / 健康小幅上升",
                     conditionTags = { "NECK_MOBILITY", "HIP_MOBILITY", "LOW_INTENSITY_RECOVERY" },
                     conditionNature = "helpful",
                     result = { "师傅处理了一些僵硬。", "剩下的问题建议通过辞职或投胎解决。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
                         { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 20 },
                     },
-                    cost = 30,
+                    cost = 50,
                 },
                 {
-                    id = "sleep_on_table", text = "趴着睡一会儿", direction = "精力上升 / 压力下降 / 训练减少",
+                    id = "sleep_on_table", text = "趴着睡一会儿", direction = "精力 +20 / 压力下降 / 训练减少",
                     conditionTags = { "SLEEP_REGULARITY", "LOW_INTENSITY_RECOVERY" },
                     conditionNature = "helpful",
                     result = { "你睡着了。", "这是本月少数真正完成的恢复项目。" },
                     effects = {
-                        { type = "STATE_DELTA", target = "liveState.energy", delta = 6 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 20 },
                         { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
                         { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
                     },
-                    cost = 20,
+                    cost = 50,
                 },
             },
         },
@@ -437,35 +444,35 @@ local function StreetStallLocation()
             body = "你本来只是路过。摊主、香味和今天受过的委屈对此持有不同意见。",
             choices = {
                 {
-                    id = "eat_everything", text = "都出来了，吃点吧", direction = "精力上升 / 压力下降 / 健康下降",
+                    id = "eat_everything", text = "都出来了，吃点吧", direction = "压力 -20 / 精力上升 / 体脂上升 / 健康下降",
                     result = { "你吃完了。", "压力得到了处理，身体收到了之后付款的账单。" },
                     effects = {
                         { type = "STATE_DELTA", target = "playerStats.bodyFat", delta = 0.4 },
                         { type = "STATE_DELTA", target = "liveState.health", delta = -2 },
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 4 },
-                        { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -20 },
                         { type = "ADD_FACT", value = "IRREGULAR_MEALS" },
                     },
-                    cost = 18,
+                    cost = 50,
                 },
                 {
-                    id = "add_egg_and_vegetables", text = "加蛋加菜", direction = "精力上升 / 压力下降",
+                    id = "add_egg_and_vegetables", text = "加蛋加菜", direction = "压力 -20 / 精力上升 / 体脂小幅上升",
                     result = { "你加了蛋和菜。", "这顿饭因此获得了面对体检报告的基本勇气。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.energy", delta = 3 },
-                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -20 },
                         { type = "STATE_DELTA", target = "playerStats.bodyFat", delta = 0.1 },
                     },
-                    cost = 12,
+                    cost = 50,
                 },
                 {
-                    id = "smell_and_leave", text = "买瓶水再走", direction = "健康小幅上升 / 压力小幅上升",
+                    id = "smell_and_leave", text = "买瓶水再走", direction = "压力 -20 / 健康小幅上升",
                     result = { "你花钱买了瓶水，然后走了。", "身体获得一点健康，灵魂失去一次机会。" },
                     effects = {
                         { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
-                        { type = "STATE_DELTA", target = "liveState.stress", delta = 1 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -20 },
                     },
-                    cost = 8,
+                    cost = 50,
                 },
             },
         },
@@ -523,22 +530,47 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 4
-        or ledger.healthLocationHandledId or ledger.settlement) then
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 5
+        or ledger.settlement) then
         return ledger.healthLocations
     end
     local live = UnifiedState.Ensure(state)
     local anomaly = FirstAnomaly(state)
-    ledger.healthLocations = {
-        LoadLocation(state, live),
-        ActivityLocation(state, ledger, live, anomaly),
-        HomeLocation(live),
-        HospitalLocation(state, anomaly),
-        MassageLocation(),
-        StreetStallLocation(),
-    }
-    ledger.healthLocationsVersion = 4
-    ledger.healthLocationHandledId = nil
+    local gymLocation = ActivityLocation(state, ledger, live, anomaly)
+    local homeLocation = HomeLocation(live)
+    local promoteGym, promotedStatus, promotedDescription = ShouldPromoteGym(
+        state, gymLocation, anomaly
+    )
+    ledger.trainingLocationEvents = { gym = gymLocation }
+    ledger.promotedTrainingLocationIds = promoteGym and { gym = true } or {}
+    local healthLocations = { LoadLocation(state, live) }
+    if promoteGym then
+        gymLocation.status = promotedStatus
+        gymLocation.description = promotedDescription or gymLocation.description
+        gymLocation.promotedToHealthScene = true
+        table.insert(healthLocations, gymLocation)
+    end
+    if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
+    table.insert(healthLocations, HospitalLocation(state, anomaly))
+    table.insert(healthLocations, MassageLocation())
+    table.insert(healthLocations, StreetStallLocation())
+    ledger.healthLocations = healthLocations
+    ledger.healthLocationsVersion = 5
+    ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
+    ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
+    if ledger.healthLocationHandledId then
+        for _, location in ipairs(ledger.healthLocations) do
+            local isHealthScene = location.id == "LOAD"
+                or location.id == "RECOVERY" or location.id == "ACTIVITY"
+            if isHealthScene then
+                if location.id == ledger.healthLocationHandledId then location.handled = true
+                else location.locked = true end
+            end
+        end
+    end
+    for _, location in ipairs(ledger.healthLocations) do
+        if ledger.serviceLocationHandledIds[location.id] then location.handled = true end
+    end
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
     return ledger.healthLocations
@@ -560,6 +592,39 @@ local function FindChoice(location, choiceId)
     end
 end
 
+local function FindTrainingLocation(ledger, trainingLocationId)
+    return ledger.trainingLocationEvents and ledger.trainingLocationEvents[trainingLocationId]
+end
+
+local function IsMonthlyHealthScene(location)
+    return location and (location.id == "LOAD"
+        or location.id == "RECOVERY" or location.id == "ACTIVITY")
+end
+
+local function CanHandleLocation(ledger, location)
+    if IsMonthlyHealthScene(location) then return ledger.healthLocationHandledId == nil end
+    return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[location.id])
+end
+
+local function ConsumeHealthSceneAction(ledger, selectedLocationId)
+    ledger.healthLocationHandledId = selectedLocationId
+    for _, other in ipairs(ledger.healthLocations or {}) do
+        if IsMonthlyHealthScene(other) and other.id ~= selectedLocationId then
+            other.locked = true
+        end
+    end
+end
+
+local function MarkLocationHandled(ledger, location)
+    location.handled = true
+    if IsMonthlyHealthScene(location) then
+        ConsumeHealthSceneAction(ledger, location.id)
+    else
+        ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
+        ledger.serviceLocationHandledIds[location.id] = true
+    end
+end
+
 local function CaptureChanges(ledger, startIndex)
     local labels = {
         ["liveState.health"] = "健康", ["liveState.energy"] = "精力", ["liveState.stress"] = "压力",
@@ -578,11 +643,32 @@ end
 
 function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local ledger = state.currentLedger
-    if not ledger or ledger.settlement or ledger.healthLocationHandledId then return nil end
+    if not ledger or ledger.settlement then return nil end
+    if locationId == "HOSPITAL" then
+        local hospitalActionIds = {
+            diagnose_anomalies = true,
+            treat_random_anomaly = true,
+            treat_acute_illness = true,
+            confirm_healthy = true,
+        }
+        if hospitalActionIds[choiceId] then
+            local desiredChoiceId = "confirm_healthy"
+            if state.activeIllness then
+                desiredChoiceId = "treat_acute_illness"
+            elseif next(state.activeAnomalies or {}) then
+                desiredChoiceId = HasUndiagnosedAnomaly(state)
+                    and "diagnose_anomalies" or "treat_random_anomaly"
+            end
+            if choiceId ~= desiredChoiceId then choiceId = desiredChoiceId end
+            ledger.healthLocations = nil
+        end
+    end
     HealthLocationEngine.GenerateMonth(state, ledger)
     local location = FindLocation(ledger, locationId)
+    if not location or not CanHandleLocation(ledger, location) then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
+    if choice.consumeHealthSceneAction and ledger.healthLocationHandledId then return nil end
     if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return nil end
 
     local balanceBefore = EconomySystem.Balance(state)
@@ -591,24 +677,6 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             state, ledger, choice.cost,
             "health_location_cost:" .. locationId .. ":" .. choiceId
         )
-    end
-
-    if location.name == "医院"
-        and not state.activeIllness
-        and not next(state.activeAnomalies or {}) then
-        location.handled = true
-        location.selectedChoiceId = choiceId
-        location.result = {
-            text = { "医生确认你现在身体无碍。", "没病就走，后面还有人真的需要这个位置。" },
-            changes = choice.cost and {
-                { label = "余额", delta = -choice.cost },
-            } or {},
-        }
-        ledger.healthLocationHandledId = locationId
-        for _, other in ipairs(ledger.healthLocations) do
-            if other.id ~= locationId then other.locked = true end
-        end
-        return location.result
     end
 
     local beforeCount = #(ledger.statChanges or {}) + 1
@@ -621,8 +689,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             interactionNpcIds[effect.npcId] = true
         end
     end
-    local anomalyBefore = choice.targetAnomalyId
-        and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
+    local selectedAnomalyId = choice.targetAnomalyId
+    local selectedAnomaly = selectedAnomalyId and state.activeAnomalies[selectedAnomalyId] or nil
+    if choice.reduceRandomAnomaly then
+        selectedAnomalyId, selectedAnomaly = RandomAnomaly(state)
+    end
+    local anomalyBefore = selectedAnomaly and {
+        id = selectedAnomalyId,
+        part = selectedAnomaly.part or selectedAnomalyId,
+        level = selectedAnomaly.level or 1,
+    } or FirstAnomaly(state)
     local live = UnifiedState.Ensure(state)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     local effectLocationId = location.name == "医院" and "hospital" or locationId
@@ -693,10 +769,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         state.activeIllness = nil
         treatedIllness = true
     end
-    if choice.reduceAnomaly then
-        local anomaly = choice.targetAnomalyId
-            and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
-        local anomalyId = choice.targetAnomalyId or (anomaly and anomaly.id)
+    if choice.reduceAnomaly or choice.reduceRandomAnomaly then
+        local anomalyId = selectedAnomalyId or (anomalyBefore and anomalyBefore.id)
+        local anomaly = anomalyId and state.activeAnomalies[anomalyId] or nil
         if anomaly and anomalyId then
             UnifiedState.AdjustAnomaly(
                 state, ledger, "health_location:hospital", anomalyId,
@@ -710,8 +785,10 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
 
-    ledger.healthLocationHandledId = locationId
-    location.handled = true
+    MarkLocationHandled(ledger, location)
+    if choice.consumeHealthSceneAction then
+        ConsumeHealthSceneAction(ledger, location.id)
+    end
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
     local balanceAfter = EconomySystem.Balance(state)
@@ -727,12 +804,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             table.insert(changes, { label = npc.name .. "关系", delta = relationAfter - relationBefore })
         end
     end
-    local anomalyAfter = choice.targetAnomalyId
-        and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
-    if anomalyBefore and choice.reduceAnomaly and #changes < 3 then
+    local anomalyAfter = nil
+    if selectedAnomalyId then
+        anomalyAfter = state.activeAnomalies[selectedAnomalyId]
+    else
+        anomalyAfter = FirstAnomaly(state)
+    end
+    if anomalyBefore and (choice.reduceAnomaly or choice.reduceRandomAnomaly)
+        and #changes < 3 then
         table.insert(changes, {
             label = anomalyBefore.part .. "异常",
-            text = anomalyAfter and "有所缓解" or "已解除",
+            text = anomalyAfter and "等级 -1" or "已解除",
         })
     end
     if diagnosedNow and #changes < 3 then
@@ -752,9 +834,82 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         } or CopyList(choice.result),
         changes = changes,
     }
-    for _, other in ipairs(ledger.healthLocations) do
-        if other.id ~= locationId then other.locked = true end
+    return location.result
+end
+
+function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId, choiceId)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement then return nil end
+    HealthLocationEngine.GenerateMonth(state, ledger)
+    if ledger.promotedTrainingLocationIds
+        and ledger.promotedTrainingLocationIds[trainingLocationId] then return nil end
+    ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
+    if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
+    local location = FindTrainingLocation(ledger, trainingLocationId)
+    local choice = location and FindChoice(location, choiceId)
+    if not choice then return nil end
+
+    local beforeCount = #(ledger.statChanges or {}) + 1
+    local npcTrustBefore = {}
+    local interactionNpcIds = {}
+    for _, effect in ipairs(choice.effects or {}) do
+        if effect.npcId then
+            local npcState = NpcRelationshipService.EnsureState(state, effect.npcId)
+            npcTrustBefore[effect.npcId] = npcState and npcState.trust or 0
+            interactionNpcIds[effect.npcId] = true
+        end
     end
+    local live = UnifiedState.Ensure(state)
+    local before = { health = live.health, energy = live.energy, stress = live.stress }
+    local sourceId = "training_location:" .. trainingLocationId .. ":" .. choiceId
+    EffectExecutor.ApplyAll(choice.effects, state, ledger, sourceId)
+    if not next(interactionNpcIds)
+        and NpcEncounterService.CanAppear(state, "lin_wen", trainingLocationId) then
+        NpcRelationshipService.RecordEncounter(state, "lin_wen", { awarenessStage = "SEEN" })
+        ledger.npcEncounterResult = {
+            intensity = "PRESENCE", npcIds = { "lin_wen" }, locationId = trainingLocationId,
+        }
+    end
+    for npcId in pairs(interactionNpcIds) do
+        NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
+        ledger.npcEncounterResult = ledger.npcEncounterResult or {
+            intensity = "SHORT", npcIds = {}, locationId = trainingLocationId,
+        }
+        table.insert(ledger.npcEncounterResult.npcIds, npcId)
+    end
+    if choice.highIntensity and before.energy < 30 then
+        OccupationalConditionSystem.AddAggravation(state, ledger, 2, sourceId .. ":exhausted")
+    else
+        OccupationalConditionSystem.ApplyTags(
+            state, ledger, sourceId,
+            CopyList(choice.conditionTags), choice.conditionNature
+        )
+    end
+    if choice.highIntensity then ledger.heavyTraining = true end
+    if before.energy <= 0 then
+        UnifiedState.ApplyIllness(state, ledger, sourceId .. ":zero_energy_training")
+    end
+    UnifiedState.RecordStateSnapshot(state, ledger, sourceId, choiceId, before)
+
+    ledger.trainingLocationHandledIds[trainingLocationId] = true
+    location.handled = true
+    location.selectedChoiceId = choiceId
+    local changes = CaptureChanges(ledger, beforeCount)
+    for npcId, relationBefore in pairs(npcTrustBefore) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        local relationAfter = npcState and npcState.trust or relationBefore
+        local npc = NpcData.Get(npcId)
+        if relationAfter ~= relationBefore and npc and #changes < 3 then
+            table.insert(changes, {
+                label = npc.name .. "关系", delta = relationAfter - relationBefore,
+            })
+        end
+    end
+    local updatedLive = UnifiedState.Ensure(state)
+    ledger.context = ledger.context or {}
+    ledger.context.sleepQuality = updatedLive.energy
+    ledger.context.recoveryCondition = updatedLive.health
+    location.result = { text = CopyList(choice.result), changes = changes }
     return location.result
 end
 
@@ -785,8 +940,7 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
         locationId = location.trainingLocationId or locationId,
         eventId = event.id,
     }
-    ledger.healthLocationHandledId = locationId
-    location.handled = true
+    MarkLocationHandled(ledger, location)
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
     local changes = {}
@@ -799,10 +953,13 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
         text = CopyList(selected.resultText),
         changes = changes,
     }
-    for _, other in ipairs(ledger.healthLocations) do
-        if other.id ~= locationId then other.locked = true end
-    end
     return location.result
+end
+
+function HealthLocationEngine.IsServiceAvailable(state, locationId)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement then return false end
+    return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[locationId])
 end
 
 function HealthLocationEngine.SettleUnprocessed(state, ledger)

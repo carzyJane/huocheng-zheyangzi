@@ -84,7 +84,11 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function OpenLocation(location)
-        if ledger.healthLocationHandledId or location.locked or location.handled then
+        if location.handled then
+            ShowNotice("这个地点本月已经处理过一次。生活可以重复，按钮先不。", "本月已处理")
+            return
+        end
+        if location.locked then
             ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
             return
         end
@@ -190,6 +194,7 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function OpenTrainingLocation(location)
+        trainingModal:SetTitle(location.title)
         trainingContent:ClearChildren()
         trainingContent:AddChild(UI.Panel {
             width = "100%",
@@ -232,11 +237,87 @@ function LocationPage.Build(state, callbacks)
             onOpenNpc = callbacks.onOpenNpc,
             onUnknownNpc = OnUnknownNpc,
         })
-        trainingContent:AddChild(Label(
-            "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
-            { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
-        ))
-        trainingModal:SetTitle(location.title)
+        if location.expectedVisits then
+            trainingContent:AddChild(Label("本月预计到店　" .. location.expectedVisits, {
+                fontSize = 11,
+                fontColor = Theme.text,
+            }))
+        end
+        if location.trainingPlan then
+            trainingContent:AddChild(Label("当前训练计划　" .. location.trainingPlan, {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
+        end
+        if location.currentStatus then
+            trainingContent:AddChild(Label("当前场地状态　" .. location.currentStatus, {
+                fontSize = 10,
+                fontColor = Theme.info,
+            }))
+        end
+        local function ShowTrainingResult(result)
+            trainingContent:ClearChildren()
+            trainingContent:AddChild(Label("本月训练地点处理结果", {
+                fontSize = 10, fontColor = Theme.info,
+            }))
+            for _, line in ipairs(result.text or {}) do
+                trainingContent:AddChild(Label(line, {
+                    fontSize = 13, whiteSpace = "normal",
+                }))
+            end
+            for _, change in ipairs(result.changes or {}) do
+                trainingContent:AddChild(Label(ChangeText(change), {
+                    fontSize = 11, fontColor = Theme.muted,
+                }))
+            end
+            trainingModal:SetTitle(location.title .. " / 本月已处理")
+        end
+        if location.handled and location.result then
+            ShowTrainingResult(location.result)
+        elseif location.event then
+            trainingContent:AddChild(Label(location.event.title, { fontSize = 14 }))
+            trainingContent:AddChild(Label(location.event.body, {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
+            for _, choice in ipairs(location.event.choices or {}) do
+                local trainingChoice = choice
+                trainingContent:AddChild(UI.Button {
+                    width = "100%",
+                    height = "auto",
+                    minHeight = 48,
+                    paddingHorizontal = 10,
+                    paddingVertical = 9,
+                    gap = 4,
+                    alignItems = "stretch",
+                    borderWidth = 1,
+                    borderColor = Theme.lineStrong,
+                    borderRadius = 0,
+                    backgroundColor = Theme.surface,
+                    hoverBackgroundColor = Theme.surfaceRaised,
+                    pressedBackgroundColor = Theme.backgroundSecondary,
+                    onClick = function()
+                        local result = callbacks.onResolveTrainingLocation(
+                            location.id, trainingChoice.id
+                        )
+                        if result then ShowTrainingResult(result) end
+                    end,
+                    children = {
+                        Label("□  " .. trainingChoice.text, { fontSize = 12 }),
+                        Label("可能方向：" .. (trainingChoice.direction or "训练变化"), {
+                            fontSize = 9, fontColor = Theme.muted,
+                        }),
+                    },
+                })
+            end
+        else
+            trainingContent:AddChild(Label(
+                "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
+                { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
+            ))
+        end
         trainingModal:Open()
     end
 
@@ -291,13 +372,19 @@ function LocationPage.Build(state, callbacks)
         showCloseButton = true,
         borderRadius = 0,
         contentPadding = { 16, 18, 16, 18 },
+        onClose = function() callbacks.onRefresh() end,
         children = { trainingContent },
     }
 
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local function InteractionState(location)
         local handled = location.handled == true
-        local locked = (ledger.healthLocationHandledId and not handled) or (monthClosed and not handled)
+        local isHealthScene = location.id == "LOAD"
+            or location.id == "RECOVERY" or location.id == "ACTIVITY"
+        local locked = monthClosed and not handled
+        if isHealthScene and ledger.healthLocationHandledId and not handled then locked = true end
+        if location.consumesHealthSceneAction
+            and ledger.healthLocationHandledId and not handled then locked = true end
         local actionText = handled and "本月已处理" or (locked and "本月未处理" or "进入处理  →")
         return handled, locked, actionText
     end
@@ -344,6 +431,7 @@ function LocationPage.Build(state, callbacks)
     local unlockedTraining = {}
     local lockedTraining = {}
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
+        if monthClosed and location.status ~= "locked" then location.status = "unavailable" end
         if location.status == "locked" then
             table.insert(lockedTraining, location)
         elseif not monthlyTrainingLocationIds[location.id] then
