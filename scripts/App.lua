@@ -167,6 +167,16 @@ local function Render()
             end
             return result
         end,
+        onResolveNpcLocationEvent = function(locationId, eventId, choiceId)
+            local result = HealthLocationEngine.ResolveNpcIntro(
+                state_, locationId, eventId, choiceId
+            )
+            if result then
+                SyncSceneObservationState()
+                Save()
+            end
+            return result
+        end,
         onPurchaseVendingItem = function(itemId)
             local result = EconomySystem.PurchaseVending(state_, state_.currentLedger, itemId)
             if result and result.ok then Save() end

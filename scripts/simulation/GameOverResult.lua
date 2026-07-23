@@ -1,6 +1,7 @@
 local UnifiedState = require("core.UnifiedState")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcProfileService = require("simulation.NpcProfileService")
 
 local GameOverResult = {}
 
@@ -136,6 +137,7 @@ local function BuildNpcComments(state, context, related)
     local result = {}
     local subject = SubjectFor(state)
     for _, entry in ipairs(related) do
+        local profileFields = NpcProfileService.UnlockedFields(state, entry.config.id)
         local matched = {}
         for _, item in ipairs(entry.config.endingComments or {}) do
             if MatchesComment(item, context, entry.relationship) then table.insert(matched, item) end
@@ -147,7 +149,8 @@ local function BuildNpcComments(state, context, related)
         table.insert(result, {
             npcId = entry.config.id,
             npcName = entry.config.name,
-            npcRoleLabel = entry.config.subtitle or entry.config.identity,
+            npcRoleLabel = profileFields.occupation or profileFields.trainingIdentity
+                or profileFields.publicIdentity or "健身房认识的人",
             avatar = entry.config.portrait or entry.config.avatarText,
             comment = ReplaceSubject(selected.text, subject),
             commentId = selected.id,

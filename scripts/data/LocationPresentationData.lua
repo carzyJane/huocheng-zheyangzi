@@ -116,16 +116,25 @@ function LocationPresentationData.ResolveNpc(state, npcId, featured)
     local relation = state.npcStates and state.npcStates[npcId]
         or state.npcRelations and state.npcRelations[npcId]
     local profile = NpcPresentationData.Get(state, npcId)
-    local heard = relation and relation.heardAbout or ToSet(state.heardNpcIds)[npcId] == true
-    local previewState = relation and relation.discovered and profile and "known"
-        or (heard and "heard" or "unknown")
+    local awareness = relation and relation.awarenessStage
+        or (ToSet(state.heardNpcIds)[npcId] and "HEARD_ABOUT" or "UNKNOWN")
+    local knownAwareness = awareness == "INTRODUCED" or awareness == "FAMILIAR"
+        or awareness == "TRUSTED" or awareness == "CLOSE"
+    local previewState = knownAwareness and "known" or nil
+    if not previewState then
+        previewState = awareness == "SEEN" and "seen"
+            or (awareness == "HEARD_ABOUT" and "heard" or "unknown")
+    end
+    local npc = NpcData.Get(npcId)
     return {
         npcId = npcId,
         state = previewState,
         featured = featured == true,
         name = previewState == "known" and profile and profile.name or nil,
-        avatar = profile and profile.avatar,
+        avatar = previewState == "known" and profile and profile.avatar or nil,
         avatarText = profile and profile.avatarText,
+        description = previewState == "seen" and npc and npc.seenDescription
+            or (previewState ~= "known" and npc and npc.unknownDescription or nil),
         temporarilyUnavailable = relation and relation.temporarilyUnavailable == true,
         permanentlyGone = relation and relation.permanentlyGone == true,
     }

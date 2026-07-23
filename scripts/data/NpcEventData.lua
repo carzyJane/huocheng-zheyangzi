@@ -14,8 +14,44 @@ end
 
 NpcEventData.Events = {
     {
+        id = "linwen_intro_small_plate",
+        kind = "RESPONSE",
+        category = "npc",
+        type = "INTRO",
+        occupiesMajorSlot = false,
+        priority = 100,
+        title = "少了半公斤",
+        body = "你刚准备开始训练，附近一位年长女性正在逐个翻找杠铃片。她看起来不像在找器材，倒像在排查一桩已经拖了三年的旧案。\n\n她抬头问你：\n“你刚才看见半公斤的小片了吗？”",
+        npcIds = { "lin_wen" },
+        locationIds = { "gym", "commercial_gym" },
+        earliestMonth = 1,
+        preferredMonth = 1,
+        expireMonth = 120,
+        canDefer = true,
+        storyStage = 0,
+        conditions = { introCompleted = false },
+        choices = {
+            LinWenChoice("linwen_intro_help", "帮她一起找", 10, {
+                "你陪她把附近的杠铃片翻了一遍。半公斤的小片最后躺在长凳下面。",
+                "她说：‘林稳。’你愣了一下。‘名字。免得下次还叫我阿姨。’",
+            }, "met_lin_wen_while_searching", "RELATIONSHIP"),
+            LinWenChoice("linwen_intro_point", "指向压在手机支架下面的小片", 14, {
+                "你指了指手机支架。失踪的半公斤正承担着稳定拍摄画面的重要工作。",
+                "她把小片抽出来：‘林稳。名字。下次别再用阿姨代称。’",
+            }, "found_half_kilo_plate", "RELATIONSHIP"),
+            LinWenChoice("linwen_intro_dismiss", "说半公斤应该不影响训练", -4, {
+                "她看了看你，又看了看杠铃。‘数字不大，不代表可以不算。’",
+                "走开前她补了一句：‘林稳。名字。’",
+            }, "dismissed_half_kilo_plate", "RELATIONSHIP"),
+            LinWenChoice("linwen_intro_ignore", "假装没有听见", -8, {
+                "你研究起一台并不需要研究的器械。她最终自己找到了那片半公斤。",
+                "经过你身边时她说：‘林稳。下次装没听见以前，至少先记住名字。’",
+            }, "ignored_first_greeting", "RELATIONSHIP"),
+        },
+    },
+    {
         id = "lin_wen_small_plate", month = 2, title = "最小的杠铃片",
-        body = "一位退休阿姨请你递一下最小的杠铃片。她训练结束后，又把它单独擦了一遍。",
+        body = "林稳请你递一下最小的杠铃片。她训练结束后，又把它单独擦了一遍。",
         choices = {
             LinWenChoice("lin_wen_help", "帮她把片放好", 15, { "你帮她放好了杠铃片。", "她说，人最后都是输在嫌小。" }, "helped_find_small_plate"),
             LinWenChoice("lin_wen_ignore", "继续自己的训练", 2, { "你继续完成自己的训练。", "她独自把最小的片擦干净。" }, "watched_small_plate"),
@@ -23,7 +59,7 @@ NpcEventData.Events = {
     },
     {
         id = "lin_wen_commands", month = 4, title = "比赛口令",
-        body = "她纠正了旁边人的装片顺序，又准确说出了比赛口令。普通退休阿姨的知识范围出现了可疑扩张。",
+        body = "她纠正了旁边人的装片顺序，又准确说出了比赛口令。普通健身房常客的知识范围出现了可疑扩张。",
         choices = {
             LinWenChoice("lin_wen_ask", "问她以前是否比赛", 15, { "你问了她以前的训练。", "她只回答：以前也举过一点。" }, "asked_about_competing"),
             LinWenChoice("lin_wen_no_probe", "不继续追问", 12, { "你没有追问。", "她对此表现出明显的放松。" }, "respected_commands_silence"),
@@ -67,7 +103,8 @@ NpcEventData.Events = {
     },
 }
 
-for index, event in ipairs(NpcEventData.Events) do
+for index = 2, #NpcEventData.Events do
+    local event = NpcEventData.Events[index]
     event.kind = "RESPONSE"
     event.category = "npc"
     event.type = "STORY"
@@ -78,10 +115,11 @@ for index, event in ipairs(NpcEventData.Events) do
     event.expireMonth = event.month + 3
     event.priority = 40
     event.canDefer = true
-    event.storyStage = index
+    event.storyStage = index - 1
     event.conditions = {
-        discoveredNpc = true,
-        requiredEvents = index > 1 and { NpcEventData.Events[index - 1].id } or {},
+        introCompleted = true,
+        requiredEvents = index == 2 and { "linwen_intro_small_plate" }
+            or { NpcEventData.Events[index - 1].id },
         excludedEvents = {},
     }
     if event.id == "lin_wen_record" then event.revealedFlags = { revealedRecord = true } end

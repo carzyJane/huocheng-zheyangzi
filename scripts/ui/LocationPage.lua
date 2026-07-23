@@ -53,6 +53,8 @@ function LocationPage.Build(state, callbacks)
     local function OnUnknownNpc(kind)
         if kind == "heard" then
             ShowNotice("有人在这里反复提到此人。你听说过，但还没有真正见过。", "听说过的人")
+        elseif kind == "seen" then
+            ShowNotice("你似乎见过此人几次，但你们还没有正式认识。", "见过的人")
         else
             ShowNotice("你暂时无法从这团像素中确认来者是谁。", "暂时无法确认")
         end
@@ -86,15 +88,7 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
             return
         end
-        eventModal:SetTitle(location.name)
-        eventContent:ClearChildren()
-        eventContent:AddChild(Label(location.event.title, { fontSize = 16 }))
-        eventContent:AddChild(Label(location.event.body, {
-            fontSize = 12,
-            fontColor = Theme.muted,
-            whiteSpace = "normal",
-        }))
-        for _, choice in ipairs(location.event.choices or {}) do
+        local function AddChoiceButton(choice, onResolve)
             local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
             local choiceTitle = "□  " .. choice.text
             if choice.cost then choiceTitle = choiceTitle .. "　" .. tostring(choice.cost) end
@@ -116,16 +110,79 @@ function LocationPage.Build(state, callbacks)
                 disabled = not affordable,
                 opacity = affordable and 1 or 0.62,
                 onClick = affordable and function()
-                    local result = callbacks.onResolveHealthLocation(location.id, choice.id)
+                    local result = onResolve(choice.id)
                     if result then ShowResult(location, result) end
                 end or nil,
                 children = {
                     Label(choiceTitle, { fontSize = 13 }),
-                    Label("可能方向：" .. choice.direction, { fontSize = 9, fontColor = Theme.muted }),
+                    Label("可能方向：" .. (choice.direction or "关系变化"), {
+                        fontSize = 9, fontColor = Theme.muted,
+                    }),
                     not affordable and Label("余额不足。身体维护暂不支持赊账。", {
                         fontSize = 9,
                         fontColor = Theme.accentDark,
                     }) or nil,
+                },
+            })
+        end
+
+        local function ShowNpcIntro(event)
+            eventModal:SetTitle(location.name .. " / 初次相遇")
+            eventContent:ClearChildren()
+            eventContent:AddChild(Label(event.title, { fontSize = 16 }))
+            eventContent:AddChild(Label(event.body, {
+                fontSize = 12,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
+            for _, choice in ipairs(event.choices or {}) do
+                AddChoiceButton(choice, function(choiceId)
+                    return callbacks.onResolveNpcLocationEvent(location.id, event.id, choiceId)
+                end)
+            end
+        end
+
+        eventModal:SetTitle(location.name)
+        eventContent:ClearChildren()
+        eventContent:AddChild(Label(location.event.title, { fontSize = 16 }))
+        eventContent:AddChild(Label(location.event.body, {
+            fontSize = 12,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+        }))
+        for _, choice in ipairs(location.event.choices or {}) do
+            AddChoiceButton(choice, function(choiceId)
+                return callbacks.onResolveHealthLocation(location.id, choiceId)
+            end)
+        end
+        if location.npcIntroEvent then
+            eventContent:AddChild(UI.Panel {
+                width = "100%",
+                marginTop = 4,
+                paddingHorizontal = 11,
+                paddingVertical = 10,
+                gap = 7,
+                backgroundColor = Theme.backgroundSecondary,
+                borderLeftWidth = 3,
+                borderLeftColor = Theme.accentDark,
+                children = {
+                    Label(location.npcIntroPrompt or "附近似乎发生了什么。", {
+                        fontSize = 11,
+                        fontColor = Theme.text,
+                        whiteSpace = "normal",
+                    }),
+                    UI.Button {
+                        text = "看看发生了什么  →",
+                        width = "100%",
+                        height = 34,
+                        fontSize = 10,
+                        backgroundColor = Theme.surface,
+                        textColor = Theme.text,
+                        borderWidth = 1,
+                        borderColor = Theme.lineStrong,
+                        borderRadius = 0,
+                        onClick = function() ShowNpcIntro(location.npcIntroEvent) end,
+                    },
                 },
             })
         end

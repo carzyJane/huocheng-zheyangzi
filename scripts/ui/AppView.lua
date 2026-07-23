@@ -14,8 +14,8 @@ local EconomySystem = require("simulation.EconomySystem")
 local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
 local NpcPresentationData = require("data.NpcPresentationData")
-local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 
@@ -1000,6 +1000,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         if not config or not npcRelation then return BuildRelationsTab() end
         local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
         local currentNpcState = npcRelation.currentState or "暂无新的观察记录。"
+        local fields = NpcProfileService.UnlockedFields(state, npcId)
+        local relationshipLabel = NpcRelationshipService.RelationshipLabel(state, npcId)
+        local showArchiveCode = NpcRelationshipService.AwarenessAtLeast(npcRelation, "FAMILIAR")
         local availability = npcRelation.permanentlyGone and "已永久离开"
             or (npcRelation.temporarilyUnavailable and "最近没有出现" or "仍可遇见")
         local children = {
@@ -1012,7 +1015,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 borderBottomColor = Theme.line,
                 children = {
                     Label("< 返回关系列表", { flexGrow = 1, fontSize = 11, fontColor = Theme.info }),
-                    Label(config.code, { fontSize = 10, fontColor = Theme.muted }),
+                    Label(showArchiveCode and config.code or "刚刚认识", {
+                        fontSize = 10, fontColor = Theme.muted,
+                    }),
                 },
                 onClick = function(self) callbacks.onCloseNpc() end,
             },
@@ -1027,14 +1032,30 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 },
             },
             Label(config.subtitle, { fontSize = 11, fontColor = Theme.muted }),
-            FieldRow("身份说明", config.identity),
-            FieldRow("通常出现", config.schedule),
-            FieldRow("当前关系", NpcData.StageLabel(npcId, npcRelation.stage)),
-            FieldRow("出现状态", availability),
-            IconCaption(PixelIcon.Paths.clock, "最近观察"),
-            Label(currentNpcState, { fontSize = 13 }),
-            IconCaption(PixelIcon.Paths.clip, "共同记录"),
         }
+        if fields.trainingIdentity then
+            table.insert(children, FieldRow("身份说明", fields.trainingIdentity))
+        end
+        if fields.schedule then
+            table.insert(children, FieldRow("通常出现", fields.schedule))
+        end
+        local knownIdentity = {}
+        if fields.age then table.insert(knownIdentity, fields.age) end
+        if fields.occupation then table.insert(knownIdentity, fields.occupation) end
+        if #knownIdentity > 0 then
+            table.insert(children, FieldRow("已知身份", table.concat(knownIdentity, "，")))
+        end
+        if fields.competition then
+            table.insert(children, FieldRow("已知经历", fields.competition))
+        end
+        if fields.record then
+            table.insert(children, FieldRow("重要记录", fields.record, Theme.success))
+        end
+        table.insert(children, FieldRow("当前关系", relationshipLabel))
+        table.insert(children, FieldRow("出现状态", availability))
+        table.insert(children, IconCaption(PixelIcon.Paths.clock, "最近观察"))
+        table.insert(children, Label(currentNpcState, { fontSize = 13 }))
+        table.insert(children, IconCaption(PixelIcon.Paths.clip, "共同记录"))
         for _, experience in ipairs(sharedExperiences) do
             table.insert(children, Label("· " .. experience.text, { fontSize = 12, fontColor = Theme.muted }))
         end
@@ -1043,7 +1064,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         end
         local revealed = {}
         for flag, value in pairs(npcRelation.revealedFlags or {}) do
-            if value then table.insert(revealed, flag == "revealedRecord" and "三项全国纪录" or flag) end
+            if value and flag ~= "revealedRecord" then table.insert(revealed, flag) end
         end
         if #revealed > 0 then
             table.insert(children, IconCaption(PixelIcon.Paths.ribbon, "已解锁资料"))
@@ -1052,16 +1073,19 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         if npcRelation.relationshipResult then
             table.insert(children, FieldRow("关系结果", npcRelation.relationshipResult, Theme.success))
         end
-        return ProfileComponents.ModuleCard("人物关系", config.code, children)
+        return ProfileComponents.ModuleCard(
+            "人物关系", showArchiveCode and config.code or "刚刚认识", children
+        )
     end
 
     BuildRelationsTab = function()
         local children = {}
-        for _, npcId in ipairs(NpcPresentationData.KnownIds(state)) do
+        local knownNpcIds = NpcPresentationData.KnownIds(state)
+        for _, npcId in ipairs(knownNpcIds) do
             local config = NpcPresentationData.Get(state, npcId)
             local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
             local monthsSinceLastSeen = npcRelation.monthsSinceLastSeen or 0
-            local relationText = NpcData.StageLabel(npcId, npcRelation.stage)
+            local relationText = NpcRelationshipService.RelationshipLabel(state, npcId)
             local recentText = npcRelation.permanentlyGone and "已永久离开"
                 or (npcRelation.temporarilyUnavailable and "最近没有出现")
                 or (monthsSinceLastSeen == 0 and "本月有记录"
@@ -1104,7 +1128,26 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 onClick = function(self) callbacks.onOpenNpc(npcId) end,
             })
         end
-        return ProfileComponents.ModuleCard("人物关系", "已认识 " .. tostring(#children) .. " 人", children)
+        if #children == 0 then
+            table.insert(children, UI.Panel {
+                width = "100%",
+                paddingVertical = 22,
+                alignItems = "center",
+                gap = 6,
+                children = {
+                    Label("还没有正式认识的人。", { fontSize = 13 }),
+                    Label("地点里出现的问号，不算系统替你交过朋友。", {
+                        fontSize = 10,
+                        fontColor = Theme.muted,
+                        whiteSpace = "normal",
+                        textAlign = "center",
+                    }),
+                },
+            })
+        end
+        return ProfileComponents.ModuleCard(
+            "人物关系", "已认识 " .. tostring(#knownNpcIds) .. " 人", children
+        )
     end
 
     local function BuildRecordsTab()
@@ -1202,7 +1245,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         gap = 10,
         children = profileContent,
     }
-    if state.profileNpcId and NpcPresentationData.Get(state, state.profileNpcId) then
+    if state.profileNpcId
+        and NpcRelationshipService.IsIntroduced(state, state.profileNpcId)
+        and NpcPresentationData.Get(state, state.profileNpcId) then
         SetActiveTab("RELATIONS")
         contentPanel:ClearChildren()
         contentPanel:AddChild(BuildNpcDetail())

@@ -38,12 +38,37 @@ NpcData.Npcs = {
         identity = "61 岁，退休物理教师",
         subtitle = "退休物理老师 / 长期训练者",
         description = "经常独自训练的年长女性。",
+        unknownDescription = "一位训练时间很固定的年长女性",
+        seenDescription = "你似乎见过她几次，她总在检查最小的杠铃片",
         defaultStateText = "她总是先热身很久，再轻轻拍三下杠铃。",
         schedule = "周二、周五",
         homeLocations = { "gym", "commercial_gym", "strength_gym" },
         relationshipStages = LIN_WEN_STAGES,
+        profileFields = {
+            publicIdentity = {
+                value = "健身房常客", requiredAwareness = "INTRODUCED",
+            },
+            trainingIdentity = {
+                value = "似乎长期进行力量训练", requiredAwareness = "FAMILIAR",
+            },
+            schedule = {
+                value = "周二、周五附近", requiredAwareness = "FAMILIAR",
+            },
+            age = {
+                value = "61 岁", requiredStage = "TRUSTED",
+            },
+            occupation = {
+                value = "退休物理教师", requiredEvent = "lin_wen_record",
+            },
+            competition = {
+                value = "过去参加过正式力量举比赛", requiredEvent = "lin_wen_record",
+            },
+            record = {
+                value = "曾保持对应级别全国纪录", requiredFlag = "revealedRecord",
+            },
+        },
         eventPools = {
-            intro = {}, common = {}, story = {
+            intro = { "linwen_intro_small_plate" }, common = {}, story = {
                 "lin_wen_small_plate", "lin_wen_commands", "lin_wen_heavy_set",
                 "lin_wen_record", "lin_wen_last_meet", "lin_wen_key",
             }, cross = {}, deep = {}, final = {},

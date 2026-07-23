@@ -15,6 +15,14 @@ local function ConditionsMet(state, event)
     local conditions = event.conditions or {}
     local npcState = PrimaryState(state, event)
     if not npcState or npcState.permanentlyGone or npcState.temporarilyUnavailable then return false end
+    if conditions.introCompleted ~= nil
+        and npcState.introCompleted ~= conditions.introCompleted then return false end
+    if event.type ~= "INTRO" then
+        for _, npcId in ipairs(event.npcIds or {}) do
+            local participantState = NpcRelationshipService.EnsureState(state, npcId)
+            if not participantState or not participantState.introCompleted then return false end
+        end
+    end
     if conditions.discoveredNpc and not npcState.discovered then return false end
     if npcState.trust < (conditions.minTrust or -100) then return false end
     if npcState.storyStage < (conditions.minStoryStage or 0) then return false end
@@ -147,11 +155,32 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
     return candidates[1]
 end
 
+function NpcEventService.SelectIntroEvent(state, npcId, locationId)
+    for _, event in ipairs(NpcEventData.Events) do
+        local belongsToNpc = false
+        for _, configuredNpcId in ipairs(event.npcIds or {}) do
+            if configuredNpcId == npcId then belongsToNpc = true break end
+        end
+        local belongsToLocation = false
+        for _, configuredLocationId in ipairs(event.locationIds or {}) do
+            if configuredLocationId == locationId then belongsToLocation = true break end
+        end
+        if event.type == "INTRO" and belongsToNpc and belongsToLocation
+            and not IsCompleted(state, event) and ConditionsMet(state, event) then
+            return event
+        end
+    end
+    return nil
+end
+
 function NpcEventService.ResolveEvent(state, event)
     if not event or not event.npcIds then return end
     state.npcCompletedEvents = state.npcCompletedEvents or {}
     if not event.repeatable then state.npcCompletedEvents[event.id] = true end
     for _, npcId in ipairs(event.npcIds) do
+        if event.type == "INTRO" then
+            NpcRelationshipService.CompleteIntroduction(state, npcId)
+        end
         local npcState = NpcRelationshipService.RecordInteraction(state, npcId, {
             count = 1, checkEventUnlocks = false,
         })
@@ -171,6 +200,7 @@ end
 NpcEventService.queueDueEvents = NpcEventService.QueueDueEvents
 NpcEventService.selectStoryEvent = NpcEventService.SelectStoryEvent
 NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
+NpcEventService.selectIntroEvent = NpcEventService.SelectIntroEvent
 NpcEventService.resolveEvent = NpcEventService.ResolveEvent
 
 return NpcEventService

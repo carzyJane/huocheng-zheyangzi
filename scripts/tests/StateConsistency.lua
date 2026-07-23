@@ -22,10 +22,12 @@ local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
 local LocationPresentationData = require("data.LocationPresentationData")
 local NpcData = require("data.NpcData")
+local NpcPresentationData = require("data.NpcPresentationData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcLifecycleService = require("simulation.NpcLifecycleService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcEventService = require("simulation.NpcEventService")
+local NpcProfileService = require("simulation.NpcProfileService")
 local PixelIconData = require("data.PixelIconData")
 
 local StateConsistency = {}
@@ -50,6 +52,11 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    local function CompleteLinWenIntro(state)
+        local intro = NpcEventService.Get("linwen_intro_small_plate")
+        NpcEventService.ResolveEvent(state, intro)
+        return NpcRelationshipService.EnsureState(state, "lin_wen")
+    end
     local function AssertCharacter(liveState, expected, options)
         options = options or {}
         local characterState = {
@@ -331,6 +338,9 @@ function StateConsistency.Run()
     assert(migratedNpcState.npcStates == migratedNpcState.npcRelations)
     assert(migratedNpcState.npcStates.lin_wen.trust == 62)
     assert(migratedNpcState.npcStates.lin_wen.revealedFlags.revealedRecord)
+    assert(migratedNpcState.npcStates.lin_wen.introCompleted)
+    assert(migratedNpcState.npcStates.lin_wen.awarenessStage ~= "UNKNOWN")
+    assert(migratedNpcState.npcStates.lin_wen.completedEvents.linwen_intro_small_plate)
     assert(#migratedNpcState.npcStates.lin_wen.sharedExperiences == 1,
         "legacy string experiences must migrate into structured NPC experiences")
     local progressionLedger = { year = 1, month = 1, facts = {}, statChanges = {} }
@@ -497,7 +507,8 @@ function StateConsistency.Run()
         assert(CareerEventEngine.Select(roleState, 1, 1).polarity == "正面")
         assert(CareerEventEngine.Select(roleState, 100, 1).polarity == "负面")
     end
-    assert(#NpcEventData.Events == 6, "Lin Wen relationship line must span six first-year events")
+    assert(#NpcEventData.Events == 7,
+        "Lin Wen relationship line must contain one introduction and six story events")
     assert(NpcData.Get("lin_wen").number == "NPC-001")
     assert(NpcData.Get("lin_wen").endingComments[1].id == "lin_stubborn",
         "NPC profile and ending comments must share one registry")
@@ -509,8 +520,28 @@ function StateConsistency.Run()
         identityId = "student",
         specializationId = "graduate_student",
     })
+    local initialLinWen = NpcRelationshipService.EnsureState(npcPriorityState, "lin_wen")
+    assert(initialLinWen.awarenessStage == "UNKNOWN" and not initialLinWen.introCompleted)
+    assert(#NpcPresentationData.KnownIds(npcPriorityState) == 0)
+    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == nil)
+    MonthEngine.PrepareMonth(npcPriorityState)
+    local initialActivity = npcPriorityState.currentLedger.healthLocations[2]
+    assert(initialActivity.npcIntroEvent.id == "linwen_intro_small_plate")
+    for _, choice in ipairs(initialActivity.event.choices) do
+        assert(choice.id ~= "train_with_lin_wen",
+            "ordinary NPC training must stay hidden before the introduction")
+    end
+    local introResult = HealthLocationEngine.ResolveNpcIntro(
+        npcPriorityState, "ACTIVITY", "linwen_intro_small_plate", "linwen_intro_help"
+    )
+    assert(introResult and initialLinWen.introCompleted)
+    assert(initialLinWen.awarenessStage == "INTRODUCED" and initialLinWen.discovered)
+    assert(#NpcPresentationData.KnownIds(npcPriorityState) == 1)
+    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == "健身房常客")
+    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "occupation") == nil)
     npcPriorityState.time.absoluteMonth = 2
     npcPriorityState.time.month = 2
+    npcPriorityState.currentLedger = nil
     MonthEngine.PrepareMonth(npcPriorityState)
     assert(#npcPriorityState.currentLedger.events == 1
         and npcPriorityState.currentLedger.events[1].category == "career",
@@ -518,28 +549,33 @@ function StateConsistency.Run()
     assert(npcPriorityState.currentLedger.responseEvent.id == "lin_wen_small_plate",
         "scheduled relationship events must not be swallowed by random body events")
     assert(MonthEngine.ResolveMonth(npcPriorityState, "lin_wen_help"))
-    assert(npcPriorityState.npcStates.lin_wen.interactionCount == 1)
+    assert(npcPriorityState.npcStates.lin_wen.interactionCount == 2)
     assert(npcPriorityState.npcStates.lin_wen.completedEvents.lin_wen_small_plate)
-    assert(npcPriorityState.npcStates.lin_wen.sharedExperiences[1].id == "helped_find_small_plate",
+    assert(npcPriorityState.npcStates.lin_wen.sharedExperiences[2].id == "helped_find_small_plate",
         "NPC event choices must write structured shared experiences")
     assert(npcPriorityState.currentLedger.npcEncounterResult.intensity == "FORMAL")
     local relationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local linWenState = NpcRelationshipService.EnsureState(relationState, "lin_wen")
+    CompleteLinWenIntro(relationState)
     linWenState.trust = 54
     linWenState.interactionCount = 3
     linWenState.completedEvents.lin_wen_record = true
     NpcRelationshipService.RecordInteraction(relationState, "lin_wen", { trustDelta = 1 })
     assert(linWenState.stage == "TRUSTED",
         "relationship stages must refresh immediately after an interaction")
+    assert(linWenState.awarenessStage == "TRUSTED")
+    assert(NpcProfileService.GetField(relationState, "lin_wen", "occupation") == "退休物理教师")
+    assert(NpcProfileService.GetField(relationState, "lin_wen", "record") == "曾保持对应级别全国纪录")
     NpcRelationshipService.ChangeTrust(relationState, "lin_wen", 999)
     assert(linWenState.trust == 100, "NPC trust must be clamped to one hundred")
     NpcRelationshipService.ChangeTrust(relationState, "lin_wen", -999)
     assert(linWenState.trust == -100, "NPC trust must be clamped to minus one hundred")
     local keyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local keyRelation = NpcRelationshipService.EnsureState(keyState, "lin_wen")
+    CompleteLinWenIntro(keyState)
     keyRelation.trust = 84
     keyRelation.interactionCount = 5
-    for index = 1, 5 do
+    for index = 2, 6 do
         keyRelation.completedEvents[NpcEventData.Events[index].id] = true
     end
     keyRelation.completedEvents.lin_wen_record = true
@@ -561,6 +597,7 @@ function StateConsistency.Run()
         "one cross event must be able to affect multiple NPC states")
 
     local lifecycleState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    CompleteLinWenIntro(lifecycleState)
     NpcLifecycleService.AdvanceMonth(lifecycleState)
     NpcRelationshipService.RecordEncounter(lifecycleState, "lin_wen")
     lifecycleState.time.absoluteMonth = 2
@@ -574,6 +611,7 @@ function StateConsistency.Run()
     lifecycleState.npcStates.lin_wen.temporarilyUnavailable = false
 
     local deferredNpcState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    CompleteLinWenIntro(deferredNpcState)
     deferredNpcState.time.absoluteMonth = 2
     deferredNpcState.time.month = 2
     NpcEventService.QueueDueEvents(deferredNpcState)
@@ -589,6 +627,7 @@ function StateConsistency.Run()
     assert(NpcEventService.SelectStoryEvent(deferredNpcState) == nil,
         "a completed NPC event must not be selected twice before its sequel is due")
     local forcedDeferredNpcState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    CompleteLinWenIntro(forcedDeferredNpcState)
     forcedDeferredNpcState.time.absoluteMonth = 2
     forcedDeferredNpcState.time.month = 2
     forcedDeferredNpcState.activeAnomalies.waist = {
@@ -820,6 +859,7 @@ function StateConsistency.Run()
     gameOverState.activeAnomalies.waist = {
         part = "腰部", level = 3, remainingMonths = 2, diagnosed = true,
     }
+    CompleteLinWenIntro(gameOverState)
     gameOverState.npcRelations.lin_wen.trust = 80
     gameOverState.npcRelations.lin_wen.sharedExperiences["一起卸过杠铃片"] = true
     MonthEngine.PrepareMonth(gameOverState)
@@ -875,6 +915,7 @@ function StateConsistency.Run()
         crowdedGameOverState.npcRelations[npcId] = {
             trust = index * 10, interactionCount = index, sharedExperiences = {},
             monthsSinceLastSeen = 6 - index,
+            introCompleted = true, awarenessStage = "INTRODUCED",
         }
     end
     local crowdedGameOver = GameOverResult.Build(

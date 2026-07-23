@@ -14,13 +14,14 @@ end
 local function PreviewButton(preview, compact, callbacks)
     local known = preview.state == "known"
     local heard = preview.state == "heard"
+    local seen = preview.state == "seen"
     local unavailable = preview.temporarilyUnavailable or preview.permanentlyGone
     local avatarText = known and (preview.avatarText or (preview.name and preview.name:sub(1, 3)) or "人") or "?"
     local onClick = function()
         if known and callbacks.onOpenNpc then
             callbacks.onOpenNpc(preview.npcId)
         elseif callbacks.onUnknownNpc then
-            callbacks.onUnknownNpc(heard and "heard" or "unknown")
+            callbacks.onUnknownNpc(heard and "heard" or (seen and "seen" or "unknown"))
         end
     end
     local avatarChildren = {}
@@ -45,7 +46,7 @@ local function PreviewButton(preview, compact, callbacks)
             backgroundColor = known and Theme.headerSecondary or Theme.surfaceMuted,
             backgroundImage = preview.avatar,
             backgroundFit = preview.avatar and "cover" or nil,
-            opacity = unavailable and 0.42 or (heard and 0.58 or 1),
+            opacity = unavailable and 0.42 or (heard and 0.58 or (seen and 0.76 or 1)),
             children = avatarChildren,
         },
     }
@@ -58,8 +59,12 @@ local function PreviewButton(preview, compact, callbacks)
             fontColor = Theme.text,
             maxLines = 1,
         }))
-    elseif heard and not compact then
-        table.insert(children, Label("？？？", { fontSize = 8, fontColor = Theme.disabled }))
+    elseif not compact then
+        table.insert(children, Label(seen and "见过几次 · 尚未认识" or "？？？ · 尚未认识", {
+            fontSize = 8,
+            fontColor = Theme.disabled,
+            maxLines = 1,
+        }))
     end
     return UI.Button {
         height = compact and 24 or 26,

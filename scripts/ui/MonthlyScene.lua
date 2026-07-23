@@ -130,7 +130,8 @@ local function ResolveEquipment(state)
     local visits = LatestVisits(state)
     local relation = state.npcStates and state.npcStates.lin_wen
         or state.npcRelations and state.npcRelations.lin_wen
-    if (visits and visits > 0) or (relation and relation.monthsSinceLastSeen == 0) then
+    if (visits and visits > 0)
+        or (relation and relation.lastSeenMonth and relation.monthsSinceLastSeen == 0) then
         return "with_items", "equipment-with-items.png"
     end
     return "default", "equipment-default.png"

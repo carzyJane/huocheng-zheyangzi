@@ -3,6 +3,15 @@ local NpcData = require("data.NpcData")
 local NpcRelationshipService = {}
 
 local EXPERIENCE_PRIORITY = { RELATIONSHIP = 1, STORY = 2, CROSS = 3, COMMON = 4 }
+local AWARENESS_ORDER = {
+    UNKNOWN = 0,
+    HEARD_ABOUT = 1,
+    SEEN = 2,
+    INTRODUCED = 3,
+    FAMILIAR = 4,
+    TRUSTED = 5,
+    CLOSE = 6,
+}
 
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
@@ -16,8 +25,11 @@ local function DefaultState(npc)
     return {
         discovered = false,
         heardAbout = false,
+        awarenessStage = "UNKNOWN",
+        introCompleted = false,
         trust = 0,
         stage = "FAMILIAR_FACE",
+        relationshipStage = "FAMILIAR_FACE",
         interactionCount = 0,
         sharedExperiences = {},
         currentState = npc.defaultStateText or "最近没有新的观察记录。",
@@ -33,6 +45,35 @@ local function DefaultState(npc)
         encounterCountThisMonth = 0,
         encounterCountMonth = nil,
     }
+end
+
+local function HasProgress(npcState)
+    if (npcState.trust or npcState.relationshipValue or 0) ~= 0 then return true end
+    if (npcState.interactionCount or 0) > 0 then return true end
+    if npcState.relationshipResult ~= nil then return true end
+    if next(npcState.completedEvents or {}) then return true end
+    if next(npcState.sharedExperiences or {}) then return true end
+    return false
+end
+
+local function NormalizeAwareness(npcState)
+    local awareness = npcState.awarenessStage
+    if not AWARENESS_ORDER[awareness] then
+        if npcState.introCompleted == true or HasProgress(npcState) then
+            awareness = "INTRODUCED"
+        elseif npcState.discovered == true then
+            awareness = "SEEN"
+        elseif npcState.heardAbout == true then
+            awareness = "HEARD_ABOUT"
+        else
+            awareness = "UNKNOWN"
+        end
+    end
+    npcState.awarenessStage = awareness
+    npcState.introCompleted = npcState.introCompleted == true
+        or AWARENESS_ORDER[awareness] >= AWARENESS_ORDER.INTRODUCED
+    npcState.discovered = npcState.introCompleted
+    npcState.heardAbout = AWARENESS_ORDER[awareness] >= AWARENESS_ORDER.HEARD_ABOUT
 end
 
 local function NormalizeExperiences(items, state)
@@ -73,10 +114,10 @@ function NpcRelationshipService.EnsureState(state, npcId)
         npcState = DefaultState(npc)
         state.npcStates[npcId] = npcState
     end
-    npcState.discovered = npcState.discovered == true
-    npcState.heardAbout = npcState.heardAbout == true or npcState.discovered
+    NormalizeAwareness(npcState)
     npcState.trust = Clamp(npcState.trust or npcState.relationshipValue or 0, -100, 100)
-    npcState.stage = npcState.stage or "FAMILIAR_FACE"
+    npcState.stage = npcState.stage or npcState.relationshipStage or "FAMILIAR_FACE"
+    npcState.relationshipStage = npcState.stage
     npcState.interactionCount = npcState.interactionCount or 0
     npcState.sharedExperiences = NormalizeExperiences(npcState.sharedExperiences, state)
     npcState.currentState = npcState.currentState or npc.defaultStateText
@@ -106,14 +147,15 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 1 then
+    if state.npcStateMigrationVersion == 2 then
         return NpcRelationshipService.EnsureAll(state)
     end
     state.npcStates.lin_lan = nil
     local linWen = state.npcStates.lin_wen
-    if not linWen then return NpcRelationshipService.EnsureAll(state) end
-    linWen.discovered = linWen.discovered ~= false
-    linWen.heardAbout = true
+    if not linWen then
+        state.npcStateMigrationVersion = 2
+        return NpcRelationshipService.EnsureAll(state)
+    end
     linWen.completedEvents = linWen.completedEvents or {}
     local completedCount = 0
     for _, ledger in ipairs(state.history or {}) do
@@ -124,6 +166,16 @@ function NpcRelationshipService.MigrateLegacyState(state)
     end
     for eventId in pairs(linWen.completedEvents) do
         if eventId:match("^lin_wen_") then completedCount = completedCount + 1 end
+    end
+    local hasLegacyProgress = HasProgress(linWen) or completedCount > 0
+    linWen.introCompleted = hasLegacyProgress
+    linWen.awarenessStage = hasLegacyProgress and "INTRODUCED"
+        or (linWen.heardAbout and "HEARD_ABOUT" or "UNKNOWN")
+    linWen.discovered = linWen.introCompleted
+    if hasLegacyProgress then
+        linWen.completedEvents.linwen_intro_small_plate = true
+        state.npcCompletedEvents = state.npcCompletedEvents or {}
+        state.npcCompletedEvents.linwen_intro_small_plate = true
     end
     local stageMinimums = { ACQUAINTED = 2, TRUSTED = 4, BEST_FRIEND = 6 }
     linWen.interactionCount = math.max(
@@ -142,8 +194,39 @@ function NpcRelationshipService.MigrateLegacyState(state)
     end
     NpcRelationshipService.EnsureAll(state)
     NpcRelationshipService.RefreshRelationshipStage(state, "lin_wen")
-    state.npcStateMigrationVersion = 1
+    state.npcStateMigrationVersion = 2
     return state.npcStates
+end
+
+function NpcRelationshipService.AwarenessAtLeast(npcState, requiredStage)
+    return AWARENESS_ORDER[npcState and npcState.awarenessStage or "UNKNOWN"]
+        >= (AWARENESS_ORDER[requiredStage] or 0)
+end
+
+function NpcRelationshipService.SetAwareness(state, npcId, awarenessStage)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState or not AWARENESS_ORDER[awarenessStage] then return nil end
+    if AWARENESS_ORDER[awarenessStage] > AWARENESS_ORDER[npcState.awarenessStage] then
+        npcState.awarenessStage = awarenessStage
+    end
+    NormalizeAwareness(npcState)
+    return npcState.awarenessStage
+end
+
+function NpcRelationshipService.IsIntroduced(state, npcId)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    return npcState ~= nil and npcState.introCompleted == true
+end
+
+function NpcRelationshipService.CompleteIntroduction(state, npcId)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState then return nil end
+    npcState.introCompleted = true
+    if AWARENESS_ORDER[npcState.awarenessStage] < AWARENESS_ORDER.INTRODUCED then
+        npcState.awarenessStage = "INTRODUCED"
+    end
+    NormalizeAwareness(npcState)
+    return npcState
 end
 
 function NpcRelationshipService.GetState(state, npcId)
@@ -171,9 +254,21 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
         if RequirementMet(npcState, stage) then selected = stage end
     end
     npcState.stage = selected and selected.id or "FAMILIAR_FACE"
+    npcState.relationshipStage = npcState.stage
     if selected and selected.stateText then npcState.currentState = selected.stateText end
     if npcId == "lin_wen" and npcState.completedEvents.lin_wen_record then
         npcState.revealedFlags.revealedRecord = true
+    end
+    if npcState.introCompleted then
+        local awarenessForStage = {
+            FAMILIAR_FACE = "INTRODUCED",
+            ACQUAINTED = "FAMILIAR",
+            TRUSTED = "TRUSTED",
+            BEST_FRIEND = "CLOSE",
+        }
+        NpcRelationshipService.SetAwareness(
+            state, npcId, awarenessForStage[npcState.stage] or "INTRODUCED"
+        )
     end
     return npcState.stage
 end
@@ -227,8 +322,13 @@ function NpcRelationshipService.RecordEncounter(state, npcId, context)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState then return nil end
     context = context or {}
-    npcState.heardAbout = true
-    if context.discover ~= false then npcState.discovered = true end
+    if context.introduced == true then
+        NpcRelationshipService.CompleteIntroduction(state, npcId)
+    elseif context.awarenessStage then
+        NpcRelationshipService.SetAwareness(state, npcId, context.awarenessStage)
+    elseif not npcState.introCompleted then
+        NpcRelationshipService.SetAwareness(state, npcId, "SEEN")
+    end
     local currentMonth = CurrentAbsoluteMonth(state)
     npcState.lastSeenMonth = currentMonth
     npcState.monthsSinceLastSeen = 0
@@ -240,7 +340,10 @@ end
 
 function NpcRelationshipService.RecordInteraction(state, npcId, options)
     options = options or {}
-    local npcState = NpcRelationshipService.RecordEncounter(state, npcId, { discover = options.discover })
+    local npcState = NpcRelationshipService.RecordEncounter(state, npcId, {
+        introduced = options.introduced,
+        awarenessStage = options.awarenessStage,
+    })
     if not npcState then return nil end
     npcState.interactionCount = npcState.interactionCount + (options.count or 1)
     if options.trustDelta then NpcRelationshipService.ChangeTrust(state, npcId, options.trustDelta) end
@@ -316,11 +419,24 @@ end
 function NpcRelationshipService.IsRelevant(state, npcId)
     local npcState = state.npcStates and state.npcStates[npcId]
         or state.npcRelations and state.npcRelations[npcId]
-    if not npcState then return false end
+    if not npcState or npcState.introCompleted ~= true then return false end
     local experiences = NormalizeExperiences(npcState.sharedExperiences, state)
     return (npcState.interactionCount or 0) > 0
         or #experiences > 0
         or npcState.relationshipResult ~= nil
+end
+
+function NpcRelationshipService.RelationshipLabel(state, npcId)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState or not npcState.introCompleted then return "尚未认识" end
+    if npcState.stage == "FAMILIAR_FACE" and (npcState.interactionCount or 0) <= 1 then
+        return "刚刚认识"
+    end
+    local npc = NpcData.Get(npcId)
+    for _, stage in ipairs(npc and npc.relationshipStages or {}) do
+        if stage.id == npcState.stage then return stage.label end
+    end
+    return "眼熟"
 end
 
 NpcRelationshipService.getNpcState = NpcRelationshipService.GetState
@@ -334,5 +450,8 @@ NpcRelationshipService.setNpcCurrentState = NpcRelationshipService.SetCurrentSta
 NpcRelationshipService.markEventCompleted = NpcRelationshipService.MarkEventCompleted
 NpcRelationshipService.queuePendingEvent = NpcRelationshipService.QueuePendingEvent
 NpcRelationshipService.resolveRelationshipResult = NpcRelationshipService.ResolveRelationshipResult
+NpcRelationshipService.awarenessAtLeast = NpcRelationshipService.AwarenessAtLeast
+NpcRelationshipService.isIntroduced = NpcRelationshipService.IsIntroduced
+NpcRelationshipService.completeIntroduction = NpcRelationshipService.CompleteIntroduction
 
 return NpcRelationshipService

@@ -149,9 +149,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         npcStates = {
             lin_wen = {
-                discovered = true,
-                heardAbout = true,
+                discovered = false,
+                heardAbout = false,
+                awarenessStage = "UNKNOWN",
+                introCompleted = false,
                 stage = "FAMILIAR_FACE",
+                relationshipStage = "FAMILIAR_FACE",
                 trust = 0,
                 interactionCount = 0,
                 sharedExperiences = {},
@@ -168,7 +171,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             },
         },
         npcCompletedEvents = {},
-        npcStateMigrationVersion = 1,
+        npcStateMigrationVersion = 2,
         npcLifecycleLastAdvancedMonth = nil,
 
         currentLedger = nil,

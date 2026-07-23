@@ -1,5 +1,6 @@
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcProfileService = require("simulation.NpcProfileService")
 
 local NpcPresentationData = {}
 
@@ -11,16 +12,24 @@ function NpcPresentationData.Get(state, npcId)
     local configured = NpcData.Get(npcId)
     if not configured and not next(runtime) then return nil end
     configured = configured or {}
+    local fields = state and NpcProfileService.UnlockedFields(state, npcId) or {}
+    local identityParts = {}
+    if fields.age then table.insert(identityParts, fields.age) end
+    if fields.occupation then table.insert(identityParts, fields.occupation) end
+    local identity = #identityParts > 0 and table.concat(identityParts, "，")
+        or fields.trainingIdentity or fields.publicIdentity
+        or "身份尚未了解"
     return {
         id = npcId,
         name = runtime.name or configured.name or "未命名人物",
         avatar = runtime.avatar or configured.portrait,
         avatarText = runtime.avatarText or configured.avatarText or "人",
         code = runtime.code or configured.number or "NPC-???",
-        subtitle = runtime.subtitle or configured.subtitle or configured.identity or "资料尚未完整归档",
-        identity = runtime.identity or configured.identity or "身份尚未登记",
+        subtitle = runtime.subtitle or fields.publicIdentity or "资料尚未完整归档",
+        identity = runtime.identity or identity,
         description = runtime.description or configured.description or "资料尚未完整归档。",
-        schedule = runtime.schedule or configured.schedule or "出现时间不固定",
+        schedule = runtime.schedule or fields.schedule,
+        fields = fields,
         homeLocations = configured.homeLocations or {},
     }
 end
@@ -30,13 +39,13 @@ function NpcPresentationData.KnownIds(state)
     local result, added = {}, {}
     for _, npcId in ipairs(NpcData.Order) do
         local npcState = state.npcStates[npcId]
-        if npcState and npcState.discovered and NpcData.Get(npcId) then
+        if npcState and npcState.introCompleted and NpcData.Get(npcId) then
             table.insert(result, npcId)
             added[npcId] = true
         end
     end
     for npcId, npcState in pairs(state.npcStates or {}) do
-        if npcState.discovered and not added[npcId] and NpcData.Get(npcId) then
+        if npcState.introCompleted and not added[npcId] and NpcData.Get(npcId) then
             table.insert(result, npcId)
         end
     end

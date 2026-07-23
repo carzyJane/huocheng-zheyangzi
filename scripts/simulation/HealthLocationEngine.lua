@@ -5,6 +5,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local NpcData = require("data.NpcData")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcEventService = require("simulation.NpcEventService")
 
 local HealthLocationEngine = {}
 
@@ -158,6 +159,15 @@ local function ActivityLocation(state, ledger, live, anomaly)
     local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
     local hasAnomaly = anomaly ~= nil
     local linWenAvailable = NpcEncounterService.CanAppear(state, "lin_wen", "gym")
+    local linWenState = NpcRelationshipService.EnsureState(state, "lin_wen")
+    local linWenIntroduced = linWenState and linWenState.introCompleted == true
+    local introEvent = linWenAvailable and not linWenIntroduced
+        and NpcEventService.SelectIntroEvent(state, "lin_wen", "gym") or nil
+    local trainWithLinWenText = linWenState and linWenState.awarenessStage == "INTRODUCED"
+        and "问问林稳是否介意一起训练"
+        or (linWenState and linWenState.awarenessStage == "FAMILIAR"
+            and "和林稳一起加一组"
+            or "让林稳帮你看看今天的状态")
     local location = {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
         trainingLocationId = "gym",
@@ -167,17 +177,21 @@ local function ActivityLocation(state, ledger, live, anomaly)
             or (live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中")),
         description = hasAnomaly
             and string.format("预计到店 %d～%d 次。身体异常仍会参与本月训练。", preview.minimum, preview.maximum)
-            or (linWenAvailable
+            or (linWenAvailable and linWenIntroduced
                 and string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum)
+                or (linWenAvailable
+                and string.format("预计到店 %d～%d 次。本月似乎有一位常客。", preview.minimum, preview.maximum)
                 or string.format("预计到店 %d～%d 次。熟人最近没有出现。", preview.minimum, preview.maximum)),
         signals = hasAnomaly and { "身体异常", "训练稳定" }
             or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
         impacts = { "健康", "训练成长", "关系" },
         event = {
             title = "一次值得单独登记的训练",
-            body = linWenAvailable
+            body = linWenAvailable and linWenIntroduced
                 and "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。"
-                or "器械都在原位。今天没有熟人替你解释为什么还要加一组。",
+                or (linWenAvailable
+                    and "器械都在原位。附近有位年长女性正在逐个检查杠铃片。"
+                    or "器械都在原位。今天没有熟人替你解释为什么还要加一组。"),
             choices = {
                 {
                     id = "planned_training", text = "按计划完成训练", direction = "健康上升 / 精力下降 / 成长",
@@ -194,7 +208,7 @@ local function ActivityLocation(state, ledger, live, anomaly)
                     },
                 },
                 {
-                    id = "train_with_lin_wen", text = "和林稳一起加一组", direction = "成长上升 / 压力下降 / 关系",
+                    id = "train_with_lin_wen", text = trainWithLinWenText, direction = "成长上升 / 压力下降 / 关系",
                     conditionTags = { "UPPER_BACK", "GLUTE_STRENGTH", "HEAVY_LOAD" },
                     highIntensity = true,
                     result = { "你和林稳一起多做了一组。", "她没有鼓掌，只把下一片杠铃放到了你够得到的位置。" },
@@ -221,8 +235,10 @@ local function ActivityLocation(state, ledger, live, anomaly)
             },
         },
         auto = { text = "训练照常进行，但没有发生特别的突破。", effects = {} },
+        npcIntroEvent = introEvent,
+        npcIntroPrompt = introEvent and "附近有人正在寻找一片很小的杠铃片。" or nil,
     }
-    if not linWenAvailable then
+    if not linWenAvailable or not linWenIntroduced then
         for index = #location.event.choices, 1, -1 do
             if location.event.choices[index].id == "train_with_lin_wen" then
                 table.remove(location.event.choices, index)
@@ -230,6 +246,13 @@ local function ActivityLocation(state, ledger, live, anomaly)
         end
     end
     return location
+end
+
+local function EventHasLocation(event, locationId)
+    for _, configuredLocationId in ipairs(event and event.locationIds or {}) do
+        if configuredLocationId == locationId then return true end
+    end
+    return false
 end
 
 local function HospitalLocation(state, anomaly)
@@ -480,7 +503,7 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 3
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 4
         or ledger.healthLocationHandledId or ledger.settlement) then
         return ledger.healthLocations
     end
@@ -494,7 +517,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
         MassageLocation(),
         StreetStallLocation(),
     }
-    ledger.healthLocationsVersion = 3
+    ledger.healthLocationsVersion = 4
     ledger.healthLocationHandledId = nil
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
@@ -603,7 +626,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     )
     if location.id == "ACTIVITY" and not next(interactionNpcIds)
         and NpcEncounterService.CanAppear(state, "lin_wen", "gym") then
-        NpcRelationshipService.RecordEncounter(state, "lin_wen", { discover = true })
+        NpcRelationshipService.RecordEncounter(state, "lin_wen", { awarenessStage = "SEEN" })
         ledger.npcEncounterResult = {
             intensity = "PRESENCE", npcIds = { "lin_wen" }, locationId = "gym",
         }
@@ -707,6 +730,53 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             "工资还没发，身体先预支了一点。",
             string.format("余额 +%d。身体决定晚点再提交报销。", officeIncome),
         } or CopyList(choice.result),
+        changes = changes,
+    }
+    for _, other in ipairs(ledger.healthLocations) do
+        if other.id ~= locationId then other.locked = true end
+    end
+    return location.result
+end
+
+function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choiceId)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement or ledger.healthLocationHandledId then return nil end
+    HealthLocationEngine.GenerateMonth(state, ledger)
+    local location = FindLocation(ledger, locationId)
+    local event = NpcEventService.Get(eventId)
+    if not location or not event or event.type ~= "INTRO"
+        or not location.npcIntroEvent or location.npcIntroEvent.id ~= eventId
+        or not EventHasLocation(event, location.trainingLocationId or locationId) then return nil end
+    local selected = nil
+    for _, choice in ipairs(event.choices or {}) do
+        if choice.id == choiceId then selected = choice break end
+    end
+    if not selected then return nil end
+    local npcId = event.npcIds and event.npcIds[1]
+    local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState or npcState.introCompleted then return nil end
+
+    local trustBefore = npcState.trust
+    EffectExecutor.ApplyAll(selected.effects, state, ledger, "npc_intro:" .. eventId .. ":" .. choiceId)
+    NpcEventService.ResolveEvent(state, event)
+    ledger.npcEncounterResult = {
+        intensity = "FORMAL",
+        npcIds = event.npcIds or {},
+        locationId = location.trainingLocationId or locationId,
+        eventId = event.id,
+    }
+    ledger.healthLocationHandledId = locationId
+    location.handled = true
+    location.selectedChoiceId = choiceId
+    location.selectedNpcEventId = eventId
+    local changes = {}
+    local trustDelta = npcState.trust - trustBefore
+    if trustDelta ~= 0 then
+        local npc = NpcData.Get(npcId)
+        table.insert(changes, { label = (npc and npc.name or "人物") .. "关系", delta = trustDelta })
+    end
+    location.result = {
+        text = CopyList(selected.resultText),
         changes = changes,
     }
     for _, other in ipairs(ledger.healthLocations) do

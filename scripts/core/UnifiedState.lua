@@ -62,7 +62,9 @@ function UnifiedState.Ensure(state)
     state.npcRelations = state.npcStates
     if not state.npcStates.lin_wen then
         state.npcStates.lin_wen = {
-            discovered = true, heardAbout = true, stage = "FAMILIAR_FACE", trust = 0,
+            discovered = false, heardAbout = false,
+            awarenessStage = "UNKNOWN", introCompleted = false,
+            stage = "FAMILIAR_FACE", relationshipStage = "FAMILIAR_FACE", trust = 0,
             interactionCount = 0, sharedExperiences = {},
             currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
             monthsSinceLastSeen = 0, storyStage = 0,
