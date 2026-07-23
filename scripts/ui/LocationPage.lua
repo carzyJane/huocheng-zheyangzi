@@ -44,6 +44,18 @@ function LocationPage.Build(state, callbacks)
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
+    local trainingScrollView = UI.ScrollView {
+        width = "100%",
+        height = 430,
+        minHeight = 220,
+        flexShrink = 1,
+        scrollX = false,
+        scrollY = true,
+        showScrollbar = true,
+        scrollbarInteractive = true,
+        bounces = true,
+        children = { trainingContent },
+    }
 
     local function ShowNotice(message, title)
         noticeText:SetText(message)
@@ -287,6 +299,7 @@ function LocationPage.Build(state, callbacks)
                 }))
             end
             trainingModal:SetTitle(location.title .. " / 本月已处理")
+            trainingScrollView:ScrollToTop()
         end
         if location.handled and location.result then
             ShowTrainingResult(location.result)
@@ -374,6 +387,7 @@ function LocationPage.Build(state, callbacks)
                 { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
             ))
         end
+        trainingScrollView:ScrollToTop()
         trainingModal:Open()
     end
 
@@ -421,15 +435,16 @@ function LocationPage.Build(state, callbacks)
     }
     trainingModal = UI.Modal {
         title = "训练去处",
-        size = "sm",
+        size = "fullscreen",
         isOpen = false,
         closeOnOverlay = true,
         closeOnEscape = true,
         showCloseButton = true,
         borderRadius = 0,
-        contentPadding = { 16, 18, 16, 18 },
+        headerContentGap = 8,
+        contentPadding = { 8, 14, 12, 14 },
         onClose = function() callbacks.onRefresh() end,
-        children = { trainingContent },
+        children = { trainingScrollView },
     }
 
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
