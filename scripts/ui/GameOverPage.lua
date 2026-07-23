@@ -1,5 +1,6 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local PixelIcon = require("ui.PixelIcon")
 
 local GameOverPage = {}
 
@@ -59,7 +60,7 @@ local function PixelMarker(color)
     }
 end
 
-local function SectionTitle(title, rightText, color)
+local function SectionTitle(title, rightText, color, iconPath)
     color = color or Theme.lineStrong
     return UI.Panel {
         width = "100%",
@@ -68,7 +69,18 @@ local function SectionTitle(title, rightText, color)
         alignItems = "center",
         gap = LAYOUT.titleGap,
         children = {
-            PixelMarker(color),
+            iconPath and UI.Panel {
+                width = 22,
+                height = 22,
+                flexShrink = 0,
+                justifyContent = "center",
+                alignItems = "center",
+                backgroundColor = Theme.backgroundSecondary,
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 0,
+                children = { PixelIcon.Build(iconPath, 16) },
+            } or PixelMarker(color),
             Label(title, {
                 minWidth = 0,
                 flexGrow = 1,
@@ -312,7 +324,7 @@ end
 
 local function BuildSummary(report)
     return Section({
-        SectionTitle("基础总结"),
+        SectionTitle("基础总结", nil, nil, PixelIcon.Paths.clip),
         UI.Panel {
             width = "100%",
             flexDirection = "row",
@@ -393,7 +405,7 @@ local function BuildReplay(report)
         pointerEvents = "none",
     })
     return Section({
-        SectionTitle("事故回放", "REC ●"),
+        SectionTitle("事故回放", "REC ●", nil, PixelIcon.Paths.clock),
         UI.Panel {
             width = "100%",
             minHeight = 100,
@@ -472,7 +484,7 @@ local function BuildNpcComment(comment)
 end
 
 local function BuildNpcComments(report)
-    local content = { SectionTitle("相关人士评价") }
+    local content = { SectionTitle("相关人士评价", nil, nil, PixelIcon.Paths.relationship) }
     if #(report.npcComments or {}) == 0 then
         table.insert(content, UI.Panel {
             width = "100%",

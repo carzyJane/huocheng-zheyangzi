@@ -1,5 +1,6 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local PixelIcon = require("ui.PixelIcon")
 
 local EntryReasonPanel = {}
 
@@ -68,7 +69,13 @@ function EntryReasonPanel.Build()
         borderLeftColor = Theme.accentDark,
         borderRadius = 0,
         children = {
-            Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }),
+            UI.Panel {
+                width = "100%", flexDirection = "row", alignItems = "center", gap = 7,
+                children = {
+                    PixelIcon.Build(PixelIcon.Paths.clip, 18),
+                    Label("03 ENTRY REASON / 入场原因", { fontSize = 12, fontColor = Theme.info }),
+                },
+            },
             SectionLabel("触发记录"),
             triggerText,
             SectionLabel("本人判断"),

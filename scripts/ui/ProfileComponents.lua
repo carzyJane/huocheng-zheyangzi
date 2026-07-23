@@ -53,7 +53,18 @@ function ProfileComponents.ProfileHeroHeader()
     }
 end
 
-local function SummaryColumn(label, value, withDivider)
+local function SummaryColumn(label, value, withDivider, iconPath)
+    local valueChildren = {}
+    if iconPath then table.insert(valueChildren, PixelIcon.Build(iconPath, 18)) end
+    table.insert(valueChildren, Label(value, {
+        minWidth = 0,
+        flexGrow = 1,
+        fontSize = 13,
+        fontWeight = "bold",
+        whiteSpace = "normal",
+        wordBreak = "break-word",
+        maxLines = 2,
+    }))
     return UI.Panel {
         flexGrow = 1,
         flexBasis = 0,
@@ -65,16 +76,29 @@ local function SummaryColumn(label, value, withDivider)
         gap = 4,
         children = {
             Label(label, { fontSize = 8, fontColor = Theme.muted }),
-            Label(value, {
+            UI.Panel {
                 width = "100%",
-                fontSize = 13,
-                fontWeight = "bold",
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-                maxLines = 2,
-            }),
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 6,
+                children = valueChildren,
+            },
         },
     }
+end
+
+local function IdentityIcon(identity)
+    identity = identity or ""
+    if identity:find("学生", 1, true) or identity:find("研究", 1, true) then
+        return PixelIcon.Paths.graduation
+    end
+    if identity:find("技术", 1, true) or identity:find("办公室", 1, true) or identity:find("行政", 1, true) then
+        return PixelIcon.Paths.memory
+    end
+    if identity:find("平台", 1, true) or identity:find("自由", 1, true) then
+        return PixelIcon.Paths.liveStatus
+    end
+    return PixelIcon.Paths.hierarchy
 end
 
 function ProfileComponents.IdentitySummary(identity, wish)
@@ -90,7 +114,7 @@ function ProfileComponents.IdentitySummary(identity, wish)
         borderColor = Theme.line,
         borderRadius = 3,
         children = {
-            SummaryColumn("身份", identity, false),
+            SummaryColumn("身份", identity, false, IdentityIcon(identity)),
             SummaryColumn("最初愿望", wish, true),
         },
     }

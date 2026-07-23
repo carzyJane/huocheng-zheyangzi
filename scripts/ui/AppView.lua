@@ -69,6 +69,53 @@ local function Divider(color)
     }
 end
 
+local function IconCaption(iconPath, text, props)
+    props = props or {}
+    return UI.Panel {
+        width = props.width or "100%",
+        minHeight = props.minHeight or 18,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = props.gap or 6,
+        children = {
+            PixelIcon.Build(iconPath, props.iconSize or 16),
+            Label(text, {
+                flexGrow = props.flexGrow,
+                fontSize = props.fontSize or 10,
+                fontColor = props.fontColor or Theme.info,
+            }),
+        },
+    }
+end
+
+local EVENT_ICON_BY_ID = {
+    lin_wen_key = PixelIcon.Paths.key,
+    lin_wen_heavy_set = PixelIcon.Paths.camera,
+    lin_wen_record = PixelIcon.Paths.ribbon,
+    lin_wen_commands = PixelIcon.Paths.ribbon,
+    lin_wen_last_meet = PixelIcon.Paths.ribbon,
+}
+
+local function ResolveEventIcon(event)
+    local direct = EVENT_ICON_BY_ID[event.id]
+    if direct then return direct end
+
+    local text = table.concat({ event.id or "", event.title or "", event.body or "" }, " ")
+    if text:find("偷拍", 1, true) or text:find("闪光", 1, true) then return PixelIcon.Paths.cameraFlash end
+    if text:find("拍", 1, true) or text:find("镜头", 1, true) then return PixelIcon.Paths.camera end
+    if text:find("视频", 1, true) or text:find("博主", 1, true) then return PixelIcon.Paths.youtube end
+    if text:find("钥匙", 1, true) then return PixelIcon.Paths.key end
+    if text:find("纪录", 1, true) or text:find("比赛", 1, true) or text:find("奖牌", 1, true) then return PixelIcon.Paths.ribbon end
+    if text:find("毕业", 1, true) or text:find("学生", 1, true) or text:find("论文", 1, true) or text:find("科研", 1, true) then return PixelIcon.Paths.graduation end
+    if text:find("程序", 1, true) or text:find("代码", 1, true) or text:find("技术", 1, true) then return PixelIcon.Paths.memory end
+    if text:find("平台", 1, true) or text:find("在线", 1, true) or text:find("系统", 1, true) then return PixelIcon.Paths.liveStatus end
+    if text:find("电话", 1, true) then return PixelIcon.Paths.phone end
+    if text:find("消息", 1, true) or text:find("邀请", 1, true) or text:find("邮件", 1, true) then return PixelIcon.Paths.envelope end
+    if text:find("失联", 1, true) or text:find("永久离开", 1, true) then return PixelIcon.Paths.brokenLink end
+    if event.category == "npc" then return PixelIcon.Paths.relationship end
+    return PixelIcon.Paths.clip
+end
+
 local function ArchiveSection(code, title, rightText, children, props)
     props = props or {}
     local titleBar = props.titleBar == true
@@ -636,9 +683,24 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         UI.Panel {
             width = "100%",
             flexDirection = "row",
+            alignItems = "flex-start",
+            gap = 10,
             children = {
                 UI.Panel {
+                    width = 38,
+                    height = 38,
+                    flexShrink = 0,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    backgroundColor = Theme.backgroundSecondary,
+                    borderWidth = 1,
+                    borderColor = Theme.line,
+                    borderRadius = 0,
+                    children = { PixelIcon.Build(ResolveEventIcon(event), 24) },
+                },
+                UI.Panel {
                     flexGrow = 1,
+                    minWidth = 0,
                     gap = 8,
                     children = {
                         Label(event.title, { fontSize = 17 }),
@@ -957,8 +1019,10 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             UI.Panel {
                 width = "100%",
                 flexDirection = "row",
+                alignItems = "center",
+                gap = 8,
                 children = {
-                    Label("▣ ", { fontSize = 17 }),
+                    PixelIcon.Build(PixelIcon.Paths.hierarchy, 20),
                     Label(config.name, { fontSize = 17, fontColor = Theme.text }),
                 },
             },
@@ -967,9 +1031,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             FieldRow("通常出现", config.schedule),
             FieldRow("当前关系", NpcData.StageLabel(npcId, npcRelation.stage)),
             FieldRow("出现状态", availability),
-            Label("最近观察", { fontSize = 10, fontColor = Theme.info }),
+            IconCaption(PixelIcon.Paths.clock, "最近观察"),
             Label(currentNpcState, { fontSize = 13 }),
-            Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
+            IconCaption(PixelIcon.Paths.clip, "共同记录"),
         }
         for _, experience in ipairs(sharedExperiences) do
             table.insert(children, Label("· " .. experience.text, { fontSize = 12, fontColor = Theme.muted }))
@@ -982,7 +1046,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             if value then table.insert(revealed, flag == "revealedRecord" and "三项全国纪录" or flag) end
         end
         if #revealed > 0 then
-            table.insert(children, Label("已解锁资料", { fontSize = 10, fontColor = Theme.info }))
+            table.insert(children, IconCaption(PixelIcon.Paths.ribbon, "已解锁资料"))
             table.insert(children, Label(table.concat(revealed, " / "), { fontSize = 12 }))
         end
         if npcRelation.relationshipResult then
@@ -1003,6 +1067,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 or (monthsSinceLastSeen == 0 and "本月有记录"
                 or (tostring(monthsSinceLastSeen) .. " 个月未见")
                 )
+            local recentIcon = npcRelation.permanentlyGone and PixelIcon.Paths.brokenLink
+                or (npcRelation.temporarilyUnavailable and PixelIcon.Paths.ghost or PixelIcon.Paths.clock)
             table.insert(children, UI.Panel {
                 width = "100%", height = "auto", minHeight = 72, padding = 10,
                 flexDirection = "row", alignItems = "center",
@@ -1024,7 +1090,13 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                                 width = "100%", fontSize = 10, fontColor = Theme.muted,
                                 whiteSpace = "normal", maxLines = 2,
                             }),
-                            Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
+                            UI.Panel {
+                                width = "100%", flexDirection = "row", alignItems = "center", gap = 5,
+                                children = {
+                                    PixelIcon.Build(recentIcon, 14, { opacity = 0.68 }),
+                                    Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
+                                },
+                            },
                         },
                     },
                     Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
@@ -1058,7 +1130,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 ledger.settlement and ledger.settlement.detail or "系统没有追加说明。",
             }
             local archiveChildren = {
-                Label(string.format("第 %d 年 %02d 月", ledger.year, ledger.month), { fontSize = 10, fontColor = Theme.info }),
+                IconCaption(PixelIcon.Paths.clip, string.format("第 %d 年 %02d 月", ledger.year, ledger.month), {
+                    iconSize = 14,
+                }),
                 NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
             }
             if archive[2] then
