@@ -68,7 +68,7 @@ local function BaseTrainingLocationCard(props)
         and ("条件：" .. (location.unlockCondition or "等待后续事件"))
         or table.concat(location.traits or {}, " / ")
     return UI.Button {
-        height = locked and 128 or 122,
+        height = 136,
         paddingHorizontal = 9,
         paddingVertical = 9,
         gap = 7,
@@ -167,7 +167,7 @@ end
 function TrainingLocationComponents.LockedLocationSection(props)
     local expanded = false
     local count = #(props.locations or {})
-    local arrow = Label("⌄", { fontSize = 13, fontColor = Theme.muted })
+    local arrow = Label("v", { fontSize = 11, fontColor = Theme.muted })
     local grid = BuildGrid(props.locations, TrainingLocationComponents.LockedLocationCard, props)
     grid:SetVisible(false)
     local header = UI.Button {
@@ -196,7 +196,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
         },
         onClick = function()
             expanded = not expanded
-            arrow:SetText(expanded and "⌃" or "⌄")
+            arrow:SetText(expanded and "^" or "v")
             grid:SetVisible(expanded)
             UI.MarkLayoutDirty()
         end,

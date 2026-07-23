@@ -51,7 +51,7 @@ local function SignalTag(signal)
         backgroundColor = backgroundColor,
         children = {
             Label(signal, {
-                fontSize = 9,
+                fontSize = 8,
                 fontColor = negative and Theme.accentDark or (positive and Theme.success or Theme.muted),
             }),
         },
@@ -68,9 +68,10 @@ local function StatusTag(text, handled)
         backgroundColor = handled and Theme.accentSoft or Theme.backgroundSecondary,
         children = {
             Label(text, {
-                fontSize = 9,
+                fontSize = 8,
                 fontColor = handled and Theme.accentDark or Theme.text,
                 textAlign = "right",
+                whiteSpace = "nowrap",
                 maxLines = 1,
             }),
         },
@@ -180,6 +181,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
     end
     return UI.Button {
         width = "100%",
+        height = "auto",
         minHeight = 132,
         paddingHorizontal = 12,
         paddingVertical = 12,
@@ -222,7 +224,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                 children = infoChildren,
             },
             UI.Panel {
-                width = 72,
+                width = 78,
                 flexShrink = 0,
                 alignItems = "flex-end",
                 justifyContent = "space-between",
@@ -230,12 +232,12 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                 children = {
                     StatusTag(handled and "本月已处理" or location.status, handled),
                     Label(props.actionText, {
-                        fontSize = 9,
+                        fontSize = 8,
                         fontColor = locked and Theme.disabled
                             or (handled and Theme.accentDark or Theme.lineStrong),
                         textAlign = "right",
-                        whiteSpace = "normal",
-                        maxLines = 2,
+                        whiteSpace = "nowrap",
+                        maxLines = 1,
                     }),
                 },
             },

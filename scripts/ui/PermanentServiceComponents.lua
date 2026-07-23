@@ -7,7 +7,7 @@ local PermanentServiceComponents = {}
 local SERVICE_PRESENTATION = {
     HOSPITAL = { icon = "＋", description = "检查与处理身体异常" },
     MASSAGE = { icon = "≈", description = "缓解压力与身体疲劳" },
-    STREET = { icon = "▤", description = "脂肪上升，压力下降" },
+    STREET_STALL = { icon = "≡", description = "脂肪上升，压力下降" },
 }
 
 local function Label(text, props)
@@ -80,6 +80,7 @@ function PermanentServiceComponents.ServiceLocationCard(props)
         maxLines = 2,
     }))
     return UI.Button {
+        height = "auto",
         minHeight = 114,
         paddingHorizontal = 8,
         paddingVertical = 9,

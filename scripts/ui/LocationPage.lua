@@ -99,6 +99,7 @@ function LocationPage.Build(state, callbacks)
             if choice.cost then choiceTitle = choiceTitle .. "　" .. tostring(choice.cost) end
             eventContent:AddChild(UI.Button {
                 width = "100%",
+                height = "auto",
                 minHeight = 52,
                 paddingHorizontal = 10,
                 paddingVertical = 10,
@@ -240,6 +241,7 @@ function LocationPage.Build(state, callbacks)
 
     local healthScenes = {}
     local serviceEntries = {}
+    local monthlyTrainingLocationIds = {}
     for _, location in ipairs(locations) do
         local cardLocation = location
         local handled, locked, actionText = InteractionState(cardLocation)
@@ -247,6 +249,9 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经用完。这个地点仍会在月底进行轻量结算。", "本月暂不可处理")
         end
         if cardLocation.id == "LOAD" or cardLocation.id == "ACTIVITY" or cardLocation.id == "RECOVERY" then
+            if cardLocation.id == "ACTIVITY" then
+                monthlyTrainingLocationIds[cardLocation.trainingLocationId or "gym"] = true
+            end
             table.insert(healthScenes, {
                 location = HealthScenePresentation(cardLocation),
                 handled = handled,
@@ -278,13 +283,56 @@ function LocationPage.Build(state, callbacks)
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
         if location.status == "locked" then
             table.insert(lockedTraining, location)
-        else
+        elseif not monthlyTrainingLocationIds[location.id] then
             table.insert(unlockedTraining, location)
         end
     end
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
     local remainingActions = (ledger.healthLocationHandledId or monthClosed) and 0 or 1
+    local sectionChildren = {
+        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions),
+        MonthlyHealthComponents.HealthSceneSection {
+            scenes = healthScenes,
+            onOpenNpc = callbacks.onOpenNpc,
+            onUnknownNpc = OnUnknownNpc,
+        },
+    }
+    if #unlockedTraining > 0 then
+        table.insert(sectionChildren, TrainingLocationComponents.TrainingLocationSection {
+            locations = unlockedTraining,
+            onOpenLocation = OpenTrainingLocation,
+            onUnavailable = function()
+                ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
+            end,
+            onOpenNpc = callbacks.onOpenNpc,
+            onUnknownNpc = OnUnknownNpc,
+        })
+    end
+    table.insert(sectionChildren, TrainingLocationComponents.LockedLocationSection {
+        locations = lockedTraining,
+        onOpenNpc = callbacks.onOpenNpc,
+        onUnknownNpc = OnUnknownNpc,
+    })
+    table.insert(sectionChildren, PermanentServiceComponents.PermanentServiceSection {
+        services = serviceEntries,
+        onOpenNpc = callbacks.onOpenNpc,
+        onUnknownNpc = OnUnknownNpc,
+    })
+    table.insert(sectionChildren, economyPanel)
+    table.insert(sectionChildren, Label("本页面根据身份、身体状态与本月事件自动生成。", {
+        fontSize = 8,
+        fontColor = Theme.disabled,
+        textAlign = "right",
+        marginTop = 3,
+    }))
+    if ledger.healthLocationsEasterEgg then
+        table.insert(sectionChildren, Label("部分事实未经本人批准。", {
+            fontSize = 9,
+            fontColor = Theme.disabled,
+            textAlign = "right",
+        }))
+    end
     local section = UI.Panel {
         width = "100%",
         gap = 19,
@@ -292,45 +340,7 @@ function LocationPage.Build(state, callbacks)
         paddingTop = 7,
         paddingBottom = 22,
         backgroundColor = Theme.background,
-        children = {
-            MonthlyHealthComponents.MonthlyHealthHeader(remainingActions),
-            MonthlyHealthComponents.HealthSceneSection {
-                scenes = healthScenes,
-                onOpenNpc = callbacks.onOpenNpc,
-                onUnknownNpc = OnUnknownNpc,
-            },
-            TrainingLocationComponents.TrainingLocationSection {
-                locations = unlockedTraining,
-                onOpenLocation = OpenTrainingLocation,
-                onUnavailable = function()
-                    ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
-                end,
-                onOpenNpc = callbacks.onOpenNpc,
-                onUnknownNpc = OnUnknownNpc,
-            },
-            TrainingLocationComponents.LockedLocationSection {
-                locations = lockedTraining,
-                onOpenNpc = callbacks.onOpenNpc,
-                onUnknownNpc = OnUnknownNpc,
-            },
-            PermanentServiceComponents.PermanentServiceSection {
-                services = serviceEntries,
-                onOpenNpc = callbacks.onOpenNpc,
-                onUnknownNpc = OnUnknownNpc,
-            },
-            economyPanel,
-            Label("本页面根据身份、身体状态与本月事件自动生成。", {
-                fontSize = 8,
-                fontColor = Theme.disabled,
-                textAlign = "right",
-                marginTop = 3,
-            }),
-            ledger.healthLocationsEasterEgg and Label("部分事实未经本人批准。", {
-                fontSize = 9,
-                fontColor = Theme.disabled,
-                textAlign = "right",
-            }) or nil,
-        },
+        children = sectionChildren,
     }
     return { section }, UI.Panel {
         position = "absolute",
