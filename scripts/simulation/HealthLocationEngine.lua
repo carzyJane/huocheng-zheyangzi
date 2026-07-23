@@ -168,6 +168,36 @@ local function ActivityLocation(state, ledger, live, anomaly)
         or (linWenState and linWenState.awarenessStage == "FAMILIAR"
             and "和林稳一起加一组"
             or "让林稳帮你看看今天的状态")
+    local activityDescription
+    local activityBody
+    if hasAnomaly then
+        activityDescription = string.format(
+            "预计到店 %d～%d 次。身体异常仍会参与本月训练。",
+            preview.minimum, preview.maximum
+        )
+    elseif linWenAvailable and linWenIntroduced then
+        activityDescription = string.format(
+            "预计到店 %d～%d 次。本月可能遇见：林稳。",
+            preview.minimum, preview.maximum
+        )
+    elseif linWenAvailable then
+        activityDescription = string.format(
+            "预计到店 %d～%d 次。本月似乎有一位常客。",
+            preview.minimum, preview.maximum
+        )
+    else
+        activityDescription = string.format(
+            "预计到店 %d～%d 次。熟人最近没有出现。",
+            preview.minimum, preview.maximum
+        )
+    end
+    if linWenAvailable and linWenIntroduced then
+        activityBody = "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。"
+    elseif linWenAvailable then
+        activityBody = "器械都在原位。附近有位年长女性正在逐个检查杠铃片。"
+    else
+        activityBody = "器械都在原位。今天没有熟人替你解释为什么还要加一组。"
+    end
     local location = {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
         trainingLocationId = "gym",
@@ -175,23 +205,13 @@ local function ActivityLocation(state, ledger, live, anomaly)
         monthlyFeaturedNpcIds = linWenAvailable and { "lin_wen" } or {},
         status = hasAnomaly and "训练受限"
             or (live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中")),
-        description = hasAnomaly
-            and string.format("预计到店 %d～%d 次。身体异常仍会参与本月训练。", preview.minimum, preview.maximum)
-            or (linWenAvailable and linWenIntroduced
-                and string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum)
-                or (linWenAvailable
-                and string.format("预计到店 %d～%d 次。本月似乎有一位常客。", preview.minimum, preview.maximum)
-                or string.format("预计到店 %d～%d 次。熟人最近没有出现。", preview.minimum, preview.maximum)),
+        description = activityDescription,
         signals = hasAnomaly and { "身体异常", "训练稳定" }
             or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
         impacts = { "健康", "训练成长", "关系" },
         event = {
             title = "一次值得单独登记的训练",
-            body = linWenAvailable and linWenIntroduced
-                and "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。"
-                or (linWenAvailable
-                    and "器械都在原位。附近有位年长女性正在逐个检查杠铃片。"
-                    or "器械都在原位。今天没有熟人替你解释为什么还要加一组。"),
+            body = activityBody,
             choices = {
                 {
                     id = "planned_training", text = "按计划完成训练", direction = "健康上升 / 精力下降 / 成长",
