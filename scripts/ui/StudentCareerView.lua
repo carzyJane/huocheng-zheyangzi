@@ -29,19 +29,49 @@ local function ActionButton(title, subtitle, onClick, emphasized)
         onClick = onClick,
         children = {
             Label(title .. "  →", {
+                width = "100%",
+                flexShrink = 0,
                 fontSize = 13,
                 fontWeight = "bold",
                 fontColor = emphasized and Theme.accentDark or Theme.text,
+                whiteSpace = "normal",
+                wordBreak = "break-word",
             }),
-            Label(subtitle, {
+            Label((subtitle or ""):gsub("\n+", " "), {
                 width = "100%",
+                flexShrink = 0,
                 fontSize = 9,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
-                maxLines = 3,
+                lineHeight = 1.5,
             }),
         },
+    }
+end
+
+local function Paragraphs(text)
+    local paragraphs = {}
+    for paragraph in tostring(text or ""):gmatch("[^\n]+") do
+        local normalized = paragraph:match("^%s*(.-)%s*$")
+        if normalized ~= "" then
+            table.insert(paragraphs, Label(normalized, {
+                width = "100%",
+                flexShrink = 0,
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+                lineHeight = 1.55,
+            }))
+        end
+    end
+    return UI.Panel {
+        width = "100%",
+        height = "auto",
+        flexShrink = 0,
+        gap = 9,
+        children = paragraphs,
     }
 end
 
@@ -58,23 +88,21 @@ local function EventCard(code, title, body, children)
         },
         Label(title, {
             width = "100%",
+            flexShrink = 0,
             fontSize = 18,
             fontWeight = "bold",
             whiteSpace = "normal",
             wordBreak = "break-word",
+            lineHeight = 1.35,
         }),
-        Label(body, {
-            width = "100%",
-            fontSize = 11,
-            fontColor = Theme.muted,
-            whiteSpace = "normal",
-            wordBreak = "break-word",
-        }),
+        Paragraphs(body),
         UI.Divider { thickness = 1, color = Theme.line, spacing = 4 },
     }
     for _, child in ipairs(children or {}) do table.insert(content, child) end
     return UI.Panel {
         width = "100%",
+        height = "auto",
+        flexShrink = 0,
         padding = 14,
         gap = 11,
         borderWidth = 1,
