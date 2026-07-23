@@ -136,6 +136,9 @@ local function ActivityLocation(state, ledger, live, anomaly)
     local linWenIntroduced = linWenState and linWenState.introCompleted == true
     local introEvent = linWenAvailable and not linWenIntroduced
         and NpcEventService.SelectIntroEvent(state, "lin_wen", "gym") or nil
+    if introEvent and ledger.responseEvent and ledger.responseEvent.id == introEvent.id then
+        introEvent = nil
+    end
     local trainWithLinWenText = linWenState and linWenState.awarenessStage == "INTRODUCED"
         and "问问林稳是否介意一起训练"
         or (linWenState and linWenState.awarenessStage == "FAMILIAR"

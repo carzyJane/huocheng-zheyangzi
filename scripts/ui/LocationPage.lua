@@ -46,13 +46,12 @@ function LocationPage.Build(state, callbacks)
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
     local trainingScrollView = UI.ScrollView {
         width = "100%",
-        height = 430,
-        minHeight = 220,
+        height = 410,
+        minHeight = 180,
         flexShrink = 1,
         scrollX = false,
         scrollY = true,
-        showScrollbar = true,
-        scrollbarInteractive = true,
+        showScrollbar = false,
         bounces = true,
         children = { trainingContent },
     }
@@ -223,69 +222,73 @@ function LocationPage.Build(state, callbacks)
     local function OpenTrainingLocation(location)
         trainingModal:SetTitle(location.title)
         trainingContent:ClearChildren()
+        local summaryParts = {}
+        if location.expectedVisits then
+            table.insert(summaryParts, "预计到店 " .. location.expectedVisits)
+        end
+        if location.trainingPlan then table.insert(summaryParts, location.trainingPlan) end
+        if location.currentStatus then table.insert(summaryParts, location.currentStatus) end
+        if #summaryParts == 0 then
+            for _, trait in ipairs(location.traits or {}) do table.insert(summaryParts, trait) end
+        end
         trainingContent:AddChild(UI.Panel {
             width = "100%",
+            minHeight = 36,
+            paddingHorizontal = 9,
+            paddingVertical = 7,
             flexDirection = "row",
             alignItems = "center",
-            gap = 8,
+            gap = 7,
+            backgroundColor = Theme.backgroundSecondary,
+            borderLeftWidth = 3,
+            borderLeftColor = Theme.accentDark,
             children = {
-                UI.Panel {
-                    width = 34,
-                    height = 34,
-                    justifyContent = "center",
-                    alignItems = "center",
-                    backgroundColor = location.iconPath and Theme.backgroundSecondary or Theme.header,
-                    borderWidth = location.iconPath and 1 or 0,
-                    borderColor = Theme.line,
-                    borderRadius = 2,
-                    children = {
-                        location.iconPath and PixelIcon.Build(location.iconPath, 24)
-                            or Label(location.icon, { fontSize = 15, fontColor = Theme.accent }),
-                    },
-                },
-                UI.Panel {
+                location.iconPath and PixelIcon.Build(location.iconPath, 20)
+                    or Label(location.icon or "◇", { fontSize = 12, fontColor = Theme.accentDark }),
+                Label(table.concat(summaryParts, "　/　"), {
                     flexGrow = 1,
                     minWidth = 0,
-                    gap = 3,
-                    children = {
-                        Label(location.title, { fontSize = 16, fontWeight = "bold" }),
-                        Label(table.concat(location.traits or {}, " / "), {
-                            fontSize = 10,
-                            fontColor = Theme.muted,
-                        }),
-                    },
-                },
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                    maxLines = 2,
+                }),
             },
         })
-        trainingContent:AddChild(NpcPreviewRow.Build {
-            label = "可能遇见：",
-            previews = location.npcPreviews,
-            maxVisible = 3,
-            onOpenNpc = callbacks.onOpenNpc,
-            onUnknownNpc = OnUnknownNpc,
-        })
-        if location.expectedVisits then
-            trainingContent:AddChild(Label("本月预计到店　" .. location.expectedVisits, {
-                fontSize = 11,
-                fontColor = Theme.text,
-            }))
+
+        local ShowTrainingResult = nil
+        local function AddTrainingChoiceButton(choice, onResolve)
+            trainingContent:AddChild(UI.Button {
+                width = "100%",
+                height = "auto",
+                minHeight = 52,
+                paddingHorizontal = 10,
+                paddingVertical = 10,
+                gap = 4,
+                alignItems = "stretch",
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                backgroundColor = Theme.surface,
+                hoverBackgroundColor = Theme.surfaceRaised,
+                pressedBackgroundColor = Theme.backgroundSecondary,
+                onClick = function()
+                    local result = onResolve(choice.id)
+                    if result then ShowTrainingResult(result) end
+                end,
+                children = {
+                    Label("□  " .. choice.text, { fontSize = 13 }),
+                    Label("可能方向：" .. (choice.direction or "训练变化"), {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                    }),
+                },
+            })
         end
-        if location.trainingPlan then
-            trainingContent:AddChild(Label("当前训练计划　" .. location.trainingPlan, {
-                fontSize = 11,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-            }))
-        end
-        if location.currentStatus then
-            trainingContent:AddChild(Label("当前场地状态　" .. location.currentStatus, {
-                fontSize = 10,
-                fontColor = Theme.info,
-            }))
-        end
-        local function ShowTrainingResult(result)
+
+        ShowTrainingResult = function(result)
             trainingContent:ClearChildren()
-            trainingContent:AddChild(Label("本月训练地点处理结果", {
+            trainingContent:AddChild(Label("处理结果", {
                 fontSize = 10, fontColor = Theme.info,
             }))
             for _, line in ipairs(result.text or {}) do
@@ -298,7 +301,7 @@ function LocationPage.Build(state, callbacks)
                     fontSize = 11, fontColor = Theme.muted,
                 }))
             end
-            trainingModal:SetTitle(location.title .. " / 本月已处理")
+            trainingModal:SetTitle(location.title .. " / 已处理")
             trainingScrollView:ScrollToTop()
         end
         if location.handled and location.result then
@@ -306,86 +309,47 @@ function LocationPage.Build(state, callbacks)
         elseif location.npcIntroEvent then
             local introEvent = location.npcIntroEvent
             trainingContent:AddChild(Label(location.npcIntroPrompt or introEvent.title, {
-                fontSize = 14,
+                fontSize = 16,
                 whiteSpace = "normal",
             }))
             trainingContent:AddChild(Label(introEvent.body, {
-                fontSize = 11,
+                fontSize = 12,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
             for _, choice in ipairs(introEvent.choices or {}) do
                 local introChoice = choice
-                trainingContent:AddChild(UI.Button {
-                    width = "100%",
-                    height = "auto",
-                    minHeight = 48,
-                    paddingHorizontal = 10,
-                    paddingVertical = 9,
-                    gap = 4,
-                    alignItems = "stretch",
-                    borderWidth = 1,
-                    borderColor = Theme.lineStrong,
-                    borderRadius = 0,
-                    backgroundColor = Theme.surface,
-                    hoverBackgroundColor = Theme.surfaceRaised,
-                    pressedBackgroundColor = Theme.backgroundSecondary,
-                    onClick = function()
-                        local result = callbacks.onResolveNpcLocationEvent(
-                            location.id, introEvent.id, introChoice.id
-                        )
-                        if result then ShowTrainingResult(result) end
-                    end,
-                    children = {
-                        Label("□  " .. introChoice.text, { fontSize = 12 }),
-                        Label("可能方向：" .. (introChoice.direction or "关系变化"), {
-                            fontSize = 9, fontColor = Theme.muted,
-                        }),
-                    },
-                })
+                AddTrainingChoiceButton(introChoice, function(choiceId)
+                    return callbacks.onResolveNpcLocationEvent(
+                        location.id, introEvent.id, choiceId
+                    )
+                end)
             end
         elseif location.event then
-            trainingContent:AddChild(Label(location.event.title, { fontSize = 14 }))
+            trainingContent:AddChild(Label(location.event.title, { fontSize = 16 }))
             trainingContent:AddChild(Label(location.event.body, {
-                fontSize = 11,
+                fontSize = 12,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
             for _, choice in ipairs(location.event.choices or {}) do
                 local trainingChoice = choice
-                trainingContent:AddChild(UI.Button {
-                    width = "100%",
-                    height = "auto",
-                    minHeight = 48,
-                    paddingHorizontal = 10,
-                    paddingVertical = 9,
-                    gap = 4,
-                    alignItems = "stretch",
-                    borderWidth = 1,
-                    borderColor = Theme.lineStrong,
-                    borderRadius = 0,
-                    backgroundColor = Theme.surface,
-                    hoverBackgroundColor = Theme.surfaceRaised,
-                    pressedBackgroundColor = Theme.backgroundSecondary,
-                    onClick = function()
-                        local result = callbacks.onResolveTrainingLocation(
-                            location.id, trainingChoice.id
-                        )
-                        if result then ShowTrainingResult(result) end
-                    end,
-                    children = {
-                        Label("□  " .. trainingChoice.text, { fontSize = 12 }),
-                        Label("可能方向：" .. (trainingChoice.direction or "训练变化"), {
-                            fontSize = 9, fontColor = Theme.muted,
-                        }),
-                    },
-                })
+                AddTrainingChoiceButton(trainingChoice, function(choiceId)
+                    return callbacks.onResolveTrainingLocation(location.id, choiceId)
+                end)
             end
         else
             trainingContent:AddChild(Label(
                 "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
                 { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
             ))
+            trainingContent:AddChild(NpcPreviewRow.Build {
+                label = "可能遇见：",
+                previews = location.npcPreviews,
+                maxVisible = 3,
+                onOpenNpc = callbacks.onOpenNpc,
+                onUnknownNpc = OnUnknownNpc,
+            })
         end
         trainingScrollView:ScrollToTop()
         trainingModal:Open()
@@ -435,17 +399,35 @@ function LocationPage.Build(state, callbacks)
     }
     trainingModal = UI.Modal {
         title = "训练去处",
-        size = "fullscreen",
+        size = "md",
         isOpen = false,
-        closeOnOverlay = true,
+        closeOnOverlay = false,
         closeOnEscape = true,
         showCloseButton = true,
         borderRadius = 0,
-        headerContentGap = 8,
-        contentPadding = { 8, 14, 12, 14 },
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 10,
         onClose = function() callbacks.onRefresh() end,
         children = { trainingScrollView },
     }
+    trainingModal:SetFooter(UI.Panel {
+        width = "100%",
+        alignItems = "flex-end",
+        children = {
+            UI.Button {
+                text = "关闭",
+                width = 88,
+                height = 34,
+                fontSize = 10,
+                backgroundColor = Theme.surface,
+                textColor = Theme.text,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                onClick = function() trainingModal:Close() end,
+            },
+        },
+    })
 
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local function InteractionState(location)

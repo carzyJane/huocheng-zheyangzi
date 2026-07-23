@@ -452,6 +452,11 @@ function MonthEngine.PrepareMonth(state, options)
     local careerEvent = options.debugPreview and nil or ApplyCareerEvent(state, ledger)
     if careerEvent then table.insert(ledger.events, 1, careerEvent) end
     if not options.debugPreview then ApplyMonthlyWorkStress(state, ledger) end
+    local current = UnifiedState.Ensure(state)
+    ledger.context.sleepQuality = current.energy
+    ledger.context.recoveryCondition = current.health
+    ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
+    local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = nil
     local comboEvent = nil
     local bodyEvent = nil
@@ -468,20 +473,17 @@ function MonthEngine.PrepareMonth(state, options)
         end
     end
     if not forcedEvent and not comboEvent then
-        npcStoryEvent = not options.debugPreview and NpcEventService.SelectStoryEvent(state) or nil
+        npcStoryEvent = not options.debugPreview and hasGymVisitOpportunity
+            and NpcEventService.SelectMonthlyEvent(state, "gym") or nil
         if not npcStoryEvent then scheduledResponseEvent = SelectResponseEvent(state, ledger) end
         if not npcStoryEvent and not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
     elseif not options.debugPreview then
         NpcEventService.QueueDueEvents(state)
     end
     if not options.debugPreview then BodyComboEventEngine.AdvanceChanceBonusMonth(state) end
-    local current = UnifiedState.Ensure(state)
-    ledger.context.sleepQuality = current.energy
-    ledger.context.recoveryCondition = current.health
     ledger.responseEvent = forcedEvent or comboEvent
         or (npcStoryEvent and CopyEvent(npcStoryEvent))
         or scheduledResponseEvent or bodyEvent
-    ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     EconomySystem.EnsureMonth(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
 
@@ -526,6 +528,9 @@ local function SimulateTraining(state, ledger)
     end
     local outcome = ledger.responseOutcome or {}
     local reservedWindow = outcome.reservedWindow or 0
+    if ledger.npcGymVisitRequired and not ledger.trainingBlocked then
+        reservedWindow = math.max(1, reservedWindow)
+    end
     availableWindows = math.max(availableWindows, reservedWindow)
     local ordinaryWindows = math.max(0, availableWindows - reservedWindow)
 
@@ -553,6 +558,10 @@ local function SimulateTraining(state, ledger)
     )
     local decidedVisit = ledger.trainingBlocked and 0 or (outcome.decidedVisit or 0)
     local decidedEffective = ledger.trainingBlocked and 0 or (outcome.decidedEffectiveSession or 0)
+    if ledger.npcGymVisitRequired and not ledger.trainingBlocked then
+        decidedVisit = math.max(1, decidedVisit)
+        decidedEffective = math.max(1, decidedEffective)
+    end
     local decidedLight = ledger.trainingBlocked and 0 or (outcome.decidedLightSession or 0)
     local decidedMissed = outcome.decidedMissedWindow or 0
     local actualVisits = decidedVisit + ordinaryVisits
@@ -1134,6 +1143,12 @@ function MonthEngine.ResolveMonth(state, choiceId)
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         if ledger.responseEvent.category == "npc" then
             NpcEventService.ResolveEvent(state, ledger.responseEvent)
+            for _, locationId in ipairs(ledger.responseEvent.locationIds or {}) do
+                if locationId == "gym" or locationId == "commercial_gym" then
+                    ledger.npcGymVisitRequired = true
+                    break
+                end
+            end
             ledger.npcEncounterResult = {
                 intensity = "FORMAL",
                 npcIds = ledger.responseEvent.npcIds or {},

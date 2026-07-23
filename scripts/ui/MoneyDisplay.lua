@@ -4,8 +4,6 @@ local EconomyData = require("data.EconomyData")
 
 local MoneyDisplay = {}
 
-local ICON_PATH = EconomyData.CurrencyIcon
-
 local function Label(text, props)
     props = props or {}
     props.text = text
@@ -20,9 +18,20 @@ function MoneyDisplay.Icon(size)
         width = size,
         height = size,
         flexShrink = 0,
-        backgroundImage = ICON_PATH,
-        backgroundFit = "contain",
+        justifyContent = "center",
+        alignItems = "center",
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderRadius = math.floor(size / 2),
         pointerEvents = "none",
+        children = {
+            UI.Panel {
+                width = math.max(4, math.floor(size * 0.46)),
+                height = math.max(1, math.floor(size * 0.12)),
+                backgroundColor = Theme.lineStrong,
+                pointerEvents = "none",
+            },
+        },
     }
 end
 

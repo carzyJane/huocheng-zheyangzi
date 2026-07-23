@@ -86,22 +86,6 @@ function InitialBodyCard.Build(onRareTalentChange)
                 alignItems = "center",
                 gap = 5,
                 children = {
-                    UI.Panel {
-                        flexShrink = 0,
-                        paddingHorizontal = 7,
-                        paddingVertical = 4,
-                        backgroundColor = Theme.line,
-                        borderWidth = 1,
-                        borderColor = Theme.lineStrong,
-                        borderRadius = 0,
-                        children = {
-                            Label("职业基础病", {
-                                fontSize = 9,
-                                fontColor = Theme.textOnDark,
-                            }),
-                        },
-                    },
-                    Label("：", { flexShrink = 0, fontSize = 11, fontColor = Theme.muted }),
                     conditionNameLabel,
                     UI.Panel {
                         flexShrink = 0,

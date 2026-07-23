@@ -102,15 +102,22 @@ function DebugTestPanel.Build(state, callbacks)
         whiteSpace = "normal", wordBreak = "break-word",
     })
 
+    local function FormatStateValue(value)
+        value = tonumber(value) or 0
+        local rounded = math.floor(value + 0.5)
+        if math.abs(value - rounded) < 0.001 then return tostring(rounded) end
+        return string.format("%.1f", value)
+    end
+
     local function RefreshCurrent()
         currentLabel:SetText(string.format(
-            "当前：生存第 %d 个月｜第 %d 年 %02d 月｜健康 %d｜精力 %d｜压力 %d",
-            state.time.absoluteMonth or 1,
-            state.time.year or 1,
-            state.time.month or 1,
-            state.liveState and state.liveState.health or 0,
-            state.liveState and state.liveState.energy or 0,
-            state.liveState and state.liveState.stress or 0
+            "当前：生存第 %d 个月｜第 %d 年 %02d 月｜健康 %s｜精力 %s｜压力 %s",
+            math.floor(state.time.absoluteMonth or 1),
+            math.floor(state.time.year or 1),
+            math.floor(state.time.month or 1),
+            FormatStateValue(state.liveState and state.liveState.health or 0),
+            FormatStateValue(state.liveState and state.liveState.energy or 0),
+            FormatStateValue(state.liveState and state.liveState.stress or 0)
         ))
     end
 

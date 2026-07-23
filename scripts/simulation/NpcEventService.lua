@@ -78,6 +78,14 @@ local function IsPending(state, event)
     return false
 end
 
+local function EventHasLocation(event, locationId)
+    if not locationId then return true end
+    for _, configuredLocationId in ipairs(event.locationIds or {}) do
+        if configuredLocationId == locationId then return true end
+    end
+    return false
+end
+
 function NpcEventService.Get(eventId)
     return EVENTS_BY_ID[eventId]
 end
@@ -110,13 +118,14 @@ function NpcEventService.QueueDueEvents(state)
     return queued
 end
 
-function NpcEventService.SelectStoryEvent(state)
+function NpcEventService.SelectStoryEvent(state, locationId)
     NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
     local candidates = {}
     for _, event in ipairs(NpcEventData.Events) do
         if NpcEventService.EventUsesMajorSlot(event)
             and IsPending(state, event) and not IsCompleted(state, event)
+            and EventHasLocation(event, locationId)
             and ConditionsMet(state, event) then
             local preferred = event.preferredMonth or event.earliestMonth or now
             local expire = event.expireMonth or preferred
@@ -130,6 +139,28 @@ function NpcEventService.SelectStoryEvent(state)
         return (a.event.preferredMonth or 0) < (b.event.preferredMonth or 0)
     end)
     return candidates[1] and candidates[1].event or nil
+end
+
+
+function NpcEventService.SelectMonthlyEvent(state, locationId)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local introductions = {}
+    for _, event in ipairs(NpcEventData.Events) do
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or math.huge
+        if event.type == "INTRO"
+            and now >= earliest and now <= expire
+            and EventHasLocation(event, locationId)
+            and not IsCompleted(state, event)
+            and ConditionsMet(state, event) then
+            table.insert(introductions, event)
+        end
+    end
+    table.sort(introductions, function(a, b)
+        return (a.priority or 0) > (b.priority or 0)
+    end)
+    if introductions[1] then return introductions[1] end
+    return NpcEventService.SelectStoryEvent(state, locationId)
 end
 
 function NpcEventService.SelectLocationEvent(state, locationId, options)
@@ -199,6 +230,7 @@ end
 
 NpcEventService.queueDueEvents = NpcEventService.QueueDueEvents
 NpcEventService.selectStoryEvent = NpcEventService.SelectStoryEvent
+NpcEventService.selectMonthlyEvent = NpcEventService.SelectMonthlyEvent
 NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
 NpcEventService.selectIntroEvent = NpcEventService.SelectIntroEvent
 NpcEventService.resolveEvent = NpcEventService.ResolveEvent

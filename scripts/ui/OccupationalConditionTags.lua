@@ -96,24 +96,7 @@ end
 function OccupationalConditionTags.Build(state)
     local conditions = OccupationalConditionSystem.EnsureAll(state)
     OccupationalConditionSystem.Ensure(state)
-    local conditionChildren = {
-        UI.Panel {
-            width = "100%",
-            flexDirection = "row",
-            alignItems = "center",
-            children = {
-                Label("职业基础病", {
-                    flexGrow = 1,
-                    fontSize = 9,
-                    fontColor = Theme.info,
-                }),
-                Label(string.format("%d 项", #conditions), {
-                    fontSize = 9,
-                    fontColor = Theme.muted,
-                }),
-            },
-        },
-    }
+    local conditionChildren = {}
     for index, condition in ipairs(conditions) do
         table.insert(conditionChildren, ConditionRow(state, condition))
         if index < #conditions then

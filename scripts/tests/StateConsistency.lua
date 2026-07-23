@@ -740,27 +740,31 @@ function StateConsistency.Run()
         "special months must still keep the monthly health-scene count between one and three")
     local initialTrainingLocations = LocationPresentationData.ResolveTrainingLocations(npcPriorityState)
     local initialGym = initialTrainingLocations[1]
-    assert(initialGym.id == "gym" and initialGym.npcIntroEvent.id == "linwen_intro_small_plate")
-    assert(initialGym.currentStatus == "本月有事",
-        "gym story events must be shown inside the special-location section")
-    assert(HealthLocationEngine.ResolveTrainingLocation(
-        npcPriorityState, "gym", "planned_training"
-    ) == nil, "ordinary gym choices must wait until the introduction event is handled")
+    assert(npcPriorityState.currentLedger.responseEvent.id == "linwen_intro_small_plate",
+        "a gym introduction must enter the monthly response slot when gym attendance is possible")
+    assert(initialGym.id == "gym" and initialGym.npcIntroEvent == nil,
+        "an introduction promoted to the monthly response must not be duplicated in the location")
     for _, choice in ipairs(initialGym.event.choices) do
         assert(choice.id ~= "train_with_lin_wen",
             "ordinary NPC training must stay hidden before the introduction")
     end
-    local introResult = HealthLocationEngine.ResolveNpcIntro(
-        npcPriorityState, "gym", "linwen_intro_small_plate", "linwen_intro_help"
-    )
-    assert(introResult and initialLinWen.introCompleted)
-    assert(npcPriorityState.currentLedger.healthLocationHandledId == nil
-        and npcPriorityState.currentLedger.trainingLocationHandledIds.gym,
-        "gym introductions must use the special-location action instead of health-scene handling")
+    assert(MonthEngine.ResolveMonth(npcPriorityState, "linwen_intro_help"))
+    assert(initialLinWen.introCompleted)
+    assert(npcPriorityState.currentLedger.training.actualVisits >= 1,
+        "a monthly NPC event set in the gym must guarantee one recorded gym visit")
     assert(initialLinWen.awarenessStage == "INTRODUCED" and initialLinWen.discovered)
     assert(#NpcPresentationData.KnownIds(npcPriorityState) == 1)
     assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == "健身房常客")
     assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "occupation") == nil)
+    local locationFallbackState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "student", specializationId = "graduate_student",
+        bodyProfile = { health = 50, energy = 20, stress = 70 },
+    })
+    MonthEngine.PrepareMonth(locationFallbackState)
+    local fallbackGym = LocationPresentationData.ResolveTrainingLocations(locationFallbackState)[1]
+    assert(locationFallbackState.currentLedger.responseEvent.category == "body_combo"
+        and fallbackGym.npcIntroEvent.id == "linwen_intro_small_plate",
+        "when a body crisis occupies the monthly slot, the gym must remain an alternate introduction entry")
     npcPriorityState.time.absoluteMonth = 2
     npcPriorityState.time.month = 2
     npcPriorityState.currentLedger = nil

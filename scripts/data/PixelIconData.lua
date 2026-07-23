@@ -41,4 +41,5 @@ return {
     tennisCourt = GENERATED .. "tennis-court.png",
     strength = GENERATED .. "strength.png",
     bodyType = GENERATED .. "body-type.png",
+    age = GENERATED .. "age.png",
 }

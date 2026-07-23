@@ -228,53 +228,27 @@ function TrainingLocationComponents.LockedLocationSection(props)
     local expanded = false
     local count = #(props.locations or {})
     local arrow = Label("v", { fontSize = 11, fontColor = Theme.muted })
-    local featuredLocation = nil
-    local otherLocations = {}
+    local grid = UI.SimpleGrid { columns = 2, gap = 8 }
     for _, location in ipairs(props.locations or {}) do
-        if location.id == "gym" and not featuredLocation then
-            featuredLocation = location
-        else
-            table.insert(otherLocations, location)
-        end
-    end
-    local contentChildren = {}
-    if featuredLocation then
-        local gymLocation = featuredLocation
-        table.insert(contentChildren, TrainingLocationComponents.TrainingLocationCard {
-            location = gymLocation,
-            featured = true,
+        local cardLocation = location
+        local builder = cardLocation.status == "locked"
+            and TrainingLocationComponents.LockedLocationCard
+            or TrainingLocationComponents.TrainingLocationCard
+        grid:AddChild(builder {
+            location = cardLocation,
             onOpen = function()
-                if props.onOpenLocation then props.onOpenLocation(gymLocation) end
+                if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
             onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
+            featured = false,
         })
-    end
-    if #otherLocations > 0 then
-        local grid = UI.SimpleGrid { columns = 2, gap = 8 }
-        for _, location in ipairs(otherLocations) do
-            local cardLocation = location
-            local builder = cardLocation.status == "locked"
-                and TrainingLocationComponents.LockedLocationCard
-                or TrainingLocationComponents.TrainingLocationCard
-            grid:AddChild(builder {
-                location = cardLocation,
-                onOpen = function()
-                    if props.onOpenLocation then props.onOpenLocation(cardLocation) end
-                end,
-                onUnavailable = props.onUnavailable,
-                onOpenNpc = props.onOpenNpc,
-                onUnknownNpc = props.onUnknownNpc,
-                featured = false,
-            })
-        end
-        table.insert(contentChildren, grid)
     end
     local specialContent = UI.Panel {
         width = "100%",
         gap = 8,
-        children = contentChildren,
+        children = { grid },
     }
     specialContent:SetVisible(false)
     local header = UI.Button {
