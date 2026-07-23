@@ -4,6 +4,7 @@ local GameMeta = require("data.GameMeta")
 local EconomySystem = require("simulation.EconomySystem")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local GameState = require("core.GameState")
 
 local LocationChrome = {}
 
@@ -18,34 +19,87 @@ end
 function LocationChrome.LocationTopBar(state, callbacks)
     return UI.Panel {
         width = "100%",
-        height = 32,
-        flexDirection = "row",
-        alignItems = "center",
-        paddingHorizontal = 11,
+        flexShrink = 0,
         backgroundColor = Theme.surface,
         borderBottomWidth = 1,
         borderBottomColor = Theme.lineStrong,
         borderRadius = 0,
         children = {
-            Label(GameMeta.Name, {
-                flexGrow = 1, minWidth = 0, maxLines = 1,
-                fontSize = 11, fontColor = Theme.text,
-            }),
-            MoneyDisplay.Amount(EconomySystem.Balance(state), {
-                fontSize = 10, iconSize = 14,
-                fontColor = Theme.accentDark,
-            }),
-            Label("　", { fontSize = 8 }),
-            Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
             UI.Panel {
-                height = 28,
-                paddingLeft = 8,
-                justifyContent = "center",
-                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                width = "100%",
+                height = 32,
+                flexDirection = "row",
+                alignItems = "center",
+                paddingHorizontal = 11,
                 children = {
-                    Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                    Label(GameMeta.Name, {
+                        flexGrow = 1, minWidth = 0, maxLines = 1,
+                        fontSize = 11, fontColor = Theme.text,
+                    }),
+                    MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                        fontSize = 10, iconSize = 14,
+                        fontColor = Theme.accentDark,
+                    }),
+                    UI.Panel {
+                        height = 28,
+                        paddingLeft = 10,
+                        justifyContent = "center",
+                        onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                        children = {
+                            Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                        },
+                    },
                 },
             },
+            UI.Panel {
+                width = "100%",
+                minHeight = 36,
+                paddingHorizontal = 8,
+                paddingVertical = 5,
+                flexDirection = "row",
+                alignItems = "stretch",
+                backgroundColor = Theme.background,
+                borderTopWidth = 1,
+                borderTopColor = Theme.line,
+                children = {
+                    LocationChrome.StatusCell(PixelIcon.Paths.bodyType, "年龄",
+                        string.format("%d岁", GameState.GetCurrentAge(state))),
+                    LocationChrome.StatusCell(PixelIcon.Paths.clock, "生存",
+                        GameState.GetSurvivalText(state), true),
+                    LocationChrome.StatusCell(PixelIcon.Paths.calendar, "月份",
+                        string.format("第%d年 %02d月", state.time.year, state.time.month), true),
+                },
+            },
+        },
+    }
+end
+
+function LocationChrome.StatusCell(iconPath, labelText, valueText, withDivider)
+    return UI.Panel {
+        flexGrow = 1,
+        flexBasis = 0,
+        minWidth = 0,
+        minHeight = 26,
+        paddingHorizontal = 4,
+        flexDirection = "row",
+        alignItems = "center",
+        justifyContent = "center",
+        gap = 3,
+        borderLeftWidth = withDivider and 1 or 0,
+        borderLeftColor = Theme.line,
+        children = {
+            PixelIcon.Build(iconPath, 14),
+            Label(labelText, {
+                flexShrink = 0,
+                fontSize = 9,
+                fontColor = Theme.muted,
+            }),
+            Label(valueText, {
+                minWidth = 0,
+                maxLines = 1,
+                fontSize = 9,
+                fontColor = Theme.text,
+            }),
         },
     }
 end

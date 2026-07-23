@@ -157,6 +157,19 @@ function StateConsistency.Run()
         bodyProfile = { health = 56, energy = 43, stress = 74 },
     })
     assert(locationState.playerName == "小满", "registration name must persist into game state")
+    assert(GameState.GetCurrentAge(locationState) == 29,
+        "technical-role profiles must start at the configured identity age")
+    assert(GameState.GetSurvivalText(locationState) == "1月",
+        "the first active month must be shown as one month survived")
+    locationState.time.absoluteMonth = 26
+    locationState.time.year = 3
+    locationState.time.month = 2
+    assert(GameState.GetCurrentAge(locationState) == 31
+        and GameState.GetSurvivalText(locationState) == "2年2月",
+        "age and survival duration must advance from the absolute game month")
+    locationState.time.absoluteMonth = 1
+    locationState.time.year = 1
+    locationState.time.month = 1
     assert(EconomySystem.Balance(locationState) == 80, "every new profile must start with balance 80")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
