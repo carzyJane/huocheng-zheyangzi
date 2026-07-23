@@ -9,6 +9,10 @@ local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomySystem = require("simulation.EconomySystem")
+local NpcData = require("data.NpcData")
+local NpcEventService = require("simulation.NpcEventService")
+local NpcLifecycleService = require("simulation.NpcLifecycleService")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local MonthEngine = {}
 
@@ -62,6 +66,15 @@ local function CopyEvent(event)
         cooldownMonths = event.cooldownMonths,
         partCooldownMonths = event.partCooldownMonths,
         baseWeight = event.baseWeight,
+        type = event.type,
+        npcIds = event.npcIds,
+        locationIds = event.locationIds,
+        earliestMonth = event.earliestMonth,
+        preferredMonth = event.preferredMonth,
+        expireMonth = event.expireMonth,
+        canDefer = event.canDefer,
+        storyStage = event.storyStage,
+        revealedFlags = event.revealedFlags,
     }
 end
 
@@ -385,6 +398,7 @@ end
 
 function MonthEngine.PrepareMonth(state)
     local liveBeforeMonthRecovery = UnifiedState.Ensure(state)
+    NpcLifecycleService.AdvanceMonth(state)
     local healthZeroAtMonthStart = liveBeforeMonthRecovery.health <= 0
     if (state.time.absoluteMonth or 1) > 1 then
         UnifiedState.BeginMonth(state)
@@ -436,6 +450,7 @@ function MonthEngine.PrepareMonth(state)
     local comboEvent = nil
     local bodyEvent = nil
     local scheduledResponseEvent = nil
+    local npcStoryEvent = nil
     if BodyComboEventEngine.IsMatched("health_zero_warning", state) then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
@@ -447,14 +462,19 @@ function MonthEngine.PrepareMonth(state)
         end
     end
     if not forcedEvent and not comboEvent then
-        scheduledResponseEvent = SelectResponseEvent(state, ledger)
-        if not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+        npcStoryEvent = NpcEventService.SelectStoryEvent(state)
+        if not npcStoryEvent then scheduledResponseEvent = SelectResponseEvent(state, ledger) end
+        if not npcStoryEvent and not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+    else
+        NpcEventService.QueueDueEvents(state)
     end
     BodyComboEventEngine.AdvanceChanceBonusMonth(state)
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
-    ledger.responseEvent = forcedEvent or comboEvent or scheduledResponseEvent or bodyEvent
+    ledger.responseEvent = forcedEvent or comboEvent
+        or (npcStoryEvent and CopyEvent(npcStoryEvent))
+        or scheduledResponseEvent or bodyEvent
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     EconomySystem.EnsureMonth(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
@@ -615,13 +635,29 @@ local function GenerateAnnualReport(state)
     else bodyText = bodyText .. " 身体变化暂时拒绝提供明确证据。" end
     if next(state.activeAnomalies) then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
 
-    local linWen = state.npcRelations.lin_wen
     local importantName, importantText = "暂无"
-    if linWen then
-        importantName = "林稳"
-        importantText = linWen.revealedRecord
-            and "她没有改变你的训练计划，但改变了你对年龄和重量的理解。"
-            or "她让你开始注意那些没有被大声宣布的小进步。"
+    local importantNpcId, importantNpcState = nil, nil
+    for _, npcId in ipairs(NpcData.Order) do
+        if NpcRelationshipService.IsRelevant(state, npcId) then
+            local npcState = NpcRelationshipService.EnsureState(state, npcId)
+            if not importantNpcState
+                or (npcState.relationshipResult and not importantNpcState.relationshipResult)
+                or (npcState.trust or 0) > (importantNpcState.trust or 0) then
+                importantNpcId, importantNpcState = npcId, npcState
+            end
+        end
+    end
+    if importantNpcId then
+        local npc = NpcData.Get(importantNpcId)
+        importantName = npc.name
+        if importantNpcId == "lin_wen" then
+            importantText = importantNpcState.revealedFlags
+                and importantNpcState.revealedFlags.revealedRecord
+                and "她没有改变你的训练计划，但改变了你对年龄和重量的理解。"
+                or "她让你开始注意那些没有被大声宣布的小进步。"
+        else
+            importantText = importantNpcState.currentState or "你们留下了一些共同记录。"
+        end
     end
 
     local endingTitle, endingText
@@ -652,7 +688,9 @@ local function GenerateAnnualReport(state)
         importantPersonText = importantText,
         endingTitle = endingTitle,
         endingText = endingText,
-        unlocks = { "第二年专项安排", "新的职业事件", "林稳式训练选项" },
+        unlocks = importantNpcId == "lin_wen"
+            and { "第二年专项安排", "新的职业事件", "林稳式训练选项" }
+            or { "第二年专项安排", "新的职业事件", "新的地点互动" },
         identification = ratio >= 0.75
             and "训练尚未成为生活中心，但已经拥有了一个固定座位。"
             or "训练仍在申请固定位置。生活尚未完成审批。",
@@ -846,10 +884,18 @@ end
 
 local function CaptureVisibleState(state)
     UnifiedState.Ensure(state)
-    local linWen = state.npcRelations.lin_wen
+    local relationships = {}
+    for npcId, npcState in pairs(state.npcStates or {}) do
+        relationships[npcId] = {
+            trust = npcState.trust or 0,
+            stage = npcState.stage or "FAMILIAR_FACE",
+        }
+    end
+    local linWen = relationships.lin_wen or { trust = 0, stage = "FAMILIAR_FACE" }
     return {
-        linWenTrust = linWen and linWen.trust or 0,
-        linWenStage = linWen and linWen.stage or "FAMILIAR_FACE",
+        npcRelationships = relationships,
+        linWenTrust = linWen.trust,
+        linWenStage = linWen.stage,
     }
 end
 
@@ -931,32 +977,6 @@ local function AddTotal(changes, key, label, category, value)
     end
 end
 
-local function StageLabel(stage)
-    if stage == "BEST_FRIEND" then return "挚友" end
-    if stage == "TRUSTED" then return "信任" end
-    if stage == "ACQUAINTED" then return "熟悉" end
-    return "眼熟"
-end
-
-local function UpdateLinWenRelationState(state)
-    local relation = state.npcRelations.lin_wen
-    if not relation then return end
-    if relation.trust >= 100 then
-        relation.stage = "BEST_FRIEND"
-        relation.relationshipResult = "挚友"
-        relation.currentState = "她把比赛装备柜的备用钥匙交给了你。"
-    elseif relation.trust >= 55 then
-        relation.stage = "TRUSTED"
-        relation.revealedRecord = true
-        relation.currentState = "你已经知道她保持过三项全国纪录。"
-    elseif relation.trust >= 25 then
-        relation.stage = "ACQUAINTED"
-        relation.currentState = "她开始主动询问你的训练安排。"
-    else
-        relation.stage = "FAMILIAR_FACE"
-    end
-end
-
 local function ApplyAnomalyChoiceOperation(state, ledger, event, choice)
     if choice.dynamicAnomaly and event.compensationPart then
         UnifiedState.ApplyAbnormalPart(state, ledger, "choice:" .. choice.id, {
@@ -998,12 +1018,21 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
     AddCount(choiceChanges, "decided_missed", "这次没有训练", "TRAINING", outcome.decidedMissedWindow)
     if ledger.facts.CHANGED_PLAN then AddCount(choiceChanges, "plan_changes", "计划更换", "TRAINING", 1) end
     AddRecordedStateChanges(choiceChanges, ledger, "choice:", false)
-    AddDelta(choiceChanges, "choice_lin_wen_relation", "林稳关系", "RELATIONSHIP", beforeChoice.linWenTrust, afterChoice.linWenTrust)
-    if beforeChoice.linWenStage ~= afterChoice.linWenStage then
-        table.insert(choiceChanges, {
-            key = "lin_wen_stage", label = "林稳关系阶段", category = "RELATIONSHIP",
-            changeType = "TRANSITION", before = StageLabel(beforeChoice.linWenStage), after = StageLabel(afterChoice.linWenStage),
-        })
+    for npcId, afterRelation in pairs(afterChoice.npcRelationships or {}) do
+        local beforeRelation = beforeChoice.npcRelationships
+            and beforeChoice.npcRelationships[npcId] or { trust = 0, stage = "FAMILIAR_FACE" }
+        local npc = NpcData.Get(npcId)
+        if npc then
+            AddDelta(choiceChanges, "choice_" .. npcId .. "_relation", npc.name .. "关系", "RELATIONSHIP", beforeRelation.trust, afterRelation.trust)
+            if beforeRelation.stage ~= afterRelation.stage then
+                table.insert(choiceChanges, {
+                    key = npcId .. "_stage", label = npc.name .. "关系阶段", category = "RELATIONSHIP",
+                    changeType = "TRANSITION",
+                    before = NpcData.StageLabel(npcId, beforeRelation.stage),
+                    after = NpcData.StageLabel(npcId, afterRelation.stage),
+                })
+            end
+        end
     end
     AddCount(choiceChanges, "shared_training", "共同训练", "RELATIONSHIP", outcome.decidedSocialVisit)
     AddCount(choiceChanges, "broken_appointment", "爽约记录", "RELATIONSHIP", outcome.decidedBrokenAppointment)
@@ -1096,6 +1125,15 @@ function MonthEngine.ResolveMonth(state, choiceId)
         liveBefore = { health = liveBefore.health, energy = liveBefore.energy, stress = liveBefore.stress }
         if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
+        if ledger.responseEvent.category == "npc" then
+            NpcEventService.ResolveEvent(state, ledger.responseEvent)
+            ledger.npcEncounterResult = {
+                intensity = "FORMAL",
+                npcIds = ledger.responseEvent.npcIds or {},
+                locationId = ledger.responseEvent.locationIds and ledger.responseEvent.locationIds[1],
+                eventId = ledger.responseEvent.id,
+            }
+        end
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         local conditionTags = {}
@@ -1160,7 +1198,9 @@ function MonthEngine.ResolveMonth(state, choiceId)
             liveBefore
         )
         ledger.responseOutcome = ResponseOutcomeForChoice(selected)
-        UpdateLinWenRelationState(state)
+        for _, npcId in ipairs(ledger.responseEvent.npcIds or {}) do
+            NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+        end
         visibleAfterChoice = CaptureVisibleState(state)
     end
 

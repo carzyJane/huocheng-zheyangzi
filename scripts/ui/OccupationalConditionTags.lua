@@ -42,8 +42,10 @@ local LEVEL_STYLES = {
 
 local function RemarkTag(text)
     return UI.Panel {
+        minHeight = 24,
         paddingHorizontal = 7,
         paddingVertical = 4,
+        justifyContent = "center",
         borderWidth = 1,
         borderColor = Theme.line,
         borderRadius = 0,
@@ -148,9 +150,12 @@ function OccupationalConditionTags.Build(state)
 
     local conditionCard = UI.Panel {
         width = "100%",
+        height = "auto",
         minHeight = 98,
+        flexShrink = 0,
         paddingHorizontal = 11,
-        paddingVertical = 10,
+        paddingTop = 10,
+        paddingBottom = 12,
         gap = 7,
         borderWidth = 1,
         borderLeftWidth = 3,
@@ -159,7 +164,6 @@ function OccupationalConditionTags.Build(state)
         borderRadius = 3,
         backgroundColor = Theme.surface,
         cursor = "pointer",
-        overflow = "hidden",
         onClick = function() ToggleDetails() end,
         children = {
             UI.Panel {

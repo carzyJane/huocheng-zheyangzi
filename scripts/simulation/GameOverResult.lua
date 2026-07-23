@@ -1,4 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
+local NpcData = require("data.NpcData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local GameOverResult = {}
 
@@ -33,104 +35,8 @@ local VERDICTS = {
     },
 }
 
-local NPC_CONFIGS = {
-    lin_wen = {
-        id = "lin_wen", name = "林稳", roleLabel = "退休物理老师", avatar = "稳",
-        comments = {
-            { id = "lin_stubborn", text = "训练可以停，嘴硬不会停。{subject}两个都没停。", weight = 10 },
-            {
-                id = "lin_health_zero", endReasons = { health_zero_continue_training = true },
-                text = "身体早就告诉{subject}答案了。{subject}只是一直在改题目。", weight = 8,
-            },
-            {
-                id = "lin_high_relation", minRelationship = 70,
-                text = "{subject}不是不知道该停。{subject}只是不想承认这次必须停。", weight = 7,
-            },
-        },
-    },
-    kun_kun = {
-        id = "kun_kun", name = "昆坤", roleLabel = "健身小帅", avatar = "昆",
-        comments = {
-            {
-                id = "kunkun_health_zero", endReasons = { health_zero_continue_training = true },
-                text = "{subject}每次都说今天随便练练，结果把自己练没了。", weight = 10,
-            },
-            {
-                id = "kunkun_high_workout", minWorkoutCount = 80,
-                text = "{subject}办卡的时候我以为最多来两个月。现在看，是我低估{subject}了，也高估身体了。", weight = 8,
-            },
-            {
-                id = "kunkun_low_relation", maxRelationship = 30,
-                text = "我和{subject}也不算很熟。主要是每次来都一副今天要狠狠干的样子。", weight = 5,
-            },
-        },
-    },
-    tang_bo = {
-        id = "tang_bo", name = "唐薄", roleLabel = "健身账号博主", avatar = "薄",
-        comments = {
-            {
-                id = "tang_last_angle", endReasons = { health_zero_continue_training = true },
-                text = "{subject}最后一组练得不太好看。可惜这次不能删掉重拍。", weight = 10,
-            },
-            {
-                id = "tang_high_workout", minWorkoutCount = 80,
-                text = "训练次数挺好看的，结局角度不太行。", weight = 8,
-            },
-            {
-                id = "tang_fallback",
-                text = "{subject}总说数据不重要。现在系统把数据全留下了。", weight = 6,
-            },
-        },
-    },
-    jiahao_laiwei = {
-        id = "jiahao_laiwei", name = "嘉豪莱维", roleLabel = "健身房装哥", avatar = "豪",
-        comments = {
-            {
-                id = "jiahao_knew_it", text = "我当时就看出{subject}状态不对。只是当时没说。", weight = 10,
-            },
-            {
-                id = "jiahao_health_zero", endReasons = { health_zero_continue_training = true },
-                text = "健康归零其实也能练，前提是……算了，{subject}已经试过了。", weight = 8,
-            },
-            {
-                id = "jiahao_low_relation", maxRelationship = 30,
-                text = "{subject}动作其实有问题。我本来准备下次讲。", weight = 5,
-            },
-        },
-    },
-    zhou_kai_dan = {
-        id = "zhou_kai_dan", name = "周开单", roleLabel = "私教销售", avatar = "周",
-        comments = {
-            { id = "zhou_card", text = "我早说过，年卡不是复活币。{subject}不听。", weight = 10 },
-            {
-                id = "zhou_refund", endReasons = { health_zero_continue_training = true },
-                text = "人没了可以理解，卡是不退的。合同上写得很清楚。", weight = 8,
-            },
-            {
-                id = "zhou_high_workout", minWorkoutCount = 80,
-                text = "这张年卡确实练回本了。就是{subject}没回来。", weight = 8,
-            },
-        },
-    },
-    a_ruo = {
-        id = "a_ruo", name = "阿若", roleLabel = "健美怪人", avatar = "若",
-        comments = {
-            { id = "aruo_health_bar", text = "太屌利了……{subject}把健康条打穿了，这操作很超前。", weight = 10 },
-            {
-                id = "aruo_anomaly", hasAnomaly = true,
-                text = "身体出问题不能硬顶，要科学。像我这样。等一下，我刚才说到哪了？", weight = 8,
-            },
-            {
-                id = "aruo_continue", lastChoiceType = "TRAIN",
-                text = "{subject}最后还去训练了。太狠了。狠得有点不在了。", weight = 8,
-            },
-        },
-    },
-}
-
-local NPC_ORDER = {
-    "lin_wen", "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
-}
+local NPC_CONFIGS = NpcData.Npcs
+local NPC_ORDER = NpcData.Order
 
 local function CountTable(items)
     local count = 0
@@ -179,10 +85,11 @@ end
 local function RelatedNpcs(state)
     local related = {}
     for _, npcId in ipairs(NPC_ORDER) do
-        local relation = state.npcRelations and state.npcRelations[npcId]
+        local relation = state.npcStates and state.npcStates[npcId]
+            or state.npcRelations and state.npcRelations[npcId]
         local interactions = NpcInteractionCount(state, npcId, relation)
         local relationship = relation and (relation.trust or relation.relationshipValue or 0) or 0
-        if relationship > 0 or interactions > 0 or (relation and relation.relationshipResult) then
+        if NPC_CONFIGS[npcId] and NpcRelationshipService.IsRelevant(state, npcId) then
             table.insert(related, {
                 config = NPC_CONFIGS[npcId], relation = relation or {},
                 relationship = relationship, interactions = interactions,
@@ -230,18 +137,18 @@ local function BuildNpcComments(state, context, related)
     local subject = SubjectFor(state)
     for _, entry in ipairs(related) do
         local matched = {}
-        for _, item in ipairs(entry.config.comments or {}) do
+        for _, item in ipairs(entry.config.endingComments or {}) do
             if MatchesComment(item, context, entry.relationship) then table.insert(matched, item) end
         end
         local selected = StableWeightedPick(
-            #matched > 0 and matched or entry.config.comments,
+            #matched > 0 and matched or entry.config.endingComments,
             entry.config.id .. ":" .. context.endReason .. ":" .. context.effectiveWorkoutCount
         )
         table.insert(result, {
             npcId = entry.config.id,
             npcName = entry.config.name,
-            npcRoleLabel = entry.config.roleLabel,
-            avatar = entry.config.avatar,
+            npcRoleLabel = entry.config.subtitle or entry.config.identity,
+            avatar = entry.config.portrait or entry.config.avatarText,
             comment = ReplaceSubject(selected.text, subject),
             commentId = selected.id,
         })

@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local RareTalentData = require("data.RareTalentData")
+local PixelIcon = require("ui.PixelIcon")
 
 local RareTalentEntry = {}
 
@@ -25,10 +26,11 @@ function RareTalentEntry.Build(onChange)
     local remainingLabel = Label("", { fontSize = 9, fontColor = Theme.info })
     local drawButton = nil
     local entryButton = nil
+    local entryLabel = Label("获取稀有天赋", { fontSize = 9 })
 
     local function RefreshButtons()
         local entryText = current and ("稀有天赋 · " .. current.name) or "获取稀有天赋"
-        entryButton:SetText(entryText)
+        entryLabel:SetText(entryText)
         remainingLabel:SetText(string.format("本档案剩余免费次数：%d / %d", remaining, RareTalentData.MaxFreeDraws))
         local exhausted = remaining <= 0
         if exhausted then
@@ -57,7 +59,6 @@ function RareTalentEntry.Build(onChange)
     end
 
     entryButton = UI.Button {
-        text = "获取稀有天赋",
         height = 30,
         maxWidth = 210,
         paddingHorizontal = 10,
@@ -69,6 +70,14 @@ function RareTalentEntry.Build(onChange)
         borderWidth = 1,
         borderColor = Theme.accentDark,
         borderRadius = 0,
+        flexDirection = "row",
+        alignItems = "center",
+        justifyContent = "center",
+        gap = 5,
+        children = {
+            PixelIcon.Build(PixelIcon.Paths.rareTalent, 16),
+            entryLabel,
+        },
         onClick = function() modal:Open() end,
     }
 

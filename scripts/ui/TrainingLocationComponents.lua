@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
+local PixelIcon = require("ui.PixelIcon")
 
 local TrainingLocationComponents = {}
 
@@ -32,12 +33,14 @@ local function BaseTrainingLocationCard(props)
             flexShrink = 0,
             justifyContent = "center",
             alignItems = "center",
-            backgroundColor = locked and Theme.surfaceMuted or Theme.header,
+            backgroundColor = location.iconPath and Theme.backgroundSecondary
+                or (locked and Theme.surfaceMuted or Theme.header),
+            borderWidth = location.iconPath and 1 or 0,
+            borderColor = Theme.line,
             borderRadius = 2,
             children = {
-                Label(location.icon or "◇", {
-                    fontSize = 13,
-                    fontWeight = "bold",
+                location.iconPath and PixelIcon.Build(location.iconPath, 20) or Label(location.icon or "◇", {
+                    fontSize = 13, fontWeight = "bold",
                     fontColor = locked and Theme.disabled or Theme.textOnDark,
                 }),
             },

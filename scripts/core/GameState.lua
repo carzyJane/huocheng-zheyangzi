@@ -23,7 +23,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     )
     local state = {
         saveVersion = 1,
-        unifiedStateVersion = 1,
+        unifiedStateVersion = 2,
         initialized = true,
         playerName = registration.playerName or "本人",
         gender = registration.gender or "female",
@@ -147,21 +147,34 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             jiahaoization = 0,
         },
 
-        npcRelations = {
+        npcStates = {
             lin_wen = {
+                discovered = true,
+                heardAbout = true,
                 stage = "FAMILIAR_FACE",
                 trust = 0,
+                interactionCount = 0,
                 sharedExperiences = {},
                 currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
+                lastSeenMonth = nil,
                 monthsSinceLastSeen = 0,
+                storyStage = 0,
+                completedEvents = {},
+                pendingEvents = {},
                 relationshipResult = nil,
-                revealedRecord = false,
+                temporarilyUnavailable = false,
+                permanentlyGone = false,
+                revealedFlags = { revealedRecord = false },
             },
         },
+        npcCompletedEvents = {},
+        npcStateMigrationVersion = 1,
+        npcLifecycleLastAdvancedMonth = nil,
 
         currentLedger = nil,
         history = {},
     }
+    state.npcRelations = state.npcStates
     state.occupationalCondition = OccupationalConditionSystem.Create(state.identity.category)
     OccupationalConditionSystem.Ensure(state)
     return state

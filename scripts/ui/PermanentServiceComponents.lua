@@ -1,13 +1,14 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
+local PixelIcon = require("ui.PixelIcon")
 
 local PermanentServiceComponents = {}
 
 local SERVICE_PRESENTATION = {
-    HOSPITAL = { icon = "＋", description = "检查与处理身体异常" },
-    MASSAGE = { icon = "≈", description = "缓解压力与身体疲劳" },
-    STREET_STALL = { icon = "≡", description = "脂肪上升，压力下降" },
+    HOSPITAL = { iconPath = PixelIcon.Paths.hospital, description = "检查与处理身体异常" },
+    MASSAGE = { iconPath = PixelIcon.Paths.massage, description = "缓解压力与身体疲劳" },
+    STREET_STALL = { iconPath = PixelIcon.Paths.streetStall, description = "脂肪上升，压力下降" },
 }
 
 local function Label(text, props)
@@ -21,6 +22,7 @@ end
 function PermanentServiceComponents.ServiceLocationCard(props)
     local location = props.location
     local presentation = SERVICE_PRESENTATION[location.id] or {
+        iconPath = location.iconPath,
         icon = location.icon or "◇",
         description = location.description,
     }
@@ -37,10 +39,14 @@ function PermanentServiceComponents.ServiceLocationCard(props)
                     flexShrink = 0,
                     justifyContent = "center",
                     alignItems = "center",
-                    backgroundColor = Theme.header,
+                    backgroundColor = Theme.backgroundSecondary,
+                    borderWidth = 1,
+                    borderColor = Theme.line,
                     borderRadius = 2,
                     children = {
-                        Label(presentation.icon, { fontSize = 11, fontColor = Theme.accent }),
+                        presentation.iconPath
+                            and PixelIcon.Build(presentation.iconPath, 20)
+                            or Label(presentation.icon, { fontSize = 11, fontColor = Theme.lineStrong }),
                     },
                 },
                 Label(location.name, {

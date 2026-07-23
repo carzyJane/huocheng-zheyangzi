@@ -1,8 +1,9 @@
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local UnifiedState = {}
 
-local STATE_SCHEMA_VERSION = 1
+local STATE_SCHEMA_VERSION = 2
 
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
@@ -33,8 +34,9 @@ function UnifiedState.Ensure(state)
             anomaly.diagnosed = anomaly.diagnosed == true
             if not anomaly.diagnosed then anomaly.diagnosedMonth = nil end
         end
-        state.npcRelations = state.npcRelations or {}
-        state.npcRelations.lin_lan = nil
+        state.npcStates = state.npcStates or state.npcRelations or {}
+        state.npcRelations = state.npcStates
+        state.npcStates.lin_lan = nil
         if state.profileNpcId == "lin_lan" then state.profileNpcId = nil end
         state.playerStats = state.playerStats or {
             weight = state.body and state.body.weightKg or 62.4,
@@ -56,16 +58,20 @@ function UnifiedState.Ensure(state)
     state.activeAnomalies = state.activeAnomalies or {}
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
-    state.npcRelations = state.npcRelations or {}
-    state.npcRelations.lin_wen = state.npcRelations.lin_wen or {
-        stage = "FAMILIAR_FACE",
-        trust = 0,
-        sharedExperiences = {},
-        currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
-        monthsSinceLastSeen = 0,
-        relationshipResult = nil,
-        revealedRecord = false,
-    }
+    state.npcStates = state.npcStates or state.npcRelations or {}
+    state.npcRelations = state.npcStates
+    if not state.npcStates.lin_wen then
+        state.npcStates.lin_wen = {
+            discovered = true, heardAbout = true, stage = "FAMILIAR_FACE", trust = 0,
+            interactionCount = 0, sharedExperiences = {},
+            currentState = "她总是先热身很久，再轻轻拍三下杠铃。",
+            monthsSinceLastSeen = 0, storyStage = 0,
+            completedEvents = {}, pendingEvents = {}, relationshipResult = nil,
+            temporarilyUnavailable = false, permanentlyGone = false,
+            revealedFlags = { revealedRecord = false },
+        }
+    end
+    NpcRelationshipService.MigrateLegacyState(state)
     state.playerStats = state.playerStats or {
         weight = 62.4,
         bodyFat = 24.7,

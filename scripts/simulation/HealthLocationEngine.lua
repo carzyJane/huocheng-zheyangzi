@@ -2,6 +2,9 @@ local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomySystem = require("simulation.EconomySystem")
+local NpcData = require("data.NpcData")
+local NpcEncounterService = require("simulation.NpcEncounterService")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local HealthLocationEngine = {}
 
@@ -154,19 +157,27 @@ end
 local function ActivityLocation(state, ledger, live, anomaly)
     local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
     local hasAnomaly = anomaly ~= nil
-    return {
+    local linWenAvailable = NpcEncounterService.CanAppear(state, "lin_wen", "gym")
+    local location = {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
+        trainingLocationId = "gym",
+        monthlyNpcIds = linWenAvailable and { "lin_wen" } or {},
+        monthlyFeaturedNpcIds = linWenAvailable and { "lin_wen" } or {},
         status = hasAnomaly and "训练受限"
             or (live.energy < 35 and "精力不足" or (live.stress > 78 and "训练过量" or "计划执行中")),
         description = hasAnomaly
             and string.format("预计到店 %d～%d 次。身体异常仍会参与本月训练。", preview.minimum, preview.maximum)
-            or string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum),
+            or (linWenAvailable
+                and string.format("预计到店 %d～%d 次。本月可能遇见：林稳。", preview.minimum, preview.maximum)
+                or string.format("预计到店 %d～%d 次。熟人最近没有出现。", preview.minimum, preview.maximum)),
         signals = hasAnomaly and { "身体异常", "训练稳定" }
             or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
         impacts = { "健康", "训练成长", "关系" },
         event = {
             title = "一次值得单独登记的训练",
-            body = "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。",
+            body = linWenAvailable
+                and "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。"
+                or "器械都在原位。今天没有熟人替你解释为什么还要加一组。",
             choices = {
                 {
                     id = "planned_training", text = "按计划完成训练", direction = "健康上升 / 精力下降 / 成长",
@@ -211,6 +222,14 @@ local function ActivityLocation(state, ledger, live, anomaly)
         },
         auto = { text = "训练照常进行，但没有发生特别的突破。", effects = {} },
     }
+    if not linWenAvailable then
+        for index = #location.event.choices, 1, -1 do
+            if location.event.choices[index].id == "train_with_lin_wen" then
+                table.remove(location.event.choices, index)
+            end
+        end
+    end
+    return location
 end
 
 local function HospitalLocation(state, anomaly)
@@ -550,8 +569,15 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
 
     local beforeCount = #(ledger.statChanges or {}) + 1
-    local relationBefore = state.npcRelations and state.npcRelations.lin_wen
-        and state.npcRelations.lin_wen.trust or 0
+    local npcTrustBefore = {}
+    local interactionNpcIds = {}
+    for _, effect in ipairs(choice.effects or {}) do
+        if effect.npcId then
+            local npcState = NpcRelationshipService.EnsureState(state, effect.npcId)
+            npcTrustBefore[effect.npcId] = npcState and npcState.trust or 0
+            interactionNpcIds[effect.npcId] = true
+        end
+    end
     local anomalyBefore = choice.targetAnomalyId
         and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)
     local live = UnifiedState.Ensure(state)
@@ -575,6 +601,20 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
+    if location.id == "ACTIVITY" and not next(interactionNpcIds)
+        and NpcEncounterService.CanAppear(state, "lin_wen", "gym") then
+        NpcRelationshipService.RecordEncounter(state, "lin_wen", { discover = true })
+        ledger.npcEncounterResult = {
+            intensity = "PRESENCE", npcIds = { "lin_wen" }, locationId = "gym",
+        }
+    end
+    for npcId in pairs(interactionNpcIds) do
+        NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
+        ledger.npcEncounterResult = ledger.npcEncounterResult or {
+            intensity = "SHORT", npcIds = {}, locationId = location.trainingLocationId or locationId,
+        }
+        table.insert(ledger.npcEncounterResult.npcIds, npcId)
+    end
     local conditionSourceId = "health_location:" .. effectLocationId .. ":" .. choiceId
     if choice.highIntensity and before.energy < 30 then
         OccupationalConditionSystem.AddAggravation(
@@ -636,10 +676,13 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         if #changes >= 3 then table.remove(changes) end
         table.insert(changes, { label = "余额", delta = balanceAfter - balanceBefore })
     end
-    local relationAfter = state.npcRelations and state.npcRelations.lin_wen
-        and state.npcRelations.lin_wen.trust or relationBefore
-    if relationAfter ~= relationBefore and #changes < 3 then
-        table.insert(changes, { label = "林稳关系", delta = relationAfter - relationBefore })
+    for npcId, relationBefore in pairs(npcTrustBefore) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        local relationAfter = npcState and npcState.trust or relationBefore
+        local npc = NpcData.Get(npcId)
+        if relationAfter ~= relationBefore and npc and #changes < 3 then
+            table.insert(changes, { label = npc.name .. "关系", delta = relationAfter - relationBefore })
+        end
     end
     local anomalyAfter = choice.targetAnomalyId
         and state.activeAnomalies[choice.targetAnomalyId] or FirstAnomaly(state)

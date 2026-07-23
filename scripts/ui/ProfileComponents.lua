@@ -1,5 +1,6 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local PixelIcon = require("ui.PixelIcon")
 
 local ProfileComponents = {}
 
@@ -157,14 +158,7 @@ function ProfileComponents.MonthlyStatusHint(onClick)
         pressedBackgroundColor = Theme.surfaceMuted,
         onClick = onClick,
         children = {
-            Label("!", {
-                width = 18,
-                flexShrink = 0,
-                fontSize = 13,
-                fontWeight = "bold",
-                fontColor = Theme.accentDark,
-                textAlign = "center",
-            }),
+            PixelIcon.Build(PixelIcon.Paths.warning, 16),
             Label("当前状态由场景人物禀告。点击返回本月查看", {
                 flexGrow = 1,
                 minWidth = 0,
@@ -216,10 +210,10 @@ function ProfileComponents.ModuleCard(title, rightText, children, props)
 end
 
 local IMPRESSION_ICONS = {
-    bodyType = "◆",
-    strength = "▰",
-    endurance = "▣",
-    recovery = "+",
+    bodyType = PixelIcon.Paths.bodyType,
+    strength = PixelIcon.Paths.strength,
+    endurance = PixelIcon.Paths.healthScene,
+    recovery = PixelIcon.Paths.sleep,
 }
 
 function ProfileComponents.BodyImpressionSection(items, onSelect, hintLabel)
@@ -255,10 +249,7 @@ function ProfileComponents.BodyImpressionSection(items, onSelect, hintLabel)
                     borderColor = Theme.line,
                     borderRadius = 2,
                     children = {
-                        Label(IMPRESSION_ICONS[item.id] or "·", {
-                            fontSize = 10,
-                            fontColor = Theme.lineStrong,
-                        }),
+                        PixelIcon.Build(IMPRESSION_ICONS[item.id] or PixelIcon.Paths.health, 20),
                     },
                 },
                 Label(item.label, { width = 48, fontSize = 9, fontColor = Theme.muted }),

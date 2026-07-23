@@ -7,6 +7,7 @@ local InitialBodyCard = require("ui.InitialBodyCard")
 local PlanActionButton = require("ui.PlanActionButton")
 local LifeBackgroundEditor = require("ui.LifeBackgroundEditor")
 local RegistrationData = require("data.RegistrationData")
+local PixelIcon = require("ui.PixelIcon")
 
 local SetupView = {}
 
@@ -35,7 +36,7 @@ local function RandomButton(onClick)
         borderRadius = 0,
         onClick = onClick,
         children = {
-            Label("🎲", { width = 18, fontSize = 10, textAlign = "center" }),
+            PixelIcon.Build(PixelIcon.Paths.random, 16),
             Label("不想填，完全随机", { fontSize = 10 }),
         },
     }

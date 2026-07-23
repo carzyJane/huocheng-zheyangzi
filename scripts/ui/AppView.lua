@@ -14,7 +14,10 @@ local EconomySystem = require("simulation.EconomySystem")
 local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
 local NpcPresentationData = require("data.NpcPresentationData")
+local NpcData = require("data.NpcData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local ProfileComponents = require("ui.ProfileComponents")
+local PixelIcon = require("ui.PixelIcon")
 
 local AppView = {}
 
@@ -206,16 +209,16 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     local function ObservationMarker(hotspot, left, top)
         local icon = hotspot == "character"
             and "image/ui/observation-icons/message.png"
-            or "image/ui/observation-icons/alert-circle.png"
+            or PixelIcon.Paths.warning
         local marker = UI.Panel {
             position = "absolute",
             left = left,
             top = top,
-            width = 14,
-            height = 14,
+            width = 16,
+            height = 16,
             visible = MarkerVisible(hotspot),
             backgroundImage = icon,
-            backgroundFit = "fill",
+            backgroundFit = "contain",
             pointerEvents = "none",
         }
         markerRefs[hotspot] = marker
@@ -454,9 +457,9 @@ local function BuildLiveStatus(state)
     local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
     local rows = {
-        { key = "health", label = "健康", value = live.health, text = UnifiedState.HealthLabel(live.health), color = Theme.success },
-        { key = "energy", label = "精力", value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
-        { key = "stress", label = "压力", value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
+        { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health, text = UnifiedState.HealthLabel(live.health), color = Theme.success },
+        { key = "energy", label = "精力", icon = PixelIcon.Paths.energy, value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
+        { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
     }
     local children = {}
     for _, row in ipairs(rows) do
@@ -468,7 +471,8 @@ local function BuildLiveStatus(state)
             alignItems = "center",
             gap = 7,
             children = {
-                Label(row.label, { width = 30, fontSize = 10, fontColor = Theme.muted }),
+                PixelIcon.Build(row.icon, 16),
+                Label(row.label, { width = 28, fontSize = 10, fontColor = Theme.muted }),
                 UI.ProgressBar {
                     value = row.value,
                     max = 100,
@@ -930,13 +934,12 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local function BuildNpcDetail()
         local npcId = state.profileNpcId or "lin_wen"
         local config = NpcPresentationData.Get(state, npcId)
-            or NpcPresentationData.Get(state, "lin_wen")
-        local npcRelation = state.npcRelations[npcId] or state.npcRelations.lin_wen
-        local sharedExperiences = npcRelation.sharedExperiences or {}
+        local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
+        if not config or not npcRelation then return BuildRelationsTab() end
+        local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
         local currentNpcState = npcRelation.currentState or "暂无新的观察记录。"
-        local relationLabels = {
-            FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
-        }
+        local availability = npcRelation.permanentlyGone and "已永久离开"
+            or (npcRelation.temporarilyUnavailable and "最近没有出现" or "仍可遇见")
         local children = {
             UI.Panel {
                 width = "100%",
@@ -960,39 +963,49 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 },
             },
             Label(config.subtitle, { fontSize = 11, fontColor = Theme.muted }),
+            FieldRow("身份说明", config.identity),
             FieldRow("通常出现", config.schedule),
-            FieldRow("当前关系", relationLabels[npcRelation.stage] or "眼熟"),
+            FieldRow("当前关系", NpcData.StageLabel(npcId, npcRelation.stage)),
+            FieldRow("出现状态", availability),
             Label("最近观察", { fontSize = 10, fontColor = Theme.info }),
             Label(currentNpcState, { fontSize = 13 }),
             Label("共同记录", { fontSize = 10, fontColor = Theme.info }),
         }
-        local hasExperience = false
-        for text, present in pairs(sharedExperiences) do
-            if present then
-                hasExperience = true
-                table.insert(children, Label("· " .. text, { fontSize = 12, fontColor = Theme.muted }))
-            end
+        for _, experience in ipairs(sharedExperiences) do
+            table.insert(children, Label("· " .. experience.text, { fontSize = 12, fontColor = Theme.muted }))
         end
-        if not hasExperience then
+        if #sharedExperiences == 0 then
             table.insert(children, Label("暂无需要单独归档的共同经历。", { fontSize = 12, fontColor = Theme.disabled }))
+        end
+        local revealed = {}
+        for flag, value in pairs(npcRelation.revealedFlags or {}) do
+            if value then table.insert(revealed, flag == "revealedRecord" and "三项全国纪录" or flag) end
+        end
+        if #revealed > 0 then
+            table.insert(children, Label("已解锁资料", { fontSize = 10, fontColor = Theme.info }))
+            table.insert(children, Label(table.concat(revealed, " / "), { fontSize = 12 }))
+        end
+        if npcRelation.relationshipResult then
+            table.insert(children, FieldRow("关系结果", npcRelation.relationshipResult, Theme.success))
         end
         return ProfileComponents.ModuleCard("人物关系", config.code, children)
     end
 
     BuildRelationsTab = function()
-        local relationLabels = {
-            FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
-        }
         local children = {}
         for _, npcId in ipairs(NpcPresentationData.KnownIds(state)) do
             local config = NpcPresentationData.Get(state, npcId)
-            local npcRelation = state.npcRelations[npcId]
+            local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
             local monthsSinceLastSeen = npcRelation.monthsSinceLastSeen or 0
-            local relationText = relationLabels[npcRelation.stage] or "眼熟"
-            local recentText = monthsSinceLastSeen == 0 and "本月有记录"
+            local relationText = NpcData.StageLabel(npcId, npcRelation.stage)
+            local recentText = npcRelation.permanentlyGone and "已永久离开"
+                or (npcRelation.temporarilyUnavailable and "最近没有出现")
+                or (monthsSinceLastSeen == 0 and "本月有记录"
                 or (tostring(monthsSinceLastSeen) .. " 个月未见")
+                )
             table.insert(children, UI.Panel {
-                width = "100%", minHeight = 66, padding = 10, flexDirection = "row", alignItems = "center",
+                width = "100%", height = "auto", minHeight = 72, padding = 10,
+                flexDirection = "row", alignItems = "center",
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
                 children = {
                     UI.Panel {
@@ -1007,7 +1020,10 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                                 Label(config.name, { flexGrow = 1, fontSize = 15, fontColor = Theme.text }),
                                 Label(relationText, { fontSize = 11, fontColor = Theme.success }),
                             } },
-                            Label(config.subtitle, { fontSize = 10, fontColor = Theme.muted }),
+                            Label(npcRelation.currentState or config.subtitle, {
+                                width = "100%", fontSize = 10, fontColor = Theme.muted,
+                                whiteSpace = "normal", maxLines = 2,
+                            }),
                             Label(recentText, { fontSize = 10, fontColor = Theme.disabled }),
                         },
                     },
@@ -1076,6 +1092,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local active = id == tabId
             ref:SetStyle({
                 backgroundColor = active and Theme.header or Theme.surface,
+                hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
+                pressedBackgroundColor = active and Theme.headerSecondary or Theme.backgroundSecondary,
                 borderColor = active and Theme.header or Theme.line,
                 borderBottomWidth = active and 2 or 1,
                 borderBottomColor = active and Theme.accent or Theme.line,

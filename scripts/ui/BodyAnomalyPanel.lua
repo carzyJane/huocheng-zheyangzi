@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local BodyData = require("simulation.BodyData")
+local PixelIcon = require("ui.PixelIcon")
 
 local BodyAnomalyPanel = {}
 
@@ -88,7 +89,10 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
             width = "100%",
             flexDirection = "row",
             alignItems = "center",
+            gap = 6,
             children = {
+                PixelIcon.Build(summary.state == "CLEAR" and PixelIcon.Paths.health
+                    or PixelIcon.Paths.hospital, 20),
                 Label("身体异常", { flexGrow = 1, fontSize = 13, fontWeight = "bold" }),
                 UI.Panel {
                     paddingHorizontal = 7,

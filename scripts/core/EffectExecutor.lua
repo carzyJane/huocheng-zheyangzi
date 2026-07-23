@@ -1,4 +1,5 @@
 local UnifiedState = require("core.UnifiedState")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local EffectExecutor = {}
 
@@ -17,15 +18,23 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         local current = state.tendencies[effect.key] or 0
         state.tendencies[effect.key] = Clamp(current + effect.value, -100, 100)
     elseif effect.type == "ADD_RELATION" then
-        local relation = state.npcRelations[effect.npcId]
-        if relation then
-            relation[effect.key] = Clamp((relation[effect.key] or 0) + effect.value, -100, 100)
+        if effect.key == "trust" or effect.key == nil then
+            NpcRelationshipService.ChangeTrust(state, effect.npcId, effect.value)
         end
     elseif effect.type == "ADD_SHARED_EXPERIENCE" then
-        local relation = state.npcRelations[effect.npcId]
-        if relation then
-            relation.sharedExperiences[effect.value] = true
-        end
+        NpcRelationshipService.AddSharedExperience(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_RELATIONSHIP_RESULT" then
+        NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_NPC_STATE" then
+        NpcRelationshipService.SetCurrentState(state, effect.npcId, effect.value)
+    elseif effect.type == "ADD_NPC_FLAG" then
+        NpcRelationshipService.SetRevealedFlag(state, effect.npcId, effect.key, effect.value)
+    elseif effect.type == "SET_NPC_STORY_STAGE" then
+        NpcRelationshipService.SetStoryStage(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_NPC_AVAILABILITY" then
+        NpcRelationshipService.SetAvailability(state, effect.npcId, effect)
+    elseif effect.type == "SET_NPC_LOCATIONS" then
+        NpcRelationshipService.SetCurrentLocations(state, effect.npcId, effect.value)
     elseif effect.type == "STATE_DELTA" or effect.type == "ABNORMAL_PART" then
         UnifiedState.ApplyEffects(state, ledger, sourceId or "unknown", { effect })
     end

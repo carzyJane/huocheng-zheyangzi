@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local LifeBackgroundData = require("data.LifeBackgroundData")
+local PixelIcon = require("ui.PixelIcon")
 
 local LifeBackgroundEditor = {}
 
@@ -36,7 +37,7 @@ local function SmallButton(text, onClick, showRerollIcon)
                     borderColor = Theme.accentDark,
                     backgroundColor = Theme.accentSoft,
                     children = {
-                        Label("R", { fontSize = 8, fontColor = Theme.accentDark, textAlign = "center" }),
+                        PixelIcon.Build(PixelIcon.Paths.random, 11),
                     },
                 },
             },

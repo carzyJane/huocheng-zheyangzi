@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
+local PixelIcon = require("ui.PixelIcon")
 
 local MonthlyHealthComponents = {}
 
@@ -24,6 +25,12 @@ local POSITIVE_SIGNALS = {
     ["训练稳定"] = true,
     ["恢复良好"] = true,
     ["饮食稳定"] = true,
+}
+
+local SCENE_ICONS = {
+    LOAD = PixelIcon.Paths.stress,
+    ACTIVITY = PixelIcon.Paths.gym,
+    RECOVERY = PixelIcon.Paths.home,
 }
 
 local function Label(text, props)
@@ -96,7 +103,18 @@ function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
                 borderColor = Theme.lineStrong,
                 borderRadius = 2,
                 children = {
-                    Label("╱╲╱", { fontSize = 11, fontColor = Theme.accent, flexShrink = 0 }),
+                    UI.Panel {
+                        width = 30,
+                        height = 30,
+                        flexShrink = 0,
+                        justifyContent = "center",
+                        alignItems = "center",
+                        backgroundColor = Theme.accentSoft,
+                        borderWidth = 1,
+                        borderColor = Theme.accent,
+                        borderRadius = 2,
+                        children = { PixelIcon.Build(PixelIcon.Paths.healthScene, 24) },
+                    },
                     Label("本月健康现场", {
                         flexGrow = 1,
                         fontSize = 19,
@@ -213,7 +231,17 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                         fontWeight = "bold",
                         fontColor = Theme.textOnDark,
                     }),
-                    Label("· · ·", { fontSize = 7, fontColor = Theme.accent }),
+                    UI.Panel {
+                        width = 24,
+                        height = 24,
+                        justifyContent = "center",
+                        alignItems = "center",
+                        backgroundColor = Theme.backgroundSecondary,
+                        borderRadius = 2,
+                        children = {
+                            PixelIcon.Build(SCENE_ICONS[location.id] or PixelIcon.Paths.healthScene, 20),
+                        },
+                    },
                 },
             },
             UI.Panel {

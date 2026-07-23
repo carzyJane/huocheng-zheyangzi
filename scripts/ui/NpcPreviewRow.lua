@@ -14,6 +14,7 @@ end
 local function PreviewButton(preview, compact, callbacks)
     local known = preview.state == "known"
     local heard = preview.state == "heard"
+    local unavailable = preview.temporarilyUnavailable or preview.permanentlyGone
     local avatarText = known and (preview.avatarText or (preview.name and preview.name:sub(1, 3)) or "人") or "?"
     local onClick = function()
         if known and callbacks.onOpenNpc then
@@ -44,12 +45,15 @@ local function PreviewButton(preview, compact, callbacks)
             backgroundColor = known and Theme.headerSecondary or Theme.surfaceMuted,
             backgroundImage = preview.avatar,
             backgroundFit = preview.avatar and "cover" or nil,
-            opacity = heard and 0.58 or 1,
+            opacity = unavailable and 0.42 or (heard and 0.58 or 1),
             children = avatarChildren,
         },
     }
     if known and not compact and preview.name then
-        table.insert(children, Label(preview.name, {
+        local displayName = preview.name
+        if preview.permanentlyGone then displayName = displayName .. " · 已离开"
+        elseif preview.temporarilyUnavailable then displayName = displayName .. " · 暂离" end
+        table.insert(children, Label(displayName, {
             fontSize = 9,
             fontColor = Theme.text,
             maxLines = 1,

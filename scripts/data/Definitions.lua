@@ -1,4 +1,3 @@
-local NpcEventData = require("data.NpcEventData")
 local BodyEventData = require("data.BodyEventData")
 
 local Definitions = {}
@@ -49,10 +48,6 @@ Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
 Definitions.WaistBlockEvent = BodyEventData.WaistBlockEvent
 
 Definitions.ResponseEvents = {}
-
-for _, event in ipairs(NpcEventData.Events) do
-    table.insert(Definitions.ResponseEvents, event)
-end
 
 Definitions.AftermathEvents = {
     {

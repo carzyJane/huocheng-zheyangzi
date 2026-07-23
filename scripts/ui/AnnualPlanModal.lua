@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Definitions = require("data.Definitions")
 local Theme = require("ui.Theme")
 local PlanActionButton = require("ui.PlanActionButton")
+local PixelIcon = require("ui.PixelIcon")
 
 local AnnualPlanModal = {}
 
@@ -19,7 +20,15 @@ function AnnualPlanModal.Build(onConfirm, options)
     local refs = {}
     local confirmButton = nil
     local children = {
-        Label("今年，你准备把这件事放在生活的什么位置？", { fontSize = 16 }),
+        UI.Panel {
+            width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
+            children = {
+                PixelIcon.Build(PixelIcon.Paths.calendar, 22),
+                Label("今年，你准备把这件事放在生活的什么位置？", {
+                    flexGrow = 1, fontSize = 16, whiteSpace = "normal",
+                }),
+            },
+        },
         Label("选择一项年度安排。精确执行区间只供系统内部使用。", {
             fontSize = 11,
             fontColor = Theme.muted,

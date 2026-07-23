@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local RareTalentEntry = require("ui.RareTalentEntry")
+local PixelIcon = require("ui.PixelIcon")
 
 local InitialBodyCard = {}
 
@@ -12,23 +13,30 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function StatRow(labelText, valueLabel, bar)
+local function StatRow(labelText, iconPath, valueLabel, bar)
     return UI.Panel {
         width = "100%", minHeight = 28, flexDirection = "row", alignItems = "center", gap = 7,
         children = {
-            Label(labelText, { width = 36, fontSize = 10, fontColor = Theme.muted }),
+            PixelIcon.Build(iconPath, 16),
+            Label(labelText, { width = 30, fontSize = 10, fontColor = Theme.muted }),
             valueLabel,
             bar,
         },
     }
 end
 
-local function ImpressionCell(labelText, valueLabel)
+local function ImpressionCell(labelText, iconPath, valueLabel)
     return UI.Panel {
         flexGrow = 1, minHeight = 58, paddingHorizontal = 7, paddingVertical = 6, gap = 3,
         borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
         children = {
-            Label(labelText, { fontSize = 9, fontColor = Theme.info }),
+            UI.Panel {
+                width = "100%", flexDirection = "row", alignItems = "center", gap = 4,
+                children = {
+                    PixelIcon.Build(iconPath, 16),
+                    Label(labelText, { fontSize = 9, fontColor = Theme.info }),
+                },
+            },
             valueLabel,
         },
     }
@@ -141,14 +149,14 @@ function InitialBodyCard.Build(onRareTalentChange)
         children = {
             Label("02 初始身体档案", { fontSize = 12, fontColor = Theme.info }),
             UI.Panel { width = "100%", gap = 5, children = {
-                StatRow("健康", healthValue, healthBar),
-                StatRow("精力", energyValue, energyBar),
-                StatRow("压力", stressValue, stressBar),
+                StatRow("健康", PixelIcon.Paths.health, healthValue, healthBar),
+                StatRow("精力", PixelIcon.Paths.energy, energyValue, energyBar),
+                StatRow("压力", PixelIcon.Paths.stress, stressValue, stressBar),
             } },
             UI.Panel { width = "100%", flexDirection = "row", gap = 6, children = {
-                ImpressionCell("体型", bodyTypeLabel),
-                ImpressionCell("力量", strengthLabel),
-                ImpressionCell("耐力", enduranceLabel),
+                ImpressionCell("体型", PixelIcon.Paths.bodyType, bodyTypeLabel),
+                ImpressionCell("力量", PixelIcon.Paths.strength, strengthLabel),
+                ImpressionCell("耐力", PixelIcon.Paths.healthScene, enduranceLabel),
             } },
             UI.Panel { width = "100%", gap = 8, children = {
                 Label("身体备注", { fontSize = 10, fontColor = Theme.info }),

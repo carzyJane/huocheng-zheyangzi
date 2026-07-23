@@ -7,6 +7,7 @@ local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
 local TrainingLocationComponents = require("ui.TrainingLocationComponents")
 local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
+local PixelIcon = require("ui.PixelIcon")
 
 local LocationPage = {}
 
@@ -144,9 +145,14 @@ function LocationPage.Build(state, callbacks)
                     height = 34,
                     justifyContent = "center",
                     alignItems = "center",
-                    backgroundColor = Theme.header,
+                    backgroundColor = location.iconPath and Theme.backgroundSecondary or Theme.header,
+                    borderWidth = location.iconPath and 1 or 0,
+                    borderColor = Theme.line,
                     borderRadius = 2,
-                    children = { Label(location.icon, { fontSize = 15, fontColor = Theme.accent }) },
+                    children = {
+                        location.iconPath and PixelIcon.Build(location.iconPath, 24)
+                            or Label(location.icon, { fontSize = 15, fontColor = Theme.accent }),
+                    },
                 },
                 UI.Panel {
                     flexGrow = 1,

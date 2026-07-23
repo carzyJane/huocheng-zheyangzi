@@ -128,7 +128,8 @@ end
 
 local function ResolveEquipment(state)
     local visits = LatestVisits(state)
-    local relation = state.npcRelations and state.npcRelations.lin_wen
+    local relation = state.npcStates and state.npcStates.lin_wen
+        or state.npcRelations and state.npcRelations.lin_wen
     if (visits and visits > 0) or (relation and relation.monthsSinceLastSeen == 0) then
         return "with_items", "equipment-with-items.png"
     end
@@ -165,8 +166,7 @@ function MonthlyScene.Resolve(state)
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
     local characterObservation = OBSERVATIONS.character[characterVariant]
     local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
-    if ledger and ledger.responseEvent
-        and tostring(ledger.responseEvent.id):match("^lin_wen_") then
+    if ledger and ledger.responseEvent and ledger.responseEvent.category == "npc" then
         equipmentObservation = "[ 场馆观察 ]<br>林稳今天来过。最小的杠铃片获得了额外清洁。"
     end
     local strongest = nil

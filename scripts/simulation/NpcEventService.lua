@@ -1,0 +1,176 @@
+local NpcEventData = require("data.NpcEventData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcEncounterService = require("simulation.NpcEncounterService")
+
+local NpcEventService = {}
+
+local EVENTS_BY_ID = {}
+for _, event in ipairs(NpcEventData.Events) do EVENTS_BY_ID[event.id] = event end
+
+local function PrimaryState(state, event)
+    return NpcRelationshipService.EnsureState(state, event.npcIds[1])
+end
+
+local function ConditionsMet(state, event)
+    local conditions = event.conditions or {}
+    local npcState = PrimaryState(state, event)
+    if not npcState or npcState.permanentlyGone or npcState.temporarilyUnavailable then return false end
+    if conditions.discoveredNpc and not npcState.discovered then return false end
+    if npcState.trust < (conditions.minTrust or -100) then return false end
+    if npcState.storyStage < (conditions.minStoryStage or 0) then return false end
+    if conditions.requiredCurrentState and npcState.currentState ~= conditions.requiredCurrentState then return false end
+    if conditions.requiredRelationshipResult
+        and npcState.relationshipResult ~= conditions.requiredRelationshipResult then return false end
+    for flag, expected in pairs(conditions.requiredFlags or {}) do
+        if npcState.revealedFlags[flag] ~= expected then return false end
+    end
+    local live = state.liveState or {}
+    if conditions.healthAtLeast and (live.health or 0) < conditions.healthAtLeast then return false end
+    if conditions.energyAtLeast and (live.energy or 0) < conditions.energyAtLeast then return false end
+    if conditions.stressAtMost and (live.stress or 100) > conditions.stressAtMost then return false end
+    for _, requiredId in ipairs(conditions.requiredEvents or {}) do
+        if not npcState.completedEvents[requiredId] then return false end
+    end
+    for _, excludedId in ipairs(conditions.excludedEvents or {}) do
+        if npcState.completedEvents[excludedId] then return false end
+    end
+    if event.locationIds and #event.locationIds > 0 then
+        local primaryCanAppear = false
+        for _, locationId in ipairs(event.locationIds) do
+            if NpcEncounterService.CanAppear(state, event.npcIds[1], locationId) then
+                primaryCanAppear = true
+                break
+            end
+        end
+        if not primaryCanAppear then return false end
+    end
+    if event.type == "CROSS" then
+        local locationId = event.locationIds and event.locationIds[1]
+        for _, npcId in ipairs(event.npcIds or {}) do
+            if not NpcEncounterService.CanAppear(state, npcId, locationId) then return false end
+        end
+    end
+    return true
+end
+
+local function IsCompleted(state, event)
+    if state.npcCompletedEvents and state.npcCompletedEvents[event.id] then return true end
+    for _, npcId in ipairs(event.npcIds or {}) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        if npcState and npcState.completedEvents[event.id] then return true end
+    end
+    return false
+end
+
+local function IsPending(state, event)
+    for _, npcId in ipairs(event.npcIds or {}) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        if npcState and npcState.pendingEvents[event.id] then return true end
+    end
+    return false
+end
+
+function NpcEventService.Get(eventId)
+    return EVENTS_BY_ID[eventId]
+end
+
+function NpcEventService.EventUsesMajorSlot(event)
+    if event.occupiesMajorSlot ~= nil then return event.occupiesMajorSlot == true end
+    return event.type == "STORY" or event.type == "DEEP" or event.type == "FINAL"
+        or event.type == "CROSS"
+end
+
+function NpcEventService.QueueDueEvents(state)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local queued = {}
+    for _, event in ipairs(NpcEventData.Events) do
+        local alreadyPending = IsPending(state, event)
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local preferred = event.preferredMonth or earliest
+        local expire = event.expireMonth or preferred
+        local withinFreshWindow = now <= expire
+        local due = now >= earliest and (event.canDefer or now == preferred)
+        if NpcEventService.EventUsesMajorSlot(event)
+            and not IsCompleted(state, event) and (alreadyPending or (due and withinFreshWindow))
+            and ConditionsMet(state, event) then
+            for _, npcId in ipairs(event.npcIds or {}) do
+                NpcRelationshipService.QueuePendingEvent(state, npcId, event.id)
+            end
+            table.insert(queued, event.id)
+        end
+    end
+    return queued
+end
+
+function NpcEventService.SelectStoryEvent(state)
+    NpcEventService.QueueDueEvents(state)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local candidates = {}
+    for _, event in ipairs(NpcEventData.Events) do
+        if NpcEventService.EventUsesMajorSlot(event)
+            and IsPending(state, event) and not IsCompleted(state, event)
+            and ConditionsMet(state, event) then
+            local preferred = event.preferredMonth or event.earliestMonth or now
+            local expire = event.expireMonth or preferred
+            local urgency = math.max(0, now - preferred) * 10
+            if now >= expire then urgency = urgency + 100 end
+            table.insert(candidates, { event = event, score = (event.priority or 0) + urgency })
+        end
+    end
+    table.sort(candidates, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        return (a.event.preferredMonth or 0) < (b.event.preferredMonth or 0)
+    end)
+    return candidates[1] and candidates[1].event or nil
+end
+
+function NpcEventService.SelectLocationEvent(state, locationId, options)
+    options = options or {}
+    local candidates = {}
+    for _, event in ipairs(NpcEventData.Events) do
+        local locationMatched = false
+        for _, configuredLocationId in ipairs(event.locationIds or {}) do
+            if configuredLocationId == locationId then locationMatched = true break end
+        end
+        local majorAllowed = options.allowMajor == true or not NpcEventService.EventUsesMajorSlot(event)
+        if locationMatched and majorAllowed and ConditionsMet(state, event)
+            and (event.repeatable or not IsCompleted(state, event)) then
+            table.insert(candidates, event)
+        end
+    end
+    table.sort(candidates, function(a, b)
+        local typePriority = { INTRO = 5, STORY = 4, DEEP = 4, FINAL = 4, CROSS = 3, COMMON = 2 }
+        local aScore = (typePriority[a.type] or 0) * 1000 + (a.priority or 0)
+        local bScore = (typePriority[b.type] or 0) * 1000 + (b.priority or 0)
+        return aScore > bScore
+    end)
+    return candidates[1]
+end
+
+function NpcEventService.ResolveEvent(state, event)
+    if not event or not event.npcIds then return end
+    state.npcCompletedEvents = state.npcCompletedEvents or {}
+    if not event.repeatable then state.npcCompletedEvents[event.id] = true end
+    for _, npcId in ipairs(event.npcIds) do
+        local npcState = NpcRelationshipService.RecordInteraction(state, npcId, {
+            count = 1, checkEventUnlocks = false,
+        })
+        if not event.repeatable then
+            NpcRelationshipService.MarkEventCompleted(state, npcId, event.id, event.storyStage)
+        end
+        if npcState then
+            for flag, value in pairs(event.revealedFlags or {}) do
+                npcState.revealedFlags[flag] = value
+            end
+            NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+        end
+    end
+    NpcEventService.QueueDueEvents(state)
+end
+
+NpcEventService.queueDueEvents = NpcEventService.QueueDueEvents
+NpcEventService.selectStoryEvent = NpcEventService.SelectStoryEvent
+NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
+NpcEventService.resolveEvent = NpcEventService.ResolveEvent
+
+return NpcEventService

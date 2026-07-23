@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local GameMeta = require("data.GameMeta")
 local EconomySystem = require("simulation.EconomySystem")
+local PixelIcon = require("ui.PixelIcon")
 
 local LocationChrome = {}
 
@@ -62,13 +63,18 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         if pageId == "LOCATIONS" and hasPendingLocation then
             table.insert(pageChildren, UI.Panel {
                 position = "absolute",
-                right = 11,
-                top = 8,
-                width = 7,
-                height = 7,
-                backgroundColor = Theme.accent,
-                borderRadius = 4,
+                right = 7,
+                top = 4,
+                width = 20,
+                height = 20,
+                justifyContent = "center",
+                alignItems = "center",
+                backgroundColor = Theme.accentSoft,
+                borderWidth = 1,
+                borderColor = Theme.accentDark,
+                borderRadius = 2,
                 pointerEvents = "none",
+                children = { PixelIcon.Build(PixelIcon.Paths.warning, 16) },
             })
         end
         table.insert(children, UI.Button {
