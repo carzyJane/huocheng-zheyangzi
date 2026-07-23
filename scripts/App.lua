@@ -443,6 +443,7 @@ local function Render()
             Render()
         end,
         onFinishStudentCareerResult = function()
+            if state_.phase ~= "STUDENT_CAREER_RESULT" or not state_.studentCareerResult then return end
             state_.studentCareerResult = nil
             if state_.currentYearReport then
                 state_.phase = "ANNUAL_PLAN"
