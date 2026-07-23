@@ -212,10 +212,11 @@ function StateConsistency.Run()
         locationState, "gym", "planned_training"
     )
     assert(trainingResult and locationState.currentLedger.trainingLocationHandledIds.gym)
-    assert(locationState.currentLedger.healthLocationHandledId == nil,
-        "training must not consume the monthly health-scene action")
+    assert(locationState.currentLedger.healthLocationHandledId == "TRAINING:gym",
+        "handling a gym event must consume the monthly health-scene action")
     local locationResult = HealthLocationEngine.Resolve(locationState, "LOAD", "leave_to_sleep")
-    assert(locationResult and locationState.currentLedger.healthLocationHandledId == "LOAD")
+    assert(locationResult == nil,
+        "a health scene must not remain actionable after a gym event consumes the slot")
     assert(FindHealthLocation(locationState, "RECOVERY").locked,
         "all unselected monthly health scenes must lock immediately")
     assert(not FindHealthLocation(locationState, "STREET_STALL").locked,
@@ -257,10 +258,10 @@ function StateConsistency.Run()
     assert(HealthLocationEngine.Resolve(healthFirstState, "LOAD", "leave_to_sleep"))
     assert(HealthLocationEngine.ResolveTrainingLocation(
         healthFirstState, "gym", "planned_training"
-    ), "the gym must remain usable after the monthly health-scene action is spent")
+    ) == nil, "a gym event must not provide a second active handling action")
     assert(healthFirstState.currentLedger.healthLocationHandledId == "LOAD"
-        and healthFirstState.currentLedger.trainingLocationHandledIds.gym,
-        "health-scene and training-location handling must remain independent")
+        and not healthFirstState.currentLedger.trainingLocationHandledIds.gym,
+        "health scenes and gym events must share the single monthly handling slot")
 
     local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",

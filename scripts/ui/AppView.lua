@@ -13,6 +13,7 @@ local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local EconomySystem = require("simulation.EconomySystem")
+local EconomyData = require("data.EconomyData")
 local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
 local NpcPresentationData = require("data.NpcPresentationData")
@@ -1157,7 +1158,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     local function BuildRecordsTab()
-        if #state.history == 0 then
+        local economy = EconomySystem.Ensure(state)
+        local purchaseHistory = economy.purchaseHistory or {}
+        if #state.history == 0 and #purchaseHistory == 0 then
             return ProfileComponents.ModuleCard("人生记录", "暂无", {
                 UI.Panel {
                     width = "100%",
@@ -1172,6 +1175,88 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
         end
         local children = {}
+        if #purchaseHistory > 0 then
+            table.insert(children, UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label("身体自救商店购入", {
+                        flexGrow = 1,
+                        fontSize = 11,
+                        fontWeight = "bold",
+                        fontColor = Theme.text,
+                    }),
+                    Label(string.format("%d 件", #purchaseHistory), {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                    }),
+                },
+            })
+            for index = #purchaseHistory, 1, -1 do
+                local purchase = purchaseHistory[index]
+                local item = EconomyData.StoreById[purchase.itemId]
+                local absoluteMonth = purchase.absoluteMonth or 1
+                local purchaseYear = math.floor((absoluteMonth - 1) / 12) + 1
+                local purchaseMonth = ((absoluteMonth - 1) % 12) + 1
+                local itemName = item and item.name or purchase.itemId or "已下架商品"
+                local itemType = item and (item.permanent and "长期装备" or "消耗品") or "商店商品"
+                local rowHeader = {
+                    IconCaption(PixelIcon.Paths.clip,
+                        string.format("第 %d 年 %02d 月", purchaseYear, purchaseMonth), {
+                            width = 82,
+                            iconSize = 13,
+                            fontSize = 8,
+                            gap = 4,
+                        }),
+                    Label(itemName, {
+                        flexGrow = 1,
+                        minWidth = 0,
+                        fontSize = 13,
+                        fontWeight = "bold",
+                        whiteSpace = "normal",
+                    }),
+                    MoneyDisplay.Amount(purchase.price or 0, {
+                        fontSize = 9,
+                        iconSize = 12,
+                        fontColor = Theme.accentDark,
+                    }),
+                }
+                table.insert(children, UI.Panel {
+                    width = "100%",
+                    paddingLeft = 10,
+                    paddingVertical = 8,
+                    gap = 5,
+                    borderLeftWidth = 2,
+                    borderLeftColor = Theme.accentDark,
+                    backgroundColor = Theme.backgroundSecondary,
+                    children = {
+                        UI.Panel {
+                            width = "100%",
+                            flexDirection = "row",
+                            alignItems = "center",
+                            gap = 7,
+                            children = rowHeader,
+                        },
+                        Label(itemType .. (item and (" · " .. item.effectText) or ""), {
+                            width = "100%",
+                            fontSize = 9,
+                            fontColor = Theme.muted,
+                            whiteSpace = "normal",
+                            wordBreak = "break-word",
+                        }),
+                    },
+                })
+            end
+            if #state.history > 0 then
+                table.insert(children, Divider(Theme.lineStrong))
+                table.insert(children, Label("月份记录", {
+                    fontSize = 11,
+                    fontWeight = "bold",
+                    fontColor = Theme.text,
+                }))
+            end
+        end
         for index = #state.history, 1, -1 do
             local ledger = state.history[index]
             local archive = ledger.archiveSummary or {
@@ -1201,7 +1286,12 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
             if index > 1 then table.insert(children, Divider(Theme.line)) end
         end
-        return ProfileComponents.ModuleCard("人生记录", "系统自动归档", children)
+        return ProfileComponents.ModuleCard(
+            "人生记录",
+            #purchaseHistory > 0 and string.format("商店购入 %d 件", #purchaseHistory)
+                or "系统自动归档",
+            children
+        )
     end
 
     local tabBuilders = {
@@ -1242,7 +1332,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
 
     local identityDisplay = state.identity.displayName
     if state.occupation == "student" and state.studentCareer then
-        identityDisplay = identityDisplay .. "\n" .. StudentCareerSystem.StageProgressText(state)
+        identityDisplay = identityDisplay .. string.format(
+            "\n第 %d / 3 年", StudentCareerSystem.StageYear(state)
+        )
     end
     local profileContent = {
         ProfileComponents.ProfileHeroHeader(),

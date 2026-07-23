@@ -13,11 +13,29 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function TextLength(text)
+    text = tostring(text or "")
+    return utf8.len(text) or #text
+end
+
+local function EstimatedLines(text, charactersPerLine)
+    text = tostring(text or "")
+    local lines = 0
+    for paragraph in (text .. "\n"):gmatch("(.-)\n") do
+        lines = lines + math.max(1, math.ceil(TextLength(paragraph) / charactersPerLine))
+    end
+    return math.max(1, lines)
+end
+
 local function ActionButton(title, subtitle, onClick, emphasized)
+    local cleanSubtitle = (subtitle or ""):gsub("\n+", " ")
+    local titleLines = EstimatedLines(title .. "  →", 18)
+    local subtitleLines = EstimatedLines(cleanSubtitle, 27)
+    local contentHeight = titleLines * 22 + subtitleLines * 17 + 24
     return UI.Panel {
         width = "100%",
         height = "auto",
-        minHeight = 62,
+        minHeight = math.max(74, contentHeight),
         flexShrink = 0,
         paddingHorizontal = 12,
         paddingVertical = 10,
@@ -39,35 +57,44 @@ local function ActionButton(title, subtitle, onClick, emphasized)
                 fontColor = emphasized and Theme.accentDark or Theme.text,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
+                minHeight = titleLines * 22,
+                maxLines = titleLines + 1,
+                lineHeight = 1.35,
             }),
-            Label((subtitle or ""):gsub("\n+", " "), {
+            Label(cleanSubtitle, {
                 width = "100%",
                 height = "auto",
+                minHeight = subtitleLines * 17,
                 flexShrink = 0,
                 fontSize = 10,
                 fontColor = Theme.info,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
                 lineHeight = 1.5,
+                maxLines = subtitleLines + 2,
             }),
         },
     }
 end
 
 local function Paragraphs(text)
+    local lineCount = EstimatedLines(text, 24)
     return Label(tostring(text or ""), {
         width = "100%",
         height = "auto",
+        minHeight = lineCount * 20,
         flexShrink = 0,
         fontSize = 12,
         fontColor = Theme.text,
         whiteSpace = "normal",
         wordBreak = "break-word",
         lineHeight = 1.55,
+        maxLines = lineCount + 2,
     })
 end
 
 local function EventCard(code, title, body, children)
+    local titleLines = EstimatedLines(title, 17)
     local content = {
         UI.Panel {
             width = "100%",
@@ -87,6 +114,8 @@ local function EventCard(code, title, body, children)
             whiteSpace = "normal",
             wordBreak = "break-word",
             lineHeight = 1.35,
+            minHeight = titleLines * 27,
+            maxLines = titleLines + 1,
         }),
         Paragraphs(body),
         UI.Divider { thickness = 1, color = Theme.line, spacing = 4 },

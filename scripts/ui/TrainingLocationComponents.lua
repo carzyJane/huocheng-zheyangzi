@@ -195,7 +195,7 @@ function TrainingLocationComponents.TrainingLocationSection(props)
                     fontSize = 16,
                     fontWeight = "bold",
                 }),
-                Label("训练不占用健康现场次数", { fontSize = 8, fontColor = Theme.muted }),
+                Label("查看不消耗次数，处理事件会消耗", { fontSize = 8, fontColor = Theme.muted }),
             },
         },
     }

@@ -825,6 +825,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then return nil end
     HealthLocationEngine.GenerateMonth(state, ledger)
+    if ledger.healthLocationHandledId then return nil end
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
@@ -875,6 +876,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     UnifiedState.RecordStateSnapshot(state, ledger, sourceId, choiceId, before)
 
     ledger.trainingLocationHandledIds[trainingLocationId] = true
+    ConsumeHealthSceneAction(ledger, "TRAINING:" .. trainingLocationId)
     location.handled = true
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
@@ -909,6 +911,7 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
     if isTrainingLocation then
         ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
         if ledger.trainingLocationHandledIds[locationId] then return nil end
+        if ledger.healthLocationHandledId then return nil end
     elseif ledger.healthLocationHandledId then
         return nil
     end
@@ -936,6 +939,7 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
     }
     if isTrainingLocation then
         ledger.trainingLocationHandledIds[locationId] = true
+        ConsumeHealthSceneAction(ledger, "TRAINING:" .. locationId)
         location.handled = true
     else
         MarkLocationHandled(ledger, location)

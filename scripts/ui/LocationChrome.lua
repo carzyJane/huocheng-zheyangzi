@@ -63,7 +63,7 @@ function LocationChrome.LocationTopBar(state, callbacks)
                 borderTopColor = Theme.line,
                 children = {
                     LocationChrome.StatusCell(PixelIcon.Paths.age, "年龄",
-                        string.format("%d岁", GameState.GetCurrentAge(state))),
+                        string.format("%d岁", GameState.GetCurrentAge(state)), false, Theme.lineStrong),
                     LocationChrome.StatusCell(PixelIcon.Paths.clock, "生存",
                         GameState.GetSurvivalText(state), true),
                     LocationChrome.StatusCell(PixelIcon.Paths.calendar, "月份",
@@ -74,7 +74,7 @@ function LocationChrome.LocationTopBar(state, callbacks)
     }
 end
 
-function LocationChrome.StatusCell(iconPath, labelText, valueText, withDivider)
+function LocationChrome.StatusCell(iconPath, labelText, valueText, withDivider, iconTint)
     return UI.Panel {
         flexGrow = 1,
         flexBasis = 0,
@@ -88,7 +88,7 @@ function LocationChrome.StatusCell(iconPath, labelText, valueText, withDivider)
         borderLeftWidth = withDivider and 1 or 0,
         borderLeftColor = Theme.line,
         children = {
-            PixelIcon.Build(iconPath, 14),
+            PixelIcon.Build(iconPath, 14, { imageTint = iconTint }),
             Label(labelText, {
                 flexShrink = 0,
                 fontSize = 9,

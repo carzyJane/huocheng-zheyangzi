@@ -480,6 +480,10 @@ function LocationPage.Build(state, callbacks)
     local specialLocations = {}
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
         if monthClosed and location.status ~= "locked" then location.status = "unavailable" end
+        if ledger.healthLocationHandledId and not location.handled
+            and location.status ~= "locked" then
+            location.status = "unavailable"
+        end
         table.insert(specialLocations, location)
     end
 
