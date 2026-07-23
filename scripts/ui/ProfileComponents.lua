@@ -1,0 +1,280 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+
+local ProfileComponents = {}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+function ProfileComponents.ProfileHeroHeader()
+    return UI.Panel {
+        width = "100%",
+        minHeight = 58,
+        paddingHorizontal = 14,
+        paddingVertical = 12,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 10,
+        backgroundColor = Theme.header,
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderRadius = 2,
+        children = {
+            UI.Panel {
+                width = 31,
+                height = 31,
+                justifyContent = "center",
+                alignItems = "center",
+                borderWidth = 1,
+                borderColor = Theme.accent,
+                borderRadius = 2,
+                children = {
+                    Label("▣", { fontSize = 15, fontColor = Theme.accent }),
+                },
+            },
+            Label("本人", {
+                flexGrow = 1,
+                fontSize = 19,
+                fontWeight = "bold",
+                fontColor = Theme.textOnDark,
+            }),
+            Label("VERSION 1.0", {
+                fontSize = 9,
+                fontColor = Theme.backgroundSecondary,
+                textAlign = "right",
+            }),
+        },
+    }
+end
+
+local function SummaryColumn(label, value, withDivider)
+    return UI.Panel {
+        flexGrow = 1,
+        flexBasis = 0,
+        minWidth = 0,
+        minHeight = 48,
+        paddingLeft = withDivider and 12 or 0,
+        borderLeftWidth = withDivider and 1 or 0,
+        borderLeftColor = Theme.line,
+        gap = 4,
+        children = {
+            Label(label, { fontSize = 8, fontColor = Theme.muted }),
+            Label(value, {
+                width = "100%",
+                fontSize = 13,
+                fontWeight = "bold",
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+                maxLines = 2,
+            }),
+        },
+    }
+end
+
+function ProfileComponents.IdentitySummary(identity, wish)
+    return UI.Panel {
+        width = "100%",
+        paddingHorizontal = 12,
+        paddingVertical = 10,
+        flexDirection = "row",
+        alignItems = "stretch",
+        gap = 12,
+        backgroundColor = Theme.surface,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderRadius = 3,
+        children = {
+            SummaryColumn("身份", identity, false),
+            SummaryColumn("最初愿望", wish, true),
+        },
+    }
+end
+
+function ProfileComponents.ProfileTabs(tabs, activeId, onSelect)
+    local children = {}
+    local refs = {}
+    for _, tab in ipairs(tabs) do
+        local tabId = tab.id
+        local active = tabId == activeId
+        local button = UI.Button {
+            flexGrow = 1,
+            height = 38,
+            paddingHorizontal = 0,
+            paddingVertical = 0,
+            justifyContent = "center",
+            alignItems = "center",
+            borderWidth = 1,
+            borderColor = active and Theme.header or Theme.line,
+            borderBottomWidth = active and 2 or 1,
+            borderBottomColor = active and Theme.accent or Theme.line,
+            borderRadius = 0,
+            backgroundColor = active and Theme.header or Theme.surface,
+            hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
+            pressedBackgroundColor = active and Theme.headerSecondary or Theme.backgroundSecondary,
+            children = {
+                Label(tab.text, {
+                    id = "profileTabLabel",
+                    fontSize = 11,
+                    fontColor = active and Theme.textOnDark or Theme.muted,
+                }),
+            },
+            onClick = function() onSelect(tabId) end,
+        }
+        refs[tabId] = button
+        table.insert(children, button)
+    end
+    return UI.Panel {
+        width = "100%",
+        height = 38,
+        flexDirection = "row",
+        gap = 4,
+        children = children,
+    }, refs
+end
+
+function ProfileComponents.MonthlyStatusHint(onClick)
+    return UI.Button {
+        width = "100%",
+        height = "auto",
+        minHeight = 46,
+        paddingHorizontal = 11,
+        paddingVertical = 9,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 9,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderLeftWidth = 3,
+        borderLeftColor = Theme.accentDark,
+        borderRadius = 3,
+        backgroundColor = Theme.surfaceRaised,
+        hoverBackgroundColor = Theme.backgroundSecondary,
+        pressedBackgroundColor = Theme.surfaceMuted,
+        onClick = onClick,
+        children = {
+            Label("!", {
+                width = 18,
+                flexShrink = 0,
+                fontSize = 13,
+                fontWeight = "bold",
+                fontColor = Theme.accentDark,
+                textAlign = "center",
+            }),
+            Label("当前状态由场景人物禀告。点击返回本月查看", {
+                flexGrow = 1,
+                minWidth = 0,
+                fontSize = 10,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }),
+            Label("→", { flexShrink = 0, fontSize = 12, fontColor = Theme.lineStrong }),
+        },
+    }
+end
+
+function ProfileComponents.ModuleCard(title, rightText, children, props)
+    props = props or {}
+    local body = {
+        UI.Panel {
+            width = "100%",
+            minHeight = 22,
+            flexDirection = "row",
+            alignItems = "center",
+            children = {
+                Label(title, {
+                    flexGrow = 1,
+                    fontSize = 13,
+                    fontWeight = "bold",
+                }),
+                rightText and Label(rightText, {
+                    fontSize = 9,
+                    fontColor = props.rightColor or Theme.muted,
+                    textAlign = "right",
+                }) or nil,
+            },
+        },
+    }
+    for _, child in ipairs(children or {}) do table.insert(body, child) end
+    return UI.Panel {
+        width = "100%",
+        paddingHorizontal = 12,
+        paddingVertical = 11,
+        gap = props.gap or 8,
+        backgroundColor = props.backgroundColor or Theme.surface,
+        borderWidth = 1,
+        borderColor = props.borderColor or Theme.line,
+        borderLeftWidth = props.accentColor and 3 or 1,
+        borderLeftColor = props.accentColor or props.borderColor or Theme.line,
+        borderRadius = 3,
+        children = body,
+    }
+end
+
+local IMPRESSION_ICONS = {
+    bodyType = "◆",
+    strength = "▰",
+    endurance = "▣",
+    recovery = "+",
+}
+
+function ProfileComponents.BodyImpressionSection(items, onSelect, hintLabel)
+    local rows = {}
+    for index, item in ipairs(items) do
+        local itemValue = item.value
+        table.insert(rows, UI.Button {
+            width = "100%",
+            height = "auto",
+            minHeight = 43,
+            paddingHorizontal = 9,
+            paddingVertical = 7,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 9,
+            borderWidth = 0,
+            borderTopWidth = index > 1 and 1 or 0,
+            borderTopColor = Theme.line,
+            borderRadius = 0,
+            backgroundColor = Theme.surface,
+            hoverBackgroundColor = Theme.surfaceRaised,
+            pressedBackgroundColor = Theme.backgroundSecondary,
+            onClick = function() onSelect(itemValue) end,
+            children = {
+                UI.Panel {
+                    width = 25,
+                    height = 25,
+                    flexShrink = 0,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    backgroundColor = Theme.backgroundSecondary,
+                    borderWidth = 1,
+                    borderColor = Theme.line,
+                    borderRadius = 2,
+                    children = {
+                        Label(IMPRESSION_ICONS[item.id] or "·", {
+                            fontSize = 10,
+                            fontColor = Theme.lineStrong,
+                        }),
+                    },
+                },
+                Label(item.label, { width = 48, fontSize = 9, fontColor = Theme.muted }),
+                Label(item.value, {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    fontSize = 14,
+                    fontWeight = "bold",
+                    textAlign = "right",
+                }),
+                Label("›", { width = 12, fontSize = 14, fontColor = Theme.disabled, textAlign = "right" }),
+            },
+        })
+    end
+    table.insert(rows, hintLabel)
+    return ProfileComponents.ModuleCard("身体印象", "点击查看解释", rows, { gap = 0 })
+end
+
+return ProfileComponents

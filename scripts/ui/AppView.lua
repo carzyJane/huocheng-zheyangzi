@@ -14,6 +14,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
 local NpcPresentationData = require("data.NpcPresentationData")
+local ProfileComponents = require("ui.ProfileComponents")
 
 local AppView = {}
 
@@ -298,6 +299,16 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     local windowLayer = SceneLayer(scene.assets.window)
     local baseLayer = SceneLayer(scene.assets.base)
     local equipmentLayer = SceneLayer(scene.assets.equipment)
+    local catLayer = UI.Panel {
+        position = "absolute",
+        left = "62%",
+        top = "62%",
+        width = "18%",
+        height = "24%",
+        backgroundImage = scene.assets.cat,
+        backgroundFit = "contain",
+        pointerEvents = "none",
+    }
     local characterLayer = SceneLayer(scene.assets.character)
     local layerRefs = {
         character = characterLayer,
@@ -309,10 +320,12 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         windowLayer,
         baseLayer,
         equipmentLayer,
+        catLayer,
         characterLayer,
         Hotspot("window", "观察窗外", "31%", "8%", "57%", "58%"),
         Hotspot("equipment", "观察器械", "2%", "10%", "28%", "64%"),
         Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
+        Hotspot("cat", "逗一下肥黑猫", "60.5%", "58%", "21%", "29%"),
         VendingHotspot(),
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
@@ -891,64 +904,27 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local function BuildOverviewTab()
         local impressions = BodyData.Impressions(state)
         local impressionHint = Label("点击称号查看身体对此的简短说明。", {
-            fontSize = 10,
-            fontColor = Theme.muted,
+            width = "100%",
+            paddingTop = 7,
+            fontSize = 9,
+            fontColor = Theme.disabled,
+            whiteSpace = "normal",
         })
-        local function ImpressionRow(label, value)
-            return UI.Panel {
-                width = "100%",
-                minHeight = 31,
-                flexDirection = "row",
-                alignItems = "center",
-                children = {
-                    Label(label, { width = "38%", fontSize = 11, fontColor = Theme.muted }),
-                    Label(value, {
-                        width = "62%",
-                        fontSize = 13,
-                        fontColor = Theme.text,
-                        textAlign = "right",
-                    }),
-                },
-                cursor = "pointer",
-                onClick = function(self)
-                    impressionHint:SetText(BodyData.ImpressionDescription(value))
-                end,
-            }
-        end
-        local children = {
-            UI.Panel {
-                width = "100%",
-                minHeight = 38,
-                paddingHorizontal = 9,
-                paddingVertical = 6,
-                justifyContent = "center",
-                borderLeftWidth = 2,
-                borderLeftColor = Theme.accentDark,
-                borderRadius = 16,
-                backgroundColor = Theme.surfaceRaised,
-                children = {
-                    Label("当前状态由场景人物保管。点击返回本月查看　→", {
-                        fontSize = 10,
-                        fontColor = Theme.text,
-                    }),
-                },
-                cursor = "pointer",
-                onClick = function(self) callbacks.onNavigate("MONTH") end,
-            },
-            Divider(Theme.lineStrong),
-            OccupationalConditionTags.Build(state),
-            Divider(Theme.line),
-            buildAnomalySummary(),
-            Divider(Theme.line),
-            Label("身体印象", { fontSize = 10, fontColor = Theme.info }),
-            ImpressionRow("体型", impressions.bodyType),
-            ImpressionRow("力量", impressions.strength),
-            ImpressionRow("耐力", impressions.endurance),
-            ImpressionRow("恢复", impressions.recovery),
-            Divider(Theme.line),
-            impressionHint,
+        local impressionItems = {
+            { id = "bodyType", label = "体型", value = impressions.bodyType },
+            { id = "strength", label = "力量", value = impressions.strength },
+            { id = "endurance", label = "耐力", value = impressions.endurance },
+            { id = "recovery", label = "恢复", value = impressions.recovery },
         }
-        return UI.Panel { width = "100%", paddingTop = 4, gap = 9, children = children }
+        local children = {
+            ProfileComponents.MonthlyStatusHint(function() callbacks.onNavigate("MONTH") end),
+            OccupationalConditionTags.Build(state),
+            buildAnomalySummary(),
+            ProfileComponents.BodyImpressionSection(impressionItems, function(value)
+                impressionHint:SetText(BodyData.ImpressionDescription(value))
+            end, impressionHint),
+        }
+        return UI.Panel { width = "100%", gap = 10, children = children }
     end
 
     local function BuildNpcDetail()
@@ -1000,14 +976,14 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         if not hasExperience then
             table.insert(children, Label("暂无需要单独归档的共同经历。", { fontSize = 12, fontColor = Theme.disabled }))
         end
-        return UI.Panel { width = "100%", gap = 9, children = children }
+        return ProfileComponents.ModuleCard("人物关系", config.code, children)
     end
 
     BuildRelationsTab = function()
         local relationLabels = {
             FAMILIAR_FACE = "眼熟", ACQUAINTED = "熟悉", TRUSTED = "信任", BEST_FRIEND = "挚友",
         }
-        local children = { Label("人物关系", { fontSize = 10, fontColor = Theme.info }) }
+        local children = {}
         for _, npcId in ipairs(NpcPresentationData.KnownIds(state)) do
             local config = NpcPresentationData.Get(state, npcId)
             local npcRelation = state.npcRelations[npcId]
@@ -1040,27 +1016,25 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 onClick = function(self) callbacks.onOpenNpc(npcId) end,
             })
         end
-        return UI.Panel {
-            width = "100%",
-            gap = 8,
-            children = children,
-        }
+        return ProfileComponents.ModuleCard("人物关系", "已认识 " .. tostring(#children) .. " 人", children)
     end
 
     local function BuildRecordsTab()
         if #state.history == 0 then
-            return UI.Panel {
-                width = "100%",
-                paddingVertical = 28,
-                alignItems = "center",
-                gap = 8,
-                children = {
-                    Label("尚未形成可归档事件。", { fontSize = 15 }),
-                    Label("系统将继续观察。", { fontSize = 12, fontColor = Theme.muted }),
+            return ProfileComponents.ModuleCard("人生记录", "暂无", {
+                UI.Panel {
+                    width = "100%",
+                    paddingVertical = 24,
+                    alignItems = "center",
+                    gap = 8,
+                    children = {
+                        Label("尚未形成可归档事件。", { fontSize = 15 }),
+                        Label("系统将继续观察。", { fontSize = 12, fontColor = Theme.muted }),
+                    },
                 },
-            }
+            })
         end
-        local children = { Label("人生记录", { fontSize = 10, fontColor = Theme.info }) }
+        local children = {}
         for index = #state.history, 1, -1 do
             local ledger = state.history[index]
             local archive = ledger.archiveSummary or {
@@ -1088,7 +1062,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
             if index > 1 then table.insert(children, Divider(Theme.line)) end
         end
-        return UI.Panel { width = "100%", gap = 7, children = children }
+        return ProfileComponents.ModuleCard("人生记录", "系统自动归档", children)
     end
 
     local tabBuilders = {
@@ -1102,6 +1076,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local active = id == tabId
             ref:SetStyle({
                 backgroundColor = active and Theme.header or Theme.surface,
+                borderColor = active and Theme.header or Theme.line,
+                borderBottomWidth = active and 2 or 1,
                 borderBottomColor = active and Theme.accent or Theme.line,
             })
             local label = ref:FindById("profileTabLabel")
@@ -1111,52 +1087,29 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         contentPanel:AddChild(tabBuilders[tabId]())
     end
 
-    local tabRow = UI.Panel { width = "100%", height = 44, flexDirection = "row" }
     local tabs = {
-        { id = "OVERVIEW", text = "[概况]" },
-        { id = "RELATIONS", text = "[关系]" },
-        { id = "RECORDS", text = "[记录]" },
+        { id = "OVERVIEW", text = "概况" },
+        { id = "RELATIONS", text = "关系" },
+        { id = "RECORDS", text = "记录" },
     }
-    for _, tab in ipairs(tabs) do
-        local tabPanel = UI.Panel {
-            flexGrow = 1,
-            height = 44,
-            justifyContent = "center",
-            alignItems = "center",
-            borderBottomWidth = 2,
-            borderBottomColor = Theme.line,
-            children = { Label(tab.text, { id = "profileTabLabel", fontSize = 12, fontColor = Theme.muted }) },
-            onClick = function(self)
-                callbacks.onProfileTabChange(tab.id)
-                SetActiveTab(tab.id)
-            end,
-        }
-        tabRefs[tab.id] = tabPanel
-        tabRow:AddChild(tabPanel)
-    end
+    local initialTabId = state.profileTabId or "OVERVIEW"
+    local tabRow, builtTabRefs = ProfileComponents.ProfileTabs(tabs, initialTabId, function(tabId)
+        callbacks.onProfileTabChange(tabId)
+        SetActiveTab(tabId)
+    end)
+    tabRefs = builtTabRefs
 
     local profileContent = {
-        UI.Panel {
-            width = "100%",
-            minHeight = 34,
-            paddingHorizontal = 2,
-            paddingVertical = 5,
-            flexDirection = "row",
-            alignItems = "center",
-            flexWrap = "wrap",
-            gap = 10,
-            children = {
-                Label("身份　" .. state.identity.displayName, { flexGrow = 1, fontSize = 11, fontColor = Theme.muted }),
-                Label("最初愿望　" .. wish, { fontSize = 11, fontColor = Theme.muted }),
-            },
-        },
+        ProfileComponents.ProfileHeroHeader(),
+        ProfileComponents.IdentitySummary(state.identity.displayName, wish),
         tabRow,
         contentPanel,
     }
-    local root = ArchiveSection("PERSONAL FILE", "本人", "VERSION 1.0", profileContent, {
-        backgroundColor = Theme.surface,
-        titleBar = true,
-    })
+    local root = UI.Panel {
+        width = "100%",
+        gap = 10,
+        children = profileContent,
+    }
     if state.profileNpcId and NpcPresentationData.Get(state, state.profileNpcId) then
         SetActiveTab("RELATIONS")
         contentPanel:ClearChildren()

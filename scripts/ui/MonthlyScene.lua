@@ -25,6 +25,9 @@ local OBSERVATIONS = {
         rainy = "[ 环境观察 ]<br>今天下雨。训练计划和出门意愿同步受潮。",
         night = "[ 环境观察 ]<br>城市已经下班。本人负责的事情没有。",
     },
+    cat = {
+        resident = "[ 场馆观察 ]<br>一只肥黑猫躺在地上。你拍了拍旁边，它把尾巴挪开一点，给你留出一个理论上的位置。",
+    },
 }
 
 local DEFAULT_NARRATIONS = {
@@ -213,17 +216,20 @@ function MonthlyScene.Resolve(state)
             character = ASSET_ROOT .. characterAsset,
             equipment = ASSET_ROOT .. equipmentAsset,
             window = ASSET_ROOT .. windowAsset,
+            cat = ASSET_ROOT .. "cat-fat-black.png",
         },
         observations = {
             defaultNarration = defaultNarration,
             characterObservation = characterObservation,
             equipmentObservation = equipmentObservation,
             windowObservation = OBSERVATIONS.window[windowVariant],
+            catObservation = OBSERVATIONS.cat.resident,
         },
         observationIds = {
             character = monthKey .. "-character-" .. characterVariant,
             equipment = monthKey .. "-equipment-" .. equipmentVariant,
             window = monthKey .. "-window-" .. windowVariant,
+            cat = monthKey .. "-cat-resident",
         },
     }
 end

@@ -324,7 +324,7 @@ function LocationPage.Build(state, callbacks)
         fontSize = 8,
         fontColor = Theme.disabled,
         textAlign = "right",
-        marginTop = 3,
+        marginTop = 8,
     }))
     if ledger.healthLocationsEasterEgg then
         table.insert(sectionChildren, Label("部分事实未经本人批准。", {

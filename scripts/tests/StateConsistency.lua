@@ -582,6 +582,9 @@ function StateConsistency.Run()
     local hiddenScene = MonthlyScene.Resolve(bodyEventState)
     assert(not hiddenScene.observations.characterObservation:find("肩部", 1, true),
         "scene observation must not reveal an undiagnosed body part")
+    assert(hiddenScene.assets.cat == "image/ui/scene/cat-fat-black.png")
+    assert(hiddenScene.observations.catObservation and hiddenScene.observationIds.cat,
+        "the resident cat must expose a clickable scene observation")
     assert(MonthEngine.SelectBodyEventForTest(bodyEventState, secondLedger, 1, 2) == nil,
         "only one body-event roll is allowed per month")
     UnifiedState.DiagnoseAllAnomalies(bodyEventState)

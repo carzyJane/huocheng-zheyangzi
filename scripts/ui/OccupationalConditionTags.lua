@@ -148,16 +148,16 @@ function OccupationalConditionTags.Build(state)
 
     local conditionCard = UI.Panel {
         width = "100%",
-        minHeight = 60,
-        paddingHorizontal = 12,
-        paddingVertical = 9,
-        gap = 6,
+        minHeight = 98,
+        paddingHorizontal = 11,
+        paddingVertical = 10,
+        gap = 7,
         borderWidth = 1,
-        borderLeftWidth = 4,
-        borderColor = Theme.lineStrong,
+        borderLeftWidth = 3,
+        borderColor = Theme.line,
         borderLeftColor = style.accent,
-        borderRadius = 0,
-        backgroundColor = { 226, 235, 228, 255 },
+        borderRadius = 3,
+        backgroundColor = Theme.surface,
         cursor = "pointer",
         overflow = "hidden",
         onClick = function() ToggleDetails() end,
@@ -169,38 +169,35 @@ function OccupationalConditionTags.Build(state)
                 alignItems = "center",
                 gap = 7,
                 children = {
-                    Label("职业基础病", {
-                        flexShrink = 0,
-                        fontSize = 8,
-                        fontColor = Theme.info,
-                    }),
-                    Label(condition.name, {
+                    Label("身体备注", {
                         flexGrow = 1,
-                        fontSize = 11,
+                        fontSize = 13,
                         fontWeight = "bold",
-                        whiteSpace = "normal",
+                        fontColor = Theme.text,
                     }),
                     statusTag,
                     arrowLabel,
                 },
             },
-            Label(config.summary or CompactPhrases(config.description), {
+            Label("职业基础病", {
+                fontSize = 8,
+                fontColor = style.accent,
+            }),
+            Label(condition.name, {
                 width = "100%",
-                fontSize = 9,
-                fontColor = Theme.muted,
+                fontSize = 16,
+                fontWeight = "bold",
                 whiteSpace = "normal",
                 wordBreak = "break-word",
             }),
-            details,
-        },
-    }
-
-    return UI.Panel {
-        width = "100%",
-        gap = 7,
-        children = {
-            Label("身体备注", { fontSize = 10, fontColor = Theme.info }),
-            conditionCard,
+            Label(config.summary or CompactPhrases(config.description), {
+                width = "100%",
+                fontSize = 10,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+                maxLines = 2,
+            }),
             UI.Panel {
                 width = "100%",
                 flexDirection = "row",
@@ -211,8 +208,11 @@ function OccupationalConditionTags.Build(state)
                     RemarkTag(state.occupationRemarks[2]),
                 },
             },
+            details,
         },
     }
+
+    return conditionCard
 end
 
 return OccupationalConditionTags

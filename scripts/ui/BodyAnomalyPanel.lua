@@ -81,34 +81,70 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local locationActionAvailable = ledger ~= nil
         and ledger.settlement == nil
         and ledger.healthLocationHandledId == nil
+    local statusColor = summary.state == "CLEAR" and Theme.success
+        or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)
     local children = {
         UI.Panel {
             width = "100%",
             flexDirection = "row",
             alignItems = "center",
             children = {
-                Label("身体异常", { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }),
-                Label(summary.title, {
-                    fontSize = 11,
-                    fontColor = summary.state == "CLEAR" and Theme.success
-                        or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text),
-                }),
+                Label("身体异常", { flexGrow = 1, fontSize = 13, fontWeight = "bold" }),
+                UI.Panel {
+                    paddingHorizontal = 7,
+                    paddingVertical = 3,
+                    borderWidth = 1,
+                    borderColor = statusColor,
+                    borderRadius = 2,
+                    backgroundColor = summary.state == "CLEAR" and Theme.backgroundSecondary or Theme.accentSoft,
+                    children = {
+                        Label(summary.title, { fontSize = 8, fontColor = statusColor }),
+                    },
+                },
             },
         },
     }
 
+    if summary.state == "CLEAR" then
+        table.insert(children, UI.Panel {
+            width = "100%",
+            minHeight = 48,
+            justifyContent = "center",
+            alignItems = "center",
+            gap = 3,
+            backgroundColor = Theme.backgroundSecondary,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 2,
+            children = {
+                Label("无", { fontSize = 11, fontWeight = "bold", fontColor = Theme.success }),
+                Label("身体无碍", { fontSize = 11, fontColor = Theme.success }),
+            },
+        })
+    end
+
     if summary.state == "UNDIAGNOSED" then
         if summary.hospitalAvailable and locationActionAvailable then
-            table.insert(children, UI.Panel {
+            table.insert(children, UI.Button {
                 width = "100%",
-                minHeight = 28,
+                height = "auto",
+                minHeight = 42,
+                paddingHorizontal = 9,
+                paddingVertical = 8,
                 justifyContent = "center",
+                alignItems = "stretch",
+                borderWidth = 1,
+                borderColor = Theme.accentDark,
                 borderLeftWidth = 2,
                 borderLeftColor = Theme.accentDark,
-                cursor = "pointer",
-                onClick = function() onOpenHospital() end,
+                borderRadius = 2,
+                backgroundColor = Theme.accentSoft,
+                hoverBackgroundColor = Theme.surfaceRaised,
+                pressedBackgroundColor = Theme.backgroundSecondary,
+                onClick = onOpenHospital,
                 children = {
-                    Label("要不去医院看看？  →", { fontSize = 10, fontColor = Theme.accentDark }),
+                    Label("有些不舒服", { fontSize = 11, fontWeight = "bold", fontColor = Theme.accentDark }),
+                    Label("要不去医院看看？　→", { fontSize = 9, fontColor = Theme.accentDark }),
                 },
             })
         elseif not locationActionAvailable then
@@ -125,11 +161,20 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
             local anomaly = summary.anomalies[index]
             table.insert(children, UI.Panel {
                 width = "100%",
+                minHeight = 36,
+                paddingHorizontal = 8,
+                paddingVertical = 7,
                 flexDirection = "row",
+                alignItems = "center",
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 2,
+                backgroundColor = Theme.backgroundSecondary,
                 children = {
                     Label(string.format("%s  Lv.%d", anomaly.part, anomaly.level), {
                         flexGrow = 1,
                         fontSize = 11,
+                        fontWeight = "bold",
                     }),
                     Label(anomaly.levelLabel, { fontSize = 10, fontColor = Theme.muted }),
                 },
@@ -145,11 +190,13 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
 
     return UI.Panel {
         width = "100%",
-        paddingTop = 7,
-        marginTop = 5,
-        gap = 5,
-        borderTopWidth = 1,
-        borderTopColor = Theme.line,
+        paddingHorizontal = 12,
+        paddingVertical = 11,
+        gap = 8,
+        backgroundColor = Theme.surface,
+        borderWidth = 1,
+        borderColor = summary.state == "CLEAR" and Theme.line or Theme.accentDark,
+        borderRadius = 3,
         children = children,
     }
 end

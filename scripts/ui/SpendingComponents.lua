@@ -40,6 +40,7 @@ function SpendingComponents.ShopEntryButton(props)
     end
     return UI.Button {
         width = "100%",
+        height = "auto",
         minHeight = 66,
         paddingHorizontal = 12,
         paddingVertical = 10,
