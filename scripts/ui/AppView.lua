@@ -21,6 +21,7 @@ local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local DebugTestPanel = require("ui.DebugTestPanel")
 
 local AppView = {}
 
@@ -1277,6 +1278,7 @@ function AppView.Build(state, callbacks)
 
     local pageChildren = nil
     local pageOverlay = nil
+    local debugTestModal = DebugTestPanel.Build(state, callbacks)
     local hospitalModal = BodyAnomalyPanel.BuildModal(callbacks)
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, function() hospitalModal:Open() end)
@@ -1319,6 +1321,11 @@ function AppView.Build(state, callbacks)
         })
     end
 
+    local overlayChildren = {}
+    if pageOverlay then table.insert(overlayChildren, pageOverlay) end
+    if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
+    table.insert(overlayChildren, debugTestModal)
+
     return UI.Panel {
         width = "100%",
         height = "100%",
@@ -1346,7 +1353,9 @@ function AppView.Build(state, callbacks)
                         backgroundSlice = { 18, 18, 18, 18 },
                         borderRadius = 0,
                         children = {
-                            LocationChrome.LocationTopBar(state),
+                            LocationChrome.LocationTopBar(state, {
+                                onOpenTestConsole = function() debugTestModal:Open() end,
+                            }),
                             UI.ScrollView {
                                 width = "100%",
                                 flexGrow = 1,
@@ -1371,7 +1380,12 @@ function AppView.Build(state, callbacks)
                     },
                 },
             },
-            nextYearPlanModal or pageOverlay,
+            UI.Panel {
+                position = "absolute",
+                left = 0, right = 0, top = 0, bottom = 0,
+                pointerEvents = "box-none",
+                children = overlayChildren,
+            },
         },
     }
 end

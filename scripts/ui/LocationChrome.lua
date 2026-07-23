@@ -15,7 +15,7 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function LocationChrome.LocationTopBar(state)
+function LocationChrome.LocationTopBar(state, callbacks)
     return UI.Panel {
         width = "100%",
         height = 32,
@@ -27,14 +27,25 @@ function LocationChrome.LocationTopBar(state)
         borderBottomColor = Theme.lineStrong,
         borderRadius = 0,
         children = {
-            Label(GameMeta.Name, { flexGrow = 1, fontSize = 11, fontColor = Theme.text }),
+            Label(GameMeta.Name, {
+                flexGrow = 1, minWidth = 0, maxLines = 1,
+                fontSize = 11, fontColor = Theme.text,
+            }),
             MoneyDisplay.Amount(EconomySystem.Balance(state), {
                 fontSize = 10, iconSize = 14,
                 fontColor = Theme.accentDark,
             }),
             Label("　", { fontSize = 8 }),
             Label(string.format("%02d月", state.time.month), { fontSize = 11, fontColor = Theme.text }),
-            Label("　设置", { fontSize = 10, fontColor = Theme.muted }),
+            UI.Panel {
+                height = 28,
+                paddingLeft = 8,
+                justifyContent = "center",
+                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                children = {
+                    Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                },
+            },
         },
     }
 end

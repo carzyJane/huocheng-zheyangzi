@@ -16,10 +16,13 @@ end
 local function ActionButton(title, subtitle, onClick, emphasized)
     return UI.Panel {
         width = "100%",
+        height = "auto",
         minHeight = 62,
+        flexShrink = 0,
         paddingHorizontal = 12,
         paddingVertical = 10,
         gap = 4,
+        alignItems = "stretch",
         borderWidth = 1,
         borderColor = emphasized and Theme.accentDark or Theme.lineStrong,
         borderRadius = 0,
@@ -39,9 +42,10 @@ local function ActionButton(title, subtitle, onClick, emphasized)
             }),
             Label((subtitle or ""):gsub("\n+", " "), {
                 width = "100%",
+                height = "auto",
                 flexShrink = 0,
-                fontSize = 9,
-                fontColor = Theme.muted,
+                fontSize = 10,
+                fontColor = Theme.info,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
                 lineHeight = 1.5,
@@ -51,28 +55,16 @@ local function ActionButton(title, subtitle, onClick, emphasized)
 end
 
 local function Paragraphs(text)
-    local paragraphs = {}
-    for paragraph in tostring(text or ""):gmatch("[^\n]+") do
-        local normalized = paragraph:match("^%s*(.-)%s*$")
-        if normalized ~= "" then
-            table.insert(paragraphs, Label(normalized, {
-                width = "100%",
-                flexShrink = 0,
-                fontSize = 11,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-                lineHeight = 1.55,
-            }))
-        end
-    end
-    return UI.Panel {
+    return Label(tostring(text or ""), {
         width = "100%",
         height = "auto",
         flexShrink = 0,
-        gap = 9,
-        children = paragraphs,
-    }
+        fontSize = 12,
+        fontColor = Theme.text,
+        whiteSpace = "normal",
+        wordBreak = "break-word",
+        lineHeight = 1.55,
+    })
 end
 
 local function EventCard(code, title, body, children)
@@ -88,6 +80,7 @@ local function EventCard(code, title, body, children)
         },
         Label(title, {
             width = "100%",
+            height = "auto",
             flexShrink = 0,
             fontSize = 18,
             fontWeight = "bold",
@@ -102,6 +95,7 @@ local function EventCard(code, title, body, children)
     return UI.Panel {
         width = "100%",
         height = "auto",
+        minHeight = 0,
         flexShrink = 0,
         padding = 14,
         gap = 11,

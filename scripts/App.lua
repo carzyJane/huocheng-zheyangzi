@@ -12,6 +12,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local StudentCareerData = require("data.StudentCareerData")
+local DebugTestSystem = require("simulation.DebugTestSystem")
 
 local App = {}
 
@@ -26,6 +27,19 @@ local DEBUG_ANNUAL_RANGE = { 2, 2 }
 local state_ = nil
 local pendingNewGame_ = nil
 local mainViewProbeStartedAt_ = nil
+local debugSnapshot_ = nil
+
+local function DeepCopy(value, seen)
+    if type(value) ~= "table" then return value end
+    seen = seen or {}
+    if seen[value] then return seen[value] end
+    local copied = {}
+    seen[value] = copied
+    for key, item in pairs(value) do
+        copied[DeepCopy(key, seen)] = DeepCopy(item, seen)
+    end
+    return copied
+end
 
 local function NowMs()
     return GetTime():GetElapsedTime() * 1000
@@ -454,9 +468,41 @@ local function Render()
             Save()
             Render()
         end,
+        onDebugQuickJump = function(targetMonth, seed, health, energy, stress)
+            local result = DebugTestSystem.QuickJump(
+                state_, targetMonth, seed, health, energy, stress
+            )
+            Save()
+            return result
+        end,
+        onDebugSimulateToMonth = function(targetMonth, seed)
+            local result = DebugTestSystem.SimulateToMonth(state_, targetMonth, seed)
+            Save()
+            return result
+        end,
+        onDebugForceEvent = function(eventType, seed, bodyEventIndex)
+            local result = DebugTestSystem.ForceEvent(
+                state_, eventType, seed, bodyEventIndex
+            )
+            Save()
+            return result
+        end,
+        onSaveDebugSnapshot = function()
+            debugSnapshot_ = DeepCopy(state_)
+            return { ok = true, message = "当前档案已保存为临时测试快照。退出游戏后快照会消失。" }
+        end,
+        onRestoreDebugSnapshot = function()
+            if not debugSnapshot_ then
+                return { ok = false, message = "还没有保存临时测试快照。" }
+            end
+            state_ = DeepCopy(debugSnapshot_)
+            Save()
+            return { ok = true, message = "临时测试快照已经恢复。关闭控制台后刷新页面。" }
+        end,
         onRestartGame = function()
             if SaveSystem.Reset() then
                 state_ = nil
+                debugSnapshot_ = nil
                 Render()
             end
         end,
@@ -578,6 +624,7 @@ function App.Stop()
     Save()
     state_ = nil
     pendingNewGame_ = nil
+    debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil
 end
 

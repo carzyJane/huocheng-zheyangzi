@@ -397,15 +397,16 @@ local function CalculateTrainingPreview(state, context, plannedSessions)
     }
 end
 
-function MonthEngine.PrepareMonth(state)
+function MonthEngine.PrepareMonth(state, options)
+    options = options or {}
     if StudentCareerSystem.PendingType(state) then
         print("[MonthEngine] skipped month preparation: mandatory career event pending")
         return false
     end
     local liveBeforeMonthRecovery = UnifiedState.Ensure(state)
-    NpcLifecycleService.AdvanceMonth(state)
+    if not options.skipNpcAdvance then NpcLifecycleService.AdvanceMonth(state) end
     local healthZeroAtMonthStart = liveBeforeMonthRecovery.health <= 0
-    if (state.time.absoluteMonth or 1) > 1 then
+    if (state.time.absoluteMonth or 1) > 1 and not options.skipMonthStart then
         UnifiedState.BeginMonth(state)
     end
     local _, statsAtMonthStart = UnifiedState.Ensure(state)
@@ -448,9 +449,9 @@ function MonthEngine.PrepareMonth(state)
     state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
     ledger.events = {}
-    local careerEvent = ApplyCareerEvent(state, ledger)
+    local careerEvent = options.debugPreview and nil or ApplyCareerEvent(state, ledger)
     if careerEvent then table.insert(ledger.events, 1, careerEvent) end
-    ApplyMonthlyWorkStress(state, ledger)
+    if not options.debugPreview then ApplyMonthlyWorkStress(state, ledger) end
     local forcedEvent = nil
     local comboEvent = nil
     local bodyEvent = nil
@@ -467,13 +468,13 @@ function MonthEngine.PrepareMonth(state)
         end
     end
     if not forcedEvent and not comboEvent then
-        npcStoryEvent = NpcEventService.SelectStoryEvent(state)
+        npcStoryEvent = not options.debugPreview and NpcEventService.SelectStoryEvent(state) or nil
         if not npcStoryEvent then scheduledResponseEvent = SelectResponseEvent(state, ledger) end
         if not npcStoryEvent and not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
-    else
+    elseif not options.debugPreview then
         NpcEventService.QueueDueEvents(state)
     end
-    BodyComboEventEngine.AdvanceChanceBonusMonth(state)
+    if not options.debugPreview then BodyComboEventEngine.AdvanceChanceBonusMonth(state) end
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
