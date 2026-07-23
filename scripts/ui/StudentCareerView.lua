@@ -80,18 +80,17 @@ local function ActionButton(title, subtitle, onClick, emphasized)
 end
 
 local function Paragraphs(text)
-    local lineCount = EstimatedLines(text, 24)
+    local lineCount = EstimatedLines(text, 18)
     return Label(tostring(text or ""), {
         width = "100%",
         height = "auto",
-        minHeight = lineCount * 20,
+        minHeight = lineCount * 24 + 4,
         flexShrink = 0,
         fontSize = 12,
         fontColor = Theme.text,
         whiteSpace = "normal",
         wordBreak = "break-word",
-        lineHeight = 1.55,
-        maxLines = lineCount + 2,
+        lineHeight = 1.7,
     })
 end
 
@@ -116,8 +115,7 @@ local function EventCard(code, title, body, children)
             whiteSpace = "normal",
             wordBreak = "break-word",
             lineHeight = 1.35,
-            minHeight = titleLines * 27,
-            maxLines = titleLines + 1,
+            minHeight = titleLines * 32 + 2,
         }),
         Paragraphs(body),
         UI.Divider { thickness = 1, color = Theme.line, spacing = 4 },
@@ -378,12 +376,17 @@ local function BuildResult(state, callbacks)
     local lines = result.text or { "状态已经更新。" }
     local children = {}
     for _, line in ipairs(lines) do
+        local lineCount = EstimatedLines(line, 20)
         table.insert(children, Label(line, {
             width = "100%",
+            height = "auto",
+            minHeight = lineCount * 20 + 2,
+            flexShrink = 0,
             fontSize = 11,
             fontColor = Theme.muted,
             whiteSpace = "normal",
             wordBreak = "break-word",
+            lineHeight = 1.55,
         }))
     end
     table.insert(children, ActionButton(

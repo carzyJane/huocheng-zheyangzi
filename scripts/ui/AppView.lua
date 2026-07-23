@@ -268,9 +268,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     end
 
     local function ObservationMarker(hotspot, left, top)
-        local icon = hotspot == "character"
-            and "image/ui/observation-icons/message.png"
-            or PixelIcon.Paths.warning
+        local icon = "image/ui/observation-icons/message.png"
         local marker = UI.Panel {
             position = "absolute",
             left = left,
@@ -288,6 +286,12 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
 
     local function ActivateHotspot(hotspot)
         local observation = scene.observations[hotspot .. "Observation"]
+        if hotspot == "cat" and callbacks.onInteractCat then
+            local firstInteraction = callbacks.onInteractCat(scene.monthKey)
+            observation = firstInteraction
+                and "[ 场馆观察 ]<br>它勉强允许你摸了一下。压力 -5｜精力 +5"
+                or "[ 场馆观察 ]<br>本月已经摸过了。它拒绝重复提供情绪劳动。"
+        end
         if hotspot == "character" and hasSickBodyDetails then
             observation = observation .. '<br><link url="profile:body-anomalies">查看身体异常详情　→</link>'
         end
@@ -1351,7 +1355,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         )
     end
     local profileContent = {
-        ProfileComponents.ProfileHeroHeader(),
+        ProfileComponents.ProfileHeroHeader(state.playerName),
         ProfileComponents.IdentitySummary(identityDisplay, wish),
         tabRow,
         contentPanel,

@@ -41,11 +41,50 @@ end
 
 local function ConditionRow(state, condition)
     local config = OccupationalConditionSystem.Config(state, condition)
-    return UI.Panel {
+    local expanded = false
+    local details = UI.Panel {
+        width = "100%",
+        visible = false,
+        marginTop = 5,
+        paddingTop = 8,
+        gap = 7,
+        borderTopWidth = 1,
+        borderTopColor = Theme.line,
+        children = {
+            Label("当前状态", { fontSize = 8, fontColor = Theme.info }),
+            Label(OccupationalConditionSystem.LevelDescription(condition), {
+                width = "100%", fontSize = 9, fontColor = Theme.muted,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+            Label("可能缓解", { fontSize = 8, fontColor = LEVEL_STYLES[0].accent }),
+            Label(config.helpfulSummary or "规律恢复与适量活动。", {
+                width = "100%", fontSize = 9, fontColor = LEVEL_STYLES[0].accent,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+            Label("可能加重", { fontSize = 8, fontColor = Theme.accentDark }),
+            Label(config.harmfulSummary or "疲劳、压力与长期重复负荷。", {
+                width = "100%", fontSize = 9, fontColor = Theme.accentDark,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+            Label("最近趋势：" .. OccupationalConditionSystem.TrendDescription(condition), {
+                width = "100%", fontSize = 8, fontColor = Theme.info,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+        },
+    }
+    local arrow = Label("›", {
+        width = 16,
+        flexShrink = 0,
+        textAlign = "center",
+        fontSize = 14,
+        fontColor = Theme.lineStrong,
+    })
+    local card = UI.Panel {
         width = "100%",
         minWidth = 0,
         paddingVertical = 8,
         gap = 4,
+        cursor = "pointer",
         children = {
             UI.Panel {
                 width = "100%",
@@ -54,16 +93,24 @@ local function ConditionRow(state, condition)
                 alignItems = "center",
                 gap = 8,
                 children = {
-                    Label(condition.name or config.conditionName, {
+                    UI.Panel {
                         minWidth = 0,
                         flexGrow = 1,
-                        fontSize = 12,
-                        fontWeight = "bold",
-                        whiteSpace = "normal",
-                        wordBreak = "break-word",
-                        maxLines = 2,
-                    }),
+                        gap = 2,
+                        children = {
+                            Label("职业基础病", { fontSize = 8, fontColor = Theme.info }),
+                            Label(condition.name or config.conditionName, {
+                                width = "100%",
+                                fontSize = 12,
+                                fontWeight = "bold",
+                                whiteSpace = "normal",
+                                wordBreak = "break-word",
+                                maxLines = 2,
+                            }),
+                        },
+                    },
                     StatusTag(condition),
+                    arrow,
                 },
             },
             Label(config.summary or config.description or "职业留下的长期身体问题", {
@@ -75,8 +122,20 @@ local function ConditionRow(state, condition)
                 wordBreak = "break-word",
                 maxLines = 1,
             }),
+            details,
         },
     }
+    local function Toggle()
+        expanded = not expanded
+        details:SetVisible(expanded)
+        arrow:SetText(expanded and "⌄" or "›")
+    end
+    card.props.onClick = Toggle
+    card.focusable = true
+    function card:OnKeyDown(key)
+        if key == KEY_RETURN or key == KEY_SPACE then Toggle() end
+    end
+    return card
 end
 
 local function RemarkTag(text)

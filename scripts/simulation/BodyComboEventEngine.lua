@@ -7,9 +7,25 @@ local function HasAnomalies(state)
     return next(state.activeAnomalies or {}) ~= nil
 end
 
+local function HasLevelFourAnomaly(state)
+    for _, anomaly in pairs(state.activeAnomalies or {}) do
+        if (anomaly.level or 1) >= 4 then return true end
+    end
+    return false
+end
+
 local MATCHERS = {
     health_zero_warning = function(live)
         return live.health <= 0
+    end,
+    energy_zero_warning = function(live)
+        return live.energy <= 0
+    end,
+    stress_overload_warning = function(live)
+        return live.stress >= 100
+    end,
+    serious_injury_warning = function(_, state)
+        return HasLevelFourAnomaly(state)
     end,
     body_shutdown = function(live)
         return live.health <= 30 and live.energy <= 20 and live.stress >= 80
@@ -48,7 +64,11 @@ function BodyComboEventEngine.Ensure(state)
 end
 
 function BodyComboEventEngine.IsMatched(eventId, state)
-    if eventId == "health_zero_warning" and state.healthZeroAtMonthStart then return true end
+    local risks = state.extremeRisksAtMonthStart or {}
+    if eventId == "health_zero_warning" and (state.healthZeroAtMonthStart or risks.health) then return true end
+    if eventId == "energy_zero_warning" and risks.energy then return true end
+    if eventId == "stress_overload_warning" and risks.stress then return true end
+    if eventId == "serious_injury_warning" and risks.seriousInjury then return true end
     local matcher = MATCHERS[eventId]
     if not matcher then return false end
     return matcher(UnifiedState.Ensure(state), state)
@@ -66,7 +86,11 @@ function BodyComboEventEngine.Select(state)
         local canTrigger = false
         if matched then
             if not matchedId then matchedId = event.id end
-            if event.id == "health_zero_warning" or event.id == "body_shutdown" then
+            if event.id == "health_zero_warning"
+                or event.id == "energy_zero_warning"
+                or event.id == "stress_overload_warning"
+                or event.id == "serious_injury_warning"
+                or event.id == "body_shutdown" then
                 -- 危险状态不能被连续月份冷却静音。只要仍处于关机区间，
                 -- 每个月都必须让玩家重新决定是否停止训练。
                 canTrigger = true
@@ -84,6 +108,7 @@ function BodyComboEventEngine.Select(state)
         combo.lastTriggeredMonth = absoluteMonth
     end
     state.healthZeroAtMonthStart = nil
+    state.extremeRisksAtMonthStart = nil
     return selected
 end
 

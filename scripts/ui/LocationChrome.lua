@@ -54,18 +54,6 @@ function LocationChrome.LocationTopBar(state, callbacks)
                 }),
                 UI.Panel {
                     flexGrow = 1,
-                    flexDirection = "row",
-                    justifyContent = "flex-end",
-                    alignItems = "center",
-                    gap = 4,
-                    children = {
-                        PixelIcon.Build(PixelIcon.Paths.warning, 14, { imageTint = Theme.danger }),
-                        Label("强制处理", {
-                            fontSize = 10,
-                            fontWeight = "bold",
-                            fontColor = Theme.danger,
-                        }),
-                    },
                 },
             },
         }
@@ -117,9 +105,9 @@ function LocationChrome.LocationTopBar(state, callbacks)
                 children = {
                     LocationChrome.StatusCell(PixelIcon.Paths.age, "年龄",
                         string.format("%d岁", GameState.GetCurrentAge(state)), false, Theme.lineStrong),
-                    LocationChrome.StatusCell(PixelIcon.Paths.clock, "生存",
+                    LocationChrome.StatusCell(PixelIcon.Paths.clock, "活了",
                         GameState.GetSurvivalText(state), true),
-                    LocationChrome.StatusCell(PixelIcon.Paths.calendar, "月份",
+                    LocationChrome.StatusCell(PixelIcon.Paths.calendar, "",
                         string.format("第%d年 %02d月", state.time.year, state.time.month), true),
                 },
             },

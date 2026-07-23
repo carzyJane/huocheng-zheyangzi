@@ -104,6 +104,7 @@ local function EnsureSceneObservationProgress()
     progress.viewedObservationIds = progress.viewedObservationIds or {}
     progress.monthlyViewedHotspots = progress.monthlyViewedHotspots or {}
     progress.monthlyChangedHotspots = progress.monthlyChangedHotspots or {}
+    progress.monthlyCatInteractions = progress.monthlyCatInteractions or {}
     state_.sceneObservationProgress = progress
     return progress
 end
@@ -323,6 +324,16 @@ local function Render()
             if hotspot == "character" then MonthEngine.MarkBodyAdviceViewed(state_) end
             Save()
             return progress.tutorialCompleted and not completedBefore
+        end,
+        onInteractCat = function(monthKey)
+            local progress = EnsureSceneObservationProgress()
+            if progress.monthlyCatInteractions[monthKey] then return false end
+            progress.monthlyCatInteractions[monthKey] = true
+            local ledger = state_.currentLedger
+            UnifiedState.ApplyDelta(state_, ledger, "scene_cat_first_touch", "liveState.stress", -5)
+            UnifiedState.ApplyDelta(state_, ledger, "scene_cat_first_touch", "liveState.energy", 5)
+            Save()
+            return true
         end,
         onSceneTutorialNext = function()
             local progress = EnsureSceneObservationProgress()
@@ -603,7 +614,10 @@ function App.Start()
             and (not state_.currentYearReport.verdictTitle
                 or not state_.currentYearReport.playerName) then
             state_.currentYearReport = GameOverResult.Build(
-                state_, state_.currentLedger, "health_zero_continue_training"
+                state_, state_.currentLedger,
+                state_.currentYearReport.endReason
+                    or (state_.currentLedger and state_.currentLedger.gameOverReason)
+                    or "health_zero_continue_training"
             )
         end
     end

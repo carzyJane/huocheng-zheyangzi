@@ -962,17 +962,18 @@ function StateConsistency.Run()
         expectedFollowups[event.id] = nil
     end
     assert(next(expectedFollowups) == nil)
-    assert(#BodyComboEventData.Events == 7, "body combo system must expose seven priority events")
+    assert(#BodyComboEventData.Events == 10,
+        "body combo system must expose seven state events and three additional fatal-risk events")
     local comboState = NewState()
     comboState.time = { absoluteMonth = 1, month = 1, year = 1 }
-    comboState.liveState = { health = 51, energy = 0, stress = 61 }
+    comboState.liveState = { health = 51, energy = 1, stress = 61 }
     local comboEvent = BodyComboEventEngine.Select(comboState)
     assert(comboEvent and comboEvent.id == "continue_this_month")
     assert(BodyComboEventEngine.Select(comboState) == nil,
         "a combo event must not repeat while the state remains in the same zone")
     local shutdownState = NewState()
     shutdownState.time = { absoluteMonth = 12, month = 12, year = 1 }
-    shutdownState.liveState = { health = 17, energy = 0, stress = 87 }
+    shutdownState.liveState = { health = 17, energy = 1, stress = 87 }
     assert(BodyComboEventEngine.Select(shutdownState).id == "body_shutdown")
     shutdownState.time = { absoluteMonth = 13, month = 1, year = 2 }
     assert(BodyComboEventEngine.Select(shutdownState).id == "body_shutdown",
@@ -1265,6 +1266,59 @@ function StateConsistency.Run()
     )
     assert(noNpcGameOver.relatedNpcCount == 0 and #noNpcGameOver.npcComments == 0,
         "game-over results must not invent comments from NPCs the player never met")
+
+    local energyDeathState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        playerName = "阿关",
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 0, stress = 60 },
+    })
+    MonthEngine.PrepareMonth(energyDeathState)
+    assert(energyDeathState.currentLedger.responseEvent.id == "energy_zero_warning",
+        "zero energy must preempt ordinary monthly events")
+    assert(MonthEngine.ResolveMonth(energyDeathState, "energy_zero_keep_training")
+        and energyDeathState.phase == "GAME_OVER"
+        and energyDeathState.currentYearReport.endReason == "energy_zero"
+        and energyDeathState.currentYearReport.verdictTitle == "长期透支，最终关机",
+        "continuing training at zero energy must immediately end the run")
+
+    local stressDeathState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 60, stress = 100 },
+    })
+    MonthEngine.PrepareMonth(stressDeathState)
+    assert(stressDeathState.currentLedger.responseEvent.id == "stress_overload_warning",
+        "maximum stress must preempt ordinary monthly events")
+    assert(MonthEngine.ResolveMonth(stressDeathState, "stress_overload_continue")
+        and stressDeathState.phase == "GAME_OVER"
+        and stressDeathState.currentYearReport.endReason == "stress_overload"
+        and stressDeathState.currentYearReport.verdictTitle
+            == "你成功坚持到了身体放弃坚持",
+        "continuing the original plan at maximum stress must immediately end the run")
+
+    local injuryDeathState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 60, stress = 60 },
+    })
+    injuryDeathState.activeAnomalies.waist = {
+        partId = "waist", part = "腰部", level = 4, remainingMonths = 4,
+        diagnosed = true,
+    }
+    MonthEngine.PrepareMonth(injuryDeathState)
+    assert(injuryDeathState.currentLedger.responseEvent.id == "serious_injury_warning",
+        "a level-four anomaly must preempt ordinary and waist-block events")
+    assert(MonthEngine.ResolveMonth(injuryDeathState, "serious_injury_continue")
+        and injuryDeathState.phase == "GAME_OVER"
+        and injuryDeathState.currentYearReport.endReason == "serious_injury"
+        and injuryDeathState.currentYearReport.verdictTitle == "腰部异常持续恶化",
+        "training through a level-four anomaly must produce a part-specific death conclusion")
+
+    local overlappingRiskState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        bodyProfile = { health = 0, energy = 0, stress = 100 },
+    })
+    overlappingRiskState.activeAnomalies.knee = { part = "膝部", level = 4 }
+    MonthEngine.PrepareMonth(overlappingRiskState)
+    assert(overlappingRiskState.currentLedger.responseEvent.id == "health_zero_warning",
+        "overlapping fatal risks must follow health, energy, stress, injury priority")
     local crowdedGameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     for index, npcId in ipairs({
         "lin_wen", "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",

@@ -140,6 +140,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             viewedObservationIds = {},
             monthlyViewedHotspots = {},
             monthlyChangedHotspots = {},
+            monthlyCatInteractions = {},
             lastSceneVariants = nil,
             lastSceneMonthKey = nil,
         },

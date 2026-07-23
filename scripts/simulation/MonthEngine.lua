@@ -406,9 +406,28 @@ function MonthEngine.PrepareMonth(state, options)
         return false
     end
     local liveBeforeMonthRecovery = UnifiedState.Ensure(state)
+    local seriousInjuryAtMonthStart = false
+    for _, anomaly in pairs(state.activeAnomalies or {}) do
+        if (anomaly.level or 1) >= 4 then
+            seriousInjuryAtMonthStart = true
+            break
+        end
+    end
+    state.extremeRisksAtMonthStart = {
+        health = liveBeforeMonthRecovery.health <= 0,
+        energy = liveBeforeMonthRecovery.energy <= 0,
+        stress = liveBeforeMonthRecovery.stress >= 100,
+        seriousInjury = seriousInjuryAtMonthStart,
+    }
+    local hasExtremeRiskAtMonthStart = state.extremeRisksAtMonthStart.health
+        or state.extremeRisksAtMonthStart.energy
+        or state.extremeRisksAtMonthStart.stress
+        or state.extremeRisksAtMonthStart.seriousInjury
     if not options.skipNpcAdvance then NpcLifecycleService.AdvanceMonth(state) end
     local healthZeroAtMonthStart = liveBeforeMonthRecovery.health <= 0
-    if (state.time.absoluteMonth or 1) > 1 and not options.skipMonthStart then
+    if (state.time.absoluteMonth or 1) > 1
+        and not options.skipMonthStart
+        and not hasExtremeRiskAtMonthStart then
         UnifiedState.BeginMonth(state)
     end
     local _, statsAtMonthStart = UnifiedState.Ensure(state)
@@ -451,9 +470,12 @@ function MonthEngine.PrepareMonth(state, options)
     state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
     ledger.events = {}
-    local careerEvent = options.debugPreview and nil or ApplyCareerEvent(state, ledger)
+    local risks = state.extremeRisksAtMonthStart or {}
+    local hasExtremeRisk = risks.health or risks.energy or risks.stress or risks.seriousInjury
+    local careerEvent = (options.debugPreview or hasExtremeRisk)
+        and nil or ApplyCareerEvent(state, ledger)
     if careerEvent then table.insert(ledger.events, 1, careerEvent) end
-    if not options.debugPreview then ApplyMonthlyWorkStress(state, ledger) end
+    if not options.debugPreview and not hasExtremeRisk then ApplyMonthlyWorkStress(state, ledger) end
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
     ledger.context.recoveryCondition = current.health
@@ -464,7 +486,7 @@ function MonthEngine.PrepareMonth(state, options)
     local bodyEvent = nil
     local scheduledResponseEvent = nil
     local npcStoryEvent = nil
-    if BodyComboEventEngine.IsMatched("health_zero_warning", state) then
+    if hasExtremeRisk then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
     else
@@ -1115,18 +1137,20 @@ function MonthEngine.ResolveMonth(state, choiceId)
         ledger.selectedChoiceText = selected.text
         ledger.selectedResultText = selected.resultText
         if selected.gameOver then
+            local gameOverReason = selected.gameOverReason or "health_zero_continue_training"
             ledger.directResult = selected.resultText
             ledger.gameOver = true
+            ledger.gameOverReason = gameOverReason
             ledger.settlement = {
                 headline = "本人运行已经终止。",
                 detail = "该选择不再进入普通月份结算。",
             }
             state.currentYearReport = GameOverResult.Build(
-                state, ledger, "health_zero_continue_training"
+                state, ledger, gameOverReason
             )
             table.insert(state.history, ledger)
             state.phase = "GAME_OVER"
-            print("[MonthEngine] game over: health-zero training choice")
+            print("[MonthEngine] game over: " .. gameOverReason)
             return true
         end
         local decisionRecord = ledger.bodyAdviceDecisionRecord or {}

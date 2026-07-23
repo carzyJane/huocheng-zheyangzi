@@ -23,6 +23,7 @@ local function Choice(id, text, health, energy, stress, visits, options)
         bodyEventChanceBonus = options.bodyEventChanceBonus,
         bodyEventChanceBonusMonths = options.bodyEventChanceBonusMonths,
         gameOver = options.gameOver == true,
+        gameOverReason = options.gameOverReason,
         resultText = options.resultText,
     }
 end
@@ -52,8 +53,53 @@ BodyComboEventData.Events = {
                 resultText = { "你把训练计划留在了门外。", "医院先处理本人，进度以后再说。" },
             }),
             Choice("health_zero_keep_training", "还去健身房（再去你会死）", 0, 0, 0, "planned", {
-                gameOver = true,
+                gameOver = true, gameOverReason = "health_zero_continue_training",
                 resultText = { "你还是去了健身房。", "身体停止参与后续结算。" },
+            }),
+        }),
+    Event("energy_zero_warning", 109, "身体已经没有剩余电量",
+        "精力已经归零。身体仍然可以被拖到健身房，但那不再属于训练，只属于强制关机前的最后操作。", {
+            Choice("energy_zero_rest", "停止训练并休息", 4, 15, -8, 0, {
+                absenceReason = "energy_zero_rest",
+                resultText = { "你取消了训练。", "身体勉强恢复到可以继续开机的程度。" },
+            }),
+            Choice("energy_zero_hospital", "去医院", 8, 18, -10, 0, {
+                absenceReason = "energy_zero_hospital",
+                resultText = { "你去了医院。", "本月训练计划被放进了待处理事项。" },
+            }),
+            Choice("energy_zero_keep_training", "照常训练（再练会关机）", 0, 0, 0, "planned", {
+                gameOver = true, gameOverReason = "energy_zero",
+                resultText = { "你照常开始训练。", "身体没有照常完成后续部分。" },
+            }),
+        }),
+    Event("stress_overload_warning", 108, "压力已经开始接管身体",
+        "压力达到上限以后，身体不再区分工作消息、训练计划和普通心跳。它们现在听起来都像同一种警报。", {
+            Choice("stress_overload_rest", "请假休息", 4, 10, -18, 0, {
+                absenceReason = "stress_overload_rest",
+                resultText = { "你暂时退出了原计划。", "世界没有停止催促，身体先把音量调低了一点。" },
+            }),
+            Choice("stress_overload_hospital", "去医院", 8, 12, -20, 0, {
+                absenceReason = "stress_overload_hospital",
+                resultText = { "你去了医院。", "医生建议先不要把硬撑称为稳定发挥。" },
+            }),
+            Choice("stress_overload_continue", "继续维持原计划（继续会死）", 0, 0, 0, "planned", {
+                gameOver = true, gameOverReason = "stress_overload",
+                resultText = { "你继续维持了原计划。", "身体决定不再维持本人。" },
+            }),
+        }),
+    Event("serious_injury_warning", 107, "这个部位已经拒绝继续使用",
+        "身体异常已经达到 Lv.4。疼痛不再负责提出建议，只负责通知这个部位已经退出合作。", {
+            Choice("serious_injury_rehab", "停止训练并康复", 6, 10, -8, 0, {
+                absenceReason = "serious_injury_rehab",
+                resultText = { "你停止了训练。", "异常仍需处理，但本月至少没有继续加码。" },
+            }),
+            Choice("serious_injury_hospital", "立刻去医院", 10, 8, -10, 0, {
+                absenceReason = "serious_injury_hospital",
+                resultText = { "你去了医院。", "训练计划暂时失去了发言权。" },
+            }),
+            Choice("serious_injury_continue", "带伤继续训练（这次真会死）", 0, 0, 0, "planned", {
+                gameOver = true, gameOverReason = "serious_injury",
+                resultText = { "你决定带伤继续。", "身体多个部门停止处理后续请求。" },
             }),
         }),
     Event("body_shutdown", 100, "身体已经不准备配合了",

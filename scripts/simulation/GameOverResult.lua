@@ -14,14 +14,14 @@ local VERDICTS = {
         systemNote = "健康归零不是新的训练区间。该行为已阻止继续推进。",
     },
     stress_overload = {
-        title = "你没有倒在杠铃下，先倒在了生活里",
+        title = "你成功坚持到了身体放弃坚持",
         description = "长期压力超过系统承载上限。{subject}已停止响应。",
         finalTitle = "生活赢了",
         finalReason = "{subject}因长期超载而结束本局。",
         systemNote = "压力达到 100 后不会自动转换为意志力。",
     },
     energy_zero = {
-        title = "你把疲劳当作热身，疲劳把你当作终点",
+        title = "长期透支，最终关机",
         description = "精力长期归零，但训练计划仍未取消。",
         finalTitle = "{subject}已耗尽",
         finalReason = "{subject}因持续耗尽而结束本局。",
@@ -35,6 +35,26 @@ local VERDICTS = {
         systemNote = "身体异常不会因为忽略而自动关闭。",
     },
 }
+
+local SEVERE_PART_LABELS = {
+    waist = "腰部",
+    knee = "膝部",
+    shoulder = "肩部",
+    wrist = "手腕",
+}
+
+local function SeriousInjuryConclusion(state)
+    local severeParts = {}
+    for partId, anomaly in pairs(state.activeAnomalies or {}) do
+        if (anomaly.level or 1) >= 4 then
+            table.insert(severeParts, SEVERE_PART_LABELS[partId] or anomaly.part or partId)
+        end
+    end
+    table.sort(severeParts)
+    if #severeParts > 1 then return "身体多个部件停止合作" end
+    if #severeParts == 1 then return severeParts[1] .. "异常持续恶化" end
+    return "身体异常持续恶化"
+end
 
 local NPC_CONFIGS = NpcData.Npcs
 local NPC_ORDER = NpcData.Order
@@ -239,11 +259,13 @@ function GameOverResult.Build(state, ledger, endReason)
     local identity = state.identity or {}
     local identityLabel = identity.displayName or "未登记身份"
     local subject = SubjectFor(state)
+    local verdictTitle = ReplaceSubject(verdict.title, subject)
+    if endReason == "serious_injury" then verdictTitle = SeriousInjuryConclusion(state) end
     return {
         isGameOver = true,
         endReason = endReason,
         playerName = subject,
-        verdictTitle = ReplaceSubject(verdict.title, subject),
+        verdictTitle = verdictTitle,
         verdictDescription = ReplaceSubject(verdict.description, subject),
         identityLabel = identityLabel,
         subIdentityLabel = identity.specializationName,

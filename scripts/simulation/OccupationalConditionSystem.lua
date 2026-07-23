@@ -2,7 +2,7 @@ local Data = require("data.OccupationalConditionData")
 
 local OccupationalConditionSystem = {}
 
-local CONDITION_SCHEMA_VERSION = 1
+local CONDITION_SCHEMA_VERSION = 2
 
 local function CopyList(values)
     local copied = {}

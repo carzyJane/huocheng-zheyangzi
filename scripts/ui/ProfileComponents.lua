@@ -12,7 +12,9 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function ProfileComponents.ProfileHeroHeader()
+function ProfileComponents.ProfileHeroHeader(playerName)
+    local displayName = tostring(playerName or ""):match("^%s*(.-)%s*$")
+    if displayName == "" then displayName = "本人" end
     return UI.Panel {
         width = "100%",
         minHeight = 58,
@@ -38,11 +40,15 @@ function ProfileComponents.ProfileHeroHeader()
                     Label("▣", { fontSize = 15, fontColor = Theme.accent }),
                 },
             },
-            Label("本人", {
+            Label(displayName, {
                 flexGrow = 1,
+                minWidth = 0,
                 fontSize = 19,
                 fontWeight = "bold",
                 fontColor = Theme.textOnDark,
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+                maxLines = 2,
             }),
             Label("VERSION 1.0", {
                 fontSize = 9,
@@ -186,11 +192,23 @@ function ProfileComponents.MonthlyStatusHint(onClick)
             Label("当前状态由场景人物禀告。点击返回本月查看", {
                 flexGrow = 1,
                 minWidth = 0,
+                height = 22,
+                alignSelf = "center",
+                verticalAlign = "middle",
                 fontSize = 10,
                 fontColor = Theme.muted,
-                whiteSpace = "normal",
+                whiteSpace = "nowrap",
             }),
-            Label("→", { flexShrink = 0, fontSize = 12, fontColor = Theme.lineStrong }),
+            Label("→", {
+                width = 18,
+                height = 22,
+                flexShrink = 0,
+                alignSelf = "center",
+                textAlign = "center",
+                verticalAlign = "middle",
+                fontSize = 12,
+                fontColor = Theme.lineStrong,
+            }),
         },
     }
 end
