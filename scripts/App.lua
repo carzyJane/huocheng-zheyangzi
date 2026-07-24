@@ -28,6 +28,47 @@ local state_ = nil
 local pendingNewGame_ = nil
 local mainViewProbeStartedAt_ = nil
 local debugSnapshot_ = nil
+local mainAssetsReady_ = false
+local mainAssetDownloadStarted_ = false
+local pendingInitialRender_ = false
+
+-- The project uses DWP (preload_groups is empty), so UI textures and the font
+-- would otherwise start downloading only after the player presses Enter Game.
+-- Start fetching the first-screen resources while the profile form is open.
+local MAIN_VIEW_ASSETS = {
+    "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.ttf",
+    "image/ui/header-city.png",
+    "image/ui/frame-outer-96.png",
+    "image/ui/living-money-icon.png",
+    "image/ui/scene/scene-base.png",
+    "image/ui/scene/window-sunny.png",
+    "image/ui/scene/window-overcast.png",
+    "image/ui/scene/window-rainy.png",
+    "image/ui/scene/window-night.png",
+    "image/ui/scene/equipment-default.png",
+    "image/ui/scene/equipment-with-items.png",
+    "image/ui/scene/character-neutral.png",
+    "image/ui/scene/character-energetic.png",
+    "image/ui/scene/character-tired.png",
+    "image/ui/scene/character-exhausted.png",
+    "image/ui/scene/character-unwell.png",
+    "image/ui/scene/character-waist-pain.png",
+    "image/ui/scene/character-empty.png",
+    "image/ui/scene/cat-fat-black.png",
+    "image/ui/observation-icons/message.png",
+}
+
+local function PreloadMainViewAssets()
+    if mainAssetDownloadStarted_ then return end
+    mainAssetDownloadStarted_ = true
+    cache:DownloadResources(MAIN_VIEW_ASSETS, function(success, failedCount)
+        mainAssetsReady_ = true
+        print(string.format(
+            "[Performance] main view assets ready success=%s failed=%d",
+            tostring(success), failedCount or 0
+        ))
+    end)
+end
 
 local function DeepCopy(value, seen)
     if type(value) ~= "table" then return value end
@@ -179,7 +220,7 @@ local function Render()
                 commitment = commitment,
                 annualRange = annualRange,
                 registration = registration,
-                stage = "release_setup",
+                stage = "build_game",
                 startedAt = NowMs(),
             }
         end,
@@ -553,6 +594,13 @@ local function Render()
 end
 
 function App.Update()
+    if pendingInitialRender_ then
+        if mainAssetsReady_ then
+            pendingInitialRender_ = false
+            Render()
+        end
+        return
+    end
     if mainViewProbeStartedAt_ then
         print(string.format(
             "[Performance] enter game visible %.1fms",
@@ -561,11 +609,20 @@ function App.Update()
         mainViewProbeStartedAt_ = nil
     end
     if not pendingNewGame_ then return end
-    if pendingNewGame_.stage == "release_setup" then
-        -- 不在按钮点击回调内部销毁按钮所在的整棵树。
-        -- 先切到很轻的过渡页，下一帧再构建主界面。
-        UI.SetRoot(BuildEnteringView(), true)
+    if not mainAssetsReady_ then
+        -- If profile creation finishes before DWP prefetching, keep a small,
+        -- responsive loading view instead of constructing the image-heavy page.
+        if pendingNewGame_.stage ~= "wait_assets" then
+            pendingNewGame_.stage = "wait_assets"
+            UI.SetRoot(BuildEnteringView(), true)
+        end
+        return
+    end
+    if pendingNewGame_.stage == "wait_assets" then
         pendingNewGame_.stage = "build_game"
+    end
+    if pendingNewGame_.stage ~= "build_game" then
+        UI.SetRoot(BuildEnteringView(), true)
         return
     end
 
@@ -589,6 +646,7 @@ function App.Update()
 end
 
 function App.Start()
+    PreloadMainViewAssets()
     state_ = SaveSystem.Load()
     local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
     if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN and (not state_ or not state_.initialized) then
@@ -655,7 +713,12 @@ function App.Start()
         SyncSceneObservationState()
         Save()
     end
-    Render()
+    if state_ and state_.initialized and not mainAssetsReady_ then
+        pendingInitialRender_ = true
+        UI.SetRoot(BuildEnteringView(), true)
+    else
+        Render()
+    end
 end
 
 function App.Stop()
@@ -664,6 +727,7 @@ function App.Stop()
     pendingNewGame_ = nil
     debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil
+    pendingInitialRender_ = false
 end
 
 return App
