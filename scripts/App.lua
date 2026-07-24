@@ -13,6 +13,8 @@ local OccupationalConditionSystem = require("simulation.OccupationalConditionSys
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local StudentCareerData = require("data.StudentCareerData")
 local DebugTestSystem = require("simulation.DebugTestSystem")
+local LifeBackgroundData = require("data.LifeBackgroundData")
+local NpcData = require("data.NpcData")
 
 local App = {}
 
@@ -195,6 +197,23 @@ local function Contains(list, value)
     return false
 end
 
+local function SyncNpcPartnerLifeBackground()
+    if not state_ then return end
+    for npcId, npcState in pairs(state_.npcStates or state_.npcRelations or {}) do
+        if npcState.relationshipResult == "LOVER" then
+            local background = state_.lifeBackground
+            if not background or background.partnerType ~= "npc"
+                or background.partnerNpcId ~= npcId then
+                local npc = NpcData.Get(npcId)
+                LifeBackgroundData.SetNpcPartner(
+                    state_, npcId, npc and npc.name or "这个人"
+                )
+            end
+            return
+        end
+    end
+end
+
 local function Render()
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
@@ -340,13 +359,38 @@ local function Render()
             Save()
             Render()
         end,
-        onResolveMonth = function(choiceId)
+        onResolveMonth = function(choiceId, options)
             if CareerActionBlocked() then return end
+            options = options or {}
+            local ledger = state_.currentLedger
+            local selectedChoice = nil
+            for _, choice in ipairs(ledger and ledger.responseEvent and ledger.responseEvent.choices or {}) do
+                if choice.id == choiceId then
+                    selectedChoice = choice
+                    break
+                end
+            end
+            local isNpcRomance = selectedChoice and selectedChoice.relationshipRoute == "lover"
+            local romanceNpcId = isNpcRomance and ledger.responseEvent.npcIds
+                and ledger.responseEvent.npcIds[1] or nil
+            if isNpcRomance and LifeBackgroundData.HasExistingPartner(
+                state_.lifeBackground, romanceNpcId
+            ) and options.replaceExistingPartner ~= true then
+                return "confirmation_required"
+            end
             if MonthEngine.ResolveMonth(state_, choiceId) then
+                if isNpcRomance and romanceNpcId then
+                    local npc = NpcData.Get(romanceNpcId)
+                    LifeBackgroundData.SetNpcPartner(
+                        state_, romanceNpcId, npc and npc.name or "这个人"
+                    )
+                end
                 SyncSceneObservationState()
                 Save()
                 Render()
+                return true
             end
+            return false
         end,
         onObserveScene = function(hotspot, observationId, monthKey)
             local progress = EnsureSceneObservationProgress()
@@ -650,6 +694,7 @@ function App.Start()
         EconomySystem.Ensure(state_)
         OccupationalConditionSystem.EnsureAll(state_)
         StudentCareerSystem.Ensure(state_)
+        SyncNpcPartnerLifeBackground()
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end

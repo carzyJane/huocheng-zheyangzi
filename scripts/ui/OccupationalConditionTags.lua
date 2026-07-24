@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
+local PixelIcon = require("ui.PixelIcon")
 
 local OccupationalConditionTags = {}
 
@@ -72,13 +73,19 @@ local function ConditionRow(state, condition)
             }),
         },
     }
-    local arrow = Label("›", {
-        width = 16,
+    local arrowGlyph = PixelIcon.Chevron("down", 14, { color = Theme.lineStrong })
+    local arrow = UI.Panel {
+        width = 20,
+        height = 20,
         flexShrink = 0,
-        textAlign = "center",
-        fontSize = 14,
-        fontColor = Theme.lineStrong,
-    })
+        justifyContent = "center",
+        alignItems = "center",
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderRadius = 0,
+        backgroundColor = Theme.backgroundSecondary,
+        children = { arrowGlyph },
+    }
     local card = UI.Panel {
         width = "100%",
         minWidth = 0,
@@ -128,7 +135,7 @@ local function ConditionRow(state, condition)
     local function Toggle()
         expanded = not expanded
         details:SetVisible(expanded)
-        arrow:SetText(expanded and "⌄" or "›")
+        arrowGlyph:SetDirection(expanded and "up" or "down")
     end
     card.props.onClick = Toggle
     card.focusable = true

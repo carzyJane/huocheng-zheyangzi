@@ -39,6 +39,10 @@ function LifeBackgroundData.Copy(background)
         residence = background.residence,
         care = background.care,
         pet = background.pet,
+        partnerType = background.partnerType,
+        partnerNpcId = background.partnerNpcId,
+        partnerName = background.partnerName,
+        previousRelationship = background.previousRelationship,
     }
 end
 
@@ -108,21 +112,70 @@ end
 function LifeBackgroundData.Summary(background)
     if not background then return "尚未生成" end
     return table.concat({
-        FindLabel(LifeBackgroundData.Relationships, background.relationship),
+        LifeBackgroundData.RelationshipLabel(background),
         FindLabel(LifeBackgroundData.Residences, background.residence),
         FindLabel(LifeBackgroundData.CareResponsibilities, background.care),
         FindLabel(LifeBackgroundData.Pets, background.pet),
     }, " · ")
 end
 
+function LifeBackgroundData.RelationshipLabel(background)
+    if not background then return "未登记" end
+    if background.relationship == "dating" and background.partnerType == "npc"
+        and background.partnerName then
+        return "与" .. background.partnerName .. "恋爱中"
+    end
+    return FindLabel(LifeBackgroundData.Relationships, background.relationship)
+end
+
+function LifeBackgroundData.Details(background)
+    if not background then
+        return { relationship = "未登记", residence = "未登记", care = "未登记", pet = "未登记" }
+    end
+    return {
+        relationship = LifeBackgroundData.RelationshipLabel(background),
+        residence = FindLabel(LifeBackgroundData.Residences, background.residence),
+        care = FindLabel(LifeBackgroundData.CareResponsibilities, background.care),
+        pet = FindLabel(LifeBackgroundData.Pets, background.pet),
+    }
+end
+
+function LifeBackgroundData.HasExistingPartner(background, npcId)
+    if not background then return false end
+    if background.partnerType == "npc" and background.partnerNpcId == npcId then return false end
+    return background.relationship == "dating" or background.relationship == "married"
+end
+
+function LifeBackgroundData.SetNpcPartner(state, npcId, npcName)
+    if not state then return nil end
+    local background = state.lifeBackground or {
+        relationship = "single", residence = "alone", care = "none", pet = "none",
+    }
+    if LifeBackgroundData.HasExistingPartner(background, npcId) then
+        background.previousRelationship = background.relationship
+        if background.residence == "with_partner" then background.residence = "alone" end
+    end
+    background.relationship = "dating"
+    background.partnerType = "npc"
+    background.partnerNpcId = npcId
+    background.partnerName = npcName or "这个人"
+    state.lifeBackground = background
+    state.lifeTags = LifeBackgroundData.Tags(background)
+    return background
+end
+
 function LifeBackgroundData.Tags(background)
     if not background then return {} end
-    return {
+    local tags = {
         "relationship:" .. background.relationship,
         "residence:" .. background.residence,
         "care:" .. background.care,
         "pet:" .. background.pet,
     }
+    if background.partnerType == "npc" and background.partnerNpcId then
+        table.insert(tags, "partner:npc:" .. background.partnerNpcId)
+    end
+    return tags
 end
 
 return LifeBackgroundData

@@ -53,32 +53,6 @@ local function CurrentStage(config, npcRelation)
     return (config.relationshipStages or {})[1]
 end
 
-local function NextStageLabel(config, npcRelation)
-    local current = CurrentStage(config, npcRelation)
-    if not current then return "继续相处" end
-    local stages = config.relationshipStages or {}
-    local currentIndex = 1
-    for index, stage in ipairs(stages) do
-        if stage.id == current.id then
-            currentIndex = index
-            break
-        end
-    end
-    for index = currentIndex + 1, #stages do
-        local stage = stages[index]
-        if IsBranchStage(stage) then
-            if npcRelation.relationshipResult
-                and stage.requiredRelationshipResult == npcRelation.relationshipResult then
-                return stage.label
-            end
-            if not npcRelation.relationshipResult then return "关系分流" end
-        else
-            return stage.label
-        end
-    end
-    return npcRelation.relationshipResult and "关系已稳定" or "继续相处"
-end
-
 function Presentation.RouteStyle(route)
     return ROUTE_STYLES[route]
 end
@@ -87,6 +61,36 @@ function Presentation.ResultLabel(result)
     if result == "LOVER" or result == "lover" then return "恋人" end
     if result == "BEST_FRIEND" or result == "friend" then return "挚友" end
     return result or "尚未确定"
+end
+
+function Presentation.BuildPersonalityTags(config, options)
+    options = options or {}
+    local tags = config and config.personalityTags or {}
+    if #tags == 0 then return nil end
+    local children = {}
+    local limit = math.min(#tags, options.limit or #tags)
+    for index = 1, limit do
+        local tag = tags[index]
+        table.insert(children, Label(tag, {
+            flexShrink = 0,
+            fontSize = options.compact and 8 or 9,
+            fontColor = Theme.muted,
+            paddingHorizontal = options.compact and 4 or 6,
+            paddingVertical = options.compact and 2 or 3,
+            backgroundColor = Theme.backgroundSecondary,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 0,
+        }))
+    end
+    return UI.Panel {
+        width = options.inline and nil or "100%",
+        flexShrink = options.inline and 1 or 0,
+        flexDirection = "row",
+        flexWrap = options.inline and "nowrap" or "wrap",
+        gap = 4,
+        children = children,
+    }
 end
 
 function Presentation.BuildStageTrack(config, npcRelation)
@@ -168,19 +172,13 @@ function Presentation.BuildEventContext(state, event)
     if not npcRelation then return nil end
 
     local current = CurrentStage(config, npcRelation)
-    local nextLabel = event.relationshipNode and "本次将决定关系路线"
-        or ("下一阶段：" .. NextStageLabel(config, npcRelation))
     local children = {
         PixelIcon.Build(PixelIcon.Paths.hierarchy, 17),
         UI.Panel {
-            flexGrow = 1, minWidth = 0, gap = 2,
+            flexGrow = 1, minWidth = 0,
             children = {
                 Label(config.name .. " · 当前关系：" .. (current and current.label or "眼熟"), {
                     width = "100%", fontSize = 11, fontColor = Theme.text,
-                }),
-                Label(nextLabel, {
-                    width = "100%", fontSize = 9,
-                    fontColor = event.relationshipNode and Theme.accentDark or Theme.muted,
                 }),
             },
         },
@@ -195,7 +193,7 @@ function Presentation.BuildEventContext(state, event)
 
     return UI.Panel {
         width = "100%",
-        minHeight = 40,
+        minHeight = 34,
         paddingHorizontal = 10,
         paddingVertical = 7,
         flexDirection = "row",

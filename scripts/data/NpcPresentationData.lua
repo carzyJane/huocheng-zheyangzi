@@ -29,6 +29,7 @@ function NpcPresentationData.Get(state, npcId)
         identity = runtime.identity or identity,
         description = runtime.description or configured.description or "资料尚未完整归档。",
         schedule = runtime.schedule or fields.schedule,
+        personalityTags = runtime.personalityTags or configured.personalityTags or {},
         fields = fields,
         homeLocations = configured.homeLocations or {},
     }

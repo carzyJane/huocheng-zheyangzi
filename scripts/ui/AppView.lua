@@ -24,6 +24,7 @@ local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local DebugTestPanel = require("ui.DebugTestPanel")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
+local LifeBackgroundData = require("data.LifeBackgroundData")
 
 local AppView = {}
 
@@ -347,9 +348,6 @@ local function EventTypeTags(event)
         local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
         table.insert(children, EventTypeTag(config.icon, config.text, config.color))
     end
-    if event.relationshipNode then
-        table.insert(children, EventTypeTag("◆", "关系节点", Theme.accent))
-    end
     if event.handlingPriority == "forced" or event.handling == "forced" then
         table.insert(children, EventTypeTag("!", "必须处理", Theme.danger))
     end
@@ -460,7 +458,78 @@ local function PrimaryAction(text, onClick, disabled)
     }
 end
 
-local function BuildPixelScenePanel(state, callbacks, sceneActions)
+local function BuildNpcRomanceConfirmationModal(npcName, existingRelationship, onStay, onChoose)
+    local modal = UI.Modal {
+        title = "关系确认",
+        size = "sm",
+        isOpen = false,
+        closeOnOverlay = false,
+        closeOnEscape = true,
+        showCloseButton = false,
+        borderRadius = 0,
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 10,
+        children = {
+            Label("你已经不是单身。", { fontSize = 16 }),
+            Label("当前生活背景：" .. existingRelationship, {
+                fontSize = 10,
+                fontColor = Theme.info,
+            }),
+            Label("要抛弃那位素未谋面的另一半，选择与" .. npcName .. "在一起吗？", {
+                fontSize = 12,
+                fontColor = Theme.text,
+                whiteSpace = "normal",
+                lineHeight = 1.35,
+            }),
+            Label("确认后，生活背景会改为“与" .. npcName .. "恋爱中”。系统不会替原来的伴侣发表意见。", {
+                fontSize = 10,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+                lineHeight = 1.3,
+            }),
+        },
+    }
+    modal:SetFooter(UI.Panel {
+        width = "100%",
+        flexDirection = "column",
+        gap = 8,
+        children = {
+            UI.Button {
+                text = "不要，我很忠诚",
+                width = "100%",
+                minHeight = 38,
+                fontSize = 10,
+                backgroundColor = Theme.surface,
+                textColor = Theme.text,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                onClick = function()
+                    modal:Close()
+                    onStay()
+                end,
+            },
+            UI.Button {
+                text = "是的，就是这个人了",
+                width = "100%",
+                minHeight = 38,
+                fontSize = 10,
+                backgroundColor = Theme.header,
+                textColor = Theme.textOnDark,
+                borderWidth = 1,
+                borderColor = Theme.accent,
+                borderRadius = 0,
+                onClick = function()
+                    modal:Close()
+                    onChoose()
+                end,
+            },
+        },
+    })
+    return modal
+end
+
+local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusView)
     local scene = MonthlyScene.Resolve(state)
     local progress = state.sceneObservationProgress or {}
     local discovered = progress.discoveredHotspots or {}
@@ -521,6 +590,9 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         local observation = scene.observations[hotspot .. "Observation"]
         if hotspot == "cat" and callbacks.onInteractCat then
             local firstInteraction = callbacks.onInteractCat(scene.monthKey)
+            if firstInteraction and liveStatusView and liveStatusView.RefreshFromState then
+                liveStatusView:RefreshFromState()
+            end
             observation = firstInteraction
                 and "[ 场馆观察 ]<br>它勉强允许你摸了一下。压力 -5｜精力 +5"
                 or "[ 场馆观察 ]<br>本月已经摸过了。它拒绝重复提供情绪劳动。"
@@ -658,8 +730,35 @@ local function BuildLiveStatus(state)
         { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
     }
     local children = {}
+    local rowRefs = {}
     for _, row in ipairs(rows) do
         local rowChanged = showChanges and latest.before[row.key] ~= row.value
+        local progressBar = UI.ProgressBar {
+            value = row.value,
+            max = 100,
+            height = 8,
+            flexGrow = 1,
+            borderRadius = 0,
+            fillColor = row.color,
+        }
+        local valueLabel = Label(rowChanged and string.format(
+            "%.0f→%.0f %+.0f",
+            latest.before[row.key],
+            row.value,
+            row.value - latest.before[row.key]
+        ) or tostring(math.floor(row.value + 0.5)), {
+            width = rowChanged and 64 or 25,
+            fontSize = rowChanged and 8 or 10,
+            textAlign = "right",
+        })
+        local stateLabel = Label(row.text, {
+            width = 34, fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+        })
+        rowRefs[row.key] = {
+            progressBar = progressBar,
+            valueLabel = valueLabel,
+            stateLabel = stateLabel,
+        }
         table.insert(children, UI.Panel {
             width = "100%",
             minHeight = 27,
@@ -669,29 +768,13 @@ local function BuildLiveStatus(state)
             children = {
                 PixelIcon.Build(row.icon, 16),
                 Label(row.label, { width = 28, fontSize = 10, fontColor = Theme.muted }),
-                UI.ProgressBar {
-                    value = row.value,
-                    max = 100,
-                    height = 8,
-                    flexGrow = 1,
-                    borderRadius = 0,
-                    fillColor = row.color,
-                },
-                Label(rowChanged and string.format(
-                    "%.0f→%.0f %+.0f",
-                    latest.before[row.key],
-                    row.value,
-                    row.value - latest.before[row.key]
-                ) or tostring(math.floor(row.value + 0.5)), {
-                    width = rowChanged and 64 or 25,
-                    fontSize = rowChanged and 8 or 10,
-                    textAlign = "right",
-                }),
-                Label(row.text, { width = 34, fontSize = 9, fontColor = Theme.muted, textAlign = "right" }),
+                progressBar,
+                valueLabel,
+                stateLabel,
             },
         })
     end
-    return UI.Panel {
+    local panel = UI.Panel {
         width = "100%",
         paddingHorizontal = 12,
         paddingVertical = 7,
@@ -703,6 +786,26 @@ local function BuildLiveStatus(state)
         borderColor = Theme.line,
         children = children,
     }
+    function panel:RefreshFromState()
+        local current = UnifiedState.Ensure(state)
+        local values = {
+            health = current.health,
+            energy = current.energy,
+            stress = current.stress,
+        }
+        local labels = {
+            health = UnifiedState.HealthLabel(current.health),
+            energy = UnifiedState.EnergyLabel(current.energy),
+            stress = UnifiedState.StressLabel(current.stress),
+        }
+        for key, refs in pairs(rowRefs) do
+            local value = values[key] or 0
+            refs.progressBar:SetValue(value)
+            refs.valueLabel:SetText(tostring(math.floor(value + 0.5)))
+            refs.stateLabel:SetText(labels[key] or "")
+        end
+    end
+    return panel
 end
 
 local function BuildLogEntry(event, index, state, callbacks)
@@ -867,7 +970,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             submitting = true
             self:SetDisabled(true)
             self:SetText("正在归档...")
-            callbacks.onResolveMonth(selectedChoiceId)
+            local result = callbacks.onResolveMonth(selectedChoiceId)
+            if result == "confirmation_required" then
+                submitting = false
+                self:SetDisabled(false)
+                self:SetText("提交处理意见")
+            end
         end
     end, true)
 
@@ -1054,17 +1162,19 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     if ledger.monthlyIncome and ledger.monthlyIncome > 0 then
         table.insert(content, UI.Panel {
             width = "100%",
-            minHeight = 30,
+            minHeight = 34,
             paddingHorizontal = 8,
+            paddingVertical = 5,
             flexDirection = "row",
             alignItems = "center",
+            gap = 6,
             borderLeftWidth = 2,
             borderLeftColor = Theme.accentDark,
             backgroundColor = Theme.surfaceRaised,
             children = {
                 Label(EconomySystem.MonthlyIncomeText(state, ledger.monthlyIncome), {
                     flexGrow = 1,
-                    height = 22,
+                    minWidth = 0,
                     alignSelf = "center",
                     verticalAlign = "middle",
                     lineHeight = 1.2,
@@ -1078,12 +1188,23 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             },
         })
     end
-    table.insert(content, PrimaryAction(nextLabel, function(self)
-        if advancing then return end
-        advancing = true
-        self:SetDisabled(true)
-        callbacks.onNextMonth()
-    end, false))
+    table.insert(content, UI.Panel {
+        width = "100%",
+        minHeight = 58,
+        flexShrink = 0,
+        paddingTop = 4,
+        paddingBottom = 8,
+        justifyContent = "center",
+        alignItems = "center",
+        children = {
+            PrimaryAction(nextLabel, function(self)
+                if advancing then return end
+                advancing = true
+                self:SetDisabled(true)
+                callbacks.onNextMonth()
+            end, false),
+        },
+    })
 
     return ArchiveSection("RESPONSE", ">> 处理结果 <<", "", content, {
         backgroundColor = Theme.surface,
@@ -1174,15 +1295,17 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     end
 
     if state.phase == "MONTH_RESULT" then
+        local liveStatus = BuildLiveStatus(state)
         return {
-            BuildPixelScenePanel(state, callbacks, sceneActions),
-            BuildLiveStatus(state),
+            BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus),
+            liveStatus,
             BuildResponseResultSection(state, ledger, callbacks),
             BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
-    local children = { BuildPixelScenePanel(state, callbacks, sceneActions), BuildLiveStatus(state) }
+    local liveStatus = BuildLiveStatus(state)
+    local children = { BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus), liveStatus }
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -1270,6 +1393,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             },
             Label(config.subtitle, { fontSize = 11, fontColor = Theme.muted }),
         }
+        local personalityTags = NpcRelationshipPresentation.BuildPersonalityTags(config)
+        if personalityTags then table.insert(children, personalityTags) end
         if fields.trainingIdentity then
             table.insert(children, FieldRow("身份说明", fields.trainingIdentity))
         end
@@ -1300,13 +1425,25 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         if #sharedExperiences == 0 then
             table.insert(children, Label("暂无需要单独归档的共同经历。", { fontSize = 12, fontColor = Theme.disabled }))
         end
+        local revealedFlags = npcRelation.revealedFlags or {}
         local revealed = {}
-        for flag, value in pairs(npcRelation.revealedFlags or {}) do
-            if value and flag ~= "revealedRecord" then table.insert(revealed, flag) end
+        if revealedFlags.jiahao_name_seen or revealedFlags.real_name_revealed then
+            table.insert(revealed, "已知姓名：" .. (config.realName or "嘉豪"))
+        end
+        if revealedFlags.auxiliary_levi_title then
+            table.insert(revealed, "获得称号：编外莱维")
+        end
+        if revealedFlags.levi_second_shout then
+            table.insert(revealed, "训练默契：能接上莱维的第二声")
         end
         if #revealed > 0 then
             table.insert(children, IconCaption(PixelIcon.Paths.ribbon, "已解锁资料"))
-            table.insert(children, Label(table.concat(revealed, " / "), { fontSize = 12 }))
+            for _, text in ipairs(revealed) do
+                table.insert(children, Label("· " .. text, {
+                    fontSize = 12,
+                    fontColor = Theme.muted,
+                }))
+            end
         end
         if npcRelation.relationshipResult then
             table.insert(children, FieldRow(
@@ -1321,7 +1458,25 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     BuildRelationsTab = function()
-        local children = {}
+        local lifeDetails = LifeBackgroundData.Details(state.lifeBackground)
+        local children = {
+            UI.Panel {
+                width = "100%",
+                paddingHorizontal = 10,
+                paddingVertical = 9,
+                gap = 5,
+                backgroundColor = Theme.backgroundSecondary,
+                borderLeftWidth = 3,
+                borderLeftColor = Theme.accentDark,
+                children = {
+                    IconCaption(PixelIcon.Paths.relationship, "生活背景"),
+                    FieldRow("关系状态", lifeDetails.relationship),
+                    FieldRow("居住状态", lifeDetails.residence),
+                    FieldRow("照护责任", lifeDetails.care),
+                    FieldRow("宠物状态", lifeDetails.pet),
+                },
+            },
+        }
         local knownNpcIds = NpcPresentationData.KnownIds(state)
         for _, npcId in ipairs(knownNpcIds) do
             local config = NpcPresentationData.Get(state, npcId)
@@ -1335,6 +1490,11 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 )
             local recentIcon = npcRelation.permanentlyGone and PixelIcon.Paths.brokenLink
                 or (npcRelation.temporarilyUnavailable and PixelIcon.Paths.ghost or PixelIcon.Paths.clock)
+            local compactTags = NpcRelationshipPresentation.BuildPersonalityTags(config, {
+                limit = 2,
+                compact = true,
+                inline = true,
+            })
             table.insert(children, UI.Panel {
                 width = "100%", height = "auto", minHeight = 72, padding = 10,
                 flexDirection = "row", alignItems = "center",
@@ -1348,10 +1508,27 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     UI.Panel {
                         flexGrow = 1, paddingLeft = 10, gap = 3,
                         children = {
-                            UI.Panel { width = "100%", flexDirection = "row", children = {
-                                Label(config.name, { flexGrow = 1, fontSize = 15, fontColor = Theme.text }),
-                                Label(relationText, { fontSize = 11, fontColor = Theme.success }),
-                            } },
+                            UI.Panel {
+                                width = "100%", flexDirection = "row", alignItems = "center", gap = 6,
+                                children = {
+                                    UI.Panel {
+                                        flexGrow = 1,
+                                        minWidth = 0,
+                                        flexDirection = "row",
+                                        alignItems = "center",
+                                        gap = 6,
+                                        children = {
+                                            Label(config.name, {
+                                                flexShrink = 0, fontSize = 15, fontColor = Theme.text,
+                                            }),
+                                            compactTags,
+                                        },
+                                    },
+                                    Label(relationText, {
+                                        flexShrink = 0, fontSize = 11, fontColor = Theme.success,
+                                    }),
+                                },
+                            },
                             Label(npcRelation.currentState or config.subtitle, {
                                 width = "100%", fontSize = 10, fontColor = Theme.muted,
                                 whiteSpace = "normal", maxLines = 2,
@@ -1370,7 +1547,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 onClick = function(self) callbacks.onOpenNpc(npcId) end,
             })
         end
-        if #children == 0 then
+        if #knownNpcIds == 0 then
             table.insert(children, UI.Panel {
                 width = "100%",
                 paddingVertical = 22,
@@ -1616,8 +1793,11 @@ function AppView.Build(state, callbacks)
         left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "box-none",
     }
+    local pageCallbacks = setmetatable({}, { __index = callbacks })
     local debugTestModal = nil
     local hospitalModal = nil
+    local romanceConfirmationModal = nil
+    local pendingRomanceChoiceId = nil
     local function OpenDebugTestModal()
         if not debugTestModal then
             debugTestModal = DebugTestPanel.Build(state, callbacks)
@@ -1637,11 +1817,49 @@ function AppView.Build(state, callbacks)
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
     end
+    pageCallbacks.onResolveMonth = function(choiceId)
+        local ledger = state.currentLedger
+        local event = ledger and ledger.responseEvent
+        local selectedChoice = nil
+        for _, choice in ipairs(event and event.choices or {}) do
+            if choice.id == choiceId then
+                selectedChoice = choice
+                break
+            end
+        end
+        local npcId = selectedChoice and selectedChoice.relationshipRoute == "lover"
+            and event.npcIds and event.npcIds[1] or nil
+        if npcId and LifeBackgroundData.HasExistingPartner(state.lifeBackground, npcId) then
+            pendingRomanceChoiceId = choiceId
+            local npc = NpcPresentationData.Get(state, npcId)
+            romanceConfirmationModal = BuildNpcRomanceConfirmationModal(
+                npc and npc.name or "这个人",
+                LifeBackgroundData.RelationshipLabel(state.lifeBackground),
+                function()
+                    pendingRomanceChoiceId = nil
+                end,
+                function()
+                    local confirmedChoiceId = pendingRomanceChoiceId
+                    pendingRomanceChoiceId = nil
+                    if confirmedChoiceId then
+                        callbacks.onResolveMonth(confirmedChoiceId, {
+                            replaceExistingPartner = true,
+                        })
+                    end
+                end
+            )
+            lazyOverlayHost:AddChild(romanceConfirmationModal)
+            UI.MarkLayoutDirty()
+            romanceConfirmationModal:Open()
+            return "confirmation_required"
+        end
+        return callbacks.onResolveMonth(choiceId)
+    end
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
     elseif forcedCareerPage then
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
-        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
+        pageChildren = BuildMonthPage(state, pageCallbacks, BuildAnomalySummary, economyActions)
         pageOverlay = UI.Panel {
             position = "absolute",
             left = 0, right = 0, top = 0, bottom = 0,
@@ -1651,10 +1869,10 @@ function AppView.Build(state, callbacks)
     elseif state.currentPage == "LOCATIONS" then
         pageChildren, pageOverlay = LocationPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
-        pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
+        pageChildren = BuildProfilePage(state, pageCallbacks, BuildAnomalySummary)
     else
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
-        pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
+        pageChildren = BuildMonthPage(state, pageCallbacks, BuildAnomalySummary, economyActions)
         pageOverlay = UI.Panel {
             position = "absolute",
             left = 0, right = 0, top = 0, bottom = 0,
