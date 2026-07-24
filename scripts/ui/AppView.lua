@@ -44,100 +44,90 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local NPC_LINKS = NpcPresentationData.LinkEntries()
+local NPC_LINK_ENTRIES = NpcPresentationData.LinkEntries()
 
-local function DispatchTextLink(url, callbacks)
-    local npcId = url and url:match("^npc:(.+)$")
-    if npcId and callbacks and callbacks.onOpenNpc then
-        callbacks.onOpenNpc(npcId)
-        return
+local function Utf8Tokens(text)
+    local tokens = {}
+    for _, codepoint in utf8.codes(text or "") do
+        table.insert(tokens, { text = utf8.char(codepoint), width = 1 })
     end
-    if url == "profile:body-anomalies" and callbacks then
-        if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
-        if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
-    end
+    return tokens
 end
 
-local function ParseLinkedText(text)
+local function FirstNpcLinkedContent(text, maxChars)
     local content = text or ""
-    local links, added = {}, {}
-    local function AddLink(url, label)
-        if not added[url] then
-            table.insert(links, { url = url, label = label })
-            added[url] = true
-        end
-        return label
-    end
-    content = content:gsub('<br><link url="([^"]+)">([^<]+)</link>', function(url, label)
-        AddLink(url, label)
-        return "\n"
-    end)
-    content = content:gsub('<link url="([^"]+)">([^<]+)</link>', function(url, label)
-        AddLink(url, label)
-        return label
-    end)
-    content = content:gsub("\n+$", "")
-    for _, npc in ipairs(NPC_LINKS) do
-        if content:find(npc.name, 1, true) then
-            AddLink("npc:" .. npc.id, npc.name .. "的人物档案")
+    local matchedNpc, matchedStart, matchedEnd = nil, nil, nil
+    for _, npc in ipairs(NPC_LINK_ENTRIES) do
+        local startAt, endAt = content:find(npc.name, 1, true)
+        if startAt and (not matchedStart or startAt < matchedStart) then
+            matchedNpc, matchedStart, matchedEnd = npc, startAt, endAt
         end
     end
-    return content, links
+    if not matchedNpc then return content, false end
+
+    local tokens = Utf8Tokens(content:sub(1, matchedStart - 1))
+    table.insert(tokens, {
+        text = '<link url="npc:' .. matchedNpc.id .. '">' .. matchedNpc.name .. '</link>',
+        width = utf8.len(matchedNpc.name) or 2,
+    })
+    for _, token in ipairs(Utf8Tokens(content:sub(matchedEnd + 1))) do
+        table.insert(tokens, token)
+    end
+
+    local output, lineWidth = {}, 0
+    for _, token in ipairs(tokens) do
+        if token.text == "\n" then
+            table.insert(output, "<br>")
+            lineWidth = 0
+        else
+            if lineWidth > 0 and lineWidth + token.width > maxChars then
+                table.insert(output, "<br>")
+                lineWidth = 0
+            end
+            table.insert(output, token.text)
+            lineWidth = lineWidth + token.width
+        end
+    end
+    return table.concat(output), true
 end
 
 local function NpcLinkedText(text, props, callbacks)
     props = props or {}
-    local panel = UI.Panel {
-        width = props.width or (props.flexGrow == nil and "100%" or nil),
-        flexGrow = props.flexGrow,
-        flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
-        minWidth = props.minWidth or 0,
-        gap = 4,
-    }
-    local function SetContent(_, value)
-        panel:ClearChildren()
-        local content, links = ParseLinkedText(value)
-        panel:AddChild(Label(content, {
-            width = "100%",
-            fontSize = props.fontSize or 14,
-            fontColor = props.fontColor or Theme.text,
-            lineHeight = props.lineHeight,
-            whiteSpace = "normal",
-        }))
-        if #links > 0 then
-            local linkRow = UI.Panel {
-                width = "100%",
-                minHeight = 18,
-                flexDirection = "row",
-                flexWrap = "wrap",
-                alignItems = "center",
-                gap = 8,
-            }
-            for _, link in ipairs(links) do
-                local currentLink = link
-                linkRow:AddChild(UI.Panel {
-                    minHeight = 18,
-                    paddingHorizontal = 2,
-                    justifyContent = "center",
-                    borderBottomWidth = 1,
-                    borderBottomColor = Theme.accent,
-                    cursor = "pointer",
-                    onClick = function() DispatchTextLink(currentLink.url, callbacks) end,
-                    children = {
-                        Label(currentLink.label .. " →", {
-                            fontSize = math.max(9, (props.fontSize or 14) - 3),
-                            fontColor = Theme.accent,
-                            whiteSpace = "nowrap",
-                        }),
-                    },
-                })
-            end
-            panel:AddChild(linkRow)
+    local content = text or ""
+    local fontSize = props.fontSize or 14
+    local disableNpcLink = props.disableNpcLink == true
+    props.disableNpcLink = nil
+    local linkedContent, hasNpcLink = content, false
+    if not disableNpcLink then
+        linkedContent, hasNpcLink = FirstNpcLinkedContent(
+            content, props.npcWrapChars or (fontSize <= 12 and 21 or 18)
+        )
+    end
+    local forceRichText = props.forceRichText == true
+    props.forceRichText = nil
+    props.npcWrapChars = nil
+    if not forceRichText and not hasNpcLink and not content:find("<link", 1, true) then
+        props.width = props.width or (props.flexGrow == nil and "100%" or nil)
+        props.whiteSpace = props.whiteSpace or "normal"
+        return Label(content:gsub("<br>", "\n"), props)
+    end
+    props.content = hasNpcLink and linkedContent or content
+    props.fontColor = props.fontColor or Theme.text
+    props.fontSize = fontSize
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    if props.width == nil and props.flexGrow == nil then props.width = "100%" end
+    props.onLinkClick = function(url)
+        local npcId = url and url:match("^npc:(.+)$")
+        if npcId and callbacks and callbacks.onOpenNpc then
+            callbacks.onOpenNpc(npcId)
+            return
+        end
+        if url == "profile:body-anomalies" and callbacks then
+            if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
+            if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
         end
     end
-    panel.SetContent = SetContent
-    panel:SetContent(text)
-    return panel
+    return UI.RichText(props)
 end
 
 local function Divider(color)
@@ -381,6 +371,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
+        forceRichText = true,
     }, callbacks)
 
     local function ShowObservation(text)
@@ -863,6 +854,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     borderWidth = 1,
                     borderColor = Theme.line,
                     borderRadius = 0,
+                    cursor = event.category == "npc" and "pointer" or "default",
+                    onClick = event.category == "npc" and function()
+                        local npcId = event.npcIds and event.npcIds[1]
+                        if npcId and callbacks.onOpenNpc then callbacks.onOpenNpc(npcId) end
+                    end or nil,
                     children = { PixelIcon.Build(ResolveEventIcon(event), 24) },
                 },
                 UI.Panel {
@@ -920,11 +916,24 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     end
 
     local content = {}
+    local resultNpcLinkUsed = false
     for _, line in ipairs(result) do
+        local isRelationshipStat = line:find("关系", 1, true)
+            and (line:find("+", 1, true) or line:find("-", 1, true))
+        local canLinkNpc = not resultNpcLinkUsed and not isRelationshipStat
         table.insert(content, NpcLinkedText(line, {
             fontSize = #content == 0 and 18 or 14,
             fontColor = #content == 0 and Theme.text or Theme.muted,
+            disableNpcLink = not canLinkNpc,
         }, callbacks))
+        if canLinkNpc then
+            for _, npc in ipairs(NPC_LINK_ENTRIES) do
+                if line:find(npc.name, 1, true) then
+                    resultNpcLinkUsed = true
+                    break
+                end
+            end
+        end
     end
 
     local function AppendChangeSection(title, changes)
