@@ -1133,6 +1133,16 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if not selected then
             return false
         end
+        if selected.cost and selected.cost > 0 then
+            if not EconomySystem.Spend(
+                state,
+                ledger,
+                selected.cost,
+                "health_location_cost:hospital:forced_event:" .. selected.id
+            ) then
+                return false
+            end
+        end
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
         ledger.selectedResultText = selected.resultText

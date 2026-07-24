@@ -136,19 +136,25 @@ local function ArchiveSection(code, title, rightText, children, props)
     local sectionChildren = {
         UI.Panel {
             width = "100%",
+            minHeight = titleBar and 38 or 32,
             flexDirection = "row",
             alignItems = "center",
             paddingHorizontal = titleBar and 10 or 2,
-            paddingVertical = titleBar and 8 or 0,
-            paddingBottom = titleBar and 8 or 8,
+            paddingVertical = titleBar and 8 or 4,
             backgroundColor = titleBar and Theme.headerSecondary or props.backgroundColor or Theme.surface,
             children = {
                 Label(title, {
                     flexGrow = 1,
+                    height = titleBar and 24 or 22,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
                     fontSize = titleBar and 14 or 13,
                     fontColor = titleBar and Theme.textOnDark or Theme.text,
                 }),
                 Label(rightText or code, {
+                    height = titleBar and 24 or 22,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
                     fontSize = 10,
                     fontColor = titleBar and Theme.textOnDark or Theme.info,
                     textAlign = "right",
@@ -638,18 +644,28 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local rowRefs = {}
 
     local function SelectChoice(choice, index)
+        if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
         selectedChoiceId = choice.id
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
             ref.panel:SetStyle({
-                backgroundColor = selected and Theme.headerSecondary or Theme.surface,
-                borderColor = selected and Theme.lineStrong or Theme.line,
+                backgroundColor = selected and Theme.headerSecondary
+                    or (ref.affordable and Theme.surface or Theme.surfaceMuted),
+                borderColor = selected and Theme.lineStrong
+                    or (ref.affordable and Theme.line or Theme.disabled),
                 borderLeftWidth = selected and 3 or 1,
-                borderLeftColor = selected and Theme.accent or Theme.line,
+                borderLeftColor = selected and Theme.accent
+                    or (ref.affordable and Theme.line or Theme.disabled),
             })
             ref.marker:SetText((selected and "▣ " or "□ ") .. string.format("%02d", rowIndex))
-            ref.marker:SetStyle({ fontColor = selected and Theme.accent or Theme.info })
-            ref.text:SetStyle({ fontColor = selected and Theme.textOnDark or Theme.text })
+            ref.marker:SetStyle({
+                fontColor = selected and Theme.accent
+                    or (ref.affordable and Theme.info or Theme.disabled),
+            })
+            ref.text:SetStyle({
+                fontColor = selected and Theme.textOnDark
+                    or (ref.affordable and Theme.text or Theme.disabled),
+            })
         end
         submitButton:SetDisabled(false)
         submitButton:SetText("提交处理意见")
@@ -661,10 +677,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
 
     for index, choice in ipairs(event.choices or {}) do
+        local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
         local marker = Label("□ " .. string.format("%02d", index), {
             width = 50,
             fontSize = 10,
-            fontColor = Theme.info,
+            fontColor = affordable and Theme.info or Theme.disabled,
         })
         local row = UI.Panel {
             width = "100%",
@@ -673,19 +690,37 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             paddingVertical = 10,
             flexDirection = "row",
             alignItems = "center",
-            backgroundColor = Theme.surface,
+            backgroundColor = affordable and Theme.surface or Theme.surfaceMuted,
             borderWidth = 1,
-            borderColor = Theme.line,
+            borderColor = affordable and Theme.line or Theme.disabled,
             borderRadius = 2,
+            opacity = affordable and 1 or 0.62,
+            cursor = affordable and "pointer" or "default",
             children = { marker },
             onClick = function(self)
-                SelectChoice(choice, index)
+                if affordable then SelectChoice(choice, index) end
             end,
         }
-        local choiceText = Label(choice.text, { flexGrow = 1, fontSize = 14 })
+        local choiceText = Label(choice.text, {
+            flexGrow = 1,
+            fontSize = 14,
+            fontColor = affordable and Theme.text or Theme.disabled,
+        })
         row:AddChild(choiceText)
+        if choice.cost then
+            row:AddChild(MoneyDisplay.Amount(-choice.cost, {
+                fontSize = 10,
+                iconSize = 14,
+                fontColor = affordable and Theme.accentDark or Theme.disabled,
+            }))
+        end
         table.insert(rows, row)
-        table.insert(rowRefs, { panel = row, marker = marker, text = choiceText })
+        table.insert(rowRefs, {
+            panel = row,
+            marker = marker,
+            text = choiceText,
+            affordable = affordable,
+        })
     end
 
     submitButton = PrimaryAction("请选择一项", function(self)
@@ -1466,7 +1501,8 @@ function AppView.Build(state, callbacks)
             UI.SafeAreaView {
                 width = "100%",
                 height = "100%",
-                nativeMenuInset = true,
+                edges = "none",
+                nativeMenuInset = false,
                 justifyContent = "center",
                 alignItems = "center",
                 padding = 6,

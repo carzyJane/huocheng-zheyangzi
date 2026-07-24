@@ -24,6 +24,7 @@ local function Choice(id, text, health, energy, stress, visits, options)
         bodyEventChanceBonusMonths = options.bodyEventChanceBonusMonths,
         gameOver = options.gameOver == true,
         gameOverReason = options.gameOverReason,
+        cost = options.cost,
         resultText = options.resultText,
     }
 end
@@ -50,7 +51,8 @@ BodyComboEventData.Events = {
             }),
             Choice("health_zero_hospital", "立刻去医院", 15, 8, -8, 0, {
                 absenceReason = "health_zero_hospital",
-                resultText = { "你把训练计划留在了门外。", "医院先处理本人，进度以后再说。" },
+                cost = 100,
+                resultText = { "你把训练计划留在了门外。", "医院先处理本人。活钱 -100。" },
             }),
             Choice("health_zero_keep_training", "还去健身房（再去你会死）", 0, 0, 0, "planned", {
                 gameOver = true, gameOverReason = "health_zero_continue_training",
@@ -65,7 +67,8 @@ BodyComboEventData.Events = {
             }),
             Choice("energy_zero_hospital", "去医院", 8, 18, -10, 0, {
                 absenceReason = "energy_zero_hospital",
-                resultText = { "你去了医院。", "本月训练计划被放进了待处理事项。" },
+                cost = 100,
+                resultText = { "你去了医院。", "本月训练计划被放进待处理事项。活钱 -100。" },
             }),
             Choice("energy_zero_keep_training", "照常训练（再练会关机）", 0, 0, 0, "planned", {
                 gameOver = true, gameOverReason = "energy_zero",
@@ -80,7 +83,8 @@ BodyComboEventData.Events = {
             }),
             Choice("stress_overload_hospital", "去医院", 8, 12, -20, 0, {
                 absenceReason = "stress_overload_hospital",
-                resultText = { "你去了医院。", "医生建议先不要把硬撑称为稳定发挥。" },
+                cost = 100,
+                resultText = { "你去了医院。", "医生建议别把硬撑称为稳定发挥。活钱 -100。" },
             }),
             Choice("stress_overload_continue", "继续维持原计划（继续会死）", 0, 0, 0, "planned", {
                 gameOver = true, gameOverReason = "stress_overload",
@@ -95,7 +99,8 @@ BodyComboEventData.Events = {
             }),
             Choice("serious_injury_hospital", "立刻去医院", 10, 8, -10, 0, {
                 absenceReason = "serious_injury_hospital",
-                resultText = { "你去了医院。", "训练计划暂时失去了发言权。" },
+                cost = 100,
+                resultText = { "你去了医院。", "训练计划暂时失去了发言权。活钱 -100。" },
             }),
             Choice("serious_injury_continue", "带伤继续训练（这次真会死）", 0, 0, 0, "planned", {
                 gameOver = true, gameOverReason = "serious_injury",

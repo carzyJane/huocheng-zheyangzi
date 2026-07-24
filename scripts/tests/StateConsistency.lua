@@ -1261,6 +1261,21 @@ function StateConsistency.Run()
     assert(healthZeroRestState.currentLedger.training.actualVisits == 0)
     assert(healthZeroRestState.activeIllness == nil,
         "choosing emergency rest at zero health and energy must not create an illness")
+
+    local forcedHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        bodyProfile = { health = 0, energy = 20, stress = 80 },
+    })
+    forcedHospitalState.economy.balance = 99
+    MonthEngine.PrepareMonth(forcedHospitalState)
+    assert(not MonthEngine.ResolveMonth(forcedHospitalState, "health_zero_hospital")
+        and EconomySystem.Balance(forcedHospitalState) == 99
+        and forcedHospitalState.phase == "MONTH_ACTIVE",
+        "forced-event hospital choices must be unavailable below one hundred live money")
+    forcedHospitalState.economy.balance = 100
+    assert(MonthEngine.ResolveMonth(forcedHospitalState, "health_zero_hospital")
+        and EconomySystem.Balance(forcedHospitalState) == 0
+        and forcedHospitalState.currentLedger.training.actualVisits == 0,
+        "forced-event hospital choices must charge one hundred and stop training")
     local noNpcGameOver = GameOverResult.Build(
         healthZeroRestState, healthZeroRestState.currentLedger, "health_zero_continue_training"
     )
