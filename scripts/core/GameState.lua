@@ -112,7 +112,11 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         fixedMonthlyIncome = nil,
         lastMonthlyIncome = 0,
         unemploymentState = {
-            triggerMonth = (registration.identityId or "student") == "student" and nil or 60,
+            triggerMonth = ({
+                student = true,
+                family_caregiver = true,
+                freelancer = true,
+            })[registration.identityId or "student"] and nil or 60,
             hasTriggered = false,
             isUnemployed = false,
             monthsUnemployed = 0,

@@ -8,18 +8,6 @@ local LocationPresentationData = {}
 
 LocationPresentationData.TrainingLocations = {
     {
-        id = "gym", title = "健身房", icon = "▥", iconPath = PixelIconData.gym,
-        traits = { "力量", "增肌", "三项" },
-        npcPool = {
-            { npcId = "lin_wen", weight = 30 },
-            { npcId = "gym_unknown_01", weight = 24 },
-            { npcId = "gym_unknown_02", weight = 20 },
-        },
-        npcPoolIds = { "lin_wen", "gym_unknown_01", "gym_unknown_02" },
-        monthlyFeaturedNpcIds = { "lin_wen" },
-        defaultUnlocked = true,
-    },
-    {
         id = "climbing_gym", title = "攀岩馆", icon = "╱", iconPath = PixelIconData.climbingGym,
         traits = { "上肢", "技巧", "社交" },
         npcPoolIds = { "climbing_unknown_01", "climbing_unknown_02", "climbing_unknown_03" },

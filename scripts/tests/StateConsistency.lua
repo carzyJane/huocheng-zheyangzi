@@ -190,24 +190,22 @@ function StateConsistency.Run()
         assert(#location.signals <= 2 and #location.impacts <= 3)
     end
     local trainingLocations = LocationPresentationData.ResolveTrainingLocations(locationState)
-    assert(#trainingLocations == 12,
-        "the location page catalog must support twelve data-driven training locations")
-    assert(trainingLocations[1].id == "gym" and trainingLocations[1].status == "available")
-    assert(trainingLocations[1].expectedVisits == "6～9 次")
-    assert(trainingLocations[1].trainingPlan and trainingLocations[1].event)
-    assert(trainingLocations[1].iconPath == PixelIconData.gym)
-    assert(trainingLocations[2].iconPath == PixelIconData.climbingGym)
-    assert(trainingLocations[3].iconPath == PixelIconData.tennisCourt)
-    assert(trainingLocations[2].status == "locked" and trainingLocations[2].unlockCondition,
+    assert(#trainingLocations == 11,
+        "the special-location catalog must exclude the main-screen gym")
+    for _, trainingLocation in ipairs(trainingLocations) do
+        assert(trainingLocation.id ~= "gym",
+            "the main-screen gym must never be duplicated in special locations")
+    end
+    assert(trainingLocations[1].id == "climbing_gym"
+        and trainingLocations[1].iconPath == PixelIconData.climbingGym)
+    assert(trainingLocations[2].id == "tennis_court"
+        and trainingLocations[2].iconPath == PixelIconData.tennisCourt)
+    assert(trainingLocations[1].status == "locked" and trainingLocations[1].unlockCondition,
         "future training locations must remain visible without entering gameplay logic")
     locationState.unlockedTrainingLocations = { "climbing_gym" }
     local locationsAfterUnlock = LocationPresentationData.ResolveTrainingLocations(locationState)
-    assert(#locationsAfterUnlock == 12 and locationsAfterUnlock[2].status == "available",
+    assert(#locationsAfterUnlock == 11 and locationsAfterUnlock[1].status == "available",
         "unlocking a venue must keep it inside the same special-location pool")
-    local monthlyNpcPreviews = trainingLocations[1].npcPreviews
-    assert(#monthlyNpcPreviews == 3 and monthlyNpcPreviews[1].npcId == "lin_wen")
-    assert(monthlyNpcPreviews[1].featured and monthlyNpcPreviews[1].probability == nil,
-        "location NPC previews must never expose concrete probabilities")
     local trainingResult = HealthLocationEngine.ResolveTrainingLocation(
         locationState, "gym", "planned_training"
     )
@@ -463,6 +461,25 @@ function StateConsistency.Run()
     assert(#unemploymentState.occupationalConditions == conditionsBeforeJobLoss
         and unemploymentState.activeAnomalies == anomaliesBeforeJobLoss,
         "job loss and career transition must preserve existing body records")
+
+    for _, exemptOccupation in ipairs({ "family_caregiver", "freelancer" }) do
+        local exemptState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, { identityId = exemptOccupation }
+        )
+        assert(exemptState.unemploymentState.triggerMonth == nil,
+            "caregivers and freelancers must not receive a job-loss trigger month")
+        exemptState.totalSocialWorkMonths = 59
+        StudentCareerSystem.CompleteSettledMonth(exemptState, { year = 5, month = 12 })
+        assert(exemptState.totalSocialWorkMonths == 59
+            and StudentCareerSystem.PendingType(exemptState) == nil
+            and exemptState.employmentStatus == "employed",
+            "caregivers and freelancers must bypass the forced unemployment event")
+        exemptState.unemploymentState.pendingForcedEvent = "job_loss"
+        StudentCareerSystem.Ensure(exemptState)
+        assert(exemptState.unemploymentState.pendingForcedEvent == nil
+            and StudentCareerSystem.EnterUnemployment(exemptState) == nil,
+            "legacy pending job-loss events must be cleared for exempt occupations")
+    end
 
     local legacyStudentState = {
         occupation = "student",
@@ -811,18 +828,15 @@ function StateConsistency.Run()
         and CountMonthlyHealthScenes(npcPriorityState) <= 3,
         "special months must still keep the monthly health-scene count between one and three")
     local initialTrainingLocations = LocationPresentationData.ResolveTrainingLocations(npcPriorityState)
-    local initialGym = initialTrainingLocations[1]
+    for _, trainingLocation in ipairs(initialTrainingLocations) do
+        assert(trainingLocation.id ~= "gym",
+            "NPC introductions must not bring the gym back into special locations")
+    end
     assert(npcPriorityState.currentLedger.responseEvent.id == "linwen_intro_small_plate",
         "a gym introduction must enter the monthly response slot when gym attendance is possible")
     assert(npcPriorityState.currentLedger.responseEvent.source == "npc"
         and npcPriorityState.currentLedger.responseEvent.handlingPriority == "normal",
         "NPC response events must expose independent source and handling-priority fields")
-    assert(initialGym.id == "gym" and initialGym.npcIntroEvent == nil,
-        "an introduction promoted to the monthly response must not be duplicated in the location")
-    for _, choice in ipairs(initialGym.event.choices) do
-        assert(choice.id ~= "train_with_lin_wen",
-            "ordinary NPC training must stay hidden before the introduction")
-    end
     assert(MonthEngine.ResolveMonth(npcPriorityState, "linwen_intro_help"))
     assert(initialLinWen.introCompleted)
     assert(npcPriorityState.currentLedger.training.actualVisits >= 1,
@@ -836,10 +850,13 @@ function StateConsistency.Run()
         bodyProfile = { health = 50, energy = 20, stress = 70 },
     })
     MonthEngine.PrepareMonth(locationFallbackState)
-    local fallbackGym = LocationPresentationData.ResolveTrainingLocations(locationFallbackState)[1]
-    assert(locationFallbackState.currentLedger.responseEvent.category == "body_combo"
-        and fallbackGym.npcIntroEvent.id == "linwen_intro_small_plate",
-        "when a body crisis occupies the monthly slot, the gym must remain an alternate introduction entry")
+    local fallbackLocations = LocationPresentationData.ResolveTrainingLocations(locationFallbackState)
+    assert(locationFallbackState.currentLedger.responseEvent.category == "body_combo",
+        "a body crisis must retain priority over an NPC introduction")
+    for _, trainingLocation in ipairs(fallbackLocations) do
+        assert(trainingLocation.id ~= "gym",
+            "a deferred NPC introduction must not create a special-location gym fallback")
+    end
     npcPriorityState.time.absoluteMonth = 2
     npcPriorityState.time.month = 2
     npcPriorityState.currentLedger = nil

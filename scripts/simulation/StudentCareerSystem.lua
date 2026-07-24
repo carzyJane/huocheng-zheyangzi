@@ -6,6 +6,17 @@ local UnifiedState = require("core.UnifiedState")
 
 local StudentCareerSystem = {}
 
+local JOB_LOSS_EXEMPT_OCCUPATIONS = {
+    family_caregiver = true,
+    freelancer = true,
+}
+
+local function CanTriggerJobLoss(state)
+    local occupation = state.occupation
+        or (state.identity and state.identity.category)
+    return occupation ~= "student" and not JOB_LOSS_EXEMPT_OCCUPATIONS[occupation]
+end
+
 local function CopyList(values)
     local copied = {}
     for _, value in ipairs(values or {}) do table.insert(copied, value) end
@@ -94,7 +105,7 @@ function StudentCareerSystem.Ensure(state)
     state.employmentStatus = state.employmentStatus or "employed"
     if not state.unemploymentState then
         state.unemploymentState = {
-            triggerMonth = state.occupation == "student"
+            triggerMonth = not CanTriggerJobLoss(state)
                 and nil or Data.UnemploymentTriggerMonthForTesting,
             hasTriggered = false,
             isUnemployed = false,
@@ -105,8 +116,13 @@ function StudentCareerSystem.Ensure(state)
         }
     end
     local unemployment = state.unemploymentState
-    if state.occupation ~= "student" and unemployment.triggerMonth == nil then
+    if CanTriggerJobLoss(state) and unemployment.triggerMonth == nil then
         unemployment.triggerMonth = Data.UnemploymentTriggerMonthForTesting
+    elseif not CanTriggerJobLoss(state) and not unemployment.isUnemployed then
+        unemployment.triggerMonth = nil
+        if unemployment.pendingForcedEvent == "job_loss" then
+            unemployment.pendingForcedEvent = nil
+        end
     end
     unemployment.hasTriggered = unemployment.hasTriggered == true
     unemployment.isUnemployed = unemployment.isUnemployed == true
@@ -116,7 +132,7 @@ function StudentCareerSystem.Ensure(state)
         state.employmentStatus = "unemployed"
         state.incomeMode = "unemployed"
     end
-    if state.occupation ~= "student" and state.employmentStatus == "employed"
+    if CanTriggerJobLoss(state) and state.employmentStatus == "employed"
         and not unemployment.hasTriggered and not unemployment.isResolved
         and state.totalSocialWorkMonths >= (unemployment.triggerMonth or math.huge) then
         unemployment.pendingForcedEvent = unemployment.pendingForcedEvent or "job_loss"
@@ -127,8 +143,11 @@ end
 function StudentCareerSystem.InitializeSocialCareer(state)
     StudentCareerSystem.Ensure(state)
     local unemployment = state.unemploymentState
-    if unemployment.triggerMonth == nil then
+    if CanTriggerJobLoss(state) and unemployment.triggerMonth == nil then
         unemployment.triggerMonth = Data.UnemploymentTriggerMonthForTesting
+    elseif not CanTriggerJobLoss(state) then
+        unemployment.triggerMonth = nil
+        unemployment.pendingForcedEvent = nil
     end
     state.employmentStatus = "employed"
     return unemployment
@@ -191,7 +210,7 @@ function StudentCareerSystem.CompleteSettledMonth(state, ledger)
         end
     end
     local unemployment = state.unemploymentState
-    if state.occupation ~= "student" and state.employmentStatus == "employed" then
+    if CanTriggerJobLoss(state) and state.employmentStatus == "employed" then
         state.totalSocialWorkMonths = state.totalSocialWorkMonths + 1
         if not unemployment.hasTriggered and not unemployment.isResolved
             and state.totalSocialWorkMonths >= (unemployment.triggerMonth or math.huge) then
@@ -361,7 +380,7 @@ end
 function StudentCareerSystem.EnterUnemployment(state)
     StudentCareerSystem.Ensure(state)
     local unemployment = state.unemploymentState
-    if unemployment.hasTriggered or unemployment.isResolved
+    if not CanTriggerJobLoss(state) or unemployment.hasTriggered or unemployment.isResolved
         or unemployment.pendingForcedEvent ~= "job_loss" then return nil end
     unemployment.previousOccupation = state.occupation
     unemployment.hasTriggered = true
