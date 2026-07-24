@@ -1,5 +1,6 @@
 local NPC_ID = "tang_bo"
 local LEVI_ID = "levi"
+local LU_SI_ID = "lu_si"
 
 local function Effects(relation, options)
     options = options or {}
@@ -38,6 +39,26 @@ local function Choice(id, text, feedback, relation, options)
     }
 end
 
+local function LuSiIntroChoice(id, text, feedback, tangRelation, luSiRelation, impression, extra)
+    local effects = {
+        { type = "ADD_RELATION", npcId = NPC_ID, value = tangRelation or 0 },
+        { type = "ADD_RELATION", npcId = LU_SI_ID, value = luSiRelation or 0 },
+        { type = "SET_NPC_AWARENESS", npcId = LU_SI_ID, value = "INTRODUCED" },
+        { type = "SET_NPC_STATE", npcId = LU_SI_ID, value = "对你的初始印象：" .. impression },
+        { type = "ADD_NPC_FLAG", npcId = LU_SI_ID, key = "first_impression", value = impression },
+    }
+    for _, effect in ipairs(extra or {}) do table.insert(effects, effect) end
+    return {
+        id = id,
+        text = text,
+        resultText = {
+            "解锁人物：露斯",
+            "露斯对你的初始印象：" .. impression .. "。" .. feedback,
+        },
+        effects = effects,
+    }
+end
+
 local function Event(id, title, body, choices, options)
     options = options or {}
     return {
@@ -64,6 +85,7 @@ local function Event(id, title, body, choices, options)
         revealedFlags = options.revealedFlags,
         relationshipNode = options.relationshipNode == true,
         relationshipNodeText = options.relationshipNodeText,
+        awarenessReveals = options.awarenessReveals,
         repeatable = options.repeatable,
         choices = choices,
     }
@@ -121,6 +143,48 @@ local Events = {
         Choice("tang_sixty_add", "你想不想加重量？", "“不要，我不想练壮。”", 6),
         Choice("tang_sixty_levi", "莱维热身都不止", "唐薄：“所以他现在像一只装满米饭的塑料袋。”", 5),
     }, { earliestMonth = 15, storyStage = 3, conditions = { requiredEvents = { "tang_second_job" } } }),
+
+    Event("tang_lusi_medicine_ball", "《药球不是这么用的》", [[唐薄坐在药球上前后摩擦。
+周围的人默契地移开视线。
+
+不远处，一个短发女生对旁边戴眼镜的男生说：
+“天啊，塑形小美又在练盆底肌了。”
+“你小声点。”
+“她听不见，她在看自己。”
+
+你回头，正好和短发女生对上视线。
+这是你第一次见到露斯。
+她没和唐薄说过话，但显然观察她很久了。]], {
+        LuSiIntroChoice("tang_lusi_ignore", "装作没听到",
+            "你开始研究墙上的消防疏散图。", 0, 0, "没立场的人"),
+        LuSiIntroChoice("tang_lusi_warn_tang", "小声提醒唐薄：“药球不是这么用的。”",
+            "唐薄问你该怎么用。你也不知道。她默默把药球滚回去了。",
+            3, 0, "爱管闲事的人", {
+                { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                    id = "medicine_ball_intervention", type = "CROSS",
+                    text = "你提醒她药球不是这么用的，虽然你也不知道正确用法。",
+                } },
+            }),
+        LuSiIntroChoice("tang_lusi_defend", "回头说：“她可能只是不知道。”",
+            "露斯挑眉：“我也没说她知道。”唐薄只从镜子里听见了最后一句。",
+            3, -1, "会替别人说话，但不一定说得过别人", {
+                { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                    id = "first_defended_tang_bo", type = "RELATIONSHIP",
+                    text = "你第一次替唐薄说话。",
+                } },
+            }),
+        LuSiIntroChoice("tang_lusi_join_gossip", "加入蛐蛐：“她等会儿肯定发练臀。”",
+            "十分钟后，唐薄发布“今天臀腿狠狠练到了”，配图里没有药球。",
+            -1, 1, "懂她，也愿意一起蛐蛐的人", {
+                { type = "ADD_SHARED_EXPERIENCE", npcId = LU_SI_ID, value = {
+                    id = "medicine_ball_gossip", type = "CROSS",
+                    text = "你们第一次说上话，是一起预测唐薄会把药球写成臀腿训练。",
+                } },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, earliestMonth = 16,
+        priority = 100, awarenessReveals = { lu_si = "SEEN" },
+        conditions = { requiredEvents = { "tang_total_sixty" },
+            excludedIdentityCategories = { "office_worker" } } }),
 
     Event("tang_levi_show", "《莱维公开展示力量》", [[莱维发现唐薄在场，突然把杠铃加重，并大声解释：
 “我今天状态不好，不然这组能再加二十。”

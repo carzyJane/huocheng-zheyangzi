@@ -47,6 +47,17 @@ end
 
 local function ConditionsMet(state, event)
     local conditions = event.conditions or {}
+    local identityCategory = state.identity and state.identity.category or state.occupation
+    if conditions.requiredIdentityCategories then
+        local matched = false
+        for _, category in ipairs(conditions.requiredIdentityCategories) do
+            if category == identityCategory then matched = true break end
+        end
+        if not matched then return false end
+    end
+    for _, category in ipairs(conditions.excludedIdentityCategories or {}) do
+        if category == identityCategory then return false end
+    end
     local npcState = PrimaryState(state, event)
     if not npcState or npcState.permanentlyGone or npcState.temporarilyUnavailable then return false end
     if conditions.introCompleted ~= nil
@@ -54,7 +65,12 @@ local function ConditionsMet(state, event)
     if event.type ~= "INTRO" then
         for _, npcId in ipairs(event.npcIds or {}) do
             local participantState = NpcRelationshipService.EnsureState(state, npcId)
-            if not participantState or not participantState.introCompleted then return false end
+            local introducedByThisEvent = event.awarenessReveals
+                and event.awarenessReveals[npcId] ~= nil
+            if not participantState
+                or (not participantState.introCompleted and not introducedByThisEvent) then
+                return false
+            end
         end
     end
     if conditions.discoveredNpc and not npcState.discovered then return false end

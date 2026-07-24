@@ -43,6 +43,17 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         NpcRelationshipService.SetAvailability(state, effect.npcId, effect)
     elseif effect.type == "SET_NPC_LOCATIONS" then
         NpcRelationshipService.SetCurrentLocations(state, effect.npcId, effect.value)
+    elseif effect.type == "UNLOCK_TRAINING_LOCATION" then
+        state.unlockedTrainingLocations = state.unlockedTrainingLocations or {}
+        state.newTrainingLocationIds = state.newTrainingLocationIds or {}
+        local alreadyUnlocked = false
+        for _, locationId in ipairs(state.unlockedTrainingLocations) do
+            if locationId == effect.value then alreadyUnlocked = true break end
+        end
+        if not alreadyUnlocked then
+            table.insert(state.unlockedTrainingLocations, effect.value)
+            table.insert(state.newTrainingLocationIds, effect.value)
+        end
     elseif effect.type == "STATE_DELTA" or effect.type == "ABNORMAL_PART" then
         UnifiedState.ApplyEffects(state, ledger, sourceId or "unknown", { effect })
     end

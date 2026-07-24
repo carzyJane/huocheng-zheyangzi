@@ -66,6 +66,7 @@ function Presentation.ResultLabel(result)
     if result == "LOVER" or result == "lover" then return "恋人" end
     if result == "BEST_FRIEND" or result == "friend" then return "挚友" end
     if result == "MUTUAL_LIKES" or result == "mutual" then return "互赞之交" end
+    if result == "FORMER_LOVER" then return "已结束往来" end
     return result or "尚未确定"
 end
 

@@ -65,9 +65,9 @@ end
 local Events = {
     Event("levi_intro", "《莱维莱维莱维！》", [[莱维正在卧推。杠铃被人从后面扶回架上，他立刻坐起来：“莱维！莱维！莱维！”
 保护他的会员说：“刚才我拉了挺多。”莱维没有听见。
-他走向你：“莱维。刚才九十，随便热一下。”杠铃两边似乎不是九十。]], {
+他走向你：“莱维。刚才一百四，随便热一下。”杠铃两边似乎不是一百四。]], {
         Choice("levi_intro_three", "为什么喊三遍？", "“启动、发力、让所有人记住。”", 5, { "friend", 1 }),
-        Choice("levi_intro_ninety", "刚才真有九十？", "莱维看向远方：“按训练感受算，有。”", 5),
+        Choice("levi_intro_ninety", "刚才真有一百四？", "莱维看向远方：“按训练感受算，有。”", 5),
         Choice("levi_intro_blank", "闭嘴、微笑、放空", "你保持微笑，意识已经离开卧推区。", 1, nil, { "stress", -1 }),
         Choice("levi_intro_join", "加入，成为莱维", "你看向杠铃：“这至少一百。”莱维认真看你：“你懂训练。”", 6, nil, { "stress", -2 }, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
@@ -86,7 +86,7 @@ local Events = {
     }, { earliestMonth = 2, conditions = { introCompleted = true, minTrust = 0, requiredEvents = { "levi_intro" } } }),
 
     Event("levi_evidence", "《每一片都要说出来》", [[莱维连续第三次躺上卧推凳。腿日仍停留在口头计划。
-他装上一片：“现在六十。”又装一片：“现在七十。”
+他装上一片：“现在六十。”又装一片：“现在一百二。”
 最后一片装完，他转向附近所有人：“今天不冲，保守一点。”
 没有人问。]], {
         Choice("levi_evidence_film", "提醒他还没开始推", "“心理上已经开始了。”", 4),
@@ -140,9 +140,9 @@ local Events = {
         awarenessReveals = { tang_bo = "HEARD_ABOUT" },
         conditions = { minTrust = 20, requiredEvents = { "levi_free_coaching" } } }),
 
-    Event("levi_questioned", "《半程也是一种全程》", [[莱维完成一次只下降到一半的卧推，坐起来宣布：“九十拿下。”]], {
+    Event("levi_questioned", "《半程也是一种全程》", [[莱维完成一次只下降到一半的卧推，坐起来宣布：“一百四拿下。”]], {
         Choice("levi_question_smile", "杠铃只走了一半", "“我主要练锁定。”", 5, { "friend", 1 }),
-        Choice("levi_question_clear", "恭喜九十厘米", "莱维沉默两秒：“你今天攻击性很强。”", 5),
+        Choice("levi_question_clear", "恭喜一百四厘米", "莱维沉默两秒：“你今天攻击性很强。”", 5),
         Choice("levi_question_sets", "加入，成为莱维", "你鼓掌：“动作幅度非常节能。”莱维：“高水平训练都讲效率。”", 6, nil, { "stress", -2 }, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
@@ -229,7 +229,7 @@ local Events = {
     }, { earliestMonth = 14, storyStage = 3, conditions = { minTrust = 60, requiredEvents = { "levi_chest_news" } } }),
 
     Event("levi_score_inflation", "《他的成绩出现通货膨胀》", [[你发现莱维的卧推成绩每讲一次都会增加。
-第一次是八十，第二次是九十，刚才已经变成“一百差一点”。]], {
+第一次是八十，第二次是一百四，刚才已经变成“一百差一点”。]], {
         Choice("levi_inflation_audit", "让他统一口径", "“不同阶段不能横向比较。”", 6, { "friend", 1 }),
         Choice("levi_inflation_join", "替他更新成一百一", "莱维认真思考：“也不能太离谱。”", 5, nil, { "stress", -2 }, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
@@ -362,10 +362,10 @@ local Events = {
     }, { earliestMonth = 26, conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_not_monitor" } } }),
 
     Event("levi_lover_honest_weight", "《对象在场，口径收缩》", [[有人问莱维：“你卧推多少？”
-莱维看了你一眼：“七十多。”
+莱维看了你一眼：“一百二多。”
 这是他第一次报出接近真实的数字。]], {
-        Choice("levi_honest_ninety", "今天怎么不说九十？", "“关系稳定以后，不需要过度包装。”", 7, { "romance", 1 }),
-        Choice("levi_honest_join", "帮他报九十", "莱维：“你不要带坏我。”", 5, nil, nil, {
+        Choice("levi_honest_ninety", "今天怎么不说一百四？", "“关系稳定以后，不需要过度包装。”", 7, { "romance", 1 }),
+        Choice("levi_honest_join", "帮他报一百四", "莱维：“你不要带坏我。”", 5, nil, nil, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
         Choice("levi_honest_silent", "什么也不说", "莱维看向你：“是不是进步很大？”", 6),
@@ -416,12 +416,12 @@ local Events = {
     Event("levi_friend_weight_audit", "《卧推成绩审计》", [[你拿出记录：“你到底能推多少？”
 莱维：“看统计口径。”
 你：“标准动作。”
-莱维沉默：“七十五。”]], {
+莱维沉默：“一百二五。”]], {
         Choice("levi_audit_truth", "终于说实话了", "“这是内部审计口径。”", 7, { "friend", 1 }),
-        Choice("levi_audit_brand", "对外还是九十", "“朋友就该维护品牌。”", 5, nil, nil, {
+        Choice("levi_audit_brand", "对外还是一百四", "“朋友就该维护品牌。”", 5, nil, nil, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
-        Choice("levi_audit_notice", "把七十五写进健身房公告", "莱维试图抢走记录。", 5, nil, { "stress", -2 }),
+        Choice("levi_audit_notice", "把一百二五写进健身房公告", "莱维试图抢走记录。", 5, nil, { "stress", -2 }),
     }, { earliestMonth = 26, conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_old_video" } } }),
 
     Event("levi_friend_leg_court", "《腿日终于开庭》", [[你堵在卧推区入口：“今天练腿。”
@@ -441,7 +441,7 @@ local Events = {
     }, { type = "DEEP", earliestMonth = 28, priority = 110,
         conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_leg_court" } } }),
 
-    Event("levi_gym_echo", "《今日重量口径更新》", [[莱维又在练胸。他说今天“保守七十”，随后补充自己状态好时能到九十五。
+    Event("levi_gym_echo", "《今日重量口径更新》", [[莱维又在练胸。他说今天“保守一百二”，随后补充自己状态好时能到一百四五。
 腿部训练计划仍在等待复杂理由审批。]], {
         Choice("levi_echo_notice", "今天到底算多少？", "“不同统计口径。”", 3, { "friend", 1 }),
         Choice("levi_echo_form", "闭嘴、微笑、放空", "莱维说完了。世界仍在正常运行。", 1, nil, { "stress", -1 }),
@@ -465,6 +465,11 @@ end
 
 local TangBoEventData = require("data.TangBoEventData")
 for _, event in ipairs(TangBoEventData.Events) do
+    table.insert(Events, event)
+end
+
+local LuSiEventData = require("data.LuSiEventData")
+for _, event in ipairs(LuSiEventData.Events) do
     table.insert(Events, event)
 end
 

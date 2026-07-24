@@ -1155,6 +1155,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if not selected then
             return false
         end
+        if selected.relationshipRoute == "lover"
+            and StudentCareerSystem.IsHighSchoolStudent(state) then
+            print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
+            return false
+        end
         if selected.cost and selected.cost > 0 then
             if not EconomySystem.Spend(
                 state,

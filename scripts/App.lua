@@ -15,6 +15,7 @@ local StudentCareerData = require("data.StudentCareerData")
 local DebugTestSystem = require("simulation.DebugTestSystem")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local NpcData = require("data.NpcData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local App = {}
 
@@ -371,6 +372,9 @@ local function Render()
                 end
             end
             local isNpcRomance = selectedChoice and selectedChoice.relationshipRoute == "lover"
+            if isNpcRomance and StudentCareerSystem.IsHighSchoolStudent(state_) then
+                return false
+            end
             local romanceNpcId = isNpcRomance and ledger.responseEvent.npcIds
                 and ledger.responseEvent.npcIds[1] or nil
             if isNpcRomance and LifeBackgroundData.HasExistingPartner(
@@ -378,12 +382,25 @@ local function Render()
             ) and options.replaceExistingPartner ~= true then
                 return "confirmation_required"
             end
+            local replacedNpcId = isNpcRomance and options.replaceExistingPartner == true
+                and state_.lifeBackground and state_.lifeBackground.partnerType == "npc"
+                and state_.lifeBackground.partnerNpcId or nil
             if MonthEngine.ResolveMonth(state_, choiceId) then
                 if isNpcRomance and romanceNpcId then
                     local npc = NpcData.Get(romanceNpcId)
+                    local replacementText = replacedNpcId and NpcRelationshipService.RetireReplacedPartner(
+                        state_, replacedNpcId, npc and npc.name or "这个人"
+                    ) or nil
                     LifeBackgroundData.SetNpcPartner(
                         state_, romanceNpcId, npc and npc.name or "这个人"
                     )
+                    if replacementText and ledger then
+                        ledger.directResult = ledger.directResult or {}
+                        table.insert(ledger.directResult, replacementText)
+                        if ledger.eventResultSnapshot then
+                            ledger.eventResultSnapshot.resultText = ledger.directResult
+                        end
+                    end
                 end
                 SyncSceneObservationState()
                 Save()

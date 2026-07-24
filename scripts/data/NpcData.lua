@@ -1,7 +1,7 @@
 local NpcData = {}
 
 NpcData.Order = {
-    "tang_bo", "levi", "kun_kun", "a_ruo", "zhou_kai_dan",
+    "tang_bo", "levi", "lu_si", "kun_kun", "a_ruo", "zhou_kai_dan",
 }
 
 local GENERIC_STAGES = {
@@ -91,6 +91,37 @@ NpcData.Npcs = {
             { id = "levi_knew_it", text = "我当时就看出{subject}状态不对。只是当时没说。", weight = 10 },
             { id = "levi_health_zero", endReasons = { health_zero_continue_training = true }, text = "健康归零其实也能练，前提是……算了，{subject}已经试过了。", weight = 8 },
             { id = "levi_low_relation", maxRelationship = 30, text = "{subject}动作其实有问题。我本来准备下次讲。", weight = 5 },
+        },
+    },
+    lu_si = {
+        id = "lu_si", name = "露斯", number = "NPC-007", avatarText = "露",
+        gender = "female", genderLabel = "女",
+        identity = "互联网 UI 设计师", subtitle = "短发，纸包鸡，工作话题易燃",
+        schedule = "前期常在健身房，后期主要出现在网球场",
+        description = "白天根据产品意见修改页面，晚上曾经根据镜子意见修改自己。嘴毒，脾气火爆，后来开始把身体真正用在生活里。",
+        shortDescription = "互联网 UI 设计师，短发纸包鸡，嘴比社交礼仪先到现场。",
+        defaultStateText = "第一次见面时，她已经替你完成了立场判断。",
+        category = "gym", relationshipType = "unlocked",
+        romanceAvailable = true, friendshipAvailable = true,
+        personalityTags = { "短发", "纸包鸡", "嘴毒", "产品易燃", "网球搭档", "身体主权" },
+        profileFields = {
+            publicIdentity = { value = "互联网 UI 设计师", requiredAwareness = "INTRODUCED" },
+            schedule = { value = "健身房 / 网球场", requiredAwareness = "FAMILIAR" },
+            trainingIdentity = { value = "健美三分化转网球专项", requiredAwareness = "TRUSTED" },
+        },
+        homeLocations = { "gym", "commercial_gym", "tennis_court" },
+        relationshipStages = {
+            { id = "STRANGER", minTrust = -100, label = "陌生人" },
+            { id = "ACQUAINTED", minTrust = 15, minInteractions = 3, label = "认识的人" },
+            { id = "FAMILIAR", minTrust = 35, minInteractions = 7, label = "熟人" },
+            { id = "FRIEND", minTrust = 55, minInteractions = 11, label = "朋友" },
+            { id = "CLOSE", minTrust = 75, minInteractions = 15, label = "亲密" },
+            { id = "LOVER", minTrust = 80, requiredRelationshipResult = "LOVER", label = "恋人" },
+            { id = "BEST_FRIEND", minTrust = 80, requiredRelationshipResult = "BEST_FRIEND", label = "挚友" },
+        },
+        eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
+        endingComments = {
+            { id = "lusi_fallback", text = "我早就觉得{subject}这个人会把日子过成事故复盘。", weight = 6 },
         },
     },
     zhou_kai_dan = {

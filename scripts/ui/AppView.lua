@@ -181,7 +181,7 @@ local function NpcLinkedText(text, props, callbacks)
     local panel = UI.Panel {
         width = props.width or (props.flexGrow == nil and "100%" or nil),
         flexGrow = props.flexGrow,
-        flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
+        flexShrink = props.flexShrink == nil and 0 or props.flexShrink,
         minWidth = props.minWidth or 0,
         gap = props.lineGap or 1,
     }
@@ -193,7 +193,9 @@ local function NpcLinkedText(text, props, callbacks)
         end
         local maxChars = props.npcWrapChars or (fontSize <= 10 and 31 or (fontSize <= 12 and 25 or 21))
         local lineHeight = math.ceil(fontSize * (props.lineHeight or 1.35))
-        for _, line in ipairs(WrapInlineTokens(ParseInlineText(linked), maxChars)) do
+        local wrappedLines = WrapInlineTokens(ParseInlineText(linked), maxChars)
+        panel:SetMinHeight(#wrappedLines * lineHeight + math.max(0, #wrappedLines - 1) * (props.lineGap or 1))
+        for _, line in ipairs(wrappedLines) do
             local row = UI.Panel {
                 width = "100%", minHeight = lineHeight,
                 flexDirection = "row", alignItems = "center",
@@ -458,7 +460,14 @@ local function PrimaryAction(text, onClick, disabled)
     }
 end
 
-local function BuildNpcRomanceConfirmationModal(npcName, existingRelationship, onStay, onChoose)
+local function BuildNpcRomanceConfirmationModal(npcName, existingRelationship, existingNpcName, onStay, onChoose)
+    local question = existingNpcName
+        and ("要结束与" .. existingNpcName .. "的关系，选择与" .. npcName .. "在一起吗？")
+        or ("要抛弃那位素未谋面的另一半，选择与" .. npcName .. "在一起吗？")
+    local consequence = existingNpcName
+        and ("确认后，" .. existingNpcName .. "会永久退出你的日常遭遇与人物事件。生活背景会改为“与"
+            .. npcName .. "恋爱中”。系统负责改表，不负责替你收拾现场。")
+        or ("确认后，生活背景会改为“与" .. npcName .. "恋爱中”。系统不会替原来的伴侣发表意见。")
     local modal = UI.Modal {
         title = "关系确认",
         size = "sm",
@@ -475,13 +484,13 @@ local function BuildNpcRomanceConfirmationModal(npcName, existingRelationship, o
                 fontSize = 10,
                 fontColor = Theme.info,
             }),
-            Label("要抛弃那位素未谋面的另一半，选择与" .. npcName .. "在一起吗？", {
+            Label(question, {
                 fontSize = 12,
                 fontColor = Theme.text,
                 whiteSpace = "normal",
                 lineHeight = 1.35,
             }),
-            Label("确认后，生活背景会改为“与" .. npcName .. "恋爱中”。系统不会替原来的伴侣发表意见。", {
+            Label(consequence, {
                 fontSize = 10,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
@@ -906,7 +915,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
 
     for index, choice in ipairs(event.choices or {}) do
-        local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+        local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
+            and StudentCareerSystem.IsHighSchoolStudent(state)
+        local affordable = not highSchoolRomanceBlocked
+            and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
             width = 50,
@@ -945,6 +957,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             table.insert(choiceTextChildren, Label(choice.consequenceHint, {
                 width = "100%", fontSize = 9,
                 fontColor = affordable and (routeStyle and routeStyle.text or Theme.muted) or Theme.disabled,
+            }))
+        end
+        if highSchoolRomanceBlocked then
+            table.insert(choiceTextChildren, Label("高中生阶段暂不开放恋人分流", {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
             }))
         end
         row:AddChild(UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = choiceTextChildren })
@@ -1070,6 +1087,8 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         table.insert(content, NpcLinkedText(line, {
             fontSize = #content == 0 and 18 or 14,
             fontColor = #content == 0 and Theme.text or Theme.muted,
+            lineHeight = #content == 0 and 1.35 or 1.45,
+            lineGap = #content == 0 and 2 or 3,
             disableNpcLink = not canLinkNpc,
         }, callbacks))
         if canLinkNpc then
@@ -1080,6 +1099,10 @@ local function BuildResponseResultSection(state, ledger, callbacks)
                 end
             end
         end
+    end
+
+    if #result > 1 then
+        table.insert(content, UI.Panel { width = "100%", height = 4, flexShrink = 0 })
     end
 
     local function AppendStageChangeCards(changes)
@@ -1885,9 +1908,16 @@ function AppView.Build(state, callbacks)
         if npcId and LifeBackgroundData.HasExistingPartner(state.lifeBackground, npcId) then
             pendingRomanceChoiceId = choiceId
             local npc = NpcPresentationData.Get(state, npcId)
+            local existingPartnerNpcId = state.lifeBackground
+                and state.lifeBackground.partnerType == "npc"
+                and state.lifeBackground.partnerNpcId or nil
+            local existingPartner = existingPartnerNpcId
+                and NpcPresentationData.Get(state, existingPartnerNpcId) or nil
             romanceConfirmationModal = BuildNpcRomanceConfirmationModal(
                 npc and npc.name or "这个人",
                 LifeBackgroundData.RelationshipLabel(state.lifeBackground),
+                existingPartner and existingPartner.name
+                    or (existingPartnerNpcId and state.lifeBackground.partnerName or nil),
                 function()
                     pendingRomanceChoiceId = nil
                 end,

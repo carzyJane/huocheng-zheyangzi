@@ -46,6 +46,15 @@ local function InferStage(state)
     return "undergraduate"
 end
 
+function StudentCareerSystem.IsHighSchoolStudent(state)
+    if not state then return false end
+    if state.studentCareer and state.studentCareer.stage == "high_school" then return true end
+    local identity = state.identity or {}
+    local subtype = state.occupationSubtype or state.studentSubtype
+        or state.identitySubtype or identity.subtype
+    return subtype == "high_school_student"
+end
+
 local function UpdateStudentIdentity(state)
     local career = state.studentCareer
     if not career then return end

@@ -23,6 +23,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local LocationPresentationData = require("data.LocationPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
+local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
@@ -797,6 +798,12 @@ function StateConsistency.Run()
         "Levi's public profile must establish his inflated bench-press persona")
     assert(NpcData.Get("tang_bo").gender == "female",
         "Tang Bo must be configured as a woman")
+    local highSchoolRomanceState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "student", specializationId = "high_school_student" }
+    )
+    assert(StudentCareerSystem.IsHighSchoolStudent(highSchoolRomanceState),
+        "high-school players must be detected for NPC romance route blocking")
     local leviEvents = {}
     for _, event in ipairs(NpcEventData.Events) do leviEvents[event.id] = event end
     assert(leviEvents.levi_intro.body:find("刚才九十", 1, true)
@@ -816,6 +823,41 @@ function StateConsistency.Run()
     end
     assert(tangEventCount >= 24,
         "Tang Bo must have a complete staged event, branch, ending, and crossover line")
+    local medicineBallEvent = leviEvents.tang_lusi_medicine_ball
+    assert(medicineBallEvent and medicineBallEvent.type == "CROSS"
+        and medicineBallEvent.npcIds[1] == "tang_bo"
+        and medicineBallEvent.npcIds[2] == "lu_si"
+        and medicineBallEvent.awarenessReveals.lu_si == "SEEN"
+        and #medicineBallEvent.choices == 4,
+        "the medicine-ball event must introduce Lu Si through Tang Bo's crossover line")
+    assert(NpcData.Get("lu_si") and NpcData.Get("lu_si").gender == "female",
+        "Lu Si must have a reusable NPC profile after her crossover introduction")
+    local luSiEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^lusi_") then luSiEventCount = luSiEventCount + 1 end
+    end
+    assert(luSiEventCount >= 25,
+        "Lu Si must have a complete staged, route, and ending event line")
+    local officeLuSiState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    local officeLuSiIntro = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    assert(officeLuSiIntro and officeLuSiIntro.id == "lusi_office_intro",
+        "office workers must receive Lu Si's coworker introduction")
+    local tennisUnlockEvent = leviEvents.lusi_unlock_tennis
+    assert(tennisUnlockEvent, "Lu Si's tennis-court unlock event must exist")
+    local foundTennisUnlock, foundLocationUpdate = false, false
+    for _, effect in ipairs(tennisUnlockEvent.choices[1].effects) do
+        if effect.type == "UNLOCK_TRAINING_LOCATION" and effect.value == "tennis_court" then
+            foundTennisUnlock = true
+        end
+        if effect.type == "SET_NPC_LOCATIONS" and effect.npcId == "lu_si" then
+            foundLocationUpdate = true
+        end
+    end
+    assert(foundTennisUnlock, "Lu Si's route must unlock the actual tennis-court location")
+    assert(foundLocationUpdate, "Lu Si's tennis transition must update her active location pool")
     local tangRoute = leviEvents.tang_route
     assert(tangRoute and tangRoute.relationshipNode == true
         and tangRoute.choices[1].relationshipRoute == "mutual"
@@ -861,6 +903,18 @@ function StateConsistency.Run()
         "joining Levi three times must unlock the auxiliary title without choosing a relationship route")
     assert(NpcEventService.SelectIntroEvent(leviState, "levi", "gym") == nil,
         "Levi's introduction must only happen once")
+    local replacedPartnerState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local formerLevi = NpcRelationshipService.EnsureState(replacedPartnerState, "levi")
+    formerLevi.introCompleted = true
+    formerLevi.relationshipResult = "LOVER"
+    local breakupText = NpcRelationshipService.RetireReplacedPartner(
+        replacedPartnerState, "levi", "唐薄"
+    )
+    assert(breakupText and breakupText:find("刻意避开", 1, true)
+        and formerLevi.relationshipResult == "FORMER_LOVER"
+        and formerLevi.permanentlyGone == true
+        and not NpcEncounterService.CanAppear(replacedPartnerState, "levi", "gym"),
+        "replaced NPC lovers must permanently leave future scenes while retaining an archive record")
     local legacyLeviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     legacyLeviState.npcStateMigrationVersion = 3
     legacyLeviState.npcStates = {

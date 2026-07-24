@@ -292,6 +292,7 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
             BEST_FRIEND = "CLOSE",
             STRANGER = "INTRODUCED",
             FAMILIAR = "FAMILIAR",
+            FRIEND = "TRUSTED",
             ACQUAINTANCE = "TRUSTED",
             CLOSE = "CLOSE",
             PAST_REVEALED = "CLOSE",
@@ -491,6 +492,36 @@ function NpcRelationshipService.ResolveRelationshipResult(state, npcId, result)
     return true
 end
 
+function NpcRelationshipService.RetireReplacedPartner(state, npcId, newPartnerName)
+    local npc = NpcData.Get(npcId)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npc or not npcState or npcState.relationshipResult ~= "LOVER" then return nil end
+
+    local pronoun = npc.gender == "female" and "她" or "他"
+    local message = pronoun .. "为了不再见到你，刻意避开了你的日常生活路线。"
+        .. "你从此失去了一位曾经认真喜欢你、如今只想把你从生活里绕过去的人。"
+    if newPartnerName then
+        message = message .. "系统已把“恋人”一栏改填为" .. newPartnerName .. "，但没有替任何人处理善后。"
+    end
+
+    npcState.relationshipResult = "FORMER_LOVER"
+    npcState.permanentlyGone = true
+    npcState.temporarilyUnavailable = false
+    npcState.unavailableUntilMonth = nil
+    npcState.currentLocationIds = {}
+    npcState.pendingEvents = {}
+    npcState.currentState = message
+    npcState.revealedFlags.replaced_by_new_partner = true
+    NpcRelationshipService.AddSharedExperience(state, npcId, {
+        id = "relationship_replaced_partner",
+        type = "RELATIONSHIP",
+        text = "你选择了别人。" .. npc.name .. "从此刻意避开你的生活路线。",
+    })
+    NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+    print("[NpcRelationship] former lover permanently gone: " .. tostring(npcId))
+    return message
+end
+
 function NpcRelationshipService.IsRelevant(state, npcId)
     local npcState = state.npcStates and state.npcStates[npcId]
         or state.npcRelations and state.npcRelations[npcId]
@@ -523,6 +554,7 @@ NpcRelationshipService.setTrust = NpcRelationshipService.SetTrust
 NpcRelationshipService.changeAffinity = NpcRelationshipService.ChangeAffinity
 NpcRelationshipService.addCounter = NpcRelationshipService.AddCounter
 NpcRelationshipService.addSharedExperience = NpcRelationshipService.AddSharedExperience
+NpcRelationshipService.retireReplacedPartner = NpcRelationshipService.RetireReplacedPartner
 NpcRelationshipService.refreshRelationshipStage = NpcRelationshipService.RefreshRelationshipStage
 NpcRelationshipService.setNpcCurrentState = NpcRelationshipService.SetCurrentState
 NpcRelationshipService.markEventCompleted = NpcRelationshipService.MarkEventCompleted
