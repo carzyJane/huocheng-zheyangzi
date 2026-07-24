@@ -210,7 +210,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         npcStates = {},
         npcCompletedEvents = {},
-        npcStateMigrationVersion = 3,
+        npcStateMigrationVersion = 4,
         npcLifecycleLastAdvancedMonth = nil,
 
         currentLedger = nil,

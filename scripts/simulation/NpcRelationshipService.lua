@@ -42,6 +42,7 @@ local function DefaultState(npc)
         temporarilyUnavailable = false,
         permanentlyGone = false,
         revealedFlags = {},
+        affinities = { romance = 0, friend = 0 },
         encounterCountThisMonth = 0,
         encounterCountMonth = nil,
     }
@@ -126,11 +127,25 @@ function NpcRelationshipService.EnsureState(state, npcId)
     npcState.completedEvents = npcState.completedEvents or {}
     npcState.pendingEvents = npcState.pendingEvents or {}
     npcState.revealedFlags = npcState.revealedFlags or {}
+    npcState.affinities = npcState.affinities or {}
+    npcState.affinities.romance = Clamp(
+        npcState.affinities.romance or npcState.romanceAffinity or 0, 0, 100
+    )
+    npcState.affinities.friend = Clamp(
+        npcState.affinities.friend or npcState.friendAffinity or 0, 0, 100
+    )
+    npcState.romanceAffinity = nil
+    npcState.friendAffinity = nil
     if npcState.revealedRecord ~= nil then
         npcState.revealedFlags.revealedRecord = npcState.revealedRecord == true
         npcState.revealedRecord = nil
     end
     npcState.temporarilyUnavailable = npcState.temporarilyUnavailable == true
+    if npcState.temporarilyUnavailable and npcState.unavailableUntilMonth
+        and CurrentAbsoluteMonth(state) >= npcState.unavailableUntilMonth then
+        npcState.temporarilyUnavailable = false
+        npcState.unavailableUntilMonth = nil
+    end
     npcState.permanentlyGone = npcState.permanentlyGone == true
     return npcState
 end
@@ -147,14 +162,17 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 3 then
+    if state.npcStateMigrationVersion == 4 then
         return NpcRelationshipService.EnsureAll(state)
     end
     state.npcStates.lin_lan = nil
     state.npcStates.lin_wen = nil
-    state.npcCompletedEvents = {}
-    state.npcStateMigrationVersion = 3
-    return state.npcStates
+    local legacyLevi = state.npcStates.jiahao_laiwei
+    if legacyLevi and not state.npcStates.levi then state.npcStates.levi = legacyLevi end
+    state.npcStates.jiahao_laiwei = nil
+    state.npcCompletedEvents = state.npcCompletedEvents or {}
+    state.npcStateMigrationVersion = 4
+    return NpcRelationshipService.EnsureAll(state)
 end
 
 function NpcRelationshipService.AwarenessAtLeast(npcState, requiredStage)
@@ -221,12 +239,27 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
             ACQUAINTED = "FAMILIAR",
             TRUSTED = "TRUSTED",
             BEST_FRIEND = "CLOSE",
+            STRANGER = "INTRODUCED",
+            FAMILIAR = "FAMILIAR",
+            ACQUAINTANCE = "TRUSTED",
+            CLOSE = "CLOSE",
+            PAST_REVEALED = "CLOSE",
+            LOVER = "CLOSE",
         }
         NpcRelationshipService.SetAwareness(
             state, npcId, awarenessForStage[npcState.stage] or "INTRODUCED"
         )
     end
     return npcState.stage
+end
+
+function NpcRelationshipService.ChangeAffinity(state, npcId, key, delta)
+    if key ~= "romance" and key ~= "friend" then return 0 end
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState then return 0 end
+    local before = npcState.affinities[key] or 0
+    npcState.affinities[key] = Clamp(before + (delta or 0), 0, 100)
+    return npcState.affinities[key] - before
 end
 
 function NpcRelationshipService.ChangeTrust(state, npcId, delta)
@@ -236,6 +269,14 @@ function NpcRelationshipService.ChangeTrust(state, npcId, delta)
     npcState.trust = Clamp(before + (delta or 0), -100, 100)
     NpcRelationshipService.RefreshRelationshipStage(state, npcId)
     return npcState.trust - before
+end
+
+function NpcRelationshipService.SetTrust(state, npcId, value)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState then return 0 end
+    npcState.trust = Clamp(value or npcState.trust, -100, 100)
+    NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+    return npcState.trust
 end
 
 function NpcRelationshipService.AddSharedExperience(state, npcId, experience)
@@ -337,6 +378,11 @@ function NpcRelationshipService.SetAvailability(state, npcId, options)
     options = options or {}
     if options.temporarilyUnavailable ~= nil then
         npcState.temporarilyUnavailable = options.temporarilyUnavailable == true
+        if npcState.temporarilyUnavailable and (options.unavailableMonths or 0) > 0 then
+            npcState.unavailableUntilMonth = CurrentAbsoluteMonth(state) + options.unavailableMonths
+        elseif not npcState.temporarilyUnavailable then
+            npcState.unavailableUntilMonth = nil
+        end
     end
     if options.permanentlyGone ~= nil then
         npcState.permanentlyGone = options.permanentlyGone == true
@@ -400,6 +446,8 @@ NpcRelationshipService.ensureNpcState = NpcRelationshipService.EnsureState
 NpcRelationshipService.recordEncounter = NpcRelationshipService.RecordEncounter
 NpcRelationshipService.recordInteraction = NpcRelationshipService.RecordInteraction
 NpcRelationshipService.changeTrust = NpcRelationshipService.ChangeTrust
+NpcRelationshipService.setTrust = NpcRelationshipService.SetTrust
+NpcRelationshipService.changeAffinity = NpcRelationshipService.ChangeAffinity
 NpcRelationshipService.addSharedExperience = NpcRelationshipService.AddSharedExperience
 NpcRelationshipService.refreshRelationshipStage = NpcRelationshipService.RefreshRelationshipStage
 NpcRelationshipService.setNpcCurrentState = NpcRelationshipService.SetCurrentState

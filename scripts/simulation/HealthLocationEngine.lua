@@ -861,7 +861,7 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
 
     local trustBefore = npcState.trust
     EffectExecutor.ApplyAll(selected.effects, state, ledger, "npc_intro:" .. eventId .. ":" .. choiceId)
-    NpcEventService.ResolveEvent(state, event)
+    NpcEventService.ResolveEvent(state, event, selected)
     ledger.npcEncounterResult = {
         intensity = "FORMAL",
         npcIds = event.npcIds or {},

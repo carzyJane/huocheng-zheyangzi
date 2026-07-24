@@ -23,6 +23,10 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         end
     elseif effect.type == "ADD_SHARED_EXPERIENCE" then
         NpcRelationshipService.AddSharedExperience(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_NPC_TRUST" then
+        NpcRelationshipService.SetTrust(state, effect.npcId, effect.value)
+    elseif effect.type == "ADD_NPC_AFFINITY" then
+        NpcRelationshipService.ChangeAffinity(state, effect.npcId, effect.key, effect.value)
     elseif effect.type == "SET_RELATIONSHIP_RESULT" then
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE" then

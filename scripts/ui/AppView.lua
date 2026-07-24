@@ -175,6 +175,15 @@ local function EventTypeTag(icon, text, color)
 end
 
 local function EventTypeTags(event)
+    if event.eventBadge then
+        local icon, text = event.eventBadge:match("^(%S+)%s+(.+)$")
+        if icon and text then
+            return UI.Panel {
+                flexShrink = 0, flexDirection = "row", alignItems = "center", gap = 5,
+                children = { EventTypeTag(icon, text, { 180, 122, 42, 255 }) },
+            }
+        end
+    end
     local source = EventSourceForDisplay(event)
     local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
     local children = { EventTypeTag(config.icon, config.text, config.color) }

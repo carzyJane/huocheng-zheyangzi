@@ -25,6 +25,7 @@ local function ConditionsMet(state, event)
     end
     if conditions.discoveredNpc and not npcState.discovered then return false end
     if npcState.trust < (conditions.minTrust or -100) then return false end
+    if conditions.maxTrust and npcState.trust > conditions.maxTrust then return false end
     if npcState.storyStage < (conditions.minStoryStage or 0) then return false end
     if conditions.requiredCurrentState and npcState.currentState ~= conditions.requiredCurrentState then return false end
     if conditions.requiredRelationshipResult
@@ -160,7 +161,9 @@ function NpcEventService.SelectMonthlyEvent(state, locationId)
         return (a.priority or 0) > (b.priority or 0)
     end)
     if introductions[1] then return introductions[1] end
-    return NpcEventService.SelectStoryEvent(state, locationId)
+    local story = NpcEventService.SelectStoryEvent(state, locationId)
+    if story then return story end
+    return NpcEventService.SelectLocationEvent(state, locationId, { allowMajor = false })
 end
 
 function NpcEventService.SelectLocationEvent(state, locationId, options)
@@ -204,10 +207,11 @@ function NpcEventService.SelectIntroEvent(state, npcId, locationId)
     return nil
 end
 
-function NpcEventService.ResolveEvent(state, event)
+function NpcEventService.ResolveEvent(state, event, choice)
     if not event or not event.npcIds then return end
     state.npcCompletedEvents = state.npcCompletedEvents or {}
-    if not event.repeatable then state.npcCompletedEvents[event.id] = true end
+    local deferCompletion = choice and choice.deferEventCompletion == true
+    if not event.repeatable and not deferCompletion then state.npcCompletedEvents[event.id] = true end
     for _, npcId in ipairs(event.npcIds) do
         if event.type == "INTRO" then
             NpcRelationshipService.CompleteIntroduction(state, npcId)
@@ -215,7 +219,7 @@ function NpcEventService.ResolveEvent(state, event)
         local npcState = NpcRelationshipService.RecordInteraction(state, npcId, {
             count = 1, checkEventUnlocks = false,
         })
-        if not event.repeatable then
+        if not event.repeatable and not deferCompletion then
             NpcRelationshipService.MarkEventCompleted(state, npcId, event.id, event.storyStage)
         end
         if npcState then

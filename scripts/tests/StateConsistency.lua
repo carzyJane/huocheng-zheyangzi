@@ -22,6 +22,8 @@ local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
 local LocationPresentationData = require("data.LocationPresentationData")
 local NpcData = require("data.NpcData")
+local NpcEventService = require("simulation.NpcEventService")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
@@ -785,8 +787,34 @@ function StateConsistency.Run()
         assert(CareerEventEngine.Select(roleState, 1, 1).polarity == "正面")
         assert(CareerEventEngine.Select(roleState, 100, 1).polarity == "负面")
     end
-    assert(#NpcEventData.Events == 0,
-        "NPC story events must remain disabled until new content is introduced")
+    assert(#NpcEventData.Events >= 20, "Levi must have a complete staged NPC event line")
+    assert(NpcData.Get("levi") and NpcData.Get("levi").name == "莱维")
+    assert(NpcData.Get("jiahao_laiwei") == nil, "the obsolete public Jiahao-Levi identity must be removed")
+    assert(NpcData.Get("levi").description:find("嘉豪", 1, true) == nil,
+        "Levi's public profile must not reveal his real name")
+    local leviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    leviState.time.absoluteMonth = 1
+    leviState.time.month = 1
+    local leviIntro = NpcEventService.SelectMonthlyEvent(leviState, "gym")
+    assert(leviIntro and leviIntro.id == "levi_intro", "Levi's introduction must lead the gym NPC pool")
+    EffectExecutor.ApplyAll(leviIntro.choices[1].effects, leviState, NewLedger(), "test:levi_intro")
+    NpcEventService.ResolveEvent(leviState, leviIntro, leviIntro.choices[1])
+    local leviRelation = NpcRelationshipService.GetState(leviState, "levi")
+    assert(leviRelation.introCompleted and leviRelation.trust == 5)
+    assert(leviRelation.affinities.friend == 1 and leviRelation.affinities.romance == 0)
+    assert(NpcEventService.SelectIntroEvent(leviState, "levi", "gym") == nil,
+        "Levi's introduction must only happen once")
+    local legacyLeviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyLeviState.npcStateMigrationVersion = 3
+    legacyLeviState.npcStates = {
+        jiahao_laiwei = { trust = 27, interactionCount = 3, sharedExperiences = {} },
+    }
+    legacyLeviState.npcRelations = legacyLeviState.npcStates
+    NpcRelationshipService.MigrateLegacyState(legacyLeviState)
+    assert(legacyLeviState.npcStates.jiahao_laiwei == nil
+        and legacyLeviState.npcStates.levi.trust == 27
+        and legacyLeviState.npcStateMigrationVersion == 4,
+        "legacy Jiahao-Levi progress must migrate to the hidden-name Levi profile")
     assert(NpcData.Get("lin_wen") == nil,
         "Lin Wen must not remain in the active NPC registry")
     assert(Definitions.FixedEvents == nil,
@@ -1186,7 +1214,7 @@ function StateConsistency.Run()
         "overlapping fatal risks must follow health, energy, stress, injury priority")
     local crowdedGameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     for index, npcId in ipairs({
-        "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
+        "tang_bo", "levi", "kun_kun", "a_ruo", "zhou_kai_dan",
     }) do
         crowdedGameOverState.npcRelations[npcId] = {
             trust = index * 10, interactionCount = index, sharedExperiences = {},

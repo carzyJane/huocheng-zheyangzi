@@ -95,6 +95,9 @@ local function CopyEvent(event)
         canDefer = event.canDefer,
         storyStage = event.storyStage,
         revealedFlags = event.revealedFlags,
+        eventBadge = event.eventBadge,
+        eventCategory = event.eventCategory,
+        eventNpcId = event.eventNpcId,
     }
 end
 
@@ -1193,7 +1196,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         if ledger.responseEvent.category == "npc" then
-            NpcEventService.ResolveEvent(state, ledger.responseEvent)
+            NpcEventService.ResolveEvent(state, ledger.responseEvent, selected)
             for _, locationId in ipairs(ledger.responseEvent.locationIds or {}) do
                 if locationId == "gym" or locationId == "commercial_gym" then
                     ledger.npcGymVisitRequired = true
