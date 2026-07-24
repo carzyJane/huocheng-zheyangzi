@@ -29,6 +29,137 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function CoverHeader(state, callbacks)
+    return UI.Panel {
+        width = "100%",
+        height = 96,
+        flexShrink = 0,
+        position = "relative",
+        overflow = "hidden",
+        paddingLeft = 14,
+        paddingTop = 12,
+        paddingRight = 14,
+        paddingBottom = 10,
+        backgroundColor = Theme.surface,
+        borderBottomWidth = 2,
+        borderBottomColor = Theme.accent,
+        borderRadius = 0,
+        children = {
+            UI.Panel {
+                position = "absolute",
+                right = 28,
+                bottom = 0,
+                width = "62%",
+                height = "85%",
+                opacity = 0.65,
+                backgroundImage = "image/ui/header-city.png",
+                backgroundFit = "contain",
+                pointerEvents = "none",
+            },
+            UI.Panel {
+                position = "absolute",
+                left = 14,
+                top = 12,
+                width = "62%",
+                gap = 6,
+                pointerEvents = "none",
+                children = {
+                    Label(GameMeta.Name, {
+                        width = "100%",
+                        fontSize = 21,
+                        fontWeight = "bold",
+                        lineHeight = 1.1,
+                        letterSpacing = 1,
+                        fontColor = Theme.text,
+                        maxLines = 1,
+                    }),
+                    Label("人生负责施压，身体负责留下证据", {
+                        width = "100%",
+                        fontSize = 9,
+                        lineHeight = 1.4,
+                        fontColor = Theme.muted,
+                        opacity = 0.78,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                        maxLines = 2,
+                    }),
+                },
+            },
+            UI.Panel {
+                position = "absolute",
+                right = 12,
+                top = 10,
+                minHeight = 22,
+                paddingHorizontal = 7,
+                paddingVertical = 3,
+                justifyContent = "center",
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 0,
+                backgroundColor = Theme.backgroundSecondary,
+                cursor = callbacks and callbacks.onOpenTestConsole and "pointer" or "default",
+                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                children = {
+                    Label("[测试]", {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                        verticalAlign = "middle",
+                    }),
+                },
+            },
+            UI.Panel {
+                position = "absolute",
+                right = 12,
+                bottom = 8,
+                alignItems = "center",
+                gap = 1,
+                children = {
+                    MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                        fontSize = 15,
+                        iconSize = 15,
+                        gap = 4,
+                        fontColor = Theme.accentDark,
+                    }),
+                    Label("活钱", {
+                        fontSize = 8,
+                        fontColor = Theme.text,
+                        textAlign = "center",
+                    }),
+                },
+            },
+        },
+    }
+end
+
+local function CompactHeader(state, callbacks)
+    return UI.Panel {
+        width = "100%",
+        height = 32,
+        flexDirection = "row",
+        alignItems = "center",
+        paddingHorizontal = 11,
+        children = {
+            Label(GameMeta.Name, {
+                flexGrow = 1, minWidth = 0, maxLines = 1,
+                fontSize = 11, fontColor = Theme.text,
+            }),
+            MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                fontSize = 10, iconSize = 14,
+                fontColor = Theme.accentDark,
+            }),
+            UI.Panel {
+                height = 28,
+                paddingLeft = 10,
+                justifyContent = "center",
+                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                children = {
+                    Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                },
+            },
+        },
+    }
+end
+
 function LocationChrome.LocationTopBar(state, callbacks)
     if IsForcedCareerPage(state) then
         return UI.Panel {
@@ -59,32 +190,9 @@ function LocationChrome.LocationTopBar(state, callbacks)
         }
     end
     local topChildren = {
-        UI.Panel {
-            width = "100%",
-            height = 32,
-            flexDirection = "row",
-            alignItems = "center",
-            paddingHorizontal = 11,
-            children = {
-                Label(GameMeta.Name, {
-                    flexGrow = 1, minWidth = 0, maxLines = 1,
-                    fontSize = 11, fontColor = Theme.text,
-                }),
-                MoneyDisplay.Amount(EconomySystem.Balance(state), {
-                    fontSize = 10, iconSize = 14,
-                    fontColor = Theme.accentDark,
-                }),
-                UI.Panel {
-                    height = 28,
-                    paddingLeft = 10,
-                    justifyContent = "center",
-                    onClick = callbacks and callbacks.onOpenTestConsole or nil,
-                    children = {
-                        Label("测试", { fontSize = 10, fontColor = Theme.muted }),
-                    },
-                },
-            },
-        },
+        state.currentPage == "MONTH"
+            and CoverHeader(state, callbacks)
+            or CompactHeader(state, callbacks),
     }
     if state.currentPage == "MONTH" then
         table.insert(topChildren, UI.Panel {
