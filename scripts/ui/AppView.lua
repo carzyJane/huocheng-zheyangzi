@@ -444,11 +444,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         pointerEvents = "none",
     }
     local characterLayer = SceneLayer(scene.assets.character)
-    local layerRefs = {
-        character = characterLayer,
-        equipment = equipmentLayer,
-        window = windowLayer,
-    }
 
     local children = {
         windowLayer,
@@ -555,21 +550,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
             children = { narration },
         })
     end
-    local function FlashLayer(layer, remaining)
-        if not layer or remaining <= 0 then return end
-        layer:Animate({
-            keyframes = {
-                [0] = { opacity = 1 },
-                [0.5] = { opacity = 0.55 },
-                [1] = { opacity = 1 },
-            },
-            duration = 0.6,
-            fillMode = "forwards",
-            onComplete = function() FlashLayer(layer, remaining - 1) end,
-        })
-    end
-    if guideActive then FlashLayer(layerRefs[tutorialStep.hotspot], 2) end
-
     return UI.Panel {
         width = "100%",
         aspectRatio = 780 / 300,
@@ -1492,10 +1472,31 @@ function AppView.Build(state, callbacks)
     local pageChildren = nil
     local pageOverlay = nil
     local forcedCareerPage = FORCED_CAREER_PHASES[state.phase] == true
-    local debugTestModal = DebugTestPanel.Build(state, callbacks)
-    local hospitalModal = BodyAnomalyPanel.BuildModal(callbacks)
+    local lazyOverlayHost = UI.Panel {
+        position = "absolute",
+        left = 0, right = 0, top = 0, bottom = 0,
+        pointerEvents = "box-none",
+    }
+    local debugTestModal = nil
+    local hospitalModal = nil
+    local function OpenDebugTestModal()
+        if not debugTestModal then
+            debugTestModal = DebugTestPanel.Build(state, callbacks)
+            lazyOverlayHost:AddChild(debugTestModal)
+            UI.MarkLayoutDirty()
+        end
+        debugTestModal:Open()
+    end
+    local function OpenHospitalModal()
+        if not hospitalModal then
+            hospitalModal = BodyAnomalyPanel.BuildModal(callbacks)
+            lazyOverlayHost:AddChild(hospitalModal)
+            UI.MarkLayoutDirty()
+        end
+        hospitalModal:Open()
+    end
     local function BuildAnomalySummary()
-        return BodyAnomalyPanel.BuildSummary(state, function() hospitalModal:Open() end)
+        return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
     end
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
@@ -1506,13 +1507,12 @@ function AppView.Build(state, callbacks)
             position = "absolute",
             left = 0, right = 0, top = 0, bottom = 0,
             pointerEvents = "box-none",
-            children = { hospitalModal, economyOverlay },
+            children = { economyOverlay },
         }
     elseif state.currentPage == "LOCATIONS" then
         pageChildren, pageOverlay = LocationPage.Build(state, callbacks)
     elseif state.currentPage == "PROFILE" then
         pageChildren = BuildProfilePage(state, callbacks, BuildAnomalySummary)
-        pageOverlay = hospitalModal
     else
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
         pageChildren = BuildMonthPage(state, callbacks, BuildAnomalySummary, economyActions)
@@ -1520,7 +1520,7 @@ function AppView.Build(state, callbacks)
             position = "absolute",
             left = 0, right = 0, top = 0, bottom = 0,
             pointerEvents = "box-none",
-            children = { hospitalModal, economyOverlay },
+            children = { economyOverlay },
         }
     end
     if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER"
@@ -1548,7 +1548,7 @@ function AppView.Build(state, callbacks)
     local overlayChildren = {}
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
-    table.insert(overlayChildren, debugTestModal)
+    table.insert(overlayChildren, lazyOverlayHost)
 
     return UI.Panel {
         width = "100%",
@@ -1581,7 +1581,7 @@ function AppView.Build(state, callbacks)
                         borderRadius = 0,
                         children = {
                             LocationChrome.LocationTopBar(state, {
-                                onOpenTestConsole = function() debugTestModal:Open() end,
+                                onOpenTestConsole = OpenDebugTestModal,
                             }),
                             UI.ScrollView {
                                 width = "100%",

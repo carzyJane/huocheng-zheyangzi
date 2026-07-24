@@ -76,6 +76,11 @@ function EconomyPanel.Build(state, callbacks)
     local balanceLabels = {}
     local vendingModal = nil
     local storeModal = nil
+    local modalHost = UI.Panel {
+        position = "absolute",
+        left = 0, right = 0, top = 0, bottom = 0,
+        pointerEvents = "box-none",
+    }
     local vendingList = UI.Panel { width = "100%", gap = 8 }
     local storeList = UI.Panel { width = "100%", gap = 8 }
     local vendingMessage = Label("每月最多购买一件。买完直接进身体，不进背包。", {
@@ -158,86 +163,78 @@ function EconomyPanel.Build(state, callbacks)
         end
     end
 
-    local vendingScroll = UI.ScrollView {
-        width = "100%",
-        height = 360,
-        scrollY = true,
-        showScrollbar = false,
-        children = { vendingList },
-    }
-    vendingModal = UI.Modal {
-        title = "自动贩卖机",
-        size = "md",
-        isOpen = false,
-        closeOnOverlay = true,
-        closeOnEscape = true,
-        showCloseButton = true,
-        borderRadius = 0,
-        contentPadding = { 16, 18, 14, 18 },
-        contentGap = 9,
-        onClose = function() callbacks.onRefresh() end,
-        children = {
-            UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center",
-                children = {
-                    Label("今天怎么办", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
-                    AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
-                },
-            },
-            vendingMessage,
-            vendingScroll,
-        },
-    }
-
-    local tabRow = UI.Panel { width = "100%", flexDirection = "row", gap = 6 }
-    for _, category in ipairs({ "TRAINING", "MAINTENANCE" }) do
-        local button = UI.Button {
-            text = category == "TRAINING" and "训练装备" or "身体维护",
-            flexGrow = 1,
-            height = 34,
-            fontSize = 10,
-            borderWidth = 1,
-            borderRadius = 0,
-            onClick = function()
-                activeCategory = category
-                RefreshTabs()
-                RefreshStore()
-            end,
+    local function EnsureVendingModal()
+        if vendingModal then return vendingModal end
+        local vendingScroll = UI.ScrollView {
+            width = "100%", height = 360, scrollY = true,
+            showScrollbar = false, children = { vendingList },
         }
-        tabRefs[category] = button
-        tabRow:AddChild(button)
-    end
-    local storeScroll = UI.ScrollView {
-        width = "100%",
-        height = 330,
-        scrollY = true,
-        showScrollbar = false,
-        children = { storeList },
-    }
-    storeModal = UI.Modal {
-        title = "身体自救商店",
-        size = "md",
-        isOpen = false,
-        closeOnOverlay = true,
-        closeOnEscape = true,
-        showCloseButton = true,
-        borderRadius = 0,
-        contentPadding = { 16, 18, 14, 18 },
-        contentGap = 9,
-        onClose = function() callbacks.onRefresh() end,
-        children = {
-            UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center",
-                children = {
-                    Label("以后可能少遭一点罪", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
-                    AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+        vendingModal = UI.Modal {
+            title = "自动贩卖机", size = "md", isOpen = false,
+            closeOnOverlay = true, closeOnEscape = true, showCloseButton = true,
+            borderRadius = 0, contentPadding = { 16, 18, 14, 18 }, contentGap = 9,
+            onClose = function() callbacks.onRefresh() end,
+            children = {
+                UI.Panel {
+                    width = "100%", flexDirection = "row", alignItems = "center",
+                    children = {
+                        Label("今天怎么办", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
+                        AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+                    },
                 },
+                vendingMessage,
+                vendingScroll,
             },
-            storeMessage,
-            tabRow,
-            storeScroll,
-        },
-    }
+        }
+        modalHost:AddChild(vendingModal)
+        UI.MarkLayoutDirty()
+        return vendingModal
+    end
+
+    local function EnsureStoreModal()
+        if storeModal then return storeModal end
+        local tabRow = UI.Panel { width = "100%", flexDirection = "row", gap = 6 }
+        for _, category in ipairs({ "TRAINING", "MAINTENANCE" }) do
+            local selectedCategory = category
+            local button = UI.Button {
+                text = selectedCategory == "TRAINING" and "训练装备" or "身体维护",
+                flexGrow = 1, height = 34, fontSize = 10,
+                borderWidth = 1, borderRadius = 0,
+                onClick = function()
+                    activeCategory = selectedCategory
+                    RefreshTabs()
+                    RefreshStore()
+                end,
+            }
+            tabRefs[selectedCategory] = button
+            tabRow:AddChild(button)
+        end
+        local storeScroll = UI.ScrollView {
+            width = "100%", height = 330, scrollY = true,
+            showScrollbar = false, children = { storeList },
+        }
+        storeModal = UI.Modal {
+            title = "身体自救商店", size = "md", isOpen = false,
+            closeOnOverlay = true, closeOnEscape = true, showCloseButton = true,
+            borderRadius = 0, contentPadding = { 16, 18, 14, 18 }, contentGap = 9,
+            onClose = function() callbacks.onRefresh() end,
+            children = {
+                UI.Panel {
+                    width = "100%", flexDirection = "row", alignItems = "center",
+                    children = {
+                        Label("以后可能少遭一点罪", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
+                        AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+                    },
+                },
+                storeMessage,
+                tabRow,
+                storeScroll,
+            },
+        }
+        modalHost:AddChild(storeModal)
+        UI.MarkLayoutDirty()
+        return storeModal
+    end
 
     local balance = EconomySystem.Balance(state)
     local vendingAffordable = false
@@ -269,6 +266,7 @@ function EconomyPanel.Build(state, callbacks)
             statusColor = vendingStatus == "活钱不足" and Theme.disabled or nil,
             statusBackground = vendingStatus == "活钱不足" and Theme.surfaceMuted or nil,
             onClick = function()
+                EnsureVendingModal()
                 RefreshVending()
                 vendingModal:Open()
             end,
@@ -281,6 +279,7 @@ function EconomyPanel.Build(state, callbacks)
             statusColor = storeStatus and Theme.disabled or nil,
             statusBackground = storeStatus and Theme.surfaceMuted or nil,
             onClick = function()
+                EnsureStoreModal()
                 RefreshTabs()
                 RefreshStore()
                 storeModal:Open()
@@ -313,27 +312,24 @@ function EconomyPanel.Build(state, callbacks)
         table.insert(extraChildren, equipmentMessage)
     end
 
-    RefreshTabs()
-    RefreshVending()
-    RefreshStore()
+    -- Product cards are intentionally populated only when a shop is opened.
+    -- Building both hidden inventories on every main-page render caused a large
+    -- invisible widget tree to be laid out and updated every frame.
 
     local entryPanel = SpendingComponents.SpendingSection {
         balanceLabel = AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
         entries = spendingEntries,
         extraChildren = extraChildren,
     }
-    local overlay = UI.Panel {
-        position = "absolute",
-        left = 0, right = 0, top = 0, bottom = 0,
-        pointerEvents = "box-none",
-        children = { vendingModal, storeModal },
-    }
+    local overlay = modalHost
     local actions = {
         openVending = function()
+            EnsureVendingModal()
             RefreshVending()
             vendingModal:Open()
         end,
         openStore = function()
+            EnsureStoreModal()
             RefreshTabs()
             RefreshStore()
             storeModal:Open()
