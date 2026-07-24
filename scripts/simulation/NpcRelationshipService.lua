@@ -43,6 +43,7 @@ local function DefaultState(npc)
         permanentlyGone = false,
         revealedFlags = {},
         affinities = { romance = 0, friend = 0 },
+        counters = {},
         encounterCountThisMonth = 0,
         encounterCountMonth = nil,
     }
@@ -134,6 +135,10 @@ function NpcRelationshipService.EnsureState(state, npcId)
     npcState.affinities.friend = Clamp(
         npcState.affinities.friend or npcState.friendAffinity or 0, 0, 100
     )
+    npcState.counters = npcState.counters or {}
+    npcState.counters.leviization = npcState.counters.leviization
+        or npcState.leviizationCount or 0
+    npcState.leviizationCount = npcState.counters.leviization
     npcState.romanceAffinity = nil
     npcState.friendAffinity = nil
     if npcState.revealedRecord ~= nil then
@@ -260,6 +265,28 @@ function NpcRelationshipService.ChangeAffinity(state, npcId, key, delta)
     local before = npcState.affinities[key] or 0
     npcState.affinities[key] = Clamp(before + (delta or 0), 0, 100)
     return npcState.affinities[key] - before
+end
+
+function NpcRelationshipService.AddCounter(state, npcId, key, delta)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState or not key then return 0 end
+    local before = npcState.counters[key] or 0
+    local after = math.max(0, before + (delta or 1))
+    npcState.counters[key] = after
+    if key == "leviization" then npcState.leviizationCount = after end
+    if npcId == "levi" and key == "leviization" then
+        if before < 3 and after >= 3 then
+            npcState.revealedFlags.auxiliary_levi_title = true
+            NpcRelationshipService.AddSharedExperience(state, npcId, {
+                id = "levi_auxiliary_title", type = "RELATIONSHIP", text = "称号：编外莱维",
+            })
+            npcState.currentState = "“你现在已经掌握基本精神了。”"
+        elseif before < 5 and after >= 5 then
+            npcState.revealedFlags.levi_second_shout = true
+            npcState.currentState = "“以后我喊第一声，你接第二声。”"
+        end
+    end
+    return after
 end
 
 function NpcRelationshipService.ChangeTrust(state, npcId, delta)
@@ -448,6 +475,7 @@ NpcRelationshipService.recordInteraction = NpcRelationshipService.RecordInteract
 NpcRelationshipService.changeTrust = NpcRelationshipService.ChangeTrust
 NpcRelationshipService.setTrust = NpcRelationshipService.SetTrust
 NpcRelationshipService.changeAffinity = NpcRelationshipService.ChangeAffinity
+NpcRelationshipService.addCounter = NpcRelationshipService.AddCounter
 NpcRelationshipService.addSharedExperience = NpcRelationshipService.AddSharedExperience
 NpcRelationshipService.refreshRelationshipStage = NpcRelationshipService.RefreshRelationshipStage
 NpcRelationshipService.setNpcCurrentState = NpcRelationshipService.SetCurrentState

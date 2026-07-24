@@ -27,6 +27,8 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         NpcRelationshipService.SetTrust(state, effect.npcId, effect.value)
     elseif effect.type == "ADD_NPC_AFFINITY" then
         NpcRelationshipService.ChangeAffinity(state, effect.npcId, effect.key, effect.value)
+    elseif effect.type == "ADD_NPC_COUNTER" then
+        NpcRelationshipService.AddCounter(state, effect.npcId, effect.key, effect.value)
     elseif effect.type == "SET_RELATIONSHIP_RESULT" then
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE" then

@@ -38,14 +38,17 @@ NpcData.Npcs = {
     },
     levi = {
         id = "levi", name = "莱维", displayName = "莱维", number = "NPC-004", avatarText = "莱",
-        identity = "健身房常客", subtitle = "健身房自带音响", schedule = "随训练月份出现",
-        description = "健身房里最难假装没看见的人。",
-        shortDescription = "健身房自带音响",
+        identity = "健身房常客", subtitle = "胸有大志，腿无下文", schedule = "随训练月份出现",
+        description = "胸有大志，腿无下文。实际推七十，开口就是九十。",
+        shortDescription = "胸有大志，腿无下文。实际推七十，开口就是九十。",
         defaultStateText = "正在确认整个力量区有没有注意到他。",
         realName = "嘉豪", realNameHidden = true,
         category = "gym", relationshipType = "unlocked",
         romanceAvailable = true, friendshipAvailable = true,
-        personalityTags = { "高调", "渴望关注", "热心", "嘴硬", "爱表现", "观察力强" },
+        personalityTags = {
+            "纸包鸡", "胸部信徒", "重量播报员", "水平膨胀", "腿日逃犯",
+            "渴望关注", "小美雷达", "热心", "嘴硬",
+        },
         catchphrases = {
             "莱维！莱维！莱维！", "尽吾志而不可以至，无悔也！",
             "刚才那组状态一般。", "我不是在看点赞，我在监测平台流量。",
@@ -54,7 +57,8 @@ NpcData.Npcs = {
         relationshipStages = {
             { id = "STRANGER", minTrust = -100, label = "陌生人" },
             { id = "FAMILIAR", minTrust = 20, label = "眼熟" },
-            { id = "ACQUAINTANCE", minTrust = 40, label = "熟人" },
+            { id = "ACQUAINTANCE", minTrust = 40, label = "熟人",
+                stateText = "他练胸时像在竞选。练腿时像在请病假。" },
             { id = "CLOSE", minTrust = 60, label = "亲近" },
             { id = "PAST_REVEALED", minTrust = 75, requiredEvents = { "levi_past_name" }, label = "揭露过往" },
             { id = "LOVER", minTrust = 80, requiredRelationshipResult = "LOVER", label = "恋人" },

@@ -45,34 +45,99 @@ local function Label(text, props)
 end
 
 local NPC_LINKS = NpcPresentationData.LinkEntries()
-local function DecorateNpcLinks(text)
-    local content = text or ""
-    for _, npc in ipairs(NPC_LINKS) do
-        content = content:gsub(npc.name, '<link url="npc:' .. npc.id .. '">' .. npc.name .. '</link>')
+
+local function DispatchTextLink(url, callbacks)
+    local npcId = url and url:match("^npc:(.+)$")
+    if npcId and callbacks and callbacks.onOpenNpc then
+        callbacks.onOpenNpc(npcId)
+        return
     end
-    return content
+    if url == "profile:body-anomalies" and callbacks then
+        if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
+        if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
+    end
 end
+
+local function ParseLinkedText(text)
+    local content = text or ""
+    local links, added = {}, {}
+    local function AddLink(url, label)
+        if not added[url] then
+            table.insert(links, { url = url, label = label })
+            added[url] = true
+        end
+        return label
+    end
+    content = content:gsub('<br><link url="([^"]+)">([^<]+)</link>', function(url, label)
+        AddLink(url, label)
+        return "\n"
+    end)
+    content = content:gsub('<link url="([^"]+)">([^<]+)</link>', function(url, label)
+        AddLink(url, label)
+        return label
+    end)
+    content = content:gsub("\n+$", "")
+    for _, npc in ipairs(NPC_LINKS) do
+        if content:find(npc.name, 1, true) then
+            AddLink("npc:" .. npc.id, npc.name .. "的人物档案")
+        end
+    end
+    return content, links
+end
+
 local function NpcLinkedText(text, props, callbacks)
     props = props or {}
-    local content = DecorateNpcLinks(text)
-    props.content = content
-    props.fontColor = props.fontColor or Theme.text
-    props.linkColor = Theme.accent
-    props.fontSize = props.fontSize or 14
-    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
-    if props.width == nil and props.flexGrow == nil then props.width = "100%" end
-    props.onLinkClick = function(url)
-        local npcId = url and url:match("^npc:(.+)$")
-        if npcId and callbacks and callbacks.onOpenNpc then
-            callbacks.onOpenNpc(npcId)
-            return
-        end
-        if url == "profile:body-anomalies" and callbacks then
-            if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
-            if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
+    local panel = UI.Panel {
+        width = props.width or (props.flexGrow == nil and "100%" or nil),
+        flexGrow = props.flexGrow,
+        flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
+        minWidth = props.minWidth or 0,
+        gap = 4,
+    }
+    local function SetContent(_, value)
+        panel:ClearChildren()
+        local content, links = ParseLinkedText(value)
+        panel:AddChild(Label(content, {
+            width = "100%",
+            fontSize = props.fontSize or 14,
+            fontColor = props.fontColor or Theme.text,
+            lineHeight = props.lineHeight,
+            whiteSpace = "normal",
+        }))
+        if #links > 0 then
+            local linkRow = UI.Panel {
+                width = "100%",
+                minHeight = 18,
+                flexDirection = "row",
+                flexWrap = "wrap",
+                alignItems = "center",
+                gap = 8,
+            }
+            for _, link in ipairs(links) do
+                local currentLink = link
+                linkRow:AddChild(UI.Panel {
+                    minHeight = 18,
+                    paddingHorizontal = 2,
+                    justifyContent = "center",
+                    borderBottomWidth = 1,
+                    borderBottomColor = Theme.accent,
+                    cursor = "pointer",
+                    onClick = function() DispatchTextLink(currentLink.url, callbacks) end,
+                    children = {
+                        Label(currentLink.label .. " →", {
+                            fontSize = math.max(9, (props.fontSize or 14) - 3),
+                            fontColor = Theme.accent,
+                            whiteSpace = "nowrap",
+                        }),
+                    },
+                })
+            end
+            panel:AddChild(linkRow)
         end
     end
-    return UI.RichText(props)
+    panel.SetContent = SetContent
+    panel:SetContent(text)
+    return panel
 end
 
 local function Divider(color)
@@ -319,7 +384,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     }, callbacks)
 
     local function ShowObservation(text)
-        narration:SetContent(DecorateNpcLinks(text))
+        narration:SetContent(text)
     end
 
     local function SceneLayer(path)

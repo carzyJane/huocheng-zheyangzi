@@ -48,34 +48,47 @@ local function Event(id, title, body, choices, options)
 end
 
 local Events = {
-    Event("levi_intro", "《莱维莱维莱维！》", [[力量区突然传来怒吼：“莱维！莱维！莱维！”
-杠铃落地。他向空气发表获奖感言：“尽吾志而不可以至，无悔也！”
-他走到你面前：“莱维。刚才只是热身。”]], {
+    Event("levi_intro", "《莱维莱维莱维！》", [[莱维正在卧推。杠铃被人从后面扶回架上，他立刻坐起来：“莱维！莱维！莱维！”
+保护他的会员说：“刚才我拉了挺多。”莱维没有听见。
+他走向你：“莱维。刚才九十，随便热一下。”杠铃两边似乎不是九十。]], {
         Choice("levi_intro_three", "为什么喊三遍？", "“启动、发力、让所有人记住。”", 5, { "friend", 1 }),
-        Choice("levi_intro_classics", "古文不是这么用的", "“能解释失败，就是好古文。”", 6),
-        Choice("levi_intro_hello", "你好，莱维", "他愣了一下：“你记名字挺快。”", 5, { "romance", 1 }),
+        Choice("levi_intro_ninety", "刚才真有九十？", "莱维看向远方：“按训练感受算，有。”", 5),
+        Choice("levi_intro_blank", "闭嘴、微笑、放空", "你保持微笑，意识已经离开卧推区。", 1, nil, { "stress", -1 }),
+        Choice("levi_intro_join", "加入，成为莱维", "你看向杠铃：“这至少一百。”莱维认真看你：“你懂训练。”", 6, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { type = "INTRO", priority = 200, earliestMonth = 1, expireMonth = 2, occupiesMajorSlot = false,
         conditions = { introCompleted = false } }),
 
-    Event("levi_vest", "《新背心不会自己说话》", [[莱维穿着新背心，从你面前经过第六次。
-“今天空调是不是有点冷？”]], {
-        Choice("levi_vest_notice", "衣服新的？", "“不新，第一次穿而已。”", 4, { "romance", 1 }),
-        Choice("levi_vest_again", "你可以再走一遍", "他真的重新走了一遍。", 5, { "friend", 1 }),
-        Choice("levi_vest_ignore", "不评价", "十分钟后他主动问：“显肩吗？”", 2),
+    Event("levi_vest", "《他推过九十》", [[有人随口问莱维：“你卧推多少？”
+莱维没有任何停顿：“九十。”
+你记得他刚才七十还需要保护。]], {
+        Choice("levi_vest_notice", "你刚才不是七十吗？", "“刚才是疲劳状态。”", 4, { "friend", 1 }),
+        Choice("levi_vest_again", "九十？我记得是一百", "莱维看向你：“差不多，状态好。”", 5, nil, nil, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+        Choice("levi_vest_ignore", "闭嘴、微笑、放空", "数字仍在膨胀，你选择不参与统计。", 1, nil, { "stress", -1 }),
     }, { earliestMonth = 2, conditions = { introCompleted = true, minTrust = 0, requiredEvents = { "levi_intro" } } }),
 
-    Event("levi_evidence", "《这组必须留下证据》", [[莱维举着手机寻找摄影师。所有人突然开始研究地板。
-他看向你：“你手稳吗？”]], {
-        Choice("levi_evidence_film", "帮他拍", "“重量成功了，脸失败了，再来。”", 3, { "romance", 1 }, { "energy", -1 }),
-        Choice("levi_evidence_real", "不拍也算练过", "“哲学上算，互联网上不算。”", 4, { "friend", 1 }),
-        Choice("levi_evidence_tilt", "故意拍歪", "“你的构图攻击性很强。”", 2, nil, { "stress", -2 }),
+    Event("levi_evidence", "《每一片都要说出来》", [[莱维连续第三次躺上卧推凳。腿日仍停留在口头计划。
+他装上一片：“现在六十。”又装一片：“现在七十。”
+最后一片装完，他转向附近所有人：“今天不冲，保守一点。”
+没有人问。]], {
+        Choice("levi_evidence_film", "提醒他还没开始推", "“心理上已经开始了。”", 4),
+        Choice("levi_evidence_real", "帮他向全场播报", "“莱维准备保守地震撼大家。”", 5, nil, nil, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+        Choice("levi_evidence_tilt", "闭嘴、微笑、放空", "你目睹了重量加载全过程，没有发表声明。", 1, nil, { "stress", -1 }),
     }, { earliestMonth = 3, conditions = { introCompleted = true, requiredEvents = { "levi_vest" } } }),
 
-    Event("levi_press_conference", "《失败原因新闻发布会》", [[挑战失败后，莱维立刻发言：
-“地板太软，气流不稳定，地球自转也有影响。”]], {
-        Choice("levi_press_earth", "地球确实有责任", "地球没有回应，莱维视为默认。", 4, nil, { "stress", -2 }),
-        Choice("levi_press_reduce", "重量太大，减一点", "他嘴上拒绝，下一组偷偷卸片。", 5, { "friend", 1 }, { "health", 1 }),
-        Choice("levi_press_none", "没人问你", "“你说话像突然断电。”", 3),
+    Event("levi_press_conference", "《纸包鸡首次显形》", [[莱维穿着紧身背心，上半身充血明显。
+他起身去拿水时，两条腿显得像是临时借来的。
+“最近主要在优化上肢比例。”]], {
+        Choice("levi_press_earth", "你是不练腿吗？", "“腿一直参与日常生活。”", 5, { "friend", 1 }),
+        Choice("levi_press_reduce", "上肢比例确实越来越大", "“你观察得很专业。”", 4),
+        Choice("levi_press_none", "加入，成为莱维", "“腿练太大会影响裤型。”莱维点头：“终于有人理解审美。”", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 4, conditions = { introCompleted = true, requiredEvents = { "levi_evidence" } } }),
 
     Event("levi_did_you_see", "《你刚才是不是看见了》", [[莱维完成一个新重量，全场无人回头。
@@ -85,26 +98,31 @@ local Events = {
         Choice("levi_see_other", "没看，我在看别人", "“别人有什么好看的？”", 3),
     }, { earliestMonth = 5, storyStage = 1, conditions = { minTrust = 20, requiredEvents = { "levi_press_conference" } } }),
 
-    Event("levi_free_coaching", "《免费指导已经开始》", [[莱维突然出现在你身后：“你这个动作有一点问题。”
-你：“哪里？”
-“整体上。”]], {
-        Choice("levi_coach_listen", "认真听", "免费的部分已经持续了二十分钟。", 3, nil, { "energy", 2 }),
-        Choice("levi_coach_safe", "只听安全建议", "他删掉了十四分钟人生规划。", 4, { "friend", 1 }, { "health", 1 }),
-        Choice("levi_coach_reverse", "反过来纠正他", "“我是在演示错误案例。”", 4, { "friend", 1 }),
+    Event("levi_free_coaching", "《今天本来练腿》", [[莱维走进健身房：“今天腿日。”
+十分钟后，他躺上卧推凳。
+你：“不是练腿吗？”
+“卧推需要腿驱。”]], {
+        Choice("levi_coach_listen", "把他拖去深蹲架", "“训练计划需要尊重身体反馈。”", 5, { "friend", 2 }, { "health", 1 }),
+        Choice("levi_coach_safe", "闭嘴、微笑、放空", "你接受了胸部也属于下肢训练体系。", 1, nil, { "stress", -1 }),
+        Choice("levi_coach_reverse", "加入，成为莱维", "“那我也练腿驱。”你在旁边躺下。", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 6, conditions = { minTrust = 20, requiredEvents = { "levi_did_you_see" } } }),
 
-    Event("levi_gym_situation", "《健身房局势有变》", [[莱维把你拉到饮水机旁：“最近健身房局势复杂。”
-他汇报谁没来、谁换计划、谁买了假腰带，以及唐薄昨天练了什么。]], {
-        Choice("levi_situation_listen", "继续听", "你获得了一份未经授权的力量区晨报。", 3),
-        Choice("levi_situation_boundary", "你不要乱传", "“我在建设公共信息系统。”", 4, { "friend", 1 }),
-        Choice("levi_situation_tang", "为什么单独提唐薄？", "“他观察能力有问题，没看我。”", 3),
+    Event("levi_gym_situation", "《深蹲架只是路过》", [[莱维经过深蹲架，看了一眼，又继续往卧推区走。
+“今天膝盖有一点预警。”
+你记得他刚才上楼时一次跨了三级台阶。]], {
+        Choice("levi_situation_listen", "你的膝盖只在腿日预警？", "“它有自己的训练周期。”", 5, { "friend", 1 }),
+        Choice("levi_situation_boundary", "那练轻一点", "“轻重量没有训练意义。”他转身继续练胸。", 4),
+        Choice("levi_situation_tang", "闭嘴、微笑、放空", "你尊重了这双膝盖精准的工作时间。", 1, nil, { "stress", -1 }),
     }, { earliestMonth = 7, conditions = { minTrust = 20, requiredEvents = { "levi_free_coaching" } } }),
 
-    Event("levi_questioned", "《终于有人向他提问》", [[一个新人向莱维请教器械。莱维讲完动作，又送了十五分钟人生规划。
-新人离开后，他若无其事：“我不喜欢教人。”]], {
-        Choice("levi_question_smile", "你嘴角已经升天了", "莱维立刻管理了一下表情。", 4),
-        Choice("levi_question_clear", "你讲得挺清楚", "“主要是天赋。”", 5, { "romance", 1 }),
-        Choice("levi_question_sets", "你自己的组没做", "“坏了。”", 4, { "friend", 1 }),
+    Event("levi_questioned", "《半程也是一种全程》", [[莱维完成一次只下降到一半的卧推，坐起来宣布：“九十拿下。”]], {
+        Choice("levi_question_smile", "杠铃只走了一半", "“我主要练锁定。”", 5, { "friend", 1 }),
+        Choice("levi_question_clear", "恭喜九十厘米", "莱维沉默两秒：“你今天攻击性很强。”", 5),
+        Choice("levi_question_sets", "加入，成为莱维", "你鼓掌：“动作幅度非常节能。”莱维：“高水平训练都讲效率。”", 6, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 8, conditions = { minTrust = 20, requiredEvents = { "levi_gym_situation" } } }),
 
     Event("levi_no_audience", "《没有观众的晚上》", [[健身房空得像已经倒闭。莱维做完一组，没有吼，也没有看镜子。
@@ -117,35 +135,67 @@ local Events = {
             { { type = "ADD_NPC_AFFINITY", npcId = NPC_ID, key = "friend", value = 1 } }),
     }, { earliestMonth = 9, storyStage = 2, conditions = { minTrust = 40, requiredEvents = { "levi_questioned" } } }),
 
-    Event("levi_likes", "《点赞没有达到训练量》", [[莱维不停刷新视频。
-“我不是看点赞。我在监测平台流量。”]], {
-        Choice("levi_likes_comment", "点赞评论", "平台流量终于达到最低训练量。", 3, { "romance", 1 }, { "stress", -3 }),
-        Choice("levi_likes_phone", "让他放下手机", "“最后刷新一次。”", 5, { "friend", 1 }),
-        Choice("levi_likes_analyse", "帮他分析视频", "“开头确实不够抓人。”", 4, nil, nil,
-            { { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "joint_filming_unlocked", value = true } }),
+    Event("levi_likes", "《小美进入力量区》", [[一名漂亮女生走进力量区。莱维立刻挺胸、收腹、加片、提高音量，
+并把原本的十次组改成一次极限。
+他小声对你说：“帮我保护，但别太明显。”]], {
+        Choice("levi_likes_comment", "你是训练还是求偶？", "“我在展示综合运动能力。”", 5),
+        Choice("levi_likes_phone", "闭嘴、微笑、放空", "你站在保护位，目睹自然界经典行为。", 1, nil, { "stress", -1 }),
+        Choice("levi_likes_analyse", "加入，成为莱维", "你向附近宣布：“大家让一下，莱维准备做日常重量。”", 6, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 10, conditions = { minTrust = 40, requiredEvents = { "levi_no_audience" } } }),
 
-    Event("levi_louder_person", "《来了一个比他更吵的人》", [[力量区出现另一位高音选手。
-三分钟后，两人的怒吼已经形成跨器械对话。]], {
-        Choice("levi_loud_talk", "你们在交流吗？", "“他先挑衅的。”", 4, nil, { "stress", -2 }),
-        Choice("levi_loud_compete", "鼓励莱维压过他", "莱维强行加重，身体拒绝参与竞赛。", 3, nil, { "health", -4 }),
-        Choice("levi_loud_leave", "把莱维拉走", "“保护城市噪声标准。”", 6, { "friend", 2 }),
+    Event("levi_louder_person", "《他只是在看器械》", [[莱维连续三次看向远处的小美。
+你：“你在看什么？”
+“看她旁边的器械空没空。”
+你：“那是墙。”]], {
+        Choice("levi_loud_talk", "继续拆穿", "“我在看墙面结构。”", 5, { "friend", 1 }),
+        Choice("levi_loud_compete", "闭嘴、微笑、放空", "墙面结构今天格外迷人。", 1, nil, { "stress", -1 }),
+        Choice("levi_loud_leave", "加入，成为莱维", "你也看过去：“墙不错。”莱维：“你也觉得？”", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 11, conditions = { minTrust = 40, requiredEvents = { "levi_likes" } } }),
 
-    Event("levi_rescue", "《顺手拯救了一条人命》", [[有人动作失控。莱维冲过来扶住杠铃。
-危机解除后，他整理背心：“这种重量，我单手也能接。”]], {
-        Choice("levi_rescue_thanks", "认真道谢", "“不用搞这么正式。”", 5, { "romance", 1 }),
-        Choice("levi_rescue_watch", "你一直在看着吧？", "“公共区域要有安全意识。”", 6, { "friend", 1 }),
-        Choice("levi_rescue_public", "当众宣传他的英雄行为", "五分钟后，他已经复述了三遍。", 5, nil, { "stress", -4 }),
+    Event("levi_rescue", "《小美问他能推多少》", [[小美随口问：“你卧推多少？”
+莱维回答：“正常九十，状态好一百。”
+你刚刚亲手保护了他的七十。]], {
+        Choice("levi_rescue_thanks", "咳嗽", "莱维提高音量：“以前一百。”", 4),
+        Choice("levi_rescue_watch", "告诉她真实重量", "莱维：“训练数据属于个人隐私。”", 3, { "friend", 2 }),
+        Choice("levi_rescue_public", "闭嘴、微笑、放空", "你亲眼看见七十公斤完成了品牌升级。", 1, nil, { "stress", -1 }),
+        Choice("levi_rescue_join", "加入，成为莱维", "你补充：“他今天状态很差，平时更大。”莱维眼里出现战友之情。", 7, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { earliestMonth = 12, conditions = { minTrust = 40, requiredEvents = { "levi_louder_person" } } }),
 
-    Event("levi_not_protagonist", "《今晚的主角不是他》", [[全场正在围观别人的新纪录。莱维鼓了三下掌，转身给自己的杠铃加片。
-“这不是你今天的重量。”
-“临时有点志向。”]], {
-        Choice("levi_protagonist_unload", "强行卸片", "“你又不是我教练。”片还是卸了。", 5, { "friend", 2 }, { "health", 3 }),
-        Choice("levi_protagonist_spot", "做好保护，让他试", "莱维失败后，第一次没有找理由。", 6, { "romance", 1 }, { "health", -2 }),
-        Choice("levi_protagonist_will", "尽吾志吧", "莱维挑战失败，腰也参与了剧情。", 2, nil, { "health", -6 }),
-    }, { earliestMonth = 13, storyStage = 3, conditions = { minTrust = 60, requiredEvents = { "levi_rescue" } } }),
+    Event("levi_chest_news", "《胸部充血新闻》", [[练完胸后，莱维在镜子前反复侧身。
+“今天胸有点太满了。这件衣服可能限制发挥。”]], {
+        Choice("levi_chest_clothes", "衣服确实辛苦", "莱维又换了一个角度确认。", 4),
+        Choice("levi_chest_legs", "腿看起来没有受到限制", "“上下肢发展阶段不同。”", 5, { "friend", 1 }),
+        Choice("levi_chest_join", "加入，成为莱维", "你也开始侧身：“我这边也有一点失控。”", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+    }, { earliestMonth = 13, conditions = { minTrust = 40, requiredEvents = { "levi_rescue" } } }),
+
+    Event("levi_not_protagonist", "《今晚的主角不是他》", [[全场正在围观别人的深蹲纪录。莱维鼓了三下掌：“腿练太大也不一定协调。”
+随后他回到卧推区疯狂加片。
+你：“这不是你今天的重量。”
+“小美刚才往这边看了。”]], {
+        Choice("levi_protagonist_unload", "把片卸下来", "“你不能因为嫉妒我的志向，就限制我。”", 5, { "friend", 2 }, { "health", 3 }),
+        Choice("levi_protagonist_spot", "做好保护", "莱维失败后立即说：“她刚才走动，影响我起桥。”", 5, nil, { "health", -2 }),
+        Choice("levi_protagonist_blank", "闭嘴、微笑、放空", "你眼看一场求偶行为进入医疗风险阶段。", 1, nil, { "stress", -1 }),
+        Choice("levi_protagonist_will", "加入，成为莱维", "你向周围大喊：“莱维今天保守冲一百！”莱维重新躺下：“尽吾志！”", 5, nil, { "health", -5 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+    }, { earliestMonth = 14, storyStage = 3, conditions = { minTrust = 60, requiredEvents = { "levi_chest_news" } } }),
+
+    Event("levi_score_inflation", "《他的成绩出现通货膨胀》", [[你发现莱维的卧推成绩每讲一次都会增加。
+第一次是八十，第二次是九十，刚才已经变成“一百差一点”。]], {
+        Choice("levi_inflation_audit", "让他统一口径", "“不同阶段不能横向比较。”", 6, { "friend", 1 }),
+        Choice("levi_inflation_join", "替他更新成一百一", "莱维认真思考：“也不能太离谱。”", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+        Choice("levi_inflation_blank", "闭嘴、微笑、放空", "莱维的卧推成绩成功跑赢通货膨胀。", 1, nil, { "stress", -1 }),
+    }, { earliestMonth = 15, conditions = { minTrust = 60, requiredEvents = { "levi_not_protagonist" } } }),
 
     Event("levi_jiahao_video", "《有人叫他嘉豪》", [[一段偷拍视频传开了，标题是《健身房嘉豪大型作法现场》。
 莱维模仿视频里的自己：“角度不好，显腿短。”
@@ -154,8 +204,8 @@ local Events = {
         Choice("levi_jiahao_defend", "爱表现不等于该被偷拍", "“给人看，不就是让人看吗？”“不是让人踩。”", 8, { "friend", 2 }, { "stress", -6 }),
         Choice("levi_jiahao_quiet", "以后小声一点", "“也是。”接下来一个月，力量区安静得不自然。", -5, nil, nil,
             { { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true, unavailableMonths = 1 } }),
-    }, { earliestMonth = 14, priority = 90, revealedFlags = { jiahao_name_seen = true },
-        conditions = { minTrust = 60, requiredEvents = { "levi_not_protagonist" } } }),
+    }, { earliestMonth = 16, priority = 90, revealedFlags = { jiahao_name_seen = true },
+        conditions = { minTrust = 60, requiredEvents = { "levi_score_inflation" } } }),
 
     Event("levi_failure_video", "《失败录像禁止流出》", [[莱维挑战失败，冲向手机：“删掉。”
 你：“失败不是过程吗？”
@@ -252,12 +302,32 @@ local Events = {
         Choice("levi_monitor_safe", "陪他完成安全版本", "没有纪录，但这组确实发生过。", 6, { "romance", 1 }, { "health", 2 }),
     }, { earliestMonth = 25, conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_only_you" } } }),
 
+    Event("levi_lover_wall", "《当着对象的面看墙》", [[莱维第三次看向远处的小美。
+你：“墙好看吗？”
+“主要看消防通道。”]], {
+        Choice("levi_wall_boundary", "明确表达不舒服", "莱维不再狡辩：“行，我收敛。”", 7, { "romance", 1 }),
+        Choice("levi_wall_blank", "闭嘴、微笑、放空", "你开始思考消防通道是否值得分手。", -1, nil, { "stress", -1 }),
+        Choice("levi_wall_join", "加入，成为莱维", "你也看过去：“消防做得确实不错。”", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+    }, { earliestMonth = 26, conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_not_monitor" } } }),
+
+    Event("levi_lover_honest_weight", "《对象在场，口径收缩》", [[有人问莱维：“你卧推多少？”
+莱维看了你一眼：“七十多。”
+这是他第一次报出接近真实的数字。]], {
+        Choice("levi_honest_ninety", "今天怎么不说九十？", "“关系稳定以后，不需要过度包装。”", 7, { "romance", 1 }),
+        Choice("levi_honest_join", "帮他报九十", "莱维：“你不要带坏我。”", 5, nil, nil, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+        Choice("levi_honest_silent", "什么也不说", "莱维看向你：“是不是进步很大？”", 6),
+    }, { earliestMonth = 27, conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_wall" } } }),
+
     Event("levi_lover_ending", "《散场以后，灯还亮着》", [[今天莱维获得了全场的注意。离开时，他仍在复述每个人的反应。
 说到一半，他突然停下：“你今天开心吗？”]], {
         Choice("levi_lover_ending_stay", "告诉他今天的感受", "第二天他仍然喊三遍，喊完会回头确认你有没有跟上。", 8, { "romance", 1 }, nil,
             { { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "lover_ending_completed", value = true } }),
-    }, { type = "DEEP", earliestMonth = 26, priority = 110,
-        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_not_monitor" } } }),
+    }, { type = "DEEP", earliestMonth = 28, priority = 110,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_honest_weight" } } }),
 
     Event("levi_friend_phone", "《把手机给我》", [[莱维状态极差，却递来手机：“帮我拍。”
 你没有接：“今天手机归我。”]], {
@@ -294,18 +364,41 @@ local Events = {
         Choice("levi_old_delete", "尊重他删除", "录像消失了，发生过的训练没有。", 5, { "friend", 1 }),
     }, { earliestMonth = 25, conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_no_reason" } } }),
 
+    Event("levi_friend_weight_audit", "《卧推成绩审计》", [[你拿出记录：“你到底能推多少？”
+莱维：“看统计口径。”
+你：“标准动作。”
+莱维沉默：“七十五。”]], {
+        Choice("levi_audit_truth", "终于说实话了", "“这是内部审计口径。”", 7, { "friend", 1 }),
+        Choice("levi_audit_brand", "对外还是九十", "“朋友就该维护品牌。”", 5, nil, nil, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+        Choice("levi_audit_notice", "把七十五写进健身房公告", "莱维试图抢走记录。", 5, nil, { "stress", -2 }),
+    }, { earliestMonth = 26, conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_old_video" } } }),
+
+    Event("levi_friend_leg_court", "《腿日终于开庭》", [[你堵在卧推区入口：“今天练腿。”
+莱维：“我膝盖有预感。”
+你：“你的膝盖没有发言权。”]], {
+        Choice("levi_leg_complete", "陪他完成腿日", "第二天，莱维走路像刚学会使用双腿。", 8, { "friend", 1 }, { "health", 2 }),
+        Choice("levi_leg_light", "允许他练轻重量", "“这算康复，不算腿日。”", 6, { "friend", 1 }),
+        Choice("levi_leg_join", "加入，成为莱维", "两人最后还是去练胸。", 5, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
+    }, { earliestMonth = 27, conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_weight_audit" } } }),
+
     Event("levi_friend_ending", "《别看我，帮我看杠》", [[莱维准备挑战重要重量，周围全是手机。
 他叫你站到保护位：“他们负责拍。你负责别让我死。”]], {
         Choice("levi_friend_ending_spot", "站到保护位", "第三声没有出现。结束后，他先问你有没有被碰到。", 8, { "friend", 1 }, { "health", 2 },
             { { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_ending_completed", value = true } }),
-    }, { type = "DEEP", earliestMonth = 26, priority = 110,
-        conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_old_video" } } }),
+    }, { type = "DEEP", earliestMonth = 28, priority = 110,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "levi_friend_leg_court" } } }),
 
-    Event("levi_gym_echo", "《莱维今天换了新东西》", [[他穿着新鞋经过你面前七次。
-第八次直接问：“你眼睛今天是不是不舒服？”]], {
-        Choice("levi_echo_notice", "鞋新的？", "“不新，今天第一次让人看见。”", 3, { "romance", 1 }),
-        Choice("levi_echo_form", "鞋没问题，动作有一点", "他立刻要求提供完整检测报告。", 4, { "friend", 1 }),
-        Choice("levi_echo_again", "你再走一遍", "他走了两遍，防止你漏看。", 2),
+    Event("levi_gym_echo", "《今日重量口径更新》", [[莱维又在练胸。他说今天“保守七十”，随后补充自己状态好时能到九十五。
+腿部训练计划仍在等待复杂理由审批。]], {
+        Choice("levi_echo_notice", "今天到底算多少？", "“不同统计口径。”", 3, { "friend", 1 }),
+        Choice("levi_echo_form", "闭嘴、微笑、放空", "莱维说完了。世界仍在正常运行。", 1, nil, { "stress", -1 }),
+        Choice("levi_echo_again", "加入，成为莱维", "你们共同提高了本区域的噪声与自信水平。", 4, nil, { "stress", -2 }, {
+            { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
+        }),
     }, { type = "COMMON", earliestMonth = 2, priority = 1, occupiesMajorSlot = false,
         repeatable = true, conditions = { introCompleted = true, maxTrust = 79 } }),
 }

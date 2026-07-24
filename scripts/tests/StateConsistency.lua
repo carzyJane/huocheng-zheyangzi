@@ -792,6 +792,18 @@ function StateConsistency.Run()
     assert(NpcData.Get("jiahao_laiwei") == nil, "the obsolete public Jiahao-Levi identity must be removed")
     assert(NpcData.Get("levi").description:find("嘉豪", 1, true) == nil,
         "Levi's public profile must not reveal his real name")
+    assert(NpcData.Get("levi").description:find("实际推七十", 1, true)
+        and NpcData.Get("levi").personalityTags[1] == "纸包鸡",
+        "Levi's public profile must establish his inflated bench-press persona")
+    local leviEvents = {}
+    for _, event in ipairs(NpcEventData.Events) do leviEvents[event.id] = event end
+    assert(leviEvents.levi_intro.body:find("刚才九十", 1, true)
+        and leviEvents.levi_vest.body:find("七十还需要保护", 1, true)
+        and leviEvents.levi_evidence.body:find("腿日", 1, true),
+        "Levi's first three events must expose inflated weights and his missing leg day")
+    assert(leviEvents.levi_likes.title:find("小美", 1, true)
+        and leviEvents.levi_louder_person.body:find("那是墙", 1, true),
+        "Levi must visibly perform and make excuses when Xiaomei appears")
     local leviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     leviState.time.absoluteMonth = 1
     leviState.time.month = 1
@@ -802,6 +814,13 @@ function StateConsistency.Run()
     local leviRelation = NpcRelationshipService.GetState(leviState, "levi")
     assert(leviRelation.introCompleted and leviRelation.trust == 5)
     assert(leviRelation.affinities.friend == 1 and leviRelation.affinities.romance == 0)
+    for _ = 1, 3 do
+        NpcRelationshipService.AddCounter(leviState, "levi", "leviization", 1)
+    end
+    assert(leviRelation.leviizationCount == 3
+        and leviRelation.revealedFlags.auxiliary_levi_title
+        and leviRelation.relationshipResult == nil,
+        "joining Levi three times must unlock the auxiliary title without choosing a relationship route")
     assert(NpcEventService.SelectIntroEvent(leviState, "levi", "gym") == nil,
         "Levi's introduction must only happen once")
     local legacyLeviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
@@ -1152,8 +1171,9 @@ function StateConsistency.Run()
     forcedHospitalState.economy.balance = 100
     assert(MonthEngine.ResolveMonth(forcedHospitalState, "health_zero_hospital")
         and EconomySystem.Balance(forcedHospitalState) == 0
+        and forcedHospitalState.liveState.health == 35
         and forcedHospitalState.currentLedger.training.actualVisits == 0,
-        "forced-event hospital choices must charge one hundred and stop training")
+        "forced-event hospital choices must charge one hundred, restore 35 health, and stop training")
     local noNpcGameOver = GameOverResult.Build(
         healthZeroRestState, healthZeroRestState.currentLedger, "health_zero_continue_training"
     )

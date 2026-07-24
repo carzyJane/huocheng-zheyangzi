@@ -55,7 +55,7 @@ BodyComboEventData.Events = {
                 absenceReason = "health_zero_emergency",
                 resultText = { "你停止了训练。", "身体暂时同意继续观察这个人生。" },
             }),
-            Choice("health_zero_hospital", "立刻去医院", 15, 8, -8, 0, {
+            Choice("health_zero_hospital", "立刻去医院", 35, 8, -8, 0, {
                 absenceReason = "health_zero_hospital",
                 cost = 100,
                 resultText = { "你把训练计划留在了门外。", "医院先处理本人。活钱 -100。" },
@@ -71,7 +71,7 @@ BodyComboEventData.Events = {
                 absenceReason = "energy_zero_rest",
                 resultText = { "你取消了训练。", "身体勉强恢复到可以继续开机的程度。" },
             }),
-            Choice("energy_zero_hospital", "去医院", 8, 18, -10, 0, {
+            Choice("energy_zero_hospital", "去医院", 35, 18, -10, 0, {
                 absenceReason = "energy_zero_hospital",
                 cost = 100,
                 resultText = { "你去了医院。", "本月训练计划被放进待处理事项。活钱 -100。" },
@@ -87,7 +87,7 @@ BodyComboEventData.Events = {
                 absenceReason = "stress_overload_rest",
                 resultText = { "你暂时退出了原计划。", "世界没有停止催促，身体先把音量调低了一点。" },
             }),
-            Choice("stress_overload_hospital", "去医院", 8, 12, -20, 0, {
+            Choice("stress_overload_hospital", "去医院", 35, 12, -20, 0, {
                 absenceReason = "stress_overload_hospital",
                 cost = 100,
                 resultText = { "你去了医院。", "医生建议别把硬撑称为稳定发挥。活钱 -100。" },
@@ -103,7 +103,7 @@ BodyComboEventData.Events = {
                 absenceReason = "serious_injury_rehab",
                 resultText = { "你停止了训练。", "异常仍需处理，但本月至少没有继续加码。" },
             }),
-            Choice("serious_injury_hospital", "立刻去医院", 10, 8, -10, 0, {
+            Choice("serious_injury_hospital", "立刻去医院", 35, 8, -10, 0, {
                 absenceReason = "serious_injury_hospital",
                 cost = 100,
                 resultText = { "你去了医院。", "训练计划暂时失去了发言权。活钱 -100。" },
