@@ -57,6 +57,7 @@ local function Event(id, title, body, choices, options)
         repeatable = options.repeatable,
         relationshipNode = options.relationshipNode == true,
         relationshipNodeText = options.relationshipNodeText,
+        awarenessReveals = options.awarenessReveals,
         choices = choices,
     }
 end
@@ -74,11 +75,11 @@ local Events = {
     }, { type = "INTRO", priority = 200, earliestMonth = 1, expireMonth = 2, occupiesMajorSlot = false,
         conditions = { introCompleted = false } }),
 
-    Event("levi_vest", "《他推过九十》", [[有人随口问莱维：“你卧推多少？”
-莱维没有任何停顿：“九十。”
-你记得他刚才七十还需要保护。]], {
-        Choice("levi_vest_notice", "你刚才不是七十吗？", "“刚才是疲劳状态。”", 4, { "friend", 1 }),
-        Choice("levi_vest_again", "九十？我记得是一百", "莱维看向你：“差不多，状态好。”", 5, nil, nil, {
+    Event("levi_vest", "《他推过一百二》", [[有人随口问莱维：“你卧推多少？”
+莱维没有任何停顿：“一百二。”
+你记得他刚才一百还需要保护。]], {
+        Choice("levi_vest_notice", "你刚才不是一百吗？", "“刚才是疲劳状态。”", 4, { "friend", 1 }),
+        Choice("levi_vest_again", "？我记得是一百二", "莱维看向你：“差不多，状态好。”", 5, nil, nil, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
         Choice("levi_vest_ignore", "闭嘴、微笑、放空", "数字仍在膨胀，你选择不参与统计。", 1, nil, { "stress", -1 }),
@@ -127,7 +128,7 @@ local Events = {
 “最近健身房局势复杂。”
 “有人换计划，有人假装练腿，还有人看见别人新纪录都不鼓掌。”
 你：“最后一个是谁？”
-莱维：“唐薄。”
+莱维：“<link url="npc:tang_bo">唐薄</link>。”
 他停了一下，又补充：“也没什么。主要是她观察能力不行。”]], {
         Choice("levi_situation_listen", "继续听", "莱维完成了一次无人授权的公共信息广播。", 3,
             { "friend", 1 }, nil, HearAboutTangBo()),
@@ -136,6 +137,7 @@ local Events = {
         Choice("levi_situation_tang", "为什么单独提唐薄？", "“她观察能力有问题，没看我。”", 3,
             nil, nil, HearAboutTangBo()),
     }, { earliestMonth = 7, storyStage = 1, revealedFlags = { tang_bo_name_heard = true },
+        awarenessReveals = { tang_bo = "HEARD_ABOUT" },
         conditions = { minTrust = 20, requiredEvents = { "levi_free_coaching" } } }),
 
     Event("levi_questioned", "《半程也是一种全程》", [[莱维完成一次只下降到一半的卧推，坐起来宣布：“九十拿下。”]], {

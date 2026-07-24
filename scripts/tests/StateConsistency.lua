@@ -804,6 +804,8 @@ function StateConsistency.Run()
         and leviEvents.levi_evidence.body:find("腿日", 1, true),
         "Levi's first three events must expose inflated weights and his missing leg day")
     assert(leviEvents.levi_gym_situation.body:find("唐薄", 1, true)
+        and leviEvents.levi_gym_situation.body:find('url="npc:tang_bo"', 1, true)
+        and leviEvents.levi_gym_situation.awarenessReveals.tang_bo == "HEARD_ABOUT"
         and leviEvents.levi_gym_situation.revealedFlags.tang_bo_name_heard == true
         and leviEvents.tang_bo_intro.conditions.requiredEvents[1] == "levi_questioned"
         and leviEvents.tang_bo_intro.npcIds[2] == "tang_bo",

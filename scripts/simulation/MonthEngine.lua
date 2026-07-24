@@ -100,6 +100,7 @@ local function CopyEvent(event)
         eventNpcId = event.eventNpcId,
         relationshipNode = event.relationshipNode,
         relationshipNodeText = event.relationshipNodeText,
+        awarenessReveals = event.awarenessReveals,
     }
 end
 
@@ -532,6 +533,11 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.responseEvent = forcedEvent or comboEvent
         or (npcStoryEvent and CopyEvent(npcStoryEvent))
         or scheduledResponseEvent or bodyEvent
+    for npcId, awarenessStage in pairs(
+        ledger.responseEvent and ledger.responseEvent.awarenessReveals or {}
+    ) do
+        NpcRelationshipService.SetAwareness(state, npcId, awarenessStage)
+    end
     EconomySystem.EnsureMonth(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
 

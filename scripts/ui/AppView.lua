@@ -1358,6 +1358,48 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         local config = NpcPresentationData.Get(state, npcId)
         local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
         if not config or not npcRelation then return BuildRelationsTab() end
+        if not npcRelation.introCompleted then
+            return ProfileComponents.ModuleCard("人物关系", "只听说过名字", {
+                UI.Panel {
+                    width = "100%",
+                    minHeight = 40,
+                    flexDirection = "row",
+                    alignItems = "center",
+                    borderBottomWidth = 1,
+                    borderBottomColor = Theme.line,
+                    children = {
+                        Label("< 返回关系列表", {
+                            flexGrow = 1, fontSize = 11, fontColor = Theme.info,
+                        }),
+                        Label("尚未正式见面", { fontSize = 10, fontColor = Theme.muted }),
+                    },
+                    onClick = function(self) callbacks.onCloseNpc() end,
+                },
+                UI.Panel {
+                    width = "100%",
+                    flexDirection = "row",
+                    alignItems = "center",
+                    gap = 8,
+                    children = {
+                        UI.Panel {
+                            width = 36, height = 36,
+                            justifyContent = "center", alignItems = "center",
+                            backgroundColor = Theme.header,
+                            children = { Label("?", {
+                                fontSize = 17, fontColor = Theme.textOnDark,
+                            }) },
+                        },
+                        Label(config.name, { fontSize = 17, fontColor = Theme.text }),
+                    },
+                },
+                Label(config.unknownDescription or "只知道名字，其他资料还没有走进视野。", {
+                    width = "100%",
+                    fontSize = 12,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                }),
+            })
+        end
         local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
         local currentNpcState = npcRelation.currentState or "暂无新的观察记录。"
         local fields = NpcProfileService.UnlockedFields(state, npcId)
