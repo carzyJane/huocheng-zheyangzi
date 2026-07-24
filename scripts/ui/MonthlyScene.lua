@@ -37,24 +37,6 @@ local DEFAULT_NARRATIONS = {
     "场馆保持开放。本人是否出现仍由现实决定。",
 }
 
-MonthlyScene.TutorialSteps = {
-    {
-        hotspot = "character",
-        title = "观察本人",
-        body = "人物姿态会反映疲劳、身体意见和近期训练状态。",
-    },
-    {
-        hotspot = "equipment",
-        title = "观察器械",
-        body = "左侧器械与周边物件会留下训练、场馆和人物活动的痕迹。右侧贩卖机可以直接购买补给。",
-    },
-    {
-        hotspot = "window",
-        title = "观察窗外",
-        body = "天气、昼夜和季节会提示这个月的生活环境。",
-    },
-}
-
 local function HasFact(ledger, fact)
     return ledger and ledger.facts and (ledger.facts[fact] or 0) > 0
 end

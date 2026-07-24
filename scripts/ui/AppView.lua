@@ -466,13 +466,8 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     local discovered = progress.discoveredHotspots or {}
     local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
     local monthlyChanged = (progress.monthlyChangedHotspots or {})[scene.monthKey] or {}
-    local tutorialCompleted = progress.tutorialCompleted == true
-    local guideActive = progress.tutorialGuideCompleted ~= true and progress.tutorialSkipped ~= true
-    local tutorialStepIndex = math.max(1, math.min(3, progress.tutorialStep or 1))
-    local tutorialStep = MonthlyScene.TutorialSteps[tutorialStepIndex]
     local hasSickBodyDetails = scene.characterVariant == "sick"
-    local tutorialNarration = "场景中有可观察内容。<br>点击本人、器械或窗外查看。"
-    local initialNarration = tutorialCompleted and scene.observations.defaultNarration or tutorialNarration
+    local initialNarration = scene.observations.defaultNarration
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
         height = 32,
@@ -501,8 +496,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
     local markerRefs = {}
 
     local function MarkerVisible(hotspot)
-        if guideActive then return tutorialStep.hotspot == hotspot end
-        if not tutorialCompleted then return discovered[hotspot] ~= true end
+        if discovered[hotspot] ~= true then return true end
         return monthlyChanged[hotspot] == true and monthlyViewed[hotspot] ~= true
     end
 
@@ -534,19 +528,13 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         if hotspot == "character" and hasSickBodyDetails then
             observation = observation .. '<br><link url="profile:body-anomalies">查看身体异常详情　→</link>'
         end
-        local completedNow = callbacks.onObserveScene(
+        callbacks.onObserveScene(
             hotspot,
             scene.observationIds[hotspot],
             scene.monthKey
         )
         if markerRefs[hotspot] then markerRefs[hotspot]:SetVisible(false) end
-        if hotspot == "character" and hasSickBodyDetails then
-            ShowObservation(observation)
-        elseif completedNow then
-            ShowObservation("观察功能已登记。<br>后续变化将以橙色标记。")
-        else
-            ShowObservation(observation)
-        end
+        ShowObservation(observation)
 
     end
 
@@ -634,95 +622,19 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         ObservationMarker("character", "54%", "51%"),
     }
 
-    if guideActive then
-        table.insert(children, UI.Panel {
-            position = "absolute",
-            left = 8,
-            right = 8,
-            top = 6,
-            minHeight = 44,
-            paddingHorizontal = 8,
-            paddingVertical = 5,
-            gap = 2,
-            backgroundColor = Theme.surface,
-            borderWidth = 1,
-            borderColor = Theme.accentDark,
-            borderRadius = 0,
-            children = {
-                UI.Panel {
-                    width = "100%",
-                    flexDirection = "row",
-                    children = {
-                        Label(string.format("%02d / 03　%s", tutorialStepIndex, tutorialStep.title), {
-                            flexGrow = 1,
-                            fontSize = 9,
-                            fontColor = Theme.text,
-                        }),
-                    },
-                },
-                Label(tutorialStep.body, { fontSize = 9, fontColor = Theme.muted }),
-            },
-        })
-        table.insert(children, UI.Panel {
-            position = "absolute",
-            left = 8,
-            right = 8,
-            bottom = 6,
-            height = 34,
-            paddingHorizontal = 5,
-            flexDirection = "row",
-            alignItems = "center",
-            justifyContent = "space-between",
-            backgroundColor = Theme.surface,
-            borderWidth = 1,
-            borderColor = Theme.lineStrong,
-            borderRadius = 0,
-            children = {
-                UI.Button {
-                    text = "跳过教学",
-                    width = 94,
-                    height = 25,
-                    fontSize = 9,
-                    backgroundColor = Theme.surface,
-                    hoverBackgroundColor = Theme.surfaceRaised,
-                    pressedBackgroundColor = Theme.surfaceMuted,
-                    textColor = Theme.muted,
-                    borderWidth = 1,
-                    borderColor = Theme.line,
-                    borderRadius = 0,
-                    onClick = function(self) callbacks.onSceneTutorialSkip() end,
-                },
-                UI.Button {
-                    text = tutorialStepIndex == 3 and "完成教学" or "下一步",
-                    width = 94,
-                    height = 25,
-                    fontSize = 9,
-                    backgroundColor = Theme.header,
-                    hoverBackgroundColor = Theme.headerSecondary,
-                    pressedBackgroundColor = Theme.lineStrong,
-                    textColor = Theme.textOnDark,
-                    borderWidth = 1,
-                    borderColor = Theme.accent,
-                    borderRadius = 0,
-                    onClick = function(self) callbacks.onSceneTutorialNext() end,
-                },
-            },
-        })
-    else
-        table.insert(children, UI.Panel {
-            position = "absolute",
-            left = 0,
-            right = 0,
-            bottom = 0,
-            height = 42,
-            justifyContent = "flex-start",
-            paddingHorizontal = 9,
-            paddingTop = 5,
-            paddingBottom = 5,
-            backgroundColor = Theme.header,
-            children = { narration },
-        })
-    end
+    table.insert(children, UI.Panel {
+        position = "absolute",
+        left = 0,
+        right = 0,
+        bottom = 0,
+        height = 42,
+        justifyContent = "flex-start",
+        paddingHorizontal = 9,
+        paddingTop = 5,
+        paddingBottom = 5,
+        backgroundColor = Theme.header,
+        children = { narration },
+    })
     return UI.Panel {
         width = "100%",
         aspectRatio = 780 / 300,

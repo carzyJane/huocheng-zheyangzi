@@ -96,6 +96,7 @@ function Presentation.BuildStageTrack(config, npcRelation)
     for index, stage in ipairs(stages) do
         if stage.id == currentStage then currentIndex = index end
     end
+
     local items = {}
     for index, stage in ipairs(stages) do
         local active = index == currentIndex
@@ -124,6 +125,7 @@ function Presentation.BuildStageTrack(config, npcRelation)
             },
         })
     end
+
     if not npcRelation.relationshipResult then
         table.insert(items, UI.Panel {
             flexGrow = 1, minWidth = 62, minHeight = 28,
@@ -136,6 +138,38 @@ function Presentation.BuildStageTrack(config, npcRelation)
             }) },
         })
     end
+
+    return UI.Panel {
+        width = "100%",
+        gap = 6,
+        children = {
+            UI.Panel {
+                width = "100%", minHeight = 18, flexDirection = "row",
+                alignItems = "center", gap = 6,
+                children = {
+                    PixelIcon.Build(PixelIcon.Paths.hierarchy, 16),
+                    Label("关系阶段", { fontSize = 10, fontColor = Theme.info }),
+                },
+            },
+            UI.Panel {
+                width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 4,
+                children = items,
+            },
+        },
+    }
+end
+
+function Presentation.BuildEventContext(state, event)
+    if not event or event.category ~= "npc" then return nil end
+    local npcId = event.npcIds and event.npcIds[1]
+    local config = npcId and NpcData.Get(npcId) or nil
+    if not config then return nil end
+    local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcRelation then return nil end
+
+    local current = CurrentStage(config, npcRelation)
+    local nextLabel = event.relationshipNode and "本次将决定关系路线"
+        or ("下一阶段：" .. NextStageLabel(config, npcRelation))
     local children = {
         PixelIcon.Build(PixelIcon.Paths.hierarchy, 17),
         UI.Panel {
@@ -158,36 +192,7 @@ function Presentation.BuildStageTrack(config, npcRelation)
             borderWidth = 1, borderColor = Theme.accentDark,
         }))
     end
-    return UI.Panel {
-        width = "100%",
-        gap = 6,
-        children = {
-            UI.Panel {
-                width = "100%", minHeight = 18, flexDirection = "row",
-                alignItems = "center", gap = 6,
-                children = {
-                    PixelIcon.Build(PixelIcon.Paths.hierarchy, 16),
-                    Label("关系阶段", { fontSize = 10, fontColor = Theme.info }),
-                },
-            },
-            UI.Panel {
-                width = "100%", flexDirection = "row", flexWrap = "wrap", gap = 4,
-                children = items,
-            },
-        },
-    }
-end
 
-function Presentation.BuildEventContext(state, event)
-    if event.category ~= "npc" then return nil end
-    local npcId = event.npcIds and event.npcIds[1]
-    local config = npcId and NpcData.Get(npcId) or nil
-    if not config then return nil end
-    local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
-    if not npcRelation then return nil end
-    local current = CurrentStage(config, npcRelation)
-    local nextLabel = event.relationshipNode and "本次将决定关系路线"
-        or ("下一阶段：" .. NextStageLabel(config, npcRelation))
     return UI.Panel {
         width = "100%",
         minHeight = 40,
@@ -204,20 +209,7 @@ function Presentation.BuildEventContext(state, event)
 end
 
 function Presentation.BuildRelationshipNodeNotice(event)
-    if not event.relationshipNode then return nil end
-    local children = {
-        Label((style and style.icon .. " " or "◆ ") .. title, {
-            width = "100%", fontSize = 10, fontColor = border,
-        }),
-        Label(change.label .. "：" .. tostring(change.before) .. " → " .. tostring(change.after), {
-            width = "100%", fontSize = 13, fontColor = textColor,
-        }),
-    }
-    if style then
-        table.insert(children, Label("路线已经写入人物关系，之后不会自动切换。", {
-            width = "100%", fontSize = 9, fontColor = textColor,
-        }))
-    end
+    if not event or not event.relationshipNode then return nil end
     return UI.Panel {
         width = "100%",
         minHeight = 42,
@@ -249,6 +241,20 @@ function Presentation.BuildStageChangeCard(change)
     local background = style and style.background or { 230, 224, 199, 255 }
     local border = style and style.border or Theme.accentDark
     local textColor = style and style.text or Theme.text
+    local children = {
+        Label((style and style.icon .. " " or "◆ ") .. title, {
+            width = "100%", fontSize = 10, fontColor = border,
+        }),
+        Label(change.label .. "：" .. tostring(change.before) .. " → " .. tostring(change.after), {
+            width = "100%", fontSize = 13, fontColor = textColor,
+        }),
+    }
+    if style then
+        table.insert(children, Label("路线已经写入人物关系，之后不会自动切换。", {
+            width = "100%", fontSize = 9, fontColor = textColor,
+        }))
+    end
+
     return UI.Panel {
         width = "100%",
         minHeight = 58,

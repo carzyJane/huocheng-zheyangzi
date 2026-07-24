@@ -131,14 +131,11 @@ end
 
 local function EnsureSceneObservationProgress()
     local progress = state_.sceneObservationProgress or {}
-    progress.tutorialCompleted = progress.tutorialCompleted == true
-    if progress.tutorialGuideCompleted == nil then
-        progress.tutorialGuideCompleted = progress.tutorialCompleted
-    else
-        progress.tutorialGuideCompleted = progress.tutorialGuideCompleted == true
-    end
-    progress.tutorialSkipped = progress.tutorialSkipped == true
-    progress.tutorialStep = math.max(1, math.min(3, progress.tutorialStep or 1))
+    -- Remove obsolete guided-tour fields from existing saves.
+    progress.tutorialCompleted = nil
+    progress.tutorialGuideCompleted = nil
+    progress.tutorialSkipped = nil
+    progress.tutorialStep = nil
     progress.discoveredHotspots = progress.discoveredHotspots or {}
     progress.discoveredHotspots.character = progress.discoveredHotspots.character == true
     progress.discoveredHotspots.equipment = progress.discoveredHotspots.equipment == true
@@ -168,7 +165,7 @@ local function SyncSceneObservationState()
     }
 
     local previous = progress.lastSceneVariants
-    if previous and progress.tutorialCompleted then
+    if previous then
         for _, hotspot in ipairs({ "character", "equipment", "window" }) do
             local currentVariant = scene[hotspot .. "Variant"]
             if previous[hotspot] ~= currentVariant then
@@ -353,19 +350,14 @@ local function Render()
         end,
         onObserveScene = function(hotspot, observationId, monthKey)
             local progress = EnsureSceneObservationProgress()
-            local completedBefore = progress.tutorialCompleted
             progress.discoveredHotspots[hotspot] = true
             if not Contains(progress.viewedObservationIds, observationId) then
                 table.insert(progress.viewedObservationIds, observationId)
             end
             progress.monthlyViewedHotspots[monthKey] = progress.monthlyViewedHotspots[monthKey] or {}
             progress.monthlyViewedHotspots[monthKey][hotspot] = true
-            progress.tutorialCompleted = progress.discoveredHotspots.character
-                and progress.discoveredHotspots.equipment
-                and progress.discoveredHotspots.window
             if hotspot == "character" then MonthEngine.MarkBodyAdviceViewed(state_) end
             Save()
-            return progress.tutorialCompleted and not completedBefore
         end,
         onInteractCat = function(monthKey)
             local progress = EnsureSceneObservationProgress()
@@ -376,23 +368,6 @@ local function Render()
             UnifiedState.ApplyDelta(state_, ledger, "scene_cat_first_touch", "liveState.energy", 5)
             Save()
             return true
-        end,
-        onSceneTutorialNext = function()
-            local progress = EnsureSceneObservationProgress()
-            if progress.tutorialStep >= 3 then
-                progress.tutorialGuideCompleted = true
-            else
-                progress.tutorialStep = progress.tutorialStep + 1
-            end
-            Save()
-            Render()
-        end,
-        onSceneTutorialSkip = function()
-            local progress = EnsureSceneObservationProgress()
-            progress.tutorialSkipped = true
-            progress.tutorialGuideCompleted = true
-            Save()
-            Render()
         end,
         onBeginNextYearPlan = function()
             if OpenPendingCareerEvent() then

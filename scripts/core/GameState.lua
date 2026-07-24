@@ -132,10 +132,6 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         currentYearReport = nil,
 
         sceneObservationProgress = {
-            tutorialCompleted = false,
-            tutorialGuideCompleted = false,
-            tutorialSkipped = false,
-            tutorialStep = 1,
             discoveredHotspots = {
                 character = false,
                 equipment = false,
