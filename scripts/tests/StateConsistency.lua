@@ -814,6 +814,9 @@ function StateConsistency.Run()
     local initialGym = initialTrainingLocations[1]
     assert(npcPriorityState.currentLedger.responseEvent.id == "linwen_intro_small_plate",
         "a gym introduction must enter the monthly response slot when gym attendance is possible")
+    assert(npcPriorityState.currentLedger.responseEvent.source == "npc"
+        and npcPriorityState.currentLedger.responseEvent.handlingPriority == "normal",
+        "NPC response events must expose independent source and handling-priority fields")
     assert(initialGym.id == "gym" and initialGym.npcIntroEvent == nil,
         "an introduction promoted to the monthly response must not be duplicated in the location")
     for _, choice in ipairs(initialGym.event.choices) do
@@ -1223,6 +1226,9 @@ function StateConsistency.Run()
     MonthEngine.PrepareMonth(gameOverState)
     assert(gameOverState.currentLedger.responseEvent.id == "health_zero_warning",
         "health-zero warning must outrank forced injury and ordinary monthly events")
+    assert(gameOverState.currentLedger.responseEvent.source == "body"
+        and gameOverState.currentLedger.responseEvent.handlingPriority == "forced",
+        "fatal body events must combine a body source with forced handling")
     assert(MonthEngine.ResolveMonth(gameOverState, "health_zero_keep_training"))
     assert(gameOverState.phase == "GAME_OVER")
     assert(gameOverState.currentYearReport and gameOverState.currentYearReport.isGameOver == true)

@@ -49,6 +49,8 @@ local function Event(id, partId, title, body, choices, options)
         id = id,
         kind = "BODY_RANDOM",
         category = "body",
+        source = "body",
+        handlingPriority = options.bodyEventType == "FORCED_BLOCK" and "forced" or "normal",
         bodyEventType = options.bodyEventType or "NEW_ANOMALY",
         partId = partId,
         title = title,

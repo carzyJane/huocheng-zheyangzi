@@ -4,7 +4,8 @@ local StudentCareerData = require("data.StudentCareerData")
 local function E(id, polarity, title, body, health, energy, stress)
     return {
         id = id, polarity = polarity, title = title, body = body,
-        kind = "FIXED", category = "career", status = "已发生",
+        kind = "FIXED", category = "career", source = "career",
+        handlingPriority = "normal", status = "已发生",
         facts = { "CAREER_EVENT" },
         effects = {
             { type = "STATE_DELTA", target = "liveState.health", delta = health },

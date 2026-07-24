@@ -30,10 +30,16 @@ local function Choice(id, text, health, energy, stress, visits, options)
 end
 
 local function Event(id, priority, title, body, choices)
+    local forced = id == "health_zero_warning"
+        or id == "energy_zero_warning"
+        or id == "stress_overload_warning"
+        or id == "serious_injury_warning"
     return {
         id = id,
         kind = "BODY_COMBO_IMPORTANT_EVENT",
         category = "body_combo",
+        source = "body",
+        handlingPriority = forced and "forced" or "major",
         priority = priority,
         title = title,
         body = body,

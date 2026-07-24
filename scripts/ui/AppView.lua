@@ -130,6 +130,72 @@ local function ResolveEventIcon(event)
     return PixelIcon.Paths.clip
 end
 
+local EVENT_SOURCE_TAGS = {
+    npc = { icon = "♟", text = "人物事件", color = { 180, 122, 42, 255 } },
+    life = { icon = "⌂", text = "生活事件", color = { 102, 129, 116, 255 } },
+    career = { icon = "▣", text = "职业事件", color = { 94, 117, 128, 255 } },
+    body = { icon = "✚", text = "身体事件", color = { 158, 94, 45, 255 } },
+    random = { icon = "◇", text = "偶发事件", color = { 88, 114, 104, 255 } },
+    annual = { icon = "◷", text = "年度事件", color = { 94, 117, 128, 255 } },
+}
+
+local function EventSourceForDisplay(event)
+    if event.source and EVENT_SOURCE_TAGS[event.source] then return event.source end
+    if event.category == "npc" then return "npc" end
+    if event.category == "career" then return "career" end
+    if event.category == "body" or event.category == "body_combo" then return "body" end
+    if event.category == "annual" then return "annual" end
+    if event.category == "life" then return "life" end
+    return "random"
+end
+
+local function EventTypeTag(icon, text, color)
+    return UI.Panel {
+        minHeight = 22,
+        flexShrink = 0,
+        paddingHorizontal = 6,
+        paddingVertical = 3,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 4,
+        borderWidth = 1,
+        borderColor = color,
+        borderRadius = 0,
+        backgroundColor = { 0, 0, 0, 0 },
+        children = {
+            Label(icon, {
+                height = 14,
+                verticalAlign = "middle",
+                fontSize = 9,
+                fontColor = color,
+            }),
+            Label(text, {
+                height = 14,
+                verticalAlign = "middle",
+                fontSize = 8,
+                fontColor = color,
+                whiteSpace = "nowrap",
+            }),
+        },
+    }
+end
+
+local function EventTypeTags(event)
+    local source = EventSourceForDisplay(event)
+    local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
+    local children = { EventTypeTag(config.icon, config.text, config.color) }
+    if event.handlingPriority == "forced" or event.handling == "forced" then
+        table.insert(children, EventTypeTag("!", "必须处理", Theme.danger))
+    end
+    return UI.Panel {
+        flexShrink = 0,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 5,
+        children = children,
+    }
+end
+
 local function ArchiveSection(code, title, rightText, children, props)
     props = props or {}
     local titleBar = props.titleBar == true
@@ -151,7 +217,7 @@ local function ArchiveSection(code, title, rightText, children, props)
                     fontSize = titleBar and 14 or 13,
                     fontColor = titleBar and Theme.textOnDark or Theme.text,
                 }),
-                Label(rightText or code, {
+                props.rightWidget or Label(rightText or code, {
                     height = titleBar and 24 or 22,
                     alignSelf = "center",
                     verticalAlign = "middle",
@@ -774,6 +840,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         borderLeftWidth = 2,
         accentColor = Theme.accent,
         titleBar = true,
+        rightWidget = EventTypeTags(event),
     })
 end
 

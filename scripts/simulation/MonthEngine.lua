@@ -26,6 +26,23 @@ local function Round(value, digits)
     return math.floor(value * factor + 0.5) / factor
 end
 
+local function EventSource(event)
+    if event.source then return event.source end
+    local category = tostring(event.category or ""):lower()
+    if category == "npc" then return "npc" end
+    if category == "career" then return "career" end
+    if category == "body" or category == "body_combo" then return "body" end
+    if category == "annual" then return "annual" end
+    if category == "life" then return "life" end
+    return "random"
+end
+
+local function EventHandlingPriority(event)
+    if event.handlingPriority then return event.handlingPriority end
+    if event.category == "FORCED_DECISION" or event.handling == "forced" then return "forced" end
+    return event.occupiesMajorSlot and "major" or "normal"
+end
+
 local function CopyEvent(event)
     local choices = nil
     if event.choices then
@@ -52,6 +69,8 @@ local function CopyEvent(event)
         id = event.id,
         kind = event.kind,
         category = event.category,
+        source = EventSource(event),
+        handlingPriority = EventHandlingPriority(event),
         priority = event.priority,
         title = event.title,
         body = event.body,
