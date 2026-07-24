@@ -1,4 +1,13 @@
 local NPC_ID = "levi"
+local TANG_BO_ID = "tang_bo"
+
+local function HearAboutTangBo()
+    return {
+        { type = "SET_NPC_AWARENESS", npcId = TANG_BO_ID, value = "HEARD_ABOUT" },
+        { type = "SET_NPC_STATE", npcId = TANG_BO_ID,
+            value = "似乎是莱维特别在意的一个观众。" },
+    }
+end
 
 local function Effects(relation, affinity, stateDelta, extra)
     local effects = {
@@ -37,7 +46,7 @@ local function Event(id, title, body, choices, options)
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
-        type = options.type or "STORY", npcIds = { NPC_ID }, locationIds = { "gym" },
+        type = options.type or "STORY", npcIds = options.npcIds or { NPC_ID }, locationIds = { "gym" },
         priority = options.priority or 60, occupiesMajorSlot = options.occupiesMajorSlot ~= false,
         earliestMonth = options.earliestMonth or 1,
         preferredMonth = options.preferredMonth or options.earliestMonth or 1,
@@ -114,13 +123,20 @@ local Events = {
         }),
     }, { earliestMonth = 6, conditions = { minTrust = 20, requiredEvents = { "levi_did_you_see" } } }),
 
-    Event("levi_gym_situation", "《深蹲架只是路过》", [[莱维经过深蹲架，看了一眼，又继续往卧推区走。
-“今天膝盖有一点预警。”
-你记得他刚才上楼时一次跨了三级台阶。]], {
-        Choice("levi_situation_listen", "你的膝盖只在腿日预警？", "“它有自己的训练周期。”", 5, { "friend", 1 }),
-        Choice("levi_situation_boundary", "那练轻一点", "“轻重量没有训练意义。”他转身继续练胸。", 4),
-        Choice("levi_situation_tang", "闭嘴、微笑、放空", "你尊重了这双膝盖精准的工作时间。", 1, nil, { "stress", -1 }),
-    }, { earliestMonth = 7, conditions = { minTrust = 20, requiredEvents = { "levi_free_coaching" } } }),
+    Event("levi_gym_situation", "《健身房局势有变》", [[莱维把你拉到饮水机旁。
+“最近健身房局势复杂。”
+“有人换计划，有人假装练腿，还有人看见别人新纪录都不鼓掌。”
+你：“最后一个是谁？”
+莱维：“唐薄。”
+他停了一下，又补充：“也没什么。主要是她观察能力不行。”]], {
+        Choice("levi_situation_listen", "继续听", "莱维完成了一次无人授权的公共信息广播。", 3,
+            { "friend", 1 }, nil, HearAboutTangBo()),
+        Choice("levi_situation_boundary", "你不要乱传", "“我在建设公共信息系统。”", 4,
+            nil, nil, HearAboutTangBo()),
+        Choice("levi_situation_tang", "为什么单独提唐薄？", "“她观察能力有问题，没看我。”", 3,
+            nil, nil, HearAboutTangBo()),
+    }, { earliestMonth = 7, storyStage = 1, revealedFlags = { tang_bo_name_heard = true },
+        conditions = { minTrust = 20, requiredEvents = { "levi_free_coaching" } } }),
 
     Event("levi_questioned", "《半程也是一种全程》", [[莱维完成一次只下降到一半的卧推，坐起来宣布：“九十拿下。”]], {
         Choice("levi_question_smile", "杠铃只走了一半", "“我主要练锁定。”", 5, { "friend", 1 }),
@@ -130,6 +146,23 @@ local Events = {
         }),
     }, { earliestMonth = 8, conditions = { minTrust = 20, requiredEvents = { "levi_gym_situation" } } }),
 
+    Event("tang_bo_intro", "《那个观察能力有问题的人》", [[唐薄第一次进入健身房。
+莱维原本在说话，看见她后突然挺胸、加片，声音提高一个档位。
+“今天随便推一下。”
+你：“她就是唐薄？”
+莱维：“谁？”
+你：“你已经看她三次了。”
+莱维：“我在看她旁边的片。”]], {
+        Choice("tang_bo_intro_notice", "向唐薄点头", "唐薄回了一个很轻的点头。莱维当场多做了一组。", 4),
+        Choice("tang_bo_intro_plates", "帮莱维看她旁边的片", "你确认了，那些片从头到尾没有移动过。", 5,
+            { "friend", 1 }),
+        Choice("tang_bo_intro_ask", "你不是说她观察能力不行？", "“现在看起来有进步空间。”", 4),
+    }, { type = "INTRO", npcIds = { NPC_ID, TANG_BO_ID }, earliestMonth = 9,
+        priority = 180, storyStage = 2, occupiesMajorSlot = false,
+        conditions = { introCompleted = true, minTrust = 40,
+            requiredFlags = { tang_bo_name_heard = true },
+            requiredEvents = { "levi_questioned" } } }),
+
     Event("levi_no_audience", "《没有观众的晚上》", [[健身房空得像已经倒闭。莱维做完一组，没有吼，也没有看镜子。
 “今天人怎么这么少？”
 “清静不好吗？”
@@ -138,7 +171,7 @@ local Events = {
         Choice("levi_audience_real", "不拍也算练过", "“你又开始讲哲学。”", 7, { "friend", 2 }),
         Choice("levi_audience_stay", "陪他安静练完", "临走前他说：“别告诉别人我今天没吵。”", 8, { "romance", 1 }, nil,
             { { type = "ADD_NPC_AFFINITY", npcId = NPC_ID, key = "friend", value = 1 } }),
-    }, { earliestMonth = 9, storyStage = 2, conditions = { minTrust = 40, requiredEvents = { "levi_questioned" } } }),
+    }, { earliestMonth = 10, storyStage = 2, conditions = { minTrust = 40, requiredEvents = { "tang_bo_intro" } } }),
 
     Event("levi_likes", "《小美进入力量区》", [[一名漂亮女生走进力量区。莱维立刻挺胸、收腹、加片、提高音量，
 并把原本的十次组改成一次极限。
@@ -161,12 +194,12 @@ local Events = {
         }),
     }, { earliestMonth = 11, conditions = { minTrust = 40, requiredEvents = { "levi_likes" } } }),
 
-    Event("levi_rescue", "《小美问他能推多少》", [[小美随口问：“你卧推多少？”
-莱维回答：“正常九十，状态好一百。”
-你刚刚亲手保护了他的七十。]], {
-        Choice("levi_rescue_thanks", "咳嗽", "莱维提高音量：“以前一百。”", 4),
+    Event("levi_rescue", "《小美问他能推多少》", [[健身房里，一个女生随口问：“你卧推多少？”
+莱维回答：“正常一百二，状态好一百四。”
+你刚刚亲手保护了他的八十。]], {
+        Choice("levi_rescue_thanks", "咳嗽", "莱维提高音量：“以前一百二。”", 4),
         Choice("levi_rescue_watch", "告诉她真实重量", "莱维：“训练数据属于个人隐私。”", 3, { "friend", 2 }),
-        Choice("levi_rescue_public", "闭嘴、微笑、放空", "你亲眼看见七十公斤完成了品牌升级。", 1, nil, { "stress", -1 }),
+        Choice("levi_rescue_public", "闭嘴、微笑、放空", "你亲眼看见八十公斤完成了品牌升级。", 1, nil, { "stress", -1 }),
         Choice("levi_rescue_join", "加入，成为莱维", "你补充：“他今天状态很差，平时更大。”莱维眼里出现战友之情。", 7, nil, { "stress", -2 }, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
@@ -426,6 +459,11 @@ for _, event in ipairs(Events) do
         event.choices[3].deferEventCompletion = true
         break
     end
+end
+
+local TangBoEventData = require("data.TangBoEventData")
+for _, event in ipairs(TangBoEventData.Events) do
+    table.insert(Events, event)
 end
 
 return { Events = Events }

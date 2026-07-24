@@ -33,6 +33,8 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE" then
         NpcRelationshipService.SetCurrentState(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_NPC_AWARENESS" then
+        NpcRelationshipService.SetAwareness(state, effect.npcId, effect.value)
     elseif effect.type == "ADD_NPC_FLAG" then
         NpcRelationshipService.SetRevealedFlag(state, effect.npcId, effect.key, effect.value)
     elseif effect.type == "SET_NPC_STORY_STAGE" then

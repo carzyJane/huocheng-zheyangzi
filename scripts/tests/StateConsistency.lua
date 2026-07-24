@@ -795,12 +795,39 @@ function StateConsistency.Run()
     assert(NpcData.Get("levi").description:find("实际推七十", 1, true)
         and NpcData.Get("levi").personalityTags[1] == "纸包鸡",
         "Levi's public profile must establish his inflated bench-press persona")
+    assert(NpcData.Get("tang_bo").gender == "female",
+        "Tang Bo must be configured as a woman")
     local leviEvents = {}
     for _, event in ipairs(NpcEventData.Events) do leviEvents[event.id] = event end
     assert(leviEvents.levi_intro.body:find("刚才九十", 1, true)
         and leviEvents.levi_vest.body:find("七十还需要保护", 1, true)
         and leviEvents.levi_evidence.body:find("腿日", 1, true),
         "Levi's first three events must expose inflated weights and his missing leg day")
+    assert(leviEvents.levi_gym_situation.body:find("唐薄", 1, true)
+        and leviEvents.levi_gym_situation.revealedFlags.tang_bo_name_heard == true
+        and leviEvents.tang_bo_intro.conditions.requiredEvents[1] == "levi_questioned"
+        and leviEvents.tang_bo_intro.npcIds[2] == "tang_bo",
+        "Tang Bo must be heard about late in stage one and introduced at stage two")
+    local tangEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^tang_") then tangEventCount = tangEventCount + 1 end
+    end
+    assert(tangEventCount >= 24,
+        "Tang Bo must have a complete staged event, branch, ending, and crossover line")
+    local tangRoute = leviEvents.tang_route
+    assert(tangRoute and tangRoute.relationshipNode == true
+        and tangRoute.choices[1].relationshipRoute == "mutual"
+        and tangRoute.choices[2].relationshipRoute == "friend"
+        and tangRoute.choices[3].relationshipRoute == "lover",
+        "Tang Bo's final relationship choice must directly expose all three routes")
+    for _, event in ipairs(NpcEventData.Events) do
+        for _, choice in ipairs(event.choices or {}) do
+            for _, effect in ipairs(choice.effects or {}) do
+                assert(effect.key ~= "being_watched" and effect.key ~= "being_seen",
+                    "Tang Bo must use the shared trust system without hidden dual counters")
+            end
+        end
+    end
     assert(leviEvents.levi_likes.title:find("小美", 1, true)
         and leviEvents.levi_louder_person.body:find("那是墙", 1, true),
         "Levi must visibly perform and make excuses when Xiaomei appears")

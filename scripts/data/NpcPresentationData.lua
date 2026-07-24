@@ -28,6 +28,7 @@ function NpcPresentationData.Get(state, npcId)
         subtitle = runtime.subtitle or fields.publicIdentity or "资料尚未完整归档",
         identity = runtime.identity or identity,
         description = runtime.description or configured.description or "资料尚未完整归档。",
+        unknownDescription = configured.unknownDescription,
         schedule = runtime.schedule or fields.schedule,
         personalityTags = runtime.personalityTags or configured.personalityTags or {},
         fields = fields,
@@ -47,6 +48,19 @@ function NpcPresentationData.KnownIds(state)
     end
     for npcId, npcState in pairs(state.npcStates or {}) do
         if npcState.introCompleted and not added[npcId] and NpcData.Get(npcId) then
+            table.insert(result, npcId)
+        end
+    end
+    return result
+end
+
+function NpcPresentationData.VisibleIds(state)
+    NpcRelationshipService.EnsureAll(state)
+    local result = {}
+    for _, npcId in ipairs(NpcData.Order) do
+        local npcState = state.npcStates[npcId]
+        if npcState and NpcRelationshipService.AwarenessAtLeast(npcState, "HEARD_ABOUT")
+            and NpcData.Get(npcId) then
             table.insert(result, npcId)
         end
     end

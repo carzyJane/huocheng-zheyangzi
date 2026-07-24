@@ -17,6 +17,11 @@ local ROUTE_STYLES = {
         background = { 207, 221, 216, 255 }, border = { 96, 127, 120, 255 },
         text = { 64, 91, 85, 255 }, selected = { 96, 127, 120, 255 },
     },
+    mutual = {
+        icon = "◇", label = "互赞之交",
+        background = { 222, 222, 207, 255 }, border = { 126, 126, 104, 255 },
+        text = { 83, 83, 69, 255 }, selected = { 126, 126, 104, 255 },
+    },
 }
 
 local function Label(text, props)
@@ -60,6 +65,7 @@ end
 function Presentation.ResultLabel(result)
     if result == "LOVER" or result == "lover" then return "恋人" end
     if result == "BEST_FRIEND" or result == "friend" then return "挚友" end
+    if result == "MUTUAL_LIKES" or result == "mutual" then return "互赞之交" end
     return result or "尚未确定"
 end
 

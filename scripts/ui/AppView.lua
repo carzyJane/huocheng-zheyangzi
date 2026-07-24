@@ -1469,7 +1469,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 borderLeftWidth = 3,
                 borderLeftColor = Theme.accentDark,
                 children = {
-                    IconCaption(PixelIcon.Paths.relationship, "生活背景"),
+                    IconCaption(PixelIcon.Paths.home, "生活背景"),
                     FieldRow("关系状态", lifeDetails.relationship),
                     FieldRow("居住状态", lifeDetails.residence),
                     FieldRow("照护责任", lifeDetails.care),
@@ -1478,23 +1478,27 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             },
         }
         local knownNpcIds = NpcPresentationData.KnownIds(state)
-        for _, npcId in ipairs(knownNpcIds) do
+        local visibleNpcIds = NpcPresentationData.VisibleIds(state)
+        for _, npcId in ipairs(visibleNpcIds) do
             local config = NpcPresentationData.Get(state, npcId)
             local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
+            local onlyHeardAbout = not npcRelation.introCompleted
             local monthsSinceLastSeen = npcRelation.monthsSinceLastSeen or 0
-            local relationText = NpcRelationshipService.RelationshipLabel(state, npcId)
-            local recentText = npcRelation.permanentlyGone and "已永久离开"
+            local relationText = onlyHeardAbout and "仅听说"
+                or NpcRelationshipService.RelationshipLabel(state, npcId)
+            local recentText = onlyHeardAbout and "尚未正式见面"
+                or (npcRelation.permanentlyGone and "已永久离开"
                 or (npcRelation.temporarilyUnavailable and "最近没有出现")
                 or (monthsSinceLastSeen == 0 and "本月有记录"
                 or (tostring(monthsSinceLastSeen) .. " 个月未见")
-                )
+                ))
             local recentIcon = npcRelation.permanentlyGone and PixelIcon.Paths.brokenLink
                 or (npcRelation.temporarilyUnavailable and PixelIcon.Paths.ghost or PixelIcon.Paths.clock)
-            local compactTags = NpcRelationshipPresentation.BuildPersonalityTags(config, {
+            local compactTags = not onlyHeardAbout and NpcRelationshipPresentation.BuildPersonalityTags(config, {
                 limit = 2,
                 compact = true,
                 inline = true,
-            })
+            }) or nil
             table.insert(children, UI.Panel {
                 width = "100%", height = "auto", minHeight = 72, padding = 10,
                 flexDirection = "row", alignItems = "center",
@@ -1503,7 +1507,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     UI.Panel {
                         width = 40, height = 40, justifyContent = "center", alignItems = "center",
                         backgroundColor = Theme.header,
-                        children = { Label("▣", { fontSize = 17, fontColor = Theme.textOnDark }) },
+                        children = { Label(onlyHeardAbout and "?" or "▣", {
+                            fontSize = 17, fontColor = Theme.textOnDark,
+                        }) },
                     },
                     UI.Panel {
                         flexGrow = 1, paddingLeft = 10, gap = 3,
@@ -1529,7 +1535,10 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                                     }),
                                 },
                             },
-                            Label(npcRelation.currentState or config.subtitle, {
+                            Label(onlyHeardAbout
+                                and (config.unknownDescription
+                                    or "只知道名字，其他资料还没有走进视野。")
+                                or (npcRelation.currentState or config.subtitle), {
                                 width = "100%", fontSize = 10, fontColor = Theme.muted,
                                 whiteSpace = "normal", maxLines = 2,
                             }),
@@ -1542,12 +1551,14 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                             },
                         },
                     },
-                    Label(">", { width = 20, fontSize = 17, textAlign = "right" }),
+                    Label(onlyHeardAbout and "" or ">", {
+                        width = 20, fontSize = 17, textAlign = "right",
+                    }),
                 },
-                onClick = function(self) callbacks.onOpenNpc(npcId) end,
+                onClick = onlyHeardAbout and nil or function(self) callbacks.onOpenNpc(npcId) end,
             })
         end
-        if #knownNpcIds == 0 then
+        if #visibleNpcIds == 0 then
             table.insert(children, UI.Panel {
                 width = "100%",
                 paddingVertical = 22,

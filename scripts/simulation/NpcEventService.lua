@@ -67,6 +67,9 @@ local function ConditionsMet(state, event)
     for flag, expected in pairs(conditions.requiredFlags or {}) do
         if npcState.revealedFlags[flag] ~= expected then return false end
     end
+    for flag, excluded in pairs(conditions.excludedFlags or {}) do
+        if excluded and npcState.revealedFlags[flag] == true then return false end
+    end
     local live = state.liveState or {}
     if conditions.healthAtLeast and (live.health or 0) < conditions.healthAtLeast then return false end
     if conditions.energyAtLeast and (live.energy or 0) < conditions.energyAtLeast then return false end
