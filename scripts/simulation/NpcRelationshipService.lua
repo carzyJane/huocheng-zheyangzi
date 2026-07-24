@@ -106,6 +106,17 @@ local function NormalizeExperiences(items, state)
     return result
 end
 
+local function ExperiencesNeedNormalization(items)
+    if type(items) ~= "table" then return true end
+    for key, value in pairs(items) do
+        if type(key) ~= "number" or type(value) ~= "table"
+            or not value.id or not value.text then
+            return true
+        end
+    end
+    return false
+end
+
 function NpcRelationshipService.EnsureState(state, npcId)
     local npc = NpcData.Get(npcId)
     if not npc then return nil end
@@ -121,7 +132,11 @@ function NpcRelationshipService.EnsureState(state, npcId)
     npcState.stage = npcState.stage or npcState.relationshipStage or "FAMILIAR_FACE"
     npcState.relationshipStage = npcState.stage
     npcState.interactionCount = npcState.interactionCount or 0
-    npcState.sharedExperiences = NormalizeExperiences(npcState.sharedExperiences, state)
+    -- Event condition checks call EnsureState many times. Rebuilding an already-normalized
+    -- experience array on every check created avoidable allocations and GC spikes.
+    if ExperiencesNeedNormalization(npcState.sharedExperiences) then
+        npcState.sharedExperiences = NormalizeExperiences(npcState.sharedExperiences, state)
+    end
     npcState.currentState = npcState.currentState or npc.defaultStateText
     npcState.monthsSinceLastSeen = npcState.monthsSinceLastSeen or 0
     npcState.storyStage = npcState.storyStage or 0
@@ -167,7 +182,7 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 4 then
+    if state.npcStateMigrationVersion == 5 then
         return NpcRelationshipService.EnsureAll(state)
     end
     state.npcStates.lin_lan = nil
@@ -175,8 +190,39 @@ function NpcRelationshipService.MigrateLegacyState(state)
     local legacyLevi = state.npcStates.jiahao_laiwei
     if legacyLevi and not state.npcStates.levi then state.npcStates.levi = legacyLevi end
     state.npcStates.jiahao_laiwei = nil
+    if state.profileNpcId == "lin_lan" or state.profileNpcId == "lin_wen"
+        or state.profileNpcId == "jiahao_laiwei" then
+        state.profileNpcId = nil
+    end
+    state.npcProfiles = state.npcProfiles or {}
+    state.npcProfiles.lin_lan = nil
+    state.npcProfiles.lin_wen = nil
+    state.npcProfiles.jiahao_laiwei = nil
+    local heardNpcIds = {}
+    for _, npcId in ipairs(state.heardNpcIds or {}) do
+        if npcId ~= "lin_lan" and npcId ~= "lin_wen" and npcId ~= "jiahao_laiwei" then
+            table.insert(heardNpcIds, npcId)
+        end
+    end
+    state.heardNpcIds = heardNpcIds
     state.npcCompletedEvents = state.npcCompletedEvents or {}
-    state.npcStateMigrationVersion = 4
+    for eventId in pairs(state.npcCompletedEvents) do
+        if eventId:match("^lin_") then state.npcCompletedEvents[eventId] = nil end
+    end
+    local responseEvent = state.currentLedger and state.currentLedger.responseEvent
+    local obsoleteResponseNpc = responseEvent and (
+        responseEvent.eventNpcId == "lin_lan" or responseEvent.eventNpcId == "lin_wen"
+    )
+    if not obsoleteResponseNpc and responseEvent then
+        for _, npcId in ipairs(responseEvent.npcIds or {}) do
+            if npcId == "lin_lan" or npcId == "lin_wen" then
+                obsoleteResponseNpc = true
+                break
+            end
+        end
+    end
+    if obsoleteResponseNpc then state.currentLedger.responseEvent = nil end
+    state.npcStateMigrationVersion = 5
     return NpcRelationshipService.EnsureAll(state)
 end
 

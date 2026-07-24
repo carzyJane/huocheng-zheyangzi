@@ -804,6 +804,15 @@ function StateConsistency.Run()
     assert(leviEvents.levi_likes.title:find("小美", 1, true)
         and leviEvents.levi_louder_person.body:find("那是墙", 1, true),
         "Levi must visibly perform and make excuses when Xiaomei appears")
+    local routeEvent = leviEvents.levi_final_route
+    assert(routeEvent.relationshipNode == true
+        and routeEvent.choices[1].relationshipRoute == "lover"
+        and routeEvent.choices[2].relationshipRoute == "friend",
+        "relationship split events must expose route presentation metadata to the UI")
+    assert(routeEvent.choices[1].consequenceHint:find("无法改为挚友", 1, true)
+        and routeEvent.choices[2].consequenceHint:find("无法改为恋人", 1, true)
+        and routeEvent.choices[3].deferEventCompletion == true,
+        "relationship split choices must explain irreversible consequences and preserve defer")
     local leviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     leviState.time.absoluteMonth = 1
     leviState.time.month = 1
@@ -827,13 +836,26 @@ function StateConsistency.Run()
     legacyLeviState.npcStateMigrationVersion = 3
     legacyLeviState.npcStates = {
         jiahao_laiwei = { trust = 27, interactionCount = 3, sharedExperiences = {} },
+        lin_wen = { trust = 80, interactionCount = 20, sharedExperiences = {} },
     }
     legacyLeviState.npcRelations = legacyLeviState.npcStates
+    legacyLeviState.profileNpcId = "lin_wen"
+    legacyLeviState.npcProfiles = { lin_wen = { name = "林稳" } }
+    legacyLeviState.heardNpcIds = { "lin_wen", "levi" }
+    legacyLeviState.currentLedger = {
+        responseEvent = { id = "lin_old_event", eventNpcId = "lin_wen", npcIds = { "lin_wen" } },
+    }
     NpcRelationshipService.MigrateLegacyState(legacyLeviState)
     assert(legacyLeviState.npcStates.jiahao_laiwei == nil
         and legacyLeviState.npcStates.levi.trust == 27
-        and legacyLeviState.npcStateMigrationVersion == 4,
+        and legacyLeviState.npcStateMigrationVersion == 5,
         "legacy Jiahao-Levi progress must migrate to the hidden-name Levi profile")
+    assert(legacyLeviState.npcStates.lin_wen == nil
+        and legacyLeviState.npcProfiles.lin_wen == nil
+        and legacyLeviState.profileNpcId == nil
+        and legacyLeviState.heardNpcIds[1] == "levi"
+        and legacyLeviState.currentLedger.responseEvent == nil,
+        "removed NPC data must be purged once instead of remaining in active save traversal")
     assert(NpcData.Get("lin_wen") == nil,
         "Lin Wen must not remain in the active NPC registry")
     assert(Definitions.FixedEvents == nil,

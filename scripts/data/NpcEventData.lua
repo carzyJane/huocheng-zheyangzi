@@ -19,11 +19,14 @@ local function Effects(relation, affinity, stateDelta, extra)
     return effects
 end
 
-local function Choice(id, text, feedback, relation, affinity, stateDelta, extra)
+local function Choice(id, text, feedback, relation, affinity, stateDelta, extra, presentation)
+    presentation = presentation or {}
     return {
         id = id, text = text,
         resultText = { "莱维关系 " .. (relation >= 0 and "+" or "") .. tostring(relation), feedback },
         effects = Effects(relation, affinity, stateDelta, extra),
+        relationshipRoute = presentation.relationshipRoute,
+        consequenceHint = presentation.consequenceHint,
     }
 end
 
@@ -32,7 +35,7 @@ local function Event(id, title, body, choices, options)
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
-        eventNpcId = NPC_ID, eventBadge = "⚠️ 人物事件",
+        eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
         type = options.type or "STORY", npcIds = { NPC_ID }, locationIds = { "gym" },
         priority = options.priority or 60, occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -43,6 +46,8 @@ local function Event(id, title, body, choices, options)
         conditions = options.conditions or {},
         revealedFlags = options.revealedFlags,
         repeatable = options.repeatable,
+        relationshipNode = options.relationshipNode == true,
+        relationshipNodeText = options.relationshipNodeText,
         choices = choices,
     }
 end
@@ -255,17 +260,26 @@ local Events = {
             { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
                 id = "levi_lover_unlocked", type = "RELATIONSHIP", text = "唯一不需要抢的镜头",
             } },
+        }, {
+            relationshipRoute = "lover",
+            consequenceHint = "关系将进入恋人路线，之后无法改为挚友",
         }),
         Choice("levi_route_friend", "看那个失败后还会偷看录像的人", "“安全监控是吧？”", 8, { "friend", 2 }, nil, {
             { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
             { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
                 id = "levi_friend_unlocked", type = "RELATIONSHIP", text = "杠铃旁的目击证人",
             } },
+        }, {
+            relationshipRoute = "friend",
+            consequenceHint = "关系将进入挚友路线，之后无法改为恋人",
         }),
-        Choice("levi_route_wait", "我还没想清楚", "“也对。我这个人信息量比较大。”", 0),
+        Choice("levi_route_wait", "我还没想清楚", "“也对。我这个人信息量比较大。”", 0, nil, nil, nil, {
+            consequenceHint = "暂不分流，之后仍有机会决定",
+        }),
     }, { type = "FINAL", earliestMonth = 20, priority = 120, conditions = {
         minTrust = 80, requiredEvents = { "levi_past_center" },
-    } }),
+    }, relationshipNode = true,
+        relationshipNodeText = "这次选择会改变你和莱维之后的相处方式。" }),
 
     Event("levi_lover_public_take", "《官宣需要重拍十八次》", [[莱维提出拍双人训练视频。
 第十一次时，你已经失去灵魂。]], {

@@ -5,7 +5,41 @@ local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcEventService = {}
 
 local EVENTS_BY_ID = {}
-for _, event in ipairs(NpcEventData.Events) do EVENTS_BY_ID[event.id] = event end
+local MAJOR_EVENTS = {}
+local MAJOR_EVENTS_BY_LOCATION = {}
+local MINOR_EVENTS_BY_LOCATION = {}
+local INTRO_EVENTS_BY_LOCATION = {}
+local INTRO_EVENTS_BY_NPC_LOCATION = {}
+
+local function AddIndexed(index, key, event)
+    index[key] = index[key] or {}
+    table.insert(index[key], event)
+end
+
+local function UsesMajorSlotDefinition(event)
+    if event.occupiesMajorSlot ~= nil then return event.occupiesMajorSlot == true end
+    return event.type == "STORY" or event.type == "DEEP" or event.type == "FINAL"
+        or event.type == "CROSS"
+end
+
+for _, event in ipairs(NpcEventData.Events) do
+    EVENTS_BY_ID[event.id] = event
+    local isMajor = UsesMajorSlotDefinition(event)
+    if isMajor then table.insert(MAJOR_EVENTS, event) end
+    for _, locationId in ipairs(event.locationIds or {}) do
+        AddIndexed(
+            isMajor and MAJOR_EVENTS_BY_LOCATION or MINOR_EVENTS_BY_LOCATION,
+            locationId,
+            event
+        )
+        if event.type == "INTRO" then
+            AddIndexed(INTRO_EVENTS_BY_LOCATION, locationId, event)
+            for _, npcId in ipairs(event.npcIds or {}) do
+                AddIndexed(INTRO_EVENTS_BY_NPC_LOCATION, npcId .. "@" .. locationId, event)
+            end
+        end
+    end
+end
 
 local function PrimaryState(state, event)
     return NpcRelationshipService.EnsureState(state, event.npcIds[1])
@@ -92,15 +126,13 @@ function NpcEventService.Get(eventId)
 end
 
 function NpcEventService.EventUsesMajorSlot(event)
-    if event.occupiesMajorSlot ~= nil then return event.occupiesMajorSlot == true end
-    return event.type == "STORY" or event.type == "DEEP" or event.type == "FINAL"
-        or event.type == "CROSS"
+    return UsesMajorSlotDefinition(event)
 end
 
 function NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
     local queued = {}
-    for _, event in ipairs(NpcEventData.Events) do
+    for _, event in ipairs(MAJOR_EVENTS) do
         local alreadyPending = IsPending(state, event)
         local earliest = event.earliestMonth or event.preferredMonth or 1
         local preferred = event.preferredMonth or earliest
@@ -123,7 +155,7 @@ function NpcEventService.SelectStoryEvent(state, locationId)
     NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
     local candidates = {}
-    for _, event in ipairs(NpcEventData.Events) do
+    for _, event in ipairs(MAJOR_EVENTS_BY_LOCATION[locationId] or MAJOR_EVENTS) do
         if NpcEventService.EventUsesMajorSlot(event)
             and IsPending(state, event) and not IsCompleted(state, event)
             and EventHasLocation(event, locationId)
@@ -146,7 +178,7 @@ end
 function NpcEventService.SelectMonthlyEvent(state, locationId)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
     local introductions = {}
-    for _, event in ipairs(NpcEventData.Events) do
+    for _, event in ipairs(INTRO_EVENTS_BY_LOCATION[locationId] or {}) do
         local earliest = event.earliestMonth or event.preferredMonth or 1
         local expire = event.expireMonth or math.huge
         if event.type == "INTRO"
@@ -169,11 +201,10 @@ end
 function NpcEventService.SelectLocationEvent(state, locationId, options)
     options = options or {}
     local candidates = {}
-    for _, event in ipairs(NpcEventData.Events) do
-        local locationMatched = false
-        for _, configuredLocationId in ipairs(event.locationIds or {}) do
-            if configuredLocationId == locationId then locationMatched = true break end
-        end
+    local source = options.allowMajor == true and NpcEventData.Events
+        or (MINOR_EVENTS_BY_LOCATION[locationId] or {})
+    for _, event in ipairs(source) do
+        local locationMatched = EventHasLocation(event, locationId)
         local majorAllowed = options.allowMajor == true or not NpcEventService.EventUsesMajorSlot(event)
         if locationMatched and majorAllowed and ConditionsMet(state, event)
             and (event.repeatable or not IsCompleted(state, event)) then
@@ -190,17 +221,8 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
 end
 
 function NpcEventService.SelectIntroEvent(state, npcId, locationId)
-    for _, event in ipairs(NpcEventData.Events) do
-        local belongsToNpc = false
-        for _, configuredNpcId in ipairs(event.npcIds or {}) do
-            if configuredNpcId == npcId then belongsToNpc = true break end
-        end
-        local belongsToLocation = false
-        for _, configuredLocationId in ipairs(event.locationIds or {}) do
-            if configuredLocationId == locationId then belongsToLocation = true break end
-        end
-        if event.type == "INTRO" and belongsToNpc and belongsToLocation
-            and not IsCompleted(state, event) and ConditionsMet(state, event) then
+    for _, event in ipairs(INTRO_EVENTS_BY_NPC_LOCATION[npcId .. "@" .. locationId] or {}) do
+        if not IsCompleted(state, event) and ConditionsMet(state, event) then
             return event
         end
     end

@@ -23,6 +23,7 @@ local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local DebugTestPanel = require("ui.DebugTestPanel")
+local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 
 local AppView = {}
 
@@ -46,15 +47,15 @@ end
 
 local NPC_LINK_ENTRIES = NpcPresentationData.LinkEntries()
 
-local function Utf8Tokens(text)
-    local tokens = {}
+local function Utf8Chars(text)
+    local chars = {}
     for _, codepoint in utf8.codes(text or "") do
-        table.insert(tokens, { text = utf8.char(codepoint), width = 1 })
+        table.insert(chars, utf8.char(codepoint))
     end
-    return tokens
+    return chars
 end
 
-local function FirstNpcLinkedContent(text, maxChars)
+local function FirstNpcLinkedContent(text)
     local content = text or ""
     local matchedNpc, matchedStart, matchedEnd = nil, nil, nil
     for _, npc in ipairs(NPC_LINK_ENTRIES) do
@@ -64,70 +65,174 @@ local function FirstNpcLinkedContent(text, maxChars)
         end
     end
     if not matchedNpc then return content, false end
+    return content:sub(1, matchedStart - 1)
+        .. '<link url="npc:' .. matchedNpc.id .. '">' .. matchedNpc.name .. '</link>'
+        .. content:sub(matchedEnd + 1), true
+end
 
-    local tokens = Utf8Tokens(content:sub(1, matchedStart - 1))
-    table.insert(tokens, {
-        text = '<link url="npc:' .. matchedNpc.id .. '">' .. matchedNpc.name .. '</link>',
-        width = utf8.len(matchedNpc.name) or 2,
-    })
-    for _, token in ipairs(Utf8Tokens(content:sub(matchedEnd + 1))) do
-        table.insert(tokens, token)
+local function DispatchTextLink(url, callbacks)
+    local npcId = url and url:match("^npc:(.+)$")
+    if npcId and callbacks and callbacks.onOpenNpc then
+        callbacks.onOpenNpc(npcId)
+        return
     end
+    if url == "profile:body-anomalies" and callbacks then
+        if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
+        if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
+    end
+end
 
-    local output, lineWidth = {}, 0
-    for _, token in ipairs(tokens) do
-        if token.text == "\n" then
-            table.insert(output, "<br>")
-            lineWidth = 0
-        else
-            if lineWidth > 0 and lineWidth + token.width > maxChars then
-                table.insert(output, "<br>")
-                lineWidth = 0
-            end
-            table.insert(output, token.text)
-            lineWidth = lineWidth + token.width
+local function ParseInlineText(content)
+    local tokens = {}
+    local position = 1
+    local function AddText(value)
+        if value and value ~= "" then
+            table.insert(tokens, { kind = "text", text = value })
         end
     end
-    return table.concat(output), true
+    while position <= #content do
+        local breakStart, breakEnd = content:find("<br%s*/?>", position)
+        local linkStart, linkEnd, url, label = content:find(
+            '<link%s+url="([^"]+)">([^<]+)</link>', position
+        )
+        local nextStart = nil
+        if breakStart and linkStart then nextStart = math.min(breakStart, linkStart)
+        else nextStart = breakStart or linkStart end
+        if not nextStart then
+            AddText(content:sub(position))
+            break
+        end
+        AddText(content:sub(position, nextStart - 1))
+        if nextStart == breakStart then
+            table.insert(tokens, { kind = "break" })
+            position = breakEnd + 1
+        else
+            table.insert(tokens, { kind = "link", text = label, url = url })
+            position = linkEnd + 1
+        end
+    end
+    if #content == 0 then AddText("") end
+    return tokens
+end
+
+local function WrapInlineTokens(tokens, maxChars)
+    local lines = { {} }
+    local width = 0
+    local function NewLine()
+        table.insert(lines, {})
+        width = 0
+    end
+    local function AddSegment(kind, value, url)
+        local line = lines[#lines]
+        local previous = line[#line]
+        if previous and previous.kind == kind and previous.url == url then
+            previous.text = previous.text .. value
+        else
+            table.insert(line, { kind = kind, text = value, url = url })
+        end
+    end
+    for _, token in ipairs(tokens) do
+        if token.kind == "break" then
+            NewLine()
+        elseif token.kind == "link" then
+            local linkWidth = utf8.len(token.text) or #token.text
+            if width > 0 and width + linkWidth > maxChars then NewLine() end
+            AddSegment("link", token.text, token.url)
+            width = width + linkWidth
+        else
+            for _, char in ipairs(Utf8Chars(token.text)) do
+                if char == "\n" then
+                    NewLine()
+                else
+                    if width >= maxChars then NewLine() end
+                    AddSegment("text", char)
+                    width = width + 1
+                end
+            end
+        end
+    end
+    return lines
 end
 
 local function NpcLinkedText(text, props, callbacks)
     props = props or {}
-    local content = text or ""
+    local original = text or ""
+    local content = original
     local fontSize = props.fontSize or 14
     local disableNpcLink = props.disableNpcLink == true
-    props.disableNpcLink = nil
-    local linkedContent, hasNpcLink = content, false
-    if not disableNpcLink then
-        linkedContent, hasNpcLink = FirstNpcLinkedContent(
-            content, props.npcWrapChars or (fontSize <= 12 and 21 or 18)
-        )
+    local forceLinkedLayout = props.forceLinkedLayout == true
+    local hasNpcLink = false
+    if not disableNpcLink then content, hasNpcLink = FirstNpcLinkedContent(content) end
+    local hasMarkup = content:find("<link", 1, true) or content:find("<br", 1, true)
+    if not forceLinkedLayout and not hasNpcLink and not hasMarkup then
+        return Label(original, {
+            width = props.width or (props.flexGrow == nil and "100%" or nil),
+            flexGrow = props.flexGrow,
+            flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
+            minWidth = props.minWidth,
+            fontSize = fontSize,
+            fontColor = props.fontColor or Theme.text,
+            lineHeight = props.lineHeight,
+            whiteSpace = "normal",
+        })
     end
-    local forceRichText = props.forceRichText == true
-    props.forceRichText = nil
-    props.npcWrapChars = nil
-    if not forceRichText and not hasNpcLink and not content:find("<link", 1, true) then
-        props.width = props.width or (props.flexGrow == nil and "100%" or nil)
-        props.whiteSpace = props.whiteSpace or "normal"
-        return Label(content:gsub("<br>", "\n"), props)
-    end
-    props.content = hasNpcLink and linkedContent or content
-    props.fontColor = props.fontColor or Theme.text
-    props.fontSize = fontSize
-    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
-    if props.width == nil and props.flexGrow == nil then props.width = "100%" end
-    props.onLinkClick = function(url)
-        local npcId = url and url:match("^npc:(.+)$")
-        if npcId and callbacks and callbacks.onOpenNpc then
-            callbacks.onOpenNpc(npcId)
-            return
+
+    local panel = UI.Panel {
+        width = props.width or (props.flexGrow == nil and "100%" or nil),
+        flexGrow = props.flexGrow,
+        flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
+        minWidth = props.minWidth or 0,
+        gap = props.lineGap or 1,
+    }
+    local function SetContent(_, value)
+        panel:ClearChildren()
+        local linked = value or ""
+        if not disableNpcLink and not linked:find("<link", 1, true) then
+            linked = FirstNpcLinkedContent(linked)
         end
-        if url == "profile:body-anomalies" and callbacks then
-            if callbacks.onProfileTabChange then callbacks.onProfileTabChange("OVERVIEW") end
-            if callbacks.onNavigate then callbacks.onNavigate("PROFILE") end
+        local maxChars = props.npcWrapChars or (fontSize <= 10 and 31 or (fontSize <= 12 and 25 or 21))
+        local lineHeight = math.ceil(fontSize * (props.lineHeight or 1.35))
+        for _, line in ipairs(WrapInlineTokens(ParseInlineText(linked), maxChars)) do
+            local row = UI.Panel {
+                width = "100%", minHeight = lineHeight,
+                flexDirection = "row", alignItems = "center",
+            }
+            if #line == 0 then
+                row:AddChild(Label(" ", { fontSize = fontSize }))
+            end
+            for _, segment in ipairs(line) do
+                if segment.kind == "link" then
+                    local currentUrl = segment.url
+                    row:AddChild(UI.Panel {
+                        minHeight = lineHeight,
+                        flexShrink = 0,
+                        justifyContent = "center",
+                        borderBottomWidth = 1,
+                        borderBottomColor = Theme.accent,
+                        cursor = "pointer",
+                        onClick = function() DispatchTextLink(currentUrl, callbacks) end,
+                        children = { Label(segment.text, {
+                            fontSize = fontSize,
+                            fontColor = Theme.accent,
+                            whiteSpace = "nowrap",
+                            flexShrink = 0,
+                        }) },
+                    })
+                else
+                    row:AddChild(Label(segment.text, {
+                        fontSize = fontSize,
+                        fontColor = props.fontColor or Theme.text,
+                        whiteSpace = "nowrap",
+                        flexShrink = 0,
+                    }))
+                end
+            end
+            panel:AddChild(row)
         end
     end
-    return UI.RichText(props)
+    panel.SetContent = SetContent
+    panel:SetContent(original)
+    return panel
 end
 
 local function Divider(color)
@@ -230,18 +335,21 @@ local function EventTypeTag(icon, text, color)
 end
 
 local function EventTypeTags(event)
+    local children = {}
     if event.eventBadge then
         local icon, text = event.eventBadge:match("^(%S+)%s+(.+)$")
         if icon and text then
-            return UI.Panel {
-                flexShrink = 0, flexDirection = "row", alignItems = "center", gap = 5,
-                children = { EventTypeTag(icon, text, { 180, 122, 42, 255 }) },
-            }
+            table.insert(children, EventTypeTag(icon, text, { 180, 122, 42, 255 }))
         end
     end
-    local source = EventSourceForDisplay(event)
-    local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
-    local children = { EventTypeTag(config.icon, config.text, config.color) }
+    if #children == 0 then
+        local source = EventSourceForDisplay(event)
+        local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
+        table.insert(children, EventTypeTag(config.icon, config.text, config.color))
+    end
+    if event.relationshipNode then
+        table.insert(children, EventTypeTag("◆", "关系节点", Theme.accent))
+    end
     if event.handlingPriority == "forced" or event.handling == "forced" then
         table.insert(children, EventTypeTag("!", "必须处理", Theme.danger))
     end
@@ -371,7 +479,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions)
         fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
-        forceRichText = true,
+        forceLinkedLayout = true,
     }, callbacks)
 
     local function ShowObservation(text)
@@ -753,14 +861,15 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         selectedChoiceId = choice.id
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
+            local routeStyle = ref.routeStyle
             ref.panel:SetStyle({
-                backgroundColor = selected and Theme.headerSecondary
-                    or (ref.affordable and Theme.surface or Theme.surfaceMuted),
-                borderColor = selected and Theme.lineStrong
-                    or (ref.affordable and Theme.line or Theme.disabled),
+                backgroundColor = selected and (routeStyle and routeStyle.background or Theme.headerSecondary)
+                    or (ref.affordable and (routeStyle and routeStyle.background or Theme.surface) or Theme.surfaceMuted),
+                borderColor = selected and (routeStyle and routeStyle.border or Theme.lineStrong)
+                    or (ref.affordable and (routeStyle and routeStyle.border or Theme.line) or Theme.disabled),
                 borderLeftWidth = selected and 3 or 1,
-                borderLeftColor = selected and Theme.accent
-                    or (ref.affordable and Theme.line or Theme.disabled),
+                borderLeftColor = selected and (routeStyle and routeStyle.border or Theme.accent)
+                    or (ref.affordable and (routeStyle and routeStyle.border or Theme.line) or Theme.disabled),
             })
             ref.marker:SetText((selected and "▣ " or "□ ") .. string.format("%02d", rowIndex))
             ref.marker:SetStyle({
@@ -768,7 +877,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     or (ref.affordable and Theme.info or Theme.disabled),
             })
             ref.text:SetStyle({
-                fontColor = selected and Theme.textOnDark
+                fontColor = selected and (routeStyle and routeStyle.text or Theme.textOnDark)
                     or (ref.affordable and Theme.text or Theme.disabled),
             })
         end
@@ -783,6 +892,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
 
     for index, choice in ipairs(event.choices or {}) do
         local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+        local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
             width = 50,
             fontSize = 10,
@@ -795,10 +905,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             paddingVertical = 10,
             flexDirection = "row",
             alignItems = "center",
-            backgroundColor = affordable and Theme.surface or Theme.surfaceMuted,
+            backgroundColor = affordable and (routeStyle and routeStyle.background or Theme.surface) or Theme.surfaceMuted,
             borderWidth = 1,
-            borderColor = affordable and Theme.line or Theme.disabled,
-            borderRadius = 2,
+            borderColor = affordable and (routeStyle and routeStyle.border or Theme.line) or Theme.disabled,
+            borderRadius = 0,
             opacity = affordable and 1 or 0.62,
             cursor = affordable and "pointer" or "default",
             children = { marker },
@@ -807,11 +917,22 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             end,
         }
         local choiceText = Label(choice.text, {
-            flexGrow = 1,
-            fontSize = 14,
-            fontColor = affordable and Theme.text or Theme.disabled,
+            width = "100%", fontSize = 14,
+            fontColor = affordable and (routeStyle and routeStyle.text or Theme.text) or Theme.disabled,
         })
-        row:AddChild(choiceText)
+        local choiceTextChildren = { choiceText }
+        if routeStyle then
+            table.insert(choiceTextChildren, 1, Label(routeStyle.icon .. " " .. routeStyle.label, {
+                width = "100%", fontSize = 9, fontColor = routeStyle.text,
+            }))
+        end
+        if choice.consequenceHint then
+            table.insert(choiceTextChildren, Label(choice.consequenceHint, {
+                width = "100%", fontSize = 9,
+                fontColor = affordable and (routeStyle and routeStyle.text or Theme.muted) or Theme.disabled,
+            }))
+        end
+        row:AddChild(UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = choiceTextChildren })
         if choice.cost then
             row:AddChild(MoneyDisplay.Amount(-choice.cost, {
                 fontSize = 10,
@@ -825,6 +946,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             marker = marker,
             text = choiceText,
             affordable = affordable,
+            routeStyle = routeStyle,
         })
     end
 
@@ -873,6 +995,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             },
         },
     }
+    local relationshipContext = NpcRelationshipPresentation.BuildEventContext(state, event)
+    if relationshipContext then table.insert(content, relationshipContext) end
+    local relationshipNotice = NpcRelationshipPresentation.BuildRelationshipNodeNotice(event)
+    if relationshipNotice then table.insert(content, relationshipNotice) end
     for _, row in ipairs(rows) do
         table.insert(content, row)
     end
@@ -936,14 +1062,27 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         end
     end
 
+    local function AppendStageChangeCards(changes)
+        for _, change in ipairs(changes) do
+            local card = NpcRelationshipPresentation.BuildStageChangeCard(change)
+            if card then table.insert(content, card) end
+        end
+    end
+    AppendStageChangeCards(choiceChanges)
+    AppendStageChangeCards(monthlyChanges)
+
     local function AppendChangeSection(title, changes)
-        if #changes == 0 then return end
+        local visibleCount = 0
+        for _, change in ipairs(changes) do
+            if change.changeType ~= "TRANSITION" then visibleCount = visibleCount + 1 end
+        end
+        if visibleCount == 0 then return end
         table.insert(content, Divider(Theme.lineStrong))
         table.insert(content, Label(title, { fontSize = 11, fontColor = Theme.info }))
         for _, category in ipairs({ "TRAINING", "BODY", "STATE", "RELATIONSHIP", "OTHER" }) do
             local categoryShown = false
             for _, change in ipairs(changes) do
-                if change.category == category then
+                if change.category == category and change.changeType ~= "TRANSITION" then
                     if not categoryShown then
                         categoryShown = true
                         table.insert(content, Label(categoryLabels[category] or "其他", {
@@ -1238,6 +1377,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             table.insert(children, FieldRow("重要记录", fields.record, Theme.success))
         end
         table.insert(children, FieldRow("当前关系", relationshipLabel))
+        table.insert(children, NpcRelationshipPresentation.BuildStageTrack(config, npcRelation))
         table.insert(children, FieldRow("出现状态", availability))
         table.insert(children, IconCaption(PixelIcon.Paths.clock, "最近观察"))
         table.insert(children, Label(currentNpcState, { fontSize = 13 }))
@@ -1257,7 +1397,11 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             table.insert(children, Label(table.concat(revealed, " / "), { fontSize = 12 }))
         end
         if npcRelation.relationshipResult then
-            table.insert(children, FieldRow("关系结果", npcRelation.relationshipResult, Theme.success))
+            table.insert(children, FieldRow(
+                "关系结果",
+                NpcRelationshipPresentation.ResultLabel(npcRelation.relationshipResult),
+                Theme.success
+            ))
         end
         return ProfileComponents.ModuleCard(
             "人物关系", showArchiveCode and config.code or "刚刚认识", children

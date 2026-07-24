@@ -31,6 +31,7 @@ local debugSnapshot_ = nil
 local mainAssetsReady_ = false
 local mainAssetDownloadStarted_ = false
 local pendingInitialRender_ = false
+local lastUpdateAt_ = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -588,12 +589,21 @@ local function Render()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
-    if buildMs >= 8 then
-        print(string.format("[Performance] AppView.Build %.1fms", buildMs))
+    local totalMs = NowMs() - startedAt
+    if totalMs >= 8 then
+        print(string.format(
+            "[Performance] AppView.Build %.1fms | SetRoot total %.1fms",
+            buildMs, totalMs
+        ))
     end
 end
 
 function App.Update()
+    local updateAt = NowMs()
+    if lastUpdateAt_ and updateAt - lastUpdateAt_ >= 500 then
+        print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
+    end
+    lastUpdateAt_ = updateAt
     if pendingInitialRender_ then
         if mainAssetsReady_ then
             pendingInitialRender_ = false
@@ -646,6 +656,7 @@ function App.Update()
 end
 
 function App.Start()
+    lastUpdateAt_ = NowMs()
     PreloadMainViewAssets()
     state_ = SaveSystem.Load()
     local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
@@ -728,6 +739,7 @@ function App.Stop()
     debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil
     pendingInitialRender_ = false
+    lastUpdateAt_ = nil
 end
 
 return App

@@ -98,6 +98,8 @@ local function CopyEvent(event)
         eventBadge = event.eventBadge,
         eventCategory = event.eventCategory,
         eventNpcId = event.eventNpcId,
+        relationshipNode = event.relationshipNode,
+        relationshipNodeText = event.relationshipNodeText,
     }
 end
 
@@ -950,6 +952,7 @@ local function CaptureVisibleState(state)
         relationships[npcId] = {
             trust = npcState.trust or 0,
             stage = npcState.stage or "FAMILIAR_FACE",
+            relationshipResult = npcState.relationshipResult,
         }
     end
     return {
@@ -1086,6 +1089,9 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
                 table.insert(choiceChanges, {
                     key = npcId .. "_stage", label = npc.name .. "关系阶段", category = "RELATIONSHIP",
                     changeType = "TRANSITION",
+                    npcId = npcId,
+                    route = afterRelation.relationshipResult == "LOVER" and "lover"
+                        or (afterRelation.relationshipResult == "BEST_FRIEND" and "friend" or nil),
                     before = NpcData.StageLabel(npcId, beforeRelation.stage),
                     after = NpcData.StageLabel(npcId, afterRelation.stage),
                 })
