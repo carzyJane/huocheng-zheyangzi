@@ -17,7 +17,7 @@ local OBSERVATIONS = {
     },
     equipment = {
         default = "[ 场馆观察 ]<br>器械保持可用。你计划练腿，器械暂未收到执行记录。",
-        with_items = "[ 场馆观察 ]<br>林稳今天用过这组器械。附近留下了一些训练痕迹。",
+        with_items = "[ 场馆观察 ]<br>器械附近留下了一些训练痕迹。至少有人确实来过。",
     },
     window = {
         sunny = "[ 环境观察 ]<br>天气允许出门。生活是否允许，仍需另行确认。",
@@ -128,10 +128,7 @@ end
 
 local function ResolveEquipment(state)
     local visits = LatestVisits(state)
-    local relation = state.npcStates and state.npcStates.lin_wen
-        or state.npcRelations and state.npcRelations.lin_wen
-    if (visits and visits > 0)
-        or (relation and relation.lastSeenMonth and relation.monthsSinceLastSeen == 0) then
+    if visits and visits > 0 then
         return "with_items", "equipment-with-items.png"
     end
     return "default", "equipment-default.png"
@@ -167,9 +164,6 @@ function MonthlyScene.Resolve(state)
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
     local characterObservation = OBSERVATIONS.character[characterVariant]
     local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
-    if ledger and ledger.responseEvent and ledger.responseEvent.category == "npc" then
-        equipmentObservation = "[ 场馆观察 ]<br>林稳今天来过。最小的杠铃片获得了额外清洁。"
-    end
     local strongest = nil
     local hasUndiagnosed = false
     local diagnosedAnomalies = {}

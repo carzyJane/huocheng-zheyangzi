@@ -22,12 +22,6 @@ local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
 local LocationPresentationData = require("data.LocationPresentationData")
 local NpcData = require("data.NpcData")
-local NpcPresentationData = require("data.NpcPresentationData")
-local NpcRelationshipService = require("simulation.NpcRelationshipService")
-local NpcLifecycleService = require("simulation.NpcLifecycleService")
-local NpcEncounterService = require("simulation.NpcEncounterService")
-local NpcEventService = require("simulation.NpcEventService")
-local NpcProfileService = require("simulation.NpcProfileService")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
@@ -53,11 +47,6 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
-    local function CompleteLinWenIntro(state)
-        local intro = NpcEventService.Get("linwen_intro_small_plate")
-        NpcEventService.ResolveEvent(state, intro)
-        return NpcRelationshipService.EnsureState(state, "lin_wen")
-    end
     local function FindHealthLocation(state, locationId)
         for _, location in ipairs(state.currentLedger.healthLocations or {}) do
             if location.id == locationId then return location end
@@ -175,7 +164,6 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
     }
-    CompleteLinWenIntro(locationState)
     local locations = HealthLocationEngine.GenerateMonth(locationState, locationState.currentLedger)
     assert(#locations == 5, "ordinary months must keep gym outside the health-scene list")
     assert(FindHealthLocation(locationState, "LOAD").name == "公司工位")
@@ -249,7 +237,6 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 4, maximum = 7 },
     }
-    CompleteLinWenIntro(healthySceneState)
     HealthLocationEngine.GenerateMonth(healthySceneState, healthySceneState.currentLedger)
     assert(CountMonthlyHealthScenes(healthySceneState) == 1,
         "a stable ordinary month should only expose the life-load health scene")
@@ -261,7 +248,6 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 4, maximum = 7 },
     }
-    CompleteLinWenIntro(healthFirstState)
     HealthLocationEngine.GenerateMonth(healthFirstState, healthFirstState.currentLedger)
     assert(HealthLocationEngine.Resolve(healthFirstState, "LOAD", "leave_to_sleep"))
     assert(HealthLocationEngine.ResolveTrainingLocation(
@@ -632,13 +618,8 @@ function StateConsistency.Run()
     }
     UnifiedState.Ensure(migratedNpcState)
     assert(migratedNpcState.npcStates == migratedNpcState.npcRelations)
-    assert(migratedNpcState.npcStates.lin_wen.trust == 62)
-    assert(migratedNpcState.npcStates.lin_wen.revealedFlags.revealedRecord)
-    assert(migratedNpcState.npcStates.lin_wen.introCompleted)
-    assert(migratedNpcState.npcStates.lin_wen.awarenessStage ~= "UNKNOWN")
-    assert(migratedNpcState.npcStates.lin_wen.completedEvents.linwen_intro_small_plate)
-    assert(#migratedNpcState.npcStates.lin_wen.sharedExperiences == 1,
-        "legacy string experiences must migrate into structured NPC experiences")
+    assert(migratedNpcState.npcStates.lin_wen == nil,
+        "legacy Lin Wen data must be removed when NPC content is disabled")
     local progressionLedger = { year = 1, month = 1, facts = {}, statChanges = {} }
     local progressionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker",
@@ -804,157 +785,14 @@ function StateConsistency.Run()
         assert(CareerEventEngine.Select(roleState, 1, 1).polarity == "正面")
         assert(CareerEventEngine.Select(roleState, 100, 1).polarity == "负面")
     end
-    assert(#NpcEventData.Events == 7,
-        "Lin Wen relationship line must contain one introduction and six story events")
-    assert(NpcData.Get("lin_wen").number == "NPC-001")
-    assert(NpcData.Get("lin_wen").endingComments[1].id == "lin_stubborn",
-        "NPC profile and ending comments must share one registry")
+    assert(#NpcEventData.Events == 0,
+        "NPC story events must remain disabled until new content is introduced")
+    assert(NpcData.Get("lin_wen") == nil,
+        "Lin Wen must not remain in the active NPC registry")
     assert(Definitions.FixedEvents == nil,
         "obsolete always-on fixed events must not return to the monthly pipeline")
     assert(Definitions.Locations == nil,
         "obsolete three-location definitions must not coexist with HealthLocationEngine")
-    local npcPriorityState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
-        identityId = "student",
-        specializationId = "graduate_student",
-    })
-    local initialLinWen = NpcRelationshipService.EnsureState(npcPriorityState, "lin_wen")
-    assert(initialLinWen.awarenessStage == "UNKNOWN" and not initialLinWen.introCompleted)
-    assert(#NpcPresentationData.KnownIds(npcPriorityState) == 0)
-    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == nil)
-    MonthEngine.PrepareMonth(npcPriorityState)
-    assert(FindHealthLocation(npcPriorityState, "ACTIVITY") == nil,
-        "the gym must stay out of monthly health scenes even when it has an event")
-    assert(CountMonthlyHealthScenes(npcPriorityState) >= 1
-        and CountMonthlyHealthScenes(npcPriorityState) <= 3,
-        "special months must still keep the monthly health-scene count between one and three")
-    local initialTrainingLocations = LocationPresentationData.ResolveTrainingLocations(npcPriorityState)
-    for _, trainingLocation in ipairs(initialTrainingLocations) do
-        assert(trainingLocation.id ~= "gym",
-            "NPC introductions must not bring the gym back into special locations")
-    end
-    assert(npcPriorityState.currentLedger.responseEvent.id == "linwen_intro_small_plate",
-        "a gym introduction must enter the monthly response slot when gym attendance is possible")
-    assert(npcPriorityState.currentLedger.responseEvent.source == "npc"
-        and npcPriorityState.currentLedger.responseEvent.handlingPriority == "normal",
-        "NPC response events must expose independent source and handling-priority fields")
-    assert(MonthEngine.ResolveMonth(npcPriorityState, "linwen_intro_help"))
-    assert(initialLinWen.introCompleted)
-    assert(npcPriorityState.currentLedger.training.actualVisits >= 1,
-        "a monthly NPC event set in the gym must guarantee one recorded gym visit")
-    assert(initialLinWen.awarenessStage == "INTRODUCED" and initialLinWen.discovered)
-    assert(#NpcPresentationData.KnownIds(npcPriorityState) == 1)
-    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "publicIdentity") == "健身房常客")
-    assert(NpcProfileService.GetField(npcPriorityState, "lin_wen", "occupation") == nil)
-    local locationFallbackState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
-        identityId = "student", specializationId = "graduate_student",
-        bodyProfile = { health = 50, energy = 20, stress = 70 },
-    })
-    MonthEngine.PrepareMonth(locationFallbackState)
-    local fallbackLocations = LocationPresentationData.ResolveTrainingLocations(locationFallbackState)
-    assert(locationFallbackState.currentLedger.responseEvent.category == "body_combo",
-        "a body crisis must retain priority over an NPC introduction")
-    for _, trainingLocation in ipairs(fallbackLocations) do
-        assert(trainingLocation.id ~= "gym",
-            "a deferred NPC introduction must not create a special-location gym fallback")
-    end
-    npcPriorityState.time.absoluteMonth = 2
-    npcPriorityState.time.month = 2
-    npcPriorityState.currentLedger = nil
-    MonthEngine.PrepareMonth(npcPriorityState)
-    assert(#npcPriorityState.currentLedger.events == 1
-        and npcPriorityState.currentLedger.events[1].category == "career",
-        "each month must archive one career event instead of obsolete generic fixed events")
-    assert(npcPriorityState.currentLedger.responseEvent.id == "lin_wen_small_plate",
-        "scheduled relationship events must not be swallowed by random body events")
-    assert(MonthEngine.ResolveMonth(npcPriorityState, "lin_wen_help"))
-    assert(npcPriorityState.npcStates.lin_wen.interactionCount == 2)
-    assert(npcPriorityState.npcStates.lin_wen.completedEvents.lin_wen_small_plate)
-    assert(npcPriorityState.npcStates.lin_wen.sharedExperiences[2].id == "helped_find_small_plate",
-        "NPC event choices must write structured shared experiences")
-    assert(npcPriorityState.currentLedger.npcEncounterResult.intensity == "FORMAL")
-    local relationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    local linWenState = NpcRelationshipService.EnsureState(relationState, "lin_wen")
-    CompleteLinWenIntro(relationState)
-    linWenState.trust = 54
-    linWenState.interactionCount = 3
-    linWenState.completedEvents.lin_wen_record = true
-    NpcRelationshipService.RecordInteraction(relationState, "lin_wen", { trustDelta = 1 })
-    assert(linWenState.stage == "TRUSTED",
-        "relationship stages must refresh immediately after an interaction")
-    assert(linWenState.awarenessStage == "TRUSTED")
-    assert(NpcProfileService.GetField(relationState, "lin_wen", "occupation") == "退休物理教师")
-    assert(NpcProfileService.GetField(relationState, "lin_wen", "record") == "曾保持对应级别全国纪录")
-    NpcRelationshipService.ChangeTrust(relationState, "lin_wen", 999)
-    assert(linWenState.trust == 100, "NPC trust must be clamped to one hundred")
-    NpcRelationshipService.ChangeTrust(relationState, "lin_wen", -999)
-    assert(linWenState.trust == -100, "NPC trust must be clamped to minus one hundred")
-    local keyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    local keyRelation = NpcRelationshipService.EnsureState(keyState, "lin_wen")
-    CompleteLinWenIntro(keyState)
-    keyRelation.trust = 84
-    keyRelation.interactionCount = 5
-    for index = 2, 6 do
-        keyRelation.completedEvents[NpcEventData.Events[index].id] = true
-    end
-    keyRelation.completedEvents.lin_wen_record = true
-    keyRelation.storyStage = 5
-    local keyEvent = NpcEventService.Get("lin_wen_key")
-    EffectExecutor.ApplyAll(keyEvent.choices[1].effects, keyState, NewLedger(), "choice:lin_wen_accept_key")
-    NpcEventService.ResolveEvent(keyState, keyEvent)
-    assert(keyRelation.stage == "BEST_FRIEND" and keyRelation.relationshipResult == "挚友",
-        "accepting the spare key must still form Lin Wen's final friendship result")
-    local crossState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    NpcRelationshipService.EnsureState(crossState, "kun_kun")
-    EffectExecutor.ApplyAll({
-        { type = "ADD_RELATION", npcId = "lin_wen", value = 2 },
-        { type = "ADD_RELATION", npcId = "kun_kun", value = -1 },
-        { type = "ADD_SHARED_EXPERIENCE", npcId = "lin_wen", value = { id = "cross_test_lin", type = "CROSS", text = "一起处理了一次交叉事件" } },
-        { type = "ADD_SHARED_EXPERIENCE", npcId = "kun_kun", value = { id = "cross_test_kun", type = "CROSS", text = "一起处理了一次交叉事件" } },
-    }, crossState, NewLedger(), "npc_cross_test")
-    assert(crossState.npcStates.lin_wen.trust == 2 and crossState.npcStates.kun_kun.trust == -1,
-        "one cross event must be able to affect multiple NPC states")
-
-    local lifecycleState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    CompleteLinWenIntro(lifecycleState)
-    NpcLifecycleService.AdvanceMonth(lifecycleState)
-    NpcRelationshipService.RecordEncounter(lifecycleState, "lin_wen")
-    lifecycleState.time.absoluteMonth = 2
-    lifecycleState.time.month = 2
-    NpcLifecycleService.AdvanceMonth(lifecycleState)
-    assert(lifecycleState.npcStates.lin_wen.monthsSinceLastSeen == 1)
-    NpcRelationshipService.RecordEncounter(lifecycleState, "lin_wen")
-    assert(lifecycleState.npcStates.lin_wen.monthsSinceLastSeen == 0)
-    lifecycleState.npcStates.lin_wen.temporarilyUnavailable = true
-    assert(not NpcEncounterService.CanAppear(lifecycleState, "lin_wen", "gym"))
-    lifecycleState.npcStates.lin_wen.temporarilyUnavailable = false
-
-    local deferredNpcState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    CompleteLinWenIntro(deferredNpcState)
-    deferredNpcState.time.absoluteMonth = 2
-    deferredNpcState.time.month = 2
-    NpcEventService.QueueDueEvents(deferredNpcState)
-    assert(deferredNpcState.npcStates.lin_wen.pendingEvents.lin_wen_small_plate,
-        "a blocked story event must enter the NPC pending queue")
-    deferredNpcState.time.absoluteMonth = 3
-    deferredNpcState.time.month = 3
-    assert(NpcEventService.SelectStoryEvent(deferredNpcState).id == "lin_wen_small_plate",
-        "a deferred story event must be retried in a later suitable month")
-    NpcEventService.ResolveEvent(deferredNpcState, NpcEventService.Get("lin_wen_small_plate"))
-    assert(not deferredNpcState.npcStates.lin_wen.pendingEvents.lin_wen_small_plate)
-    assert(deferredNpcState.npcStates.lin_wen.completedEvents.lin_wen_small_plate)
-    assert(NpcEventService.SelectStoryEvent(deferredNpcState) == nil,
-        "a completed NPC event must not be selected twice before its sequel is due")
-    local forcedDeferredNpcState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    CompleteLinWenIntro(forcedDeferredNpcState)
-    forcedDeferredNpcState.time.absoluteMonth = 2
-    forcedDeferredNpcState.time.month = 2
-    forcedDeferredNpcState.activeAnomalies.waist = {
-        part = "腰部", level = 3, remainingMonths = 2, diagnosed = true, createdMonth = 2,
-    }
-    MonthEngine.PrepareMonth(forcedDeferredNpcState)
-    assert(forcedDeferredNpcState.currentLedger.responseEvent.id == "waist_level_3_training_block")
-    assert(forcedDeferredNpcState.npcStates.lin_wen.pendingEvents.lin_wen_small_plate,
-        "a higher-priority forced body event must defer rather than delete the NPC story event")
     assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")
     assert(#Definitions.BodyFollowupEvents == 3, "body event pool must contain three anomaly follow-ups")
     local expectedBodyEventIds = {
@@ -1185,7 +1023,6 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
     }
-    CompleteLinWenIntro(zeroEnergyGymState)
     HealthLocationEngine.GenerateMonth(zeroEnergyGymState, zeroEnergyGymState.currentLedger)
     local zeroEnergyHealthBefore = zeroEnergyGymState.liveState.health
     HealthLocationEngine.ResolveTrainingLocation(zeroEnergyGymState, "gym", "planned_training")
@@ -1237,9 +1074,6 @@ function StateConsistency.Run()
     gameOverState.activeAnomalies.waist = {
         part = "腰部", level = 3, remainingMonths = 2, diagnosed = true,
     }
-    CompleteLinWenIntro(gameOverState)
-    gameOverState.npcRelations.lin_wen.trust = 80
-    gameOverState.npcRelations.lin_wen.sharedExperiences["一起卸过杠铃片"] = true
     MonthEngine.PrepareMonth(gameOverState)
     assert(gameOverState.currentLedger.responseEvent.id == "health_zero_warning",
         "health-zero warning must outrank forced injury and ordinary monthly events")
@@ -1255,21 +1089,14 @@ function StateConsistency.Run()
     assert(#gameOverState.currentYearReport.replayItems <= 3)
     assert(#gameOverState.currentYearReport.historyRecords == 1
         and gameOverState.currentYearReport.historyRecords[1].gameOver == true)
-    assert(gameOverState.currentYearReport.relatedNpcCount == 1)
-    assert(#gameOverState.currentYearReport.npcComments == 1)
-    assert(gameOverState.currentYearReport.npcComments[1].npcId == "lin_wen")
+    assert(gameOverState.currentYearReport.relatedNpcCount == 0)
+    assert(#gameOverState.currentYearReport.npcComments == 0)
     assert(gameOverState.currentYearReport.playerName == "小满")
-    assert(gameOverState.currentYearReport.npcComments[1].comment:find("小满", 1, true),
-        "NPC evaluations must use the registered player name instead of gendered pronouns")
-    assert(not gameOverState.currentYearReport.npcComments[1].comment:find("她", 1, true)
-        and not gameOverState.currentYearReport.npcComments[1].comment:find("他", 1, true),
-        "NPC evaluations must not fall back to gendered player pronouns")
     local rebuiltGameOver = GameOverResult.Build(
         gameOverState, gameOverState.currentLedger, "health_zero_continue_training"
     )
-    assert(rebuiltGameOver.npcComments[1].commentId
-        == gameOverState.currentYearReport.npcComments[1].commentId,
-        "game-over NPC comments must remain stable when the page is rebuilt")
+    assert(#rebuiltGameOver.npcComments == 0,
+        "game-over reports must not invent NPC comments while NPC events are disabled")
     assert(gameOverState.currentLedger.gameOver == true)
     assert(gameOverState.currentLedger.training == nil,
         "game over must bypass ordinary training simulation")
@@ -1359,7 +1186,7 @@ function StateConsistency.Run()
         "overlapping fatal risks must follow health, energy, stress, injury priority")
     local crowdedGameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     for index, npcId in ipairs({
-        "lin_wen", "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
+        "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
     }) do
         crowdedGameOverState.npcRelations[npcId] = {
             trust = index * 10, interactionCount = index, sharedExperiences = {},

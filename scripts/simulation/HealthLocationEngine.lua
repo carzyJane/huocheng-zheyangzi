@@ -131,19 +131,6 @@ local function ActivityLocation(state, ledger, live, anomaly)
     local trainingStatus = hasAnomaly and "训练受限"
         or (live.energy < 35 and "精力不足"
             or (live.stress > 78 and "训练过量" or "计划执行中"))
-    local linWenAvailable = NpcEncounterService.CanAppear(state, "lin_wen", "gym")
-    local linWenState = NpcRelationshipService.EnsureState(state, "lin_wen")
-    local linWenIntroduced = linWenState and linWenState.introCompleted == true
-    local introEvent = linWenAvailable and not linWenIntroduced
-        and NpcEventService.SelectIntroEvent(state, "lin_wen", "gym") or nil
-    if introEvent and ledger.responseEvent and ledger.responseEvent.id == introEvent.id then
-        introEvent = nil
-    end
-    local trainWithLinWenText = linWenState and linWenState.awarenessStage == "INTRODUCED"
-        and "问问林稳是否介意一起训练"
-        or (linWenState and linWenState.awarenessStage == "FAMILIAR"
-            and "和林稳一起加一组"
-            or "让林稳帮你看看今天的状态")
     local activityDescription
     local activityBody
     if hasAnomaly then
@@ -151,29 +138,13 @@ local function ActivityLocation(state, ledger, live, anomaly)
             "预计到店 %d～%d 次。身体异常仍会参与本月训练。",
             preview.minimum, preview.maximum
         )
-    elseif linWenAvailable and linWenIntroduced then
-        activityDescription = string.format(
-            "预计到店 %d～%d 次。本月可能遇见：林稳。",
-            preview.minimum, preview.maximum
-        )
-    elseif linWenAvailable then
-        activityDescription = string.format(
-            "预计到店 %d～%d 次。本月似乎有一位常客。",
-            preview.minimum, preview.maximum
-        )
     else
         activityDescription = string.format(
-            "预计到店 %d～%d 次。熟人最近没有出现。",
+            "预计到店 %d～%d 次。训练计划仍在等待本人出现。",
             preview.minimum, preview.maximum
         )
     end
-    if linWenAvailable and linWenIntroduced then
-        activityBody = "林稳正在进行热身。她的热身时间已经超过部分人的完整训练。"
-    elseif linWenAvailable then
-        activityBody = "器械都在原位。附近有位年长女性正在逐个检查杠铃片。"
-    else
-        activityBody = "器械都在原位。今天没有熟人替你解释为什么还要加一组。"
-    end
+    activityBody = "器械都在原位。训练计划没有催你，但它显然记得今天。"
     local location = {
         id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
         trainingLocationId = "gym",
@@ -182,8 +153,8 @@ local function ActivityLocation(state, ledger, live, anomaly)
             ledger.annualPlan and ledger.annualPlan.commitment
         ] or "本月按现有计划训练",
         currentStatus = trainingStatus,
-        monthlyNpcIds = linWenAvailable and { "lin_wen" } or {},
-        monthlyFeaturedNpcIds = linWenAvailable and { "lin_wen" } or {},
+        monthlyNpcIds = {},
+        monthlyFeaturedNpcIds = {},
         status = trainingStatus,
         description = activityDescription,
         signals = hasAnomaly and { "身体异常", "训练稳定" }
@@ -208,17 +179,6 @@ local function ActivityLocation(state, ledger, live, anomaly)
                     },
                 },
                 {
-                    id = "train_with_lin_wen", text = trainWithLinWenText, direction = "成长上升 / 压力下降 / 关系",
-                    conditionTags = { "UPPER_BACK", "GLUTE_STRENGTH", "HEAVY_LOAD" },
-                    highIntensity = true,
-                    result = { "你和林稳一起多做了一组。", "她没有鼓掌，只把下一片杠铃放到了你够得到的位置。" },
-                    effects = {
-                        { type = "STATE_DELTA", target = "playerStats.strength", delta = 2 },
-                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                        { type = "ADD_RELATION", npcId = "lin_wen", key = "trust", value = 2 },
-                    },
-                },
-                {
                     id = "light_recovery", text = "改做轻量恢复", direction = "健康上升 / 精力恢复",
                     conditionTags = {
                         "NECK_MOBILITY", "LOW_IMPACT_CARDIO", "LOW_INTENSITY_RECOVERY",
@@ -235,16 +195,7 @@ local function ActivityLocation(state, ledger, live, anomaly)
             },
         },
         auto = { text = "训练照常进行，但没有发生特别的突破。", effects = {} },
-        npcIntroEvent = introEvent,
-        npcIntroPrompt = introEvent and "附近有人正在寻找一片很小的杠铃片。" or nil,
     }
-    if not linWenAvailable or not linWenIntroduced then
-        for index = #location.event.choices, 1, -1 do
-            if location.event.choices[index].id == "train_with_lin_wen" then
-                table.remove(location.event.choices, index)
-            end
-        end
-    end
     return location
 end
 
@@ -701,13 +652,6 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
-    if location.id == "ACTIVITY" and not next(interactionNpcIds)
-        and NpcEncounterService.CanAppear(state, "lin_wen", "gym") then
-        NpcRelationshipService.RecordEncounter(state, "lin_wen", { awarenessStage = "SEEN" })
-        ledger.npcEncounterResult = {
-            intensity = "PRESENCE", npcIds = { "lin_wen" }, locationId = "gym",
-        }
-    end
     for npcId in pairs(interactionNpcIds) do
         NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
         ledger.npcEncounterResult = ledger.npcEncounterResult or {
@@ -841,13 +785,6 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     local sourceId = "training_location:" .. trainingLocationId .. ":" .. choiceId
     EffectExecutor.ApplyAll(choice.effects, state, ledger, sourceId)
-    if not next(interactionNpcIds)
-        and NpcEncounterService.CanAppear(state, "lin_wen", trainingLocationId) then
-        NpcRelationshipService.RecordEncounter(state, "lin_wen", { awarenessStage = "SEEN" })
-        ledger.npcEncounterResult = {
-            intensity = "PRESENCE", npcIds = { "lin_wen" }, locationId = trainingLocationId,
-        }
-    end
     for npcId in pairs(interactionNpcIds) do
         NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
         ledger.npcEncounterResult = ledger.npcEncounterResult or {

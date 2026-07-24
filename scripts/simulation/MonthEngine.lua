@@ -709,14 +709,7 @@ local function GenerateAnnualReport(state)
     if importantNpcId then
         local npc = NpcData.Get(importantNpcId)
         importantName = npc.name
-        if importantNpcId == "lin_wen" then
-            importantText = importantNpcState.revealedFlags
-                and importantNpcState.revealedFlags.revealedRecord
-                and "她没有改变你的训练计划，但改变了你对年龄和重量的理解。"
-                or "她让你开始注意那些没有被大声宣布的小进步。"
-        else
-            importantText = importantNpcState.currentState or "你们留下了一些共同记录。"
-        end
+        importantText = importantNpcState.currentState or "你们留下了一些共同记录。"
     end
 
     local endingTitle, endingText
@@ -747,9 +740,7 @@ local function GenerateAnnualReport(state)
         importantPersonText = importantText,
         endingTitle = endingTitle,
         endingText = endingText,
-        unlocks = importantNpcId == "lin_wen"
-            and { "第二年专项安排", "新的职业事件", "林稳式训练选项" }
-            or { "第二年专项安排", "新的职业事件", "新的地点互动" },
+        unlocks = { "第二年专项安排", "新的职业事件", "新的地点互动" },
         identification = ratio >= 0.75
             and "训练尚未成为生活中心，但已经拥有了一个固定座位。"
             or "训练仍在申请固定位置。生活尚未完成审批。",
@@ -958,11 +949,8 @@ local function CaptureVisibleState(state)
             stage = npcState.stage or "FAMILIAR_FACE",
         }
     end
-    local linWen = relationships.lin_wen or { trust = 0, stage = "FAMILIAR_FACE" }
     return {
         npcRelationships = relationships,
-        linWenTrust = linWen.trust,
-        linWenStage = linWen.stage,
     }
 end
 

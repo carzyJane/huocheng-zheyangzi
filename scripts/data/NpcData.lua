@@ -1,25 +1,7 @@
 local NpcData = {}
 
 NpcData.Order = {
-    "lin_wen", "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
-}
-
-local LIN_WEN_STAGES = {
-    { id = "FAMILIAR_FACE", minTrust = -100, label = "眼熟" },
-    {
-        id = "ACQUAINTED", minTrust = 25, minInteractions = 2, label = "熟悉",
-        stateText = "她开始主动询问你的训练安排。",
-    },
-    {
-        id = "TRUSTED", minTrust = 55, minInteractions = 4,
-        requiredEvents = { "lin_wen_record" }, label = "信任",
-        stateText = "你已经知道她保持过三项全国纪录。",
-    },
-    {
-        id = "BEST_FRIEND", minTrust = 100, minInteractions = 6,
-        requiredEvents = { "lin_wen_key" }, requiredRelationshipResult = "挚友", label = "挚友",
-        stateText = "她把比赛装备柜的备用钥匙交给了你。",
-    },
+    "tang_bo", "jiahao_laiwei", "kun_kun", "a_ruo", "zhou_kai_dan",
 }
 
 local GENERIC_STAGES = {
@@ -30,61 +12,6 @@ local GENERIC_STAGES = {
 }
 
 NpcData.Npcs = {
-    lin_wen = {
-        id = "lin_wen",
-        name = "林稳",
-        number = "NPC-001",
-        avatarText = "林",
-        identity = "61 岁，退休物理教师",
-        subtitle = "退休物理老师 / 长期训练者",
-        description = "经常独自训练的年长女性。",
-        unknownDescription = "一位训练时间很固定的年长女性",
-        seenDescription = "你似乎见过她几次，她总在检查最小的杠铃片",
-        defaultStateText = "她总是先热身很久，再轻轻拍三下杠铃。",
-        schedule = "周二、周五",
-        homeLocations = { "gym", "commercial_gym", "strength_gym" },
-        relationshipStages = LIN_WEN_STAGES,
-        profileFields = {
-            publicIdentity = {
-                value = "健身房常客", requiredAwareness = "INTRODUCED",
-            },
-            trainingIdentity = {
-                value = "似乎长期进行力量训练", requiredAwareness = "FAMILIAR",
-            },
-            schedule = {
-                value = "周二、周五附近", requiredAwareness = "FAMILIAR",
-            },
-            age = {
-                value = "61 岁", requiredStage = "TRUSTED",
-            },
-            occupation = {
-                value = "退休物理教师", requiredEvent = "lin_wen_record",
-            },
-            competition = {
-                value = "过去参加过正式力量举比赛", requiredEvent = "lin_wen_record",
-            },
-            record = {
-                value = "曾保持对应级别全国纪录", requiredFlag = "revealedRecord",
-            },
-        },
-        eventPools = {
-            intro = { "linwen_intro_small_plate" }, common = {}, story = {
-                "lin_wen_small_plate", "lin_wen_commands", "lin_wen_heavy_set",
-                "lin_wen_record", "lin_wen_last_meet", "lin_wen_key",
-            }, cross = {}, deep = {}, final = {},
-        },
-        endingComments = {
-            { id = "lin_stubborn", text = "训练可以停，嘴硬不会停。{subject}两个都没停。", weight = 10 },
-            {
-                id = "lin_health_zero", endReasons = { health_zero_continue_training = true },
-                text = "身体早就告诉{subject}答案了。{subject}只是一直在改题目。", weight = 8,
-            },
-            {
-                id = "lin_high_relation", minRelationship = 70,
-                text = "{subject}不是不知道该停。{subject}只是不想承认这次必须停。", weight = 7,
-            },
-        },
-    },
     kun_kun = {
         id = "kun_kun", name = "昆坤", number = "NPC-002", avatarText = "昆",
         identity = "健身房常客", subtitle = "健身小帅", schedule = "出现时间不固定",

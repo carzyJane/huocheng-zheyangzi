@@ -102,13 +102,7 @@ local function IconCaption(iconPath, text, props)
     }
 end
 
-local EVENT_ICON_BY_ID = {
-    lin_wen_key = PixelIcon.Paths.key,
-    lin_wen_heavy_set = PixelIcon.Paths.camera,
-    lin_wen_record = PixelIcon.Paths.ribbon,
-    lin_wen_commands = PixelIcon.Paths.ribbon,
-    lin_wen_last_meet = PixelIcon.Paths.ribbon,
-}
+local EVENT_ICON_BY_ID = {}
 
 local function ResolveEventIcon(event)
     local direct = EVENT_ICON_BY_ID[event.id]
@@ -1122,7 +1116,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     local function BuildNpcDetail()
-        local npcId = state.profileNpcId or "lin_wen"
+        local npcId = state.profileNpcId
+        if not npcId then return BuildRelationsTab() end
         local config = NpcPresentationData.Get(state, npcId)
         local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
         if not config or not npcRelation then return BuildRelationsTab() end

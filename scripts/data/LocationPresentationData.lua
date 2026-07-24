@@ -141,10 +141,6 @@ end
 function LocationPresentationData.MonthlyNpcPreviews(state, location)
     local npcIds = location.monthlyNpcIds
     local featured = location.monthlyFeaturedNpcIds
-    if not npcIds and location.id == "ACTIVITY" then
-        npcIds = { "lin_wen" }
-        featured = { "lin_wen" }
-    end
     local filtered = {}
     for _, npcId in ipairs(npcIds or {}) do
         if not NpcData.Get(npcId)

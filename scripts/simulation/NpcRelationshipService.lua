@@ -147,54 +147,13 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 2 then
+    if state.npcStateMigrationVersion == 3 then
         return NpcRelationshipService.EnsureAll(state)
     end
     state.npcStates.lin_lan = nil
-    local linWen = state.npcStates.lin_wen
-    if not linWen then
-        state.npcStateMigrationVersion = 2
-        return NpcRelationshipService.EnsureAll(state)
-    end
-    linWen.completedEvents = linWen.completedEvents or {}
-    local completedCount = 0
-    for _, ledger in ipairs(state.history or {}) do
-        local eventId = ledger.responseEvent and ledger.responseEvent.id
-        if eventId and eventId:match("^lin_wen_") then
-            linWen.completedEvents[eventId] = true
-        end
-    end
-    for eventId in pairs(linWen.completedEvents) do
-        if eventId:match("^lin_wen_") then completedCount = completedCount + 1 end
-    end
-    local hasLegacyProgress = HasProgress(linWen) or completedCount > 0
-    linWen.introCompleted = hasLegacyProgress
-    linWen.awarenessStage = hasLegacyProgress and "INTRODUCED"
-        or (linWen.heardAbout and "HEARD_ABOUT" or "UNKNOWN")
-    linWen.discovered = linWen.introCompleted
-    if hasLegacyProgress then
-        linWen.completedEvents.linwen_intro_small_plate = true
-        state.npcCompletedEvents = state.npcCompletedEvents or {}
-        state.npcCompletedEvents.linwen_intro_small_plate = true
-    end
-    local stageMinimums = { ACQUAINTED = 2, TRUSTED = 4, BEST_FRIEND = 6 }
-    linWen.interactionCount = math.max(
-        linWen.interactionCount or 0,
-        completedCount,
-        stageMinimums[linWen.stage] or 0
-    )
-    linWen.storyStage = math.max(linWen.storyStage or 0, completedCount)
-    if linWen.revealedRecord == true
-        or linWen.revealedFlags and linWen.revealedFlags.revealedRecord then
-        linWen.completedEvents.lin_wen_record = true
-    end
-    if linWen.stage == "BEST_FRIEND" or linWen.relationshipResult == "挚友" then
-        linWen.completedEvents.lin_wen_key = true
-        linWen.relationshipResult = linWen.relationshipResult or "挚友"
-    end
-    NpcRelationshipService.EnsureAll(state)
-    NpcRelationshipService.RefreshRelationshipStage(state, "lin_wen")
-    state.npcStateMigrationVersion = 2
+    state.npcStates.lin_wen = nil
+    state.npcCompletedEvents = {}
+    state.npcStateMigrationVersion = 3
     return state.npcStates
 end
 
@@ -256,9 +215,6 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
     npcState.stage = selected and selected.id or "FAMILIAR_FACE"
     npcState.relationshipStage = npcState.stage
     if selected and selected.stateText then npcState.currentState = selected.stateText end
-    if npcId == "lin_wen" and npcState.completedEvents.lin_wen_record then
-        npcState.revealedFlags.revealedRecord = true
-    end
     if npcState.introCompleted then
         local awarenessForStage = {
             FAMILIAR_FACE = "INTRODUCED",
