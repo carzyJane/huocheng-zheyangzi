@@ -1,7 +1,7 @@
 local NpcData = {}
 
 NpcData.Order = {
-    "tang_bo", "levi", "lu_si", "kun_kun", "a_ruo", "zhou_kai_dan",
+    "tang_bo", "levi", "lu_si", "hao_tiantian", "kun_kun", "a_ruo", "zhou_kai_dan",
 }
 
 local GENERIC_STAGES = {
@@ -14,14 +14,37 @@ local GENERIC_STAGES = {
 NpcData.Npcs = {
     kun_kun = {
         id = "kun_kun", name = "昆坤", number = "NPC-002", avatarText = "昆",
-        identity = "健身房常客", subtitle = "健身小帅", schedule = "出现时间不固定",
-        description = "资料尚未完整归档。", defaultStateText = "最近没有新的观察记录。",
-        homeLocations = { "gym", "commercial_gym" }, relationshipStages = GENERIC_STAGES,
+        gender = "male", genderLabel = "男",
+        identity = "健身自媒体博主", subtitle = "冷面、精瘦、数据正确",
+        schedule = "常在健身房录像，出现时间相当规律",
+        description = "常年体脂低于 10% 的健身自媒体博主。相信努力、重复和数据，害怕停止进步。",
+        shortDescription = "冷面精瘦的健身博主，食物没味道，训练录像有剪辑。",
+        defaultStateText = "正在调整手机支架，今天据说不是拍脸。",
+        unknownDescription = "莱维声称和他很熟，但对方似乎没有同步这段关系。",
+        category = "gym", relationshipType = "unlocked",
+        romanceAvailable = true, friendshipAvailable = true,
+        personalityTags = { "冷面小帅", "数据饮食", "努力人设", "害怕停滞", "健身博主" },
+        catchphrases = { "数据是对的。", "观众只需要结果。", "光线好。" },
+        profileFields = {
+            age = { value = "27 岁", requiredAwareness = "INTRODUCED" },
+            occupation = { value = "健身自媒体博主", requiredAwareness = "INTRODUCED" },
+            schedule = { value = "健身房固定录像", requiredAwareness = "FAMILIAR" },
+            trainingIdentity = { value = "低体脂、数据化增肌", requiredAwareness = "TRUSTED" },
+        },
+        homeLocations = { "gym", "commercial_gym" },
+        relationshipStages = {
+            { id = "STRANGER", minTrust = -100, label = "陌生人" },
+            { id = "ACQUAINTED", minTrust = 15, minInteractions = 3, label = "认识" },
+            { id = "FAMILIAR", minTrust = 35, minInteractions = 7, label = "熟人" },
+            { id = "CLOSE", minTrust = 55, minInteractions = 11, label = "人设之外" },
+            { id = "LOVER", minTrust = 60, requiredRelationshipResult = "LOVER", label = "恋人" },
+            { id = "BEST_FRIEND", minTrust = 60, requiredRelationshipResult = "BEST_FRIEND", label = "挚友" },
+        },
         eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
         endingComments = {
-            { id = "kunkun_health_zero", endReasons = { health_zero_continue_training = true }, text = "{subject}每次都说今天随便练练，结果把自己练没了。", weight = 10 },
-            { id = "kunkun_high_workout", minWorkoutCount = 80, text = "{subject}办卡的时候我以为最多来两个月。现在看，是我低估{subject}了，也高估身体了。", weight = 8 },
-            { id = "kunkun_low_relation", maxRelationship = 30, text = "我和{subject}也不算很熟。主要是每次来都一副今天要狠狠干的样子。", weight = 5 },
+            { id = "kunkun_health_zero", endReasons = { health_zero_continue_training = true }, text = "数据记录到最后一行。身体没有继续配合。", weight = 10 },
+            { id = "kunkun_high_workout", minWorkoutCount = 80, text = "训练量是对的。只是身体不再接受这个答案。", weight = 8 },
+            { id = "kunkun_low_relation", maxRelationship = 30, text = "{subject}偶尔出现在我的视频里。后来剪掉了。会破坏画面的自律感。", weight = 5 },
         },
     },
     tang_bo = {
@@ -122,6 +145,38 @@ NpcData.Npcs = {
         eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
         endingComments = {
             { id = "lusi_fallback", text = "我早就觉得{subject}这个人会把日子过成事故复盘。", weight = 6 },
+        },
+    },
+    hao_tiantian = {
+        id = "hao_tiantian", name = "浩天天", number = "NPC-008", avatarText = "浩",
+        gender = "male", genderLabel = "男",
+        identity = "大学生", subtitle = "启动很慢的留学预备仙女",
+        schedule = "前期跟露斯去网球场，熟悉后也会出现在健身房",
+        description = "露斯的弟弟。初见安静礼貌，熟悉后会突然尖叫、自言自语，并认真替所有人拍照。",
+        shortDescription = "露斯的弟弟，身体不太听话，情绪加载完成后音量很足。",
+        defaultStateText = "站在露斯旁边，正在安静研究球拍。",
+        unknownDescription = "露斯带来的陌生男生，四肢似乎还没有连接完成。",
+        category = "life", relationshipType = "unlocked",
+        romanceAvailable = false, friendshipAvailable = true,
+        personalityTags = { "露斯的弟弟", "仙女摄影师", "启动较慢", "史诗级练腿", "准备留学" },
+        catchphrases = { "天啊，仙女！", "我完全名媛啊。", "今天史诗级练腿。" },
+        profileFields = {
+            publicIdentity = { value = "大学生 / 露斯的弟弟", requiredAwareness = "INTRODUCED" },
+            schedule = { value = "网球场 / 健身房", requiredAwareness = "FAMILIAR" },
+            trainingIdentity = { value = "网球协调测试转固定器械训练", requiredAwareness = "TRUSTED" },
+        },
+        homeLocations = { "tennis_court" },
+        relationshipStages = {
+            { id = "STRANGER", minTrust = -100, label = "陌生人" },
+            { id = "ACQUAINTED", minTrust = 12, minInteractions = 3, label = "认识的人" },
+            { id = "FAMILIAR", minTrust = 30, minInteractions = 7, label = "熟人" },
+            { id = "FRIEND", minTrust = 50, minInteractions = 12, label = "朋友" },
+            { id = "CLOSE", minTrust = 70, minInteractions = 18, label = "远程仙女" },
+            { id = "BEST_FRIEND", minTrust = 80, requiredRelationshipResult = "BEST_FRIEND", label = "挚友" },
+        },
+        eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
+        endingComments = {
+            { id = "hao_fallback", text = "仙女，你怎么把人生练成机场行李超重了。", weight = 6 },
         },
     },
     zhou_kai_dan = {

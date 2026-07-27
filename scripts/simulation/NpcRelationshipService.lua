@@ -238,6 +238,9 @@ function NpcRelationshipService.SetAwareness(state, npcId, awarenessStage)
         npcState.awarenessStage = awarenessStage
     end
     NormalizeAwareness(npcState)
+    if npcState.introCompleted then
+        npcState.introducedMonth = npcState.introducedMonth or CurrentAbsoluteMonth(state)
+    end
     return npcState.awarenessStage
 end
 
@@ -250,6 +253,7 @@ function NpcRelationshipService.CompleteIntroduction(state, npcId)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState then return nil end
     npcState.introCompleted = true
+    npcState.introducedMonth = npcState.introducedMonth or CurrentAbsoluteMonth(state)
     if AWARENESS_ORDER[npcState.awarenessStage] < AWARENESS_ORDER.INTRODUCED then
         npcState.awarenessStage = "INTRODUCED"
     end

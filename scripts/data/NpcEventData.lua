@@ -473,4 +473,14 @@ for _, event in ipairs(LuSiEventData.Events) do
     table.insert(Events, event)
 end
 
+local HaoTiantianEventData = require("data.HaoTiantianEventData")
+for _, event in ipairs(HaoTiantianEventData.Events) do
+    table.insert(Events, event)
+end
+
+local KunKunEventData = require("data.KunKunEventData")
+for _, event in ipairs(KunKunEventData.Events) do
+    table.insert(Events, event)
+end
+
 return { Events = Events }

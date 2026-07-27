@@ -105,6 +105,9 @@ local function EnsureSpecialTrainingLocationEvents(state, ledger)
     ledger.trainingLocationEvents = ledger.trainingLocationEvents or {}
     if HasValue(state.unlockedTrainingLocations, "tennis_court")
         and not ledger.trainingLocationEvents.tennis_court then
+        local haoIntro = NpcEventService.SelectIntroEvent(
+            state, "hao_tiantian", "tennis_court"
+        )
         ledger.trainingLocationEvents.tennis_court = {
             id = "tennis_court",
             trainingLocationId = "tennis_court",
@@ -112,6 +115,8 @@ local function EnsureSpecialTrainingLocationEvents(state, ledger)
             trainingPlan = "球场适应训练",
             currentStatus = "本月可训练",
             event = BuildTennisCourtEvent(state),
+            npcIntroEvent = haoIntro,
+            npcIntroPrompt = haoIntro and "露斯今天带了一个陌生男生来打球。" or nil,
         }
     end
 end
@@ -948,7 +953,14 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
         if choice.id == choiceId then selected = choice break end
     end
     if not selected then return nil end
-    local npcId = event.npcIds and event.npcIds[1]
+    local npcId = nil
+    for _, participantId in ipairs(event.npcIds or {}) do
+        local participantState = NpcRelationshipService.EnsureState(state, participantId)
+        if participantState and not participantState.introCompleted then
+            npcId = participantId
+            break
+        end
+    end
     local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or npcState.introCompleted then return nil end
 

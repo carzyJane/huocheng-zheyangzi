@@ -1,0 +1,403 @@
+local NPC_ID = "hao_tiantian"
+local LU_SI_ID = "lu_si"
+
+local function Effects(relation, options)
+    options = options or {}
+    local effects = { { type = "ADD_RELATION", npcId = NPC_ID, value = relation or 0 } }
+    if options.stateDelta then
+        table.insert(effects, {
+            type = "STATE_DELTA", target = "liveState." .. options.stateDelta[1],
+            delta = options.stateDelta[2],
+        })
+    end
+    for _, effect in ipairs(options.extra or {}) do table.insert(effects, effect) end
+    return effects
+end
+
+local function Choice(id, text, feedback, relation, options)
+    return {
+        id = id, text = text,
+        resultText = {
+            "浩天天关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
+            feedback,
+        },
+        effects = Effects(relation, options),
+    }
+end
+
+local function Event(id, title, body, choices, options)
+    options = options or {}
+    return {
+        id = id, title = title, body = body,
+        category = "npc", source = "npc", eventCategory = "NPC_EVENT",
+        eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
+        handlingPriority = options.handlingPriority or "normal",
+        type = options.type or "STORY",
+        npcIds = options.npcIds or { NPC_ID },
+        locationIds = options.locationIds or { "gym", "tennis_court" },
+        priority = options.priority or 72,
+        occupiesMajorSlot = options.occupiesMajorSlot ~= false,
+        earliestMonth = options.earliestMonth or 1,
+        preferredMonth = options.preferredMonth or options.earliestMonth or 1,
+        expireMonth = options.expireMonth or 2400,
+        canDefer = true,
+        storyStage = options.storyStage,
+        conditions = options.conditions or {},
+        revealedFlags = options.revealedFlags,
+        awarenessReveals = options.awarenessReveals,
+        linkedIntroduction = options.linkedIntroduction == true,
+        ignoreLocationAvailability = options.ignoreLocationAvailability == true,
+        repeatable = options.repeatable,
+        choices = choices,
+    }
+end
+
+local Events = {
+    Event("hao_intro", "《露斯带了个四肢很多的人》", [[你进入网球场，看见露斯正在和一个陌生男生打球。
+球飞向男生。他先往左跑，又发现球在右边，于是原地转了一圈。球落地。
+
+“抱歉。”
+露斯：“你跟球道什么歉？”
+
+她朝你抬了抬球拍：“我弟，浩天天。”
+浩天天抬头看你一眼：“你好。”随后立刻低头研究球拍。]], {
+        Choice("hao_intro_greet", "和他打招呼", "他很轻地点头。初始印象：安静，身体不太听话。", 5),
+        Choice("hao_intro_ball", "问球拍研究出结果了吗", "“它应该没有问题。”他说完，继续研究自己的手。", 6),
+    }, { type = "INTRO", npcIds = { LU_SI_ID, NPC_ID }, locationIds = { "tennis_court" },
+        priority = 230, occupiesMajorSlot = false, linkedIntroduction = true,
+        conditions = {
+            requiredEvents = { "lusi_unlock_tennis" },
+            requiredIntroducedNpcIds = { LU_SI_ID },
+            requiredUnintroducedNpcIds = { NPC_ID },
+        } }),
+
+    Event("hao_how_is_tennis", "《你觉得怎么样》", [[你问浩天天第一次打网球感觉如何。
+“有点难。”
+露斯：“说完整一点。”
+“特别难。”
+下一颗球飞来，他闭上了眼睛。]], {
+        Choice("hao_how_encourage", "至少眼睛闭得很果断", "浩天天认真思考这算不算夸奖。", 4),
+        Choice("hao_how_watch_ball", "建议他先看球", "“我之前也有这个计划。”", 5),
+    }, { storyStage = 1, conditions = { introCompleted = true, requiredEvents = { "hao_intro" } } }),
+
+    Event("hao_first_hit", "《第一次打到》", [[浩天天挥拍，球竟然真的飞过了网。
+他愣了两秒，突然小声尖叫：“啊！”
+隔壁场地看过来。他迅速恢复安静：“对不起。”
+露斯：“你叫什么？”
+“我打到了。”]], {
+        Choice("hao_hit_applaud", "替他小声鼓掌", "他也小声说：“谢谢。”", 5),
+        Choice("hao_hit_louder", "这值得叫大声一点", "他摇头。刚才的情绪额度已经用完了。", 4),
+    }, { conditions = { requiredEvents = { "hao_how_is_tennis" } } }),
+
+    Event("hao_life_is_hard", "《人生很难》", [[浩天天连续漏掉三颗球。
+露斯：“看落点。”
+“我在看。”
+“那你看见什么了？”
+“看见人生很难。”
+露斯让他少说废话。他又恢复安静。]], {
+        Choice("hao_life_agree", "确实挺难", "他第一次主动朝你点头，像确认了一项共同结论。", 6),
+        Choice("hao_life_ball", "先处理眼前这颗球", "“它也是人生的一部分。”", 4),
+    }, { storyStage = 2, conditions = { minMonthsSinceIntroduction = 2,
+        requiredEvents = { "hao_first_hit" } } }),
+
+    Event("hao_thought_you_heard", "《我以为你听见了》", [[浩天天坐在场边看手机。
+“这个人的照片为什么头这么小。腿也有一点奇怪。”
+你没有反应。
+“你在跟我说话？”
+他抬头：“嗯。”
+“那你为什么不看我？”
+“我以为你在听。”]], {
+        Choice("hao_heard_listen", "我现在开始听", "他从脑内对话的第七句继续讲了下去。", 6),
+        Choice("hao_heard_signal", "下次先叫我一声", "“好的。”下次他仍然直接从中间开始。", 4),
+    }, { conditions = { requiredEvents = { "hao_life_is_hard" } } }),
+
+    Event("hao_first_photo", "《第一张照片》", [[你请浩天天帮忙拍照。他认真拍了十几张。
+“这张挺好的。”
+“哪里好？”
+他放大照片：“像仙女。”
+说完后，他自己先不好意思地笑了。]], {
+        Choice("hao_photo_accept", "接受仙女评价", "从今天起，浩天天开始叫你仙女。", 7, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "calls_player_fairy", value = true },
+        } }),
+        Choice("hao_photo_him", "你拍得也挺仙女", "他低头笑了一下：“谢谢仙女。”", 8, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "calls_player_fairy", value = true },
+        } }),
+    }, { storyStage = 3, conditions = { minMonthsSinceIntroduction = 3,
+        requiredEvents = { "hao_thought_you_heard" } } }),
+
+    Event("hao_international_observer", "《国际观察员》", [[露斯和你打球。浩天天站在场边拍照。
+露斯：“你不练？”
+“我负责观察。”
+“观察什么？”
+“国际局势。”
+露斯：“这里没有国际局势。”
+浩天天指了指记分牌：“现在有。”]], {
+        Choice("hao_observer_report", "请他提交观察报告", "报告内容：露斯目前领先，而且脾气稳定。", 6),
+        Choice("hao_observer_join", "国际观察员也得下场", "他以设备故障为由继续坐着。", 4),
+    }, { conditions = { minMonthsSinceIntroduction = 5,
+        requiredEvents = { "hao_first_photo" } } }),
+
+    Event("hao_fairy_shout", "《天啊，仙女》", [[你打出一颗好球。
+浩天天突然大声尖叫：“天啊，仙女！”
+整个球场安静了一秒。
+“刚才那个特别厉害。”
+露斯：“你能不能不要突然叫？”
+“情绪发生得比较突然。”]], {
+        Choice("hao_shout_thanks", "谢谢仙女解说员", "他的情绪又发生了一次，但这次控制在室内音量。", 7),
+        Choice("hao_shout_warning", "下次先预告一下", "“尖叫如果预告，就不是尖叫了。”", 5),
+    }, { storyStage = 4, conditions = { requiredEvents = { "hao_international_observer" },
+        requiredFlags = { calls_player_fairy = true } } }),
+
+    Event("hao_tennis_not_for_all", "《网球不适合所有人》", [[浩天天坐在场边揉手腕。
+“这个运动需要同时判断方向、速度和自己的四肢。要求太多了。”
+你邀请他去健身房。
+“器械会移动吗？”
+“一般不会。”
+他明显松了一口气：“那可能比较适合我。”]], {
+        Choice("hao_gym_invite", "带他认识固定不动的器械", "浩天天开始出现在健身房。", 8, { extra = {
+            { type = "SET_NPC_LOCATIONS", npcId = NPC_ID,
+                value = { "gym", "commercial_gym", "tennis_court" } },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "gym_unlocked", value = true },
+        } }),
+    }, { priority = 100, conditions = { minMonthsSinceIntroduction = 7,
+        requiredEvents = { "hao_fairy_shout" } } }),
+
+    Event("hao_epic_leg_day", "《史诗级练腿》", [[你问浩天天今天练什么。
+“练腿。但我昨天也用了腿。走路算练腿吗？”
+“应该不算。”
+“那今天还是史诗级练腿。”
+
+实际完成：三组腿举、两组腿屈伸、拍照二十分钟。]], {
+        Choice("hao_leg_epic", "确认这是一场史诗", "本区域的史诗标准得到下调。", 6),
+        Choice("hao_leg_more", "建议再加一组", "“史诗通常不需要续订。”", 5),
+    }, { locationIds = { "gym" }, storyStage = 5,
+        conditions = { minMonthsSinceIntroduction = 9, requiredEvents = { "hao_tennis_not_for_all" } } }),
+
+    Event("hao_not_formal_set", "《这不算正式的一组》", [[浩天天尝试新动作。
+开始前：“应该很简单。”
+动作中：“等一下，这不简单。”
+结束后：“刚才不算正式的一组。”
+休息半分钟，他又补充：“换个角度看，我很有潜力。”]], {
+        Choice("hao_set_count", "帮他把这组记上", "浩天天接受了这次非正式的正式记录。", 6),
+        Choice("hao_set_potential", "潜力确实没有受伤", "“对，潜力完整保存。”", 5),
+    }, { locationIds = { "gym" }, conditions = { requiredEvents = { "hao_epic_leg_day" } } }),
+
+    Event("hao_weight_or_legend", "《重量还是传说》", [[莱维正在讲自己上次卧推的重量。
+浩天天安静听完：“仙女，你这个重量有视频吗？”
+莱维：“没有。”
+浩天天点点头：“那它目前属于民间传说。”
+露斯第一次没有让他闭嘴。]], {
+        Choice("hao_legend_agree", "要求莱维保护民间文化", "莱维开始解释当时手机没电。", 7),
+        Choice("hao_legend_stop", "替莱维结束发布会", "浩天天小声说：“传说得到妥善保护。”", 5),
+    }, { locationIds = { "gym" },
+        conditions = { minMonthsSinceIntroduction = 10, requiredEvents = { "hao_not_formal_set" } } }),
+
+    Event("hao_free_photographer", "《免费摄影师》", [[每次请浩天天拍照，他都不会拒绝。
+“拍正面还是侧面？显力量还是显得今天来过？”
+他从不催你收腹，也不评价胖瘦，只会说：“正常站着就挺好的。”]], {
+        Choice("hao_photo_normal", "正常站着拍一张", "照片没有审判你的身体。压力小幅下降。", 8, {
+            stateDelta = { "stress", -4 }, extra = {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "photography_unlocked", value = true },
+            },
+        }),
+    }, { locationIds = { "gym" }, storyStage = 6,
+        conditions = { minMonthsSinceIntroduction = 11, requiredEvents = { "hao_weight_or_legend" } } }),
+
+    Event("hao_used_to_be_quiet", "《他以前不是这样的》", [[浩天天一边捡球一边念：“这个球是好的。这个球也有自己的故事。”
+你问露斯：“他一直这样吗？”
+“他一开始装得比较好。”
+浩天天：“我没有装。熟了就有分享欲。”]], {
+        Choice("hao_share_permission", "批准他的分享欲", "浩天天获得继续解除静音的许可。", 7),
+        Choice("hao_quiet_version", "安静版已经下线了吗", "“可以偶尔兼容。”", 5),
+    }, { conditions = { minMonthsSinceIntroduction = 13,
+        requiredEvents = { "hao_free_photographer" } } }),
+
+    Event("hao_socialite", "《我完全名媛啊》", [[你替浩天天拍照。
+拍之前他说随便拍，拍完立刻凑过来：“这张肩膀很宽，但是脸有点呆。再来一张。”
+看到最后一张，他突然尖叫：“天啊，我完全名媛啊。”]], {
+        Choice("hao_socialite_confirm", "确认他的名媛身份", "固定口头禅已解锁：我完全名媛啊。", 7, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "full_socialite", value = true },
+        } }),
+    }, { storyStage = 7, conditions = { requiredEvents = { "hao_used_to_be_quiet" } } }),
+
+    Event("hao_big_bite_meat", "《大口吃肉》", [[训练结束后，浩天天突然抬头：“我要大口吃肉。”
+“吃什么？”
+“不知道。先建立决心。”
+后来他每次都可能宣布“刚大口吃肉”，即使实际只吃了一根烤肠。]], {
+        Choice("hao_meat_support", "支持这项决心建设", "实际食物仍在等待立项。", 6),
+        Choice("hao_meat_sausage", "请他先尊重烤肠", "“烤肠也曾经是肉。”", 5),
+    }, { conditions = { minMonthsSinceIntroduction = 14, requiredEvents = { "hao_socialite" } } }),
+
+    Event("hao_self_talk", "《自言自语权限》", [[你发现浩天天一个人在器械旁说话。
+“这个重量可以。不对，有点重。但是重也有重的道理。”
+“你跟谁说话？”
+“我自己。”他想了想，“你也可以听。”]], {
+        Choice("hao_self_listen", "旁听他的内部会议", "会议没有议程，但持续了很久。", 7),
+        Choice("hao_self_minutes", "需要我做会议纪要吗", "“不用，我们没有结论。”", 5),
+    }, { conditions = { minMonthsSinceIntroduction = 15, requiredEvents = { "hao_big_bite_meat" } } }),
+
+    Event("hao_application_essay", "《申请文书》", [[浩天天对着电脑发呆。文档上只有一句：I am a highly motivated student.
+“后面呢？”
+“我发现这一句可能不准确。我正在重新认识自己。”
+露斯路过：“他已经认识自己四十分钟了。”]], {
+        Choice("hao_essay_help", "帮他写第二句", "第二句确认了他至少愿意重新认识自己。", 7),
+        Choice("hao_essay_wait", "让他继续认识", "又过了二十分钟，文档仍然保持克制。", 5),
+    }, { storyStage = 8, conditions = { minMonthsSinceIntroduction = 17,
+        requiredEvents = { "hao_self_talk" } } }),
+
+    Event("hao_language_exam", "《语言考试》", [[浩天天通过了语言考试。你祝贺他，他先点头：“谢谢。”
+过了几秒，突然尖叫：“天啊！”
+“你现在才反应过来？”
+“刚才情绪还没加载好。”]], {
+        Choice("hao_exam_loaded", "等他加载完再祝贺一次", "第二次祝贺成功进入系统。", 8),
+        Choice("hao_exam_quiet", "提醒他这里不是考场", "“所以现在可以叫。”", 5),
+    }, { conditions = { minMonthsSinceIntroduction = 18,
+        requiredEvents = { "hao_application_essay" } } }),
+
+    Event("hao_school_offer", "《学校录取》", [[浩天天收到录取邮件。
+露斯问他想不想去。
+“想。”
+“确定？”
+“不确定。想和确定可以不是同一件事。”
+这是他少数没有用玩笑糊弄过去的时刻。]], {
+        Choice("hao_offer_both", "可以一边想去，一边不确定", "他安静地点头。这次没有追加笑话。", 9),
+        Choice("hao_offer_time", "先把录取当成一扇门", "“那我先站在门口。”", 7),
+    }, { storyStage = 9, conditions = { minMonthsSinceIntroduction = 19,
+        requiredEvents = { "hao_language_exam" } } }),
+
+    Event("hao_sister_encouragement", "《姐姐式鼓励》", [[露斯：“去了就别天天说想家。”
+浩天天：“那我说想你。”
+“更不许。”
+浩天天转头对你说：“她没有办法接受真情实感。”
+露斯：“滚。”
+“好的仙女。”]], {
+        Choice("hao_sister_translate", "替露斯翻译：她会想你", "露斯让你也滚。浩天天认为翻译准确。", 8),
+        Choice("hao_sister_record", "记录这次姐姐式鼓励", "记录被露斯要求立即销毁。", 6),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID },
+        conditions = { minMonthsSinceIntroduction = 20, requiredEvents = { "hao_school_offer" } } }),
+
+    Event("hao_protein_heir", "《蛋白粉继承人》", [[浩天天把没喝完的蛋白粉送给莱维。
+莱维：“为什么给我？”
+“你看起来需要相信它有效。”
+“我本来就相信。”
+“那就更适合你。”]], {
+        Choice("hao_heir_witness", "见证继承仪式", "民间力量信仰完成了实物交接。", 6),
+    }, { locationIds = { "gym" },
+        conditions = { minMonthsSinceIntroduction = 21, requiredEvents = { "hao_sister_encouragement" },
+            excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_luggage_limit", "《行李限重》", [[浩天天拿着两件普通运动服，问你该带哪件。
+你选了一件。他点头，把两件都塞进箱子。
+“不是限重吗？”
+“人的选择不能被航空公司压迫。”]], {
+        Choice("hao_luggage_choose", "建议他压迫一下行李", "他开始认真称蛋白粉勺的重量。", 6),
+        Choice("hao_luggage_both", "支持服装自由", "航空公司尚未对此表达支持。", 7),
+    }, { conditions = { minMonthsSinceIntroduction = 22, requiredEvents = { "hao_protein_heir" },
+        excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_photograph_me", "《你也帮我拍一张》", [[浩天天第一次主动请你帮自己拍照。
+他没有摆动作，也没有收腹，只是站在健身房最普通的位置。
+看完后他说：“有点像证件照。但还挺像我的。”
+过去两年里，他替所有人拍过照。这是他第一次认真留下自己。]], {
+        Choice("hao_photo_keep", "告诉他这张值得留下", "他没有重拍，只把照片保存了下来。", 10),
+        Choice("hao_photo_fairy", "这张也像仙女", "他笑了：“终于有人懂摄影了。”", 9),
+    }, { locationIds = { "gym" }, storyStage = 10,
+        conditions = { minMonthsSinceIntroduction = 22, requiredEvents = { "hao_luggage_limit" },
+            excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_last_epic_leg_day", "《最后一次史诗级练腿》", [[出发前，浩天天完成最后一次训练。
+仍然只有三组腿举和两组腿屈伸。
+结束后，他宣布：“史诗完结。”
+“以后不练了？”
+“国外也有腿。应该还能续集。”]], {
+        Choice("hao_last_sequel", "等待海外续集", "史诗暂时进入跨国制作阶段。", 8),
+    }, { locationIds = { "gym" }, conditions = { minMonthsSinceIntroduction = 23,
+        requiredEvents = { "hao_photograph_me" }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_departure", "《本月没有浩天天》", [[你进入健身房。平时浩天天坐着拍照的位置空着。
+训练结束后，你收到一段机场视频。
+
+“仙女，我走了。我姐应该没有哭。她那个表情可能只是皮质醇比较高。”
+“你继续练。但是不要突然变得特别励志，挺吓人的。”
+视频结束前，他问：“我今天看起来怎么样？”]], {
+        Choice("hao_depart_fairy", "像个仙女", "“终于有人懂摄影了。”人物状态：国外留学。", 10, { extra = {
+            { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
+            { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
+        } }),
+        Choice("hao_depart_safe", "一路顺利", "“好的仙女。落地以后汇报国际局势。”", 9, { extra = {
+            { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
+            { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
+        } }),
+        Choice("hao_depart_report", "到了记得报平安", "“会的。情绪加载完也会汇报。”", 10, { extra = {
+            { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
+            { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
+        } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 170, storyStage = 11,
+        conditions = { minMonthsSinceIntroduction = 24, requiredEvents = { "hao_school_offer" },
+            excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_video_foreign_gym", "《国外健身房》", [[视频里，浩天天站在一排标注磅数的哑铃前。
+“仙女，我今天举了一个史诗级重量。具体多少不知道。”
+“我拒绝换算。”]], {
+        Choice("hao_video_weight", "允许史诗使用当地单位", "海外史诗标准正式生效。", 6),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_departure" }, requiredFlags = { studying_abroad = true } } }),
+
+    Event("hao_video_first_snow", "《第一次下雪》", [[镜头里是一片模糊的白。
+“天啊，下雪了。”
+下一秒，浩天天在雪里滑了一跤。视频没有剪掉。]], {
+        Choice("hao_snow_check", "确认仙女是否完整", "“完整。只是国际局势有点滑。”", 7),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_video_foreign_gym" } } }),
+
+    Event("hao_video_cooking", "《我做饭了》", [[浩天天展示一锅颜色可疑的东西。
+“这是鸡胸肉。”
+你完全看不出来。
+“它生前是。”]], {
+        Choice("hao_food_alive", "建议先确认它已经熟了", "浩天天把镜头转向了微波炉。", 6),
+        Choice("hao_food_epic", "评价为史诗级料理", "“名媛厨房首秀成功。”", 7),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_video_first_snow" } } }),
+
+    Event("hao_video_friends", "《我好像交到朋友了》", [[镜头外有人叫浩天天的名字。
+他转头回应，笑得很自然。
+随后对着镜头说：“他们也开始叫我仙女了。”
+“文化输出。”]], {
+        Choice("hao_culture", "肯定这次文化输出", "仙女称呼完成跨境传播。", 8),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_video_cooking" } } }),
+
+    Event("hao_video_leg_day", "《国外史诗级练腿》", [[浩天天坐在腿举机上：“今天史诗级练腿。”
+镜头一转，重量比离开前还轻。
+“这边的史诗标准不一样。”]], {
+        Choice("hao_foreign_standard", "尊重当地史诗标准", "跨国训练体系保持了高度灵活。", 7),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_video_friends" } } }),
+
+    Event("hao_video_miss_home", "《有一点想家》", [[镜头拍着宿舍窗外。
+“今天突然有点想去原来的健身房坐一下。不练，就是坐一下。”
+停顿几秒。
+“不要告诉我姐。”]], {
+        Choice("hao_miss_secret", "替他保密", "你没有告诉露斯，但露斯大概已经知道了。", 10),
+        Choice("hao_miss_seat", "原来的位置还空着", "他沉默了一会儿：“那挺好的。”", 10),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 60, requiredEvents = { "hao_video_leg_day" } } }),
+
+    Event("hao_remote_live_first", "《你先活一阵子》", [[你最近的身体和生活都不太顺利。浩天天主动发来视频。
+“不练就不练。仙女，身体又不是作业。不交不会记过。”
+“你先活一阵子。”
+说完，他转动镜头：“你看，我把意面煮成一整块了。”]], {
+        Choice("hao_live_first", "先活一阵子", "严肃气氛被一整块意面妥善接住。压力下降。", 10, {
+            stateDelta = { "stress", -6 },
+        }),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 70, requiredEvents = { "hao_video_miss_home" } } }),
+}
+
+return { Events = Events }

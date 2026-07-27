@@ -16,7 +16,7 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "tennis_court", title = "网球场", icon = "○", iconPath = PixelIconData.tennisCourt,
         traits = { "耐力", "反应", "社交" },
-        npcPoolIds = { "lu_si", "tennis_unknown_01", "tennis_unknown_02", "tennis_unknown_03" },
+        npcPoolIds = { "lu_si", "hao_tiantian", "tennis_unknown_01", "tennis_unknown_02" },
         unlockCondition = "认识会带你打球的人",
     },
     {

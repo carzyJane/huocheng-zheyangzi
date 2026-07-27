@@ -59,9 +59,27 @@ local function ConditionsMet(state, event)
         if category == identityCategory then return false end
     end
     local npcState = PrimaryState(state, event)
-    if not npcState or npcState.permanentlyGone or npcState.temporarilyUnavailable then return false end
+    if not npcState then return false end
+    if not event.ignoreLocationAvailability
+        and (npcState.permanentlyGone or npcState.temporarilyUnavailable) then return false end
     if conditions.introCompleted ~= nil
         and npcState.introCompleted ~= conditions.introCompleted then return false end
+    for _, npcId in ipairs(conditions.requiredIntroducedNpcIds or {}) do
+        local requiredState = NpcRelationshipService.EnsureState(state, npcId)
+        if not requiredState or not requiredState.introCompleted then return false end
+    end
+    for _, npcId in ipairs(conditions.requiredUnintroducedNpcIds or {}) do
+        local requiredState = NpcRelationshipService.EnsureState(state, npcId)
+        if not requiredState or requiredState.introCompleted then return false end
+    end
+    if conditions.minMonthsSinceIntroduction then
+        local introducedMonth = npcState.introducedMonth
+        local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+        if not introducedMonth
+            or currentMonth - introducedMonth < conditions.minMonthsSinceIntroduction then
+            return false
+        end
+    end
     if event.type ~= "INTRO" then
         for _, npcId in ipairs(event.npcIds or {}) do
             local participantState = NpcRelationshipService.EnsureState(state, npcId)
@@ -96,7 +114,7 @@ local function ConditionsMet(state, event)
     for _, excludedId in ipairs(conditions.excludedEvents or {}) do
         if npcState.completedEvents[excludedId] then return false end
     end
-    if event.locationIds and #event.locationIds > 0 then
+    if not event.ignoreLocationAvailability and event.locationIds and #event.locationIds > 0 then
         local primaryCanAppear = false
         for _, locationId in ipairs(event.locationIds) do
             if NpcEncounterService.CanAppear(state, event.npcIds[1], locationId) then
@@ -106,7 +124,7 @@ local function ConditionsMet(state, event)
         end
         if not primaryCanAppear then return false end
     end
-    if event.type == "CROSS" then
+    if event.type == "CROSS" and not event.ignoreLocationAvailability then
         local locationId = event.locationIds and event.locationIds[1]
         for _, npcId in ipairs(event.npcIds or {}) do
             if not NpcEncounterService.CanAppear(state, npcId, locationId) then return false end
@@ -226,7 +244,14 @@ local function SelectIntroductionEvent(state, locationId)
             return event
         end
     end
-    if not HasMidStageNpc(state) then return nil end
+    if not HasMidStageNpc(state) then
+        local filtered = {}
+        for _, event in ipairs(available) do
+            if event.bypassMidStageGate == true then table.insert(filtered, event) end
+        end
+        available = filtered
+        if #available == 0 then return nil end
+    end
     if schedule.lastIntroMonth
         and now - schedule.lastIntroMonth <= schedule.cooldownMonths then return nil end
 

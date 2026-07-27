@@ -860,6 +860,140 @@ function StateConsistency.Run()
     end
     assert(luSiEventCount >= 25,
         "Lu Si must have a complete staged, route, and ending event line")
+    assert(NpcData.Get("hao_tiantian") and NpcData.Get("hao_tiantian").gender == "male"
+        and NpcData.Get("hao_tiantian").personalityTags[1] == "露斯的弟弟"
+        and NpcData.Get("hao_tiantian").personalityTags[2] == "仙女摄影师",
+        "Hao Tiantian must expose his sibling and photographer identity in the reusable profile")
+    local haoEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^hao_") then haoEventCount = haoEventCount + 1 end
+    end
+    assert(haoEventCount >= 30,
+        "Hao Tiantian must include the tennis introduction, study-abroad arc, and remote videos")
+    local haoIntroDefinition = leviEvents.hao_intro
+    assert(haoIntroDefinition and haoIntroDefinition.type == "INTRO"
+        and haoIntroDefinition.linkedIntroduction == true
+        and haoIntroDefinition.locationIds[1] == "tennis_court"
+        and haoIntroDefinition.npcIds[1] == "lu_si"
+        and haoIntroDefinition.npcIds[2] == "hao_tiantian"
+        and haoIntroDefinition.conditions.requiredEvents[1] == "lusi_unlock_tennis",
+        "Hao Tiantian must be introduced by Lu Si at the unlocked tennis court")
+    local haoPhotoEvent = leviEvents.hao_first_photo
+    local foundFairyFlag = false
+    for _, choice in ipairs(haoPhotoEvent and haoPhotoEvent.choices or {}) do
+        for _, effect in ipairs(choice.effects or {}) do
+            if effect.type == "ADD_NPC_FLAG" and effect.npcId == "hao_tiantian"
+                and effect.key == "calls_player_fairy" then
+                foundFairyFlag = true
+            end
+        end
+    end
+    assert(foundFairyFlag, "Hao Tiantian must start calling the player fairy after the first photo")
+    local haoGymEvent = leviEvents.hao_tennis_not_for_all
+    local foundHaoGymTransition = false
+    for _, effect in ipairs(haoGymEvent.choices[1].effects or {}) do
+        if effect.type == "SET_NPC_LOCATIONS" and effect.npcId == "hao_tiantian"
+            and effect.value[1] == "gym" and effect.value[3] == "tennis_court" then
+            foundHaoGymTransition = true
+        end
+    end
+    assert(foundHaoGymTransition,
+        "Hao Tiantian's tennis arc must add him to the gym encounter pool")
+    local haoDeparture = leviEvents.hao_departure
+    assert(haoDeparture and haoDeparture.conditions.minMonthsSinceIntroduction == 24
+        and haoDeparture.priority >= 170,
+        "Hao Tiantian must leave for study abroad after two years with fixed high priority")
+    local departureMarksUnavailable = false
+    for _, effect in ipairs(haoDeparture.choices[1].effects or {}) do
+        if effect.type == "SET_NPC_AVAILABILITY" and effect.npcId == "hao_tiantian"
+            and effect.temporarilyUnavailable == true then
+            departureMarksUnavailable = true
+        end
+    end
+    assert(departureMarksUnavailable and leviEvents.hao_video_foreign_gym.ignoreLocationAvailability,
+        "study abroad must remove Hao Tiantian from physical encounters but preserve remote events")
+    local haoIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    haoIntroState.time.absoluteMonth = 12
+    haoIntroState.time.month = 12
+    local haoLuSiState = NpcRelationshipService.CompleteIntroduction(haoIntroState, "lu_si")
+    NpcRelationshipService.MarkEventCompleted(haoIntroState, "lu_si", "lusi_unlock_tennis", 5)
+    haoLuSiState.currentLocationIds = { "gym", "commercial_gym", "tennis_court" }
+    local selectedHaoIntro = NpcEventService.SelectIntroEvent(
+        haoIntroState, "hao_tiantian", "tennis_court"
+    )
+    assert(selectedHaoIntro and selectedHaoIntro.id == "hao_intro",
+        "the tennis court must expose Hao Tiantian's linked introduction after Lu Si unlocks it")
+    EffectExecutor.ApplyAll(
+        selectedHaoIntro.choices[1].effects, haoIntroState, NewLedger(), "test:hao_intro"
+    )
+    NpcEventService.ResolveEvent(haoIntroState, selectedHaoIntro, selectedHaoIntro.choices[1])
+    local introducedHaoState = NpcRelationshipService.GetState(haoIntroState, "hao_tiantian")
+    assert(introducedHaoState.introCompleted and introducedHaoState.introducedMonth == 12,
+        "linked introductions must timestamp the newly introduced participant")
+    assert(NpcData.Get("kun_kun") and NpcData.Get("kun_kun").gender == "male"
+        and NpcData.Get("kun_kun").profileFields.age.value == "27 岁"
+        and NpcData.Get("kun_kun").personalityTags[1] == "冷面小帅",
+        "Kun Kun must expose his age, creator identity, and cold fitness persona")
+    local kunEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^kunkun_") then kunEventCount = kunEventCount + 1 end
+    end
+    assert(kunEventCount >= 16,
+        "Kun Kun must include his introduction, enhancement arc, relationship split, and endings")
+    local kunIntroDefinition = leviEvents.kunkun_intro
+    assert(kunIntroDefinition and kunIntroDefinition.type == "INTRO"
+        and kunIntroDefinition.linkedIntroduction ~= true
+        and kunIntroDefinition.bypassMidStageGate == true
+        and #kunIntroDefinition.npcIds == 1
+        and kunIntroDefinition.npcIds[1] == "kun_kun"
+        and kunIntroDefinition.conditions.requiredIntroducedNpcIds[1] == "levi"
+        and kunIntroDefinition.conditions.requiredUnintroducedNpcIds[1] == "kun_kun",
+        "Kun Kun's introduction must require Levi but remain in the ordinary random newcomer pool")
+    local kunWithoutLeviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    assert(NpcEventService.SelectIntroEvent(kunWithoutLeviState, "kun_kun", "gym") == nil,
+        "Kun Kun must never be introduced before Levi is known")
+    local kunScheduleState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    kunScheduleState.time.absoluteMonth = 1
+    kunScheduleState.time.month = 1
+    local kunFirstEvent = NpcEventService.SelectMonthlyEvent(kunScheduleState, "gym")
+    assert(kunFirstEvent and kunFirstEvent.id == "levi_intro",
+        "Levi must still be introduced before Kun Kun becomes eligible")
+    EffectExecutor.ApplyAll(
+        kunFirstEvent.choices[1].effects, kunScheduleState, NewLedger(), "test:kun_levi_intro"
+    )
+    NpcEventService.ResolveEvent(kunScheduleState, kunFirstEvent, kunFirstEvent.choices[1])
+    kunScheduleState.npcIntroductionSchedule.cooldownMonths = 0
+    kunScheduleState.npcIntroductionSchedule.chancePercent = 0
+    kunScheduleState.npcIntroductionSchedule.pityMonths = 2
+    kunScheduleState.time.absoluteMonth = 2
+    kunScheduleState.time.month = 2
+    local kunFirstRoll = NpcEventService.SelectMonthlyEvent(kunScheduleState, "gym")
+    assert(kunFirstRoll and kunFirstRoll.id ~= "kunkun_intro",
+        "knowing Levi must make Kun Kun eligible without making the introduction immediate")
+    kunScheduleState.time.absoluteMonth = 3
+    kunScheduleState.time.month = 3
+    local kunPityIntro = NpcEventService.SelectMonthlyEvent(kunScheduleState, "gym")
+    assert(kunPityIntro and kunPityIntro.id == "kunkun_intro",
+        "Kun Kun's introduction must respect the existing random newcomer pity scheduler")
+    local kunAruoIntro = leviEvents.kunkun_aruo_intro
+    assert(kunAruoIntro and kunAruoIntro.type == "CROSS"
+        and kunAruoIntro.npcIds[2] == "a_ruo"
+        and kunAruoIntro.awarenessReveals.a_ruo == "SEEN"
+        and kunAruoIntro.ignoreLocationAvailability == true,
+        "Kun Kun's middle arc must introduce A Ruo through the major-event scheduler")
+    local kunRoute = leviEvents.kunkun_relationship_route
+    assert(kunRoute and kunRoute.relationshipNode == true
+        and kunRoute.choices[1].relationshipRoute == "friend"
+        and kunRoute.choices[2].relationshipRoute == "lover",
+        "Kun Kun must expose the friend and lover relationship routes to the shared UI")
+    local sharedEnhancementFound = false
+    for _, effect in ipairs(leviEvents.kunkun_together.choices[1].effects or {}) do
+        if effect.type == "ADD_NPC_FLAG" and effect.key == "shared_enhancement_route" then
+            sharedEnhancementFound = true
+        end
+    end
+    assert(sharedEnhancementFound,
+        "Kun Kun's max-level choice must persist the shared enhancement route")
     local officeLuSiState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "office_worker", specializationId = "technical_role" }
