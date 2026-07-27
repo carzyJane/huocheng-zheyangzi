@@ -41,6 +41,7 @@ function LocationPage.Build(state, callbacks)
     local eventModal = nil
     local noticeModal = nil
     local trainingModal = nil
+    local navigatingToNpc = false
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
@@ -55,6 +56,18 @@ function LocationPage.Build(state, callbacks)
         bounces = true,
         children = { trainingContent },
     }
+
+    local function OpenNpcFromLocation(npcId)
+        if not npcId or not callbacks.onOpenNpc or navigatingToNpc then return end
+        navigatingToNpc = true
+        -- Close the source modal before replacing the whole UI root. Without this guard,
+        -- Modal:onClose refreshes the location page while App is already rendering the
+        -- NPC profile, causing re-entrant SetRoot calls and an apparent full-page freeze.
+        if trainingModal and trainingModal:IsOpen() then trainingModal:Close() end
+        if eventModal and eventModal:IsOpen() then eventModal:Close() end
+        if noticeModal and noticeModal:IsOpen() then noticeModal:Close() end
+        callbacks.onOpenNpc(npcId)
+    end
 
     local function ShowNotice(message, title)
         noticeText:SetText(message)
@@ -347,7 +360,7 @@ function LocationPage.Build(state, callbacks)
                 label = "可能遇见：",
                 previews = location.npcPreviews,
                 maxVisible = 3,
-                onOpenNpc = callbacks.onOpenNpc,
+                onOpenNpc = OpenNpcFromLocation,
                 onUnknownNpc = OnUnknownNpc,
             })
         end
@@ -365,7 +378,9 @@ function LocationPage.Build(state, callbacks)
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
-        onClose = function() callbacks.onRefresh() end,
+        onClose = function()
+            if not navigatingToNpc then callbacks.onRefresh() end
+        end,
         children = { eventContent },
     }
     eventModal:SetFooter(UI.Panel {
@@ -407,7 +422,9 @@ function LocationPage.Build(state, callbacks)
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
-        onClose = function() callbacks.onRefresh() end,
+        onClose = function()
+            if not navigatingToNpc then callbacks.onRefresh() end
+        end,
         children = { trainingScrollView },
     }
     trainingModal:SetFooter(UI.Panel {
@@ -492,7 +509,7 @@ function LocationPage.Build(state, callbacks)
         MonthlyHealthComponents.MonthlyHealthHeader(remainingActions),
         MonthlyHealthComponents.HealthSceneSection {
             scenes = healthScenes,
-            onOpenNpc = callbacks.onOpenNpc,
+            onOpenNpc = OpenNpcFromLocation,
             onUnknownNpc = OnUnknownNpc,
         },
     }
@@ -502,12 +519,12 @@ function LocationPage.Build(state, callbacks)
         onUnavailable = function()
             ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
         end,
-        onOpenNpc = callbacks.onOpenNpc,
+        onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })
     table.insert(sectionChildren, PermanentServiceComponents.PermanentServiceSection {
         services = serviceEntries,
-        onOpenNpc = callbacks.onOpenNpc,
+        onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })
     table.insert(sectionChildren, economyPanel)

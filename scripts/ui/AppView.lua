@@ -844,7 +844,12 @@ local function BuildLogEntry(event, index, state, callbacks)
                             Label(event.title, { flexGrow = 1, fontSize = 13 }),
                         },
                     },
-                    NpcLinkedText(event.body, { fontSize = 12, fontColor = Theme.muted }, callbacks),
+                    NpcLinkedText(event.body, {
+                        fontSize = 12,
+                        fontColor = Theme.muted,
+                        npcWrapChars = 21,
+                        lineHeight = 1.4,
+                    }, callbacks),
                 },
             },
         },
@@ -1026,7 +1031,13 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     gap = 8,
                     children = {
                         Label(event.title, { fontSize = 17 }),
-                        NpcLinkedText(event.body, { fontSize = 14, fontColor = Theme.text }, callbacks),
+                        NpcLinkedText(event.body, {
+                            fontSize = 14,
+                            fontColor = Theme.text,
+                            npcWrapChars = 18,
+                            lineHeight = 1.45,
+                            lineGap = 2,
+                        }, callbacks),
                     },
                 },
             },

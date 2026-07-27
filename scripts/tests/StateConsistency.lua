@@ -25,6 +25,7 @@ local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
@@ -845,6 +846,88 @@ function StateConsistency.Run()
     local officeLuSiIntro = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
     assert(officeLuSiIntro and officeLuSiIntro.id == "lusi_office_intro",
         "office workers must receive Lu Si's coworker introduction")
+    EffectExecutor.ApplyAll(
+        officeLuSiIntro.choices[1].effects,
+        officeLuSiState,
+        NewLedger(),
+        "test:lusi_office_intro"
+    )
+    NpcEventService.ResolveEvent(
+        officeLuSiState, officeLuSiIntro, officeLuSiIntro.choices[1]
+    )
+    officeLuSiState.npcIntroductionSchedule.chancePercent = 0
+    officeLuSiState.npcIntroductionSchedule.pityMonths = 2
+    officeLuSiState.npcIntroductionSchedule.cooldownMonths = 2
+
+    local function ResolveNpcTestEvent(event, sourceId)
+        EffectExecutor.ApplyAll(
+            event.choices[1].effects, officeLuSiState, NewLedger(), sourceId
+        )
+        NpcEventService.ResolveEvent(officeLuSiState, event, event.choices[1])
+    end
+
+    officeLuSiState.time.absoluteMonth = 2
+    officeLuSiState.time.month = 2
+    local officeSecondNpcEvent = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    assert(officeSecondNpcEvent and officeSecondNpcEvent.id == "lusi_split_annoyed",
+        "an unrelated NPC introduction must not immediately follow Lu Si's introduction")
+    ResolveNpcTestEvent(officeSecondNpcEvent, "test:lusi_split_before_new_npc")
+
+    officeLuSiState.time.absoluteMonth = 3
+    officeLuSiState.time.month = 3
+    local officeThirdNpcEvent = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    assert(officeThirdNpcEvent and officeThirdNpcEvent.id == "lusi_cutting_silence",
+        "Lu Si must reach the middle of her opening arc before a random new NPC unlocks")
+    ResolveNpcTestEvent(officeThirdNpcEvent, "test:lusi_cutting_before_new_npc")
+
+    officeLuSiState.time.absoluteMonth = 4
+    officeLuSiState.time.month = 4
+    local officeFourthNpcEvent = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    assert(officeFourthNpcEvent and officeFourthNpcEvent.id == "lusi_mirror_review",
+        "the first failed new-NPC roll must leave room for the current character arc")
+    ResolveNpcTestEvent(officeFourthNpcEvent, "test:lusi_mirror_before_new_npc")
+
+    officeLuSiState.time.absoluteMonth = 5
+    officeLuSiState.time.month = 5
+    local officeFifthNpcEvent = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    assert(officeFifthNpcEvent and officeFifthNpcEvent.id == "levi_intro",
+        "an unrelated NPC introduction must trigger by its eligible-month pity limit")
+
+    local schedulerState = {
+        time = { absoluteMonth = 10, month = 10 },
+        history = {
+            { selectedChoiceId = "npc_choice", responseEvent = {
+                id = "previous_npc", category = "npc", source = "npc",
+            } },
+        },
+    }
+    local scheduledLifeEvent = { id = "life_major_test", source = "life", priority = 55, canDefer = true }
+    local scheduledNpcEvent = { id = "npc_major_test", source = "npc", priority = 60, canDefer = true }
+    local scheduled = MajorEventScheduler.Select(
+        schedulerState, { scheduledNpcEvent, scheduledLifeEvent }
+    )
+    assert(scheduled and scheduled.id == "life_major_test",
+        "the major-event scheduler must rotate away from the previous month's source")
+    assert(MajorEventScheduler.IsPending(schedulerState, "npc_major_test"),
+        "major events that lose the monthly slot must remain queued")
+    MajorEventScheduler.MarkResolved(schedulerState, scheduled)
+    assert(not MajorEventScheduler.IsPending(schedulerState, "life_major_test"),
+        "resolved major events must leave the pending queue")
+    local forcedMonthState = { time = { absoluteMonth = 11, month = 11 } }
+    MajorEventScheduler.QueueCandidates(forcedMonthState, {
+        { id = "career_waiting_behind_forced", category = "CAREER", canDefer = true },
+        { id = "body_snapshot_during_forced", source = "body", canDefer = true },
+    })
+    assert(MajorEventScheduler.IsPending(forcedMonthState, "career_waiting_behind_forced"),
+        "a deferrable major event must survive a month occupied by a forced event")
+    assert(not MajorEventScheduler.IsPending(forcedMonthState, "body_snapshot_during_forced"),
+        "body snapshots must be recalculated instead of remaining as stale pending events")
+    local forcedMonthSelected = MajorEventScheduler.Select(forcedMonthState, {
+        { id = "career_waiting_behind_forced", category = "CAREER", canDefer = true },
+    })
+    assert(forcedMonthSelected
+        and MajorEventScheduler.EventSource(forcedMonthSelected) == "career",
+        "event-source normalization must support future uppercase career definitions")
     local tennisUnlockEvent = leviEvents.lusi_unlock_tennis
     assert(tennisUnlockEvent, "Lu Si's tennis-court unlock event must exist")
     local foundTennisUnlock, foundLocationUpdate = false, false

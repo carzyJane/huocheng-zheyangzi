@@ -140,6 +140,109 @@ local function EventHasLocation(event, locationId)
     return false
 end
 
+local function EnsureIntroductionSchedule(state)
+    state.npcIntroductionSchedule = state.npcIntroductionSchedule or {
+        eligibleMonths = 0,
+        cooldownMonths = 2,
+        pityMonths = 4,
+        chancePercent = 35,
+    }
+    local schedule = state.npcIntroductionSchedule
+    schedule.eligibleMonths = schedule.eligibleMonths or 0
+    schedule.cooldownMonths = schedule.cooldownMonths or 2
+    schedule.pityMonths = schedule.pityMonths or 4
+    schedule.chancePercent = schedule.chancePercent or 35
+    return schedule
+end
+
+local function IntroducedNpcCount(state)
+    local count = 0
+    for _, npcState in pairs(state.npcStates or state.npcRelations or {}) do
+        if npcState.introCompleted and not npcState.permanentlyGone then count = count + 1 end
+    end
+    return count
+end
+
+local function HasMidStageNpc(state)
+    for _, npcState in pairs(state.npcStates or state.npcRelations or {}) do
+        if npcState.introCompleted and not npcState.permanentlyGone
+            and ((npcState.interactionCount or 0) >= 3
+                or (npcState.trust or 0) >= 15
+                or (npcState.storyStage or 0) >= 1) then
+            return true
+        end
+    end
+    return false
+end
+
+local function IsLinkedIntroduction(state, event)
+    if event.linkedIntroduction == true then return true end
+    if #(event.npcIds or {}) < 2 then return false end
+    local primary = NpcRelationshipService.EnsureState(state, event.npcIds[1])
+    if not primary or not primary.introCompleted then return false end
+    for index = 2, #(event.npcIds or {}) do
+        local participant = NpcRelationshipService.EnsureState(state, event.npcIds[index])
+        if participant and not participant.introCompleted then return true end
+    end
+    return false
+end
+
+local function SelectIntroductionEvent(state, locationId)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local schedule = EnsureIntroductionSchedule(state)
+    local available = {}
+    for _, event in ipairs(INTRO_EVENTS_BY_LOCATION[locationId] or {}) do
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or math.huge
+        if now >= earliest and now <= expire
+            and EventHasLocation(event, locationId)
+            and not IsCompleted(state, event)
+            and ConditionsMet(state, event) then
+            table.insert(available, event)
+        end
+    end
+    if #available == 0 then
+        schedule.pendingIntroEventId = nil
+        return nil
+    end
+    table.sort(available, function(a, b) return (a.priority or 0) > (b.priority or 0) end)
+    for _, event in ipairs(available) do
+        if event.id == schedule.pendingIntroEventId then
+            event.schedulerPriorityAdjustment = 18
+            return event
+        end
+    end
+
+    local introducedCount = IntroducedNpcCount(state)
+    if introducedCount == 0 then
+        schedule.pendingIntroEventId = available[1].id
+        available[1].schedulerPriorityAdjustment = 40
+        return available[1]
+    end
+    for _, event in ipairs(available) do
+        if IsLinkedIntroduction(state, event) then
+            schedule.pendingIntroEventId = event.id
+            event.schedulerPriorityAdjustment = 28
+            return event
+        end
+    end
+    if not HasMidStageNpc(state) then return nil end
+    if schedule.lastIntroMonth
+        and now - schedule.lastIntroMonth <= schedule.cooldownMonths then return nil end
+
+    if schedule.lastEligibilityMonth ~= now then
+        schedule.lastEligibilityMonth = now
+        schedule.eligibleMonths = schedule.eligibleMonths + 1
+        schedule.lastRoll = math.random(1, 100)
+    end
+    local unlocked = schedule.eligibleMonths >= schedule.pityMonths
+        or (schedule.lastRoll or 100) <= schedule.chancePercent
+    if not unlocked then return nil end
+    schedule.pendingIntroEventId = available[1].id
+    available[1].schedulerPriorityAdjustment = 8
+    return available[1]
+end
+
 function NpcEventService.Get(eventId)
     return EVENTS_BY_ID[eventId]
 end
@@ -170,9 +273,23 @@ function NpcEventService.QueueDueEvents(state)
     return queued
 end
 
+local function LastResolvedNpcId(state)
+    for index = #(state.history or {}), 1, -1 do
+        local ledger = state.history[index]
+        local responseEvent = ledger and ledger.responseEvent
+        if responseEvent and responseEvent.category == "npc"
+            and ledger.selectedChoiceId then
+            return responseEvent.npcIds and responseEvent.npcIds[1]
+                or responseEvent.eventNpcId
+        end
+    end
+    return nil
+end
+
 function NpcEventService.SelectStoryEvent(state, locationId)
     NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local lastNpcId = LastResolvedNpcId(state)
     local candidates = {}
     for _, event in ipairs(MAJOR_EVENTS_BY_LOCATION[locationId] or MAJOR_EVENTS) do
         if NpcEventService.EventUsesMajorSlot(event)
@@ -183,7 +300,12 @@ function NpcEventService.SelectStoryEvent(state, locationId)
             local expire = event.expireMonth or preferred
             local urgency = math.max(0, now - preferred) * 10
             if now >= expire then urgency = urgency + 100 end
-            table.insert(candidates, { event = event, score = (event.priority or 0) + urgency })
+            local primaryNpcId = event.npcIds and event.npcIds[1] or event.eventNpcId
+            local rotationPenalty = primaryNpcId and primaryNpcId == lastNpcId and 35 or 0
+            table.insert(candidates, {
+                event = event,
+                score = (event.priority or 0) + urgency - rotationPenalty,
+            })
         end
     end
     table.sort(candidates, function(a, b)
@@ -195,23 +317,8 @@ end
 
 
 function NpcEventService.SelectMonthlyEvent(state, locationId)
-    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
-    local introductions = {}
-    for _, event in ipairs(INTRO_EVENTS_BY_LOCATION[locationId] or {}) do
-        local earliest = event.earliestMonth or event.preferredMonth or 1
-        local expire = event.expireMonth or math.huge
-        if event.type == "INTRO"
-            and now >= earliest and now <= expire
-            and EventHasLocation(event, locationId)
-            and not IsCompleted(state, event)
-            and ConditionsMet(state, event) then
-            table.insert(introductions, event)
-        end
-    end
-    table.sort(introductions, function(a, b)
-        return (a.priority or 0) > (b.priority or 0)
-    end)
-    if introductions[1] then return introductions[1] end
+    local introduction = SelectIntroductionEvent(state, locationId)
+    if introduction then return introduction end
     local story = NpcEventService.SelectStoryEvent(state, locationId)
     if story then return story end
     return NpcEventService.SelectLocationEvent(state, locationId, { allowMajor = false })
@@ -269,6 +376,15 @@ function NpcEventService.ResolveEvent(state, event, choice)
             end
             NpcRelationshipService.RefreshRelationshipStage(state, npcId)
         end
+    end
+    if event.type == "INTRO" then
+        local schedule = EnsureIntroductionSchedule(state)
+        schedule.lastIntroMonth = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        schedule.lastIntroEventId = event.id
+        schedule.pendingIntroEventId = nil
+        schedule.eligibleMonths = 0
+        schedule.lastEligibilityMonth = nil
+        schedule.lastRoll = nil
     end
     NpcEventService.QueueDueEvents(state)
 end

@@ -72,7 +72,7 @@ local Events = {
         Choice("levi_intro_join", "加入，成为莱维", "你看向杠铃：“这至少一百。”莱维认真看你：“你懂训练。”", 6, nil, { "stress", -2 }, {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
-    }, { type = "INTRO", priority = 200, earliestMonth = 1, expireMonth = 2, occupiesMajorSlot = false,
+    }, { type = "INTRO", priority = 200, earliestMonth = 1, expireMonth = 2400, occupiesMajorSlot = false,
         conditions = { introCompleted = false } }),
 
     Event("levi_vest", "《他推过一百二》", [[有人随口问莱维：“你卧推多少？”

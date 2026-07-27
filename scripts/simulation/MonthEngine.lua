@@ -14,6 +14,7 @@ local NpcEventService = require("simulation.NpcEventService")
 local NpcLifecycleService = require("simulation.NpcLifecycleService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local MajorEventScheduler = require("simulation.MajorEventScheduler")
 
 local MonthEngine = {}
 
@@ -93,6 +94,8 @@ local function CopyEvent(event)
         preferredMonth = event.preferredMonth,
         expireMonth = event.expireMonth,
         canDefer = event.canDefer,
+        schedulerManagedPending = event.schedulerManagedPending,
+        schedulerPriorityAdjustment = event.schedulerPriorityAdjustment,
         storyStage = event.storyStage,
         revealedFlags = event.revealedFlags,
         eventBadge = event.eventBadge,
@@ -376,22 +379,17 @@ function MonthEngine.SelectForcedTrainingEventForTest(state, ledger)
     return SelectForcedTrainingEvent(state, ledger)
 end
 
-local function SelectResponseEvent(state, ledger)
-    local eligible = {}
+local function ResponseEventCandidates(state, ledger)
+    local candidates = {}
     for _, event in ipairs(Definitions.ResponseEvents) do
-        if ConditionEvaluator.CheckAll(event.conditions, state, ledger) then
-            table.insert(eligible, event)
+        local eligible = ConditionEvaluator.CheckAll(event.conditions, state, ledger)
+        local retained = MajorEventScheduler.IsPending(state, event.id)
+            and event.cancelWhenIneligible ~= true
+        if eligible or retained then
+            table.insert(candidates, CopyEvent(event))
         end
     end
-    if #eligible == 0 then
-        return nil
-    end
-
-    table.sort(eligible, function(a, b) return (a.priority or 0) > (b.priority or 0) end)
-    if (eligible[1].priority or 0) > 0 then return CopyEvent(eligible[1]) end
-
-    local index = ((state.time.absoluteMonth - 1) % #eligible) + 1
-    return CopyEvent(eligible[index])
+    return candidates
 end
 
 local function GetCurrentAnnualPlan(state)
@@ -508,9 +506,7 @@ function MonthEngine.PrepareMonth(state, options)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = nil
     local comboEvent = nil
-    local bodyEvent = nil
-    local scheduledResponseEvent = nil
-    local npcStoryEvent = nil
+    local scheduledMajorEvent = nil
     if hasExtremeRisk then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
@@ -522,17 +518,25 @@ function MonthEngine.PrepareMonth(state, options)
         end
     end
     if not forcedEvent and not comboEvent then
-        npcStoryEvent = not options.debugPreview and hasGymVisitOpportunity
-            and NpcEventService.SelectMonthlyEvent(state, "gym") or nil
-        if not npcStoryEvent then scheduledResponseEvent = SelectResponseEvent(state, ledger) end
-        if not npcStoryEvent and not scheduledResponseEvent then bodyEvent = SelectBodyEvent(state, ledger) end
+        local candidates = ResponseEventCandidates(state, ledger)
+        if not options.debugPreview and hasGymVisitOpportunity then
+            local npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
+            if npcEvent then table.insert(candidates, CopyEvent(npcEvent)) end
+        elseif not options.debugPreview then
+            NpcEventService.QueueDueEvents(state)
+        end
+        local bodyEvent = SelectBodyEvent(state, ledger)
+        if bodyEvent then
+            bodyEvent.schedulerManagedPending = false
+            table.insert(candidates, bodyEvent)
+        end
+        scheduledMajorEvent = MajorEventScheduler.Select(state, candidates)
     elseif not options.debugPreview then
         NpcEventService.QueueDueEvents(state)
+        MajorEventScheduler.QueueCandidates(state, ResponseEventCandidates(state, ledger))
     end
     if not options.debugPreview then BodyComboEventEngine.AdvanceChanceBonusMonth(state) end
-    ledger.responseEvent = forcedEvent or comboEvent
-        or (npcStoryEvent and CopyEvent(npcStoryEvent))
-        or scheduledResponseEvent or bodyEvent
+    ledger.responseEvent = forcedEvent or comboEvent or scheduledMajorEvent
     for npcId, awarenessStage in pairs(
         ledger.responseEvent and ledger.responseEvent.awarenessReveals or {}
     ) do
@@ -1227,6 +1231,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
                 eventId = ledger.responseEvent.id,
             }
         end
+        MajorEventScheduler.MarkResolved(state, ledger.responseEvent)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         local conditionTags = {}
