@@ -225,9 +225,9 @@ function TrainingLocationComponents.TrainingLocationSection(props)
 end
 
 function TrainingLocationComponents.LockedLocationSection(props)
-    local expanded = false
+    local expanded = props.expanded == true
     local count = #(props.locations or {})
-    local arrow = Label("v", { fontSize = 11, fontColor = Theme.muted })
+    local arrow = Label(expanded and "^" or "v", { fontSize = 11, fontColor = Theme.muted })
     local grid = UI.SimpleGrid { columns = 2, gap = 8 }
     for _, location in ipairs(props.locations or {}) do
         local cardLocation = location
@@ -250,7 +250,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
         gap = 8,
         children = { grid },
     }
-    specialContent:SetVisible(false)
+    specialContent:SetVisible(expanded)
     local header = UI.Button {
         width = "100%",
         minHeight = 38,
@@ -279,6 +279,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
             expanded = not expanded
             arrow:SetText(expanded and "^" or "v")
             specialContent:SetVisible(expanded)
+            if props.onExpandedChange then props.onExpandedChange(expanded) end
             UI.MarkLayoutDirty()
         end,
     }

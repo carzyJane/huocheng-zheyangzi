@@ -248,6 +248,12 @@ local function Render()
             Save()
             Render()
         end,
+        onSetSpecialLocationsExpanded = function(expanded)
+            state_.uiState = state_.uiState or {}
+            state_.uiState.locationPage = state_.uiState.locationPage or {}
+            state_.uiState.locationPage.specialLocationsExpanded = expanded == true
+            Save()
+        end,
         onResolveHealthLocation = function(locationId, choiceId)
             if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)

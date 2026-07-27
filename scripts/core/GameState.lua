@@ -59,6 +59,11 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         initialAge = registration.initialAge or InferInitialAge(registration),
         currentPage = "MONTH",
         phase = "MONTH_ACTIVE",
+        uiState = {
+            locationPage = {
+                specialLocationsExpanded = false,
+            },
+        },
 
         time = {
             absoluteMonth = 1,

@@ -154,6 +154,8 @@ function StateConsistency.Run()
         "technical-role profiles must start at the configured identity age")
     assert(GameState.GetSurvivalText(locationState) == "1月",
         "the first active month must be shown as one month survived")
+    assert(locationState.uiState.locationPage.specialLocationsExpanded == false,
+        "the special-location section must start collapsed and keep a persistent UI state")
     locationState.time.absoluteMonth = 26
     locationState.time.year = 3
     locationState.time.month = 2
@@ -198,6 +200,25 @@ function StateConsistency.Run()
     local locationsAfterUnlock = LocationPresentationData.ResolveTrainingLocations(locationState)
     assert(#locationsAfterUnlock == 11 and locationsAfterUnlock[1].status == "available",
         "unlocking a venue must keep it inside the same special-location pool")
+    local tennisState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+    })
+    tennisState.unlockedTrainingLocations = { "tennis_court" }
+    tennisState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 2, maximum = 4 },
+    }
+    HealthLocationEngine.GenerateMonth(tennisState, tennisState.currentLedger)
+    local tennisLocations = LocationPresentationData.ResolveTrainingLocations(tennisState)
+    assert(tennisLocations[2].event
+        and tennisLocations[2].event.id == "tennis_court_monthly_training",
+        "an unlocked tennis court must generate an actionable monthly event")
+    local tennisResult = HealthLocationEngine.ResolveTrainingLocation(
+        tennisState, "tennis_court", "tennis_rally"
+    )
+    assert(tennisResult
+        and tennisState.currentLedger.healthLocationHandledId == "TRAINING:tennis_court",
+        "handling the tennis event must consume the shared monthly action")
     local trainingResult = HealthLocationEngine.ResolveTrainingLocation(
         locationState, "gym", "planned_training"
     )

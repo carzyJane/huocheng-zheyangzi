@@ -172,6 +172,7 @@ local function NpcLinkedText(text, props, callbacks)
             flexShrink = props.flexShrink == nil and 1 or props.flexShrink,
             minWidth = props.minWidth,
             fontSize = fontSize,
+            fontWeight = props.fontWeight,
             fontColor = props.fontColor or Theme.text,
             lineHeight = props.lineHeight,
             whiteSpace = "normal",
@@ -216,6 +217,7 @@ local function NpcLinkedText(text, props, callbacks)
                         onClick = function() DispatchTextLink(currentUrl, callbacks) end,
                         children = { Label(segment.text, {
                             fontSize = fontSize,
+                            fontWeight = props.fontWeight,
                             fontColor = Theme.accent,
                             whiteSpace = "nowrap",
                             flexShrink = 0,
@@ -224,6 +226,7 @@ local function NpcLinkedText(text, props, callbacks)
                 else
                     row:AddChild(Label(segment.text, {
                         fontSize = fontSize,
+                        fontWeight = props.fontWeight,
                         fontColor = props.fontColor or Theme.text,
                         whiteSpace = "nowrap",
                         flexShrink = 0,
@@ -1095,11 +1098,15 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local isRelationshipStat = line:find("关系", 1, true)
             and (line:find("+", 1, true) or line:find("-", 1, true))
         local canLinkNpc = not resultNpcLinkUsed and not isRelationshipStat
+        local isHeadline = #content == 0
         table.insert(content, NpcLinkedText(line, {
-            fontSize = #content == 0 and 18 or 14,
-            fontColor = #content == 0 and Theme.text or Theme.muted,
-            lineHeight = #content == 0 and 1.35 or 1.45,
-            lineGap = #content == 0 and 2 or 3,
+            fontSize = isHeadline and 18 or 14,
+            fontWeight = isHeadline and "bold" or "normal",
+            fontColor = isHeadline and Theme.text or Theme.lineStrong,
+            lineHeight = isHeadline and 1.4 or 1.55,
+            lineGap = isHeadline and 3 or 5,
+            npcWrapChars = isHeadline and 24 or 22,
+            forceLinkedLayout = true,
             disableNpcLink = not canLinkNpc,
         }, callbacks))
         if canLinkNpc then

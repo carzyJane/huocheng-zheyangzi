@@ -17,13 +17,6 @@ local function PreviewButton(preview, compact, callbacks)
     local seen = preview.state == "seen"
     local unavailable = preview.temporarilyUnavailable or preview.permanentlyGone
     local avatarText = known and (preview.avatarText or (preview.name and preview.name:sub(1, 3)) or "人") or "?"
-    local onClick = function()
-        if known and callbacks.onOpenNpc then
-            callbacks.onOpenNpc(preview.npcId)
-        elseif callbacks.onUnknownNpc then
-            callbacks.onUnknownNpc(heard and "heard" or (seen and "seen" or "unknown"))
-        end
-    end
     local avatarChildren = {}
     if not preview.avatar then
         table.insert(avatarChildren, Label(avatarText, {
@@ -66,7 +59,7 @@ local function PreviewButton(preview, compact, callbacks)
             maxLines = 1,
         }))
     end
-    return UI.Button {
+    local containerProps = {
         height = compact and 24 or 26,
         minWidth = compact and 24 or nil,
         paddingHorizontal = 0,
@@ -77,11 +70,19 @@ local function PreviewButton(preview, compact, callbacks)
         borderWidth = 0,
         borderRadius = 2,
         backgroundColor = { 0, 0, 0, 0 },
-        hoverBackgroundColor = Theme.surfaceRaised,
-        pressedBackgroundColor = Theme.backgroundSecondary,
-        onClick = onClick,
         children = children,
     }
+    if not known then
+        -- Unknown, seen-only, and heard-about NPCs are informational silhouettes.
+        -- They must not expose a profile route or even look interactive.
+        return UI.Panel(containerProps)
+    end
+    containerProps.hoverBackgroundColor = Theme.surfaceRaised
+    containerProps.pressedBackgroundColor = Theme.backgroundSecondary
+    containerProps.onClick = function()
+        if callbacks.onOpenNpc then callbacks.onOpenNpc(preview.npcId) end
+    end
+    return UI.Button(containerProps)
 end
 
 function NpcPreviewRow.Build(props)

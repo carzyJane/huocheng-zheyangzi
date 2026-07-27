@@ -38,10 +38,14 @@ end
 function LocationPage.Build(state, callbacks)
     local ledger = state.currentLedger or {}
     local locations = ledger.healthLocations or {}
+    state.uiState = state.uiState or {}
+    state.uiState.locationPage = state.uiState.locationPage or {}
+    local locationPageState = state.uiState.locationPage
     local eventModal = nil
     local noticeModal = nil
     local trainingModal = nil
     local navigatingToNpc = false
+    local pageNeedsRefresh = false
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
@@ -86,6 +90,7 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function ShowResult(location, result)
+        pageNeedsRefresh = true
         eventContent:ClearChildren()
         eventContent:AddChild(Label("处理结果", { fontSize = 10, fontColor = Theme.info }))
         for _, line in ipairs(result.text or {}) do
@@ -300,6 +305,7 @@ function LocationPage.Build(state, callbacks)
         end
 
         ShowTrainingResult = function(result)
+            pageNeedsRefresh = true
             trainingContent:ClearChildren()
             trainingContent:AddChild(Label("处理结果", {
                 fontSize = 10, fontColor = Theme.info,
@@ -379,7 +385,10 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
-            if not navigatingToNpc then callbacks.onRefresh() end
+            if not navigatingToNpc and pageNeedsRefresh then
+                pageNeedsRefresh = false
+                callbacks.onRefresh()
+            end
         end,
         children = { eventContent },
     }
@@ -423,7 +432,10 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
-            if not navigatingToNpc then callbacks.onRefresh() end
+            if not navigatingToNpc and pageNeedsRefresh then
+                pageNeedsRefresh = false
+                callbacks.onRefresh()
+            end
         end,
         children = { trainingScrollView },
     }
@@ -515,6 +527,13 @@ function LocationPage.Build(state, callbacks)
     }
     table.insert(sectionChildren, TrainingLocationComponents.LockedLocationSection {
         locations = specialLocations,
+        expanded = locationPageState.specialLocationsExpanded == true,
+        onExpandedChange = function(expanded)
+            locationPageState.specialLocationsExpanded = expanded == true
+            if callbacks.onSetSpecialLocationsExpanded then
+                callbacks.onSetSpecialLocationsExpanded(expanded)
+            end
+        end,
         onOpenLocation = OpenTrainingLocation,
         onUnavailable = function()
             ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")

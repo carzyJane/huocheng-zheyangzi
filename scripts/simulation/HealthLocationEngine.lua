@@ -25,6 +25,97 @@ local function CopyList(items)
     return copy
 end
 
+local function HasValue(items, expected)
+    for _, value in ipairs(items or {}) do
+        if value == expected then return true end
+    end
+    return false
+end
+
+local function BuildTennisCourtEvent(state)
+    local luSiAppears = NpcRelationshipService.IsIntroduced(state, "lu_si")
+        and NpcEncounterService.CanAppear(state, "lu_si", "tennis_court")
+    local rallyEffects = {
+        { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+        { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
+        { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+        { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
+    }
+    if luSiAppears then
+        table.insert(rallyEffects, { type = "ADD_RELATION", npcId = "lu_si", value = 2 })
+    end
+    return {
+        id = "tennis_court_monthly_training",
+        title = luSiAppears and "露斯已经占了一边场地" or "风把球送回来",
+        body = luSiAppears
+            and "露斯把备用球拍扔给你：“来都来了。先说好，我不维护新手自尊。”"
+            or "球场有风，没有镜子。球每次越过球网，都要求你重新站好一次。",
+        choices = {
+            {
+                id = "tennis_rally",
+                text = luSiAppears and "和露斯认真对拉几局" or "认真对拉几局",
+                direction = "健康上升 / 耐力上升 / 精力下降",
+                conditionTags = { "CARDIO", "ROTATION", "FOOTWORK" },
+                conditionNature = "helpful",
+                result = luSiAppears and {
+                    "你和露斯追着球跑了几个来回。",
+                    "她说你反手像在提交一份没有保存的文件，但还是把下一球发了过来。",
+                } or {
+                    "你追着球跑了几个来回。",
+                    "没人验收动作，接到这一球就算这一球。",
+                },
+                effects = rallyEffects,
+            },
+            {
+                id = "tennis_serve_practice",
+                text = "练发球直到动作稍微像样",
+                direction = "力量上升 / 健康上升 / 精力下降",
+                conditionTags = { "SHOULDER_CONTROL", "ROTATION", "CORE_STABILITY" },
+                conditionNature = "helpful",
+                result = {
+                    "前几球飞向了不同的人生方向。",
+                    "后来终于有一球落进了该落的地方。",
+                },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
+                    { type = "STATE_DELTA", target = "playerStats.strength", delta = 1 },
+                },
+            },
+            {
+                id = "tennis_watch_from_side",
+                text = "坐在场边看别人来回跑",
+                direction = "压力下降 / 精力小幅恢复",
+                conditionTags = { "LOW_INTENSITY_RECOVERY", "OUTDOOR_TIME" },
+                conditionNature = "helpful",
+                result = {
+                    "你没有下场。风和球替你完成了来回奔波。",
+                    "身体暂时接受了这种低成本参与。",
+                },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = 2 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -6 },
+                },
+            },
+        },
+    }
+end
+
+local function EnsureSpecialTrainingLocationEvents(state, ledger)
+    ledger.trainingLocationEvents = ledger.trainingLocationEvents or {}
+    if HasValue(state.unlockedTrainingLocations, "tennis_court")
+        and not ledger.trainingLocationEvents.tennis_court then
+        ledger.trainingLocationEvents.tennis_court = {
+            id = "tennis_court",
+            trainingLocationId = "tennis_court",
+            expectedVisits = "1～3 次",
+            trainingPlan = "球场适应训练",
+            currentStatus = "本月可训练",
+            event = BuildTennisCourtEvent(state),
+        }
+    end
+end
+
 local function LoadName(state)
     local identity = state.identity or {}
     local mapping = LOAD_LOCATIONS[identity.category] or LOAD_LOCATIONS.student
@@ -473,6 +564,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
     if ledger.healthLocations and (ledger.healthLocationsVersion == 6
         or ledger.settlement) then
+        EnsureSpecialTrainingLocationEvents(state, ledger)
         return ledger.healthLocations
     end
     local live = UnifiedState.Ensure(state)
@@ -480,6 +572,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     local gymLocation = ActivityLocation(state, ledger, live, anomaly)
     local homeLocation = HomeLocation(live)
     ledger.trainingLocationEvents = { gym = gymLocation }
+    EnsureSpecialTrainingLocationEvents(state, ledger)
     ledger.promotedTrainingLocationIds = {}
     local healthLocations = { LoadLocation(state, live) }
     if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
