@@ -182,47 +182,53 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 5 then
+    if state.npcStateMigrationVersion == 6 then
         return NpcRelationshipService.EnsureAll(state)
     end
+    local previousMigrationVersion = state.npcStateMigrationVersion or 0
+    local purgeRemovedLinWenData = previousMigrationVersion < 5
     state.npcStates.lin_lan = nil
-    state.npcStates.lin_wen = nil
+    if purgeRemovedLinWenData then state.npcStates.lin_wen = nil end
     local legacyLevi = state.npcStates.jiahao_laiwei
     if legacyLevi and not state.npcStates.levi then state.npcStates.levi = legacyLevi end
     state.npcStates.jiahao_laiwei = nil
-    if state.profileNpcId == "lin_lan" or state.profileNpcId == "lin_wen"
+    if state.profileNpcId == "lin_lan"
+        or (purgeRemovedLinWenData and state.profileNpcId == "lin_wen")
         or state.profileNpcId == "jiahao_laiwei" then
         state.profileNpcId = nil
     end
     state.npcProfiles = state.npcProfiles or {}
     state.npcProfiles.lin_lan = nil
-    state.npcProfiles.lin_wen = nil
+    if purgeRemovedLinWenData then state.npcProfiles.lin_wen = nil end
     state.npcProfiles.jiahao_laiwei = nil
     local heardNpcIds = {}
     for _, npcId in ipairs(state.heardNpcIds or {}) do
-        if npcId ~= "lin_lan" and npcId ~= "lin_wen" and npcId ~= "jiahao_laiwei" then
+        if npcId ~= "lin_lan"
+            and (not purgeRemovedLinWenData or npcId ~= "lin_wen")
+            and npcId ~= "jiahao_laiwei" then
             table.insert(heardNpcIds, npcId)
         end
     end
     state.heardNpcIds = heardNpcIds
     state.npcCompletedEvents = state.npcCompletedEvents or {}
     for eventId in pairs(state.npcCompletedEvents) do
-        if eventId:match("^lin_") then state.npcCompletedEvents[eventId] = nil end
+        if purgeRemovedLinWenData and eventId:match("^lin_") then
+            state.npcCompletedEvents[eventId] = nil
+        end
     end
     local responseEvent = state.currentLedger and state.currentLedger.responseEvent
-    local obsoleteResponseNpc = responseEvent and (
-        responseEvent.eventNpcId == "lin_lan" or responseEvent.eventNpcId == "lin_wen"
-    )
+    local obsoleteResponseNpc = responseEvent and (responseEvent.eventNpcId == "lin_lan"
+        or (purgeRemovedLinWenData and responseEvent.eventNpcId == "lin_wen"))
     if not obsoleteResponseNpc and responseEvent then
         for _, npcId in ipairs(responseEvent.npcIds or {}) do
-            if npcId == "lin_lan" or npcId == "lin_wen" then
+            if npcId == "lin_lan" or (purgeRemovedLinWenData and npcId == "lin_wen") then
                 obsoleteResponseNpc = true
                 break
             end
         end
     end
     if obsoleteResponseNpc then state.currentLedger.responseEvent = nil end
-    state.npcStateMigrationVersion = 5
+    state.npcStateMigrationVersion = 6
     return NpcRelationshipService.EnsureAll(state)
 end
 

@@ -2,6 +2,7 @@ local UnifiedState = require("core.UnifiedState")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcProfileService = require("simulation.NpcProfileService")
+local GameState = require("core.GameState")
 
 local GameOverResult = {}
 
@@ -129,10 +130,16 @@ local function RelatedNpcs(state)
     return related
 end
 
-local function MatchesComment(item, context, relationship)
+local function MatchesComment(item, context, relationship, relation)
     if item.endReasons and not item.endReasons[context.endReason] then return false end
     if item.minRelationship and relationship < item.minRelationship then return false end
     if item.maxRelationship and relationship > item.maxRelationship then return false end
+    if item.requiredRelationshipResult
+        and (not relation or relation.relationshipResult ~= item.requiredRelationshipResult) then
+        return false
+    end
+    if item.minPlayerAge and context.playerAge < item.minPlayerAge then return false end
+    if item.maxPlayerAge and context.playerAge > item.maxPlayerAge then return false end
     if item.minWorkoutCount and context.effectiveWorkoutCount < item.minWorkoutCount then return false end
     if item.hasAnomaly ~= nil and item.hasAnomaly ~= context.hasAnomaly then return false end
     if item.lastChoiceType and item.lastChoiceType ~= context.lastChoiceType then return false end
@@ -160,7 +167,9 @@ local function BuildNpcComments(state, context, related)
         local profileFields = NpcProfileService.UnlockedFields(state, entry.config.id)
         local matched = {}
         for _, item in ipairs(entry.config.endingComments or {}) do
-            if MatchesComment(item, context, entry.relationship) then table.insert(matched, item) end
+            if MatchesComment(item, context, entry.relationship, entry.relation) then
+                table.insert(matched, item)
+            end
         end
         local selected = StableWeightedPick(
             #matched > 0 and matched or entry.config.endingComments,
@@ -245,6 +254,24 @@ local function BuildHistoryRecords(state, ledger)
     return records
 end
 
+local function BuildSpecialRecords(state)
+    local records = {}
+    local enhancement = state.enhancementSystem or {}
+    if enhancement.bodyStartsAccounting then
+        table.insert(records, "曾两次要求身体替自己承担决定。")
+    end
+    local kunState = state.npcStates and state.npcStates.kun_kun
+        or state.npcRelations and state.npcRelations.kun_kun
+    if kunState and kunState.revealedFlags
+        and kunState.revealedFlags.shared_enhancement_route then
+        table.insert(records,
+            "你们一起变得更大、更强，也更接近身体拒绝继续担保的边缘。"
+            .. "药物只作用了两个月，那次共同选择留下的东西更久。"
+        )
+    end
+    return records
+end
+
 function GameOverResult.Build(state, ledger, endReason)
     endReason = endReason or "health_zero_continue_training"
     local verdict = VERDICTS[endReason] or VERDICTS.health_zero_continue_training
@@ -255,10 +282,12 @@ function GameOverResult.Build(state, ledger, endReason)
         effectiveWorkoutCount = effectiveWorkoutCount,
         hasAnomaly = next(state.activeAnomalies or {}) ~= nil,
         lastChoiceType = endReason == "health_zero_continue_training" and "TRAIN" or nil,
+        playerAge = GameState.GetCurrentAge(state),
     }
     local identity = state.identity or {}
     local identityLabel = identity.displayName or "未登记身份"
     local subject = SubjectFor(state)
+    local specialRecords = BuildSpecialRecords(state)
     local verdictTitle = ReplaceSubject(verdict.title, subject)
     if endReason == "serious_injury" then verdictTitle = SeriousInjuryConclusion(state) end
     return {
@@ -281,11 +310,14 @@ function GameOverResult.Build(state, ledger, endReason)
         relatedNpcCount = #related,
         npcComments = BuildNpcComments(state, context, related),
         historyRecords = BuildHistoryRecords(state, ledger),
+        specialRecords = specialRecords,
         finalResultTitle = ReplaceSubject(verdict.finalTitle, subject),
         finalResultDescription = string.format(
-            "%s完成了 %d 次有效训练。\n第 %02d 年 %02d 月，%s",
+            "%s完成了 %d 次有效训练。\n第 %02d 年 %02d 月，%s%s",
             subject, effectiveWorkoutCount, state.time.year, state.time.month,
-            ReplaceSubject(verdict.finalReason, subject)
+            ReplaceSubject(verdict.finalReason, subject),
+            #specialRecords > 0
+                and ("\n特殊记录：" .. table.concat(specialRecords, " / ")) or ""
         ),
         systemNote = verdict.systemNote,
         gameOverReason = endReason,

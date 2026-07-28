@@ -483,4 +483,19 @@ for _, event in ipairs(KunKunEventData.Events) do
     table.insert(Events, event)
 end
 
+local ARuoEventData = require("data.ARuoEventData")
+for _, event in ipairs(ARuoEventData.Events) do
+    table.insert(Events, event)
+end
+
+local BiYiEventData = require("data.BiYiEventData")
+for _, event in ipairs(BiYiEventData.Events) do
+    table.insert(Events, event)
+end
+
+local LinWenEventData = require("data.LinWenEventData")
+for _, event in ipairs(LinWenEventData.Events) do
+    table.insert(Events, event)
+end
+
 return { Events = Events }

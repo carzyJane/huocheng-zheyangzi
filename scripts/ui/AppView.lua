@@ -12,6 +12,7 @@ local GameOverPage = require("ui.GameOverPage")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local EconomyData = require("data.EconomyData")
 local EconomyPanel = require("ui.EconomyPanel")
@@ -890,6 +891,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
 
     local function SelectChoice(choice, index)
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
+        if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
         selectedChoiceId = choice.id
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
@@ -925,7 +927,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     for index, choice in ipairs(event.choices or {}) do
         local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
             and StudentCareerSystem.IsHighSchoolStudent(state)
-        local affordable = not highSchoolRomanceBlocked
+        local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
+        local affordable = not highSchoolRomanceBlocked and not buffBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
@@ -971,6 +974,23 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             table.insert(choiceTextChildren, Label("高中生阶段暂不开放恋人分流", {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
             }))
+        end
+        if buffBlockReason then
+            table.insert(choiceTextChildren, Label(buffBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+            table.insert(choiceTextChildren, Label(
+                string.format("剩余：%d 个月", activeBuff.remainingMonths or 0), {
+                    width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                }
+            ))
+            if choice.blockedNpcText then
+                table.insert(choiceTextChildren, Label(choice.blockedNpcText, {
+                    width = "100%", fontSize = 9, fontColor = Theme.muted,
+                    whiteSpace = "normal", wordBreak = "break-word",
+                }))
+            end
         end
         row:AddChild(UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = choiceTextChildren })
         if choice.cost then

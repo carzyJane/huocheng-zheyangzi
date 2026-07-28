@@ -61,6 +61,17 @@ EconomyData.VendingItems = {
         effects = { { type = "STATE_DELTA", target = "liveState.energy", delta = 4 } },
         monthlyFlag = "banana",
     },
+    {
+        id = "high_purity_mystery_drug", name = "高纯度神秘药物", price = 80,
+        effectText = "健康 -60 / 压力 -60 / 精力 +60 / 三个月高纯度增幅",
+        description = "纯度高得可以听见肝脏关门。每局最多使用两次。",
+        hidden = true,
+        effects = {
+            { type = "STATE_DELTA", target = "liveState.health", delta = -60 },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = -60 },
+            { type = "STATE_DELTA", target = "liveState.energy", delta = 60 },
+        },
+    },
 }
 
 EconomyData.StoreItems = {

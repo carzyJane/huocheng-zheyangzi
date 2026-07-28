@@ -20,6 +20,7 @@ local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local LocationPresentationData = require("data.LocationPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
@@ -644,7 +645,7 @@ function StateConsistency.Run()
     UnifiedState.Ensure(migratedNpcState)
     assert(migratedNpcState.npcStates == migratedNpcState.npcRelations)
     assert(migratedNpcState.npcStates.lin_wen == nil,
-        "legacy Lin Wen data must be removed when NPC content is disabled")
+        "obsolete pre-framework Lin Wen data must be reset before the new story is introduced")
     local progressionLedger = { year = 1, month = 1, facts = {}, statChanges = {} }
     local progressionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker",
@@ -981,19 +982,409 @@ function StateConsistency.Run()
         and kunAruoIntro.awarenessReveals.a_ruo == "SEEN"
         and kunAruoIntro.ignoreLocationAvailability == true,
         "Kun Kun's middle arc must introduce A Ruo through the major-event scheduler")
+    local aRuo = NpcData.Get("a_ruo")
+    assert(aRuo and aRuo.gender == "male" and aRuo.romanceAvailable == false
+        and aRuo.friendshipAvailable == true,
+        "A Ruo must be a male friendship-only NPC")
+    local aRuoEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^aruo_") then aRuoEventCount = aRuoEventCount + 1 end
+    end
+    assert(aRuoEventCount >= 23,
+        "A Ruo must include his complete staged story and post-friendship events")
+    assert(leviEvents.aruo_head_arrived.conditions.requiredEvents[1] == "kunkun_aruo_intro",
+        "A Ruo's independent story must begin only after Kun Kun introduces him")
+    local unlockEffectFound, bestFriendEffectFound = false, false
+    for _, effect in ipairs(leviEvents.aruo_pure_vending.choices[1].effects or {}) do
+        if effect.type == "UNLOCK_ARUO_VENDING" then unlockEffectFound = true end
+        if effect.type == "SET_RELATIONSHIP_RESULT" and effect.npcId == "a_ruo"
+            and effect.value == "BEST_FRIEND" then
+            bestFriendEffectFound = true
+        end
+    end
+    assert(unlockEffectFound and bestFriendEffectFound,
+        "A Ruo's final relationship event must unlock both friendship and the hidden vending item")
+
+    local aRuoIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    aRuoIntroState.time = { absoluteMonth = 20, year = 2, month = 8 }
+    NpcRelationshipService.CompleteIntroduction(aRuoIntroState, "kun_kun")
+    EffectExecutor.ApplyAll(
+        kunAruoIntro.choices[1].effects, aRuoIntroState, NewLedger(), "test:kunkun_aruo_intro"
+    )
+    NpcEventService.ResolveEvent(
+        aRuoIntroState, kunAruoIntro, kunAruoIntro.choices[1]
+    )
+    local introducedAruo = NpcRelationshipService.GetState(aRuoIntroState, "a_ruo")
+    assert(introducedAruo and introducedAruo.introCompleted
+        and introducedAruo.completedEvents.kunkun_aruo_intro,
+        "resolving Kun Kun's crossover must formally introduce A Ruo")
+
+    local aRuoEconomyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    aRuoEconomyState.time = { absoluteMonth = 20, year = 2, month = 8 }
+    aRuoEconomyState.economy.balance = 1000
+    local function HasAruoVendingItem(state)
+        for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
+            if item.id == "high_purity_mystery_drug" then return true end
+        end
+        return false
+    end
+    assert(not HasAruoVendingItem(aRuoEconomyState),
+        "A Ruo's hidden vending item must remain invisible before friendship unlock")
+    EffectExecutor.Apply(
+        { type = "UNLOCK_ARUO_VENDING" }, aRuoEconomyState, NewLedger(), "test:aruo_unlock"
+    )
+    assert(HasAruoVendingItem(aRuoEconomyState),
+        "A Ruo's hidden vending item must appear after friendship unlock")
+    local firstDrugLedger = { year = 2, month = 8, facts = {}, statChanges = {}, stateHistory = {} }
+    local firstDrugPurchase = EconomySystem.PurchaseVending(
+        aRuoEconomyState, firstDrugLedger, "high_purity_mystery_drug"
+    )
+    assert(firstDrugPurchase.ok and aRuoEconomyState.enhancementSystem.mysteryDrugUses == 1
+        and ActiveBuffSystem.GetById(aRuoEconomyState, "drug_aru_high_purity").remainingMonths == 3
+        and firstDrugLedger.trainingGrowthModifier == 1.8
+        and firstDrugLedger.trainingEnergyCostMultiplier == 0.55
+        and firstDrugLedger.preventDietFatGain == true,
+        "the first hidden purchase must apply its three-month enhancement immediately")
+    aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
+    local overlapDrugLedger = { year = 2, month = 9, facts = {}, statChanges = {}, stateHistory = {} }
+    assert(not EconomySystem.PurchaseVending(
+        aRuoEconomyState, overlapDrugLedger, "high_purity_mystery_drug"
+    ).ok, "an active drug buff must block another purchase before money or health changes")
+    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, firstDrugLedger)
+    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, overlapDrugLedger)
+    local finalAruoBuffLedger = {
+        year = 2, month = 10, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, finalAruoBuffLedger)
+    assert(not ActiveBuffSystem.HasCategory(aRuoEconomyState, "drug"),
+        "A Ruo's drug buff must expire after exactly three settled months")
+    aRuoEconomyState.time = { absoluteMonth = 23, year = 2, month = 11 }
+    local secondDrugLedger = { year = 2, month = 11, facts = {}, statChanges = {}, stateHistory = {} }
+    local secondDrugPurchase = EconomySystem.PurchaseVending(
+        aRuoEconomyState, secondDrugLedger, "high_purity_mystery_drug"
+    )
+    assert(secondDrugPurchase.ok and aRuoEconomyState.enhancementSystem.mysteryDrugUses == 2
+        and aRuoEconomyState.enhancementSystem.bodyStartsAccounting == true
+        and HasAruoVendingItem(aRuoEconomyState),
+        "the second purchase must start body accounting while its active stock stays visible but disabled")
+    aRuoEconomyState.time = { absoluteMonth = 24, year = 2, month = 12 }
+    local thirdDrugLedger = { year = 2, month = 12, facts = {}, statChanges = {}, stateHistory = {} }
+    assert(not EconomySystem.PurchaseVending(
+        aRuoEconomyState, thirdDrugLedger, "high_purity_mystery_drug"
+    ).ok, "the hidden drug must never be usable more than twice per run")
+    local bodyAccountingChanceState = NewState()
+    bodyAccountingChanceState.enhancementSystem = { bodyStartsAccounting = true }
+    assert(MonthEngine.BodyEventChance(bodyAccountingChanceState) == 20,
+        "body accounting must permanently add ten points to body-event chance")
+    local accountingHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    accountingHospitalState.enhancementSystem = { bodyStartsAccounting = true }
+    accountingHospitalState.activeAnomalies = {
+        waist = { part = "腰部", level = 2, remainingMonths = 2, diagnosed = true },
+    }
+    accountingHospitalState.currentLedger = {
+        year = 1, month = 2, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(
+        accountingHospitalState, accountingHospitalState.currentLedger
+    )
+    local accountingHospital = FindHealthLocation(accountingHospitalState, "HOSPITAL")
+    local accountingTreatmentCost = nil
+    for _, choice in ipairs(accountingHospital.event.choices or {}) do
+        if choice.id == "treat_random_anomaly" then accountingTreatmentCost = choice.cost end
+    end
+    assert(accountingTreatmentCost == 300,
+        "body accounting must raise injury treatment from 200 to 300")
+    local accountingHealthyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    accountingHealthyState.enhancementSystem = { bodyStartsAccounting = true }
+    accountingHealthyState.currentLedger = {
+        year = 1, month = 2, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(
+        accountingHealthyState, accountingHealthyState.currentLedger
+    )
+    local accountingHealthyHospital = FindHealthLocation(accountingHealthyState, "HOSPITAL")
+    assert(accountingHealthyHospital.event.choices[1].cost == 150,
+        "body accounting must raise a healthy hospital visit from 100 to 150")
+    local annualAccountingState = NewState()
+    annualAccountingState.time = { absoluteMonth = 25, year = 3, month = 1 }
+    annualAccountingState.enhancementSystem = { bodyStartsAccounting = true }
+    local annualAccountingLedger = {
+        year = 3, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    local healthBeforeAnnualCharge = annualAccountingState.liveState.health
+    EconomySystem.EnsureMonth(annualAccountingState, annualAccountingLedger)
+    EconomySystem.EnsureMonth(annualAccountingState, annualAccountingLedger)
+    assert(annualAccountingState.liveState.health == healthBeforeAnnualCharge - 3,
+        "body accounting must reduce health exactly once each January")
+    local bodyAccountingReportState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    bodyAccountingReportState.enhancementSystem = { bodyStartsAccounting = true }
+    local bodyAccountingReport = GameOverResult.Build(
+        bodyAccountingReportState, NewLedger(), "energy_zero"
+    )
+    assert(bodyAccountingReport.specialRecords[1]
+        == "曾两次要求身体替自己承担决定。"
+        and bodyAccountingReport.finalResultDescription:find("特殊记录", 1, true),
+        "body accounting must leave its promised special record in the final report")
+    local biYi = NpcData.Get("bi_yi")
+    assert(biYi and biYi.gender == "female"
+        and biYi.identity == "互联网后端工程师"
+        and biYi.romanceAvailable == true and biYi.friendshipAvailable == true,
+        "Bi Yi must expose her backend-engineer identity and both relationship routes")
+    local biYiEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^biyi_") then biYiEventCount = biYiEventCount + 1 end
+    end
+    assert(biYiEventCount >= 21,
+        "Bi Yi must include her gym, climbing, recovery, cycling, and ending arcs")
+    local biYiIntro = leviEvents.biyi_intro
+    assert(biYiIntro and biYiIntro.type == "INTRO"
+        and biYiIntro.npcIds[1] == "bi_yi" and biYiIntro.npcIds[2] == "kun_kun"
+        and biYiIntro.conditions.requiredIntroducedNpcIds[1] == "kun_kun"
+        and biYiIntro.conditions.requiredUnintroducedNpcIds[1] == "bi_yi",
+        "Bi Yi's introduction must enter the ordinary newcomer pool only after Kun Kun is known")
+    local biYiWithoutKun = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    assert(NpcEventService.SelectIntroEvent(biYiWithoutKun, "bi_yi", "gym") == nil,
+        "Bi Yi must not be introduced before Kun Kun")
+    local biYiIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    biYiIntroState.time = { absoluteMonth = 12, year = 1, month = 12 }
+    NpcRelationshipService.CompleteIntroduction(biYiIntroState, "kun_kun")
+    local selectedBiYiIntro = NpcEventService.SelectIntroEvent(
+        biYiIntroState, "bi_yi", "gym"
+    )
+    assert(selectedBiYiIntro and selectedBiYiIntro.id == "biyi_intro")
+    EffectExecutor.ApplyAll(
+        selectedBiYiIntro.choices[1].effects, biYiIntroState, NewLedger(),
+        "test:biyi_intro"
+    )
+    NpcEventService.ResolveEvent(
+        biYiIntroState, selectedBiYiIntro, selectedBiYiIntro.choices[1]
+    )
+    assert(NpcRelationshipService.GetState(biYiIntroState, "bi_yi").introCompleted,
+        "resolving the gene-bullying introduction must unlock Bi Yi")
+    local biYiAngle = leviEvents.biyi_kun_angle
+    assert(biYiAngle and biYiAngle.type == "CROSS"
+        and biYiAngle.occupiesMajorSlot == false
+        and biYiAngle.npcIds[1] == "bi_yi" and biYiAngle.npcIds[2] == "kun_kun"
+        and biYiAngle.body:find("不用找角度", 1, true)
+        and biYiAngle.body:find("动态神经表现", 1, true),
+        "the requested Kun Kun and Bi Yi photo scene must be a lightweight crossover event")
+    local angleWithoutBiYiState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(angleWithoutBiYiState, "kun_kun")
+    local angleBeforeBoth = NpcEventService.SelectLocationEvent(
+        angleWithoutBiYiState, "gym", { allowMajor = false }
+    )
+    assert(not angleBeforeBoth or angleBeforeBoth.id ~= "biyi_kun_angle",
+        "the photo crossover must not trigger before both NPCs are known")
+    local angleBothState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    angleBothState.time = { absoluteMonth = 3, year = 1, month = 3 }
+    local angleBiState = NpcRelationshipService.CompleteIntroduction(angleBothState, "bi_yi")
+    NpcRelationshipService.CompleteIntroduction(angleBothState, "kun_kun")
+    angleBiState.introducedMonth = 1
+    local selectedAngle = NpcEventService.SelectLocationEvent(
+        angleBothState, "gym", { allowMajor = false }
+    )
+    assert(selectedAngle and selectedAngle.id == "biyi_kun_angle",
+        "the photo crossover must enter the random gym pool after both NPCs unlock")
+    local climbingUnlockFound, cyclingUnlockFound = false, false
+    for _, effect in ipairs(leviEvents.biyi_unlock_climbing.choices[1].effects or {}) do
+        if effect.type == "UNLOCK_TRAINING_LOCATION" and effect.value == "climbing_gym" then
+            climbingUnlockFound = true
+        end
+    end
+    for _, effect in ipairs(leviEvents.biyi_unlock_cycling.choices[1].effects or {}) do
+        if effect.type == "UNLOCK_TRAINING_LOCATION" and effect.value == "cycling_route" then
+            cyclingUnlockFound = true
+        end
+    end
+    assert(climbingUnlockFound and cyclingUnlockFound,
+        "Bi Yi's story must unlock both the climbing gym and cycling route")
+    assert(leviEvents.biyi_unlock_climbing.locationIds[1] == "gym"
+        and leviEvents.biyi_unlock_cycling.locationIds[1] == "climbing_gym",
+        "Bi Yi's location-unlock events must be scheduled from places already available")
+    assert(leviEvents.biyi_unmapped_road.conditions.requiredEvents[1] == "biyi_zero_kilometer"
+        and leviEvents.biyi_life_no_deploy.occupiesMajorSlot == false,
+        "Lu Si's optional crossover must not block Bi Yi's main ending")
+    local biYiRoute = leviEvents.biyi_relationship_route
+    assert(biYiRoute and biYiRoute.relationshipNode == true
+        and biYiRoute.choices[1].relationshipRoute == "friend"
+        and biYiRoute.choices[2].relationshipRoute == "lover",
+        "Bi Yi must expose shared friend and lover routing through the existing relationship UI")
+    local linWen = NpcData.Get("lin_wen")
+    assert(linWen and linWen.gender == "female"
+        and linWen.romanceAvailable == false and linWen.friendshipAvailable == true
+        and linWen.profileFields.age.value == "61 岁"
+        and linWen.profileFields.trainingIdentity.requiredEvent == "linwen_record_happened",
+        "Lin Wen must be a sixty-one-year-old late-game friendship-only NPC with a hidden record")
+    local linWenEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^linwen_") then linWenEventCount = linWenEventCount + 1 end
+    end
+    assert(linWenEventCount >= 19,
+        "Lin Wen must include her core arc, optional NPC insights, crisis scene, and late quotes")
+    local earlyLinState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    earlyLinState.time = { absoluteMonth = 59, year = 5, month = 11 }
+    NpcRelationshipService.CompleteIntroduction(earlyLinState, "levi")
+    assert(NpcEventService.SelectIntroEvent(earlyLinState, "lin_wen", "gym") == nil,
+        "Lin Wen must not enter the newcomer pool before the sixtieth survival month")
+    earlyLinState.time = { absoluteMonth = 60, year = 5, month = 12 }
+    local selectedLinIntro = NpcEventService.SelectIntroEvent(earlyLinState, "lin_wen", "gym")
+    assert(selectedLinIntro and selectedLinIntro.id == "linwen_intro"
+        and selectedLinIntro.npcIds[2] == "levi",
+        "Lin Wen's late introduction must use the existing gym NPC scheduler after Levi is known")
+    EffectExecutor.ApplyAll(
+        selectedLinIntro.choices[1].effects, earlyLinState, NewLedger(), "test:linwen_intro"
+    )
+    NpcEventService.ResolveEvent(
+        earlyLinState, selectedLinIntro, selectedLinIntro.choices[1]
+    )
+    assert(NpcRelationshipService.GetState(earlyLinState, "lin_wen").introCompleted,
+        "resolving the late introduction must formally unlock Lin Wen")
+    local linFinal = leviEvents.linwen_breakfast
+    assert(linFinal and linFinal.type == "FINAL" and linFinal.relationshipNode == true
+        and #linFinal.choices == 1 and linFinal.choices[1].relationshipRoute == "friend",
+        "Lin Wen's relationship ending must only expose the best-friend route")
+    local linFriendResult, linTrustTarget = false, nil
+    for _, effect in ipairs(linFinal.choices[1].effects or {}) do
+        if effect.type == "SET_RELATIONSHIP_RESULT" and effect.value == "BEST_FRIEND" then
+            linFriendResult = true
+        elseif effect.type == "SET_NPC_TRUST" then
+            linTrustTarget = effect.value
+        end
+    end
+    assert(linFriendResult and linTrustTarget and linTrustTarget >= 70,
+        "Lin Wen's breakfast ending must reliably lock the relationship as best friends")
+    assert(leviEvents.linwen_no_answer_health.conditions.healthAtMost == 45
+        and leviEvents.linwen_no_answer_injury.conditions.anomalyLevelAtLeast == 3,
+        "Lin Wen's no-answer scene must react to low health or a serious body anomaly")
+    local hundredYearState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        initialAge = 100,
+    })
+    local hundredYearLin = NpcRelationshipService.CompleteIntroduction(hundredYearState, "lin_wen")
+    hundredYearLin.trust = 75
+    hundredYearLin.interactionCount = 10
+    hundredYearLin.relationshipResult = "BEST_FRIEND"
+    local hundredYearReport = GameOverResult.Build(hundredYearState, NewLedger(), "energy_zero")
+    assert(hundredYearReport.npcComments[1]
+        and hundredYearReport.npcComments[1].npcId == "lin_wen"
+        and hundredYearReport.npcComments[1].comment:find("熬成了回忆", 1, true),
+        "a player who reaches one hundred must receive Lin Wen's dedicated ending comment")
     local kunRoute = leviEvents.kunkun_relationship_route
     assert(kunRoute and kunRoute.relationshipNode == true
         and kunRoute.choices[1].relationshipRoute == "friend"
         and kunRoute.choices[2].relationshipRoute == "lover",
         "Kun Kun must expose the friend and lover relationship routes to the shared UI")
     local sharedEnhancementFound = false
+    local sharedDrugBuffFound = false
+    local sharedRouteStateFound = false
+    local sharedHealthDelta, sharedEnergyDelta, sharedStressDelta = nil, nil, nil
     for _, effect in ipairs(leviEvents.kunkun_together.choices[1].effects or {}) do
         if effect.type == "ADD_NPC_FLAG" and effect.key == "shared_enhancement_route" then
             sharedEnhancementFound = true
+        elseif effect.type == "ADD_ACTIVE_BUFF" and effect.value
+            and effect.value.id == "drug_kunkun_shared" then
+            sharedDrugBuffFound = effect.value.category == "drug"
+                and effect.value.remainingMonths == 2
+        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.health" then
+            sharedHealthDelta = effect.delta
+        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.energy" then
+            sharedEnergyDelta = effect.delta
+        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.stress" then
+            sharedStressDelta = effect.delta
+        elseif effect.type == "SET_NPC_STATE_BY_RELATIONSHIP" and effect.values then
+            sharedRouteStateFound = effect.values.BEST_FRIEND ~= nil
+                and effect.values.LOVER ~= nil
         end
     end
-    assert(sharedEnhancementFound,
-        "Kun Kun's max-level choice must persist the shared enhancement route")
+    assert(sharedEnhancementFound and sharedDrugBuffFound and sharedRouteStateFound
+        and sharedHealthDelta == -40 and sharedEnergyDelta == 30 and sharedStressDelta == -30,
+        "Kun Kun's max-level drug choice must apply the requested stats and two-month drug buff")
+    local sharedDrugChoice = leviEvents.kunkun_together.choices[1]
+    assert(sharedDrugChoice.blockedByActiveBuffCategory == "drug"
+        and sharedDrugChoice.resultTextByRelationshipResult.BEST_FRIEND
+        and sharedDrugChoice.resultTextByRelationshipResult.LOVER,
+        "Kun Kun's shared-drug choice must support mutual exclusion and both relationship texts")
+    local blockedKunkunDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(blockedKunkunDrugState, "kun_kun")
+    local blockedKunkunLedger = NewLedger()
+    ActiveBuffSystem.Add(blockedKunkunDrugState, blockedKunkunLedger, {
+        id = "drug_aru_high_purity", name = "高纯度神秘药物",
+        category = "drug", source = "aru vending machine", remainingMonths = 1,
+    })
+    local blockedKunkunLive = UnifiedState.Ensure(blockedKunkunDrugState)
+    local blockedKunkunBefore = {
+        health = blockedKunkunLive.health,
+        energy = blockedKunkunLive.energy,
+        stress = blockedKunkunLive.stress,
+        trust = NpcRelationshipService.GetState(blockedKunkunDrugState, "kun_kun").trust,
+    }
+    assert(EffectExecutor.ApplyAll(
+        sharedDrugChoice.effects, blockedKunkunDrugState, blockedKunkunLedger,
+        "test:kunkun_drug_overlap"
+    ) == false, "direct effect execution must also reject overlapping drug buffs")
+    assert(blockedKunkunLive.health == blockedKunkunBefore.health
+        and blockedKunkunLive.energy == blockedKunkunBefore.energy
+        and blockedKunkunLive.stress == blockedKunkunBefore.stress
+        and NpcRelationshipService.GetState(blockedKunkunDrugState, "kun_kun").trust
+            == blockedKunkunBefore.trust,
+        "a blocked drug choice must not change stats or relationship values")
+    local friendDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(friendDrugState, "kun_kun")
+    NpcRelationshipService.ResolveRelationshipResult(friendDrugState, "kun_kun", "BEST_FRIEND")
+    local friendDrugLedger = NewLedger()
+    local friendDrugLive = UnifiedState.Ensure(friendDrugState)
+    local friendBefore = {
+        health = friendDrugLive.health, energy = friendDrugLive.energy, stress = friendDrugLive.stress,
+    }
+    assert(EffectExecutor.ApplyAll(
+        sharedDrugChoice.effects, friendDrugState, friendDrugLedger, "test:kunkun_friend_drug"
+    ) == true)
+    local sharedBuff = ActiveBuffSystem.GetById(friendDrugState, "drug_kunkun_shared")
+    assert(friendDrugLive.health == math.max(0, friendBefore.health - 40)
+        and friendDrugLive.energy == math.min(100, friendBefore.energy + 30)
+        and friendDrugLive.stress == math.max(0, friendBefore.stress - 30)
+        and sharedBuff and sharedBuff.remainingMonths == 2
+        and friendDrugLedger.trainingStrengthGrowthMultiplier == 1.5
+        and friendDrugLedger.trainingMuscleGrowthMultiplier == 1.5
+        and friendDrugLedger.trainingEnergyCostMultiplier == 0.7,
+        "Kun Kun's friendship route must apply exact immediate values and active training modifiers")
+    assert(NpcRelationshipService.GetState(friendDrugState, "kun_kun").currentState
+        :find("共享训练计划", 1, true),
+        "Kun Kun's best-friend route must use its dedicated shared-drug text")
+    local sharedDrugReport = GameOverResult.Build(friendDrugState, NewLedger(), "energy_zero")
+    assert(table.concat(sharedDrugReport.specialRecords, " "):find("药物只作用了两个月", 1, true),
+        "Kun Kun's shared-drug route must leave its promised final settlement record")
+    friendDrugState.economy.balance = 500
+    EconomySystem.UnlockAruoVending(friendDrugState)
+    local vendingOverlapLedger = {
+        year = 1, month = 4, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    local vendingOverlapBalance = EconomySystem.Balance(friendDrugState)
+    local vendingOverlapHealth = friendDrugState.liveState.health
+    local vendingOverlapResult = EconomySystem.PurchaseVending(
+        friendDrugState, vendingOverlapLedger, "high_purity_mystery_drug"
+    )
+    assert(not vendingOverlapResult.ok
+        and EconomySystem.Balance(friendDrugState) == vendingOverlapBalance
+        and friendDrugState.liveState.health == vendingOverlapHealth,
+        "Kun Kun's active drug buff must block A Ruo's vending drug before charging or damage")
+    ActiveBuffSystem.AdvanceMonth(friendDrugState, {})
+    assert(ActiveBuffSystem.GetById(friendDrugState, "drug_kunkun_shared").remainingMonths == 1)
+    ActiveBuffSystem.AdvanceMonth(friendDrugState, {})
+    assert(not ActiveBuffSystem.HasCategory(friendDrugState, "drug"),
+        "Kun Kun's shared-drug buff must disappear after two settled months")
+
+    local loverDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(loverDrugState, "kun_kun")
+    NpcRelationshipService.CompleteIntroduction(loverDrugState, "a_ruo")
+    NpcRelationshipService.ResolveRelationshipResult(loverDrugState, "kun_kun", "LOVER")
+    assert(EffectExecutor.ApplyAll(
+        sharedDrugChoice.effects, loverDrugState, NewLedger(), "test:kunkun_lover_drug"
+    ) == true)
+    assert(NpcRelationshipService.GetState(loverDrugState, "kun_kun").currentState
+        :find("你挺好看", 1, true),
+        "Kun Kun's lover route must use its dedicated shared-drug text")
     local officeLuSiState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "office_worker", specializationId = "technical_role" }
@@ -1169,16 +1560,26 @@ function StateConsistency.Run()
     NpcRelationshipService.MigrateLegacyState(legacyLeviState)
     assert(legacyLeviState.npcStates.jiahao_laiwei == nil
         and legacyLeviState.npcStates.levi.trust == 27
-        and legacyLeviState.npcStateMigrationVersion == 5,
+        and legacyLeviState.npcStateMigrationVersion == 6,
         "legacy Jiahao-Levi progress must migrate to the hidden-name Levi profile")
     assert(legacyLeviState.npcStates.lin_wen == nil
         and legacyLeviState.npcProfiles.lin_wen == nil
         and legacyLeviState.profileNpcId == nil
         and legacyLeviState.heardNpcIds[1] == "levi"
         and legacyLeviState.currentLedger.responseEvent == nil,
-        "removed NPC data must be purged once instead of remaining in active save traversal")
-    assert(NpcData.Get("lin_wen") == nil,
-        "Lin Wen must not remain in the active NPC registry")
+        "obsolete Lin Wen data must be purged once before her new framework story starts")
+    assert(NpcData.Get("lin_wen") ~= nil,
+        "Lin Wen must return to the active NPC registry")
+    local currentLinSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    currentLinSave.npcStateMigrationVersion = 5
+    local currentLinState = NpcRelationshipService.CompleteIntroduction(currentLinSave, "lin_wen")
+    currentLinState.trust = 33
+    currentLinSave.profileNpcId = "lin_wen"
+    NpcRelationshipService.MigrateLegacyState(currentLinSave)
+    assert(currentLinSave.npcStateMigrationVersion == 6
+        and currentLinSave.npcStates.lin_wen.trust == 33
+        and currentLinSave.profileNpcId == "lin_wen",
+        "version-five saves must retain progress created by the restored Lin Wen framework")
     assert(Definitions.FixedEvents == nil,
         "obsolete always-on fixed events must not return to the monthly pipeline")
     assert(Definitions.Locations == nil,

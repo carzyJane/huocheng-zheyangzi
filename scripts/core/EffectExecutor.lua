@@ -1,5 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local EffectExecutor = {}
 
@@ -33,6 +34,12 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE" then
         NpcRelationshipService.SetCurrentState(state, effect.npcId, effect.value)
+    elseif effect.type == "SET_NPC_STATE_BY_RELATIONSHIP" then
+        local npcState = NpcRelationshipService.EnsureState(state, effect.npcId)
+        local relationshipResult = npcState and npcState.relationshipResult
+        local value = effect.values and effect.values[relationshipResult]
+            or effect.defaultValue
+        if value then NpcRelationshipService.SetCurrentState(state, effect.npcId, value) end
     elseif effect.type == "SET_NPC_AWARENESS" then
         NpcRelationshipService.SetAwareness(state, effect.npcId, effect.value)
     elseif effect.type == "ADD_NPC_FLAG" then
@@ -54,15 +61,36 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
             table.insert(state.unlockedTrainingLocations, effect.value)
             table.insert(state.newTrainingLocationIds, effect.value)
         end
+    elseif effect.type == "UNLOCK_ARUO_VENDING" then
+        state.enhancementSystem = state.enhancementSystem or {}
+        local enhancement = state.enhancementSystem
+        enhancement.hiddenVendingUnlocked = true
+        enhancement.mysteryDrugUses = enhancement.mysteryDrugUses or 0
+        enhancement.unlockedMonth = enhancement.unlockedMonth
+            or (state.time and (state.time.absoluteMonth or state.time.month) or 1)
+    elseif effect.type == "ADD_ACTIVE_BUFF" then
+        ActiveBuffSystem.Add(state, ledger, effect.value)
     elseif effect.type == "STATE_DELTA" or effect.type == "ABNORMAL_PART" then
         UnifiedState.ApplyEffects(state, ledger, sourceId or "unknown", { effect })
     end
 end
 
 function EffectExecutor.ApplyAll(effects, state, ledger, sourceId)
+    local pendingBuffCategories = {}
+    for _, effect in ipairs(effects or {}) do
+        if effect.type == "ADD_ACTIVE_BUFF" and effect.value then
+            local category = effect.value.category or "other"
+            if pendingBuffCategories[category] or ActiveBuffSystem.HasCategory(state, category) then
+                print("[EffectExecutor] blocked overlapping active buff: " .. tostring(category))
+                return false
+            end
+            pendingBuffCategories[category] = true
+        end
+    end
     for _, effect in ipairs(effects or {}) do
         local adjusted = effect
-        if effect.type == "STATE_DELTA" and effect.target == "liveState.energy" and effect.delta > 0 then
+        if effect.type == "STATE_DELTA" and effect.target == "liveState.energy"
+            and effect.delta > 0 and effect.ignoreStressRecoveryPenalty ~= true then
             local live = UnifiedState.Ensure(state)
             local factor = live.stress >= 80 and 0.6 or (live.stress >= 60 and 0.8 or 1)
             adjusted = {
@@ -73,6 +101,7 @@ function EffectExecutor.ApplyAll(effects, state, ledger, sourceId)
         end
         EffectExecutor.Apply(adjusted, state, ledger, sourceId)
     end
+    return true
 end
 
 return EffectExecutor

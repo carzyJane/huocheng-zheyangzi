@@ -10,7 +10,7 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "climbing_gym", title = "攀岩馆", icon = "╱", iconPath = PixelIconData.climbingGym,
         traits = { "上肢", "技巧", "社交" },
-        npcPoolIds = { "climbing_unknown_01", "climbing_unknown_02", "climbing_unknown_03" },
+        npcPoolIds = { "bi_yi", "climbing_unknown_01", "climbing_unknown_02", "climbing_unknown_03" },
         unlockCondition = "完成一次攀岩邀请",
     },
     {
@@ -22,7 +22,7 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "cycling_route", title = "骑行道", icon = "◇", iconPath = PixelIconData.bicycle,
         traits = { "耐力", "放空", "晒太阳" },
-        npcPoolIds = { "cycling_unknown_01", "cycling_unknown_02" },
+        npcPoolIds = { "bi_yi", "cycling_unknown_01", "cycling_unknown_02" },
         unlockCondition = "耐力达到新的阶段",
     },
     {

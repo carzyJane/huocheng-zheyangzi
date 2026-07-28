@@ -169,6 +169,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             bodyEventChanceBonus = 0,
             bodyEventChanceBonusRemainingMonths = 0,
         },
+        activeBuffs = {},
 
         bodyShapeScores = {
             muscleScore = 18,
@@ -211,7 +212,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         npcStates = {},
         npcCompletedEvents = {},
-        npcStateMigrationVersion = 5,
+        npcStateMigrationVersion = 6,
         npcLifecycleLastAdvancedMonth = nil,
 
         currentLedger = nil,

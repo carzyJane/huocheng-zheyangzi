@@ -60,7 +60,6 @@ function UnifiedState.Ensure(state)
     state.stateHistory = state.stateHistory or {}
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    state.npcStates.lin_wen = nil
     NpcRelationshipService.MigrateLegacyState(state)
     state.playerStats = state.playerStats or {
         weight = 62.4,

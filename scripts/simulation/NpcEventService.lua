@@ -104,10 +104,35 @@ local function ConditionsMet(state, event)
     for flag, excluded in pairs(conditions.excludedFlags or {}) do
         if excluded and npcState.revealedFlags[flag] == true then return false end
     end
+    local enhancement = state.enhancementSystem or {}
+    if conditions.requiredEnhancementUnlocked
+        and enhancement.hiddenVendingUnlocked ~= true then return false end
+    if conditions.minEnhancementUses
+        and (enhancement.mysteryDrugUses or 0) < conditions.minEnhancementUses then return false end
+    if conditions.maxEnhancementUses
+        and (enhancement.mysteryDrugUses or 0) > conditions.maxEnhancementUses then return false end
+    if conditions.minMonthsSinceEnhancementUnlock then
+        local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+        if not enhancement.unlockedMonth
+            or currentMonth - enhancement.unlockedMonth < conditions.minMonthsSinceEnhancementUnlock then
+            return false
+        end
+    end
     local live = state.liveState or {}
     if conditions.healthAtLeast and (live.health or 0) < conditions.healthAtLeast then return false end
+    if conditions.healthAtMost and (live.health or 0) > conditions.healthAtMost then return false end
     if conditions.energyAtLeast and (live.energy or 0) < conditions.energyAtLeast then return false end
     if conditions.stressAtMost and (live.stress or 100) > conditions.stressAtMost then return false end
+    if conditions.anomalyLevelAtLeast then
+        local found = false
+        for _, anomaly in pairs(state.activeAnomalies or {}) do
+            if (anomaly.level or 1) >= conditions.anomalyLevelAtLeast then
+                found = true
+                break
+            end
+        end
+        if not found then return false end
+    end
     for _, requiredId in ipairs(conditions.requiredEvents or {}) do
         if not npcState.completedEvents[requiredId] then return false end
     end
@@ -372,8 +397,12 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
 end
 
 function NpcEventService.SelectIntroEvent(state, npcId, locationId)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
     for _, event in ipairs(INTRO_EVENTS_BY_NPC_LOCATION[npcId .. "@" .. locationId] or {}) do
-        if not IsCompleted(state, event) and ConditionsMet(state, event) then
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or math.huge
+        if now >= earliest and now <= expire
+            and not IsCompleted(state, event) and ConditionsMet(state, event) then
             return event
         end
     end

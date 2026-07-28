@@ -303,6 +303,11 @@ local function EventHasLocation(event, locationId)
 end
 
 local function HospitalLocation(state, anomaly)
+    local enhancement = state.enhancementSystem or {}
+    local hospitalCostMultiplier = enhancement.bodyStartsAccounting and 1.5 or 1
+    local function Cost(base)
+        return math.floor(base * hospitalCostMultiplier + 0.5)
+    end
     if state.activeIllness then
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
@@ -327,7 +332,7 @@ local function HospitalLocation(state, anomaly)
                         diagnoseAnomalies = anomaly ~= nil,
                         reduceRandomAnomaly = anomaly ~= nil,
                         consumeHealthSceneAction = true,
-                        cost = 200,
+                        cost = Cost(200),
                     },
                 },
             },
@@ -355,7 +360,7 @@ local function HospitalLocation(state, anomaly)
                         diagnoseAnomalies = true,
                         reduceRandomAnomaly = true,
                         consumeHealthSceneAction = true,
-                        cost = 200,
+                        cost = Cost(200),
                     },
                     {
                         id = "observe_undiagnosed", text = "再观察一阵", direction = "暂无即时变化 / 保持未诊断",
@@ -387,7 +392,7 @@ local function HospitalLocation(state, anomaly)
                         },
                         reduceRandomAnomaly = true,
                         consumeHealthSceneAction = true,
-                        cost = 200,
+                        cost = Cost(200),
                     },
                 },
             },
@@ -411,7 +416,7 @@ local function HospitalLocation(state, anomaly)
                         { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
                     },
                     consumeHealthSceneAction = true,
-                    cost = 100,
+                    cost = Cost(100),
                 },
             },
         },

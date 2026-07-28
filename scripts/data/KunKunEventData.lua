@@ -33,6 +33,10 @@ local function Choice(id, text, feedback, relation, options)
         relationshipRoute = options.relationshipRoute,
         consequenceHint = options.consequenceHint,
         deferEventCompletion = options.deferEventCompletion,
+        blockedByActiveBuffCategory = options.blockedByActiveBuffCategory,
+        blockedText = options.blockedText,
+        blockedNpcText = options.blockedNpcText,
+        resultTextByRelationshipResult = options.resultTextByRelationshipResult,
     }
 end
 
@@ -251,17 +255,55 @@ local Events = {
         relationshipNodeText = "账号是公开版本。这一次，他让你决定是否进入没有剪辑的部分。",
         conditions = { minTrust = 55, requiredEvents = { "kunkun_you_knew" } } }),
 
-    Event("kunkun_together", "《一起吗》", [[昆坤坐在更衣室里，看着两年前的照片。那时他很瘦、很干、很小帅。
-现在他已经大了很多。
+    Event("kunkun_together", "《一起吗》", [[昆坤坐在更衣室里。手机屏幕上，是他两年前的照片。
+那时他很瘦，很干，穿着紧身黑色上衣，肩膀还没有把袖口完全撑开。
+现在，他已经大了很多。
 “阿若那里还有。”
-他抬头看着你：“我不想一个人继续。你要不要一起？”]], {
-        Choice("kunkun_together_use", "和他一起打药", "“那以后别骗我。”共同强化路线已开启。", 12, { extra = {
-            { type = "STATE_DELTA", target = "playerStats.strength", delta = 8 },
-            { type = "STATE_DELTA", target = "playerStats.muscleMass", delta = 3 },
-            { type = "STATE_DELTA", target = "liveState.health", delta = -10 },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = 8 },
+你没有问是什么。
+昆坤抬头看着你：“我不想一个人继续。”
+“你要不要一起？”]], {
+        Choice("kunkun_together_use", "和昆坤一起打药", "“那以后别骗我。”你们一起去了阿若那里。", 12, {
+            blockedByActiveBuffCategory = "drug",
+            blockedText = "当前已有药物作用，不能重复使用",
+            blockedNpcText = "昆坤：“你身上的还没结束。叠加不是进步，是事故。”",
+            resultTextByRelationshipResult = {
+                BEST_FRIEND = {
+                    "健康 -40｜精力 +30｜压力 -30｜获得共同用药 Buff（2 个月）",
+                    "你们开始共享训练计划、饭盒和药物使用时间。你们谁也没有劝谁回头。",
+                    "这可能是信任，也可能只是两个人共同保管一个不能公开的答案。",
+                    "昆坤关系锁定：挚友｜阿若成为固定关联人物",
+                    "药物只作用了两个月。那次共同选择留下的东西，比两个月久得多。",
+                },
+                LOVER = {
+                    "健康 -40｜精力 +30｜压力 -30｜获得共同用药 Buff（2 个月）",
+                    "昆坤会替你称米饭、记录训练，确认你有没有按时休息。",
+                    "“药效正常。”过了一会儿，他又补充：“你也挺好看。”",
+                    "昆坤关系锁定：恋人｜阿若成为固定关联人物",
+                    "药物只作用了两个月。那次共同选择留下的东西，比两个月久得多。",
+                },
+            },
+            extra = {
+            { type = "STATE_DELTA", target = "liveState.health", delta = -40 },
+            { type = "STATE_DELTA", target = "liveState.energy", delta = 30,
+                ignoreStressRecoveryPenalty = true },
+            { type = "STATE_DELTA", target = "liveState.stress", delta = -30 },
+            { type = "ADD_ACTIVE_BUFF", value = {
+                id = "drug_kunkun_shared", name = "共同用药", category = "drug",
+                source = "kunkun event", remainingMonths = 2,
+                strengthGrowthMultiplier = 1.5,
+                muscleGrowthMultiplier = 1.5,
+                fatLossMultiplier = 1.25,
+                trainingEnergyCostMultiplier = 0.7,
+                preventDietFatGain = true,
+            } },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "shared_enhancement_route", value = true },
-            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "与你共享训练计划、饭盒和不能公开的秘密。" },
+            { type = "SET_NPC_AWARENESS", npcId = A_RUO_ID, value = "INTRODUCED" },
+            { type = "ADD_NPC_FLAG", npcId = A_RUO_ID, key = "fixed_kunkun_association", value = true },
+            { type = "SET_NPC_LOCATIONS", npcId = A_RUO_ID, value = { "gym", "commercial_gym" } },
+            { type = "SET_NPC_STATE_BY_RELATIONSHIP", npcId = NPC_ID, values = {
+                BEST_FRIEND = "与你共享训练计划、饭盒和药物使用时间。谁也没有劝谁回头。",
+                LOVER = "会替你称米饭、记录训练，也会在确认药效后补一句你挺好看。",
+            } },
         } }),
         Choice("kunkun_together_stay", "拒绝，但陪着他", "“劝你和离开，是两件事。”隐藏路线：人设之外。", 15, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "outside_persona_route", value = true },

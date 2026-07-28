@@ -15,6 +15,7 @@ local NpcLifecycleService = require("simulation.NpcLifecycleService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local MonthEngine = {}
 
@@ -223,8 +224,10 @@ function MonthEngine.BodyEventChance(state)
     local combo = BodyComboEventEngine.Ensure(state)
     local bonus = combo.bodyEventChanceBonusRemainingMonths > 0
         and combo.bodyEventChanceBonus or 0
+    local enhancementBonus = state.enhancementSystem
+        and state.enhancementSystem.bodyStartsAccounting and 10 or 0
     local occupationalBonus = OccupationalConditionSystem.RelatedEventChanceBonus(state)
-    return math.min(30, chance + bonus + occupationalBonus)
+    return math.min(30, chance + bonus + enhancementBonus + occupationalBonus)
 end
 
 local function SelectForcedTrainingEvent(state, ledger)
@@ -783,7 +786,10 @@ local function SettleMonth(state, ledger)
     if sessions > 0 then
         state.body.movementExperience = state.body.movementExperience + sessions
     end
-    local trainingEnergyCost = math.min(22, math.ceil((ledger.training.actualVisits or sessions) * 0.9))
+    local trainingEnergyCost = math.min(22, math.ceil(
+        (ledger.training.actualVisits or sessions) * 0.9
+        * (ledger.trainingEnergyCostMultiplier or 1)
+    ))
     UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -trainingEnergyCost)
 
     local postTraining = UnifiedState.Ensure(state)
@@ -839,9 +845,11 @@ local function SettleMonth(state, ledger)
         recoveryModifier = recoveryModifier * 0.7
     end
     local muscleDelta = (regularSessions * 0.06 + lightSessions * 0.03) * recoveryModifier
+        * (ledger.trainingMuscleGrowthMultiplier or 1)
     local fatDelta = (regularSessions * -0.04 + lightSessions * -0.02) * recoveryModifier
+        * (ledger.trainingFatLossMultiplier or 1)
     local weightDelta = muscleDelta - sessions * 0.02
-    if ledger.facts.IRREGULAR_MEALS then
+    if ledger.facts.IRREGULAR_MEALS and not ledger.preventDietFatGain then
         fatDelta = fatDelta + 0.1
         weightDelta = weightDelta + 0.05
     end
@@ -849,7 +857,10 @@ local function SettleMonth(state, ledger)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.weight", weightDelta)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.bodyFat", fatDelta)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.muscleMass", muscleDelta)
-    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.strength", math.floor(math.max(0, sessions - 1) * recoveryModifier + 0.5))
+    UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.strength", math.floor(
+        math.max(0, sessions - 1) * recoveryModifier
+        * (ledger.trainingStrengthGrowthMultiplier or 1) + 0.5
+    ))
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.endurance", enduranceDelta)
     current, stats = UnifiedState.Ensure(state)
     if ledger.facts.CHOSE_REST and averages.health >= 60 and averages.energy >= 60
@@ -1164,6 +1175,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
             print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
             return false
         end
+        local buffBlockReason = ActiveBuffSystem.BlockReasonForChoice(state, selected)
+        if buffBlockReason then
+            print("[MonthEngine] blocked overlapping active buff: " .. tostring(choiceId))
+            return false
+        end
         if selected.cost and selected.cost > 0 then
             if not EconomySystem.Spend(
                 state,
@@ -1176,7 +1192,13 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
-        ledger.selectedResultText = selected.resultText
+        local primaryNpcId = ledger.responseEvent.npcIds and ledger.responseEvent.npcIds[1]
+        local primaryNpcState = primaryNpcId
+            and NpcRelationshipService.GetState(state, primaryNpcId) or nil
+        ledger.selectedResultText = selected.resultTextByRelationshipResult
+            and primaryNpcState
+            and selected.resultTextByRelationshipResult[primaryNpcState.relationshipResult]
+            or selected.resultText
         if selected.gameOver then
             local gameOverReason = selected.gameOverReason or "health_zero_continue_training"
             ledger.directResult = selected.resultText
@@ -1311,6 +1333,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     end
     StudentCareerSystem.SettleEmploymentMonth(state, ledger)
     SettleMonth(state, ledger)
+    ActiveBuffSystem.AdvanceMonth(state, ledger)
     EconomySystem.CreditMonthlyIncome(state, ledger)
     StudentCareerSystem.CompleteSettledMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)

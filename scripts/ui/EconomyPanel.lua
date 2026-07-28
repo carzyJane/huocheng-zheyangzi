@@ -1,9 +1,9 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
-local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
 local SpendingComponents = require("ui.SpendingComponents")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local EconomyPanel = {}
 
@@ -33,7 +33,37 @@ local function ActionButton(text, enabled, onClick)
     }
 end
 
-local function ProductCard(item, price, buttonText, enabled, onClick)
+local function ProductCard(item, price, buttonText, enabled, onClick, statusText)
+    local children = {
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
+            children = {
+                Label(item.name, { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
+                MoneyDisplay.Amount(price, {
+                    fontSize = 11, iconSize = 15, fontColor = Theme.accentDark,
+                }),
+            },
+        },
+        Label(item.effectText, { fontSize = 10, fontColor = Theme.lineStrong, whiteSpace = "normal" }),
+        Label("“" .. item.description .. "”", {
+            fontSize = 9,
+            fontColor = Theme.muted,
+            whiteSpace = "normal",
+            wordBreak = "break-word",
+        }),
+    }
+    if statusText then
+        table.insert(children, Label(statusText, {
+            fontSize = 9,
+            fontColor = Theme.disabled,
+            whiteSpace = "normal",
+            wordBreak = "break-word",
+        }))
+    end
+    table.insert(children, ActionButton(buttonText, enabled, onClick))
     return UI.Panel {
         width = "100%",
         paddingHorizontal = 10,
@@ -43,28 +73,7 @@ local function ProductCard(item, price, buttonText, enabled, onClick)
         borderColor = Theme.lineStrong,
         borderRadius = 0,
         backgroundColor = Theme.surface,
-        children = {
-            UI.Panel {
-                width = "100%",
-                flexDirection = "row",
-                alignItems = "center",
-                gap = 8,
-                children = {
-                    Label(item.name, { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
-                    MoneyDisplay.Amount(price, {
-                        fontSize = 11, iconSize = 15, fontColor = Theme.accentDark,
-                    }),
-                },
-            },
-            Label(item.effectText, { fontSize = 10, fontColor = Theme.lineStrong, whiteSpace = "normal" }),
-            Label("“" .. item.description .. "”", {
-                fontSize = 9,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-            }),
-            ActionButton(buttonText, enabled, onClick),
-        },
+        children = children,
     }
 end
 
@@ -108,20 +117,32 @@ function EconomyPanel.Build(state, callbacks)
     local function RefreshVending()
         vendingList:ClearChildren()
         local purchased = month.vendingPurchased or monthClosed
-        for _, item in ipairs(EconomyData.VendingItems) do
+        for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
             local price = EconomySystem.VendingPrice(state, item)
             local affordable = EconomySystem.CanAfford(state, price)
-            local enabled = not purchased and affordable
+            local activeDrug = item.id == "high_purity_mystery_drug"
+                and ActiveBuffSystem.GetByCategory(state, "drug") or nil
+            local drugBlocked = activeDrug ~= nil
+            local useLimitReached = item.id == "high_purity_mystery_drug"
+                and (state.enhancementSystem.mysteryDrugUses or 0) >= 2
+            local enabled = not purchased and affordable and not drugBlocked
+                and not useLimitReached
             local buttonText = month.vendingPurchased and "本月已购买"
                 or (monthClosed and "本月已结束"
-                    or (affordable and "购买" or "活钱不足"))
+                    or (drugBlocked and "当前已有药物作用"
+                        or (useLimitReached and "本局已使用两次"
+                            or (affordable and "购买" or "活钱不足"))))
+            local statusText = drugBlocked and string.format(
+                "当前已有药物作用\n剩余：%d 个月\n暂不可再次使用",
+                activeDrug.remainingMonths or 0
+            ) or nil
             vendingList:AddChild(ProductCard(item, price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseVendingItem(item.id)
                 vendingMessage:SetText(result and result.message or "机器没有响应。可能也在等活钱到账。")
                 RefreshBalance()
                 RefreshVending()
                 UI.MarkLayoutDirty()
-            end))
+            end, statusText))
         end
     end
 
@@ -165,6 +186,10 @@ function EconomyPanel.Build(state, callbacks)
 
     local function EnsureVendingModal()
         if vendingModal then return vendingModal end
+        local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
+        if activeDrug then
+            vendingMessage:SetText("太屌利了。你身体里已经有人上班了，别再塞一个。")
+        end
         local vendingScroll = UI.ScrollView {
             width = "100%", height = 360, scrollY = true,
             showScrollbar = false, children = { vendingList },
@@ -238,7 +263,7 @@ function EconomyPanel.Build(state, callbacks)
 
     local balance = EconomySystem.Balance(state)
     local vendingAffordable = false
-    for _, item in ipairs(EconomyData.VendingItems) do
+    for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
         if EconomySystem.VendingPrice(state, item) <= balance then
             vendingAffordable = true
             break
@@ -268,6 +293,12 @@ function EconomyPanel.Build(state, callbacks)
             onClick = function()
                 EnsureVendingModal()
                 RefreshVending()
+                local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
+                if activeDrug then
+                    vendingMessage:SetText(
+                        "太屌利了。你身体里已经有人上班了，别再塞一个。"
+                    )
+                end
                 vendingModal:Open()
             end,
         },

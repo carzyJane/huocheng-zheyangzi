@@ -1,6 +1,7 @@
 local EconomyData = require("data.EconomyData")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local EconomySystem = {}
 
@@ -29,7 +30,53 @@ function EconomySystem.Ensure(state)
     economy.ownedItems = economy.ownedItems or {}
     economy.purchaseHistory = economy.purchaseHistory or {}
     economy.incomeSettlements = economy.incomeSettlements or {}
+    state.enhancementSystem = state.enhancementSystem or {}
+    local enhancement = state.enhancementSystem
+    enhancement.mysteryDrugUses = enhancement.mysteryDrugUses or 0
+    enhancement.hiddenVendingUnlocked = enhancement.hiddenVendingUnlocked == true
+    enhancement.bodyStartsAccounting = enhancement.bodyStartsAccounting == true
+    if enhancement.buffUntilMonth and not enhancement.activeBuffMigrated then
+        local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        local remainingMonths = enhancement.buffUntilMonth - currentMonth + 1
+        if remainingMonths > 0 and not ActiveBuffSystem.GetById(state, "drug_aru_high_purity") then
+            table.insert(ActiveBuffSystem.Ensure(state), {
+                id = "drug_aru_high_purity", name = "高纯度神秘药物",
+                category = "drug", source = "aru vending machine",
+                remainingMonths = remainingMonths,
+                trainingGrowthModifier = 1.8,
+                trainingEnergyCostMultiplier = 0.55,
+                preventDietFatGain = true,
+            })
+        end
+        enhancement.activeBuffMigrated = true
+    end
     return economy
+end
+
+local function Enhancement(state)
+    EconomySystem.Ensure(state)
+    return state.enhancementSystem
+end
+
+function EconomySystem.UnlockAruoVending(state)
+    local enhancement = Enhancement(state)
+    enhancement.hiddenVendingUnlocked = true
+    enhancement.unlockedMonth = enhancement.unlockedMonth
+        or (state.time and (state.time.absoluteMonth or state.time.month) or 1)
+    return enhancement
+end
+
+function EconomySystem.VendingItemsForState(state)
+    local enhancement = Enhancement(state)
+    local hasActiveDrugBuff = ActiveBuffSystem.HasCategory(state, "drug")
+    local result = {}
+    for _, item in ipairs(EconomyData.VendingItems) do
+        if not item.hidden or (enhancement.hiddenVendingUnlocked
+            and (enhancement.mysteryDrugUses < 2 or hasActiveDrugBuff)) then
+            table.insert(result, item)
+        end
+    end
+    return result
 end
 
 function EconomySystem.Balance(state)
@@ -144,6 +191,17 @@ function EconomySystem.EnsureMonth(state, ledger)
     month.massageGunUsed = month.massageGunUsed == true
     month.foamRollerUsed = month.foamRollerUsed == true
     month.storePurchases = month.storePurchases or {}
+    ActiveBuffSystem.ApplyToLedger(state, ledger)
+    local enhancement = Enhancement(state)
+    local calendarMonth = ledger.month or (state.time and state.time.month) or 1
+    if enhancement.bodyStartsAccounting and calendarMonth == 1
+        and not ledger.bodyAccountingHealthCharged then
+        UnifiedState.ApplyDelta(
+            state, ledger, "enhancement:annual_body_accounting",
+            "liveState.health", -3
+        )
+        ledger.bodyAccountingHealthCharged = true
+    end
     if not month.storeStock then
         local training, maintenance = {}, {}
         for _, item in ipairs(EconomyData.StoreItems) do
@@ -170,6 +228,23 @@ function EconomySystem.PurchaseVending(state, ledger, itemId)
     if month.vendingPurchased then
         return { ok = false, message = "本月已经买过一件。机器拒绝继续参与营养规划。" }
     end
+    local enhancement = Enhancement(state)
+    if item.hidden and not enhancement.hiddenVendingUnlocked then
+        return { ok = false, message = "这条货道目前只认识阿若。" }
+    end
+    if item.id == "high_purity_mystery_drug" then
+        local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
+        if activeDrug then
+            return {
+                ok = false,
+                message = "太屌利了。你身体里已经有人上班了，别再塞一个。",
+                activeBuff = activeDrug,
+            }
+        end
+        if enhancement.mysteryDrugUses >= 2 then
+            return { ok = false, message = "这局已经用过两次。身体拒绝继续提供赊账额度。" }
+        end
+    end
     local price = EconomySystem.VendingPrice(state, item)
     if not EconomySystem.Spend(state, ledger, price, "vending:" .. item.id) then
         return { ok = false, message = "活钱不够。你的意志力暂不支持扫码。" }
@@ -187,6 +262,20 @@ function EconomySystem.PurchaseVending(state, ledger, itemId)
         state.comboEventState.bodyEventChanceBonusRemainingMonths = math.max(
             state.comboEventState.bodyEventChanceBonusRemainingMonths or 0, 2
         )
+    elseif item.id == "high_purity_mystery_drug" then
+        enhancement.mysteryDrugUses = enhancement.mysteryDrugUses + 1
+        enhancement.lastUseMonth = state.time
+            and (state.time.absoluteMonth or state.time.month) or 1
+        ActiveBuffSystem.Add(state, ledger, {
+            id = "drug_aru_high_purity", name = "高纯度神秘药物",
+            category = "drug", source = "aru vending machine", remainingMonths = 3,
+            trainingGrowthModifier = 1.8,
+            trainingEnergyCostMultiplier = 0.55,
+            preventDietFatGain = true,
+        })
+        if enhancement.mysteryDrugUses >= 2 then
+            enhancement.bodyStartsAccounting = true
+        end
     end
     return {
         ok = true,
