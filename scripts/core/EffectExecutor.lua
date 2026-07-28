@@ -1,11 +1,20 @@
 local UnifiedState = require("core.UnifiedState")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local CareerMajorEventService = require("simulation.CareerMajorEventService")
 
 local EffectExecutor = {}
 
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
+end
+
+local function AppendSelectedResult(ledger, text)
+    if not ledger or not text then return end
+    ledger.selectedResultText = ledger.selectedResultText or {}
+    if type(ledger.selectedResultText) == "table" then
+        table.insert(ledger.selectedResultText, text)
+    end
 end
 
 function EffectExecutor.AddFact(ledger, fact, amount)
@@ -70,6 +79,41 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
             or (state.time and (state.time.absoluteMonth or state.time.month) or 1)
     elseif effect.type == "ADD_ACTIVE_BUFF" then
         ActiveBuffSystem.Add(state, ledger, effect.value)
+    elseif effect.type == "ADD_CAREER_TAG" then
+        CareerMajorEventService.AddTag(state, effect.value)
+    elseif effect.type == "ADD_CAREER_MODIFIER" then
+        CareerMajorEventService.AddModifier(state, effect.value)
+    elseif effect.type == "ADJUST_MONTHLY_INCOME" then
+        CareerMajorEventService.AdjustMonthlyIncome(state, effect.value)
+    elseif effect.type == "CHANGE_CAREER" then
+        CareerMajorEventService.ChangeCareer(state, effect.value)
+    elseif effect.type == "ENTER_UNEMPLOYMENT" then
+        CareerMajorEventService.EnterUnemployment(state)
+    elseif effect.type == "ROLL_UNEMPLOYMENT" then
+        if math.random(1, 100) <= (effect.chancePercent or 50) then
+            if CareerMajorEventService.EnterUnemployment(state) then
+                AppendSelectedResult(ledger, "公司替你完成了决定：进入失业状态。")
+            end
+        else
+            AppendSelectedResult(ledger, "这次岗位暂时留下了你。")
+        end
+    elseif effect.type == "ADD_MONEY" then
+        state.economy = state.economy or {
+            balance = 0, totalEarned = 0, totalSpent = 0,
+            ownedItems = {}, purchaseHistory = {}, incomeSettlements = {},
+        }
+        local delta = effect.value or 0
+        state.economy.balance = math.max(0, (state.economy.balance or 0) + delta)
+        if delta >= 0 then
+            state.economy.totalEarned = (state.economy.totalEarned or 0) + delta
+        else
+            state.economy.totalSpent = (state.economy.totalSpent or 0) - delta
+        end
+        ledger.moneyChanges = ledger.moneyChanges or {}
+        table.insert(ledger.moneyChanges, {
+            sourceId = sourceId or "career_major", delta = delta,
+            balance = state.economy.balance,
+        })
     elseif effect.type == "STATE_DELTA" or effect.type == "ABNORMAL_PART" then
         UnifiedState.ApplyEffects(state, ledger, sourceId or "unknown", { effect })
     end

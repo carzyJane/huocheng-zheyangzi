@@ -386,13 +386,14 @@ function StudentCareerSystem.TransitionToOccupation(state, occupationId, special
     }
 end
 
-function StudentCareerSystem.EnterUnemployment(state)
+local function StartUnemployment(state, transitionType)
     StudentCareerSystem.Ensure(state)
     local unemployment = state.unemploymentState
-    if not CanTriggerJobLoss(state) or unemployment.hasTriggered or unemployment.isResolved
-        or unemployment.pendingForcedEvent ~= "job_loss" then return nil end
+    if not CanTriggerJobLoss(state) or unemployment.isUnemployed
+        or state.employmentStatus == "unemployed" then return nil end
     unemployment.previousOccupation = state.occupation
     unemployment.hasTriggered = true
+    unemployment.isResolved = false
     unemployment.isUnemployed = true
     unemployment.monthsUnemployed = 0
     unemployment.pendingForcedEvent = nil
@@ -403,7 +404,7 @@ function StudentCareerSystem.EnterUnemployment(state)
     table.insert(state.careerHistory, {
         type = "job_loss",
         occupation = state.occupation,
-        transitionType = "social_job_loss",
+        transitionType = transitionType or "social_job_loss",
         gameYear = state.time.year,
         gameMonth = state.time.month,
     })
@@ -414,6 +415,18 @@ function StudentCareerSystem.EnterUnemployment(state)
             "未来 12 个月收入为 0。身体获得了一点没有工资的恢复时间。",
         },
     }
+end
+
+function StudentCareerSystem.EnterUnemployment(state)
+    StudentCareerSystem.Ensure(state)
+    local unemployment = state.unemploymentState
+    if unemployment.hasTriggered or unemployment.isResolved
+        or unemployment.pendingForcedEvent ~= "job_loss" then return nil end
+    return StartUnemployment(state, "social_job_loss")
+end
+
+function StudentCareerSystem.ForceEnterUnemployment(state, transitionType)
+    return StartUnemployment(state, transitionType or "career_major_job_loss")
 end
 
 function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)

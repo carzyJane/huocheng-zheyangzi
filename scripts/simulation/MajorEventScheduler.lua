@@ -79,6 +79,14 @@ function MajorEventScheduler.PendingIds(state)
     return result
 end
 
+function MajorEventScheduler.CancelPending(state, eventId)
+    if not eventId then return false end
+    local pending = Ensure(state).pending
+    if not pending[eventId] then return false end
+    pending[eventId] = nil
+    return true
+end
+
 function MajorEventScheduler.QueueCandidates(state, candidates)
     for _, event in ipairs(candidates or {}) do QueueCandidate(state, event) end
 end

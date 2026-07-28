@@ -2,6 +2,7 @@ local EconomyData = require("data.EconomyData")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local CareerMajorEventService = require("simulation.CareerMajorEventService")
 
 local EconomySystem = {}
 
@@ -104,16 +105,24 @@ function EconomySystem.Spend(state, ledger, amount, sourceId)
 end
 
 function EconomySystem.MonthlyIncomeFor(state)
+    local amount
     if state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
-        return 0
+        amount = 0
+    elseif state.incomeMode == "post_unemployment_fixed" then
+        amount = state.fixedMonthlyIncome or 50
+    elseif state.incomeMode == "career_major_fixed" then
+        amount = math.max(0, state.fixedMonthlyIncome or 0)
+    else
+        local category = state.identity and state.identity.category or state.occupation or "student"
+        if category == "student" then
+            amount = EconomyData.MonthlyIncome.student or 20
+        elseif state.incomeMode == "post_student_random" then
+            amount = math.random(50, 150)
+        else
+            amount = EconomyData.MonthlyIncome[category] or 100
+        end
     end
-    if state.incomeMode == "post_unemployment_fixed" then
-        return state.fixedMonthlyIncome or 50
-    end
-    local category = state.identity and state.identity.category or state.occupation or "student"
-    if category == "student" then return EconomyData.MonthlyIncome.student or 20 end
-    if state.incomeMode == "post_student_random" then return math.random(50, 150) end
-    return EconomyData.MonthlyIncome[category] or 100
+    return math.max(0, math.floor(amount * CareerMajorEventService.IncomeMultiplier(state) + 0.5))
 end
 
 function EconomySystem.MonthlyIncomeText(state, amount)

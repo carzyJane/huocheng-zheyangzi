@@ -29,6 +29,8 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local CareerMajorEventData = require("data.CareerMajorEventData")
+local CareerMajorEventService = require("simulation.CareerMajorEventService")
 
 local StateConsistency = {}
 
@@ -1516,6 +1518,127 @@ function StateConsistency.Run()
         "a deferrable major event must survive a month occupied by a forced event")
     assert(not MajorEventScheduler.IsPending(forcedMonthState, "body_snapshot_during_forced"),
         "body snapshots must be recalculated instead of remaining as stale pending events")
+
+    assert(#CareerMajorEventData.Events == 45,
+        "career major event V1 must contain five events for each of its nine job pools")
+    for _, jobKey in ipairs({
+        "high_school_student", "graduate_academic", "technical_role",
+        "administrative_role", "medical_care", "education_role",
+        "delivery_rider", "caregiver_child", "freelancer",
+    }) do
+        assert(#CareerMajorEventData.ForJob(jobKey) == 5,
+            "each supported job detail must expose exactly five career major events: " .. jobKey)
+    end
+    local careerMajorChoiceIds = {}
+    for _, event in ipairs(CareerMajorEventData.Events) do
+        assert(#(event.choices or {}) == 4,
+            "each career major event must expose exactly four choices: " .. event.id)
+        for _, choice in ipairs(event.choices) do
+            assert(not careerMajorChoiceIds[choice.id],
+                "career major choice IDs must be globally unique: " .. choice.id)
+            careerMajorChoiceIds[choice.id] = true
+        end
+    end
+    assert(#CareerMajorEventData.ForJob("undergraduate_student") == 0,
+        "undergraduates must not silently borrow graduate major events")
+
+    local careerMajorState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "student", specializationId = "high_school_student" }
+    )
+    local careerProgress = CareerMajorEventService.Ensure(careerMajorState)
+    careerProgress.monthsInCurrentJob = 6
+    careerProgress.eligibleCheckCount = 3
+    local selectedCareerMajor = CareerMajorEventService.SelectCandidate(careerMajorState)
+    assert(selectedCareerMajor and selectedCareerMajor.id == "HS-M01",
+        "the fourth eligible check must guarantee the only available high-school milestone")
+    assert(CareerMajorEventService.SelectCandidate(careerMajorState).id == selectedCareerMajor.id,
+        "a reserved career major event must not reroll during repeated month rendering")
+    CareerMajorEventService.ResolveEvent(careerMajorState, selectedCareerMajor)
+    careerMajorState.time.absoluteMonth = 12
+    careerMajorState.time.month = 12
+    assert(CareerMajorEventService.SelectCandidate(careerMajorState) == nil,
+        "career major events must remain locked during the twelve-month cooldown")
+    careerMajorState.time.absoluteMonth = 13
+    careerMajorState.time.month = 1
+    careerProgress.monthsInCurrentJob = 18
+    careerProgress.eligibleCheckCount = 3
+    assert(CareerMajorEventService.SelectCandidate(careerMajorState),
+        "career major events must become eligible again after twelve full months")
+
+    local reservedBeforeCareerChange = careerProgress.reservedEventId
+    careerMajorState.identity.category = "office_worker"
+    careerMajorState.identity.subtype = "technical_role"
+    local changedCareerProgress = CareerMajorEventService.Ensure(careerMajorState)
+    assert(changedCareerProgress.currentJobKey == "technical_role"
+        and changedCareerProgress.monthsInCurrentJob == 0
+        and changedCareerProgress.reservedEventId == nil,
+        "changing job detail must reset tenure and discard the old reserved career event")
+    assert(not reservedBeforeCareerChange
+            or not MajorEventScheduler.IsPending(careerMajorState, reservedBeforeCareerChange),
+        "a career change must remove stale major events from the shared scheduler")
+
+    local modifierLedger = { year = 2, month = 1 }
+    CareerMajorEventService.AddModifier(careerMajorState, {
+        id = "career_major_test_modifier",
+        remainingMonths = 2,
+        trainingVisitDelta = -2,
+        trainingGainMultiplier = 0.8,
+        incomeMultiplier = 0.5,
+    })
+    CareerMajorEventService.ApplyModifiers(careerMajorState, modifierLedger)
+    CareerMajorEventService.ApplyModifiers(careerMajorState, modifierLedger)
+    assert(modifierLedger.trainingSessionDelta == -2
+        and modifierLedger.trainingGrowthModifier == 0.8,
+        "career modifiers must apply once per ledger instead of stacking during rerendering")
+    assert(CareerMajorEventService.IncomeMultiplier(careerMajorState) == 0.5,
+        "active career modifiers must affect monthly income")
+    CareerMajorEventService.CompleteSettledMonth(careerMajorState, modifierLedger)
+    CareerMajorEventService.CompleteSettledMonth(careerMajorState, { year = 2, month = 2 })
+    assert(CareerMajorEventService.IncomeMultiplier(careerMajorState) == 1,
+        "career modifiers must disappear after their configured month count")
+
+    local graduateCareerState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "student", specializationId = "graduate_student" }
+    )
+    assert(CareerMajorEventService.ChangeCareer(graduateCareerState, "office_technical")
+        and graduateCareerState.occupation == "office_worker"
+        and graduateCareerState.enteredWorkforceFromStudent
+        and graduateCareerState.socialWork.enabled
+        and graduateCareerState.socialWork.firstOccupationAfterStudent == "office_worker",
+        "career-major graduation choices must initialize the existing social-career timeline")
+
+    local careerLayoffState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    assert(CareerMajorEventService.EnterUnemployment(careerLayoffState)
+        and careerLayoffState.employmentStatus == "unemployed"
+        and careerLayoffState.unemploymentState.isUnemployed
+        and careerLayoffState.unemploymentState.monthsUnemployed == 0,
+        "career-major layoffs must enter the shared twelve-month unemployment flow")
+    assert(not CareerMajorEventService.EnterUnemployment(careerLayoffState),
+        "an already unemployed player must not re-enter unemployment")
+    local exemptCareerLayoffState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "freelancer" }
+    )
+    assert(not CareerMajorEventService.EnterUnemployment(exemptCareerLayoffState)
+        and exemptCareerLayoffState.employmentStatus == "employed",
+        "career-major effects must preserve the freelancer and caregiver layoff exemption")
+
+    local earlyMedicalState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "public_institution", specializationId = "medical_care" }
+    )
+    earlyMedicalState.activeAnomalies.waist = { part = "腰部", level = 2 }
+    local medicalProgress = CareerMajorEventService.Ensure(earlyMedicalState)
+    medicalProgress.monthsInCurrentJob = 2
+    medicalProgress.eligibleCheckCount = 3
+    local earlyMedicalEvent = CareerMajorEventService.SelectCandidate(earlyMedicalState)
+    assert(earlyMedicalEvent and earlyMedicalEvent.id == "MED-M05",
+        "the lower-intensity healthcare post must unlock early for a waist or lower-body anomaly")
     local forcedMonthSelected = MajorEventScheduler.Select(forcedMonthState, {
         { id = "career_waiting_behind_forced", category = "CAREER", canDefer = true },
     })
