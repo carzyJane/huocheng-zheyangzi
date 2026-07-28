@@ -57,6 +57,7 @@ local function Event(id, title, body, choices, options)
         repeatable = options.repeatable,
         relationshipNode = options.relationshipNode == true,
         relationshipNodeText = options.relationshipNodeText,
+        openingCandidate = options.openingCandidate == true,
         awarenessReveals = options.awarenessReveals,
         choices = choices,
     }
@@ -73,6 +74,7 @@ local Events = {
             { type = "ADD_NPC_COUNTER", npcId = NPC_ID, key = "leviization", value = 1 },
         }),
     }, { type = "INTRO", priority = 200, earliestMonth = 1, expireMonth = 2400, occupiesMajorSlot = false,
+        openingCandidate = true,
         conditions = { introCompleted = false } }),
 
     Event("levi_vest", "《他推过一百二》", [[有人随口问莱维：“你卧推多少？”
@@ -495,6 +497,11 @@ end
 
 local LinWenEventData = require("data.LinWenEventData")
 for _, event in ipairs(LinWenEventData.Events) do
+    table.insert(Events, event)
+end
+
+local ZhouKaidanEventData = require("data.ZhouKaidanEventData")
+for _, event in ipairs(ZhouKaidanEventData.Events) do
     table.insert(Events, event)
 end
 

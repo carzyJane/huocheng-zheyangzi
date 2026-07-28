@@ -1385,13 +1385,60 @@ function StateConsistency.Run()
     assert(NpcRelationshipService.GetState(loverDrugState, "kun_kun").currentState
         :find("你挺好看", 1, true),
         "Kun Kun's lover route must use its dedicated shared-drug text")
+
+    local zhou = NpcData.Get("zhou_kai_dan")
+    assert(zhou and zhou.gender == "male"
+        and zhou.identity == "健身房私人教练"
+        and zhou.romanceAvailable == true and zhou.friendshipAvailable == true
+        and zhou.homeLocations[1] == "gym"
+        and zhou.personalityTags[1] == "私人教练",
+        "Zhou Kaidan must be a fully configured gym coach with friend and lover routes")
+    local zhouEventCount = 0
+    for eventId in pairs(leviEvents) do
+        if eventId:match("^zhou_") then zhouEventCount = zhouEventCount + 1 end
+    end
+    assert(zhouEventCount >= 19 and leviEvents.zhou_intro.openingCandidate == true,
+        "Zhou Kaidan must include his full story arc and participate in the opening draw")
+    local zhouRoute = leviEvents.zhou_relationship_route
+    assert(zhouRoute and zhouRoute.relationshipNode == true
+        and zhouRoute.choices[1].relationshipRoute == "friend"
+        and zhouRoute.choices[2].relationshipRoute == "lover",
+        "Zhou Kaidan must expose the shared best-friend and lover routing UI")
+    assert(leviEvents.zhou_career_upgrade.type == "FINAL"
+        and leviEvents.zhou_new_feed.occupiesMajorSlot == false
+        and leviEvents.zhou_new_feed.ignoreLocationAvailability == true,
+        "Zhou Kaidan must leave the old gym while keeping lightweight remote follow-ups")
+
+    local regularOpeningState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "public_institution", specializationId = "medical_care" }
+    )
+    local regularOpening = NpcEventService.SelectMonthlyEvent(regularOpeningState, "gym")
+    assert(regularOpening and (regularOpening.id == "levi_intro"
+            or regularOpening.id == "zhou_intro"),
+        "a non-office player's first NPC must be randomly selected from Levi and Zhou Kaidan")
+    local repeatedRegularOpening = NpcEventService.SelectMonthlyEvent(regularOpeningState, "gym")
+    assert(repeatedRegularOpening and repeatedRegularOpening.id == regularOpening.id,
+        "the opening NPC draw must remain stable when the same month is rendered again")
+
     local officeLuSiState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "office_worker", specializationId = "technical_role" }
     )
-    local officeLuSiIntro = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
-    assert(officeLuSiIntro and officeLuSiIntro.id == "lusi_office_intro",
-        "office workers must receive Lu Si's coworker introduction")
+    local officeOpening = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
+    local officeOpeningIds = {
+        lusi_office_intro = true, levi_intro = true, zhou_intro = true,
+    }
+    assert(officeOpening and officeOpeningIds[officeOpening.id] == true,
+        "an office player's first NPC must be selected from Lu Si, Levi, and Zhou Kaidan")
+    assert(NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym").id == officeOpening.id,
+        "an office opening draw must not reroll during repeated rendering")
+
+    officeLuSiState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    local officeLuSiIntro = NpcEventService.Get("lusi_office_intro")
     EffectExecutor.ApplyAll(
         officeLuSiIntro.choices[1].effects,
         officeLuSiState,
@@ -1436,7 +1483,8 @@ function StateConsistency.Run()
     officeLuSiState.time.absoluteMonth = 5
     officeLuSiState.time.month = 5
     local officeFifthNpcEvent = NpcEventService.SelectMonthlyEvent(officeLuSiState, "gym")
-    assert(officeFifthNpcEvent and officeFifthNpcEvent.id == "levi_intro",
+    assert(officeFifthNpcEvent and (officeFifthNpcEvent.id == "levi_intro"
+            or officeFifthNpcEvent.id == "zhou_intro"),
         "an unrelated NPC introduction must trigger by its eligible-month pity limit")
 
     local schedulerState = {

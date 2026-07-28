@@ -258,9 +258,17 @@ local function SelectIntroductionEvent(state, locationId)
 
     local introducedCount = IntroducedNpcCount(state)
     if introducedCount == 0 then
-        schedule.pendingIntroEventId = available[1].id
-        available[1].schedulerPriorityAdjustment = 40
-        return available[1]
+        local openingCandidates = {}
+        for _, event in ipairs(available) do
+            if event.openingCandidate == true then
+                table.insert(openingCandidates, event)
+            end
+        end
+        if #openingCandidates == 0 then return nil end
+        local selected = openingCandidates[math.random(1, #openingCandidates)]
+        schedule.pendingIntroEventId = selected.id
+        selected.schedulerPriorityAdjustment = 40
+        return selected
     end
     for _, event in ipairs(available) do
         if IsLinkedIntroduction(state, event) then

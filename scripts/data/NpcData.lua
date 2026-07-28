@@ -5,13 +5,6 @@ NpcData.Order = {
     "zhou_kai_dan",
 }
 
-local GENERIC_STAGES = {
-    { id = "FAMILIAR_FACE", minTrust = -100, label = "眼熟" },
-    { id = "ACQUAINTED", minTrust = 25, minInteractions = 2, label = "熟悉" },
-    { id = "TRUSTED", minTrust = 55, minInteractions = 4, label = "信任" },
-    { id = "BEST_FRIEND", minTrust = 100, minInteractions = 6, label = "挚友" },
-}
-
 NpcData.Npcs = {
     kun_kun = {
         id = "kun_kun", name = "昆坤", number = "NPC-002", avatarText = "昆",
@@ -182,9 +175,32 @@ NpcData.Npcs = {
     },
     zhou_kai_dan = {
         id = "zhou_kai_dan", name = "周开单", number = "NPC-005", avatarText = "周",
-        identity = "健身房销售", subtitle = "私教销售", schedule = "尚未登记",
-        description = "资料尚未完整归档。", defaultStateText = "最近没有新的观察记录。",
-        homeLocations = {}, relationshipStages = GENERIC_STAGES,
+        gender = "male", genderLabel = "男",
+        identity = "健身房私人教练", subtitle = "最佳角度、续费雷达、过期腹肌",
+        schedule = "长期驻守自由力量区、前台与体验课之间",
+        description = "曾经认真训练，如今忙着体验课、续费和替所有人寻找最佳角度。教别人处理身体，自己的身体却停在三年前的宣传照里。",
+        shortDescription = "能替所有人找到最佳角度，却很多年没有正面看过自己。",
+        defaultStateText = "正在问一个刚碰到哑铃的人，是想减脂还是塑形。",
+        unknownDescription = "一名会在你碰到哑铃前先判断你需要买几节课的教练。",
+        category = "gym", relationshipType = "unlocked",
+        romanceAvailable = true, friendshipAvailable = true,
+        personalityTags = { "私人教练", "最佳角度", "续费雷达", "过期腹肌", "减脂塑形" },
+        catchphrases = { "你先别乱练。", "你整体条件很好。", "再减三公斤，完全不一样。", "最近练得怎么样？" },
+        profileFields = {
+            publicIdentity = { value = "健身房私人教练", requiredAwareness = "INTRODUCED" },
+            schedule = { value = "自由力量区 / 前台 / 体验课", requiredAwareness = "FAMILIAR" },
+            trainingIdentity = { value = "三年前状态很好，现在带课就是训练", requiredAwareness = "TRUSTED" },
+            record = { value = "旧深蹲纪录 160kg（本人说法）", requiredAwareness = "CLOSE" },
+        },
+        homeLocations = { "gym", "commercial_gym" },
+        relationshipStages = {
+            { id = "STRANGER", minTrust = -100, label = "陌生人" },
+            { id = "ACQUAINTED", minTrust = 15, minInteractions = 3, label = "潜在会员" },
+            { id = "FAMILIAR", minTrust = 35, minInteractions = 7, label = "熟悉的人" },
+            { id = "CLOSE", minTrust = 55, minInteractions = 11, label = "不开单的人" },
+            { id = "LOVER", minTrust = 70, requiredRelationshipResult = "LOVER", label = "恋人" },
+            { id = "BEST_FRIEND", minTrust = 70, requiredRelationshipResult = "BEST_FRIEND", label = "挚友" },
+        },
         eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
         endingComments = {
             { id = "zhou_card", text = "我早说过，年卡不是复活币。{subject}不听。", weight = 10 },

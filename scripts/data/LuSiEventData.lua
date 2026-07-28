@@ -58,6 +58,7 @@ local function Event(id, title, body, choices, options)
         awarenessReveals = options.awarenessReveals,
         relationshipNode = options.relationshipNode == true,
         relationshipNodeText = options.relationshipNodeText,
+        openingCandidate = options.openingCandidate == true,
         repeatable = options.repeatable,
         choices = choices,
     }
@@ -78,6 +79,7 @@ local Events = {
         Choice("lusi_intro_bad_project", "那个项目确实做得挺烂", "“不是挺烂。产品是肛门。”", 8),
         Choice("lusi_intro_forget", "假装不认识她", "“明天开会我会提醒大家，你出现了轻度失忆。”", -4),
     }, { type = "INTRO", priority = 210, earliestMonth = 1, expireMonth = 8,
+        openingCandidate = true,
         occupiesMajorSlot = false, storyStage = 1,
         conditions = { introCompleted = false, requiredIdentityCategories = { "office_worker" } } }),
 
