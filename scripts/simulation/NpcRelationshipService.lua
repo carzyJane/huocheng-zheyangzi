@@ -532,6 +532,32 @@ function NpcRelationshipService.RetireReplacedPartner(state, npcId, newPartnerNa
     return message
 end
 
+function NpcRelationshipService.RetireLifeEventPartner(state, npcId, reason)
+    local npc = NpcData.Get(npcId)
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npc or not npcState or npcState.relationshipResult ~= "LOVER" then return nil end
+    local pronoun = npc.gender == "female" and "她" or "他"
+    local message = pronoun .. "没有再出现在你熟悉的生活路线里。"
+        .. "你们曾经认真靠近过，后来只剩下双方都不再经过的那几条路。"
+    if reason then message = message .. "记录原因：" .. reason .. "。" end
+    npcState.relationshipResult = "FORMER_LOVER"
+    npcState.permanentlyGone = true
+    npcState.temporarilyUnavailable = false
+    npcState.unavailableUntilMonth = nil
+    npcState.currentLocationIds = {}
+    npcState.pendingEvents = {}
+    npcState.currentState = message
+    npcState.revealedFlags.life_event_relationship_ended = true
+    NpcRelationshipService.AddSharedExperience(state, npcId, {
+        id = "relationship_ended_by_life_event",
+        type = "RELATIONSHIP",
+        text = "你们的关系在生活变化中结束。" .. npc.name .. "从此避开了你的日常路线。",
+    })
+    NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+    print("[NpcRelationship] life-event former lover permanently gone: " .. tostring(npcId))
+    return message
+end
+
 function NpcRelationshipService.IsRelevant(state, npcId)
     local npcState = state.npcStates and state.npcStates[npcId]
         or state.npcRelations and state.npcRelations[npcId]
@@ -565,6 +591,7 @@ NpcRelationshipService.changeAffinity = NpcRelationshipService.ChangeAffinity
 NpcRelationshipService.addCounter = NpcRelationshipService.AddCounter
 NpcRelationshipService.addSharedExperience = NpcRelationshipService.AddSharedExperience
 NpcRelationshipService.retireReplacedPartner = NpcRelationshipService.RetireReplacedPartner
+NpcRelationshipService.retireLifeEventPartner = NpcRelationshipService.RetireLifeEventPartner
 NpcRelationshipService.refreshRelationshipStage = NpcRelationshipService.RefreshRelationshipStage
 NpcRelationshipService.setNpcCurrentState = NpcRelationshipService.SetCurrentState
 NpcRelationshipService.markEventCompleted = NpcRelationshipService.MarkEventCompleted

@@ -17,6 +17,7 @@ local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
+local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 
 local MonthEngine = {}
 
@@ -107,7 +108,11 @@ local function CopyEvent(event)
         relationshipNodeText = event.relationshipNodeText,
         awarenessReveals = event.awarenessReveals,
         isCareerMajorEvent = event.isCareerMajorEvent,
+        isLifeStatusMajorEvent = event.isLifeStatusMajorEvent,
         jobKey = event.jobKey,
+        dimension = event.dimension,
+        requiredStatus = event.requiredStatus,
+        minStatusMonths = event.minStatusMonths,
         extraTrigger = event.extraTrigger,
         earlyExtraTrigger = event.earlyExtraTrigger,
     }
@@ -505,6 +510,8 @@ function MonthEngine.PrepareMonth(state, options)
     local hasExtremeRisk = risks.health or risks.energy or risks.stress or risks.seriousInjury
     local careerMajorCandidate = (options.debugPreview or hasExtremeRisk)
         and nil or CareerMajorEventService.SelectCandidate(state)
+    local lifeMajorCandidate = (options.debugPreview or hasExtremeRisk)
+        and nil or LifeStatusMajorEventService.SelectCandidate(state)
     if not options.debugPreview and not hasExtremeRisk then ApplyMonthlyWorkStress(state, ledger) end
     local current = UnifiedState.Ensure(state)
     ledger.context.sleepQuality = current.energy
@@ -528,6 +535,7 @@ function MonthEngine.PrepareMonth(state, options)
     if not forcedEvent and not comboEvent then
         local candidates = ResponseEventCandidates(state, ledger)
         if careerMajorCandidate then table.insert(candidates, CopyEvent(careerMajorCandidate)) end
+        if lifeMajorCandidate then table.insert(candidates, CopyEvent(lifeMajorCandidate)) end
         if not options.debugPreview and hasGymVisitOpportunity then
             local npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
             if npcEvent then table.insert(candidates, CopyEvent(npcEvent)) end
@@ -1196,9 +1204,14 @@ function MonthEngine.ResolveMonth(state, choiceId)
             return false
         end
         if selected.cost and selected.cost > 0 then
-            local costSource = ledger.responseEvent.source == "career"
-                and ("career_major_cost:" .. selected.id)
-                or ("health_location_cost:hospital:forced_event:" .. selected.id)
+            local costSource
+            if ledger.responseEvent.source == "career" then
+                costSource = "career_major_cost:" .. selected.id
+            elseif ledger.responseEvent.source == "life" then
+                costSource = "life_major_cost:" .. selected.id
+            else
+                costSource = "health_location_cost:hospital:forced_event:" .. selected.id
+            end
             if not EconomySystem.Spend(
                 state,
                 ledger,
@@ -1274,6 +1287,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         MajorEventScheduler.MarkResolved(state, ledger.responseEvent)
         CareerMajorEventService.ResolveEvent(state, ledger.responseEvent)
+        LifeStatusMajorEventService.ResolveEvent(state, ledger.responseEvent)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         local conditionTags = {}
@@ -1362,6 +1376,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     EconomySystem.CreditMonthlyIncome(state, ledger)
     StudentCareerSystem.CompleteSettledMonth(state, ledger)
     CareerMajorEventService.CompleteSettledMonth(state, ledger)
+    LifeStatusMajorEventService.CompleteSettledMonth(state, ledger)
     ledger.directResult = GenerateDirectResult(ledger)
 
     ledger.aftermath = SelectAftermath(state, ledger)

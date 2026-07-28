@@ -2,6 +2,7 @@ local UnifiedState = require("core.UnifiedState")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
+local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 
 local EffectExecutor = {}
 
@@ -81,6 +82,12 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         ActiveBuffSystem.Add(state, ledger, effect.value)
     elseif effect.type == "ADD_CAREER_TAG" then
         CareerMajorEventService.AddTag(state, effect.value)
+    elseif effect.type == "ADD_LIFE_MAJOR_TAG" then
+        LifeStatusMajorEventService.AddTag(state, effect.value)
+    elseif effect.type == "CHANGE_LIFE_STATUS" then
+        LifeStatusMajorEventService.ChangeStatus(state, effect.dimension, effect.value)
+    elseif effect.type == "QUEUE_LIFE_FOLLOWUP" then
+        LifeStatusMajorEventService.QueueFollowup(state, effect.value)
     elseif effect.type == "ADD_CAREER_MODIFIER" then
         CareerMajorEventService.AddModifier(state, effect.value)
     elseif effect.type == "ADJUST_MONTHLY_INCOME" then

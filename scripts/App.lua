@@ -16,6 +16,7 @@ local DebugTestSystem = require("simulation.DebugTestSystem")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 
 local App = {}
 
@@ -718,6 +719,7 @@ function App.Start()
         OccupationalConditionSystem.EnsureAll(state_)
         StudentCareerSystem.Ensure(state_)
         SyncNpcPartnerLifeBackground()
+        LifeStatusMajorEventService.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end

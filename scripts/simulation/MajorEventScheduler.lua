@@ -1,5 +1,7 @@
 local MajorEventScheduler = {}
 
+local MIN_WORLD_STATUS_MAJOR_GAP = 2
+
 local SOURCE_DEFAULT_PRIORITY = {
     npc = 60,
     life = 55,
@@ -154,10 +156,20 @@ function MajorEventScheduler.MarkResolved(state, event)
         source = EventSource(event),
         month = CurrentMonth(state),
     }
+    if event.isCareerMajorEvent or event.isLifeStatusMajorEvent then
+        schedule.lastWorldStatusMajorMonth = CurrentMonth(state)
+    end
+end
+
+function MajorEventScheduler.WorldStatusMajorReady(state)
+    local lastMonth = Ensure(state).lastWorldStatusMajorMonth
+    return not lastMonth or CurrentMonth(state) - lastMonth >= MIN_WORLD_STATUS_MAJOR_GAP
 end
 
 function MajorEventScheduler.EventSource(event)
     return EventSource(event)
 end
+
+MajorEventScheduler.MinWorldStatusMajorGap = MIN_WORLD_STATUS_MAJOR_GAP
 
 return MajorEventScheduler

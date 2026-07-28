@@ -130,6 +130,7 @@ function CareerMajorEventService.SelectCandidate(state)
     if state.employmentStatus == "unemployed" then return nil end
     local progress = CareerMajorEventService.Ensure(state)
     if not progress.currentJobKey then return nil end
+    if not MajorEventScheduler.WorldStatusMajorReady(state) then return nil end
     if progress.reservedEventId then
         local reserved = CareerMajorEventData.Get(progress.reservedEventId)
         if reserved and Eligible(state, progress, reserved) then return reserved end

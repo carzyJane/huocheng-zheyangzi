@@ -31,6 +31,8 @@ local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local CareerMajorEventData = require("data.CareerMajorEventData")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
+local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
+local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 
 local StateConsistency = {}
 
@@ -1541,6 +1543,107 @@ function StateConsistency.Run()
     end
     assert(#CareerMajorEventData.ForJob("undergraduate_student") == 0,
         "undergraduates must not silently borrow graduate major events")
+
+    assert(#LifeStatusMajorEventData.Events == 65,
+        "life-status major event V1 must contain five events for each of its thirteen pools")
+    local lifeStatusPools = {
+        relationship = { "single", "dating", "married", "divorced" },
+        residence = { "alone", "with_partner", "with_parents", "shared" },
+        care = { "none", "children", "elder" },
+        pet = { "none", "has_pet" },
+    }
+    local lifeChoiceIds = {}
+    for dimension, statuses in pairs(lifeStatusPools) do
+        for _, status in ipairs(statuses) do
+            assert(#LifeStatusMajorEventData.ForStatus(dimension, status) == 5,
+                "each life-status pool must expose exactly five events: "
+                    .. dimension .. ":" .. status)
+        end
+    end
+    for _, event in ipairs(LifeStatusMajorEventData.Events) do
+        assert(#(event.choices or {}) == 4,
+            "each life-status major event must expose exactly four choices: " .. event.id)
+        assert(event.priority == 42 and event.source == "life"
+            and event.isLifeStatusMajorEvent == true,
+            "life-status major events must use the shared major-event contract")
+        for _, choice in ipairs(event.choices) do
+            assert(not lifeChoiceIds[choice.id],
+                "life-status major choice IDs must be globally unique: " .. choice.id)
+            lifeChoiceIds[choice.id] = true
+        end
+    end
+
+    local lifeMajorState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    lifeMajorState.lifeBackground = {
+        relationship = "single", residence = "alone", care = "none", pet = "none",
+    }
+    lifeMajorState.lifeTags = LifeBackgroundData.Tags(lifeMajorState.lifeBackground)
+    lifeMajorState.time.absoluteMonth = 7
+    lifeMajorState.time.month = 7
+    local lifeProgress = LifeStatusMajorEventService.Ensure(lifeMajorState)
+    for _, dimension in ipairs({ "relationship", "residence", "care", "pet" }) do
+        lifeProgress.dimensions[dimension].monthsInStatus = 6
+    end
+    lifeProgress.eligibleCheckCount = 3
+    local selectedLifeMajor = LifeStatusMajorEventService.SelectCandidate(lifeMajorState)
+    assert(selectedLifeMajor and selectedLifeMajor.isLifeStatusMajorEvent,
+        "the fourth eligible life-status check must guarantee one current-status milestone")
+    assert(LifeStatusMajorEventService.SelectCandidate(lifeMajorState).id == selectedLifeMajor.id,
+        "a reserved life-status major event must not reroll during repeated rendering")
+    local reservedLifeEventId = selectedLifeMajor.id
+    lifeMajorState.lifeBackground[selectedLifeMajor.dimension] = selectedLifeMajor.dimension == "pet"
+        and "has_pet" or (selectedLifeMajor.dimension == "care" and "children"
+            or (selectedLifeMajor.dimension == "residence" and "shared" or "dating"))
+    LifeStatusMajorEventService.Ensure(lifeMajorState)
+    assert(lifeProgress.reservedEventId == nil
+        and not MajorEventScheduler.IsPending(lifeMajorState, reservedLifeEventId),
+        "changing a life status must cancel a now-ineligible reserved event")
+
+    lifeMajorState.lifeBackground = {
+        relationship = "single", residence = "alone", care = "none", pet = "none",
+    }
+    LifeStatusMajorEventService.Ensure(lifeMajorState)
+    for _, dimension in ipairs({ "relationship", "residence", "care", "pet" }) do
+        lifeProgress.dimensions[dimension].monthsInStatus = 36
+    end
+    lifeProgress.eligibleCheckCount = 3
+    selectedLifeMajor = LifeStatusMajorEventService.SelectCandidate(lifeMajorState)
+    assert(selectedLifeMajor,
+        "a life-status candidate must remain available after an unrelated status-pool reset")
+    LifeStatusMajorEventService.ResolveEvent(lifeMajorState, selectedLifeMajor)
+    MajorEventScheduler.MarkResolved(lifeMajorState, selectedLifeMajor)
+    lifeMajorState.time.absoluteMonth = 8
+    lifeMajorState.time.month = 8
+    assert(LifeStatusMajorEventService.SelectCandidate(lifeMajorState) == nil,
+        "career and life major events must leave the following month as a breathing month")
+    lifeMajorState.time.absoluteMonth = 19
+    lifeMajorState.time.month = 7
+    lifeProgress.eligibleCheckCount = 3
+    assert(LifeStatusMajorEventService.SelectCandidate(lifeMajorState),
+        "life-status events must become globally eligible after twelve full months")
+
+    local npcPartnerState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    local leviPartner = NpcRelationshipService.EnsureState(npcPartnerState, "levi")
+    leviPartner.introCompleted = true
+    leviPartner.relationshipResult = "LOVER"
+    LifeBackgroundData.SetNpcPartner(npcPartnerState, "levi", "莱维")
+    assert(LifeStatusMajorEventService.ChangeStatus(
+        npcPartnerState, "relationship", "married"
+    ) and npcPartnerState.lifeBackground.partnerNpcId == "levi"
+        and LifeBackgroundData.RelationshipLabel(npcPartnerState.lifeBackground) == "与莱维已婚",
+        "marrying through a life event must preserve and name the current NPC partner")
+    assert(LifeStatusMajorEventService.ChangeStatus(
+        npcPartnerState, "relationship", "single"
+    ) and npcPartnerState.lifeBackground.partnerNpcId == nil
+        and leviPartner.relationshipResult == "FORMER_LOVER"
+        and leviPartner.permanentlyGone == true,
+        "ending an NPC relationship through a life event must retire that NPC permanently")
 
     local careerMajorState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },

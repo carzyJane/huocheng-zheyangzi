@@ -121,9 +121,12 @@ end
 
 function LifeBackgroundData.RelationshipLabel(background)
     if not background then return "未登记" end
-    if background.relationship == "dating" and background.partnerType == "npc"
+    if (background.relationship == "dating" or background.relationship == "married")
+        and background.partnerType == "npc"
         and background.partnerName then
-        return "与" .. background.partnerName .. "恋爱中"
+        return background.relationship == "married"
+            and ("与" .. background.partnerName .. "已婚")
+            or ("与" .. background.partnerName .. "恋爱中")
     end
     return FindLabel(LifeBackgroundData.Relationships, background.relationship)
 end
