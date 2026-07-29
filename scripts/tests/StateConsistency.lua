@@ -57,13 +57,14 @@ local function NewLedger()
     return { year = 1, month = 3, statChanges = {}, stateHistory = {} }
 end
 
-function StateConsistency.Run()
-    local function FindEvent(events, eventId)
-        for _, event in ipairs(events or {}) do
-            if event.id == eventId then return event end
-        end
-        return nil
+local function FindEvent(events, eventId)
+    for _, event in ipairs(events or {}) do
+        if event.id == eventId then return event end
     end
+    return nil
+end
+
+function StateConsistency.Run()
     local function FindHealthLocation(state, locationId)
         for _, location in ipairs(state.currentLedger.healthLocations or {}) do
             if location.id == locationId then return location end
@@ -148,7 +149,8 @@ function StateConsistency.Run()
     AssertCharacter({ health = 60, energy = 55, stress = 50 }, "neutral")
 
     assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
-    assert(#EconomyData.VendingItems == 8, "the first vending pool must contain eight items")
+    assert(#EconomyData.VendingItems == 9,
+        "the vending pool must contain eight standard items and one hidden NPC item")
     assert(#EconomyData.StoreItems == 8, "the first store pool must contain eight items")
     assert(EconomyData.CurrencyName == "活钱"
         and EconomyData.CurrencyIcon == "image/ui/living-money-icon.png")
@@ -251,7 +253,8 @@ function StateConsistency.Run()
         "permanent services must not provide a second monthly handling action")
     local stressBeforeAuto = locationState.liveState.stress
     HealthLocationEngine.SettleUnprocessed(locationState, locationState.currentLedger)
-    assert(locationState.liveState.stress == stressBeforeAuto)
+    assert(locationState.liveState.stress == stressBeforeAuto + 2,
+        "unprocessed automatic health scenes must still contribute their monthly settlement effects")
 
     local massageState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     massageState.economy.balance = 100
@@ -469,10 +472,11 @@ function StateConsistency.Run()
         and StudentCareerSystem.PendingType(unemploymentState)
             == "UNEMPLOYMENT_TO_FREELANCER_EVENT",
         "twelve unemployment months must pause work tenure and require a livelihood transition")
-    assert(unemploymentState.liveState.health == math.min(100, beforeUnemployment.health + 12)
+    assert(math.abs(unemploymentState.liveState.health
+            - math.min(100, beforeUnemployment.health + 9.6)) < 0.001
         and unemploymentState.liveState.energy == math.max(0, beforeUnemployment.energy - 12)
         and unemploymentState.liveState.stress == math.min(100, beforeUnemployment.stress + 12),
-        "unemployment monthly body changes must settle exactly once")
+        "unemployment monthly body changes must settle exactly once after health scaling")
     assert(StudentCareerSystem.BecomeFreelancerAfterUnemployment(unemploymentState)
         and StudentCareerSystem.BecomeFreelancerAfterUnemployment(unemploymentState) == nil,
         "the post-unemployment freelancer transition must resolve exactly once")
@@ -1398,6 +1402,7 @@ function StateConsistency.Run()
         :find("你挺好看", 1, true),
         "Kun Kun's lover route must use its dedicated shared-drug text")
 
+    (function()
     local zhou = NpcData.Get("zhou_kai_dan")
     assert(zhou and zhou.gender == "male"
         and zhou.identity == "健身房私人教练"
@@ -1862,6 +1867,8 @@ function StateConsistency.Run()
         and currentLinSave.npcStates.lin_wen.trust == 33
         and currentLinSave.profileNpcId == "lin_wen",
         "version-five saves must retain progress created by the restored Lin Wen framework")
+    end)()
+    (function()
     assert(Definitions.FixedEvents == nil,
         "obsolete always-on fixed events must not return to the monthly pipeline")
     assert(Definitions.Locations == nil,
@@ -2138,7 +2145,9 @@ function StateConsistency.Run()
     assert(illnessHospitalState.liveState.health == math.min(100, illnessHealthBefore + 35)
         and EconomySystem.Balance(illnessHospitalState) == 300,
         "acute illness treatment must restore 35 health and cost 200")
+    end)()
 
+    (function()
     local gameOverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         playerName = "小满",
         identityId = "student", specializationId = "graduate_student",
@@ -2385,7 +2394,9 @@ function StateConsistency.Run()
     )
     assert(crowdedGameOver.relatedNpcCount == 4 and #crowdedGameOver.npcComments == 4,
         "game-over comments must keep only the four most relevant contacted NPCs")
+    end)()
 
+    (function()
     local deferredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     UnifiedState.ApplyAbnormalPart(deferredState, NewLedger(), "test_anomaly", {
         partId = "wrist", label = "手腕", level = 1, duration = 1,
@@ -2500,6 +2511,7 @@ function StateConsistency.Run()
         "near-full energy must recover by its missing amount instead of receiving a flat bonus")
     assert(nearlyFullState.liveState.health == 96,
         "ordinary monthly recovery must not push very high health toward one hundred")
+    end)()
     print("[StateConsistency] all tests passed")
     return true
 end
