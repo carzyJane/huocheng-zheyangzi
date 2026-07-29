@@ -119,6 +119,31 @@ function AutoEventNotice.Build(notice, callbacks)
                     }),
                 },
             },
+            UI.Button {
+                width = 24,
+                height = 24,
+                flexShrink = 0,
+                paddingHorizontal = 0,
+                paddingVertical = 0,
+                justifyContent = "center",
+                alignItems = "center",
+                backgroundColor = Theme.surface,
+                hoverBackgroundColor = Theme.surfaceRaised,
+                pressedBackgroundColor = Theme.backgroundSecondary,
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 0,
+                children = {
+                    Label("×", {
+                        fontSize = 12,
+                        fontColor = Theme.muted,
+                        textAlign = "center",
+                    }),
+                },
+                onClick = function()
+                    if callbacks.onDismiss then callbacks.onDismiss() end
+                end,
+            },
         },
     }
 

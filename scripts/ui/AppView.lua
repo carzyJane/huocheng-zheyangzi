@@ -2083,7 +2083,7 @@ function AppView.Build(state, callbacks)
             position = "absolute",
             left = 20,
             right = 96,
-            top = 20,
+            top = 45,
             alignItems = "flex-start",
             pointerEvents = "box-none",
             children = {
