@@ -293,6 +293,15 @@ local function ResolveEventIcon(event)
     return PixelIcon.Paths.clip
 end
 
+local function ResolveNpcEventPortrait(state, event)
+    if event.category ~= "npc" then return nil end
+    local npcId = event.eventNpcId or (event.npcIds and event.npcIds[1])
+    local npc = npcId and NpcPresentationData.Get(state, npcId) or nil
+    local portraits = npc and npc.eventPortraits or nil
+    if not portraits then return npc and npc.avatar or nil end
+    return (portraits.byEvent and portraits.byEvent[event.id]) or portraits.default or npc.avatar
+end
+
 local EVENT_SOURCE_TAGS = {
     npc = { icon = "♟", text = "人物事件", color = { 180, 122, 42, 255 } },
     life = { icon = "⌂", text = "生活事件", color = { 102, 129, 116, 255 } },
@@ -692,6 +701,16 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         pointerEvents = "none",
     }
     local characterLayer = SceneLayer(scene.assets.character)
+    local npcSceneLayer = scene.npcScene and UI.Panel {
+        position = "absolute",
+        left = scene.npcScene.left or "67%",
+        top = scene.npcScene.top or "5%",
+        width = scene.npcScene.width or "19%",
+        height = scene.npcScene.height or "73%",
+        backgroundImage = scene.npcScene.image,
+        backgroundFit = "contain",
+        pointerEvents = "none",
+    } or nil
 
     local children = {
         windowLayer,
@@ -708,6 +727,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
     }
+    if npcSceneLayer then table.insert(children, 6, npcSceneLayer) end
 
     table.insert(children, UI.Panel {
         position = "absolute",
@@ -829,6 +849,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local submitButton = nil
     local rows = {}
     local rowRefs = {}
+    local eventPortrait = ResolveNpcEventPortrait(state, event)
 
     local function SelectChoice(choice, index)
         if callbacks.onDismissAutoEventNotice then
@@ -985,12 +1006,14 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             gap = 10,
             children = {
                 UI.Panel {
-                    width = 38,
-                    height = 38,
+                    width = eventPortrait and 58 or 38,
+                    height = eventPortrait and 58 or 38,
                     flexShrink = 0,
                     justifyContent = "center",
                     alignItems = "center",
                     backgroundColor = Theme.backgroundSecondary,
+                    backgroundImage = eventPortrait,
+                    backgroundFit = eventPortrait and "contain" or nil,
                     borderWidth = 1,
                     borderColor = Theme.line,
                     borderRadius = 0,
@@ -999,7 +1022,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                         local npcId = event.npcIds and event.npcIds[1]
                         if npcId and callbacks.onOpenNpc then callbacks.onOpenNpc(npcId) end
                     end or nil,
-                    children = { PixelIcon.Build(ResolveEventIcon(event), 24) },
+                    children = eventPortrait and {}
+                        or { PixelIcon.Build(ResolveEventIcon(event), 24) },
                 },
                 UI.Panel {
                     flexGrow = 1,
@@ -1472,11 +1496,34 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 alignItems = "center",
                 gap = 8,
                 children = {
-                    PixelIcon.Build(PixelIcon.Paths.hierarchy, 20),
-                    Label(config.name, { fontSize = 17, fontColor = Theme.text }),
+                    UI.Panel {
+                        width = 84,
+                        height = 84,
+                        flexShrink = 0,
+                        justifyContent = "center",
+                        alignItems = "center",
+                        backgroundColor = Theme.backgroundSecondary,
+                        backgroundImage = config.profilePortrait,
+                        backgroundFit = config.profilePortrait and "contain" or nil,
+                        borderWidth = 1,
+                        borderColor = Theme.line,
+                        children = config.profilePortrait and {}
+                            or { PixelIcon.Build(PixelIcon.Paths.hierarchy, 20) },
+                    },
+                    UI.Panel {
+                        flexGrow = 1,
+                        minWidth = 0,
+                        gap = 5,
+                        children = {
+                            Label(config.name, { fontSize = 17, fontColor = Theme.text }),
+                            Label(config.subtitle, {
+                                width = "100%", fontSize = 11, fontColor = Theme.muted,
+                                whiteSpace = "normal", maxLines = 2,
+                            }),
+                        },
+                    },
                 },
             },
-            Label(config.subtitle, { fontSize = 11, fontColor = Theme.muted }),
         }
         local personalityTags = NpcRelationshipPresentation.BuildPersonalityTags(config)
         if personalityTags then table.insert(children, personalityTags) end
@@ -1594,9 +1641,13 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     UI.Panel {
                         width = 40, height = 40, justifyContent = "center", alignItems = "center",
                         backgroundColor = Theme.header,
-                        children = { Label(onlyHeardAbout and "?" or "▣", {
-                            fontSize = 17, fontColor = Theme.textOnDark,
-                        }) },
+                        backgroundImage = not onlyHeardAbout and config.avatar or nil,
+                        backgroundFit = not onlyHeardAbout and config.avatar and "contain" or nil,
+                        children = not onlyHeardAbout and config.avatar and {} or {
+                            Label(onlyHeardAbout and "?" or "▣", {
+                                fontSize = 17, fontColor = Theme.textOnDark,
+                            }),
+                        },
                     },
                     UI.Panel {
                         flexGrow = 1, paddingLeft = 10, gap = 3,

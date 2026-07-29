@@ -122,6 +122,27 @@ NpcData.Npcs = {
     },
     levi = {
         id = "levi", name = "莱维", displayName = "莱维", number = "NPC-004", avatarText = "莱",
+        portrait = "image/levi_avatar_20260729070114.png",
+        profilePortrait = "image/levi_portrait_smile_20260729070230.png",
+        eventPortraits = {
+            default = "image/levi_portrait_explain_20260729070143.png",
+            byEvent = {
+                levi_you_remember = "image/levi_portrait_smile_20260729070230.png",
+                levi_past_name = "image/levi_portrait_smile_20260729070230.png",
+                levi_lover_private = "image/levi_portrait_smile_20260729070230.png",
+                levi_lover_only_you = "image/levi_portrait_smile_20260729070230.png",
+                levi_lover_honest_weight = "image/levi_portrait_smile_20260729070230.png",
+                levi_lover_ending = "image/levi_portrait_smile_20260729070230.png",
+                levi_friend_no_reason = "image/levi_portrait_smile_20260729070230.png",
+                levi_friend_ending = "image/levi_portrait_smile_20260729070230.png",
+            },
+        },
+        sceneSprites = {
+            gym = {
+                image = "image/levi_fullbody_whey_20260729070333.png",
+                left = "67%", top = "5%", width = "19%", height = "73%",
+            },
+        },
         identity = "健身房常客", subtitle = "胸有大志，腿无下文", schedule = "随训练月份出现",
         description = "胸有大志，腿无下文。实际推七十，开口就是九十。",
         shortDescription = "胸有大志，腿无下文。实际推七十，开口就是九十。",

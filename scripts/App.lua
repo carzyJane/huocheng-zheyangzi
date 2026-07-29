@@ -66,6 +66,10 @@ local MAIN_VIEW_ASSETS = {
     "image/ui/scene/character-empty.png",
     "image/ui/scene/cat-fat-black.png",
     "image/ui/observation-icons/message.png",
+    "image/levi_avatar_20260729070114.png",
+    "image/levi_portrait_smile_20260729070230.png",
+    "image/levi_portrait_explain_20260729070143.png",
+    "image/levi_fullbody_whey_20260729070333.png",
 }
 
 local function PreloadMainViewAssets()

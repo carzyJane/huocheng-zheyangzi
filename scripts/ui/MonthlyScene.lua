@@ -1,5 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
+local NpcData = require("data.NpcData")
 
 local MonthlyScene = {}
 
@@ -182,12 +183,32 @@ function MonthlyScene.Resolve(state)
             break
         end
     end
+    local npcScene = nil
+    local responseEvent = ledger and ledger.responseEvent
+    local responseNpcId = responseEvent and (responseEvent.eventNpcId
+        or (responseEvent.npcIds and responseEvent.npcIds[1])) or nil
+    local responseNpc = responseNpcId and NpcData.Get(responseNpcId) or nil
+    if responseEvent and responseEvent.category == "npc"
+        and responseNpc and responseNpc.sceneSprites then
+        local sceneSprite = responseNpc.sceneSprites.gym
+        if sceneSprite then
+            npcScene = {
+                npcId = responseNpcId,
+                image = sceneSprite.image,
+                left = sceneSprite.left,
+                top = sceneSprite.top,
+                width = sceneSprite.width,
+                height = sceneSprite.height,
+            }
+        end
+    end
     return {
         month = state.time.month,
         monthKey = monthKey,
         characterVariant = characterVariant,
         equipmentVariant = equipmentVariant,
         windowVariant = windowVariant,
+        npcScene = npcScene,
         assets = {
             base = ASSET_ROOT .. "scene-base.png",
             character = ASSET_ROOT .. characterAsset,
