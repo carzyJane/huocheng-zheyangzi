@@ -25,19 +25,49 @@ function NpcPresentationData.Get(state, npcId)
         avatar = runtime.avatar or configured.portrait,
         profilePortrait = runtime.profilePortrait or configured.profilePortrait or configured.portrait,
         eventPortraits = runtime.eventPortraits or configured.eventPortraits,
-        sceneSprites = runtime.sceneSprites or configured.sceneSprites,
+        fullBodyPortrait = runtime.fullBodyPortrait or configured.fullBodyPortrait,
+        fullBodyPortraits = runtime.fullBodyPortraits or configured.fullBodyPortraits,
+        fullBodyStateText = runtime.fullBodyStateText or configured.fullBodyStateText,
         avatarText = runtime.avatarText or configured.avatarText or "人",
         code = runtime.code or configured.number or "NPC-???",
-        subtitle = runtime.subtitle or fields.publicIdentity or "资料尚未完整归档",
+        subtitle = runtime.subtitle or configured.subtitle or fields.publicIdentity
+            or "资料尚未完整归档",
+        shortDescription = runtime.shortDescription or configured.shortDescription,
         identity = runtime.identity or identity,
         description = runtime.description or configured.description or "资料尚未完整归档。",
         unknownDescription = configured.unknownDescription,
         schedule = runtime.schedule or fields.schedule,
         personalityTags = runtime.personalityTags or configured.personalityTags or {},
+        defaultStateText = runtime.defaultStateText or configured.defaultStateText,
+        realName = runtime.realName or configured.realName,
         fields = fields,
         homeLocations = configured.homeLocations or {},
         hideRelationshipTrack = configured.hideRelationshipTrack == true,
     }
+end
+
+function NpcPresentationData.ResolveFullBody(config, npcRelation)
+    if not config then return nil, nil end
+    local portraits = config.fullBodyPortraits or {}
+    local byStatus = portraits.byStatus or {}
+    local byStage = portraits.byStage or {}
+    local image = nil
+    if npcRelation then
+        if npcRelation.permanentlyGone then image = byStatus.permanentlyGone end
+        if not image and npcRelation.temporarilyUnavailable then
+            image = byStatus.temporarilyUnavailable
+        end
+        local stage = npcRelation.stage or npcRelation.relationshipStage
+        if not image and stage then image = byStage[stage] end
+        if not image and npcRelation.relationshipResult then
+            image = byStage[npcRelation.relationshipResult]
+        end
+    end
+    image = image or portraits.default or config.fullBodyPortrait
+    local stateText = config.fullBodyStateText
+        or (npcRelation and npcRelation.currentState)
+        or config.defaultStateText
+    return image, stateText
 end
 
 function NpcPresentationData.KnownIds(state)

@@ -199,7 +199,7 @@ function StateConsistency.Run()
         assert(#location.signals <= 2 and #location.impacts <= 3)
     end
     local trainingLocations = LocationPresentationData.ResolveTrainingLocations(locationState)
-    assert(#trainingLocations == 11,
+    assert(#trainingLocations == 8,
         "the special-location catalog must exclude the main-screen gym")
     for _, trainingLocation in ipairs(trainingLocations) do
         assert(trainingLocation.id ~= "gym",
@@ -213,7 +213,7 @@ function StateConsistency.Run()
         "future training locations must remain visible without entering gameplay logic")
     locationState.unlockedTrainingLocations = { "climbing_gym" }
     local locationsAfterUnlock = LocationPresentationData.ResolveTrainingLocations(locationState)
-    assert(#locationsAfterUnlock == 11 and locationsAfterUnlock[1].status == "available",
+    assert(#locationsAfterUnlock == 8 and locationsAfterUnlock[1].status == "available",
         "unlocking a venue must keep it inside the same special-location pool")
     local tennisState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker", specializationId = "technical_role",
@@ -1819,6 +1819,16 @@ function StateConsistency.Run()
     local leviRelation = NpcRelationshipService.GetState(leviState, "levi")
     assert(leviRelation.introCompleted and leviRelation.trust == 5)
     assert(leviRelation.affinities.friend == 1 and leviRelation.affinities.romance == 0)
+    local leviPresentation = NpcPresentationData.Get(leviState, "levi")
+    local leviFullBody = NpcPresentationData.ResolveFullBody(leviPresentation, leviRelation)
+    assert(leviFullBody == "image/levi_fullbody_whey_20260729070333.png",
+        "Levi's full-body art must be available to the relationship detail page")
+    leviState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {}, events = {},
+        responseEvent = { id = "levi_intro", category = "npc", npcIds = { "levi" } },
+    }
+    assert(MonthlyScene.Resolve(leviState).npcScene == nil,
+        "NPC full-body art must not be injected into the main monthly scene")
     for _ = 1, 3 do
         NpcRelationshipService.AddCounter(leviState, "levi", "leviization", 1)
     end

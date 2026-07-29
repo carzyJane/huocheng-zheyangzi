@@ -26,6 +26,7 @@ local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local DebugTestPanel = require("ui.DebugTestPanel")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
+local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 
@@ -179,6 +180,7 @@ local function NpcLinkedText(text, props, callbacks)
             fontColor = props.fontColor or Theme.text,
             lineHeight = props.lineHeight,
             whiteSpace = "normal",
+            wordBreak = props.wordBreak or "break-word",
         })
     end
 
@@ -701,17 +703,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         pointerEvents = "none",
     }
     local characterLayer = SceneLayer(scene.assets.character)
-    local npcSceneLayer = scene.npcScene and UI.Panel {
-        position = "absolute",
-        left = scene.npcScene.left or "67%",
-        top = scene.npcScene.top or "5%",
-        width = scene.npcScene.width or "19%",
-        height = scene.npcScene.height or "73%",
-        backgroundImage = scene.npcScene.image,
-        backgroundFit = "contain",
-        pointerEvents = "none",
-    } or nil
-
     local children = {
         windowLayer,
         baseLayer,
@@ -727,8 +718,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
     }
-    if npcSceneLayer then table.insert(children, 6, npcSceneLayer) end
-
     table.insert(children, UI.Panel {
         position = "absolute",
         left = 0,
@@ -1027,16 +1016,25 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 },
                 UI.Panel {
                     flexGrow = 1,
+                    flexShrink = 1,
                     minWidth = 0,
                     gap = 8,
                     children = {
-                        Label(event.title, { fontSize = 17 }),
+                        NpcLinkedText(event.title, {
+                            fontSize = 17,
+                            fontWeight = "bold",
+                            npcWrapChars = 13,
+                            lineHeight = 1.3,
+                            lineGap = 2,
+                            forceLinkedLayout = true,
+                        }, callbacks),
                         NpcLinkedText(event.body, {
                             fontSize = 14,
                             fontColor = Theme.text,
-                            npcWrapChars = 18,
+                            npcWrapChars = 15,
                             lineHeight = 1.45,
                             lineGap = 2,
+                            forceLinkedLayout = true,
                         }, callbacks),
                     },
                 },
@@ -1419,7 +1417,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         return UI.Panel { width = "100%", gap = 10, children = children }
     end
 
-    local function BuildNpcDetail()
+    local function BuildNpcDetailLegacy()
         local npcId = state.profileNpcId
         if not npcId then return BuildRelationsTab() end
         local config = NpcPresentationData.Get(state, npcId)
@@ -1589,6 +1587,12 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         return ProfileComponents.ModuleCard(
             "人物关系", showArchiveCode and config.code or "刚刚认识", children
         )
+    end
+
+    local function BuildNpcDetail()
+        local detail = NpcRelationshipDetail.Build(state, state.profileNpcId, callbacks)
+        if detail then return detail end
+        return BuildNpcDetailLegacy()
     end
 
     BuildRelationsTab = function()

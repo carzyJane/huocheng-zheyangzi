@@ -32,12 +32,6 @@ LocationPresentationData.TrainingLocations = {
         unlockCondition = "触发低冲击训练路线",
     },
     {
-        id = "strength_gym", title = "力量馆", icon = "╫", iconPath = PixelIconData.strengthGym,
-        traits = { "力量", "三项", "执念" },
-        npcPoolIds = { "strength_unknown_01", "strength_unknown_02", "strength_unknown_03" },
-        unlockCondition = "力量训练进入稳定阶段",
-    },
-    {
         id = "crossfit_box", title = "CrossFit Box", icon = "×",
         traits = { "爆发", "混合体能", "集体受苦" },
         npcPoolIds = { "crossfit_unknown_01", "crossfit_unknown_02", "crossfit_unknown_03" },
@@ -50,22 +44,10 @@ LocationPresentationData.TrainingLocations = {
         unlockCondition = "耐力与力量都进入稳定阶段",
     },
     {
-        id = "running_track", title = "操场跑道", icon = "△",
-        traits = { "耐力", "配速", "绕圈" },
-        npcPoolIds = { "track_unknown_01", "track_unknown_02" },
-        unlockCondition = "触发跑步路线事件",
-    },
-    {
         id = "rehab_room", title = "康复训练室", icon = "＋", iconPath = PixelIconData.hospital,
         traits = { "恢复", "动作", "重新做人" },
         npcPoolIds = { "rehab_unknown_01", "rehab_unknown_02" },
         unlockCondition = "完成身体异常诊断",
-    },
-    {
-        id = "calisthenics_park", title = "街头训练区", icon = "┼", iconPath = PixelIconData.tree,
-        traits = { "自重", "技巧", "围观" },
-        npcPoolIds = { "calisthenics_unknown_01", "calisthenics_unknown_02" },
-        unlockCondition = "触发户外训练事件",
     },
     {
         id = "hiking_route", title = "徒步路线", icon = "⌃", iconPath = PixelIconData.tree,

@@ -137,12 +137,8 @@ NpcData.Npcs = {
                 levi_friend_ending = "image/levi_portrait_smile_20260729070230.png",
             },
         },
-        sceneSprites = {
-            gym = {
-                image = "image/levi_fullbody_whey_20260729070333.png",
-                left = "67%", top = "5%", width = "19%", height = "73%",
-            },
-        },
+        fullBodyPortrait = "image/levi_fullbody_whey_20260729070333.png",
+        fullBodyStateText = "正在确认整个力量区有没有注意到他。",
         identity = "健身房常客", subtitle = "胸有大志，腿无下文", schedule = "随训练月份出现",
         description = "胸有大志，腿无下文。实际推七十，开口就是九十。",
         shortDescription = "胸有大志，腿无下文。实际推七十，开口就是九十。",
