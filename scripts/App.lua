@@ -395,7 +395,7 @@ Render = function()
                 autoEventNotice_.expiresAt = NowMs() + 5000
                 if widget.PlayEnter then widget:PlayEnter() end
             elseif autoEventNotice_ and autoEventNotice_.state == "visible" then
-                widget:SetStyle({ opacity = 1, translateY = 0 })
+                widget:SetStyle({ opacity = 1, translateX = 0 })
             elseif autoEventNotice_ and autoEventNotice_.state == "exiting" then
                 if widget.PlayExit then
                     widget:PlayExit(AdvanceAutoEventNotice)

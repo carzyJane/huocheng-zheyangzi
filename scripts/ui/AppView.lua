@@ -2082,9 +2082,9 @@ function AppView.Build(state, callbacks)
         table.insert(overlayChildren, UI.Panel {
             position = "absolute",
             left = 20,
-            right = 20,
-            bottom = 78,
-            alignItems = "center",
+            right = 96,
+            top = 20,
+            alignItems = "flex-start",
             pointerEvents = "box-none",
             children = {
                 UI.Panel {

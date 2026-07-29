@@ -29,7 +29,7 @@ function AutoEventNotice.Build(notice, callbacks)
         width = "100%",
         height = 56,
         opacity = 0,
-        translateY = 10,
+        translateX = -28,
         paddingHorizontal = 11,
         paddingVertical = 8,
         flexDirection = "row",
@@ -125,10 +125,10 @@ function AutoEventNotice.Build(notice, callbacks)
     function root:PlayEnter()
         self:Animate({
             keyframes = {
-                [0] = { opacity = 0, translateY = 10 },
-                [1] = { opacity = 1, translateY = 0 },
+                [0] = { opacity = 0, translateX = -28 },
+                [1] = { opacity = 1, translateX = 0 },
             },
-            duration = 0.2,
+            duration = 0.22,
             easing = "easeOut",
             fillMode = "forwards",
         })
@@ -137,8 +137,8 @@ function AutoEventNotice.Build(notice, callbacks)
     function root:PlayExit(onComplete)
         self:Animate({
             keyframes = {
-                [0] = { opacity = 1, translateY = 0 },
-                [1] = { opacity = 0, translateY = 0 },
+                [0] = { opacity = 1, translateX = 0 },
+                [1] = { opacity = 0, translateX = 0 },
             },
             duration = 0.18,
             easing = "easeOut",
