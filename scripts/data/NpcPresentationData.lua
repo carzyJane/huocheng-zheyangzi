@@ -33,6 +33,7 @@ function NpcPresentationData.Get(state, npcId)
         personalityTags = runtime.personalityTags or configured.personalityTags or {},
         fields = fields,
         homeLocations = configured.homeLocations or {},
+        hideRelationshipTrack = configured.hideRelationshipTrack == true,
     }
 end
 

@@ -138,6 +138,9 @@ local function MatchesComment(item, context, relationship, relation)
         and (not relation or relation.relationshipResult ~= item.requiredRelationshipResult) then
         return false
     end
+    if item.requiredFlag
+        and (not relation or not relation.revealedFlags
+            or relation.revealedFlags[item.requiredFlag] ~= true) then return false end
     if item.minPlayerAge and context.playerAge < item.minPlayerAge then return false end
     if item.maxPlayerAge and context.playerAge > item.maxPlayerAge then return false end
     if item.minWorkoutCount and context.effectiveWorkoutCount < item.minWorkoutCount then return false end
@@ -269,6 +272,12 @@ local function BuildSpecialRecords(state)
             .. "药物只作用了两个月，那次共同选择留下的东西更久。"
         )
     end
+    local jingTai = state.jingTaiSystem or {}
+    if jingTai.rescueUsed then
+        table.insert(records,
+            "NPC-000 曾经修改过一次死亡结果。她没有第二次权限，或者认为不应该再使用。"
+        )
+    end
     return records
 end
 
@@ -290,6 +299,10 @@ function GameOverResult.Build(state, ledger, endReason)
     local specialRecords = BuildSpecialRecords(state)
     local verdictTitle = ReplaceSubject(verdict.title, subject)
     if endReason == "serious_injury" then verdictTitle = SeriousInjuryConclusion(state) end
+    local systemNote = verdict.systemNote
+    if state.jingTaiSystem and state.jingTaiSystem.rescueUsed then
+        systemNote = systemNote .. "\n静态：这次我不能替你点返回了。"
+    end
     return {
         isGameOver = true,
         endReason = endReason,
@@ -319,7 +332,7 @@ function GameOverResult.Build(state, ledger, endReason)
             #specialRecords > 0
                 and ("\n特殊记录：" .. table.concat(specialRecords, " / ")) or ""
         ),
-        systemNote = verdict.systemNote,
+        systemNote = systemNote,
         gameOverReason = endReason,
         ledgerMonth = ledger and ledger.month,
     }

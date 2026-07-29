@@ -1,5 +1,6 @@
 local NPC_ID = "hao_tiantian"
 local LU_SI_ID = "lu_si"
+local JING_TAI_ID = "jing_tai"
 
 local function Effects(relation, options)
     options = options or {}
@@ -314,6 +315,34 @@ local Events = {
     }, { locationIds = { "gym" }, conditions = { minMonthsSinceIntroduction = 23,
         requiredEvents = { "hao_photograph_me" }, excludedFlags = { studying_abroad = true } } }),
 
+    Event("hao_jing_tai_reveal", "《德国留下的仙女》", [[浩天天准备离开前，发来最后一段收拾行李时的视频。
+
+背景里堆着两个没封好的箱子。露斯在旁边让他赶紧收拾。
+
+“仙女，我真的要走了。但是没关系，这个城市里还留着一个仙女。”
+
+露斯皱眉：“谁？”
+
+“静态。她平时不出现。但是你要是快死了，她应该会来。”
+
+露斯：“你在说什么东西？”
+
+“我也不知道。她有证。”]], {
+        Choice("hao_jing_tai_who", "静态是谁？", "“本地最后一位仙女。编号好像还有点不正常。”", 7, { extra = {
+            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
+            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
+                value = "一名未登记人物进入人物系统。编号格式异常。" },
+        } }),
+        Choice("hao_jing_tai_certificate", "她有什么证？", "“能在人快不行的时候派上用场的证。”", 7, { extra = {
+            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
+            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
+                value = "一名未登记人物进入人物系统。编号格式异常。" },
+        } }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, priority = 185,
+        conditions = { minMonthsSinceIntroduction = 23,
+            requiredEvents = { "hao_last_epic_leg_day" },
+            excludedFlags = { studying_abroad = true } } }),
+
     Event("hao_departure", "《本月没有浩天天》", [[你进入健身房。平时浩天天坐着拍照的位置空着。
 训练结束后，你收到一段机场视频。
 
@@ -339,7 +368,7 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
         } }),
     }, { type = "DEEP", locationIds = { "gym" }, priority = 170, storyStage = 11,
-        conditions = { minMonthsSinceIntroduction = 24, requiredEvents = { "hao_school_offer" },
+        conditions = { minMonthsSinceIntroduction = 24, requiredEvents = { "hao_jing_tai_reveal" },
             excludedFlags = { studying_abroad = true } } }),
 
     Event("hao_video_foreign_gym", "《国外健身房》", [[视频里，浩天天站在一排标注磅数的哑铃前。

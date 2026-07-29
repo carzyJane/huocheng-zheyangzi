@@ -1,11 +1,56 @@
 local NpcData = {}
 
 NpcData.Order = {
+    "jing_tai",
     "tang_bo", "levi", "lu_si", "hao_tiantian", "kun_kun", "bi_yi", "lin_wen", "a_ruo",
     "zhou_kai_dan",
 }
 
 NpcData.Npcs = {
+    jing_tai = {
+        id = "jing_tai", name = "静态", number = "NPC-000", avatarText = "静",
+        gender = "female", genderLabel = "女",
+        identity = "前端程序员 / 业余力量举选手 / 持证急救员",
+        subtitle = "系统外的仙女，正在检查一些不该同时存在的东西",
+        schedule = "没有固定出现地点",
+        description = "她知道这里是一款游戏，但通常懒得解释。她不负责教玩家正确生活，只拥有一次把死亡结果拖回去的权限。",
+        shortDescription = "程序员、力量举选手、急救员，以及一名不稳定的人生体验者。",
+        defaultStateText = "她好像在检查什么。",
+        unknownDescription = "浩天天说，本地还留着一位平时不会被渲染的仙女。",
+        category = "system", relationshipType = "special",
+        romanceAvailable = false, friendshipAvailable = false,
+        hideRelationshipTrack = true,
+        personalityTags = { "系统外", "力量举", "持证急救", "猫毛", "人生多线程" },
+        catchphrases = {
+            "我不是新来的，只是之前没有被渲染。",
+            "身体不是需求文档。",
+            "人生没有正式版。",
+        },
+        profileFields = {
+            publicIdentity = { value = "前端程序员 / 业余力量举选手", requiredAwareness = "INTRODUCED" },
+            schedule = { value = "没有固定出现地点", requiredAwareness = "FAMILIAR" },
+            trainingIdentity = { value = "持证急救员", requiredFlag = "first_aid_registered" },
+            record = { value = "曾修改过一次死亡结果", requiredFlag = "rescued_player_once" },
+        },
+        homeLocations = {},
+        relationshipStages = {
+            { id = "SYSTEM_ANOMALY", minTrust = -100, label = "系统异常" },
+            { id = "SEEN_PERSON", minTrust = 5, minInteractions = 2, label = "见过的人" },
+            { id = "UNSTABLE_ACQUAINTANCE", minTrust = 15, minInteractions = 3, label = "不稳定熟人" },
+            { id = "MUTUAL_CONTEXT", minTrust = 25, minInteractions = 4, label = "互相知道一些事" },
+            { id = "SURVIVAL_PARTNER", minTrust = 38, minInteractions = 6, label = "共同存活者" },
+            { id = "ACCOMPLICE", minTrust = 55, minInteractions = 7, label = "同谋" },
+            { id = "OUTSIDE_RELATIONSHIP_SYSTEM", minTrust = 0,
+                requiredEvents = { "jing_tai_alive_photo" }, label = "不在关系系统中" },
+        },
+        eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },
+        endingComments = {
+            { id = "jing_tai_rescued", requiredFlag = "rescued_player_once",
+                text = "我曾经把你从结束页面拖回来过。后来那些事不一定都值得，但那不是急救的目的。", weight = 12 },
+            { id = "jing_tai_fallback",
+                text = "你没有活成一份很漂亮的数据。但你确实使用过一部分人生。", weight = 8 },
+        },
+    },
     kun_kun = {
         id = "kun_kun", name = "昆坤", number = "NPC-002", avatarText = "昆",
         gender = "male", genderLabel = "男",

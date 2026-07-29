@@ -3,6 +3,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
+local JingTaiService = require("simulation.JingTaiService")
 
 local EffectExecutor = {}
 
@@ -88,6 +89,9 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         LifeStatusMajorEventService.ChangeStatus(state, effect.dimension, effect.value)
     elseif effect.type == "QUEUE_LIFE_FOLLOWUP" then
         LifeStatusMajorEventService.QueueFollowup(state, effect.value)
+    elseif effect.type == "ADD_JING_TAI_RECORD" then
+        local record = effect.value or {}
+        JingTaiService.AddRecord(state, record.id, record.text)
     elseif effect.type == "ADD_CAREER_MODIFIER" then
         CareerMajorEventService.AddModifier(state, effect.value)
     elseif effect.type == "ADJUST_MONTHLY_INCOME" then

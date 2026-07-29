@@ -307,6 +307,13 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
             CLOSE = "CLOSE",
             PAST_REVEALED = "CLOSE",
             LOVER = "CLOSE",
+            SYSTEM_ANOMALY = "INTRODUCED",
+            SEEN_PERSON = "FAMILIAR",
+            UNSTABLE_ACQUAINTANCE = "FAMILIAR",
+            MUTUAL_CONTEXT = "TRUSTED",
+            SURVIVAL_PARTNER = "CLOSE",
+            ACCOMPLICE = "CLOSE",
+            OUTSIDE_RELATIONSHIP_SYSTEM = "CLOSE",
         }
         NpcRelationshipService.SetAwareness(
             state, npcId, awarenessForStage[npcState.stage] or "INTRODUCED"

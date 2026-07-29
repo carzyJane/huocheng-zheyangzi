@@ -505,4 +505,9 @@ for _, event in ipairs(ZhouKaidanEventData.Events) do
     table.insert(Events, event)
 end
 
+local JingTaiEventData = require("data.JingTaiEventData")
+for _, event in ipairs(JingTaiEventData.Events) do
+    table.insert(Events, event)
+end
+
 return { Events = Events }

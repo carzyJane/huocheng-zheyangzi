@@ -10,6 +10,9 @@ local MAJOR_EVENTS_BY_LOCATION = {}
 local MINOR_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_NPC_LOCATION = {}
+local SYSTEM_EVENTS = {}
+local IsCompleted = nil
+local IsPending = nil
 
 local function AddIndexed(index, key, event)
     index[key] = index[key] or {}
@@ -26,7 +29,8 @@ for _, event in ipairs(NpcEventData.Events) do
     EVENTS_BY_ID[event.id] = event
     local isMajor = UsesMajorSlotDefinition(event)
     if isMajor then table.insert(MAJOR_EVENTS, event) end
-    for _, locationId in ipairs(event.locationIds or {}) do
+    if event.systemTriggered then table.insert(SYSTEM_EVENTS, event) end
+    for _, locationId in ipairs(event.systemTriggered and {} or event.locationIds or {}) do
         AddIndexed(
             isMajor and MAJOR_EVENTS_BY_LOCATION or MINOR_EVENTS_BY_LOCATION,
             locationId,
@@ -43,6 +47,23 @@ end
 
 local function PrimaryState(state, event)
     return NpcRelationshipService.EnsureState(state, event.npcIds[1])
+end
+
+local function AbsoluteMonth(entry)
+    if entry.absoluteMonth then return entry.absoluteMonth end
+    return ((entry.year or 1) - 1) * 12 + (entry.month or 1)
+end
+
+local function MonthsSinceGlobalEvent(state, eventId)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    for index = #(state.history or {}), 1, -1 do
+        local ledger = state.history[index]
+        if ledger.responseEvent and ledger.responseEvent.id == eventId
+            and ledger.selectedChoiceId then
+            return math.max(0, now - AbsoluteMonth(ledger))
+        end
+    end
+    return nil
 end
 
 local function ConditionsMet(state, event)
@@ -71,6 +92,14 @@ local function ConditionsMet(state, event)
     for _, npcId in ipairs(conditions.requiredUnintroducedNpcIds or {}) do
         local requiredState = NpcRelationshipService.EnsureState(state, npcId)
         if not requiredState or requiredState.introCompleted then return false end
+    end
+    for _, eventId in ipairs(conditions.requiredGlobalEvents or {}) do
+        if not state.npcCompletedEvents or not state.npcCompletedEvents[eventId] then return false end
+    end
+    if conditions.minMonthsSinceGlobalEvent then
+        local requirement = conditions.minMonthsSinceGlobalEvent
+        local elapsed = MonthsSinceGlobalEvent(state, requirement.eventId)
+        if elapsed == nil or elapsed < (requirement.months or 0) then return false end
     end
     if conditions.minMonthsSinceIntroduction then
         local introducedMonth = npcState.introducedMonth
@@ -139,7 +168,8 @@ local function ConditionsMet(state, event)
     for _, excludedId in ipairs(conditions.excludedEvents or {}) do
         if npcState.completedEvents[excludedId] then return false end
     end
-    if not event.ignoreLocationAvailability and event.locationIds and #event.locationIds > 0 then
+    if not event.systemTriggered and not event.ignoreLocationAvailability
+        and event.locationIds and #event.locationIds > 0 then
         local primaryCanAppear = false
         for _, locationId in ipairs(event.locationIds) do
             if NpcEncounterService.CanAppear(state, event.npcIds[1], locationId) then
@@ -158,7 +188,35 @@ local function ConditionsMet(state, event)
     return true
 end
 
-local function IsCompleted(state, event)
+
+function NpcEventService.SelectSystemEvent(state)
+    NpcEventService.QueueDueEvents(state)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local candidates = {}
+    for _, event in ipairs(SYSTEM_EVENTS) do
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or 2400
+        local pendingOrIntro = event.type == "INTRO" or IsPending(state, event)
+        if now >= earliest and now <= expire
+            and pendingOrIntro
+            and not IsCompleted(state, event)
+            and ConditionsMet(state, event) then
+            local preferred = event.preferredMonth or earliest
+            local urgency = math.max(0, now - preferred) * 8
+            table.insert(candidates, {
+                event = event,
+                score = (event.priority or 0) + urgency,
+            })
+        end
+    end
+    table.sort(candidates, function(a, b)
+        if a.score ~= b.score then return a.score > b.score end
+        return a.event.id < b.event.id
+    end)
+    return candidates[1] and candidates[1].event or nil
+end
+
+IsCompleted = function(state, event)
     if state.npcCompletedEvents and state.npcCompletedEvents[event.id] then return true end
     for _, npcId in ipairs(event.npcIds or {}) do
         local npcState = NpcRelationshipService.EnsureState(state, npcId)
@@ -167,7 +225,7 @@ local function IsCompleted(state, event)
     return false
 end
 
-local function IsPending(state, event)
+IsPending = function(state, event)
     for _, npcId in ipairs(event.npcIds or {}) do
         local npcState = NpcRelationshipService.EnsureState(state, npcId)
         if npcState and npcState.pendingEvents[event.id] then return true end
@@ -456,6 +514,7 @@ NpcEventService.selectStoryEvent = NpcEventService.SelectStoryEvent
 NpcEventService.selectMonthlyEvent = NpcEventService.SelectMonthlyEvent
 NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
 NpcEventService.selectIntroEvent = NpcEventService.SelectIntroEvent
+NpcEventService.selectSystemEvent = NpcEventService.SelectSystemEvent
 NpcEventService.resolveEvent = NpcEventService.ResolveEvent
 
 return NpcEventService

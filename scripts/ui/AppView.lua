@@ -13,6 +13,7 @@ local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local JingTaiService = require("simulation.JingTaiService")
 local EconomySystem = require("simulation.EconomySystem")
 local EconomyData = require("data.EconomyData")
 local EconomyPanel = require("ui.EconomyPanel")
@@ -821,65 +822,57 @@ local function BuildLiveStatus(state)
     return panel
 end
 
-local function BuildLogEntry(event, index, state, callbacks)
-    local dateText = string.format("%02d.%02d", state.time.month, math.min(28, 3 + index * 4))
+local function BuildAutoEventNotice(notice)
     return UI.Panel {
-        width = "100%",
-        paddingVertical = 9,
+        position = "absolute",
+        left = 18,
+        right = 18,
+        top = 132,
+        minHeight = 48,
+        paddingHorizontal = 10,
+        paddingVertical = 8,
         flexDirection = "row",
-        alignItems = "flex-start",
-        gap = 10,
+        alignItems = "center",
+        gap = 9,
+        pointerEvents = "box-none",
+        backgroundColor = Theme.surface,
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderLeftWidth = 3,
+        borderLeftColor = Theme.accent,
+        borderRadius = 0,
         children = {
-            Label(dateText, {
-                width = 46,
+            Label(notice.dateText or "本月", {
+                width = 42,
+                flexShrink = 0,
                 fontSize = 9,
-                fontColor = Theme.info,
+                fontColor = Theme.accentDark,
+                textAlign = "center",
             }),
             UI.Panel {
                 flexGrow = 1,
-                gap = 4,
+                minWidth = 0,
+                gap = 2,
                 children = {
-                    UI.Panel {
+                    Label(notice.title or "一件普通事情发生了", {
                         width = "100%",
-                        flexDirection = "row",
-                        alignItems = "flex-start",
-                        gap = 8,
-                        children = {
-                            Label(event.title, { flexGrow = 1, fontSize = 13 }),
-                        },
-                    },
-                    NpcLinkedText(event.body, {
-                        fontSize = 12,
+                        fontSize = 11,
+                        fontWeight = "bold",
+                        fontColor = Theme.text,
+                        whiteSpace = "normal",
+                        maxLines = 1,
+                    }),
+                    Label(notice.body or "生活完成了一次自动操作。", {
+                        width = "100%",
+                        fontSize = 9,
                         fontColor = Theme.muted,
-                        npcWrapChars = 21,
-                        lineHeight = 1.4,
-                    }, callbacks),
+                        whiteSpace = "normal",
+                        maxLines = 1,
+                    }),
                 },
             },
         },
     }
-end
-
-local function BuildRecordedEvents(state, ledger, callbacks)
-    local entries = {
-        Label("以下事项已自动发生，无需本人处理。", {
-            fontSize = 10,
-            fontColor = Theme.muted,
-            marginBottom = 2,
-        }),
-    }
-    local firstIndex = math.max(1, #ledger.events - 1)
-    for index = firstIndex, #ledger.events do
-        local event = ledger.events[index]
-        table.insert(entries, BuildLogEntry(event, index, state, callbacks))
-        if index < #ledger.events then
-            table.insert(entries, Divider(Theme.line))
-        end
-    end
-    return ArchiveSection("REGISTERED", "今月已发生", string.format("%02d件", #ledger.events), entries, {
-        backgroundColor = Theme.background,
-        gap = 4,
-    })
 end
 
 local function BuildResponseSection(state, ledger, event, callbacks)
@@ -890,8 +883,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local rowRefs = {}
 
     local function SelectChoice(choice, index)
+        if callbacks.onDismissAutoEventNotice then
+            callbacks.onDismissAutoEventNotice()
+        end
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
         if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
+        if JingTaiService.BlockReasonForChoice(state, choice) then return end
         selectedChoiceId = choice.id
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
@@ -928,7 +925,9 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
             and StudentCareerSystem.IsHighSchoolStudent(state)
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
+        local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
         local affordable = not highSchoolRomanceBlocked and not buffBlockReason
+            and not jingTaiBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
@@ -991,6 +990,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     whiteSpace = "normal", wordBreak = "break-word",
                 }))
             end
+        end
+        if jingTaiBlockReason then
+            table.insert(choiceTextChildren, Label(jingTaiBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
         end
         row:AddChild(UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = choiceTextChildren })
         if choice.cost then
@@ -1090,6 +1095,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local result = snapshot.resultText or ledger.directResult or { "本月没有需要本人回应的事项。" }
     local choiceChanges = snapshot.choiceChanges or {}
     local monthlyChanges = snapshot.monthlyChanges or snapshot.visibleChanges or {}
+    local automaticEventImpacts = snapshot.automaticEventImpacts or {}
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
@@ -1191,6 +1197,40 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         end
     end
     AppendChangeSection("这次行动", choiceChanges)
+    for _, impact in ipairs(automaticEventImpacts) do
+        local values = {}
+        for _, change in ipairs(impact.changes or {}) do
+            table.insert(values, string.format(
+                "%s %s%d",
+                change.label,
+                change.delta > 0 and "+" or "",
+                change.delta
+            ))
+        end
+        if #values > 0 then
+            table.insert(content, UI.Panel {
+                width = "100%",
+                paddingHorizontal = 8,
+                paddingVertical = 7,
+                borderLeftWidth = 2,
+                borderLeftColor = Theme.accent,
+                backgroundColor = Theme.backgroundSecondary,
+                children = {
+                    Label(string.format(
+                        "受到「%s」影响：%s",
+                        impact.title or "普通事件",
+                        table.concat(values, "，")
+                    ), {
+                        width = "100%",
+                        fontSize = 10,
+                        fontColor = Theme.text,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                    }),
+                },
+            })
+        end
+    end
     AppendChangeSection("本月其余情况", monthlyChanges)
     local bodyDelta = ledger.bodyAttributeSnapshot and ledger.bodyAttributeSnapshot.delta or {}
     local bodyDataChanged = (bodyDelta.weightKg or 0) ~= 0
@@ -1276,12 +1316,6 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     })
 end
 
-local function BuildAftermath(event, state)
-    return ArchiveSection("OBSERVATION", "最近观察", "OBS-04-009", {
-        BuildLogEntry(event, 1, state),
-    }, { backgroundColor = Theme.background })
-end
-
 local function BuildAnnualReportPage(state, callbacks)
     local report = state.currentYearReport
     local wish = Definitions.WishLabels[report.initialWish] or "未登记"
@@ -1361,7 +1395,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
             BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus),
             liveStatus,
             BuildResponseResultSection(state, ledger, callbacks),
-            BuildRecordedEvents(state, ledger, callbacks),
         }
     end
 
@@ -1377,7 +1410,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
             end, false),
         }))
     end
-    table.insert(children, BuildRecordedEvents(state, ledger, callbacks))
     return children
 end
 
@@ -1517,7 +1549,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             table.insert(children, FieldRow("重要记录", fields.record, Theme.success))
         end
         table.insert(children, FieldRow("当前关系", relationshipLabel))
-        table.insert(children, NpcRelationshipPresentation.BuildStageTrack(config, npcRelation))
+        if not config.hideRelationshipTrack then
+            table.insert(children, NpcRelationshipPresentation.BuildStageTrack(config, npcRelation))
+        end
         table.insert(children, FieldRow("出现状态", availability))
         table.insert(children, IconCaption(PixelIcon.Paths.clock, "最近观察"))
         table.insert(children, Label(currentNpcState, { fontSize = 13 }))
@@ -1686,7 +1720,19 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local function BuildRecordsTab()
         local economy = EconomySystem.Ensure(state)
         local purchaseHistory = economy.purchaseHistory or {}
-        if #state.history == 0 and #purchaseHistory == 0 then
+        local jingTaiRecords = {}
+        for _, record in pairs(
+            state.jingTaiSystem and state.jingTaiSystem.records or {}
+        ) do
+            table.insert(jingTaiRecords, record)
+        end
+        table.sort(jingTaiRecords, function(a, b)
+            if (a.acquiredMonth or 0) ~= (b.acquiredMonth or 0) then
+                return (a.acquiredMonth or 0) > (b.acquiredMonth or 0)
+            end
+            return tostring(a.id or "") < tostring(b.id or "")
+        end)
+        if #state.history == 0 and #purchaseHistory == 0 and #jingTaiRecords == 0 then
             return ProfileComponents.ModuleCard("人生记录", "暂无", {
                 UI.Panel {
                     width = "100%",
@@ -1701,6 +1747,56 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
         end
         local children = {}
+        if #jingTaiRecords > 0 then
+            table.insert(children, UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label("永久状态与记录", {
+                        flexGrow = 1,
+                        fontSize = 11,
+                        fontWeight = "bold",
+                        fontColor = Theme.text,
+                    }),
+                    Label(string.format("%d 条", #jingTaiRecords), {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                    }),
+                },
+            })
+            for _, record in ipairs(jingTaiRecords) do
+                local recordTitle = record.id == "second_login" and "第二次上线"
+                    or (record.id == "alive_photo" and "一张没有用途的照片" or "特殊记录")
+                table.insert(children, UI.Panel {
+                    width = "100%",
+                    paddingLeft = 10,
+                    paddingVertical = 8,
+                    gap = 4,
+                    borderLeftWidth = 2,
+                    borderLeftColor = Theme.accentDark,
+                    backgroundColor = Theme.backgroundSecondary,
+                    children = {
+                        Label(recordTitle, {
+                            width = "100%",
+                            fontSize = 12,
+                            fontWeight = "bold",
+                            fontColor = Theme.text,
+                        }),
+                        Label(record.text or "该记录没有提供进一步说明。", {
+                            width = "100%",
+                            fontSize = 9,
+                            fontColor = Theme.muted,
+                            whiteSpace = "normal",
+                            wordBreak = "break-word",
+                        }),
+                    },
+                })
+            end
+            if #purchaseHistory > 0 or #state.history > 0 then
+                table.insert(children, Divider(Theme.lineStrong))
+            end
+        end
         if #purchaseHistory > 0 then
             table.insert(children, UI.Panel {
                 width = "100%",
@@ -1814,8 +1910,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         end
         return ProfileComponents.ModuleCard(
             "人生记录",
-            #purchaseHistory > 0 and string.format("商店购入 %d 件", #purchaseHistory)
-                or "系统自动归档",
+            #jingTaiRecords > 0 and string.format("永久记录 %d 条", #jingTaiRecords)
+                or (#purchaseHistory > 0 and string.format("商店购入 %d 件", #purchaseHistory)
+                or "系统自动归档"),
             children
         )
     end
@@ -2002,7 +2099,7 @@ function AppView.Build(state, callbacks)
         }
     end
     if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER"
-        and not forcedCareerPage then
+        and not forcedCareerPage and state.phase ~= "MONTH_RESULT" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
             fontSize = 9,
             fontColor = Theme.disabled,
@@ -2024,6 +2121,16 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
+    local autoEventNotice = callbacks.getAutoEventNotice
+        and callbacks.getAutoEventNotice() or nil
+    if autoEventNotice and state.currentPage == "MONTH"
+        and state.phase == "MONTH_ACTIVE" then
+        local noticeWidget = BuildAutoEventNotice(autoEventNotice)
+        table.insert(overlayChildren, noticeWidget)
+        if callbacks.onAutoEventNoticeMounted then
+            callbacks.onAutoEventNoticeMounted(noticeWidget)
+        end
+    end
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)

@@ -18,6 +18,7 @@ local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
+local JingTaiService = require("simulation.JingTaiService")
 
 local MonthEngine = {}
 
@@ -503,6 +504,14 @@ function MonthEngine.PrepareMonth(state, options)
         absenceReason = nil,
     }
     ledger.monthTrainingDecision = state.monthTrainingDecision
+    if JingTaiService.IsTrainingBlocked(state) then
+        ledger.trainingBlocked = true
+        ledger.absenceReason = "jing_tai_rescue_recovery"
+        state.monthTrainingDecision.resolved = true
+        state.monthTrainingDecision.sourceEventId = "jing_tai_rescue_recovery"
+        state.monthTrainingDecision.finalVisits = 0
+        state.monthTrainingDecision.absenceReason = "jing_tai_rescue_recovery"
+    end
     state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
     ledger.events = {}
@@ -536,6 +545,10 @@ function MonthEngine.PrepareMonth(state, options)
         local candidates = ResponseEventCandidates(state, ledger)
         if careerMajorCandidate then table.insert(candidates, CopyEvent(careerMajorCandidate)) end
         if lifeMajorCandidate then table.insert(candidates, CopyEvent(lifeMajorCandidate)) end
+        if not options.debugPreview then
+            local systemNpcEvent = NpcEventService.SelectSystemEvent(state)
+            if systemNpcEvent then table.insert(candidates, CopyEvent(systemNpcEvent)) end
+        end
         if not options.debugPreview and hasGymVisitOpportunity then
             local npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
             if npcEvent then table.insert(candidates, CopyEvent(npcEvent)) end
@@ -790,13 +803,6 @@ end
 
 local function SettleMonth(state, ledger)
     local current, stats = UnifiedState.Ensure(state)
-    local occupationalCondition = OccupationalConditionSystem.SettleMonth(state, ledger)
-    if occupationalCondition and occupationalCondition.level >= 3 then
-        UnifiedState.ApplyDelta(
-            state, ledger, "occupational_condition:monthly_health",
-            "liveState.health", -2
-        )
-    end
     local attributeBefore = ledger.bodyAttributeBefore or {
         weightKg = stats.weight,
         bodyFatPercent = stats.bodyFat,
@@ -804,6 +810,41 @@ local function SettleMonth(state, ledger)
         strength = stats.strength,
         endurance = stats.endurance,
     }
+    if ledger.jingTaiRescue then
+        ledger.bodyAttributeSnapshot = {
+            before = attributeBefore,
+            after = {
+                weightKg = stats.weight,
+                bodyFatPercent = stats.bodyFat,
+                muscleMassKg = stats.muscleMass,
+                strength = stats.strength,
+                endurance = stats.endurance,
+            },
+            delta = {
+                weightKg = 0,
+                bodyFatPercent = 0,
+                muscleMassKg = 0,
+                strength = 0,
+                endurance = 0,
+            },
+        }
+        ledger.settlement = {
+            energyDelta = 0,
+            healthWear = 0,
+            headline = "人生运行终止报告在完成前被撤回。",
+            detail = "本月训练立即结束。静态拒绝把急救称为复活。",
+        }
+        BodyImpressions.Refresh(state, true)
+        return
+    end
+
+    local occupationalCondition = OccupationalConditionSystem.SettleMonth(state, ledger)
+    if occupationalCondition and occupationalCondition.level >= 3 then
+        UnifiedState.ApplyDelta(
+            state, ledger, "occupational_condition:monthly_health",
+            "liveState.health", -2
+        )
+    end
 
     local sessions = ledger.training.effectiveSessions
     if sessions > 0 then
@@ -1039,12 +1080,16 @@ local function AddDelta(changes, key, label, category, before, after)
     end
 end
 
-local function AddRecordedStateChanges(changes, ledger, sourcePrefix, invertMatch)
+local function AddRecordedStateChanges(
+    changes, ledger, sourcePrefix, invertMatch, excludedSourceIds
+)
     local aggregated = {}
     local order = {}
     for _, change in ipairs(ledger.statChanges or {}) do
-        local matches = tostring(change.sourceEventId):sub(1, #sourcePrefix) == sourcePrefix
-        if (matches and not invertMatch) or (invertMatch and not matches) then
+        local sourceEventId = tostring(change.sourceEventId)
+        local matches = sourceEventId:sub(1, #sourcePrefix) == sourcePrefix
+        local excluded = excludedSourceIds and excludedSourceIds[sourceEventId]
+        if not excluded and ((matches and not invertMatch) or (invertMatch and not matches)) then
             local display = PUBLIC_STATE_CHANGES[change.target]
             if display and change.delta ~= 0 then
                 if not aggregated[change.target] then
@@ -1068,6 +1113,51 @@ local function AddRecordedStateChanges(changes, ledger, sourcePrefix, invertMatc
             entry.before, entry.after
         )
     end
+end
+
+local function BuildAutomaticEventImpacts(ledger)
+    local impacts = {}
+    local sourceIds = {}
+    for _, event in ipairs(ledger.events or {}) do
+        if event.kind ~= "RESOLVED_RESPONSE" then
+            sourceIds[event.id] = true
+            local aggregated = {}
+            local order = {}
+            for _, change in ipairs(ledger.statChanges or {}) do
+                if change.sourceEventId == event.id then
+                    local display = PUBLIC_STATE_CHANGES[change.target]
+                    if display and change.delta ~= 0 then
+                        if not aggregated[change.target] then
+                            aggregated[change.target] = {
+                                before = change.before,
+                                after = change.after,
+                                display = display,
+                            }
+                            table.insert(order, change.target)
+                        else
+                            aggregated[change.target].after = change.after
+                        end
+                    end
+                end
+            end
+            local impactChanges = {}
+            for _, target in ipairs(order) do
+                local entry = aggregated[target]
+                table.insert(impactChanges, {
+                    label = entry.display.label,
+                    delta = entry.after - entry.before,
+                })
+            end
+            if #impactChanges > 0 then
+                table.insert(impacts, {
+                    eventId = event.id,
+                    title = event.title,
+                    changes = impactChanges,
+                })
+            end
+        end
+    end
+    return impacts, sourceIds
 end
 
 local function AddTotal(changes, key, label, category, value)
@@ -1103,6 +1193,7 @@ end
 local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterChoice)
     local choiceChanges = {}
     local monthlyChanges = {}
+    local automaticEventImpacts, automaticEventSourceIds = BuildAutomaticEventImpacts(ledger)
     local training = ledger.training or {}
     local outcome = ledger.responseOutcome or {}
     local decision = ledger.monthTrainingDecision
@@ -1160,7 +1251,9 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
         "TRAINING",
         training.ordinaryMissedSessions
     )
-    AddRecordedStateChanges(monthlyChanges, ledger, "choice:", true)
+    AddRecordedStateChanges(
+        monthlyChanges, ledger, "choice:", true, automaticEventSourceIds
+    )
 
     return {
         eventId = ledger.responseEvent and ledger.responseEvent.id or "month_auto_close",
@@ -1168,6 +1261,7 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
         resultText = ledger.directResult,
         choiceChanges = choiceChanges,
         monthlyChanges = monthlyChanges,
+        automaticEventImpacts = automaticEventImpacts,
         submittedAt = string.format("第%02d年%02d月", ledger.year, ledger.month),
         monthKey = string.format("year%02d-month%02d", ledger.year, ledger.month),
     }
@@ -1203,6 +1297,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
             print("[MonthEngine] blocked overlapping active buff: " .. tostring(choiceId))
             return false
         end
+        local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, selected)
+        if jingTaiBlockReason then
+            print("[MonthEngine] blocked by Jing Tai recovery: " .. tostring(choiceId))
+            return false
+        end
         if selected.cost and selected.cost > 0 then
             local costSource
             if ledger.responseEvent.source == "career" then
@@ -1232,20 +1331,30 @@ function MonthEngine.ResolveMonth(state, choiceId)
             or selected.resultText
         if selected.gameOver then
             local gameOverReason = selected.gameOverReason or "health_zero_continue_training"
-            ledger.directResult = selected.resultText
-            ledger.gameOver = true
-            ledger.gameOverReason = gameOverReason
-            ledger.settlement = {
-                headline = "本人运行已经终止。",
-                detail = "该选择不再进入普通月份结算。",
-            }
-            state.currentYearReport = GameOverResult.Build(
-                state, ledger, gameOverReason
-            )
-            table.insert(state.history, ledger)
-            state.phase = "GAME_OVER"
-            print("[MonthEngine] game over: " .. gameOverReason)
-            return true
+            if JingTaiService.TryRescue(state, ledger, ledger.responseEvent, selected) then
+                selected.gameOver = false
+                selected.trainingBlocked = true
+                selected.absenceReason = "jing_tai_rescue_recovery"
+                selected.trainingDecision = {
+                    finalVisits = 0,
+                    absenceReason = "jing_tai_rescue_recovery",
+                }
+            else
+                ledger.directResult = selected.resultText
+                ledger.gameOver = true
+                ledger.gameOverReason = gameOverReason
+                ledger.settlement = {
+                    headline = "本人运行已经终止。",
+                    detail = "该选择不再进入普通月份结算。",
+                }
+                state.currentYearReport = GameOverResult.Build(
+                    state, ledger, gameOverReason
+                )
+                table.insert(state.history, ledger)
+                state.phase = "GAME_OVER"
+                print("[MonthEngine] game over: " .. gameOverReason)
+                return true
+            end
         end
         local decisionRecord = ledger.bodyAdviceDecisionRecord or {}
         local viewed = decisionRecord.viewedBodyAdviceBeforeDecision == true
@@ -1363,14 +1472,18 @@ function MonthEngine.ResolveMonth(state, choiceId)
         visibleAfterChoice = CaptureVisibleState(state)
     end
 
-    HealthLocationEngine.SettleUnprocessed(state, ledger)
+    if not ledger.jingTaiRescue then
+        HealthLocationEngine.SettleUnprocessed(state, ledger)
+    end
     SimulateTraining(state, ledger)
     local liveBeforeTrainingSettlement = UnifiedState.Ensure(state)
     if (ledger.training.actualVisits or 0) > 0
         and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then
         UnifiedState.ApplyIllness(state, ledger, "month_training:zero_energy")
     end
-    StudentCareerSystem.SettleEmploymentMonth(state, ledger)
+    if not ledger.jingTaiRescue then
+        StudentCareerSystem.SettleEmploymentMonth(state, ledger)
+    end
     SettleMonth(state, ledger)
     ActiveBuffSystem.AdvanceMonth(state, ledger)
     EconomySystem.CreditMonthlyIncome(state, ledger)

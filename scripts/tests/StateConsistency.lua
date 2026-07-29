@@ -33,6 +33,8 @@ local CareerMajorEventData = require("data.CareerMajorEventData")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
+local JingTaiEventData = require("data.JingTaiEventData")
+local JingTaiService = require("simulation.JingTaiService")
 
 local StateConsistency = {}
 
@@ -56,6 +58,12 @@ local function NewLedger()
 end
 
 function StateConsistency.Run()
+    local function FindEvent(events, eventId)
+        for _, event in ipairs(events or {}) do
+            if event.id == eventId then return event end
+        end
+        return nil
+    end
     local function FindHealthLocation(state, locationId)
         for _, location in ipairs(state.currentLedger.healthLocations or {}) do
             if location.id == locationId then return location end
@@ -2197,6 +2205,118 @@ function StateConsistency.Run()
     )
     assert(noNpcGameOver.relatedNpcCount == 0 and #noNpcGameOver.npcComments == 0,
         "game-over results must not invent comments from NPCs the player never met")
+
+    local jingTaiConfig = NpcData.Get("jing_tai")
+    assert(jingTaiConfig and jingTaiConfig.name == "静态"
+        and jingTaiConfig.number == "NPC-000",
+        "Jing Tai must use the existing display name and the special NPC-000 archive number")
+    assert(jingTaiConfig.category == "system" and #jingTaiConfig.homeLocations == 0,
+        "Jing Tai must stay outside ordinary location and introduction pools")
+    assert(jingTaiConfig.romanceAvailable == false
+        and jingTaiConfig.friendshipAvailable == false
+        and jingTaiConfig.hideRelationshipTrack == true,
+        "Jing Tai must use the special relationship presentation without ordinary branches")
+    assert(#JingTaiEventData.Events == 7,
+        "the first Jing Tai batch must contain seven staged events")
+    local jingTaiEventIds = {}
+    for _, event in ipairs(JingTaiEventData.Events) do
+        assert(event.systemTriggered == true and not jingTaiEventIds[event.id],
+            "Jing Tai staged events must be unique system-triggered events")
+        jingTaiEventIds[event.id] = true
+    end
+    local revealEvent = FindEvent(NpcEventData.Events, "hao_jing_tai_reveal")
+    local departureEvent = FindEvent(NpcEventData.Events, "hao_departure")
+    assert(revealEvent and departureEvent,
+        "Hao Tiantian must nominate Jing Tai before leaving")
+    assert(departureEvent.conditions.requiredEvents[1] == "hao_jing_tai_reveal",
+        "Hao Tiantian's departure must wait for the Jing Tai nomination event")
+
+    local jingTaiIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    jingTaiIntroState.npcCompletedEvents.hao_departure = true
+    jingTaiIntroState.history = {
+        {
+            year = 1,
+            month = 12,
+            selectedChoiceId = "hao_depart_fairy",
+            responseEvent = { id = "hao_departure" },
+        },
+    }
+    jingTaiIntroState.time.absoluteMonth = 13
+    jingTaiIntroState.time.year = 2
+    jingTaiIntroState.time.month = 1
+    assert(NpcEventService.SelectSystemEvent(jingTaiIntroState) == nil,
+        "Jing Tai must not appear during the first complete month after Hao Tiantian leaves")
+    jingTaiIntroState.time.absoluteMonth = 14
+    jingTaiIntroState.time.month = 2
+    local dueJingTaiIntro = NpcEventService.SelectSystemEvent(jingTaiIntroState)
+    assert(dueJingTaiIntro and dueJingTaiIntro.id == "jing_tai_intro_missing_button",
+        "Jing Tai must formally appear two months after Hao Tiantian's departure")
+
+    local jingTaiRescueState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 0, energy = 0, stress = 100 },
+    })
+    NpcRelationshipService.CompleteIntroduction(jingTaiRescueState, "jing_tai")
+    jingTaiRescueState.npcCompletedEvents.hao_departure = true
+    jingTaiRescueState.npcCompletedEvents.jing_tai_intro_missing_button = true
+    assert(MonthEngine.PrepareMonth(jingTaiRescueState)
+        and jingTaiRescueState.currentLedger.responseEvent.id == "health_zero_warning")
+    assert(MonthEngine.ResolveMonth(jingTaiRescueState, "health_zero_keep_training")
+        and jingTaiRescueState.phase == "MONTH_RESULT",
+        "the first qualifying health-zero death must be interrupted by Jing Tai")
+    assert(jingTaiRescueState.liveState.health == 12
+        and jingTaiRescueState.liveState.energy == 3
+        and jingTaiRescueState.liveState.stress == 90,
+        "Jing Tai's rescue month must settle at exactly 12 health, 3 energy, and 90 stress")
+    assert(jingTaiRescueState.currentLedger.training.actualVisits == 0
+        and jingTaiRescueState.currentLedger.jingTaiRescue == true
+        and jingTaiRescueState.currentLedger.gameOver ~= true,
+        "the rescue must cancel death and all training in the current month")
+    assert(jingTaiRescueState.jingTaiSystem.rescueUsed
+        and jingTaiRescueState.jingTaiSystem.secondLogin
+        and jingTaiRescueState.jingTaiSystem.records.second_login,
+        "the rescue must persist the one-use flag and second-login record")
+    assert(NpcRelationshipService.RelationshipLabel(jingTaiRescueState, "jing_tai")
+        == "共同存活者",
+        "a rescued player and Jing Tai must immediately share the special survivor relationship")
+    local rescueMonth = jingTaiRescueState.jingTaiSystem.rescueMonth
+    jingTaiRescueState.time.absoluteMonth = rescueMonth + 1
+    assert(JingTaiService.IsTrainingBlocked(jingTaiRescueState)
+        and JingTaiService.BlockReasonForChoice(jingTaiRescueState, { highIntensity = true }),
+        "the first full month after rescue must block high-risk training")
+    jingTaiRescueState.time.absoluteMonth = rescueMonth + 2
+    assert(JingTaiService.IsTrainingBlocked(jingTaiRescueState),
+        "the second full month after rescue must remain blocked")
+    jingTaiRescueState.time.absoluteMonth = rescueMonth + 3
+    assert(not JingTaiService.IsTrainingBlocked(jingTaiRescueState),
+        "Jing Tai's training lock must end after two complete months")
+
+    local alivePhotoEvent = FindEvent(JingTaiEventData.Events, "jing_tai_alive_photo")
+    local alivePhotoState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    EffectExecutor.ApplyAll(
+        alivePhotoEvent.choices[1].effects,
+        alivePhotoState,
+        NewLedger(),
+        "test:jing_tai_alive_photo"
+    )
+    assert(alivePhotoState.jingTaiSystem.records.alive_photo
+        and alivePhotoState.jingTaiSystem.records.alive_photo.text
+            == "一张你还活着时拍的照片。",
+        "Jing Tai's final first-batch event must add the permanent alive-photo record")
+
+    jingTaiRescueState.liveState.health = 0
+    jingTaiRescueState.liveState.energy = 20
+    jingTaiRescueState.liveState.stress = 80
+    jingTaiRescueState.time.year = 1
+    jingTaiRescueState.time.month = 4
+    jingTaiRescueState.currentLedger = nil
+    assert(MonthEngine.PrepareMonth(jingTaiRescueState))
+    assert(MonthEngine.ResolveMonth(jingTaiRescueState, "health_zero_keep_training")
+        and jingTaiRescueState.phase == "GAME_OVER",
+        "Jing Tai must never rescue the same save a second time")
+    assert(jingTaiRescueState.currentYearReport.systemNote:find(
+        "这次我不能替你点返回了", 1, true
+    ), "the second death report must contain Jing Tai's final message")
 
     local energyDeathState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         playerName = "阿关",

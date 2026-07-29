@@ -36,6 +36,10 @@ local mainAssetsReady_ = false
 local mainAssetDownloadStarted_ = false
 local pendingInitialRender_ = false
 local lastUpdateAt_ = nil
+---@type table|nil
+local autoEventNotice_ = nil
+---@type Widget|nil
+local autoEventNoticeWidget_ = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -89,6 +93,28 @@ end
 
 local function NowMs()
     return GetTime():GetElapsedTime() * 1000
+end
+
+local function DismissAutoEventNotice()
+    autoEventNotice_ = nil
+    if autoEventNoticeWidget_ then
+        autoEventNoticeWidget_:SetVisible(false)
+        autoEventNoticeWidget_ = nil
+    end
+end
+
+local function QueueAutoEventNotice()
+    DismissAutoEventNotice()
+    local ledger = state_ and state_.currentLedger
+    local event = ledger and ledger.events and ledger.events[#ledger.events] or nil
+    if not event or event.kind == "RESOLVED_RESPONSE" then return end
+    autoEventNotice_ = {
+        eventId = event.id,
+        dateText = string.format("%02d.%02d", ledger.month or 1, 7),
+        title = event.title or "一件普通事情发生了",
+        body = event.body or "生活完成了一次不需要本人确认的操作。",
+        expiresAt = NowMs() + 4500,
+    }
 end
 
 local function BuildEnteringView()
@@ -189,6 +215,7 @@ end
 local function PrepareMonth()
     if not MonthEngine.PrepareMonth(state_) then return false end
     SyncSceneObservationState()
+    QueueAutoEventNotice()
     return true
 end
 
@@ -217,6 +244,7 @@ local function SyncNpcPartnerLifeBackground()
 end
 
 local function Render()
+    autoEventNoticeWidget_ = nil
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
             or state_.phase == "STUDENT_CAREER_RESULT"
@@ -232,6 +260,15 @@ local function Render()
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
         end,
+        getAutoEventNotice = function()
+            return autoEventNotice_
+        end,
+        onAutoEventNoticeMounted = function(widget)
+            autoEventNoticeWidget_ = widget
+        end,
+        onDismissAutoEventNotice = function()
+            DismissAutoEventNotice()
+        end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
             if pendingNewGame_ then return end
             pendingNewGame_ = {
@@ -244,6 +281,7 @@ local function Render()
             }
         end,
         onNavigate = function(pageId)
+            DismissAutoEventNotice()
             state_.currentPage = pageId
             if pageId == "LOCATIONS" then HealthLocationEngine.EnsureMonth(state_) end
             Save()
@@ -256,6 +294,7 @@ local function Render()
             Save()
         end,
         onResolveHealthLocation = function(locationId, choiceId)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)
             if result then
@@ -265,6 +304,7 @@ local function Render()
             return result
         end,
         onResolveNpcLocationEvent = function(locationId, eventId, choiceId)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.ResolveNpcIntro(
                 state_, locationId, eventId, choiceId
@@ -276,6 +316,7 @@ local function Render()
             return result
         end,
         onResolveTrainingLocation = function(trainingLocationId, choiceId)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
             local result = HealthLocationEngine.ResolveTrainingLocation(
                 state_, trainingLocationId, choiceId
@@ -287,6 +328,7 @@ local function Render()
             return result
         end,
         onPurchaseVendingItem = function(itemId)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then
                 return { ok = false, message = "先把毕业或职业病处理完。贩卖机暂不参与人生转场。" }
             end
@@ -295,6 +337,7 @@ local function Render()
             return result
         end,
         onPurchaseStoreItem = function(itemId)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then
                 return { ok = false, message = "强制事件还在门口。商店决定先不收这笔活钱。" }
             end
@@ -303,6 +346,7 @@ local function Render()
             return result
         end,
         onUseMassageGun = function()
+            DismissAutoEventNotice()
             if CareerActionBlocked() then
                 return { ok = false, message = "身份还没落地，筋膜枪拒绝替系统转场。" }
             end
@@ -311,10 +355,12 @@ local function Render()
             return result
         end,
         onRefresh = function()
+            DismissAutoEventNotice()
             Save()
             Render()
         end,
         onDiagnoseAnomalies = function()
+            DismissAutoEventNotice()
             if CareerActionBlocked() then return end
             local ledger = state_.currentLedger
             if ledger and not ledger.settlement
@@ -330,6 +376,7 @@ local function Render()
             end
         end,
         onDeferDiagnosis = function()
+            DismissAutoEventNotice()
             UnifiedState.DeferDiagnosis(state_)
             local ledger = state_.currentLedger
             if ledger and not ledger.settlement then
@@ -345,6 +392,7 @@ local function Render()
             Save()
         end,
         onOpenNpc = function(npcId)
+            DismissAutoEventNotice()
             state_.currentPage = "PROFILE"
             state_.profileTabId = "RELATIONS"
             state_.profileNpcId = npcId
@@ -358,6 +406,7 @@ local function Render()
             Render()
         end,
         onPrepareMonth = function()
+            DismissAutoEventNotice()
             if OpenPendingCareerEvent() then
                 Save()
                 Render()
@@ -368,6 +417,7 @@ local function Render()
             Render()
         end,
         onResolveMonth = function(choiceId, options)
+            DismissAutoEventNotice()
             if CareerActionBlocked() then return end
             options = options or {}
             local ledger = state_.currentLedger
@@ -417,6 +467,7 @@ local function Render()
             return false
         end,
         onObserveScene = function(hotspot, observationId, monthKey)
+            DismissAutoEventNotice()
             local progress = EnsureSceneObservationProgress()
             progress.discoveredHotspots[hotspot] = true
             if not Contains(progress.viewedObservationIds, observationId) then
@@ -428,6 +479,7 @@ local function Render()
             Save()
         end,
         onInteractCat = function(monthKey)
+            DismissAutoEventNotice()
             local progress = EnsureSceneObservationProgress()
             if progress.monthlyCatInteractions[monthKey] then return false end
             progress.monthlyCatInteractions[monthKey] = true
@@ -471,6 +523,7 @@ local function Render()
             Render()
         end,
         onNextMonth = function()
+            DismissAutoEventNotice()
             if state_.time.month == 12 and state_.currentYearReport then
                 state_.phase = "YEAR_REPORT"
             elseif OpenPendingCareerEvent() then
@@ -661,6 +714,9 @@ function App.Update()
         ))
         mainViewProbeStartedAt_ = nil
     end
+    if autoEventNotice_ and NowMs() >= (autoEventNotice_.expiresAt or 0) then
+        DismissAutoEventNotice()
+    end
     if not pendingNewGame_ then return end
     if not mainAssetsReady_ then
         -- If profile creation finishes before DWP prefetching, keep a small,
@@ -785,6 +841,8 @@ function App.Stop()
     mainViewProbeStartedAt_ = nil
     pendingInitialRender_ = false
     lastUpdateAt_ = nil
+    autoEventNotice_ = nil
+    autoEventNoticeWidget_ = nil
 end
 
 return App
