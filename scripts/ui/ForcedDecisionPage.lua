@@ -140,7 +140,7 @@ function ForcedDecisionPage.Build(props)
                 borderColor = selected and Theme.accentDark
                     or (option.accent == "orange" and Theme.accentDark or Theme.lineStrong),
                 borderLeftColor = selected and Theme.accentDark or nil,
-                backgroundColor = selected and Theme.accentSoft
+                backgroundColor = selected and Theme.accentSelected
                     or (option.accent == "orange" and Theme.accentSoft or Theme.surface),
             })
             markRefs[id]:SetVisible(selected)

@@ -26,6 +26,7 @@ local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
@@ -65,6 +66,20 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    local standardizedUnlock = NpcUnlockResult.Normalize({
+        "解锁人物：周开单",
+        "照片很好看。你开始重新检查镜子里的自己。",
+    }, { "zhou_kai_dan" })
+    assert(standardizedUnlock[1] == "已解锁：周开单"
+        and standardizedUnlock[2] == "照片很好看。你开始重新检查镜子里的自己。"
+        and #standardizedUnlock == 2,
+        "every NPC introduction must produce one standardized unlock result line")
+    local embeddedUnlock = NpcUnlockResult.Normalize({
+        "解锁人物：毕仪。昆坤首次遭遇基因霸凌。",
+    }, { "bi_yi" })
+    assert(embeddedUnlock[1] == "已解锁：毕仪"
+        and embeddedUnlock[2] == "昆坤首次遭遇基因霸凌。",
+        "handwritten unlock prefixes must be normalized without losing their feedback")
     local function FindHealthLocation(state, locationId)
         for _, location in ipairs(state.currentLedger.healthLocations or {}) do
             if location.id == locationId then return location end
@@ -841,8 +856,12 @@ function StateConsistency.Run()
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "student", specializationId = "high_school_student" }
     )
-    assert(StudentCareerSystem.IsHighSchoolStudent(highSchoolRomanceState),
-        "high-school players must be detected for NPC romance route blocking")
+    assert(GameState.IsUnder18(highSchoolRomanceState),
+        "players under 18 must be detected for NPC romance route blocking")
+    highSchoolRomanceState.time.absoluteMonth = 13
+    assert(GameState.GetCurrentAge(highSchoolRomanceState) == 18
+        and not GameState.IsUnder18(highSchoolRomanceState),
+        "romance route blocking must end at age 18 even if the player is still in high school")
     local leviEvents = {}
     for _, event in ipairs(NpcEventData.Events) do leviEvents[event.id] = event end
     assert(leviEvents.levi_intro.body:find("刚才九十", 1, true)

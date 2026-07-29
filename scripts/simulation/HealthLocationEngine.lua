@@ -7,6 +7,7 @@ local NpcData = require("data.NpcData")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEventService = require("simulation.NpcEventService")
+local NpcUnlockResult = require("simulation.NpcUnlockResult")
 
 local HealthLocationEngine = {}
 
@@ -994,8 +995,9 @@ function HealthLocationEngine.ResolveNpcIntro(state, locationId, eventId, choice
         table.insert(changes, { label = (npc and npc.name or "人物") .. "关系", delta = trustDelta })
     end
     location.result = {
-        text = CopyList(selected.resultText),
+        text = NpcUnlockResult.Normalize(selected.resultText, { npcId }),
         changes = changes,
+        newlyIntroducedNpcIds = { npcId },
     }
     return location.result
 end

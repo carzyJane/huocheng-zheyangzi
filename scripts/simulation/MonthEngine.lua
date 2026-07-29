@@ -1,6 +1,7 @@
 local ConditionEvaluator = require("core.ConditionEvaluator")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
+local GameState = require("core.GameState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
@@ -19,6 +20,7 @@ local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiService = require("simulation.JingTaiService")
+local NpcUnlockResult = require("simulation.NpcUnlockResult")
 
 local MonthEngine = {}
 
@@ -990,6 +992,22 @@ local function GenerateDirectResult(ledger)
     return { "本月没有需要本人回应的事项。" }
 end
 
+local function AppendNewNpcUnlockResults(state, ledger, introducedBefore)
+    local newlyIntroduced = {}
+    for _, npcId in ipairs(ledger.responseEvent and ledger.responseEvent.npcIds or {}) do
+        if not introducedBefore[npcId]
+            and NpcRelationshipService.IsIntroduced(state, npcId) then
+            table.insert(newlyIntroduced, npcId)
+        end
+    end
+    if #newlyIntroduced == 0 then return end
+
+    ledger.newlyIntroducedNpcIds = newlyIntroduced
+    ledger.selectedResultText = NpcUnlockResult.Normalize(
+        ledger.selectedResultText, newlyIntroduced
+    )
+end
+
 local function ResponseOutcomeForChoice(choice)
     if choice.responseOutcome then return choice.responseOutcome end
     return {}
@@ -1259,6 +1277,7 @@ local function GenerateEventResultSnapshot(state, ledger, beforeChoice, afterCho
         eventId = ledger.responseEvent and ledger.responseEvent.id or "month_auto_close",
         choiceId = ledger.selectedChoiceId,
         resultText = ledger.directResult,
+        newlyIntroducedNpcIds = ledger.newlyIntroducedNpcIds,
         choiceChanges = choiceChanges,
         monthlyChanges = monthlyChanges,
         automaticEventImpacts = automaticEventImpacts,
@@ -1287,9 +1306,8 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if not selected then
             return false
         end
-        if selected.relationshipRoute == "lover"
-            and StudentCareerSystem.IsHighSchoolStudent(state) then
-            print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
+        if selected.relationshipRoute == "lover" and GameState.IsUnder18(state) then
+            print("[MonthEngine] blocked under-18 romance route: " .. tostring(choiceId))
             return false
         end
         local buffBlockReason = ActiveBuffSystem.BlockReasonForChoice(state, selected)
@@ -1322,6 +1340,10 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         ledger.selectedChoiceId = selected.id
         ledger.selectedChoiceText = selected.text
+        local introducedBeforeChoice = {}
+        for _, npcId in ipairs(ledger.responseEvent.npcIds or {}) do
+            introducedBeforeChoice[npcId] = NpcRelationshipService.IsIntroduced(state, npcId)
+        end
         local primaryNpcId = ledger.responseEvent.npcIds and ledger.responseEvent.npcIds[1]
         local primaryNpcState = primaryNpcId
             and NpcRelationshipService.GetState(state, primaryNpcId) or nil
@@ -1394,6 +1416,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
                 eventId = ledger.responseEvent.id,
             }
         end
+        AppendNewNpcUnlockResults(state, ledger, introducedBeforeChoice)
         MajorEventScheduler.MarkResolved(state, ledger.responseEvent)
         CareerMajorEventService.ResolveEvent(state, ledger.responseEvent)
         LifeStatusMajorEventService.ResolveEvent(state, ledger.responseEvent)

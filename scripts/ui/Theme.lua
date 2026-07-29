@@ -15,6 +15,7 @@ local Theme = {
     accent = { 214, 154, 69, 255 },
     accentDark = { 169, 110, 40, 255 },
     accentSoft = { 230, 211, 176, 255 },
+    accentSelected = { 218, 184, 122, 255 },
     success = { 86, 117, 92, 255 },
     info = { 79, 103, 94, 255 },
     danger = { 158, 80, 72, 255 },

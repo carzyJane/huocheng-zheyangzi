@@ -239,6 +239,10 @@ function GameState.GetCurrentAge(state)
     return GameState.GetInitialAge(state) + math.floor(math.max(0, absoluteMonth - 1) / 12)
 end
 
+function GameState.IsUnder18(state)
+    return GameState.GetCurrentAge(state) < 18
+end
+
 function GameState.GetSurvivalText(state)
     local absoluteMonth = state.time and state.time.absoluteMonth or 1
     local years = math.floor(absoluteMonth / 12)

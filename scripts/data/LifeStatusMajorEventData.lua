@@ -124,11 +124,10 @@ local Events = {
         C("让教练先示范如何同步两种身体", { stress = -4, tag = "questioned_couple_fitness_logic" }),
         C("彻底取消情侣套餐", { stress = 4, money = 0, tag = "rejected_couple_package" }),
     }),
-    E("DAT-M03", "relationship", "dating", 18, "对方获得了一个在另一座城市的好机会",
-        "对方获得一份不错的工作、学习或长期发展机会。\n\n地点在另一座城市。\n\n提供机会的一方称安排长期稳定，具体地点、周期和后续计划仍在调整。\n\n唯一确定的是距离。", {
+    E("DAT-M03", "relationship", "dating", 18, "你的对象获得了一个在另一座城市的好机会",
+        "对象获得一份不错的工作、学习或长期发展机会。\n\n地点在另一座城市。\n\n提供机会的一方称安排长期稳定，具体地点、周期和后续计划仍在调整。\n\n唯一确定的是距离。", {
         C("开始异地关系", { energy = -4, stress = 8, tag = "long_distance_relationship" }),
-        C("跟随对方搬走", { stress = 10, money = -60, tag = "consider_relocation_for_partner" }),
-        C("要求对方放弃机会", { stress = 15, tag = "asked_partner_to_stay" }),
+        C("要求对象放弃机会", { stress = 15, tag = "asked_partner_to_stay" }),
         C("和平结束关系", { energy = -10, stress = 18, tag = "relationship_ended_by_distance", changeDimension = "relationship", changeValue = "single" }),
     }),
     E("DAT-M04", "relationship", "dating", 24, "双方家庭准备召开一次非正式正式会议",

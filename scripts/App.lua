@@ -577,7 +577,7 @@ Render = function()
                 end
             end
             local isNpcRomance = selectedChoice and selectedChoice.relationshipRoute == "lover"
-            if isNpcRomance and StudentCareerSystem.IsHighSchoolStudent(state_) then
+            if isNpcRomance and GameState.IsUnder18(state_) then
                 return false
             end
             local romanceNpcId = isNpcRomance and ledger.responseEvent.npcIds

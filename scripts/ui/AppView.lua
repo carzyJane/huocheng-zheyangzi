@@ -6,6 +6,7 @@ local AnnualPlanModal = require("ui.AnnualPlanModal")
 local SetupView = require("ui.SetupView")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
+local GameState = require("core.GameState")
 local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
@@ -60,13 +61,24 @@ local function Utf8Chars(text)
     return chars
 end
 
-local function FirstNpcLinkedContent(text)
+local function NpcLinkEntry(npcId)
+    if not npcId then return nil end
+    for _, npc in ipairs(NPC_LINK_ENTRIES) do
+        if npc.id == npcId then return npc end
+    end
+    return nil
+end
+
+local function FirstNpcLinkedContent(text, linkedNpcId)
     local content = text or ""
     local matchedNpc, matchedStart, matchedEnd = nil, nil, nil
-    for _, npc in ipairs(NPC_LINK_ENTRIES) do
-        local startAt, endAt = content:find(npc.name, 1, true)
-        if startAt and (not matchedStart or startAt < matchedStart) then
-            matchedNpc, matchedStart, matchedEnd = npc, startAt, endAt
+    local candidates = linkedNpcId and { NpcLinkEntry(linkedNpcId) } or NPC_LINK_ENTRIES
+    for _, npc in ipairs(candidates) do
+        if npc then
+            local startAt, endAt = content:find(npc.name, 1, true)
+            if startAt and (not matchedStart or startAt < matchedStart) then
+                matchedNpc, matchedStart, matchedEnd = npc, startAt, endAt
+            end
         end
     end
     if not matchedNpc then return content, false end
@@ -167,7 +179,9 @@ local function NpcLinkedText(text, props, callbacks)
     local disableNpcLink = props.disableNpcLink == true
     local forceLinkedLayout = props.forceLinkedLayout == true
     local hasNpcLink = false
-    if not disableNpcLink then content, hasNpcLink = FirstNpcLinkedContent(content) end
+    if not disableNpcLink then
+        content, hasNpcLink = FirstNpcLinkedContent(content, props.linkedNpcId)
+    end
     local hasMarkup = content:find("<link", 1, true) or content:find("<br", 1, true)
     if not forceLinkedLayout and not hasNpcLink and not hasMarkup then
         return Label(original, {
@@ -195,7 +209,7 @@ local function NpcLinkedText(text, props, callbacks)
         panel:ClearChildren()
         local linked = value or ""
         if not disableNpcLink and not linked:find("<link", 1, true) then
-            linked = FirstNpcLinkedContent(linked)
+            linked = FirstNpcLinkedContent(linked, props.linkedNpcId)
         end
         local maxChars = props.npcWrapChars or (fontSize <= 10 and 31 or (fontSize <= 12 and 25 or 21))
         local lineHeight = math.ceil(fontSize * (props.lineHeight or 1.35))
@@ -244,6 +258,18 @@ local function NpcLinkedText(text, props, callbacks)
     panel.SetContent = SetContent
     panel:SetContent(original)
     return panel
+end
+
+local function FirstEligibleEventNpcId(state, event)
+    local npcId = event and ((event.npcIds and event.npcIds[1]) or event.eventNpcId)
+    if npcId and NpcRelationshipService.IsIntroduced(state, npcId) then return npcId end
+    return nil
+end
+
+local function FlowEventBody(text)
+    local content = (text or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    content = content:gsub("\n%s*\n+", "<br><br>")
+    return content:gsub("\n", "")
 end
 
 local function Divider(color)
@@ -839,6 +865,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local rows = {}
     local rowRefs = {}
     local eventPortrait = ResolveNpcEventPortrait(state, event)
+    local linkedNpcId = FirstEligibleEventNpcId(state, event)
+    local linkedNpc = NpcLinkEntry(linkedNpcId)
+    local titleUsesNpcLink = linkedNpc and event.title
+        and event.title:find(linkedNpc.name, 1, true) ~= nil
 
     local function SelectChoice(choice, index)
         if callbacks.onDismissAutoEventNotice then
@@ -880,11 +910,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
 
     for index, choice in ipairs(event.choices or {}) do
-        local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
-            and StudentCareerSystem.IsHighSchoolStudent(state)
+        local underageRomanceBlocked = choice.relationshipRoute == "lover"
+            and GameState.IsUnder18(state)
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
-        local affordable = not highSchoolRomanceBlocked and not buffBlockReason
+        local affordable = not underageRomanceBlocked and not buffBlockReason
             and not jingTaiBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
@@ -927,8 +957,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 fontColor = affordable and (routeStyle and routeStyle.text or Theme.muted) or Theme.disabled,
             }))
         end
-        if highSchoolRomanceBlocked then
-            table.insert(choiceTextChildren, Label("高中生阶段暂不开放恋人分流", {
+        if underageRomanceBlocked then
+            table.insert(choiceTextChildren, Label("未满18岁，暂不开放恋人分流", {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
             }))
         end
@@ -1006,10 +1036,9 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     borderWidth = 1,
                     borderColor = Theme.line,
                     borderRadius = 0,
-                    cursor = event.category == "npc" and "pointer" or "default",
-                    onClick = event.category == "npc" and function()
-                        local npcId = event.npcIds and event.npcIds[1]
-                        if npcId and callbacks.onOpenNpc then callbacks.onOpenNpc(npcId) end
+                    cursor = linkedNpcId and "pointer" or "default",
+                    onClick = linkedNpcId and function()
+                        if callbacks.onOpenNpc then callbacks.onOpenNpc(linkedNpcId) end
                     end or nil,
                     children = eventPortrait and {}
                         or { PixelIcon.Build(ResolveEventIcon(event), 24) },
@@ -1023,18 +1052,22 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                         NpcLinkedText(event.title, {
                             fontSize = 17,
                             fontWeight = "bold",
-                            npcWrapChars = 13,
+                            npcWrapChars = 18,
                             lineHeight = 1.3,
                             lineGap = 2,
                             forceLinkedLayout = true,
+                            linkedNpcId = linkedNpcId,
+                            disableNpcLink = linkedNpcId == nil,
                         }, callbacks),
-                        NpcLinkedText(event.body, {
+                        NpcLinkedText(FlowEventBody(event.body), {
                             fontSize = 14,
                             fontColor = Theme.text,
-                            npcWrapChars = 15,
+                            npcWrapChars = 20,
                             lineHeight = 1.45,
                             lineGap = 2,
                             forceLinkedLayout = true,
+                            linkedNpcId = linkedNpcId,
+                            disableNpcLink = linkedNpcId == nil or titleUsesNpcLink,
                         }, callbacks),
                     },
                 },
@@ -1089,11 +1122,25 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     end
 
     local content = {}
+    local resultNpcId = FirstEligibleEventNpcId(state, ledger.responseEvent)
+    local resultNpc = NpcLinkEntry(resultNpcId)
+    local newlyIntroducedNpcIds = snapshot.newlyIntroducedNpcIds
+        or ledger.newlyIntroducedNpcIds or {}
     local resultNpcLinkUsed = false
     for _, line in ipairs(result) do
-        local isRelationshipStat = line:find("关系", 1, true)
-            and (line:find("+", 1, true) or line:find("-", 1, true))
-        local canLinkNpc = not resultNpcLinkUsed and not isRelationshipStat
+        local lineNpcId = nil
+        if line:find("已解锁：", 1, true) == 1 then
+            for _, npcId in ipairs(newlyIntroducedNpcIds) do
+                local npc = NpcLinkEntry(npcId)
+                if npc and line:find(npc.name, 1, true) then
+                    lineNpcId = npcId
+                    break
+                end
+            end
+        end
+        if not lineNpcId and not resultNpcLinkUsed then lineNpcId = resultNpcId end
+        local lineNpc = NpcLinkEntry(lineNpcId)
+        local canLinkNpc = lineNpc ~= nil
         local isHeadline = #content == 0
         table.insert(content, NpcLinkedText(line, {
             fontSize = isHeadline and 18 or 14,
@@ -1104,14 +1151,11 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             npcWrapChars = isHeadline and 24 or 22,
             forceLinkedLayout = true,
             disableNpcLink = not canLinkNpc,
+            linkedNpcId = lineNpcId,
         }, callbacks))
-        if canLinkNpc then
-            for _, npc in ipairs(NPC_LINK_ENTRIES) do
-                if line:find(npc.name, 1, true) then
-                    resultNpcLinkUsed = true
-                    break
-                end
-            end
+        if canLinkNpc and lineNpcId == resultNpcId
+            and line:find(lineNpc.name, 1, true) then
+            resultNpcLinkUsed = true
         end
     end
 
@@ -1638,12 +1682,13 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 inline = true,
             }) or nil
             table.insert(children, UI.Panel {
-                width = "100%", height = "auto", minHeight = 72, padding = 10,
+                width = "100%", height = "auto", minHeight = 102, padding = 10,
                 flexDirection = "row", alignItems = "center",
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
                 children = {
                     UI.Panel {
-                        width = 40, height = 40, justifyContent = "center", alignItems = "center",
+                        width = 68, height = 68, flexShrink = 0,
+                        justifyContent = "center", alignItems = "center",
                         backgroundColor = Theme.header,
                         backgroundImage = not onlyHeardAbout and config.avatar or nil,
                         backgroundFit = not onlyHeardAbout and config.avatar and "contain" or nil,
@@ -1654,7 +1699,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                         },
                     },
                     UI.Panel {
-                        flexGrow = 1, paddingLeft = 10, gap = 3,
+                        flexGrow = 1, flexShrink = 1, minWidth = 0,
+                        paddingLeft = 10, gap = 3,
                         children = {
                             UI.Panel {
                                 width = "100%", flexDirection = "row", alignItems = "center", gap = 6,
