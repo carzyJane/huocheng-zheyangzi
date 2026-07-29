@@ -9,6 +9,9 @@ NpcData.Order = {
 NpcData.Npcs = {
     jing_tai = {
         id = "jing_tai", name = "静态", number = "NPC-000", avatarText = "静",
+        portrait = "image/npc_jing_tai_avatar.png",
+        profilePortrait = "image/npc_jing_tai_avatar.png",
+        fullBodyPortrait = "image/npc_jing_tai_fullbody.png",
         gender = "female", genderLabel = "女",
         identity = "前端程序员 / 业余力量举选手 / 持证急救员",
         subtitle = "系统外的仙女，正在检查一些不该同时存在的东西",
@@ -53,6 +56,9 @@ NpcData.Npcs = {
     },
     kun_kun = {
         id = "kun_kun", name = "昆坤", number = "NPC-002", avatarText = "昆",
+        portrait = "image/npc_kun_kun_avatar.png",
+        profilePortrait = "image/npc_kun_kun_avatar.png",
+        fullBodyPortrait = "image/npc_kun_kun_fullbody.png",
         gender = "male", genderLabel = "男",
         identity = "健身自媒体博主", subtitle = "冷面、精瘦、数据正确",
         schedule = "常在健身房录像，出现时间相当规律",
@@ -88,6 +94,9 @@ NpcData.Npcs = {
     },
     tang_bo = {
         id = "tang_bo", name = "唐薄", number = "NPC-003", avatarText = "薄",
+        portrait = "image/npc_tang_bo_avatar.png",
+        profilePortrait = "image/npc_tang_bo_avatar.png",
+        fullBodyPortrait = "image/npc_tang_bo_fullbody.png",
         gender = "female", genderLabel = "女",
         identity = "事业编制", subtitle = "稳定地练不出东西", schedule = "工作日下班后",
         description = "三大项总和常年稳定在 60kg，训练的三分之一用于确认镜子有没有正常工作。",
@@ -124,19 +133,6 @@ NpcData.Npcs = {
         id = "levi", name = "莱维", displayName = "莱维", number = "NPC-004", avatarText = "莱",
         portrait = "image/levi_avatar_20260729070114.png",
         profilePortrait = "image/levi_portrait_smile_20260729070230.png",
-        eventPortraits = {
-            default = "image/levi_portrait_explain_20260729070143.png",
-            byEvent = {
-                levi_you_remember = "image/levi_portrait_smile_20260729070230.png",
-                levi_past_name = "image/levi_portrait_smile_20260729070230.png",
-                levi_lover_private = "image/levi_portrait_smile_20260729070230.png",
-                levi_lover_only_you = "image/levi_portrait_smile_20260729070230.png",
-                levi_lover_honest_weight = "image/levi_portrait_smile_20260729070230.png",
-                levi_lover_ending = "image/levi_portrait_smile_20260729070230.png",
-                levi_friend_no_reason = "image/levi_portrait_smile_20260729070230.png",
-                levi_friend_ending = "image/levi_portrait_smile_20260729070230.png",
-            },
-        },
         fullBodyPortrait = "image/levi_fullbody_whey_20260729070333.png",
         fullBodyStateText = "正在确认整个力量区有没有注意到他。",
         identity = "健身房常客", subtitle = "胸有大志，腿无下文", schedule = "随训练月份出现",
@@ -174,6 +170,9 @@ NpcData.Npcs = {
     },
     lu_si = {
         id = "lu_si", name = "露斯", number = "NPC-007", avatarText = "露",
+        portrait = "image/npc_lu_si_avatar.png",
+        profilePortrait = "image/npc_lu_si_avatar.png",
+        fullBodyPortrait = "image/npc_lu_si_fullbody.png",
         gender = "female", genderLabel = "女",
         identity = "互联网 UI 设计师", subtitle = "短发，纸包鸡，工作话题易燃",
         schedule = "前期常在健身房，后期主要出现在网球场",
@@ -205,6 +204,9 @@ NpcData.Npcs = {
     },
     hao_tiantian = {
         id = "hao_tiantian", name = "浩天天", number = "NPC-008", avatarText = "浩",
+        portrait = "image/npc_hao_tiantian_avatar.png",
+        profilePortrait = "image/npc_hao_tiantian_avatar.png",
+        fullBodyPortrait = "image/npc_hao_tiantian_fullbody.png",
         gender = "male", genderLabel = "男",
         identity = "大学生", subtitle = "启动很慢的留学预备仙女",
         schedule = "前期跟露斯去网球场，熟悉后也会出现在健身房",
@@ -237,6 +239,9 @@ NpcData.Npcs = {
     },
     zhou_kai_dan = {
         id = "zhou_kai_dan", name = "周开单", number = "NPC-005", avatarText = "周",
+        portrait = "image/npc_zhou_kai_dan_avatar.png",
+        profilePortrait = "image/npc_zhou_kai_dan_avatar.png",
+        fullBodyPortrait = "image/npc_zhou_kai_dan_fullbody.png",
         gender = "male", genderLabel = "男",
         identity = "健身房私人教练", subtitle = "最佳角度、续费雷达、过期腹肌",
         schedule = "长期驻守自由力量区、前台与体验课之间",
@@ -304,6 +309,9 @@ NpcData.Npcs = {
     },
     bi_yi = {
         id = "bi_yi", name = "毕仪", number = "NPC-009", avatarText = "毕",
+        portrait = "image/npc_bi_yi_avatar.png",
+        profilePortrait = "image/npc_bi_yi_avatar.png",
+        fullBodyPortrait = "image/npc_bi_yi_fullbody.png",
         gender = "female", genderLabel = "女",
         identity = "互联网后端工程师", subtitle = "通过验收，但没有安装情绪插件",
         schedule = "健身房 / 攀岩馆 / 骑行道",
@@ -339,6 +347,9 @@ NpcData.Npcs = {
     },
     lin_wen = {
         id = "lin_wen", name = "林稳", number = "NPC-010", avatarText = "林",
+        portrait = "image/npc_lin_wen_avatar.png",
+        profilePortrait = "image/npc_lin_wen_avatar.png",
+        fullBodyPortrait = "image/npc_lin_wen_fullbody.png",
         gender = "female", genderLabel = "女",
         identity = "健身房年长训练者", subtitle = "旧运动服，动作稳定，过去暂未登记",
         schedule = "后期出现在健身房，训练时间稳定但不固定",
