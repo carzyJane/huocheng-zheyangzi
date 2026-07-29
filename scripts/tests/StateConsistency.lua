@@ -1146,7 +1146,9 @@ function StateConsistency.Run()
     local biYi = NpcData.Get("bi_yi")
     assert(biYi and biYi.gender == "female"
         and biYi.identity == "互联网后端工程师"
-        and biYi.romanceAvailable == true and biYi.friendshipAvailable == true,
+        and biYi.romanceAvailable == true and biYi.friendshipAvailable == true
+        and biYi.description:find("梨形身材", 1, true)
+        and biYi.description:find("唐薄那种纤细的身形", 1, true),
         "Bi Yi must expose her backend-engineer identity and both relationship routes")
     local biYiEventCount = 0
     for eventId in pairs(leviEvents) do
@@ -1158,7 +1160,8 @@ function StateConsistency.Run()
     assert(biYiIntro and biYiIntro.type == "INTRO"
         and biYiIntro.npcIds[1] == "bi_yi" and biYiIntro.npcIds[2] == "kun_kun"
         and biYiIntro.conditions.requiredIntroducedNpcIds[1] == "kun_kun"
-        and biYiIntro.conditions.requiredUnintroducedNpcIds[1] == "bi_yi",
+        and biYiIntro.conditions.requiredUnintroducedNpcIds[1] == "bi_yi"
+        and biYiIntro.body:find("但他们不是我", 1, true),
         "Bi Yi's introduction must enter the ordinary newcomer pool only after Kun Kun is known")
     local biYiWithoutKun = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     assert(NpcEventService.SelectIntroEvent(biYiWithoutKun, "bi_yi", "gym") == nil,
@@ -1219,6 +1222,12 @@ function StateConsistency.Run()
     assert(leviEvents.biyi_unlock_climbing.locationIds[1] == "gym"
         and leviEvents.biyi_unlock_cycling.locationIds[1] == "climbing_gym",
         "Bi Yi's location-unlock events must be scheduled from places already available")
+    assert(leviEvents.biyi_casual_tutorial.body:find("需求评审", 1, true)
+        and leviEvents.biyi_unlock_climbing.body:find("粗得暂时有一点用", 1, true)
+        and leviEvents.biyi_losing_wanted_body.body:find("不能带我上墙了", 1, true)
+        and leviEvents.biyi_unlock_cycling.body:find("粗。但是能骑", 1, true)
+        and leviEvents.biyi_unmapped_road.body:find("也穿习惯了", 1, true),
+        "Bi Yi's body-image thread must progress without replacing her existing story arc")
     assert(leviEvents.biyi_unmapped_road.conditions.requiredEvents[1] == "biyi_zero_kilometer"
         and leviEvents.biyi_life_no_deploy.occupiesMajorSlot == false,
         "Lu Si's optional crossover must not block Bi Yi's main ending")
