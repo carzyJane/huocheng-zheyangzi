@@ -40,6 +40,7 @@ local lastUpdateAt_ = nil
 local autoEventNotice_ = nil
 ---@type Widget|nil
 local autoEventNoticeWidget_ = nil
+local Render = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -103,12 +104,117 @@ local function DismissAutoEventNotice()
     end
 end
 
+local PERSISTENT_AUTO_EVENT_EFFECTS = {
+    ABNORMAL_PART = true,
+    ADD_ACTIVE_BUFF = true,
+    ADD_CAREER_MODIFIER = true,
+    ADD_CAREER_TAG = true,
+    ADD_JING_TAI_RECORD = true,
+    ADD_LIFE_MAJOR_TAG = true,
+    ADD_NPC_AFFINITY = true,
+    ADD_NPC_COUNTER = true,
+    ADD_NPC_FLAG = true,
+    ADD_RELATION = true,
+    ADD_SHARED_EXPERIENCE = true,
+    ADJUST_MONTHLY_INCOME = true,
+    CHANGE_CAREER = true,
+    CHANGE_LIFE_STATUS = true,
+    ENTER_UNEMPLOYMENT = true,
+    QUEUE_LIFE_FOLLOWUP = true,
+    ROLL_UNEMPLOYMENT = true,
+    SET_NPC_AVAILABILITY = true,
+    SET_NPC_AWARENESS = true,
+    SET_NPC_LOCATIONS = true,
+    SET_NPC_STATE = true,
+    SET_NPC_STATE_BY_RELATIONSHIP = true,
+    SET_NPC_TRUST = true,
+    SET_RELATIONSHIP_RESULT = true,
+    UNLOCK_ARUO_VENDING = true,
+    UNLOCK_TRAINING_LOCATION = true,
+}
+
+local function IsToastEligible(event)
+    if not event or event.kind == "RESOLVED_RESPONSE" then return false end
+    if event.source == "npc" or event.category == "npc" then return false end
+    if event.source == "body" or event.category == "body" or event.category == "body_combo" then
+        return false
+    end
+    if event.handlingPriority == "forced" or event.handlingPriority == "major" then return false end
+    if event.isCareerMajorEvent or event.isLifeStatusMajorEvent or event.relationshipNode then return false end
+    if event.choices and #event.choices > 0 then return false end
+    for _, effect in ipairs(event.effects or {}) do
+        if PERSISTENT_AUTO_EVENT_EFFECTS[effect.type] then return false end
+    end
+    return true
+end
+
+local function PauseAutoEventNotice(reason)
+    local notice = autoEventNotice_
+    if not notice or notice.state ~= "visible" then return end
+    notice.pauseReasons = notice.pauseReasons or {}
+    if notice.pauseReasons[reason] then return end
+    notice.pauseReasons[reason] = true
+    if not notice.pausedAt then notice.pausedAt = NowMs() end
+end
+
+local function ResumeAutoEventNotice(reason)
+    local notice = autoEventNotice_
+    if not notice then return end
+    notice.pauseReasons = notice.pauseReasons or {}
+    notice.pauseReasons[reason] = nil
+    if not notice.pausedAt or next(notice.pauseReasons) ~= nil then return end
+    local pausedDuration = NowMs() - notice.pausedAt
+    notice.pausedAt = nil
+    if notice.expiresAt then notice.expiresAt = notice.expiresAt + pausedDuration end
+end
+
+local function AdvanceAutoEventNotice()
+    local notice = autoEventNotice_
+    if not notice then return end
+    autoEventNoticeWidget_ = nil
+    notice.currentIndex = (notice.currentIndex or 1) + 1
+    if notice.currentIndex > #(notice.items or {}) then
+        DismissAutoEventNotice()
+        return
+    end
+    notice.state = "waiting"
+    notice.expiresAt = nil
+    notice.pausedAt = nil
+    notice.pauseReasons = {}
+    if Render then Render() end
+end
+
+local function BeginAutoEventNoticeExit()
+    local notice = autoEventNotice_
+    if not notice or notice.state == "exiting" then return end
+    notice.state = "exiting"
+    notice.expiresAt = nil
+    notice.pausedAt = nil
+    notice.pauseReasons = {}
+    local widget = autoEventNoticeWidget_
+    if widget and widget.PlayExit then
+        widget:PlayExit(AdvanceAutoEventNotice)
+    else
+        AdvanceAutoEventNotice()
+    end
+end
+
 local function QueueAutoEventNotice()
     DismissAutoEventNotice()
+    if not state_ then return end
     local ledger = state_ and state_.currentLedger
     local items = {}
+    local seen = {}
+    state_.uiState = state_.uiState or {}
+    state_.uiState.autoEventToastSeen = state_.uiState.autoEventToastSeen or {}
+    local monthKey = string.format("%d-%02d", ledger and ledger.year or 1, ledger and ledger.month or 1)
+    local monthSeen = state_.uiState.autoEventToastSeen[monthKey] or {}
+    state_.uiState.autoEventToastSeen[monthKey] = monthSeen
     for _, event in ipairs(ledger and ledger.events or {}) do
-        if event.kind ~= "RESOLVED_RESPONSE" then
+        local eventKey = event.id or string.format("%s:%s", event.title or "", event.body or "")
+        if IsToastEligible(event) and not seen[eventKey] and not monthSeen[eventKey] then
+            seen[eventKey] = true
+            monthSeen[eventKey] = true
             local summary = (event.body or "生活完成了一次不需要本人确认的操作。")
                 :gsub("[\r\n]+", " ")
                 :gsub("%s+", " ")
@@ -130,7 +236,9 @@ local function QueueAutoEventNotice()
         dateText = string.format("%02d.%02d", ledger.month or 1, 7),
         items = items,
         currentIndex = 1,
-        expiresAt = NowMs() + 6500,
+        state = "waiting",
+        expiresAt = nil,
+        pauseReasons = {},
     }
 end
 
@@ -260,7 +368,7 @@ local function SyncNpcPartnerLifeBackground()
     end
 end
 
-local function Render()
+Render = function()
     autoEventNoticeWidget_ = nil
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
@@ -282,16 +390,28 @@ local function Render()
         end,
         onAutoEventNoticeMounted = function(widget)
             autoEventNoticeWidget_ = widget
+            if autoEventNotice_ and autoEventNotice_.state == "waiting" then
+                autoEventNotice_.state = "visible"
+                autoEventNotice_.expiresAt = NowMs() + 5000
+                if widget.PlayEnter then widget:PlayEnter() end
+            elseif autoEventNotice_ and autoEventNotice_.state == "visible" then
+                widget:SetStyle({ opacity = 1, translateY = 0 })
+            elseif autoEventNotice_ and autoEventNotice_.state == "exiting" then
+                if widget.PlayExit then
+                    widget:PlayExit(AdvanceAutoEventNotice)
+                else
+                    AdvanceAutoEventNotice()
+                end
+            end
         end,
         onDismissAutoEventNotice = function()
-            DismissAutoEventNotice()
+            BeginAutoEventNoticeExit()
         end,
-        onNextAutoEventNotice = function()
-            if not autoEventNotice_ or #(autoEventNotice_.items or {}) <= 1 then return end
-            autoEventNotice_.currentIndex = (autoEventNotice_.currentIndex or 1)
-                % #autoEventNotice_.items + 1
-            autoEventNotice_.expiresAt = NowMs() + 6500
-            Render()
+        onPauseAutoEventNotice = function(reason)
+            PauseAutoEventNotice(reason)
+        end,
+        onResumeAutoEventNotice = function(reason)
+            ResumeAutoEventNotice(reason)
         end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
             if pendingNewGame_ then return end
@@ -738,8 +858,11 @@ function App.Update()
         ))
         mainViewProbeStartedAt_ = nil
     end
-    if autoEventNotice_ and NowMs() >= (autoEventNotice_.expiresAt or 0) then
-        DismissAutoEventNotice()
+    if autoEventNotice_ and autoEventNotice_.state == "visible"
+        and not autoEventNotice_.pausedAt
+        and autoEventNotice_.expiresAt
+        and NowMs() >= autoEventNotice_.expiresAt then
+        BeginAutoEventNoticeExit()
     end
     if not pendingNewGame_ then return end
     if not mainAssetsReady_ then

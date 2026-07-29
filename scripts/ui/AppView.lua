@@ -1348,18 +1348,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
 
     local liveStatus = BuildLiveStatus(state)
     local children = {}
-    local autoEventNotice = callbacks.getAutoEventNotice
-        and callbacks.getAutoEventNotice() or nil
-    if state.phase == "MONTH_ACTIVE" and autoEventNotice then
-        local noticeWidget = AutoEventNotice.Build(autoEventNotice, {
-            onDismiss = callbacks.onDismissAutoEventNotice,
-            onNext = callbacks.onNextAutoEventNotice,
-        })
-        table.insert(children, noticeWidget)
-        if callbacks.onAutoEventNoticeMounted then
-            callbacks.onAutoEventNoticeMounted(noticeWidget)
-        end
-    end
     table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
     table.insert(children, liveStatus)
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
@@ -2083,6 +2071,34 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
+    local autoEventNotice = callbacks.getAutoEventNotice
+        and callbacks.getAutoEventNotice() or nil
+    if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE" and autoEventNotice then
+        local noticeWidget = AutoEventNotice.Build(autoEventNotice, {
+            onDismiss = callbacks.onDismissAutoEventNotice,
+            onPause = callbacks.onPauseAutoEventNotice,
+            onResume = callbacks.onResumeAutoEventNotice,
+        })
+        table.insert(overlayChildren, UI.Panel {
+            position = "absolute",
+            left = 20,
+            right = 20,
+            bottom = 78,
+            alignItems = "center",
+            pointerEvents = "box-none",
+            children = {
+                UI.Panel {
+                    width = "100%",
+                    maxWidth = 440,
+                    pointerEvents = "box-none",
+                    children = { noticeWidget },
+                },
+            },
+        })
+        if callbacks.onAutoEventNoticeMounted then
+            callbacks.onAutoEventNoticeMounted(noticeWidget)
+        end
+    end
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)

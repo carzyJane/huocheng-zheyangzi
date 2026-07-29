@@ -63,6 +63,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             locationPage = {
                 specialLocationsExpanded = false,
             },
+            autoEventToastSeen = {},
         },
 
         time = {

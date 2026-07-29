@@ -18,126 +18,136 @@ local function CurrentItem(notice)
     return items[index] or {
         title = "一件普通事情发生了",
         summary = "生活完成了一次自动操作。",
-    }, index, #items
+    }
 end
 
 function AutoEventNotice.Build(notice, callbacks)
     callbacks = callbacks or {}
-    local item, index, count = CurrentItem(notice)
-    local hasMultiple = count > 1
-    local heading = hasMultiple and string.format(
-        "本月新情况 %d 件｜%s",
-        count,
-        notice.dateText or "本月"
-    ) or string.format(
-        "%s｜%s",
-        notice.dateText or "本月",
-        item.title or "一件普通事情发生了"
-    )
-    local summary = hasMultiple and string.format(
-        "%s · %s",
-        item.title or "一件普通事情发生了",
-        item.summary or "生活完成了一次自动操作。"
-    ) or (item.summary or "生活完成了一次自动操作。")
+    local item = CurrentItem(notice)
 
-    local mainContent = UI.Panel {
-        flexGrow = 1,
-        minWidth = 0,
-        height = "100%",
-        justifyContent = "center",
-        gap = 2,
-        onClick = hasMultiple and function()
-            if callbacks.onNext then callbacks.onNext() end
-        end or nil,
-        children = {
-            Label(heading, {
-                width = "100%",
-                fontSize = 10,
-                fontWeight = "bold",
-                fontColor = Theme.text,
-                whiteSpace = "normal",
-                maxLines = 1,
-            }),
-            Label(summary, {
-                width = "100%",
-                fontSize = 9,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-                maxLines = 1,
-            }),
-        },
-    }
-
-    local controls = {}
-    if hasMultiple then
-        table.insert(controls, UI.Panel {
-            width = 30,
-            height = "100%",
-            flexShrink = 0,
-            justifyContent = "center",
-            alignItems = "center",
-            onClick = function()
-                if callbacks.onNext then callbacks.onNext() end
-            end,
-            children = {
-                Label(string.format("%d/%d ›", index, count), {
-                    fontSize = 8,
-                    fontColor = Theme.accentDark,
-                    textAlign = "center",
-                }),
-            },
-        })
-    end
-    table.insert(controls, UI.Panel {
-        width = 24,
-        height = "100%",
-        flexShrink = 0,
-        justifyContent = "center",
+    local root = UI.Panel {
+        width = "100%",
+        height = 56,
+        opacity = 0,
+        translateY = 10,
+        paddingHorizontal = 11,
+        paddingVertical = 8,
+        flexDirection = "row",
         alignItems = "center",
+        gap = 8,
+        backgroundColor = { 237, 243, 238, 242 },
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderRadius = 3,
+        shadowX = 0,
+        shadowY = 2,
+        shadowBlur = 5,
+        shadowColor = { 23, 54, 47, 45 },
         onClick = function()
             if callbacks.onDismiss then callbacks.onDismiss() end
         end,
-        children = {
-            Label("×", {
-                fontSize = 13,
-                fontColor = Theme.muted,
-                textAlign = "center",
-            }),
-        },
-    })
-
-    return UI.Panel {
-        width = "100%",
-        height = 52,
-        flexShrink = 0,
-        paddingLeft = 9,
-        paddingRight = 4,
-        flexDirection = "row",
-        alignItems = "center",
-        gap = 7,
-        backgroundColor = Theme.backgroundSecondary,
-        borderWidth = 1,
-        borderColor = Theme.line,
-        borderLeftWidth = 2,
-        borderLeftColor = Theme.accent,
-        borderRadius = 0,
+        onPointerEnter = function()
+            if callbacks.onPause then callbacks.onPause("hover") end
+        end,
+        onPointerLeave = function()
+            if callbacks.onResume then callbacks.onResume("hover") end
+        end,
+        onPointerDown = function()
+            if callbacks.onPause then callbacks.onPause("press") end
+        end,
+        onPointerUp = function()
+            if callbacks.onResume then callbacks.onResume("press") end
+        end,
+        onPointerCancel = function()
+            if callbacks.onResume then callbacks.onResume("press") end
+        end,
+        onLongPressStart = function()
+            if callbacks.onPause then callbacks.onPause("press") end
+        end,
+        onLongPressEnd = function()
+            if callbacks.onResume then callbacks.onResume("press") end
+        end,
         children = {
             Label("◇", {
-                width = 12,
+                width = 13,
                 flexShrink = 0,
                 fontSize = 11,
                 fontColor = Theme.accentDark,
                 textAlign = "center",
             }),
-            mainContent,
             UI.Panel {
+                flexGrow = 1,
+                minWidth = 0,
                 height = "100%",
-                flexDirection = "row",
-                alignItems = "center",
-                children = controls,
+                justifyContent = "center",
+                gap = 3,
+                children = {
+                    UI.Panel {
+                        width = "100%",
+                        minWidth = 0,
+                        flexDirection = "row",
+                        alignItems = "center",
+                        gap = 4,
+                        children = {
+                            Label(notice.dateText or "本月", {
+                                flexShrink = 0,
+                                fontSize = 8,
+                                fontColor = Theme.disabled,
+                                maxLines = 1,
+                            }),
+                            Label("·", {
+                                flexShrink = 0,
+                                fontSize = 9,
+                                fontColor = Theme.disabled,
+                            }),
+                            Label(item.title or "一件普通事情发生了", {
+                                flexGrow = 1,
+                                minWidth = 0,
+                                fontSize = 10,
+                                fontWeight = "bold",
+                                fontColor = Theme.text,
+                                maxLines = 1,
+                            }),
+                        },
+                    },
+                    Label(item.summary or "生活完成了一次自动操作。", {
+                        width = "100%",
+                        minWidth = 0,
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                        maxLines = 1,
+                    }),
+                },
             },
         },
     }
+
+    function root:PlayEnter()
+        self:Animate({
+            keyframes = {
+                [0] = { opacity = 0, translateY = 10 },
+                [1] = { opacity = 1, translateY = 0 },
+            },
+            duration = 0.2,
+            easing = "easeOut",
+            fillMode = "forwards",
+        })
+    end
+
+    function root:PlayExit(onComplete)
+        self:Animate({
+            keyframes = {
+                [0] = { opacity = 1, translateY = 0 },
+                [1] = { opacity = 0, translateY = 0 },
+            },
+            duration = 0.18,
+            easing = "easeOut",
+            fillMode = "forwards",
+            onComplete = onComplete,
+        })
+    end
+
+    return root
 end
 
 return AutoEventNotice
