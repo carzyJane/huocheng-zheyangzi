@@ -106,14 +106,31 @@ end
 local function QueueAutoEventNotice()
     DismissAutoEventNotice()
     local ledger = state_ and state_.currentLedger
-    local event = ledger and ledger.events and ledger.events[#ledger.events] or nil
-    if not event or event.kind == "RESOLVED_RESPONSE" then return end
+    local items = {}
+    for _, event in ipairs(ledger and ledger.events or {}) do
+        if event.kind ~= "RESOLVED_RESPONSE" then
+            local summary = (event.body or "生活完成了一次不需要本人确认的操作。")
+                :gsub("[\r\n]+", " ")
+                :gsub("%s+", " ")
+            local chars = {}
+            for _, codepoint in utf8.codes(summary) do
+                table.insert(chars, utf8.char(codepoint))
+                if #chars >= 30 then break end
+            end
+            if #chars < (utf8.len(summary) or #chars) then table.insert(chars, "…") end
+            table.insert(items, {
+                eventId = event.id,
+                title = event.title or "一件普通事情发生了",
+                summary = table.concat(chars),
+            })
+        end
+    end
+    if #items == 0 then return end
     autoEventNotice_ = {
-        eventId = event.id,
         dateText = string.format("%02d.%02d", ledger.month or 1, 7),
-        title = event.title or "一件普通事情发生了",
-        body = event.body or "生活完成了一次不需要本人确认的操作。",
-        expiresAt = NowMs() + 4500,
+        items = items,
+        currentIndex = 1,
+        expiresAt = NowMs() + 6500,
     }
 end
 
@@ -268,6 +285,13 @@ local function Render()
         end,
         onDismissAutoEventNotice = function()
             DismissAutoEventNotice()
+        end,
+        onNextAutoEventNotice = function()
+            if not autoEventNotice_ or #(autoEventNotice_.items or {}) <= 1 then return end
+            autoEventNotice_.currentIndex = (autoEventNotice_.currentIndex or 1)
+                % #autoEventNotice_.items + 1
+            autoEventNotice_.expiresAt = NowMs() + 6500
+            Render()
         end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
             if pendingNewGame_ then return end

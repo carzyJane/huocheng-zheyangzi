@@ -27,6 +27,7 @@ local MoneyDisplay = require("ui.MoneyDisplay")
 local DebugTestPanel = require("ui.DebugTestPanel")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local LifeBackgroundData = require("data.LifeBackgroundData")
+local AutoEventNotice = require("ui.AutoEventNotice")
 
 local AppView = {}
 
@@ -822,59 +823,6 @@ local function BuildLiveStatus(state)
     return panel
 end
 
-local function BuildAutoEventNotice(notice)
-    return UI.Panel {
-        position = "absolute",
-        left = 18,
-        right = 18,
-        top = 132,
-        minHeight = 48,
-        paddingHorizontal = 10,
-        paddingVertical = 8,
-        flexDirection = "row",
-        alignItems = "center",
-        gap = 9,
-        pointerEvents = "box-none",
-        backgroundColor = Theme.surface,
-        borderWidth = 1,
-        borderColor = Theme.lineStrong,
-        borderLeftWidth = 3,
-        borderLeftColor = Theme.accent,
-        borderRadius = 0,
-        children = {
-            Label(notice.dateText or "本月", {
-                width = 42,
-                flexShrink = 0,
-                fontSize = 9,
-                fontColor = Theme.accentDark,
-                textAlign = "center",
-            }),
-            UI.Panel {
-                flexGrow = 1,
-                minWidth = 0,
-                gap = 2,
-                children = {
-                    Label(notice.title or "一件普通事情发生了", {
-                        width = "100%",
-                        fontSize = 11,
-                        fontWeight = "bold",
-                        fontColor = Theme.text,
-                        whiteSpace = "normal",
-                        maxLines = 1,
-                    }),
-                    Label(notice.body or "生活完成了一次自动操作。", {
-                        width = "100%",
-                        fontSize = 9,
-                        fontColor = Theme.muted,
-                        whiteSpace = "normal",
-                        maxLines = 1,
-                    }),
-                },
-            },
-        },
-    }
-end
-
 local function BuildResponseSection(state, ledger, event, callbacks)
     local selectedChoiceId = nil
     local submitting = false
@@ -1399,7 +1347,21 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     end
 
     local liveStatus = BuildLiveStatus(state)
-    local children = { BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus), liveStatus }
+    local children = {}
+    local autoEventNotice = callbacks.getAutoEventNotice
+        and callbacks.getAutoEventNotice() or nil
+    if state.phase == "MONTH_ACTIVE" and autoEventNotice then
+        local noticeWidget = AutoEventNotice.Build(autoEventNotice, {
+            onDismiss = callbacks.onDismissAutoEventNotice,
+            onNext = callbacks.onNextAutoEventNotice,
+        })
+        table.insert(children, noticeWidget)
+        if callbacks.onAutoEventNoticeMounted then
+            callbacks.onAutoEventNoticeMounted(noticeWidget)
+        end
+    end
+    table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
+    table.insert(children, liveStatus)
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
@@ -2121,16 +2083,6 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
-    local autoEventNotice = callbacks.getAutoEventNotice
-        and callbacks.getAutoEventNotice() or nil
-    if autoEventNotice and state.currentPage == "MONTH"
-        and state.phase == "MONTH_ACTIVE" then
-        local noticeWidget = BuildAutoEventNotice(autoEventNotice)
-        table.insert(overlayChildren, noticeWidget)
-        if callbacks.onAutoEventNoticeMounted then
-            callbacks.onAutoEventNoticeMounted(noticeWidget)
-        end
-    end
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
