@@ -171,7 +171,7 @@ end
 local function BuildInfoColumn(state, npcId, config, npcRelation)
     local fields = NpcProfileService.UnlockedFields(state, npcId)
     local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
-    local availability = npcRelation.permanentlyGone and "已永久离开"
+    local availability = npcRelation.permanentlyGone and (npcRelation.departureLabel or "已永久离开")
         or (npcRelation.temporarilyUnavailable and "最近没有出现" or "仍可遇见")
     local children = {
         UI.Panel {

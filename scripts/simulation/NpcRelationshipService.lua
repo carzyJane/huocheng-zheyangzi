@@ -3,6 +3,10 @@ local NpcData = require("data.NpcData")
 local NpcRelationshipService = {}
 
 local EXPERIENCE_PRIORITY = { RELATIONSHIP = 1, STORY = 2, CROSS = 3, COMMON = 4 }
+local REMOVED_ZHOU_KAIDAN_EVENT_IDS = {
+    "zhou_lover_exclusive",
+    "zhou_lover_weight",
+}
 local AWARENESS_ORDER = {
     UNKNOWN = 0,
     HEARD_ABOUT = 1,
@@ -154,6 +158,19 @@ function NpcRelationshipService.EnsureState(state, npcId)
     npcState.counters.leviization = npcState.counters.leviization
         or npcState.leviizationCount or 0
     npcState.leviizationCount = npcState.counters.leviization
+    if npcId == "zhou_kai_dan" then
+        npcState.stats = npcState.stats or {}
+        npcState.stats.totalSpend = math.max(0, tonumber(npcState.stats.totalSpend) or 0)
+        npcState.stats.paidChoiceCount = math.max(0, tonumber(npcState.stats.paidChoiceCount) or 0)
+        npcState.stats.hasAnnualPackage = npcState.stats.hasAnnualPackage == true
+        npcState.stats.romanceFraudRevealed = npcState.stats.romanceFraudRevealed == true
+        npcState.stats.romanceRouteClosed = npcState.stats.romanceRouteClosed == true
+        local majorPending = state.majorEventScheduler and state.majorEventScheduler.pending
+        for _, eventId in ipairs(REMOVED_ZHOU_KAIDAN_EVENT_IDS) do
+            npcState.pendingEvents[eventId] = nil
+            if majorPending then majorPending[eventId] = nil end
+        end
+    end
     npcState.romanceAffinity = nil
     npcState.friendAffinity = nil
     if npcState.revealedRecord ~= nil then
@@ -578,6 +595,7 @@ end
 function NpcRelationshipService.RelationshipLabel(state, npcId)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or not npcState.introCompleted then return "尚未认识" end
+    if npcState.relationshipResult == "RELATIONSHIP_ENDED" then return "已解除" end
     if npcState.stage == "FAMILIAR_FACE" and (npcState.interactionCount or 0) <= 1 then
         return "刚刚认识"
     end

@@ -36,6 +36,7 @@ local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiEventData = require("data.JingTaiEventData")
 local JingTaiService = require("simulation.JingTaiService")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local StateConsistency = {}
 
@@ -1446,13 +1447,88 @@ function StateConsistency.Run()
         "Zhou Kaidan must include his full story arc and participate in the opening draw")
     local zhouRoute = leviEvents.zhou_relationship_route
     assert(zhouRoute and zhouRoute.relationshipNode == true
-        and zhouRoute.choices[1].relationshipRoute == "friend"
-        and zhouRoute.choices[2].relationshipRoute == "lover",
-        "Zhou Kaidan must expose the shared best-friend and lover routing UI")
-    assert(leviEvents.zhou_career_upgrade.type == "FINAL"
+        and zhouRoute.title == "《不是因为业绩》"
+        and zhouRoute.choices[1].relationshipRoute == "lover"
+        and zhouRoute.choices[1].requiresZhouRomanceEligibility == true
+        and zhouRoute.choices[2].relationshipRoute == "friend",
+        "Zhou Kaidan must gate the romance confession while preserving the best-friend route")
+    assert(leviEvents.zhou_last_sale
+        and leviEvents.zhou_last_sale.systemTriggered == true
+        and leviEvents.zhou_last_sale.handlingPriority == "forced"
+        and leviEvents.zhou_last_sale.priority == 1000
+        and not leviEvents.zhou_lover_exclusive
+        and not leviEvents.zhou_lover_weight,
+        "Zhou Kaidan's accepted confession must immediately lead to the forced fraud ending")
+    assert(leviEvents.zhou_career_upgrade.type == "COMMON"
+        and leviEvents.zhou_career_upgrade.ignoreLocationAvailability == true
         and leviEvents.zhou_new_feed.occupiesMajorSlot == false
         and leviEvents.zhou_new_feed.ignoreLocationAvailability == true,
-        "Zhou Kaidan must leave the old gym while keeping lightweight remote follow-ups")
+        "Zhou Kaidan's resignation and social feed must remain lightweight post-departure notices")
+
+    local zhouFreeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(zhouFreeState, "zhou_kai_dan")
+    local zhouFreeRelation = NpcRelationshipService.GetState(zhouFreeState, "zhou_kai_dan")
+    zhouFreeRelation.pendingEvents.zhou_lover_exclusive = true
+    zhouFreeRelation.pendingEvents.zhou_lover_weight = true
+    zhouFreeState.majorEventScheduler = { pending = {
+        zhou_lover_exclusive = { id = "zhou_lover_exclusive" },
+        zhou_lover_weight = { id = "zhou_lover_weight" },
+    } }
+    NpcRelationshipService.EnsureState(zhouFreeState, "zhou_kai_dan")
+    assert(not zhouFreeRelation.pendingEvents.zhou_lover_exclusive
+        and not zhouFreeRelation.pendingEvents.zhou_lover_weight
+        and not zhouFreeState.majorEventScheduler.pending.zhou_lover_exclusive
+        and not zhouFreeState.majorEventScheduler.pending.zhou_lover_weight,
+        "removed stable-romance events must be purged from legacy NPC and major queues")
+    NpcRelationshipService.SetTrust(zhouFreeState, "zhou_kai_dan", 55)
+    assert(ZhouKaidanService.BlockReasonForChoice(zhouFreeState, zhouRoute.choices[1]),
+        "a free Zhou Kaidan route must keep the romance choice disabled without blocking friendship")
+    ZhouKaidanService.RecordSpend(zhouFreeState, 10, false)
+    ZhouKaidanService.RecordSpend(zhouFreeState, 15, false)
+    ZhouKaidanService.RecordSpend(zhouFreeState, 25, false)
+    local zhouStats = ZhouKaidanService.EnsureStats(zhouFreeState)
+    assert(zhouStats.totalSpend == 50 and zhouStats.paidChoiceCount == 3
+        and not ZhouKaidanService.BlockReasonForChoice(zhouFreeState, zhouRoute.choices[1]),
+        "three paid choices must unlock the Zhou Kaidan romance prerequisite without requiring 150 spend")
+
+    local zhouEndingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(zhouEndingState, "zhou_kai_dan")
+    NpcRelationshipService.SetTrust(zhouEndingState, "zhou_kai_dan", 70)
+    local zhouEndingRelation = NpcRelationshipService.GetState(zhouEndingState, "zhou_kai_dan")
+    zhouEndingRelation.completedEvents.zhou_relationship_route = true
+    zhouEndingRelation.relationshipResult = "LOVER"
+    ZhouKaidanService.RecordSpend(zhouEndingState, 70, false)
+    zhouEndingState.economy.balance = 80
+    zhouEndingState.economy.totalSpent = 70
+    NpcRelationshipService.QueuePendingEvent(zhouEndingState, "zhou_kai_dan", "zhou_last_sale")
+    assert(NpcEventService.SelectSystemEvent(zhouEndingState).id == "zhou_last_sale",
+        "the last-sale fraud reveal must outrank ordinary scheduled events")
+    local refundLedger = NewLedger()
+    refundLedger.selectedResultText = {}
+    EffectExecutor.ApplyAll(
+        leviEvents.zhou_last_sale.choices[2].effects,
+        zhouEndingState,
+        refundLedger,
+        "test:zhou_last_sale_refund"
+    )
+    zhouEndingRelation = NpcRelationshipService.GetState(zhouEndingState, "zhou_kai_dan")
+    zhouStats = ZhouKaidanService.EnsureStats(zhouEndingState)
+    assert(zhouEndingState.economy.balance == 150
+        and zhouEndingState.economy.totalSpent == 0
+        and zhouStats.totalSpend == 70 and zhouStats.refundAmount == 70
+        and refundLedger.moneyChanges[1].delta == 70
+        and table.concat(refundLedger.selectedResultText, " "):find("活钱 +70", 1, true),
+        "the refund ending must return the latest large purchase without erasing historical spend")
+    assert(zhouEndingRelation.relationshipResult == "RELATIONSHIP_ENDED"
+        and zhouEndingRelation.relationshipType == "unlocked"
+        and zhouEndingRelation.permanentlyGone == true
+        and zhouEndingRelation.npcStatus == "departed"
+        and zhouStats.romanceFraudRevealed == true
+        and zhouStats.romanceRouteClosed == true,
+        "the fraud ending must remove the lover label and permanently retire Zhou Kaidan")
+    assert(NpcRelationshipService.RelationshipLabel(zhouEndingState, "zhou_kai_dan") == "已解除"
+        and not NpcEncounterService.CanAppear(zhouEndingState, "zhou_kai_dan", "gym"),
+        "a departed Zhou Kaidan must display as ended and leave every encounter pool")
 
     local regularOpeningState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },

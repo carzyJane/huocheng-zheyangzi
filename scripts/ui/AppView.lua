@@ -30,6 +30,7 @@ local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local AppView = {}
 
@@ -982,6 +983,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
         if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
         if JingTaiService.BlockReasonForChoice(state, choice) then return end
+        if ZhouKaidanService.BlockReasonForChoice(state, choice) then return end
         selectedChoiceId = choice.id
         for rowIndex, ref in ipairs(rowRefs) do
             local selected = rowIndex == index
@@ -1019,8 +1021,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             and GameState.IsUnder18(state)
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
+        local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, choice)
         local affordable = not underageRomanceBlocked and not buffBlockReason
             and not jingTaiBlockReason
+            and not zhouKaidanBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
@@ -1086,6 +1090,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
         if jingTaiBlockReason then
             table.insert(choiceTextChildren, Label(jingTaiBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        end
+        if zhouKaidanBlockReason then
+            table.insert(choiceTextChildren, Label(zhouKaidanBlockReason, {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
                 whiteSpace = "normal", wordBreak = "break-word",
             }))
@@ -1627,7 +1637,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         local fields = NpcProfileService.UnlockedFields(state, npcId)
         local relationshipLabel = NpcRelationshipService.RelationshipLabel(state, npcId)
         local showArchiveCode = NpcRelationshipService.AwarenessAtLeast(npcRelation, "FAMILIAR")
-        local availability = npcRelation.permanentlyGone and "已永久离开"
+        local availability = npcRelation.permanentlyGone and (npcRelation.departureLabel or "已永久离开")
             or (npcRelation.temporarilyUnavailable and "最近没有出现" or "仍可遇见")
         local children = {
             UI.Panel {
@@ -1782,7 +1792,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local relationText = onlyHeardAbout and "仅听说"
                 or NpcRelationshipService.RelationshipLabel(state, npcId)
             local recentText = onlyHeardAbout and "尚未正式见面"
-                or (npcRelation.permanentlyGone and "已永久离开"
+                or (npcRelation.permanentlyGone and (npcRelation.departureLabel or "已永久离开")
                 or (npcRelation.temporarilyUnavailable and "最近没有出现")
                 or (monthsSinceLastSeen == 0 and "本月有记录"
                 or (tostring(monthsSinceLastSeen) .. " 个月未见")

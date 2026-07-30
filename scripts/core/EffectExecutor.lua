@@ -4,6 +4,7 @@ local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiService = require("simulation.JingTaiService")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local EffectExecutor = {}
 
@@ -41,6 +42,10 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         NpcRelationshipService.ChangeAffinity(state, effect.npcId, effect.key, effect.value)
     elseif effect.type == "ADD_NPC_COUNTER" then
         NpcRelationshipService.AddCounter(state, effect.npcId, effect.key, effect.value)
+    elseif effect.type == "ZHOU_RECORD_SPEND" then
+        ZhouKaidanService.RecordSpend(state, effect.value, effect.hasAnnualPackage)
+    elseif effect.type == "ZHOU_CLOSE_ROMANCE" then
+        ZhouKaidanService.CloseRomance(state, ledger, effect.mode)
     elseif effect.type == "SET_RELATIONSHIP_RESULT" then
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE" then

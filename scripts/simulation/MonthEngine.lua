@@ -21,6 +21,7 @@ local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local MonthEngine = {}
 
@@ -1320,12 +1321,19 @@ function MonthEngine.ResolveMonth(state, choiceId)
             print("[MonthEngine] blocked by Jing Tai recovery: " .. tostring(choiceId))
             return false
         end
+        local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, selected)
+        if zhouKaidanBlockReason then
+            print("[MonthEngine] blocked Zhou Kaidan romance prerequisite: " .. tostring(choiceId))
+            return false
+        end
         if selected.cost and selected.cost > 0 then
             local costSource
             if ledger.responseEvent.source == "career" then
                 costSource = "career_major_cost:" .. selected.id
             elseif ledger.responseEvent.source == "life" then
                 costSource = "life_major_cost:" .. selected.id
+            elseif ledger.responseEvent.source == "npc" then
+                costSource = "npc_event_cost:" .. ledger.responseEvent.id .. ":" .. selected.id
             else
                 costSource = "health_location_cost:hospital:forced_event:" .. selected.id
             end
