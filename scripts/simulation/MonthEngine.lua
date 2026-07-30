@@ -22,6 +22,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local MonthEngine = {}
 
@@ -119,6 +120,10 @@ local function CopyEvent(event)
         minStatusMonths = event.minStatusMonths,
         extraTrigger = event.extraTrigger,
         earlyExtraTrigger = event.earlyExtraTrigger,
+        trainingLocationUnlockId = event.trainingLocationUnlockId,
+        trigger = event.trigger,
+        locationId = event.locationId,
+        eventType = event.eventType,
     }
 end
 
@@ -470,6 +475,7 @@ function MonthEngine.PrepareMonth(state, options)
         and not hasExtremeRiskAtMonthStart then
         UnifiedState.BeginMonth(state)
     end
+    TrainingLocationService.CheckConditions(state)
     local _, statsAtMonthStart = UnifiedState.Ensure(state)
     local ledger = {
         year = state.time.year,
@@ -548,6 +554,12 @@ function MonthEngine.PrepareMonth(state, options)
         local candidates = ResponseEventCandidates(state, ledger)
         if careerMajorCandidate then table.insert(candidates, CopyEvent(careerMajorCandidate)) end
         if lifeMajorCandidate then table.insert(candidates, CopyEvent(lifeMajorCandidate)) end
+        if not options.debugPreview then
+            local locationUnlockEvent = TrainingLocationService.SelectUnlockEvent(state)
+            if locationUnlockEvent then
+                table.insert(candidates, CopyEvent(locationUnlockEvent))
+            end
+        end
         if not options.debugPreview then
             local systemNpcEvent = NpcEventService.SelectSystemEvent(state)
             if systemNpcEvent then table.insert(candidates, CopyEvent(systemNpcEvent)) end
@@ -1442,6 +1454,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
                 conditionTags, selected.conditionNature
             )
         end
+        TrainingLocationService.RecordChoice(state, nil, selected)
         if selected.trainingDecision then
             local decision = ledger.monthTrainingDecision or state.monthTrainingDecision
             decision.resolved = true

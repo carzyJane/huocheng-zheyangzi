@@ -60,6 +60,9 @@ local function Event(id, title, body, choices, options)
         relationshipNodeText = options.relationshipNodeText,
         bypassMidStageGate = options.bypassMidStageGate == true,
         repeatable = options.repeatable,
+        trigger = options.trigger,
+        locationId = options.locationId,
+        eventType = options.eventType,
         choices = choices,
     }
 end
@@ -181,7 +184,8 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "climbing_started", value = true },
         } }),
     }, { locationIds = { "gym" }, storyStage = 6, priority = 110,
-        conditions = { requiredEvents = { "biyi_gym_completed" } } }),
+        conditions = { requiredEvents = { "biyi_gym_completed" },
+            requiredTrainingLocationCondition = "climbing_gym" } }),
 
     Event("biyi_climbing_timeout", "《终于有东西不惯着她》", [[毕仪会因为重心错误掉下来，也会因为手脚顺序错误在墙上形成一个结。
 昆坤：“你现在像一个被挂起的后端请求。”
@@ -190,7 +194,8 @@ local Events = {
 毕仪：“现在超时了。”她重新排队。]], {
         Choice("biyi_timeout_retry", "替她保留重试队列", "毕仪喜欢上了不会自动通过的东西。", 8),
         Choice("biyi_timeout_log", "建议先查看错误日志", "毕仪：“日志显示：人掉了。”", 7),
-    }, { locationIds = { "climbing_gym" }, storyStage = 7,
+    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 7,
         conditions = { minMonthsSinceIntroduction = 7,
             requiredEvents = { "biyi_unlock_climbing" } } }),
 
@@ -201,7 +206,8 @@ local Events = {
         Choice("biyi_route_update", "批准这次版本更新", "毕仪的生活模式出现了一点 P 倾向。", 9, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "life_p_tendency", value = true },
         } }),
-    }, { locationIds = { "climbing_gym" }, storyStage = 8,
+    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 8,
         conditions = { minMonthsSinceIntroduction = 8,
             requiredEvents = { "biyi_climbing_timeout" } } }),
 
@@ -216,7 +222,8 @@ local Events = {
                 value = { "gym", "commercial_gym" } },
         } }),
         Choice("biyi_sheet_more", "帮她增加一列实际感受", "这列暂时没有可用的数据类型。", 8),
-    }, { type = "DEEP", locationIds = { "climbing_gym" }, storyStage = 9, priority = 110,
+    }, { type = "DEEP", locationIds = { "climbing_gym" }, locationId = "climbing_gym",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 9, priority = 110,
         conditions = { minTrust = 35, minMonthsSinceIntroduction = 9,
             requiredEvents = { "biyi_route_not_decree" } } }),
 
@@ -270,9 +277,11 @@ local Events = {
                 value = { "gym", "commercial_gym", "climbing_gym", "cycling_route" } },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "cycling_started", value = true },
         } }),
-    }, { locationIds = { "climbing_gym" }, storyStage = 13, priority = 110,
+    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 13, priority = 110,
         conditions = { minMonthsSinceIntroduction = 13,
-            requiredEvents = { "biyi_no_rollback" } } }),
+            requiredEvents = { "biyi_no_rollback" },
+            requiredTrainingLocationCondition = "cycling_route" } }),
 
     Event("biyi_plan_no_watermelon", "《计划不知道这里有西瓜》", [[毕仪计划骑四十公里。二十三公里时，路边有人卖西瓜。
 她停车吃了两块。
@@ -282,7 +291,8 @@ local Events = {
 毕仪看着西瓜：“计划不知道这里有西瓜。”]], {
         Choice("biyi_watermelon_stop", "陪计划外的西瓜坐四十分钟", "码表仍在等待。毕仪没有。", 11),
         Choice("biyi_watermelon_record", "把西瓜录成补给点", "毕仪：“不用。它可以只发生一次。”", 9),
-    }, { locationIds = { "cycling_route" }, storyStage = 14,
+    }, { locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 14,
         conditions = { minMonthsSinceIntroduction = 14,
             requiredEvents = { "biyi_unlock_cycling" } } }),
 
@@ -295,6 +305,7 @@ local Events = {
             { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
         } }),
     }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID }, locationIds = { "cycling_route" },
+        locationId = "cycling_route", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         storyStage = 15, conditions = { minTrust = 55, minMonthsSinceIntroduction = 15,
             requiredEvents = { "biyi_plan_no_watermelon" } } }),
 
@@ -309,6 +320,7 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "production_incident_alliance", value = true },
         } }),
     }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, locationIds = { "cycling_route" },
+        locationId = "cycling_route", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         storyStage = 16, priority = 3, occupiesMajorSlot = false,
         conditions = { requiredIntroducedNpcIds = { LU_SI_ID },
             requiredEvents = { "biyi_zero_kilometer" } } }),
@@ -325,7 +337,8 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "growth_completed", value = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "工作模式保持 J，生活允许 P，并继续偏离预计路线。" },
         } }),
-    }, { type = "DEEP", locationIds = { "cycling_route" }, storyStage = 17,
+    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 17,
         conditions = { minTrust = 60, requiredEvents = { "biyi_zero_kilometer" } } }),
 
     Event("biyi_relationship_route", "《位置是真的》", [[毕仪向你共享实时位置。
@@ -353,7 +366,8 @@ local Events = {
             deferEventCompletion = true,
             extra = { { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 69 } },
         }),
-    }, { type = "FINAL", locationIds = { "cycling_route" }, priority = 135,
+    }, { type = "FINAL", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 135,
         relationshipNode = true,
         relationshipNodeText = "路线可能变化，位置是真的。她允许你决定是否进入没有需求文档的生活。",
         conditions = { minTrust = 65, requiredEvents = { "biyi_unmapped_road" } } }),
@@ -379,7 +393,8 @@ local Events = {
 毕仪：“工作任务基本按时完成。训练计划多次修改。生活偏离预计路线。”
 毕仪想了一下：“未发现严重问题。建议继续偏离。”]], {
         Choice("biyi_valid_continue", "批准继续偏离", "本次生活变更无需重新上线。", 4),
-    }, { type = "COMMON", locationIds = { "gym", "cycling_route" }, priority = 1,
+    }, { type = "COMMON", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "REPEAT", priority = 1,
         occupiesMajorSlot = false, repeatable = true,
         conditions = { requiredEvents = { "biyi_relationship_route" } } }),
 }

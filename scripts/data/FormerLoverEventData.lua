@@ -48,6 +48,13 @@ local function Event(npc, stage, suffix, title, body, choices, options)
     }
 end
 
+local function Copy(value)
+    if type(value) ~= "table" then return value end
+    local result = {}
+    for key, item in pairs(value) do result[key] = Copy(item) end
+    return result
+end
+
 local Events = {}
 
 for _, npcId in ipairs(NpcData.Order) do
@@ -83,7 +90,7 @@ for _, npcId in ipairs(NpcData.Order) do
                     { StateEffect("energy", -1), StateEffect("stress", -2) }
                 ),
             },
-            { priority = 72, cooldownMonths = 1 }
+            { priority = 72, cooldownMonths = 3 }
         ))
 
         table.insert(Events, Event(
@@ -114,10 +121,28 @@ for _, npcId in ipairs(NpcData.Order) do
                     "你们只谈组数、重量和休息时间。过去没有加入这次训练。"
                 ),
             },
-            { priority = 46, cooldownMonths = 2 }
+            { priority = 46, cooldownMonths = 3 }
         ))
     end
 end
+
+local SPECIAL_LOCATION_IDS = {
+    lu_si = { "tennis_court" },
+    bi_yi = { "climbing_gym", "cycling_route" },
+}
+local locationEvents = {}
+for _, event in ipairs(Events) do
+    local locations = SPECIAL_LOCATION_IDS[event.eventNpcId]
+    if locations then
+        local locationEvent = Copy(event)
+        locationEvent.id = event.id .. "_location"
+        locationEvent.locationIds = Copy(locations)
+        locationEvent.trigger = "LOCATION_VISIT"
+        locationEvent.eventType = "FORMER_LOVER"
+        table.insert(locationEvents, locationEvent)
+    end
+end
+for _, event in ipairs(locationEvents) do table.insert(Events, event) end
 
 FormerLoverEventData.Events = Events
 

@@ -2,6 +2,7 @@ local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local NpcEncounterService = {}
+local FORMER_LOVER_BASE_RATE = 0.30
 
 local function Contains(items, expected)
     for _, value in ipairs(items or {}) do
@@ -27,14 +28,13 @@ function NpcEncounterService.PassesFormerLoverEncounterRoll(state, npcId)
     if not npcState or npcState.relationshipResult ~= "FORMER_LOVER" then return false end
     local multiplier = NpcEncounterService.EncounterRateMultiplier(state, npcId)
     if multiplier <= 0 then return false end
-    if multiplier >= 1 then return true end
     local currentMonth = CurrentMonth(state)
     if npcState.formerLoverEncounterRollMonth ~= currentMonth then
         npcState.formerLoverEncounterRollMonth = currentMonth
         npcState.formerLoverEncounterRoll = math.random(1, 1000)
     end
     return (npcState.formerLoverEncounterRoll or 1000)
-        <= math.floor(multiplier * 1000 + 0.5)
+        <= math.floor(FORMER_LOVER_BASE_RATE * multiplier * 1000 + 0.5)
 end
 
 function NpcEncounterService.CanAppear(state, npcId, locationId, context)

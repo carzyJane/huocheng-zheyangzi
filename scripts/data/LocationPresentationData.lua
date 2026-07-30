@@ -2,6 +2,7 @@ local NpcPresentationData = require("data.NpcPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 local PixelIconData = require("data.PixelIconData")
 
 local LocationPresentationData = {}
@@ -23,25 +24,25 @@ LocationPresentationData.TrainingLocations = {
         id = "cycling_route", title = "骑行道", icon = "◇", iconPath = PixelIconData.bicycle,
         traits = { "耐力", "放空", "晒太阳" },
         npcPoolIds = { "bi_yi", "cycling_unknown_01", "cycling_unknown_02" },
-        unlockCondition = "耐力达到新的阶段",
+        unlockCondition = "接受毕仪的骑行邀请",
     },
     {
         id = "swimming_pool", title = "游泳馆", icon = "≈", iconPath = PixelIconData.swimmingPool,
         traits = { "耐力", "恢复", "潮湿" },
         npcPoolIds = { "swim_unknown_01", "swim_unknown_02" },
-        unlockCondition = "触发低冲击训练路线",
+        unlockCondition = "触发一次低冲击训练建议",
     },
     {
         id = "crossfit_box", title = "CrossFit Box", icon = "×",
         traits = { "爆发", "混合体能", "集体受苦" },
         npcPoolIds = { "crossfit_unknown_01", "crossfit_unknown_02", "crossfit_unknown_03" },
-        unlockCondition = "完成一次功能性训练事件",
+        unlockCondition = "完成功能性训练体验",
     },
     {
         id = "hyrox_point", title = "Hyrox 训练点", icon = "↔",
         traits = { "耐力", "力量", "不停折返" },
         npcPoolIds = { "hyrox_unknown_01", "hyrox_unknown_02" },
-        unlockCondition = "耐力与力量都进入稳定阶段",
+        unlockCondition = "接受静态的神秘运动邀请",
     },
     {
         id = "rehab_room", title = "康复训练室", icon = "＋", iconPath = PixelIconData.hospital,
@@ -53,7 +54,7 @@ LocationPresentationData.TrainingLocations = {
         id = "hiking_route", title = "徒步路线", icon = "⌃", iconPath = PixelIconData.tree,
         traits = { "耐力", "爬坡", "暂时离线" },
         npcPoolIds = { "hiking_unknown_01", "hiking_unknown_02" },
-        unlockCondition = "触发旅行或户外事件",
+        unlockCondition = "在户外发现一条可以继续走的路",
     },
 }
 
@@ -135,10 +136,8 @@ end
 
 function LocationPresentationData.ResolveTrainingLocations(state)
     NpcRelationshipService.EnsureAll(state)
-    local unlocked = ToSet(state.unlockedTrainingLocations)
-    local newlyUnlocked = ToSet(state.newTrainingLocationIds)
+    TrainingLocationService.Ensure(state)
     local unavailable = ToSet(state.unavailableTrainingLocationIds)
-    local conditionMet = ToSet(state.trainingLocationConditionsMet)
     local ledger = state.currentLedger or {}
     local runtimeLocations = ledger.trainingLocationEvents or {}
     local handledLocations = ledger.trainingLocationHandledIds or {}
@@ -146,11 +145,16 @@ function LocationPresentationData.ResolveTrainingLocations(state)
     for _, definition in ipairs(LocationPresentationData.TrainingLocations) do
         local npcPoolIds = NpcIdsFromPool(definition)
         local runtime = runtimeLocations[definition.id]
-        local isUnlocked = definition.defaultUnlocked or unlocked[definition.id] == true
+        local locationState = TrainingLocationService.GetState(state, definition.id)
+        local isUnlocked = definition.defaultUnlocked
+            or (locationState and locationState.status == "UNLOCKED")
+        local isConditionMet = locationState and locationState.status == "CONDITION_MET"
         local status = "locked"
         if isUnlocked then
-            status = newlyUnlocked[definition.id] and "new" or "available"
+            status = locationState and locationState.isNew and "new" or "available"
             if unavailable[definition.id] then status = "unavailable" end
+        elseif isConditionMet then
+            status = "condition_met"
         end
         table.insert(resolved, {
             id = definition.id,
@@ -161,7 +165,10 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             npcPoolIds = npcPoolIds,
             monthlyFeaturedNpcIds = CopyList(definition.monthlyFeaturedNpcIds),
             unlockCondition = definition.unlockCondition,
-            conditionMet = conditionMet[definition.id] == true,
+            conditionMet = isConditionMet == true,
+            conditionMetAt = locationState and locationState.conditionMetAt,
+            unlockedAt = locationState and locationState.unlockedAt,
+            firstVisitedAt = locationState and locationState.firstVisitedAt,
             status = status,
             currentStatus = runtime
                 and (runtime.npcLocationEvent or runtime.npcIntroEvent)

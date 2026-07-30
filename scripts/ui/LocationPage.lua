@@ -9,6 +9,10 @@ local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local GameState = require("core.GameState")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local JingTaiService = require("simulation.JingTaiService")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local LocationPage = {}
 
@@ -46,6 +50,7 @@ function LocationPage.Build(state, callbacks)
     local trainingModal = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
+    local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
@@ -123,7 +128,13 @@ function LocationPage.Build(state, callbacks)
             return
         end
         local function AddChoiceButton(choice, onResolve)
-            local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+            local blockedReason = choice.relationshipRoute == "lover"
+                and GameState.IsUnder18(state) and "未满18岁，暂不开放恋人分流"
+                or ActiveBuffSystem.BlockReasonForChoice(state, choice)
+                or JingTaiService.BlockReasonForChoice(state, choice)
+                or ZhouKaidanService.BlockReasonForChoice(state, choice)
+            local affordable = not blockedReason
+                and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
             local choiceTitle = "□  " .. choice.text
             local choiceHeader = choice.cost and UI.Panel {
                 width = "100%",
@@ -159,14 +170,14 @@ function LocationPage.Build(state, callbacks)
                 opacity = affordable and 1 or 0.62,
                 onClick = affordable and function()
                     local result = onResolve(choice.id)
-                    if result then ShowResult(location, result) end
+                    if type(result) == "table" then ShowResult(location, result) end
                 end or nil,
                 children = {
                     choiceHeader,
                     Label("可能方向：" .. (choice.direction or "关系变化"), {
                         fontSize = 9, fontColor = Theme.muted,
                     }),
-                    not affordable and Label(insufficientText, {
+                    not affordable and Label(blockedReason or insufficientText, {
                         fontSize = 9,
                         fontColor = Theme.accentDark,
                     }) or nil,
@@ -175,7 +186,10 @@ function LocationPage.Build(state, callbacks)
         end
 
         local function ShowNpcLocationEvent(event)
-            local eventLabel = event.formerLoverEvent == true and "前任偶遇" or "初次相遇"
+            local eventLabel = event.formerLoverEvent == true and "前任偶遇"
+                or (event.eventType == "FIRST_MEET" or event.type == "INTRO") and "初次相遇"
+                or event.eventType == "REPEAT" and "地点偶遇"
+                or "人物剧情"
             eventModal:SetTitle(location.name .. " / " .. eventLabel)
             eventContent:ClearChildren()
             eventContent:AddChild(Label(event.title, { fontSize = 16 }))
@@ -186,7 +200,13 @@ function LocationPage.Build(state, callbacks)
             }))
             for _, choice in ipairs(event.choices or {}) do
                 AddChoiceButton(choice, function(choiceId)
-                    return callbacks.onResolveNpcLocationEvent(location.id, event.id, choiceId)
+                    return callbacks.onResolveNpcLocationEvent(
+                        location.id, event.id, choiceId, {
+                            onResolved = function(result)
+                                if type(result) == "table" then ShowResult(location, result) end
+                            end,
+                        }
+                    )
                 end)
             end
         end
@@ -244,6 +264,11 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function OpenTrainingLocation(location)
+        if callbacks.onVisitTrainingLocation
+            and callbacks.onVisitTrainingLocation(location.id) then
+            location.status = "available"
+            pageNeedsRefresh = true
+        end
         trainingModal:SetTitle(location.title)
         trainingContent:ClearChildren()
         local summaryParts = {}
@@ -282,6 +307,12 @@ function LocationPage.Build(state, callbacks)
 
         local ShowTrainingResult = nil
         local function AddTrainingChoiceButton(choice, onResolve)
+            local blockedReason = choice.relationshipRoute == "lover"
+                and GameState.IsUnder18(state) and "未满18岁，暂不开放恋人分流"
+                or ActiveBuffSystem.BlockReasonForChoice(state, choice)
+                or JingTaiService.BlockReasonForChoice(state, choice)
+                or ZhouKaidanService.BlockReasonForChoice(state, choice)
+            local enabled = blockedReason == nil
             trainingContent:AddChild(UI.Button {
                 width = "100%",
                 height = "auto",
@@ -291,21 +322,28 @@ function LocationPage.Build(state, callbacks)
                 gap = 4,
                 alignItems = "stretch",
                 borderWidth = 1,
-                borderColor = Theme.lineStrong,
+                borderColor = enabled and Theme.lineStrong or Theme.line,
                 borderRadius = 0,
-                backgroundColor = Theme.surface,
-                hoverBackgroundColor = Theme.surfaceRaised,
-                pressedBackgroundColor = Theme.backgroundSecondary,
-                onClick = function()
+                backgroundColor = enabled and Theme.surface or Theme.surfaceMuted,
+                hoverBackgroundColor = enabled and Theme.surfaceRaised or Theme.surfaceMuted,
+                pressedBackgroundColor = enabled and Theme.backgroundSecondary or Theme.surfaceMuted,
+                disabled = not enabled,
+                opacity = enabled and 1 or 0.62,
+                onClick = enabled and function()
                     local result = onResolve(choice.id)
-                    if result then ShowTrainingResult(result) end
-                end,
+                    if type(result) == "table" then ShowTrainingResult(result) end
+                end or nil,
                 children = {
                     Label("□  " .. choice.text, { fontSize = 13 }),
                     Label("可能方向：" .. (choice.direction or "训练变化"), {
                         fontSize = 9,
                         fontColor = Theme.muted,
                     }),
+                    blockedReason and Label(blockedReason, {
+                        fontSize = 9,
+                        fontColor = Theme.disabled,
+                        whiteSpace = "normal",
+                    }) or nil,
                 },
             })
         end
@@ -329,8 +367,23 @@ function LocationPage.Build(state, callbacks)
             trainingModal:SetTitle(location.title .. " / 已处理")
             trainingScrollView:ScrollToTop()
         end
-        if location.handled and location.result then
+        if ledger.healthLocationHandledId or monthClosed then
+            trainingContent:AddChild(Label("本月已经进行过一次现场活动。", {
+                fontSize = 13,
+                whiteSpace = "normal",
+            }))
+            trainingContent:AddChild(Label("你可以看看，但身体拒绝再次提交工单。", {
+                fontSize = 12,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
+        elseif location.handled and location.result then
             ShowTrainingResult(location.result)
+            trainingContent:AddChild(Label("你可以看看，但身体拒绝再次提交工单。", {
+                fontSize = 12,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }))
         elseif location.npcLocationEvent or location.npcIntroEvent then
             local npcLocationEvent = location.npcLocationEvent or location.npcIntroEvent
             trainingContent:AddChild(Label(
@@ -350,7 +403,11 @@ function LocationPage.Build(state, callbacks)
                 local eventChoice = choice
                 AddTrainingChoiceButton(eventChoice, function(choiceId)
                     return callbacks.onResolveNpcLocationEvent(
-                        location.id, npcLocationEvent.id, choiceId
+                        location.id, npcLocationEvent.id, choiceId, {
+                            onResolved = function(result)
+                                if type(result) == "table" then ShowTrainingResult(result) end
+                            end,
+                        }
                     )
                 end)
             end
@@ -468,7 +525,6 @@ function LocationPage.Build(state, callbacks)
         },
     })
 
-    local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local function InteractionState(location)
         local handled = location.handled == true
         local isHealthScene = location.id == "LOAD"
@@ -517,11 +573,7 @@ function LocationPage.Build(state, callbacks)
 
     local specialLocations = {}
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
-        if monthClosed and location.status ~= "locked" then location.status = "unavailable" end
-        if ledger.healthLocationHandledId and not location.handled
-            and location.status ~= "locked" then
-            location.status = "unavailable"
-        end
+        location.actionSpent = ledger.healthLocationHandledId ~= nil or monthClosed
         table.insert(specialLocations, location)
     end
 

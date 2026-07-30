@@ -49,6 +49,9 @@ local function Event(id, title, body, choices, options)
         linkedIntroduction = options.linkedIntroduction == true,
         ignoreLocationAvailability = options.ignoreLocationAvailability == true,
         repeatable = options.repeatable,
+        trigger = options.trigger,
+        locationId = options.locationId,
+        eventType = options.eventType,
         choices = choices,
     }
 end
@@ -65,6 +68,7 @@ local Events = {
         Choice("hao_intro_greet", "和他打招呼", "他很轻地点头。初始印象：安静，身体不太听话。", 5),
         Choice("hao_intro_ball", "问球拍研究出结果了吗", "“它应该没有问题。”他说完，继续研究自己的手。", 6),
     }, { type = "INTRO", npcIds = { LU_SI_ID, NPC_ID }, locationIds = { "tennis_court" },
+        locationId = "tennis_court", trigger = "LOCATION_VISIT", eventType = "FIRST_MEET",
         priority = 230, occupiesMajorSlot = false, linkedIntroduction = true,
         conditions = {
             requiredEvents = { "lusi_unlock_tennis" },

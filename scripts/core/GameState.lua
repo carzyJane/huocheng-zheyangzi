@@ -3,6 +3,7 @@ local RareTalentData = require("data.RareTalentData")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomyData = require("data.EconomyData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local GameState = {}
 
@@ -220,6 +221,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         history = {},
     }
     state.npcRelations = state.npcStates
+    TrainingLocationService.Ensure(state)
     StudentCareerSystem.Ensure(state)
     state.occupationalConditions = {
         OccupationalConditionSystem.Create(state.identity.category, state),

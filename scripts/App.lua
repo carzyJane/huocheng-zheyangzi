@@ -18,6 +18,8 @@ local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local NpcBreakupService = require("simulation.NpcBreakupService")
+local NpcEventService = require("simulation.NpcEventService")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local App = {}
 
@@ -442,6 +444,11 @@ Render = function()
             state_.uiState.locationPage.specialLocationsExpanded = expanded == true
             Save()
         end,
+        onVisitTrainingLocation = function(locationId)
+            local changed = TrainingLocationService.MarkVisited(state_, locationId)
+            if changed then Save() end
+            return changed
+        end,
         onResolveHealthLocation = function(locationId, choiceId)
             DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
@@ -452,13 +459,49 @@ Render = function()
             end
             return result
         end,
-        onResolveNpcLocationEvent = function(locationId, eventId, choiceId)
+        onResolveNpcLocationEvent = function(locationId, eventId, choiceId, options)
             DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
+            options = options or {}
+            local event = NpcEventService.Get(eventId)
+            local selectedChoice = nil
+            for _, choice in ipairs(event and event.choices or {}) do
+                if choice.id == choiceId then
+                    selectedChoice = choice
+                    break
+                end
+            end
+            local isNpcRomance = selectedChoice
+                and selectedChoice.relationshipRoute == "lover"
+            if isNpcRomance and GameState.IsUnder18(state_) then return false end
+            local romanceNpcId = isNpcRomance and event and event.npcIds
+                and event.npcIds[1] or nil
+            if isNpcRomance and LifeBackgroundData.HasExistingPartner(
+                state_.lifeBackground, romanceNpcId
+            ) and options.replaceExistingPartner ~= true then
+                return "confirmation_required"
+            end
+            local replacedNpcId = isNpcRomance and options.replaceExistingPartner == true
+                and state_.lifeBackground and state_.lifeBackground.partnerType == "npc"
+                and state_.lifeBackground.partnerNpcId or nil
             local result = HealthLocationEngine.ResolveNpcLocationEvent(
                 state_, locationId, eventId, choiceId
             )
             if result then
+                if isNpcRomance and romanceNpcId then
+                    local npc = NpcData.Get(romanceNpcId)
+                    local replacementText = replacedNpcId
+                        and NpcRelationshipService.RetireReplacedPartner(
+                            state_, replacedNpcId, npc and npc.name or "这个人"
+                        ) or nil
+                    LifeBackgroundData.SetNpcPartner(
+                        state_, romanceNpcId, npc and npc.name or "这个人"
+                    )
+                    if replacementText then
+                        result.text = result.text or {}
+                        table.insert(result.text, replacementText)
+                    end
+                end
                 SyncSceneObservationState()
                 Save()
             end

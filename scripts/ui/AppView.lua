@@ -614,7 +614,7 @@ local function BuildNpcRomanceConfirmationModal(npcName, existingRelationship, e
         and ("要结束与" .. existingNpcName .. "的关系，选择与" .. npcName .. "在一起吗？")
         or ("要抛弃那位素未谋面的另一半，选择与" .. npcName .. "在一起吗？")
     local consequence = existingNpcName
-        and ("确认后，" .. existingNpcName .. "会永久退出你的日常遭遇与人物事件。生活背景会改为“与"
+        and ("确认后，" .. existingNpcName .. "会成为前任，原有恋爱事件停止；之后仍可能在原来的地点遇见。生活背景会改为“与"
             .. npcName .. "恋爱中”。系统负责改表，不负责替你收拾现场。")
         or ("确认后，生活背景会改为“与" .. npcName .. "恋爱中”。系统不会替原来的伴侣发表意见。")
     local modal = UI.Modal {
@@ -2206,6 +2206,7 @@ function AppView.Build(state, callbacks)
     local romanceConfirmationModal = nil
     local breakupConfirmationModal = nil
     local pendingRomanceChoiceId = nil
+    local pendingLocationRomance = nil
     local function OpenDebugTestModal()
         if not debugTestModal then
             debugTestModal = DebugTestPanel.Build(state, callbacks)
@@ -2287,6 +2288,67 @@ function AppView.Build(state, callbacks)
         end
         return callbacks.onResolveMonth(choiceId)
     end
+    pageCallbacks.onResolveNpcLocationEvent = function(locationId, eventId, choiceId, options)
+        options = options or {}
+        local ledger = state.currentLedger or {}
+        local runtime = ledger.trainingLocationEvents
+            and ledger.trainingLocationEvents[locationId] or nil
+        local event = runtime and (runtime.npcLocationEvent or runtime.npcIntroEvent) or nil
+        local selectedChoice = nil
+        if event and event.id == eventId then
+            for _, choice in ipairs(event.choices or {}) do
+                if choice.id == choiceId then
+                    selectedChoice = choice
+                    break
+                end
+            end
+        end
+        local npcId = selectedChoice and selectedChoice.relationshipRoute == "lover"
+            and event and event.npcIds and event.npcIds[1] or nil
+        if npcId and LifeBackgroundData.HasExistingPartner(state.lifeBackground, npcId) then
+            pendingLocationRomance = {
+                locationId = locationId,
+                eventId = eventId,
+                choiceId = choiceId,
+                onResolved = options.onResolved,
+            }
+            local npc = NpcPresentationData.Get(state, npcId)
+            local existingPartnerNpcId = state.lifeBackground
+                and state.lifeBackground.partnerType == "npc"
+                and state.lifeBackground.partnerNpcId or nil
+            local existingPartner = existingPartnerNpcId
+                and NpcPresentationData.Get(state, existingPartnerNpcId) or nil
+            romanceConfirmationModal = BuildNpcRomanceConfirmationModal(
+                npc and npc.name or "这个人",
+                LifeBackgroundData.RelationshipLabel(state.lifeBackground),
+                existingPartner and existingPartner.name
+                    or (existingPartnerNpcId and state.lifeBackground.partnerName or nil),
+                function()
+                    pendingLocationRomance = nil
+                end,
+                function()
+                    local pending = pendingLocationRomance
+                    pendingLocationRomance = nil
+                    if pending then
+                        local result = callbacks.onResolveNpcLocationEvent(
+                            pending.locationId,
+                            pending.eventId,
+                            pending.choiceId,
+                            { replaceExistingPartner = true }
+                        )
+                        if type(result) == "table" and pending.onResolved then
+                            pending.onResolved(result)
+                        end
+                    end
+                end
+            )
+            lazyOverlayHost:AddChild(romanceConfirmationModal)
+            UI.MarkLayoutDirty()
+            romanceConfirmationModal:Open()
+            return nil
+        end
+        return callbacks.onResolveNpcLocationEvent(locationId, eventId, choiceId, options)
+    end
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
     elseif state.phase == "NPC_BREAKUP_EVENT" and state.breakupEvent then
@@ -2301,7 +2363,7 @@ function AppView.Build(state, callbacks)
             children = { economyOverlay },
         }
     elseif state.currentPage == "LOCATIONS" then
-        pageChildren, pageOverlay = LocationPage.Build(state, callbacks)
+        pageChildren, pageOverlay = LocationPage.Build(state, pageCallbacks)
     elseif state.currentPage == "PROFILE" then
         pageChildren = BuildProfilePage(state, pageCallbacks, BuildAnomalySummary)
     else

@@ -1,6 +1,7 @@
 local NpcEventData = require("data.NpcEventData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local NpcEventService = {}
 
@@ -11,6 +12,8 @@ local MINOR_EVENTS_BY_LOCATION = {}
 local FORMER_LOVER_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_NPC_LOCATION = {}
+local LOCATION_VISIT_STORY_BY_LOCATION = {}
+local LOCATION_VISIT_REPEAT_BY_LOCATION = {}
 local SYSTEM_EVENTS = {}
 local IsCompleted = nil
 local IsPending = nil
@@ -29,14 +32,23 @@ end
 for _, event in ipairs(NpcEventData.Events) do
     EVENTS_BY_ID[event.id] = event
     local isMajor = UsesMajorSlotDefinition(event)
-    if isMajor then table.insert(MAJOR_EVENTS, event) end
-    if event.systemTriggered then table.insert(SYSTEM_EVENTS, event) end
+    local isLocationVisit = event.trigger == "LOCATION_VISIT"
+    if isMajor and not isLocationVisit then table.insert(MAJOR_EVENTS, event) end
+    if event.systemTriggered and not isLocationVisit then table.insert(SYSTEM_EVENTS, event) end
     for _, locationId in ipairs(event.systemTriggered and {} or event.locationIds or {}) do
-        AddIndexed(
-            isMajor and MAJOR_EVENTS_BY_LOCATION or MINOR_EVENTS_BY_LOCATION,
-            locationId,
-            event
-        )
+        if isLocationVisit then
+            if event.type ~= "INTRO" and event.formerLoverEvent ~= true then
+                local index = event.eventType == "REPEAT"
+                    and LOCATION_VISIT_REPEAT_BY_LOCATION or LOCATION_VISIT_STORY_BY_LOCATION
+                AddIndexed(index, locationId, event)
+            end
+        else
+            AddIndexed(
+                isMajor and MAJOR_EVENTS_BY_LOCATION or MINOR_EVENTS_BY_LOCATION,
+                locationId,
+                event
+            )
+        end
         if event.type == "INTRO" then
             AddIndexed(INTRO_EVENTS_BY_LOCATION, locationId, event)
             for _, npcId in ipairs(event.npcIds or {}) do
@@ -103,6 +115,10 @@ end
 
 local function ConditionsMet(state, event)
     local conditions = event.conditions or {}
+    if conditions.requiredTrainingLocationCondition
+        and not TrainingLocationService.CanPromptUnlock(
+            state, conditions.requiredTrainingLocationCondition
+        ) then return false end
     local identityCategory = state.identity and state.identity.category or state.occupation
     if conditions.requiredIdentityCategories then
         local matched = false
@@ -331,7 +347,8 @@ local function SelectIntroductionEvent(state, locationId)
     for _, event in ipairs(INTRO_EVENTS_BY_LOCATION[locationId] or {}) do
         local earliest = event.earliestMonth or event.preferredMonth or 1
         local expire = event.expireMonth or math.huge
-        if now >= earliest and now <= expire
+        if event.trigger ~= "LOCATION_VISIT"
+            and now >= earliest and now <= expire
             and EventHasLocation(event, locationId)
             and not IsCompleted(state, event)
             and ConditionsMet(state, event) then
@@ -393,6 +410,62 @@ local function SelectIntroductionEvent(state, locationId)
     schedule.pendingIntroEventId = available[1].id
     available[1].schedulerPriorityAdjustment = 8
     return available[1]
+end
+
+local function SelectLocationVisitFromIndex(state, locationId, index)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local candidates = {}
+    for _, event in ipairs(index[locationId] or {}) do
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or math.huge
+        if event.trigger == "LOCATION_VISIT"
+            and now >= earliest and now <= expire
+            and EventHasLocation(event, locationId)
+            and ConditionsMet(state, event)
+            and (event.repeatable or not IsCompleted(state, event)) then
+            table.insert(candidates, event)
+        end
+    end
+    table.sort(candidates, function(a, b)
+        if (a.priority or 0) ~= (b.priority or 0) then
+            return (a.priority or 0) > (b.priority or 0)
+        end
+        local aStage = a.storyStage or 0
+        local bStage = b.storyStage or 0
+        if aStage ~= bStage then return aStage < bStage end
+        return a.id < b.id
+    end)
+    return candidates[1]
+end
+
+function NpcEventService.SelectLocationVisitStory(state, locationId)
+    return SelectLocationVisitFromIndex(state, locationId, LOCATION_VISIT_STORY_BY_LOCATION)
+end
+
+function NpcEventService.SelectLocationVisitRepeat(state, locationId)
+    return SelectLocationVisitFromIndex(state, locationId, LOCATION_VISIT_REPEAT_BY_LOCATION)
+end
+
+function NpcEventService.SelectLocationVisitIntro(state, locationId)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local candidates = {}
+    for _, event in ipairs(INTRO_EVENTS_BY_LOCATION[locationId] or {}) do
+        local earliest = event.earliestMonth or event.preferredMonth or 1
+        local expire = event.expireMonth or math.huge
+        if event.trigger == "LOCATION_VISIT"
+            and now >= earliest and now <= expire
+            and not IsCompleted(state, event)
+            and ConditionsMet(state, event) then
+            table.insert(candidates, event)
+        end
+    end
+    table.sort(candidates, function(a, b)
+        if (a.priority or 0) ~= (b.priority or 0) then
+            return (a.priority or 0) > (b.priority or 0)
+        end
+        return a.id < b.id
+    end)
+    return candidates[1]
 end
 
 function NpcEventService.Get(eventId)
@@ -473,15 +546,23 @@ function NpcEventService.SelectMonthlyEvent(state, locationId)
     if introduction then return introduction end
     local story = NpcEventService.SelectStoryEvent(state, locationId)
     if story then return story end
-    local formerLoverEvent = NpcEventService.SelectFormerLoverEvent(state, locationId)
+    local formerLoverEvent = NpcEventService.SelectFormerLoverEvent(
+        state, locationId, { monthly = true }
+    )
     if formerLoverEvent then return formerLoverEvent end
     return NpcEventService.SelectLocationEvent(state, locationId, { allowMajor = false })
 end
 
-function NpcEventService.SelectFormerLoverEvent(state, locationId)
+function NpcEventService.SelectFormerLoverEvent(state, locationId, options)
+    options = options or {}
     local candidates = {}
     for _, event in ipairs(FORMER_LOVER_EVENTS_BY_LOCATION[locationId] or {}) do
-        if ConditionsMet(state, event) then table.insert(candidates, event) end
+        local triggerMatched = options.locationVisit == true
+            and event.trigger == "LOCATION_VISIT"
+            or options.locationVisit ~= true and event.trigger ~= "LOCATION_VISIT"
+        if triggerMatched and ConditionsMet(state, event) then
+            table.insert(candidates, event)
+        end
     end
     if #candidates == 0 then return nil end
     table.sort(candidates, function(a, b)
@@ -576,6 +657,7 @@ function NpcEventService.ResolveEvent(state, event, choice)
         schedule.lastEligibilityMonth = nil
         schedule.lastRoll = nil
     end
+    TrainingLocationService.CheckConditions(state)
     NpcEventService.QueueDueEvents(state)
 end
 

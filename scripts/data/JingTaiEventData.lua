@@ -15,7 +15,8 @@ local function Effects(relation, stateDelta, extra)
     return effects
 end
 
-local function Choice(id, text, feedback, relation, stateDelta, extra)
+local function Choice(id, text, feedback, relation, stateDelta, extra, options)
+    options = options or {}
     return {
         id = id,
         text = text,
@@ -24,6 +25,7 @@ local function Choice(id, text, feedback, relation, stateDelta, extra)
             feedback,
         },
         effects = Effects(relation, stateDelta, extra),
+        deferEventCompletion = options.deferEventCompletion == true,
     }
 end
 
@@ -96,6 +98,28 @@ local Events = {
         introCompleted = true,
         minMonthsSinceIntroduction = 1,
         requiredEvents = { "jing_tai_intro_missing_button" },
+    } }),
+
+    Event("jing_tai_unlock_hyrox", "《做运动累了就休息》", [[静态向所有人发出邀请。
+
+静态：“要不要参加一个做运动，累了就休息的项目？”
+
+她展示的项目说明里同时出现了跑步、雪橇和负重。
+
+静态：“累了真的可以休息。项目没有权限删除你。”]], {
+        Choice("jing_tai_hyrox_visit", "去看看这个项目",
+            "Hyrox 训练点已解锁。静态认为休息条款已经写得足够清楚。", 6, nil, {
+                { type = "UNLOCK_TRAINING_LOCATION", value = "hyrox_point" },
+                { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = { "hyrox_point" } },
+            }),
+        Choice("jing_tai_hyrox_reasonable", "听起来过于合理",
+            "你暂时没有接受邀请。静态把链接留着，之后仍然可以打开。", 1, nil, {
+                { type = "DEFER_TRAINING_LOCATION_UNLOCK", value = "hyrox_point", months = 2 },
+            }, { deferEventCompletion = true }),
+    }, { storyStage = 2, priority = 94, conditions = {
+        introCompleted = true,
+        requiredEvents = { "jing_tai_not_competing" },
+        requiredTrainingLocationCondition = "hyrox_point",
     } }),
 
     Event("jing_tai_human_plugins", "《工作以外的人体插件》", [[你在公司附近看见静态。

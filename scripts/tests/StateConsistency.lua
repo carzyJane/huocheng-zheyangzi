@@ -38,6 +38,9 @@ local JingTaiEventData = require("data.JingTaiEventData")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local NpcBreakupService = require("simulation.NpcBreakupService")
+local TrainingLocationEventData = require("data.TrainingLocationEventData")
+local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
 
 local StateConsistency = {}
 
@@ -222,20 +225,30 @@ function StateConsistency.Run()
         assert(trainingLocation.id ~= "gym",
             "the main-screen gym must never be duplicated in special locations")
     end
+    for _, locationId in ipairs(TrainingLocationService.LocationIds) do
+        local normalEvent = TrainingLocationEventData.NormalEvents[locationId]
+        assert(normalEvent and normalEvent.trigger == "LOCATION_VISIT"
+            and normalEvent.locationId == locationId
+            and normalEvent.eventType == "NORMAL"
+            and #(normalEvent.choices or {}) >= 3,
+            "every special location must retain an actionable normal event")
+    end
     assert(trainingLocations[1].id == "climbing_gym"
         and trainingLocations[1].iconPath == PixelIconData.climbingGym)
     assert(trainingLocations[2].id == "tennis_court"
         and trainingLocations[2].iconPath == PixelIconData.tennisCourt)
     assert(trainingLocations[1].status == "locked" and trainingLocations[1].unlockCondition,
         "future training locations must remain visible without entering gameplay logic")
-    locationState.unlockedTrainingLocations = { "climbing_gym" }
+    TrainingLocationService.Unlock(locationState, "climbing_gym", "test")
+    TrainingLocationService.MarkVisited(locationState, "climbing_gym")
     local locationsAfterUnlock = LocationPresentationData.ResolveTrainingLocations(locationState)
     assert(#locationsAfterUnlock == 8 and locationsAfterUnlock[1].status == "available",
         "unlocking a venue must keep it inside the same special-location pool")
     local tennisState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker", specializationId = "technical_role",
     })
-    tennisState.unlockedTrainingLocations = { "tennis_court" }
+    TrainingLocationService.Unlock(tennisState, "tennis_court", "test")
+    TrainingLocationService.MarkVisited(tennisState, "tennis_court")
     tennisState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 2, maximum = 4 },
@@ -243,7 +256,9 @@ function StateConsistency.Run()
     HealthLocationEngine.GenerateMonth(tennisState, tennisState.currentLedger)
     local tennisLocations = LocationPresentationData.ResolveTrainingLocations(tennisState)
     assert(tennisLocations[2].event
-        and tennisLocations[2].event.id == "tennis_court_monthly_training",
+        and tennisLocations[2].event.id == "tennis_court_monthly_training"
+        and tennisLocations[2].event.trigger == "LOCATION_VISIT"
+        and tennisLocations[2].event.eventType == "NORMAL",
         "an unlocked tennis court must generate an actionable monthly event")
     local tennisResult = HealthLocationEngine.ResolveTrainingLocation(
         tennisState, "tennis_court", "tennis_rally"
@@ -251,6 +266,122 @@ function StateConsistency.Run()
     assert(tennisResult
         and tennisState.currentLedger.healthLocationHandledId == "TRAINING:tennis_court",
         "handling the tennis event must consume the shared monthly action")
+
+    local locationStatusState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    TrainingLocationService.MarkConditionMet(locationStatusState, "swimming_pool", "test")
+    local swimmingCondition = TrainingLocationService.GetState(
+        locationStatusState, "swimming_pool"
+    )
+    local conditionPresentation = LocationPresentationData.ResolveTrainingLocations(
+        locationStatusState
+    )[4]
+    assert(swimmingCondition.status == "CONDITION_MET"
+        and swimmingCondition.conditionMetAt == 1
+        and conditionPresentation.status == "condition_met"
+        and conditionPresentation.conditionMet == true,
+        "special locations must retain the intermediate condition-met state")
+    TrainingLocationService.Unlock(locationStatusState, "swimming_pool", "test_unlock")
+    local newSwimming = TrainingLocationService.GetState(locationStatusState, "swimming_pool")
+    assert(newSwimming.status == "UNLOCKED" and newSwimming.isNew == true,
+        "a newly unlocked special location must display the new-location state")
+    assert(TrainingLocationService.MarkVisited(locationStatusState, "swimming_pool")
+        and newSwimming.firstVisitedAt == 1 and newSwimming.isNew == false,
+        "opening a location detail must clear isNew without consuming an action")
+    newSwimming.firstVisitedAt = nil
+    newSwimming.isNew = false
+    assert(TrainingLocationService.MarkVisited(locationStatusState, "swimming_pool")
+        and newSwimming.firstVisitedAt == 1,
+        "a migrated unlocked location must persist its first visit even without a new badge")
+
+    local conditionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    conditionState.liveState.health = 40
+    TrainingLocationService.CheckConditions(conditionState)
+    assert(TrainingLocationService.GetState(conditionState, "swimming_pool").status
+            == "CONDITION_MET"
+        and TrainingLocationService.SelectUnlockEvent(conditionState).id
+            == "unlock_swimming_pool",
+        "low health must write the swimming condition and expose its unlock event")
+    conditionState.liveState.health = 80
+    conditionState.playerStats.strength = 25
+    conditionState.playerStats.endurance = 25
+    TrainingLocationService.CheckConditions(conditionState)
+    assert(TrainingLocationService.GetState(conditionState, "crossfit_box").status
+        == "CONDITION_MET", "strength and endurance stage two must unlock the CrossFit prompt")
+    conditionState.activeAnomalies.knee = {
+        part = "膝部", level = 2, remainingMonths = 3, diagnosed = true,
+    }
+    TrainingLocationService.CheckConditions(conditionState)
+    assert(TrainingLocationService.GetState(conditionState, "rehab_room").status
+        == "UNLOCKED", "a diagnosed abnormal part must directly unlock rehabilitation")
+    conditionState.playerStats.endurance = 45
+    TrainingLocationService.CheckConditions(conditionState)
+    assert(TrainingLocationService.GetState(conditionState, "hiking_route").status
+        == "CONDITION_MET", "endurance stage three must expose the hiking unlock event")
+    local hyroxConditionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    NpcRelationshipService.CompleteIntroduction(hyroxConditionState, "jing_tai")
+    NpcRelationshipService.MarkEventCompleted(
+        hyroxConditionState, "jing_tai", "jing_tai_not_competing", 2
+    )
+    TrainingLocationService.CheckConditions(hyroxConditionState)
+    assert(TrainingLocationService.GetState(hyroxConditionState, "hyrox_point").status
+        == "CONDITION_MET", "Static's established story must expose the Hyrox invitation")
+
+    local climbingStoryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    climbingStoryState.time = { absoluteMonth = 10, year = 1, month = 10 }
+    local climbingBiYi = NpcRelationshipService.CompleteIntroduction(
+        climbingStoryState, "bi_yi"
+    )
+    climbingBiYi.introducedMonth = 1
+    climbingBiYi.currentLocationIds = { "gym", "commercial_gym", "climbing_gym" }
+    NpcRelationshipService.MarkEventCompleted(
+        climbingStoryState, "bi_yi", "biyi_unlock_climbing", 6
+    )
+    TrainingLocationService.Unlock(climbingStoryState, "climbing_gym", "test")
+    local climbingStory = TrainingLocationEventService.GetTrainingLocationEvent(
+        "climbing_gym", climbingStoryState
+    )
+    assert(climbingStory and climbingStory.id == "biyi_climbing_timeout"
+        and climbingStory.trigger == "LOCATION_VISIT",
+        "an unfinished climbing storyline must take priority over the normal venue event")
+
+    local cyclingStoryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    cyclingStoryState.time = { absoluteMonth = 16, year = 2, month = 4 }
+    local cyclingBiYi = NpcRelationshipService.CompleteIntroduction(
+        cyclingStoryState, "bi_yi"
+    )
+    cyclingBiYi.introducedMonth = 1
+    cyclingBiYi.trust = 60
+    cyclingBiYi.currentLocationIds = {
+        "gym", "commercial_gym", "climbing_gym", "cycling_route",
+    }
+    NpcRelationshipService.MarkEventCompleted(
+        cyclingStoryState, "bi_yi", "biyi_unlock_cycling", 13
+    )
+    TrainingLocationService.Unlock(cyclingStoryState, "cycling_route", "test")
+    local cyclingStory = TrainingLocationEventService.GetTrainingLocationEvent(
+        "cycling_route", cyclingStoryState
+    )
+    assert(cyclingStory and cyclingStory.id == "biyi_plan_no_watermelon"
+        and cyclingStory.trigger == "LOCATION_VISIT"
+        and cyclingStory.locationId == "cycling_route",
+        "an unfinished cycling storyline must take priority over the normal venue event")
+
+    local rehabState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    rehabState.activeAnomalies.waist = {
+        part = "腰部", level = 2, remainingMonths = 3, diagnosed = true,
+    }
+    TrainingLocationService.Unlock(rehabState, "rehab_room", "test")
+    rehabState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 2, maximum = 4 },
+    }
+    HealthLocationEngine.GenerateMonth(rehabState, rehabState.currentLedger)
+    local rehabResult = HealthLocationEngine.ResolveTrainingLocation(
+        rehabState, "rehab_room", "rehab_complete"
+    )
+    assert(rehabResult and rehabState.activeAnomalies.waist.remainingMonths == 2
+        and rehabState.currentLedger.healthLocationHandledId == "TRAINING:rehab_room",
+        "rehabilitation choices must shorten anomaly recovery and consume the action only on resolve")
     local trainingResult = HealthLocationEngine.ResolveTrainingLocation(
         locationState, "gym", "planned_training"
     )
@@ -956,6 +1087,13 @@ function StateConsistency.Run()
     local haoLuSiState = NpcRelationshipService.CompleteIntroduction(haoIntroState, "lu_si")
     NpcRelationshipService.MarkEventCompleted(haoIntroState, "lu_si", "lusi_unlock_tennis", 5)
     haoLuSiState.currentLocationIds = { "gym", "commercial_gym", "tennis_court" }
+    TrainingLocationService.Unlock(haoIntroState, "tennis_court", "test:hao_intro")
+    local locationHaoIntro = TrainingLocationEventService.GetTrainingLocationEvent(
+        "tennis_court", haoIntroState
+    )
+    assert(locationHaoIntro and locationHaoIntro.id == "hao_intro"
+        and locationHaoIntro.eventType == "FIRST_MEET",
+        "a venue-specific first meeting must take priority when entering its location")
     local selectedHaoIntro = NpcEventService.SelectIntroEvent(
         haoIntroState, "hao_tiantian", "tennis_court"
     )
@@ -1911,6 +2049,8 @@ function StateConsistency.Run()
     manualBreakupState.time.absoluteMonth = 23
     manualBreakupState.time.month = 11
     NpcRelationshipService.EnsureState(manualBreakupState, "levi")
+    manualLevi.formerLoverEncounterRollMonth = 23
+    manualLevi.formerLoverEncounterRoll = 1
     local settledFormerEvent = NpcEventService.SelectFormerLoverEvent(manualBreakupState, "gym")
     assert(manualLevi.formerLoverStage == "SETTLED"
         and manualLevi.formerLoverStatusText == "已结束恋爱关系"
@@ -1925,7 +2065,8 @@ function StateConsistency.Run()
     )
     venueFormerState.time.absoluteMonth = 20
     venueFormerState.time.month = 8
-    venueFormerState.unlockedTrainingLocations = { "tennis_court" }
+    TrainingLocationService.Unlock(venueFormerState, "tennis_court", "test")
+    TrainingLocationService.MarkVisited(venueFormerState, "tennis_court")
     local venueLuSi = NpcRelationshipService.CompleteIntroduction(venueFormerState, "lu_si")
     venueLuSi.relationshipResult = "LOVER"
     NpcBreakupService.EndRelationship(venueFormerState, "lu_si", {

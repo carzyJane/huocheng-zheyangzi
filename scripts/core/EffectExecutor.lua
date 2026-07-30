@@ -5,6 +5,7 @@ local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local EffectExecutor = {}
 
@@ -67,16 +68,13 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
     elseif effect.type == "SET_NPC_LOCATIONS" then
         NpcRelationshipService.SetCurrentLocations(state, effect.npcId, effect.value)
     elseif effect.type == "UNLOCK_TRAINING_LOCATION" then
-        state.unlockedTrainingLocations = state.unlockedTrainingLocations or {}
-        state.newTrainingLocationIds = state.newTrainingLocationIds or {}
-        local alreadyUnlocked = false
-        for _, locationId in ipairs(state.unlockedTrainingLocations) do
-            if locationId == effect.value then alreadyUnlocked = true break end
-        end
-        if not alreadyUnlocked then
-            table.insert(state.unlockedTrainingLocations, effect.value)
-            table.insert(state.newTrainingLocationIds, effect.value)
-        end
+        TrainingLocationService.Unlock(state, effect.value, effect.sourceEventId or sourceId)
+    elseif effect.type == "MARK_TRAINING_LOCATION_CONDITION" then
+        TrainingLocationService.MarkConditionMet(
+            state, effect.value, effect.sourceEventId or sourceId
+        )
+    elseif effect.type == "DEFER_TRAINING_LOCATION_UNLOCK" then
+        TrainingLocationService.DeferUnlock(state, effect.value, effect.months)
     elseif effect.type == "UNLOCK_ARUO_VENDING" then
         state.enhancementSystem = state.enhancementSystem or {}
         local enhancement = state.enhancementSystem
@@ -161,6 +159,7 @@ function EffectExecutor.ApplyAll(effects, state, ledger, sourceId)
         end
         EffectExecutor.Apply(adjusted, state, ledger, sourceId)
     end
+    TrainingLocationService.CheckConditions(state)
     return true
 end
 

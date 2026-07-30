@@ -16,7 +16,9 @@ end
 local function StatusLabel(location)
     if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
     if location.status == "unavailable" then return "暂不可去", Theme.disabled, Theme.surfaceMuted end
-    if location.conditionMet then return "条件已满足", Theme.accentDark, Theme.accentSoft end
+    if location.status == "condition_met" or location.conditionMet then
+        return "条件已满足", Theme.accentDark, Theme.accentSoft
+    end
     if location.status == "locked" then return "未解锁", Theme.disabled, Theme.surfaceMuted end
     if location.currentStatus then
         local warning = location.currentStatus == "精力不足"
@@ -31,7 +33,7 @@ end
 
 local function BaseTrainingLocationCard(props)
     local location = props.location
-    local locked = props.locked == true
+    local locked = props.locked == true or location.status == "condition_met"
     local unavailable = location.status == "unavailable"
     local handled = location.handled == true
     local statusText, statusColor, statusBackground = StatusLabel(location)
@@ -115,10 +117,9 @@ local function BaseTrainingLocationCard(props)
         hoverBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceRaised,
         pressedBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceMuted,
         disabledBackgroundColor = locked and Theme.backgroundSecondary or Theme.surface,
-        disabled = locked or handled,
-        opacity = locked and 0.62 or (unavailable and 0.78 or (handled and 0.72 or 1)),
-        onClick = (locked or handled) and nil
-            or (unavailable and props.onUnavailable or props.onOpen),
+        disabled = locked,
+        opacity = locked and 0.62 or (unavailable and 0.78 or (handled and 0.82 or 1)),
+        onClick = locked and nil or (unavailable and props.onUnavailable or props.onOpen),
         children = {
             UI.Panel {
                 width = "100%",
@@ -136,8 +137,9 @@ local function BaseTrainingLocationCard(props)
                 onOpenNpc = props.onOpenNpc,
                 onUnknownNpc = props.onUnknownNpc,
             },
-            Label(locked and "" or (handled and "本月已处理"
-                or (unavailable and "暂不可前往" or "进入  →")), {
+            Label(locked and "" or (handled and "仅查看  →"
+                or (unavailable and "暂不可前往"
+                    or (location.actionSpent and "仅查看  →" or "进入  →"))), {
                 fontSize = 9,
                 textAlign = "right",
                 fontColor = (locked or handled) and Theme.disabled or Theme.lineStrong,
@@ -231,7 +233,8 @@ function TrainingLocationComponents.LockedLocationSection(props)
     local grid = UI.SimpleGrid { columns = 2, gap = 8 }
     for _, location in ipairs(props.locations or {}) do
         local cardLocation = location
-        local builder = cardLocation.status == "locked"
+        local builder = (cardLocation.status == "locked"
+            or cardLocation.status == "condition_met")
             and TrainingLocationComponents.LockedLocationCard
             or TrainingLocationComponents.TrainingLocationCard
         grid:AddChild(builder {

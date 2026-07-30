@@ -4,10 +4,15 @@ local Definitions = require("data.Definitions")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local NpcData = require("data.NpcData")
-local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
+local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
+local GameState = require("core.GameState")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local JingTaiService = require("simulation.JingTaiService")
+local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local HealthLocationEngine = {}
 
@@ -26,129 +31,29 @@ local function CopyList(items)
     return copy
 end
 
-local function HasValue(items, expected)
-    for _, value in ipairs(items or {}) do
-        if value == expected then return true end
-    end
-    return false
-end
-
-local function BuildTennisCourtEvent(state)
-    local luSiAppears = NpcRelationshipService.IsIntroduced(state, "lu_si")
-        and NpcEncounterService.CanUseNormalInteraction(state, "lu_si", "tennis_court")
-    local rallyEffects = {
-        { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
-        { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
-        { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
-        { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
-    }
-    if luSiAppears then
-        table.insert(rallyEffects, { type = "ADD_RELATION", npcId = "lu_si", value = 2 })
-    end
-    return {
-        id = "tennis_court_monthly_training",
-        title = luSiAppears and "露斯已经占了一边场地" or "风把球送回来",
-        body = luSiAppears
-            and "露斯把备用球拍扔给你：“来都来了。先说好，我不维护新手自尊。”"
-            or "球场有风，没有镜子。球每次越过球网，都要求你重新站好一次。",
-        choices = {
-            {
-                id = "tennis_rally",
-                text = luSiAppears and "和露斯认真对拉几局" or "认真对拉几局",
-                direction = "健康上升 / 耐力上升 / 精力下降",
-                conditionTags = { "CARDIO", "ROTATION", "FOOTWORK" },
-                conditionNature = "helpful",
-                result = luSiAppears and {
-                    "你和露斯追着球跑了几个来回。",
-                    "她说你反手像在提交一份没有保存的文件，但还是把下一球发了过来。",
-                } or {
-                    "你追着球跑了几个来回。",
-                    "没人验收动作，接到这一球就算这一球。",
-                },
-                effects = rallyEffects,
-            },
-            {
-                id = "tennis_serve_practice",
-                text = "练发球直到动作稍微像样",
-                direction = "力量上升 / 健康上升 / 精力下降",
-                conditionTags = { "SHOULDER_CONTROL", "ROTATION", "CORE_STABILITY" },
-                conditionNature = "helpful",
-                result = {
-                    "前几球飞向了不同的人生方向。",
-                    "后来终于有一球落进了该落的地方。",
-                },
-                effects = {
-                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
-                    { type = "STATE_DELTA", target = "playerStats.strength", delta = 1 },
-                },
-            },
-            {
-                id = "tennis_watch_from_side",
-                text = "坐在场边看别人来回跑",
-                direction = "压力下降 / 精力小幅恢复",
-                conditionTags = { "LOW_INTENSITY_RECOVERY", "OUTDOOR_TIME" },
-                conditionNature = "helpful",
-                result = {
-                    "你没有下场。风和球替你完成了来回奔波。",
-                    "身体暂时接受了这种低成本参与。",
-                },
-                effects = {
-                    { type = "STATE_DELTA", target = "liveState.energy", delta = 2 },
-                    { type = "STATE_DELTA", target = "liveState.stress", delta = -6 },
-                },
-            },
-        },
-    }
-end
-
 local function EnsureSpecialTrainingLocationEvents(state, ledger)
+    TrainingLocationService.CheckConditions(state)
     ledger.trainingLocationEvents = ledger.trainingLocationEvents or {}
-    local reservedFormerNpcIds = {}
-    if ledger.responseEvent and ledger.responseEvent.formerLoverEvent == true then
-        for _, npcId in ipairs(ledger.responseEvent.npcIds or {}) do
-            reservedFormerNpcIds[npcId] = true
-        end
-    end
-    if HasValue(state.unlockedTrainingLocations, "tennis_court")
-        and not ledger.trainingLocationEvents.tennis_court then
-        local haoIntro = NpcEventService.SelectIntroEvent(
-            state, "hao_tiantian", "tennis_court"
-        )
-        ledger.trainingLocationEvents.tennis_court = {
-            id = "tennis_court",
-            trainingLocationId = "tennis_court",
-            expectedVisits = "1～3 次",
-            trainingPlan = "球场适应训练",
-            currentStatus = "本月可训练",
-            event = BuildTennisCourtEvent(state),
-            npcIntroEvent = haoIntro,
-            npcIntroPrompt = haoIntro and "露斯今天带了一个陌生男生来打球。" or nil,
-        }
-    end
-    for _, locationId in ipairs(state.unlockedTrainingLocations or {}) do
-        if locationId ~= "gym" then
-            local location = ledger.trainingLocationEvents[locationId]
-            if not location then
-                location = {
-                    id = locationId,
-                    trainingLocationId = locationId,
-                    currentStatus = "本月可前往",
-                }
-                ledger.trainingLocationEvents[locationId] = location
-            end
-            local introEvent = location.npcIntroEvent
-            local formerLoverEvent = NpcEventService.SelectFormerLoverEvent(state, locationId)
-            local formerNpcId = formerLoverEvent and formerLoverEvent.npcIds
-                and formerLoverEvent.npcIds[1] or nil
-            if formerNpcId and reservedFormerNpcIds[formerNpcId] then
-                formerLoverEvent = nil
-            elseif formerNpcId then
-                reservedFormerNpcIds[formerNpcId] = true
-            end
-            location.npcLocationEvent = introEvent or formerLoverEvent
-            location.npcLocationPrompt = introEvent and location.npcIntroPrompt
-                or (formerLoverEvent and formerLoverEvent.title or nil)
+    for _, locationId in ipairs(TrainingLocationService.LocationIds) do
+        if TrainingLocationService.IsUnlocked(state, locationId)
+            and not ledger.trainingLocationEvents[locationId] then
+            local selectedEvent = TrainingLocationEventService.GetTrainingLocationEvent(
+                locationId, state
+            )
+            local normalEvent = TrainingLocationService.GetNormalEvent(state, locationId)
+            local isNpcEvent = selectedEvent and selectedEvent.category == "npc"
+            ledger.trainingLocationEvents[locationId] = {
+                id = locationId,
+                trainingLocationId = locationId,
+                expectedVisits = (normalEvent and normalEvent.expectedVisits)
+                    or (selectedEvent and selectedEvent.expectedVisits),
+                trainingPlan = (normalEvent and normalEvent.trainingPlan)
+                    or (selectedEvent and selectedEvent.trainingPlan),
+                currentStatus = isNpcEvent and "本月有事" or "本月可训练",
+                event = not isNpcEvent and selectedEvent or nil,
+                npcLocationEvent = isNpcEvent and selectedEvent or nil,
+                npcLocationPrompt = isNpcEvent and selectedEvent.title or nil,
+            }
         end
     end
 end
@@ -328,6 +233,7 @@ local function ActivityLocation(state, ledger, live, anomaly)
 end
 
 local function EventHasLocation(event, locationId)
+    if event and event.locationId == locationId then return true end
     for _, configuredLocationId in ipairs(event and event.locationIds or {}) do
         if configuredLocationId == locationId then return true end
     end
@@ -604,7 +510,7 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 6
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 8
         or ledger.settlement) then
         EnsureSpecialTrainingLocationEvents(state, ledger)
         return ledger.healthLocations
@@ -622,7 +528,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     table.insert(healthLocations, MassageLocation())
     table.insert(healthLocations, StreetStallLocation())
     ledger.healthLocations = healthLocations
-    ledger.healthLocationsVersion = 6
+    ledger.healthLocationsVersion = 8
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
     if ledger.healthLocationHandledId == "ACTIVITY" then
@@ -805,6 +711,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             CopyList(choice.conditionTags), choice.conditionNature
         )
     end
+    TrainingLocationService.RecordChoice(state, location.trainingLocationId or locationId, choice)
     if choice.highIntensity then ledger.heavyTraining = true end
     if choice.officeEarning and math.random(1, 100) <= 15 then
         OccupationalConditionSystem.AddAggravation(
@@ -843,6 +750,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         end
         UnifiedState.SyncLegacy(state)
     end
+    TrainingLocationService.CheckConditions(state)
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
 
     MarkLocationHandled(ledger, location)
@@ -901,6 +809,8 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     if ledger.healthLocationHandledId then return nil end
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
+    if trainingLocationId ~= "gym"
+        and not TrainingLocationService.IsUnlocked(state, trainingLocationId) then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
     if location and (location.npcLocationEvent or location.npcIntroEvent) then return nil end
     local choice = location and FindChoice(location, choiceId)
@@ -919,7 +829,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     local live = UnifiedState.Ensure(state)
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     local sourceId = "training_location:" .. trainingLocationId .. ":" .. choiceId
-    EffectExecutor.ApplyAll(choice.effects, state, ledger, sourceId)
+    if not EffectExecutor.ApplyAll(choice.effects, state, ledger, sourceId) then return nil end
     for npcId in pairs(interactionNpcIds) do
         NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
         ledger.npcEncounterResult = ledger.npcEncounterResult or {
@@ -935,6 +845,11 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
             CopyList(choice.conditionTags), choice.conditionNature
         )
     end
+    TrainingLocationService.RecordChoice(state, trainingLocationId, choice)
+    local recoveryShortened = choice.shortenAnomalyRecovery == true
+        and TrainingLocationService.ShortenAnomalyRecovery(
+            state, ledger, sourceId .. ":recovery"
+        ) or false
     if choice.highIntensity then ledger.heavyTraining = true end
     if before.energy <= 0 then
         UnifiedState.ApplyIllness(state, ledger, sourceId .. ":zero_energy_training")
@@ -955,6 +870,9 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
                 label = npc.name .. "关系", delta = relationAfter - relationBefore,
             })
         end
+    end
+    if recoveryShortened then
+        table.insert(changes, { label = "身体异常", text = "恢复进度 -1个月" })
     end
     local updatedLive = UnifiedState.Ensure(state)
     ledger.context = ledger.context or {}
@@ -985,7 +903,8 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     local locationEvent = location and (location.npcLocationEvent or location.npcIntroEvent)
     local isIntro = event and event.type == "INTRO"
     local isFormerLoverEvent = event and event.formerLoverEvent == true
-    if not location or not event or (not isIntro and not isFormerLoverEvent)
+    local isLocationVisit = event and event.trigger == "LOCATION_VISIT"
+    if not location or not event or (not isLocationVisit and not isFormerLoverEvent)
         or not locationEvent or locationEvent.id ~= eventId
         or not EventHasLocation(event, location.trainingLocationId or locationId) then return nil end
     local selected = nil
@@ -993,28 +912,45 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         if choice.id == choiceId then selected = choice break end
     end
     if not selected then return nil end
-    local npcId = event.npcIds and event.npcIds[1] or nil
-    local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId) or nil
+    if selected.relationshipRoute == "lover" and GameState.IsUnder18(state) then return nil end
+    if ActiveBuffSystem.BlockReasonForChoice(state, selected)
+        or JingTaiService.BlockReasonForChoice(state, selected)
+        or ZhouKaidanService.BlockReasonForChoice(state, selected) then return nil end
+    if selected.cost and selected.cost > 0
+        and not EconomySystem.CanAfford(state, selected.cost) then return nil end
+
+    local introducedBefore = {}
+    local trustBefore = {}
+    local hasUnintroducedParticipant = false
+    for _, npcId in ipairs(event.npcIds or {}) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        introducedBefore[npcId] = npcState and npcState.introCompleted == true
+        trustBefore[npcId] = npcState and npcState.trust or 0
+        if npcState and not npcState.introCompleted then hasUnintroducedParticipant = true end
+    end
     if isIntro then
-        npcId = nil
-        for _, participantId in ipairs(event.npcIds or {}) do
-            local participantState = NpcRelationshipService.EnsureState(state, participantId)
-            if participantState and not participantState.introCompleted then
-                npcId = participantId
-                break
-            end
-        end
-        npcState = npcId and NpcRelationshipService.EnsureState(state, npcId) or nil
-        if not npcState or npcState.introCompleted then return nil end
-    elseif not npcState or npcState.relationshipResult ~= "FORMER_LOVER"
-        or npcState.isActive == false then
-        return nil
+        if not hasUnintroducedParticipant then return nil end
+    elseif isFormerLoverEvent then
+        local formerNpcId = event.npcIds and event.npcIds[1]
+        local formerState = formerNpcId
+            and NpcRelationshipService.EnsureState(state, formerNpcId) or nil
+        if not formerState or formerState.relationshipResult ~= "FORMER_LOVER"
+            or formerState.isActive == false then return nil end
     end
 
-    local trustBefore = npcState.trust
-    local eventSource = isIntro and "npc_intro:" or "former_lover_location:"
-    EffectExecutor.ApplyAll(selected.effects, state, ledger, eventSource .. eventId .. ":" .. choiceId)
+    if selected.cost and selected.cost > 0 then
+        if not EconomySystem.Spend(
+            state, ledger, selected.cost,
+            "npc_location_cost:" .. eventId .. ":" .. choiceId
+        ) then return nil end
+    end
+    local eventSource = isIntro and "npc_intro:"
+        or (isFormerLoverEvent and "former_lover_location:" or "npc_location_story:")
+    if not EffectExecutor.ApplyAll(
+        selected.effects, state, ledger, eventSource .. eventId .. ":" .. choiceId
+    ) then return nil end
     NpcEventService.ResolveEvent(state, event, selected)
+    TrainingLocationService.RecordChoice(state, locationId, selected)
     ledger.npcEncounterResult = {
         intensity = "FORMAL",
         npcIds = event.npcIds or {},
@@ -1030,16 +966,32 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     end
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
+    local newlyIntroducedNpcIds = {}
     local changes = {}
-    local trustDelta = npcState.trust - trustBefore
-    if trustDelta ~= 0 then
-        local npc = NpcData.Get(npcId)
-        table.insert(changes, { label = (npc and npc.name or "人物") .. "关系", delta = trustDelta })
+    for _, npcId in ipairs(event.npcIds or {}) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        if npcState and npcState.introCompleted and not introducedBefore[npcId] then
+            table.insert(newlyIntroducedNpcIds, npcId)
+        end
+        local trustDelta = (npcState and npcState.trust or trustBefore[npcId])
+            - (trustBefore[npcId] or 0)
+        if trustDelta ~= 0 and #changes < 3 then
+            local npc = NpcData.Get(npcId)
+            table.insert(changes, {
+                label = (npc and npc.name or "人物") .. "关系", delta = trustDelta,
+            })
+        end
     end
+    local primaryNpcId = event.npcIds and event.npcIds[1]
+    local primaryNpcState = primaryNpcId
+        and NpcRelationshipService.EnsureState(state, primaryNpcId) or nil
+    local resultText = selected.resultTextByRelationshipResult and primaryNpcState
+        and selected.resultTextByRelationshipResult[primaryNpcState.relationshipResult]
+        or selected.resultText or selected.result or {}
     location.result = {
-        text = NpcUnlockResult.Normalize(selected.resultText, isIntro and { npcId } or {}),
+        text = NpcUnlockResult.Normalize(resultText, newlyIntroducedNpcIds),
         changes = changes,
-        newlyIntroducedNpcIds = isIntro and { npcId } or {},
+        newlyIntroducedNpcIds = newlyIntroducedNpcIds,
     }
     return location.result
 end
