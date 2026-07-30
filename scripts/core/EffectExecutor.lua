@@ -118,7 +118,7 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
     elseif effect.type == "ADD_MONEY" then
         state.economy = state.economy or {
             balance = 0, totalEarned = 0, totalSpent = 0,
-            ownedItems = {}, purchaseHistory = {}, incomeSettlements = {},
+            ownedItems = {}, itemCharges = {}, purchaseHistory = {}, incomeSettlements = {},
         }
         local delta = effect.value or 0
         state.economy.balance = math.max(0, (state.economy.balance or 0) + delta)

@@ -169,9 +169,21 @@ function StateConsistency.Run()
     AssertCharacter({ health = 60, energy = 55, stress = 50 }, "neutral")
 
     assert(#RareTalentData.Items == 12, "rare talent pool must contain twelve talents")
-    assert(#EconomyData.VendingItems == 9,
-        "the vending pool must contain eight standard items and one hidden NPC item")
-    assert(#EconomyData.StoreItems == 8, "the first store pool must contain eight items")
+    assert(#EconomyData.VendingItems == 26,
+        "the vending catalogue must contain permanent, random, and NPC items")
+    assert(#EconomyData.StoreItems == 28,
+        "the self-help catalogue must contain both tabs and all three pool types")
+    local economyPoolCounts = { permanent = 0, random = 0, npc = 0 }
+    for _, item in ipairs(EconomyData.ShopItems) do
+        assert(item.shopType and item.poolType and item.repeatable ~= nil
+            and item.description and item.effectText,
+            "every shop item must use the unified item schema")
+        economyPoolCounts[item.poolType] = (economyPoolCounts[item.poolType] or 0) + 1
+    end
+    assert(economyPoolCounts.permanent == 17
+        and economyPoolCounts.random == 29
+        and economyPoolCounts.npc == 8,
+        "the three shop pools must keep their complete catalogue sizes")
     assert(EconomyData.CurrencyName == "活钱"
         and EconomyData.CurrencyIcon == "image/ui/living-money-icon.png")
     local talentWeight = 0
@@ -510,22 +522,73 @@ function StateConsistency.Run()
         trainingPreview = { minimum = 6, maximum = 9 },
     }
     local economyMonth = EconomySystem.EnsureMonth(economyState, economyState.currentLedger)
-    assert(#economyMonth.storeStock.TRAINING == 3 and #economyMonth.storeStock.MAINTENANCE == 3,
-        "the monthly store must show three training and three maintenance items")
-    local energyBeforeWater = economyState.liveState.energy
-    local waterPurchase = EconomySystem.PurchaseVending(
-        economyState, economyState.currentLedger, "water"
+    assert(#economyMonth.storeStock.TRAINING >= 8
+        and #economyMonth.storeStock.TRAINING <= 9
+        and #economyMonth.storeStock.MAINTENANCE == 9,
+        "each self-help tab must show all permanent goods plus three random goods")
+    local firstMonthlyVending = EconomySystem.VendingItemsForState(
+        economyState, economyState.currentLedger
     )
-    assert(waterPurchase.ok and EconomySystem.Balance(economyState) == 76)
-    assert(economyState.liveState.energy > energyBeforeWater)
+    assert(#firstMonthlyVending >= 6 and #firstMonthlyVending <= 7,
+        "the vending snapshot must contain three permanent, three random, and at most one NPC item")
+    local firstVendingItem = firstMonthlyVending[1]
+    local firstVendingPrice = EconomySystem.VendingPrice(economyState, firstVendingItem)
+    local vendingPurchase = EconomySystem.PurchaseVending(
+        economyState, economyState.currentLedger, firstVendingItem.id
+    )
+    assert(vendingPurchase.ok
+        and EconomySystem.Balance(economyState) == 80 - firstVendingPrice)
     assert(not EconomySystem.PurchaseVending(
-        economyState, economyState.currentLedger, "banana"
+        economyState, economyState.currentLedger, firstMonthlyVending[2].id
     ).ok, "the vending machine must allow only one item per month")
     assert(EconomySystem.CreditMonthlyIncome(economyState, economyState.currentLedger) == 20)
-    assert(EconomySystem.Balance(economyState) == 96,
+    assert(EconomySystem.Balance(economyState) == 100 - firstVendingPrice,
         "students must receive twenty each month")
     assert(EconomySystem.CreditMonthlyIncome(economyState, economyState.currentLedger) == 0,
         "monthly income must never be credited twice")
+    local stableSnapshot = economyState.shopMonthlyState
+    local stableVendingIds = table.concat(stableSnapshot.vendingItemIds, ",")
+    EconomySystem.EnsureMonth(economyState, economyState.currentLedger)
+    assert(economyState.shopMonthlyState == stableSnapshot
+        and table.concat(economyState.shopMonthlyState.vendingItemIds, ",") == stableVendingIds,
+        "opening either shop repeatedly in one month must preserve the saved snapshot")
+
+    local snapshotState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    snapshotState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    EconomySystem.EnsureMonth(snapshotState, snapshotState.currentLedger)
+    local firstSnapshot = snapshotState.shopMonthlyState
+    assert(firstSnapshot.selfHelpNpcItemId == nil and firstSnapshot.vendingNpcItemId == nil,
+        "unknown NPCs must never contribute an item to a monthly snapshot")
+    local previousTraining = {}
+    local previousMaintenance = {}
+    local previousVending = {}
+    for _, id in ipairs(firstSnapshot.selfHelpRandomItemIds.TRAINING) do
+        previousTraining[id] = true
+    end
+    for _, id in ipairs(firstSnapshot.selfHelpRandomItemIds.MAINTENANCE) do
+        previousMaintenance[id] = true
+    end
+    for _, id in ipairs(firstSnapshot.vendingRandomItemIds) do previousVending[id] = true end
+    snapshotState.time = { absoluteMonth = 2, year = 1, month = 2 }
+    snapshotState.currentLedger = {
+        year = 1, month = 2, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    EconomySystem.EnsureMonth(snapshotState, snapshotState.currentLedger)
+    local secondSnapshot = snapshotState.shopMonthlyState
+    for _, id in ipairs(secondSnapshot.selfHelpRandomItemIds.TRAINING) do
+        assert(not previousTraining[id], "training random goods must not repeat in consecutive months")
+    end
+    for _, id in ipairs(secondSnapshot.selfHelpRandomItemIds.MAINTENANCE) do
+        assert(not previousMaintenance[id], "maintenance random goods must not repeat in consecutive months")
+    end
+    for _, id in ipairs(secondSnapshot.vendingRandomItemIds) do
+        assert(not previousVending[id], "vending random goods must not repeat in consecutive months")
+    end
+    assert((secondSnapshot.selfHelpNpcItemId and 1 or 0)
+        + (secondSnapshot.vendingNpcItemId and 1 or 0) <= 1,
+        "the two stores must share a single monthly NPC-item slot")
     assert(EconomySystem.MonthlyIncomeFor(locationState) == 100,
         "office workers must receive one hundred per month")
     local freelanceIncomeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
@@ -750,20 +813,28 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
     }
     local storeMonth = EconomySystem.EnsureMonth(storeState, storeState.currentLedger)
-    storeMonth.storeStock.TRAINING = { "shaker", "resistance_band", "knee_sleeves" }
-    storeMonth.storeStock.MAINTENANCE = {
-        "heat_patch", "foam_roller", "ergonomic_neck_pillow",
-    }
-    local shakerPurchase = EconomySystem.PurchaseStoreItem(
-        storeState, storeState.currentLedger, "shaker"
+    local beltPurchase = EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "training_belt"
     )
-    assert(shakerPurchase.ok and EconomySystem.Owns(storeState, "shaker"))
-    assert(EconomySystem.VendingPrice(storeState, EconomyData.VendingById.protein_shake) == 12)
+    assert(beltPurchase.ok and EconomySystem.Owns(storeState, "training_belt"))
+    local trainingStockAfterPurchase = EconomySystem.MonthStock(
+        storeState, storeState.currentLedger, "TRAINING"
+    )
+    local ownedBeltStillVisible = false
+    for _, item in ipairs(trainingStockAfterPurchase) do
+        if item.id == "training_belt" then ownedBeltStillVisible = true end
+    end
+    assert(ownedBeltStillVisible,
+        "a permanent shelf item must remain visible after purchase so the UI can show owned state")
     assert(not EconomySystem.PurchaseStoreItem(
-        storeState, storeState.currentLedger, "shaker"
+        storeState, storeState.currentLedger, "training_belt"
     ).ok, "permanent equipment must not be purchased twice")
+    storeState.economy.ownedItems.lifting_belt = true
+    EconomySystem.Ensure(storeState)
+    assert(EconomySystem.Owns(storeState, "training_belt"),
+        "legacy lifting-belt ownership must migrate to the renamed equipment id")
     assert(not EconomySystem.PurchaseStoreItem(
-        storeState, storeState.currentLedger, "lifting_belt"
+        storeState, storeState.currentLedger, "npc_kunkun_tight_vest"
     ).ok, "items outside the monthly stock must not be purchasable")
     storeState.activeAnomalies.waist = {
         part = "腰部", level = 1, remainingMonths = 2, diagnosed = true,
@@ -773,6 +844,66 @@ function StateConsistency.Run()
     ).ok)
     assert(storeState.activeAnomalies.waist.remainingMonths == 1,
         "a heat patch must reduce the longest anomaly duration by one month")
+    storeState.activeAnomalies.waist = nil
+    storeState.activeAnomalies.shoulder = {
+        part = "肩部", level = 1, remainingMonths = 2, diagnosed = true,
+    }
+    assert(not EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "massage_ball"
+    ).ok, "a massage ball must require an eligible lower-body anomaly")
+    storeState.activeAnomalies.shoulder = nil
+    local foamPurchase = EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "foam_roller"
+    )
+    local stressBeforeFoamRoller = storeState.liveState.stress
+    local foamResult = EconomySystem.UseFoamRoller(
+        storeState, storeState.currentLedger
+    )
+    assert(foamPurchase.ok and foamResult.ok
+        and storeState.liveState.stress == math.max(0, stressBeforeFoamRoller - 3)
+        and not EconomySystem.UseFoamRoller(storeState, storeState.currentLedger).ok,
+        "the foam roller must be an explicit once-per-month pressure action")
+    assert(EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "ice_pack"
+    ).ok)
+    assert(EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "ice_pack"
+    ).ok)
+    assert(EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "ice_pack"
+    ).ok)
+    assert(not EconomySystem.PurchaseStoreItem(
+        storeState, storeState.currentLedger, "ice_pack"
+    ).ok and EconomySystem.ItemChargeCount(storeState, "ice_pack") == 3,
+        "held recovery goods must stop at three charges")
+    UnifiedState.ApplyAbnormalPart(
+        storeState, storeState.currentLedger, "test:acute_injury",
+        { partId = "shoulder", label = "肩部", level = 2, duration = 2 }
+    )
+    assert(storeState.activeAnomalies.shoulder.level == 1
+        and EconomySystem.ItemChargeCount(storeState, "ice_pack") == 2,
+        "the next acute injury must consume one ice pack and reduce its level by one")
+
+    local couponState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    couponState.economy.balance = 100
+    NpcRelationshipService.CompleteIntroduction(couponState, "zhou_kai_dan")
+    NpcRelationshipService.MarkEventCompleted(couponState, "zhou_kai_dan", "zhou_intro")
+    local couponLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    EconomySystem.EnsureMonth(couponState, couponLedger)
+    table.insert(
+        couponState.shopMonthlyState.selfHelpItemIds.TRAINING,
+        "npc_zhoukaidan_trial_coupon"
+    )
+    local couponResult = EconomySystem.PurchaseStoreItem(
+        couponState, couponLedger, "npc_zhoukaidan_trial_coupon"
+    )
+    assert(couponResult.ok and couponLedger.responseEvent
+        and couponLedger.responseEvent.id == "zhou_trial_coupon_sales"
+        and EconomySystem.Owns(couponState, "npc_zhoukaidan_trial_coupon")
+        and #(couponLedger.moneyChanges or {}) == 0,
+        "the free Zhou Kaidan coupon must immediately occupy an available response-event slot")
 
     local brokeHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     brokeHospitalState.economy.balance = 0
@@ -1092,8 +1223,8 @@ function StateConsistency.Run()
     for eventId in pairs(leviEvents) do
         if eventId:match("^hao_") then haoEventCount = haoEventCount + 1 end
     end
-    assert(haoEventCount >= 30,
-        "Hao Tiantian must include the tennis introduction, study-abroad arc, and remote videos")
+    assert(haoEventCount >= 33,
+        "Hao Tiantian must include his friendship route, study-abroad arc, and remote videos")
     local haoIntroDefinition = leviEvents.hao_intro
     assert(haoIntroDefinition and haoIntroDefinition.type == "INTRO"
         and haoIntroDefinition.linkedIntroduction == true
@@ -1123,9 +1254,41 @@ function StateConsistency.Run()
     end
     assert(foundHaoGymTransition,
         "Hao Tiantian's tennis arc must add him to the gym encounter pool")
+    local haoFriendRoute = leviEvents.hao_best_friend_route
+    local haoFriendResult = false
+    for _, choice in ipairs(haoFriendRoute and haoFriendRoute.choices or {}) do
+        for _, effect in ipairs(choice.effects or {}) do
+            if effect.type == "SET_RELATIONSHIP_RESULT" and effect.npcId == "hao_tiantian"
+                and effect.value == "BEST_FRIEND" then
+                haoFriendResult = true
+            end
+        end
+    end
+    assert(haoFriendRoute and haoFriendRoute.relationshipNode == true
+        and haoFriendRoute.choices[1].relationshipRoute == "friend"
+        and haoFriendResult
+        and haoFriendRoute.ignoreLocationAvailability == true
+        and not haoFriendRoute.conditions.excludedFlags
+        and leviEvents.hao_friend_epic_photo.conditions.requiredRelationshipResult == "BEST_FRIEND"
+        and leviEvents.hao_friend_afraid_abroad.conditions.requiredRelationshipResult == "BEST_FRIEND",
+        "Hao Tiantian must unlock best friendship before his follow-ups, including old abroad saves")
+    local haoLegacyAbroadState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local haoLegacyAbroadRelation = NpcRelationshipService.CompleteIntroduction(
+        haoLegacyAbroadState, "hao_tiantian"
+    )
+    haoLegacyAbroadRelation.trust = 70
+    haoLegacyAbroadRelation.temporarilyUnavailable = true
+    haoLegacyAbroadRelation.currentLocationIds = {}
+    haoLegacyAbroadRelation.completedEvents.hao_photograph_me = true
+    haoLegacyAbroadRelation.completedEvents.hao_departure = true
+    haoLegacyAbroadRelation.revealedFlags.studying_abroad = true
+    NpcEventService.QueueDueEvents(haoLegacyAbroadState)
+    assert(NpcEventService.SelectStoryEvent(haoLegacyAbroadState).id == "hao_best_friend_route",
+        "an existing abroad save must still receive Hao Tiantian's best-friend confirmation")
     local haoDeparture = leviEvents.hao_departure
     assert(haoDeparture and haoDeparture.conditions.minMonthsSinceIntroduction == 24
-        and haoDeparture.priority >= 170,
+        and haoDeparture.priority >= 170
+        and haoDeparture.conditions.requiredEvents[1] == "hao_last_epic_leg_day",
         "Hao Tiantian must leave for study abroad after two years with fixed high priority")
     local departureMarksUnavailable = false
     for _, effect in ipairs(haoDeparture.choices[1].effects or {}) do
@@ -1134,7 +1297,10 @@ function StateConsistency.Run()
             departureMarksUnavailable = true
         end
     end
-    assert(departureMarksUnavailable and leviEvents.hao_video_foreign_gym.ignoreLocationAvailability,
+    assert(departureMarksUnavailable
+        and leviEvents.hao_jing_tai_reveal.ignoreLocationAvailability
+        and leviEvents.hao_jing_tai_reveal.conditions.requiredEvents[1] == "hao_departure"
+        and leviEvents.hao_video_foreign_gym.ignoreLocationAvailability,
         "study abroad must remove Hao Tiantian from physical encounters but preserve remote events")
     local haoIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     haoIntroState.time.absoluteMonth = 12
@@ -1169,8 +1335,8 @@ function StateConsistency.Run()
     for eventId in pairs(leviEvents) do
         if eventId:match("^kunkun_") then kunEventCount = kunEventCount + 1 end
     end
-    assert(kunEventCount >= 16,
-        "Kun Kun must include his introduction, enhancement arc, relationship split, and endings")
+    assert(kunEventCount >= 23,
+        "Kun Kun must include route follow-ups and the optional public-reaction branch")
     local kunIntroDefinition = leviEvents.kunkun_intro
     assert(kunIntroDefinition and kunIntroDefinition.type == "INTRO"
         and kunIntroDefinition.linkedIntroduction ~= true
@@ -1253,19 +1419,38 @@ function StateConsistency.Run()
     aRuoEconomyState.time = { absoluteMonth = 20, year = 2, month = 8 }
     aRuoEconomyState.economy.balance = 1000
     local function HasAruoVendingItem(state)
-        for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
+        for _, item in ipairs(EconomySystem.VendingItemsForState(state, state.currentLedger)) do
             if item.id == "high_purity_mystery_drug" then return true end
         end
         return false
     end
+    local function ForceVendingItem(state, ledger, itemId)
+        EconomySystem.EnsureMonth(state, ledger)
+        local snapshot = state.shopMonthlyState
+        local found = false
+        for _, stockedId in ipairs(snapshot.vendingItemIds) do
+            if stockedId == itemId then found = true end
+        end
+        if not found then table.insert(snapshot.vendingItemIds, itemId) end
+        ledger.economy.vendingStock = snapshot.vendingItemIds
+    end
     assert(not HasAruoVendingItem(aRuoEconomyState),
         "A Ruo's hidden vending item must remain invisible before friendship unlock")
+    NpcRelationshipService.CompleteIntroduction(aRuoEconomyState, "a_ruo")
+    NpcRelationshipService.MarkEventCompleted(
+        aRuoEconomyState, "a_ruo", "aruo_pure_vending"
+    )
     EffectExecutor.Apply(
         { type = "UNLOCK_ARUO_VENDING" }, aRuoEconomyState, NewLedger(), "test:aruo_unlock"
     )
-    assert(HasAruoVendingItem(aRuoEconomyState),
-        "A Ruo's hidden vending item must appear after friendship unlock")
+    assert(EconomySystem.ItemUnlocked(
+        aRuoEconomyState, EconomyData.VendingById.high_purity_mystery_drug
+    ) and not HasAruoVendingItem(aRuoEconomyState),
+        "unlocking an NPC item must not reroll the already-saved current-month snapshot")
+    aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
     local firstDrugLedger = { year = 2, month = 8, facts = {}, statChanges = {}, stateHistory = {} }
+    firstDrugLedger.month = 9
+    ForceVendingItem(aRuoEconomyState, firstDrugLedger, "high_purity_mystery_drug")
     local firstDrugPurchase = EconomySystem.PurchaseVending(
         aRuoEconomyState, firstDrugLedger, "high_purity_mystery_drug"
     )
@@ -1275,8 +1460,10 @@ function StateConsistency.Run()
         and firstDrugLedger.trainingEnergyCostMultiplier == 0.55
         and firstDrugLedger.preventDietFatGain == true,
         "the first hidden purchase must apply its three-month enhancement immediately")
-    aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
+    aRuoEconomyState.time = { absoluteMonth = 22, year = 2, month = 10 }
     local overlapDrugLedger = { year = 2, month = 9, facts = {}, statChanges = {}, stateHistory = {} }
+    overlapDrugLedger.month = 10
+    ForceVendingItem(aRuoEconomyState, overlapDrugLedger, "high_purity_mystery_drug")
     assert(not EconomySystem.PurchaseVending(
         aRuoEconomyState, overlapDrugLedger, "high_purity_mystery_drug"
     ).ok, "an active drug buff must block another purchase before money or health changes")
@@ -1288,20 +1475,43 @@ function StateConsistency.Run()
     ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, finalAruoBuffLedger)
     assert(not ActiveBuffSystem.HasCategory(aRuoEconomyState, "drug"),
         "A Ruo's drug buff must expire after exactly three settled months")
-    aRuoEconomyState.time = { absoluteMonth = 23, year = 2, month = 11 }
+    aRuoEconomyState.time = { absoluteMonth = 24, year = 2, month = 12 }
     local secondDrugLedger = { year = 2, month = 11, facts = {}, statChanges = {}, stateHistory = {} }
+    secondDrugLedger.month = 12
+    ForceVendingItem(aRuoEconomyState, secondDrugLedger, "high_purity_mystery_drug")
     local secondDrugPurchase = EconomySystem.PurchaseVending(
         aRuoEconomyState, secondDrugLedger, "high_purity_mystery_drug"
     )
     assert(secondDrugPurchase.ok and aRuoEconomyState.enhancementSystem.mysteryDrugUses == 2
-        and aRuoEconomyState.enhancementSystem.bodyStartsAccounting == true
-        and HasAruoVendingItem(aRuoEconomyState),
-        "the second purchase must start body accounting while its active stock stays visible but disabled")
-    aRuoEconomyState.time = { absoluteMonth = 24, year = 2, month = 12 }
-    local thirdDrugLedger = { year = 2, month = 12, facts = {}, statChanges = {}, stateHistory = {} }
+        and aRuoEconomyState.enhancementSystem.bodyStartsAccounting == true,
+        "the second purchase must start body accounting")
+    aRuoEconomyState.time = { absoluteMonth = 25, year = 3, month = 1 }
+    local thirdDrugLedger = { year = 3, month = 1, facts = {}, statChanges = {}, stateHistory = {} }
+    ForceVendingItem(aRuoEconomyState, thirdDrugLedger, "high_purity_mystery_drug")
     assert(not EconomySystem.PurchaseVending(
         aRuoEconomyState, thirdDrugLedger, "high_purity_mystery_drug"
     ).ok, "the hidden drug must never be usable more than twice per run")
+    local loosePowderState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    loosePowderState.economy.balance = 100
+    NpcRelationshipService.CompleteIntroduction(loosePowderState, "a_ruo")
+    local loosePowderLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+    }
+    local looseBefore = {
+        health = loosePowderState.liveState.health,
+        energy = loosePowderState.liveState.energy,
+        stress = loosePowderState.liveState.stress,
+    }
+    ForceVendingItem(loosePowderState, loosePowderLedger, "npc_aruo_loose_powder")
+    local loosePowderResult = EconomySystem.PurchaseVending(
+        loosePowderState, loosePowderLedger, "npc_aruo_loose_powder"
+    )
+    assert(loosePowderResult.ok
+        and loosePowderState.liveState.health == looseBefore.health - 2
+        and loosePowderState.liveState.energy == math.min(100, looseBefore.energy + 5)
+        and loosePowderState.liveState.stress == math.max(0, looseBefore.stress - 3)
+        and not ActiveBuffSystem.HasCategory(loosePowderState, "drug"),
+        "A Ruo's loose powder must apply only its instant values and never create a drug buff")
     local bodyAccountingChanceState = NewState()
     bodyAccountingChanceState.enhancementSystem = { bodyStartsAccounting = true }
     assert(MonthEngine.BodyEventChance(bodyAccountingChanceState) == 20,
@@ -1368,8 +1578,8 @@ function StateConsistency.Run()
     for eventId in pairs(leviEvents) do
         if eventId:match("^biyi_") then biYiEventCount = biYiEventCount + 1 end
     end
-    assert(biYiEventCount >= 21,
-        "Bi Yi must include her gym, climbing, recovery, cycling, and ending arcs")
+    assert(biYiEventCount >= 27,
+        "Bi Yi must include both three-event relationship follow-up routes")
     local biYiIntro = leviEvents.biyi_intro
     assert(biYiIntro and biYiIntro.type == "INTRO"
         and biYiIntro.npcIds[1] == "bi_yi" and biYiIntro.npcIds[2] == "kun_kun"
@@ -1450,6 +1660,38 @@ function StateConsistency.Run()
         and biYiRoute.choices[1].relationshipRoute == "friend"
         and biYiRoute.choices[2].relationshipRoute == "lover",
         "Bi Yi must expose shared friend and lover routing through the existing relationship UI")
+    assert(leviEvents.biyi_friend_no_leg_comments.conditions.requiredRelationshipResult
+            == "BEST_FRIEND"
+        and leviEvents.biyi_friend_no_slimming.conditions.requiredEvents[1]
+            == "biyi_friend_no_leg_comments"
+        and leviEvents.biyi_friend_slight_disagreement.type == "CROSS"
+        and #leviEvents.biyi_friend_slight_disagreement.npcIds == 3,
+        "Bi Yi's best-friend route must include two cycling scenes and a registered drug crossover")
+    local biYiQueuedKunRoutes = {}
+    for _, effect in ipairs(leviEvents.biyi_friend_slight_disagreement.choices[1].effects or {}) do
+        if effect.type == "QUEUE_NPC_EVENT" then biYiQueuedKunRoutes[effect.eventId] = true end
+    end
+    assert(biYiQueuedKunRoutes.kunkun_friend_ask_source
+        and biYiQueuedKunRoutes.kunkun_lover_which_one,
+        "Bi Yi's warning must advance Kun Kun's drug prelude on either relationship route")
+    assert(leviEvents.biyi_lover_not_smaller.conditions.requiredRelationshipResult == "LOVER"
+        and leviEvents.biyi_lover_no_scale.conditions.requiredEvents[1]
+            == "biyi_lover_not_smaller"
+        and leviEvents.biyi_lover_side_by_side.trigger == "LOCATION_VISIT",
+        "Bi Yi's lover route must end with the cycling-specific parallel effect")
+    local parallelState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local parallelBiYi = NpcRelationshipService.CompleteIntroduction(parallelState, "bi_yi")
+    parallelBiYi.revealedFlags.parallel_cycling = true
+    local parallelEvent = TrainingLocationService.GetNormalEvent(parallelState, "cycling_route")
+    local parallelStressDelta = nil
+    for _, effect in ipairs(parallelEvent.choices[1].effects or {}) do
+        if effect.type == "STATE_DELTA" and effect.target == "liveState.stress" then
+            parallelStressDelta = effect.delta
+        end
+    end
+    assert(parallelStressDelta == -7
+        and parallelEvent.choices[1].direction:find("并排效果", 1, true),
+        "the permanent parallel flag must improve cycling stress recovery by two points")
     local linWen = NpcData.Get("lin_wen")
     assert(linWen and linWen.gender == "female"
         and linWen.romanceAvailable == false and linWen.friendshipAvailable == true
@@ -1514,6 +1756,37 @@ function StateConsistency.Run()
         and kunRoute.choices[1].relationshipRoute == "friend"
         and kunRoute.choices[2].relationshipRoute == "lover",
         "Kun Kun must expose the friend and lover relationship routes to the shared UI")
+    assert(leviEvents.kunkun_friend_old_photo_business.conditions.requiredRelationshipResult
+            == "BEST_FRIEND"
+        and leviEvents.kunkun_friend_no_light_weight.conditions.requiredEvents[1]
+            == "kunkun_friend_old_photo_business"
+        and leviEvents.kunkun_friend_ask_source.conditions.requiredEvents[1]
+            == "kunkun_friend_no_light_weight",
+        "Kun Kun's best-friend route must contain all three new follow-up scenes")
+    assert(leviEvents.kunkun_lover_three_mm.conditions.requiredRelationshipResult == "LOVER"
+        and leviEvents.kunkun_lover_not_post_you.conditions.requiredEvents[1]
+            == "kunkun_lover_three_mm"
+        and leviEvents.kunkun_lover_public_reaction.conditions.requiredFlags.public_relationship_draft
+            == true
+        and leviEvents.kunkun_lover_public_reaction.conditions.requiredEvents[1]
+            == "kunkun_lover_not_post_you"
+        and leviEvents.kunkun_lover_which_one.conditions.requiredEvents[1]
+            == "kunkun_lover_not_post_you",
+        "Kun Kun's lover route must contain all follow-ups and a real public-reaction branch")
+    local kunPublicState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local kunPublicRelation = NpcRelationshipService.CompleteIntroduction(kunPublicState, "kun_kun")
+    kunPublicRelation.relationshipResult = "LOVER"
+    kunPublicRelation.relationshipStatus = "LOVER"
+    kunPublicRelation.completedEvents.kunkun_lover_not_post_you = true
+    kunPublicRelation.revealedFlags.public_relationship_draft = true
+    NpcEventService.QueueDueEvents(kunPublicState)
+    assert(NpcEventService.SelectStoryEvent(kunPublicState).id == "kunkun_lover_public_reaction",
+        "requesting a public relationship must schedule the actual account-reaction event")
+    assert(leviEvents.kunkun_together.conditions.requiredFlags.drug_route_ready == true,
+        "the shared-drug ending must wait for the selected route's new prelude")
+    local delayedSourceChoice = leviEvents.kunkun_friend_ask_source.choices[1]
+    assert(delayedSourceChoice.deferEventCompletion == true,
+        "calling A Ruo unreliable must delay rather than complete the drug prelude")
     local sharedEnhancementFound = false
     local sharedDrugBuffFound = false
     local sharedRouteStateFound = false
@@ -1596,9 +1869,14 @@ function StateConsistency.Run()
         "Kun Kun's shared-drug route must leave its promised final settlement record")
     friendDrugState.economy.balance = 500
     EconomySystem.UnlockAruoVending(friendDrugState)
+    NpcRelationshipService.MarkEventCompleted(
+        friendDrugState, "a_ruo", "aruo_pure_vending"
+    )
     local vendingOverlapLedger = {
         year = 1, month = 4, facts = {}, statChanges = {}, stateHistory = {},
     }
+    friendDrugState.time = { absoluteMonth = 4, year = 1, month = 4 }
+    ForceVendingItem(friendDrugState, vendingOverlapLedger, "high_purity_mystery_drug")
     local vendingOverlapBalance = EconomySystem.Balance(friendDrugState)
     local vendingOverlapHealth = friendDrugState.liveState.health
     local vendingOverlapResult = EconomySystem.PurchaseVending(
@@ -1637,8 +1915,8 @@ function StateConsistency.Run()
     for eventId in pairs(leviEvents) do
         if eventId:match("^zhou_") then zhouEventCount = zhouEventCount + 1 end
     end
-    assert(zhouEventCount >= 19 and leviEvents.zhou_intro.openingCandidate == true,
-        "Zhou Kaidan must include his full story arc and participate in the opening draw")
+    assert(zhouEventCount >= 24 and leviEvents.zhou_intro.openingCandidate == true,
+        "Zhou Kaidan must include his expanded best-friend arc and participate in the opening draw")
     local zhouRoute = leviEvents.zhou_relationship_route
     assert(zhouRoute and zhouRoute.relationshipNode == true
         and zhouRoute.title == "《不是因为业绩》"
@@ -1646,6 +1924,37 @@ function StateConsistency.Run()
         and zhouRoute.choices[1].requiresZhouRomanceEligibility == true
         and zhouRoute.choices[2].relationshipRoute == "friend",
         "Zhou Kaidan must gate the romance confession while preserving the best-friend route")
+    local directFriendUnlock = false
+    for _, effect in ipairs(zhouRoute.choices[2].effects or {}) do
+        if effect.type == "SET_RELATIONSHIP_RESULT" then directFriendUnlock = true end
+    end
+    local permanentFriendUnlock = false
+    for _, choice in ipairs(leviEvents.zhou_friend_permanent_no_convert.choices or {}) do
+        for _, effect in ipairs(choice.effects or {}) do
+            if effect.type == "SET_RELATIONSHIP_RESULT" and effect.value == "BEST_FRIEND" then
+                permanentFriendUnlock = true
+            end
+        end
+    end
+    assert(not directFriendUnlock and permanentFriendUnlock
+        and leviEvents.zhou_friend_permanent_no_convert.relationshipNode == true,
+        "Zhou Kaidan's friendship must unlock in Permanent No Conversion instead of the confession")
+    assert(leviEvents.zhou_friend_sales_review.conditions.requiredEvents[1]
+            == "zhou_friend_no_value"
+        and leviEvents.zhou_friend_no_training.conditions.requiredEvents[1]
+            == "zhou_friend_sales_review"
+        and leviEvents.zhou_friend_price.conditions.requiredEvents[1]
+            == "zhou_friend_no_training"
+        and leviEvents.zhou_friend_final_no_sale.conditions.requiredEvents[1]
+            == "zhou_friend_price",
+        "Zhou Kaidan's best-friend follow-ups must form one ordered non-sales chain")
+    local dinnerRecordsCourseSpend = false
+    for _, effect in ipairs(leviEvents.zhou_friend_price.choices[1].effects or {}) do
+        if effect.type == "ZHOU_RECORD_SPEND" then dinnerRecordsCourseSpend = true end
+    end
+    assert(leviEvents.zhou_friend_price.choices[1].cost == 10
+        and not dinnerRecordsCourseSpend,
+        "friendship dinner money must not count toward Zhou Kaidan's course-sales total")
     assert(leviEvents.zhou_last_sale
         and leviEvents.zhou_last_sale.systemTriggered == true
         and leviEvents.zhou_last_sale.handlingPriority == "forced"
@@ -2839,12 +3148,15 @@ function StateConsistency.Run()
     local revealEvent = FindEvent(NpcEventData.Events, "hao_jing_tai_reveal")
     local departureEvent = FindEvent(NpcEventData.Events, "hao_departure")
     assert(revealEvent and departureEvent,
-        "Hao Tiantian must nominate Jing Tai before leaving")
-    assert(departureEvent.conditions.requiredEvents[1] == "hao_jing_tai_reveal",
-        "Hao Tiantian's departure must wait for the Jing Tai nomination event")
+        "Hao Tiantian must nominate Jing Tai through the overseas friendship video")
+    assert(departureEvent.conditions.requiredEvents[1] == "hao_last_epic_leg_day"
+        and revealEvent.conditions.requiredEvents[1] == "hao_departure"
+        and revealEvent.ignoreLocationAvailability == true,
+        "Hao Tiantian must leave first and then reveal Jing Tai through a remote event")
 
     local jingTaiIntroState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     jingTaiIntroState.npcCompletedEvents.hao_departure = true
+    jingTaiIntroState.npcCompletedEvents.hao_jing_tai_reveal = true
     jingTaiIntroState.history = {
         {
             year = 1,

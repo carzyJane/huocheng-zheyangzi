@@ -99,6 +99,7 @@ local function RefundLastLargePurchase(state, ledger, stats)
         totalEarned = 0,
         totalSpent = 0,
         ownedItems = {},
+        itemCharges = {},
         purchaseHistory = {},
         incomeSettlements = {},
     }

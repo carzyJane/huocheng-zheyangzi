@@ -41,9 +41,14 @@ local function ProductCard(item, price, buttonText, enabled, onClick, statusText
             alignItems = "center",
             gap = 8,
             children = {
-                Label(item.name, { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
+                Label(item.name, {
+                    flexGrow = 1, minWidth = 0, fontSize = 12,
+                    fontWeight = "bold", whiteSpace = "normal",
+                    wordBreak = "break-word",
+                }),
                 MoneyDisplay.Amount(price, {
-                    fontSize = 11, iconSize = 15, fontColor = Theme.accentDark,
+                    flexShrink = 0, fontSize = 11, iconSize = 15,
+                    fontColor = Theme.accentDark,
                 }),
             },
         },
@@ -117,7 +122,7 @@ function EconomyPanel.Build(state, callbacks)
     local function RefreshVending()
         vendingList:ClearChildren()
         local purchased = month.vendingPurchased or monthClosed
-        for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
+        for _, item in ipairs(EconomySystem.VendingItemsForState(state, ledger)) do
             local price = EconomySystem.VendingPrice(state, item)
             local affordable = EconomySystem.CanAfford(state, price)
             local activeDrug = item.id == "high_purity_mystery_drug"
@@ -146,6 +151,13 @@ function EconomyPanel.Build(state, callbacks)
         end
     end
 
+    local function HighPurityDrugStocked()
+        for _, item in ipairs(EconomySystem.VendingItemsForState(state, ledger)) do
+            if item.id == "high_purity_mystery_drug" then return true end
+        end
+        return false
+    end
+
     local function RefreshTabs()
         for category, ref in pairs(tabRefs) do
             local active = category == activeCategory
@@ -167,27 +179,36 @@ function EconomyPanel.Build(state, callbacks)
         end
         for _, item in ipairs(stock) do
             local affordable = EconomySystem.CanAfford(state, item.price)
-            local purchased = EconomySystem.PurchasedThisMonth(state, ledger, item.id)
-            local needsAnomaly = item.requiresAnomaly and not next(state.activeAnomalies or {})
-            local enabled = not monthClosed and affordable and not purchased and not needsAnomaly
-            local buttonText = purchased and "本月已购买"
+            local purchaseStatus = EconomySystem.StorePurchaseStatus(state, ledger, item)
+            local purchased = purchaseStatus.limitReached
+            local requirementMet, requirementText = EconomySystem.StoreRequirementStatus(
+                state, item
+            )
+            local enabled = not monthClosed and affordable and not purchased and requirementMet
+            local buttonText = purchaseStatus.owned and "已拥有"
+                or (purchased and (item.holdCharges
+                    and string.format("已持有 %d/%d", purchaseStatus.charges, purchaseStatus.limit)
+                    or string.format("本月已购买 %d/%d", purchaseStatus.count, purchaseStatus.limit))
                 or (monthClosed and "本月已结束"
-                    or (needsAnomaly and "当前无身体异常"
-                        or (affordable and "购买" or "活钱不足")))
+                    or (not requirementMet and requirementText
+                        or (affordable and (item.buttonText or "购买") or "活钱不足"))))
+            local statusText = item.holdCharges and string.format(
+                "当前持有：%d / %d", purchaseStatus.charges, purchaseStatus.limit
+            ) or nil
             storeList:AddChild(ProductCard(item, item.price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseStoreItem(item.id)
                 storeMessage:SetText(result and result.message or "商店没有响应。")
                 RefreshBalance()
                 RefreshStore()
                 UI.MarkLayoutDirty()
-            end))
+            end, statusText))
         end
     end
 
     local function EnsureVendingModal()
         if vendingModal then return vendingModal end
         local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
-        if activeDrug then
+        if activeDrug and HighPurityDrugStocked() then
             vendingMessage:SetText("太屌利了。你身体里已经有人上班了，别再塞一个。")
         end
         local vendingScroll = UI.ScrollView {
@@ -263,7 +284,7 @@ function EconomyPanel.Build(state, callbacks)
 
     local balance = EconomySystem.Balance(state)
     local vendingAffordable = false
-    for _, item in ipairs(EconomySystem.VendingItemsForState(state)) do
+    for _, item in ipairs(EconomySystem.VendingItemsForState(state, ledger)) do
         if EconomySystem.VendingPrice(state, item) <= balance then
             vendingAffordable = true
             break
@@ -294,7 +315,7 @@ function EconomyPanel.Build(state, callbacks)
                 EnsureVendingModal()
                 RefreshVending()
                 local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
-                if activeDrug then
+                if activeDrug and HighPurityDrugStocked() then
                     vendingMessage:SetText(
                         "太屌利了。你身体里已经有人上班了，别再塞一个。"
                     )
@@ -340,6 +361,30 @@ function EconomyPanel.Build(state, callbacks)
             end
         )
         table.insert(extraChildren, massageButton)
+        table.insert(extraChildren, equipmentMessage)
+    end
+    if EconomySystem.Owns(state, "foam_roller") then
+        local used = month.foamRollerUsed or monthClosed
+        local equipmentMessage = Label("", { fontSize = 9, fontColor = Theme.muted })
+        local foamRollerButton = nil
+        foamRollerButton = ActionButton(
+            used and "泡沫轴 · 本月已使用" or "使用泡沫轴　压力 -3",
+            not used,
+            function()
+                local result = callbacks.onUseFoamRoller()
+                equipmentMessage:SetText(result and result.message or "泡沫轴滚去了别处。")
+                if result and result.ok then
+                    foamRollerButton:SetDisabled(true)
+                    foamRollerButton:SetText("泡沫轴 · 本月已使用")
+                    foamRollerButton:SetStyle({
+                        backgroundColor = Theme.surfaceMuted,
+                        textColor = Theme.disabled,
+                        borderColor = Theme.line,
+                    })
+                end
+            end
+        )
+        table.insert(extraChildren, foamRollerButton)
         table.insert(extraChildren, equipmentMessage)
     end
 

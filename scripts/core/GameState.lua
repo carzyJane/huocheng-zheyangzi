@@ -99,8 +99,10 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             totalEarned = 0,
             totalSpent = 0,
             ownedItems = {},
+            itemCharges = {},
             purchaseHistory = {},
         },
+        shopMonthlyState = {},
         incomeMode = (registration.identityId or "student") == "student"
             and "student_fixed" or "occupation_fixed",
         enteredWorkforceFromStudent = false,

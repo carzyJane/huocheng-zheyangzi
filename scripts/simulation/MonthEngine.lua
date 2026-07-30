@@ -322,11 +322,19 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         weight = weight + OccupationalConditionSystem.RelatedEventWeightBonus(
             state, event.partId
         )
-        if event.partId == "knee" and EconomySystem.Owns(state, "knee_sleeves") then
-            weight = math.max(1, math.floor(weight * 0.9 + 0.5))
-        elseif event.partId == "waist" and EconomySystem.Owns(state, "lifting_belt") then
-            weight = math.max(1, math.floor(weight * 0.9 + 0.5))
+        if event.partId == "knee" then
+            if EconomySystem.Owns(state, "basic_knee_sleeves") then weight = weight * 0.92 end
+            if EconomySystem.Owns(state, "overpadded_knee_sleeves") then weight = weight * 0.95 end
+        elseif event.partId == "waist" then
+            if EconomySystem.Owns(state, "training_belt") then weight = weight * 0.9 end
+            if EconomySystem.Owns(state, "secondhand_leather_belt") then weight = weight * 0.95 end
+            if EconomySystem.Owns(state, "suspicious_posture_brace") then weight = weight * 0.97 end
+        elseif event.partId == "shoulder" or event.partId == "wrist" then
+            if EconomySystem.Owns(state, "wrist_wraps") then weight = weight * 0.94 end
+        elseif event.partId == "ankle" then
+            if EconomySystem.Owns(state, "unbranded_ankle_brace") then weight = weight * 0.95 end
         end
+        weight = math.max(1, math.floor(weight + 0.5))
         AddCandidate(event, weight)
     end
 
@@ -869,6 +877,19 @@ local function SettleMonth(state, ledger)
         (ledger.training.actualVisits or sessions) * 0.9
         * (ledger.trainingEnergyCostMultiplier or 1)
     ))
+    if (ledger.training.actualVisits or 0) > 0 then
+        if EconomySystem.Owns(state, "lifting_straps") then
+            trainingEnergyCost = trainingEnergyCost - 2
+        end
+        if EconomySystem.Owns(state, "returned_weightlifting_shoes") then
+            trainingEnergyCost = trainingEnergyCost - 1
+        end
+    end
+    local economyMonth = EconomySystem.EnsureMonth(state, ledger)
+    if (ledger.training.actualVisits or 0) > 0 and economyMonth.flags.energyGel then
+        trainingEnergyCost = trainingEnergyCost + 2
+    end
+    trainingEnergyCost = math.max(0, trainingEnergyCost)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -trainingEnergyCost)
 
     local postTraining = UnifiedState.Ensure(state)
@@ -888,7 +909,14 @@ local function SettleMonth(state, ledger)
             state, ledger, "equipment:resistance_band", "liveState.health", 3
         )
     end
-    local economyMonth = EconomySystem.EnsureMonth(state, ledger)
+    if (ledger.training.actualVisits or 0) > 0
+        and EconomySystem.Owns(state, "npc_tangbo_large_bottle") then
+        UnifiedState.ApplyDelta(
+            state, ledger, "equipment:tangbo_large_bottle", "liveState.energy", 1
+        )
+    end
+    -- Compatibility for a current-month save made before the vending catalogue
+    -- migration. New snapshots no longer stock protein shakes.
     if (ledger.training.actualVisits or 0) > 0 and economyMonth.flags.proteinShake then
         UnifiedState.ApplyDelta(
             state, ledger, "vending:protein_shake", "liveState.health", 1
@@ -915,8 +943,16 @@ local function SettleMonth(state, ledger)
     }
     local recoveryModifier = (ledger.trainingGrowthModifier or 1.0)
         * (ledger.occupationalTrainingEfficiencyMultiplier or 1.0)
-    if ledger.heavyTraining and EconomySystem.Owns(state, "lifting_belt") then
-        recoveryModifier = recoveryModifier * 1.05
+    if EconomySystem.Owns(state, "training_logbook") then
+        recoveryModifier = recoveryModifier * 1.02
+    end
+    if ledger.heavyTraining then
+        if EconomySystem.Owns(state, "training_belt") then
+            recoveryModifier = recoveryModifier * 1.05
+        end
+        if EconomySystem.Owns(state, "secondhand_leather_belt") then
+            recoveryModifier = recoveryModifier * 1.02
+        end
     end
     if averages.energy < 40 or averages.stress >= 70 or averages.health < 50 then
         recoveryModifier = recoveryModifier * 0.4
@@ -932,16 +968,33 @@ local function SettleMonth(state, ledger)
         fatDelta = fatDelta + 0.1
         weightDelta = weightDelta + 0.05
     end
-    local enduranceDelta = math.floor((sessions / 2) * recoveryModifier + 0.5)
+    local enduranceGrowthMultiplier = 1
+    if EconomySystem.Owns(state, "coach_lost_stopwatch") then
+        enduranceGrowthMultiplier = enduranceGrowthMultiplier * 1.04
+    end
+    if economyMonth.flags.energyGel then
+        enduranceGrowthMultiplier = enduranceGrowthMultiplier * 1.06
+    end
+    local enduranceDelta = math.floor(
+        (sessions / 2) * recoveryModifier * enduranceGrowthMultiplier + 0.5
+    )
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.weight", weightDelta)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.bodyFat", fatDelta)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.muscleMass", muscleDelta)
+    local strengthGrowthMultiplier = ledger.trainingStrengthGrowthMultiplier or 1
+    if EconomySystem.Owns(state, "npc_kunkun_tight_vest") then
+        strengthGrowthMultiplier = strengthGrowthMultiplier * 1.02
+    end
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.strength", math.floor(
-        math.max(0, sessions - 1) * recoveryModifier
-        * (ledger.trainingStrengthGrowthMultiplier or 1) + 0.5
+        math.max(0, sessions - 1) * recoveryModifier * strengthGrowthMultiplier + 0.5
     ))
     UnifiedState.ApplyDelta(state, ledger, "month_training", "playerStats.endurance", enduranceDelta)
     current, stats = UnifiedState.Ensure(state)
+    if ledger.facts.CHOSE_REST and EconomySystem.Owns(state, "sleep_mask") then
+        UnifiedState.ApplyDelta(
+            state, ledger, "equipment:sleep_mask", "liveState.energy", 4
+        )
+    end
     if ledger.facts.CHOSE_REST and averages.health >= 60 and averages.energy >= 60
         and averages.stress < 40 and not next(state.activeAnomalies) then
         UnifiedState.ApplyDelta(state, ledger, "month_recovery", "liveState.health", 2)
@@ -984,6 +1037,12 @@ local function SettleMonth(state, ledger)
             and "其中有效训练记录与到店记录基本一致。"
             or "到店记录与有效训练记录存在差异。",
     }
+    if (ledger.training.actualVisits or 0) > 0
+        and EconomySystem.Owns(state, "npc_laiwei_accounting_wraps")
+        and math.random(1, 100) <= 35 then
+        ledger.settlement.detail = ledger.settlement.detail
+            .. " 账面重量比实际记录多了 10kg，实际收益没有变化。"
+    end
 end
 
 local function SelectAftermath(state, ledger)

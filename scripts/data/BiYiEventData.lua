@@ -1,6 +1,7 @@
 local NPC_ID = "bi_yi"
 local KUN_ID = "kun_kun"
 local LU_SI_ID = "lu_si"
+local A_RUO_ID = "a_ruo"
 
 local function Effects(relation, options)
     options = options or {}
@@ -23,13 +24,16 @@ end
 
 local function Choice(id, text, feedback, relation, options)
     options = options or {}
+    local resultText = {
+        "毕仪关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
+        feedback,
+    }
+    for _, line in ipairs(options.resultExtra or {}) do table.insert(resultText, line) end
     return {
         id = id, text = text,
-        resultText = {
-            "毕仪关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
-            feedback,
-        },
+        resultText = resultText,
         effects = Effects(relation, options),
+        cost = options.cost,
         relationshipRoute = options.relationshipRoute,
         consequenceHint = options.consequenceHint,
         deferEventCompletion = options.deferEventCompletion,
@@ -348,6 +352,7 @@ local Events = {
         Choice("biyi_route_friend", "以后随便骑骑", "生活允许缺少需求文档。那天没有数据，但她后来记了很久。", 12, {
             affinity = { "friend", 2 }, relationshipRoute = "friend",
             consequenceHint = "关系将锁定为挚友，并解锁自由骑行记录",
+            resultExtra = { "【解锁关系：挚友】" },
             extra = {
                 { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "free_cycling", value = true },
@@ -357,6 +362,7 @@ local Events = {
         Choice("biyi_route_lover", "和她一起选一条可能走错的路", "左边是一条死路。毕仪说：“选错了。回去。也挺正常。”", 12, {
             affinity = { "romance", 2 }, relationshipRoute = "lover",
             consequenceHint = "关系将锁定为恋人",
+            resultExtra = { "【解锁关系：恋人】" },
             extra = {
                 { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "LOVER" },
                 { type = "SET_NPC_STATE", npcId = NPC_ID, value = "与你共享真实位置。路线可能变化，关系不会因此失效。" },
@@ -371,6 +377,135 @@ local Events = {
         relationshipNode = true,
         relationshipNodeText = "路线可能变化，位置是真的。她允许你决定是否进入没有需求文档的生活。",
         conditions = { minTrust = 65, requiredEvents = { "biyi_unmapped_road" } } }),
+
+    Event("biyi_friend_no_leg_comments", "《不要评价腿》", [[毕仪邀请你一起骑车。
+
+出发前，她指着自己的短裤和小腿袜。
+
+毕仪：“提前说好。”
+
+毕仪：“不要评价我的腿粗不粗。”]], {
+        Choice("biyi_friend_speed_only", "我只评价你骑得快不快", "毕仪：“可以。”挚友路线正式进入不评价腿协议。", 3, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "no_leg_comment_rule", value = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID,
+                value = "与你骑车时不再等待关于腿围的安慰，只要求你评价速度。" },
+        } }),
+        Choice("biyi_friend_sock_review", "那我评价袜子", "毕仪：“袜子可以接受批评。”", 2, {
+            stateDelta = { "stress", -3 }, extra = {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "no_leg_comment_rule", value = true },
+            },
+        }),
+    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 128,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "biyi_relationship_route" } } }),
+
+    Event("biyi_friend_no_slimming", "《不需要显瘦》", [[毕仪试穿了一条新的骑行裤。
+
+她站在镜子前看了很久。
+
+毕仪：“这条不显瘦。”
+
+她准备换掉。]], {
+        Choice("biyi_friend_fit_for_riding", "但很适合骑车", "毕仪停了一下。毕仪：“对。它本来就是用来骑车的。”", 2),
+        Choice("biyi_friend_buy_pants", "穿你想穿的", "毕仪：“这句话听起来简单，做起来很贵。”你们一起买下了骑行裤。", 1, {
+            cost = 10,
+        }),
+    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 126,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "biyi_friend_no_leg_comments" } } }),
+
+    Event("biyi_friend_slight_disagreement", "《一点点不赞同》", [[你和毕仪看见昆坤从阿若身边离开。
+
+毕仪没有说话。
+
+过了一会儿，她轻轻皱眉。
+
+毕仪：“静态以前拿这种事开玩笑。”
+
+毕仪：“真的发生以后，就不太好笑了。”]], {
+        Choice("biyi_friend_warn_kun", "去提醒昆坤", "毕仪和你一起追了过去。昆坤的药物问题被提前放进待处理列表。", 1, { extra = {
+            { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+            { type = "QUEUE_NPC_EVENT", npcId = KUN_ID, eventId = "kunkun_friend_ask_source" },
+            { type = "QUEUE_NPC_EVENT", npcId = KUN_ID, eventId = "kunkun_lover_which_one" },
+        } }),
+        Choice("biyi_friend_his_choice", "那是他的选择", "毕仪：“我不赞同。但我也不能替别人使用身体。”", 1),
+        Choice("biyi_friend_ride_first", "先骑车", "毕仪：“可以。先处理我们自己的身体。”", 0, {
+            stateDelta = { "stress", -5 },
+        }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID, A_RUO_ID }, locationIds = { "gym" },
+        priority = 116, conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "biyi_friend_no_slimming" },
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID, A_RUO_ID } } }),
+
+    Event("biyi_lover_not_smaller", "《不是缩小以后》", [[毕仪换好衣服，却迟迟没有出门。
+
+毕仪：“我最近腿好像更粗了。”
+
+她看着你。
+
+像是在等一句“没有”。]], {
+        Choice("biyi_lover_not_smaller_answer", "可能是。但你不需要缩小以后再见我", "毕仪沉默很久。她没有继续换衣服。", 3, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "not_after_shrinking", value = true },
+        } }),
+        Choice("biyi_lover_looks_good", "你今天很好看", "毕仪：“不要转移问题。”玩家：“没有转移。”", 2, {
+            stateDelta = { "stress", -5 }, extra = {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "not_after_shrinking", value = true },
+            },
+        }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 128,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "biyi_relationship_route" } } }),
+
+    Event("biyi_lover_no_scale", "《禁止互相称重》", [[毕仪连续几天状态不好。
+
+她开始反复问你：
+
+毕仪：“我是不是胖了？”
+
+第三次以后，她自己停了下来。
+
+毕仪：“我们定个规则吧。”
+
+毕仪：“不要让对方兼职当秤。”]], {
+        Choice("biyi_lover_agree_scale_rule", "同意", "双方停止兼职当秤。至少这个月不用再提交体重审查。", 2, {
+            stateDelta = { "stress", -8 },
+        }),
+        Choice("biyi_lover_mirror_job", "申请偶尔兼职镜子", "毕仪：“镜子也不是什么好职业。”", 1),
+        Choice("biyi_lover_hug", "抱住她", "毕仪：“你这样会妨碍我换衣服。”她没有推开你。", 2),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 126,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "biyi_lover_not_smaller" } } }),
+
+    Event("biyi_lover_side_by_side", "《并排》", [[骑行上坡时，毕仪逐渐落后。
+
+你准备减速等她。
+
+毕仪：“不用等。”
+
+你没有停下来。
+
+只是把速度调到和她一样。
+
+她看了你一眼。
+
+毕仪：“这和等我有什么区别？”
+
+你们并排骑过了坡顶。]], {
+        Choice("biyi_lover_keep_parallel", "保持并排骑过坡顶", "恋人路线稳定。获得长期效果【并排】：骑行事件的压力收益增加。", 4, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "parallel_cycling", value = true },
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "biyi_parallel_cycling", type = "RELATIONSHIP",
+                text = "长期效果【并排】：骑行事件的压力收益增加。",
+            } },
+            { type = "SET_NPC_STATE", npcId = NPC_ID,
+                value = "与你并排骑行。落后和等待不再是同一件事。" },
+        } }),
+    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 124,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "biyi_lover_no_scale" } } }),
 
     Event("biyi_kun_angle", "《昆坤忘了找角度》", [[昆坤主动替毕仪拍照。
 拍完后，昆坤看着照片说：“你这个不用找角度。”

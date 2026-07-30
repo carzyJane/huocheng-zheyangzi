@@ -15,7 +15,7 @@ local function Effects(relation, options)
             delta = options.stateDelta[2],
         })
     end
-    if options.cost and options.cost > 0 then
+    if options.cost and options.cost > 0 and options.recordSpend ~= false then
         table.insert(effects, {
             type = "ZHOU_RECORD_SPEND",
             value = options.cost,
@@ -96,6 +96,22 @@ local Events = {
         Choice("zhou_intro_decline", "拒绝，让我自己练", "周开单：“当然。你需要的时候，我还在这边。”", 3),
     }, { type = "INTRO", priority = 205, occupiesMajorSlot = false,
         openingCandidate = true, conditions = { introCompleted = false } }),
+
+    Event("zhou_trial_coupon_sales", "《体验部分只有第一节》", [[周开单把体验券对着灯看了一遍。
+
+周开单：“十二节是完整方案。”
+周开单：“第一节免费，后面十一节负责证明第一节没有白上。”
+
+玩家：“这也叫十二节体验券？”
+周开单：“你可以完整体验一次购买决定。”]], {
+        Choice("zhou_coupon_take_first_class", "上完免费的第一节", "周开单：“我不是一定要你买。我只是觉得你真的很有潜力。”", 4, {
+            affinity = { "romance", 1 },
+        }),
+        Choice("zhou_coupon_keep_paper", "只把券收起来", "周开单：“也行。你准备认真解决的时候，记得先找我。”", 2),
+    }, { priority = 420, handlingPriority = "major", systemTriggered = true,
+        canDefer = false, conditions = { introCompleted = true,
+            requiredEvents = { "zhou_intro" },
+            requiredFlags = { trial_coupon_claimed = true } } }),
 
     Event("zhou_old_abs", "《三年前的腹肌》", [[前台后面挂着一张教练介绍。
 照片里的周开单赤裸上身，腹肌清晰得像某种已经停止发行的货币。
@@ -278,12 +294,12 @@ local Events = {
         }),
         Choice("zhou_route_friend", "拒绝，但愿意继续做朋友", "玩家：“不谈恋爱。但可以继续认识你。”周开单：“这个不算业绩，是吧？”", 12, {
             affinity = { "friend", 3 }, relationshipRoute = "friend",
-            consequenceHint = "关系将锁定为挚友",
-            resultExtra = { "【解锁关系：挚友】" },
+            consequenceHint = "将进入挚友关系确认事件",
+            resultExtra = { "【挚友确认事件已加入】" },
             extra = {
-                { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 70 },
-                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
-                { type = "SET_NPC_STATE", npcId = NPC_ID, value = "和你见面时会努力不问体重，也不推荐课程。" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_route_seeded", value = true },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "告白被拒绝以后，他仍在判断一段不成交的关系该怎么继续。" },
             },
         }),
         Choice("zhou_route_question", "质问他是不是又在销售", "玩家：“这是不是另一种成交话术？”周开单没有立刻回答。", 2, {
@@ -295,6 +311,46 @@ local Events = {
         relationshipNodeText = "告白与成交被写在同一张尚未公开的表里。",
         conditions = { minTrust = 55, minMonthsSinceIntroduction = 9,
             requiredEvents = { "zhou_old_weight" } } }),
+
+    Event("zhou_friend_permanent_no_convert", "《永久不转化》", [[周开单再次向你展示私教套餐。
+
+你再次拒绝。
+
+他沉默了一会儿。
+
+周开单：“你最近一节课都不买。”
+
+周开单：“怎么还天天跟我说话？”]], {
+        Choice("zhou_permanent_chat_free", "因为聊天不用办卡", "周开单打开客户表格，在你的名字后面写下：【永久不转化】。", 12, {
+            affinity = { "friend", 3 }, relationshipRoute = "friend",
+            consequenceHint = "关系将锁定为挚友",
+            resultExtra = { "【解锁关系：挚友】", "客户标签：永久不转化" },
+            extra = {
+                { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 70 },
+                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "permanent_no_conversion", value = true },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "你的客户标签是永久不转化。他开始学习把聊天留在套餐之外。" },
+            },
+        }),
+        Choice("zhou_permanent_no_sales", "你也可以不卖东西", "周开单：“那我说什么？”非销售对话正式开放。", 12, {
+            affinity = { "friend", 3 }, relationshipRoute = "friend",
+            consequenceHint = "关系将锁定为挚友，并开启非销售对话",
+            resultExtra = { "【解锁关系：挚友】", "开启：非销售对话" },
+            extra = {
+                { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 70 },
+                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "permanent_no_conversion", value = true },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "non_sales_dialogue", value = true },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "正在尝试一段不需要转化率的对话。" },
+            },
+        }),
+    }, { type = "DEEP", storyStage = 10, priority = 132,
+        relationshipNode = true,
+        relationshipNodeText = "客户表格需要转化结果，朋友不需要。",
+        conditions = { requiredEvents = { "zhou_relationship_route" },
+            excludedFlags = { romance_confession_accepted = true } } }),
 
     Event("zhou_friend_no_value", "《没有价值的人》", [[周开单说，他最怕健身房淡季。
 
@@ -308,9 +364,104 @@ local Events = {
         Choice("zhou_friend_stay", "我们已经认识很久了", "周开单沉默很久。周开单：“这个不算业绩，是吧？”", 12, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "route_followup_complete", value = true },
         } }),
-    }, { type = "DEEP", storyStage = 10, priority = 108,
+    }, { type = "DEEP", storyStage = 11, priority = 118,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
-            requiredEvents = { "zhou_relationship_route" } } }),
+            requiredEvents = { "zhou_friend_permanent_no_convert" } } }),
+
+    Event("zhou_friend_sales_review", "《业绩复盘》", [[周开单把本月销售表发给你。
+
+每一个名字后面都有备注。
+
+【怕贵】
+【再考虑】
+【已读不回】
+【朋友圈看起来有钱】
+
+周开单：“你觉得我哪里出了问题？”]], {
+        Choice("zhou_review_people", "你把人当备注了", "周开单盯着表格看了一会儿，第一次没有立刻反驳。", 2),
+        Choice("zhou_review_script", "帮他优化话术", "新的话术更像关心，也更容易成交。周开单本月业绩增加。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_helped_sales_script", value = true },
+        } }),
+        Choice("zhou_review_legs", "建议他先练腿", "周开单关闭表格。周开单：“复盘结束。”", 0),
+    }, { type = "DEEP", storyStage = 12, priority = 116,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "zhou_friend_no_value" } } }),
+
+    Event("zhou_friend_no_training", "《教练不想训练》", [[最后一位会员离开后，周开单坐在器械上。
+
+他没有训练。
+
+只是盯着镜子。
+
+周开单：“我每天都在教别人减脂塑形。”
+
+周开单：“现在看到哑铃就像看到同事。”]], {
+        Choice("zhou_friend_two_sets", "陪他随便练两组", "两组没有拍照，也没有转化任何人。", 2, {
+            stateDelta = { "energy", -3 },
+        }),
+        Choice("zhou_friend_rest", "让他休息", "周开单本月暂时停止向你推销。休息没有被登记成业绩。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_rest_witnessed", value = true },
+        } }),
+        Choice("zhou_friend_buy_trial", "购买体验课", "二十活钱到账后，周开单立刻恢复精神。周开单：“我主要是想陪你把动作做完整。”", 2, {
+            cost = 20, affinity = { "friend", 1 },
+        }),
+    }, { type = "DEEP", storyStage = 13, priority = 114,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "zhou_friend_sales_review" } } }),
+
+    Event("zhou_friend_price", "《朋友体验价》", [[周开单神秘地把你拉到一边。
+
+周开单：“我给你申请了内部价格。”
+
+你看着他。
+
+他停顿了三秒。
+
+周开单：“职业习惯。”
+
+他把套餐页面关掉。
+
+周开单：“吃饭吗？”]], {
+        Choice("zhou_friend_eat", "去吃饭", "套餐没有成交。晚饭成功成交。", 2, {
+            cost = 10, recordSpend = false, stateDelta = { "stress", -8 },
+        }),
+        Choice("zhou_friend_treat", "让他请客", "周开单：“我这个月业绩不好。”最后还是由他结账。", 1),
+        Choice("zhou_friend_installments", "问吃饭能不能分期", "周开单沉默了。职业系统短暂离线。", 0, {
+            stateDelta = { "stress", -5 },
+        }),
+    }, { type = "DEEP", storyStage = 14, priority = 112,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "zhou_friend_no_training" } } }),
+
+    Event("zhou_friend_final_no_sale", "《本月不开你》", [[月底，周开单完成了最后一单。
+
+他在客户名单里不断上下滑动。
+
+最后停在你的名字上。
+
+【永久不转化】
+
+周开单：“这个标签我一直没删。”
+
+玩家：“因为我没钱？”
+
+周开单：“因为你不是客户。”
+
+他锁上手机。
+
+周开单：“下班了。”]], {
+        Choice("zhou_friend_clock_out", "和他一起下班", "周开单保留在健身房，不再向你强制推销课程。偶尔仍会条件反射般打开套餐页面。", 4, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_sales_closed", value = true },
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "zhou_not_a_customer", type = "RELATIONSHIP",
+                text = "周开单确认你不是客户，并在本月停止向你开单。",
+            } },
+            { type = "SET_NPC_STATE", npcId = NPC_ID,
+                value = "仍在健身房工作，但你的名字被留在永久不转化名单里。" },
+        } }),
+    }, { type = "FINAL", storyStage = 15, priority = 122,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "zhou_friend_price" } } }),
 
     Event("zhou_last_sale", "《最后一单》", [[前台公布本月销售冠军。
 
@@ -362,9 +513,10 @@ local Events = {
 因为减脂最容易被看见，也最容易被拍成两张照片。]], {
         Choice("zhou_cuts_question", "有没有人不需要减脂？", "玩家：“有没有人不需要减脂？”周开单第一次没有马上生成销售方案。", 10),
         Choice("zhou_cuts_leave", "把传单放回桌上", "减脂塑形仍在营业，但这个答案开始显得不够万能。", 8),
-    }, { storyStage = 12, priority = 98, conditions = {
+    }, { storyStage = 16, priority = 98, conditions = {
+        requiredRelationshipResult = "BEST_FRIEND",
         requiredFlags = { route_followup_complete = true },
-        requiredEvents = { "zhou_relationship_route" },
+        requiredEvents = { "zhou_friend_final_no_sale" },
     } }),
 
     Event("zhou_coach_body", "《教练的身体》", [[周开单的新制服有些紧。
@@ -380,7 +532,7 @@ local Events = {
 他把这种信念卖给所有人，包括自己。]], {
         Choice("zhou_body_breathe", "让他先正常呼吸", "玩家：“先正常呼吸。”周开单慢慢松开腹部。镜子没有因此报警。", 12, { affinity = { "friend", 1 } }),
         Choice("zhou_body_uniform", "制服不合适就换一件", "这个解决方案简单得不符合他的职业习惯。", 9),
-    }, { type = "DEEP", storyStage = 13, priority = 105,
+    }, { type = "DEEP", storyStage = 17, priority = 105,
         conditions = { minTrust = 65, requiredEvents = { "zhou_everyone_cuts" } } }),
 
     Event("zhou_no_longer_needed", "《已经不需要我了》", [[你开始自己安排训练，不再每天汇报体重，照片也不再发给周开单检查。
@@ -394,7 +546,7 @@ local Events = {
 当天晚上，他替你拍了最后一张照片。没有让你收腹，也没有调整灯光。]], {
         Choice("zhou_needed_person", "我不需要教练，但还需要你", "他看了照片很久，没有指出任何需要修改的地方。", 13, { affinity = { "romance", 1 } }),
         Choice("zhou_needed_thanks", "谢谢你让我学会自己练", "他点头。这次没有顺便推荐进阶课程。", 11, { affinity = { "friend", 1 } }),
-    }, { type = "DEEP", storyStage = 14, priority = 112,
+    }, { type = "DEEP", storyStage = 18, priority = 112,
         conditions = { minTrust = 70, requiredEvents = { "zhou_coach_body" } } }),
 
     Event("zhou_career_upgrade", "《周教练离职通知》", [[周开单消失后，前台贴出一张通知。

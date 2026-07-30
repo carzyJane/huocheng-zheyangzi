@@ -308,7 +308,23 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
     local key = effect.partId or effect.part or "unknown"
     local beforePart = state.activeAnomalies[key]
     local before = beforePart and beforePart.level or 0
-    local after = Clamp(math.max(before, effect.level or 1), 0, 4)
+    local requestedLevel = effect.level or 1
+    local icePackCharges = state.economy and state.economy.itemCharges
+        and math.max(0, state.economy.itemCharges.ice_pack or 0) or 0
+    local icePackUsed = icePackCharges > 0 and requestedLevel > before
+    if icePackUsed then
+        requestedLevel = math.max(0, requestedLevel - 1)
+        state.economy.itemCharges.ice_pack = icePackCharges - 1
+        if ledger then
+            ledger.economy = ledger.economy or {}
+            ledger.economy.itemEffectNotes = ledger.economy.itemEffectNotes or {}
+            table.insert(ledger.economy.itemEffectNotes, "冰敷袋把本次急性伤病等级降低了 1。")
+        end
+    end
+    local after = Clamp(math.max(before, requestedLevel), 0, 4)
+    if after <= 0 and before <= 0 then
+        return false
+    end
     local wasDiagnosed = beforePart and beforePart.diagnosed == true
     local storedSourceId = effect.sourceEventId or sourceId
     local createdMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
@@ -326,6 +342,7 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
     )
     RecordChange(ledger, sourceId, "activeAnomalies." .. key, before, after - before, after)
     UnifiedState.SyncLegacy(state)
+    return true
 end
 
 function UnifiedState.DiagnoseAllAnomalies(state, ledger, sourceId)

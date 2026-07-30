@@ -546,6 +546,15 @@ Render = function()
             if result and result.ok then Save() end
             return result
         end,
+        onUseFoamRoller = function()
+            DismissAutoEventNotice()
+            if CareerActionBlocked() then
+                return { ok = false, message = "身份还没落地，泡沫轴拒绝替系统转场。" }
+            end
+            local result = EconomySystem.UseFoamRoller(state_, state_.currentLedger)
+            if result and result.ok then Save() end
+            return result
+        end,
         onRefresh = function()
             DismissAutoEventNotice()
             Save()
@@ -1042,6 +1051,11 @@ function App.Start()
     end
     if state_ and state_.initialized then
         EnsureSceneObservationProgress()
+        if state_.currentLedger then
+            -- Materialize and persist the monthly shop snapshot before the first
+            -- page render, including saves created before shop snapshots existed.
+            EconomySystem.EnsureMonth(state_, state_.currentLedger)
+        end
         HealthLocationEngine.EnsureMonth(state_)
         SyncSceneObservationState()
         Save()

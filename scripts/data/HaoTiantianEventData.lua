@@ -5,6 +5,12 @@ local JING_TAI_ID = "jing_tai"
 local function Effects(relation, options)
     options = options or {}
     local effects = { { type = "ADD_RELATION", npcId = NPC_ID, value = relation or 0 } }
+    if options.affinity then
+        table.insert(effects, {
+            type = "ADD_NPC_AFFINITY", npcId = NPC_ID,
+            key = options.affinity[1], value = options.affinity[2],
+        })
+    end
     if options.stateDelta then
         table.insert(effects, {
             type = "STATE_DELTA", target = "liveState." .. options.stateDelta[1],
@@ -16,13 +22,19 @@ local function Effects(relation, options)
 end
 
 local function Choice(id, text, feedback, relation, options)
+    options = options or {}
+    local resultText = {
+        "浩天天关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
+        feedback,
+    }
+    for _, line in ipairs(options.resultExtra or {}) do table.insert(resultText, line) end
     return {
         id = id, text = text,
-        resultText = {
-            "浩天天关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
-            feedback,
-        },
+        resultText = resultText,
         effects = Effects(relation, options),
+        relationshipRoute = options.relationshipRoute,
+        consequenceHint = options.consequenceHint,
+        deferEventCompletion = options.deferEventCompletion,
     }
 end
 
@@ -48,6 +60,9 @@ local function Event(id, title, body, choices, options)
         awarenessReveals = options.awarenessReveals,
         linkedIntroduction = options.linkedIntroduction == true,
         ignoreLocationAvailability = options.ignoreLocationAvailability == true,
+        relationshipNode = options.relationshipNode == true,
+        relationshipNodeText = options.relationshipNodeText,
+        bypassMidStageGate = options.bypassMidStageGate == true,
         repeatable = options.repeatable,
         trigger = options.trigger,
         locationId = options.locationId,
@@ -310,77 +325,169 @@ local Events = {
         conditions = { minMonthsSinceIntroduction = 22, requiredEvents = { "hao_luggage_limit" },
             excludedFlags = { studying_abroad = true } } }),
 
+    Event("hao_best_friend_route", "《仙女内部群》", [[浩天天把相册统计页面给你看。
+
+里面有七十多张你训练时的照片。
+
+大部分糊了。
+
+还有三张拍到了地板。
+
+浩天天：“我一般不存别人的照片。”
+
+浩天天：“但你已经占了我八个G。”]], {
+        Choice("hao_group_confirm", "所以我们算朋友了？", "浩天天：“天啊。你居然还需要确认。”", 10, {
+            affinity = { "friend", 3 }, relationshipRoute = "friend",
+            consequenceHint = "关系将锁定为挚友",
+            resultExtra = { "【解锁关系：挚友】" },
+            extra = {
+                { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 80 },
+                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "fairy_inner_circle", value = true },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "你的训练照片已经占用他八个G。本人认为关系无需再次确认。" },
+            },
+        }),
+        Choice("hao_group_send", "先把能看的发给我", "浩天天：“友谊不应该建立在审美上。”他还是发来了一张勉强能看的。", 10, {
+            affinity = { "friend", 3 }, relationshipRoute = "friend",
+            consequenceHint = "关系将锁定为挚友，并留下照片记录",
+            resultExtra = { "【解锁关系：挚友】", "获得记录：一张勉强能看的照片" },
+            extra = {
+                { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 80 },
+                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "fairy_inner_circle", value = true },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "barely_usable_photo", value = true },
+                { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                    id = "hao_barely_usable_photo", type = "RELATIONSHIP",
+                    text = "浩天天发来一张勉强能看的训练照片。",
+                } },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "你的训练照片已经占用他八个G，其中一张勉强能看。" },
+            },
+        }),
+    }, { type = "FINAL", locationIds = { "gym" }, storyStage = 11, priority = 136,
+        ignoreLocationAvailability = true,
+        relationshipNode = true,
+        relationshipNodeText = "七十多张照片里，大部分没有通过审美验收，关系已经通过。",
+        conditions = { minTrust = 65, requiredEvents = { "hao_photograph_me" } } }),
+
+    Event("hao_friend_epic_photo", "《史诗级拍照》", [[浩天天主动提出帮你拍训练视频。
+
+你完成动作后，他低头检查画面。
+
+浩天天：“史诗级。”
+
+你凑过去。
+
+画面里只有他的脸。
+
+浩天天：“前置摄像头没关。”]], {
+        Choice("hao_epic_reshoot", "让他重拍", "第二次终于拍到了你。获得训练记录。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_training_record", value = true },
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "hao_training_video", type = "RELATIONSHIP", text = "浩天天替你补拍了一段训练记录。",
+            } },
+        } }),
+        Choice("hao_epic_keep", "保存这段", "错误镜头被作为友谊素材永久保存。", 1, {
+            stateDelta = { "stress", -5 },
+        }),
+        Choice("hao_epic_scream", "质问他为什么一直在尖叫", "浩天天：“这是辅助发力。”", 0),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 128,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "hao_best_friend_route" }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_friend_afraid_abroad", "《其实有一点害怕》", [[出国前一个月，浩天天突然不再说话。
+
+你问他是不是舍不得。
+
+浩天天：“没有。”
+
+停了一会儿。
+
+浩天天：“我只是不会在国外当仙女。”]], {
+        Choice("hao_afraid_keep_fairy", "换个国家也可以继续发疯", "浩天天：“有道理。”", 1, {
+            stateDelta = { "stress", -5 },
+        }),
+        Choice("hao_afraid_can_go", "害怕也可以去", "浩天天没有回答。第二天，他给你发来机票截图。", 2, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "ticket_screenshot_sent", value = true },
+        } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 130,
+        conditions = { minMonthsSinceIntroduction = 23, requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "hao_friend_epic_photo" }, excludedFlags = { studying_abroad = true } } }),
+
     Event("hao_last_epic_leg_day", "《最后一次史诗级练腿》", [[出发前，浩天天完成最后一次训练。
 仍然只有三组腿举和两组腿屈伸。
-结束后，他宣布：“史诗完结。”
-“以后不练了？”
-“国外也有腿。应该还能续集。”]], {
+结束后，浩天天：“史诗完结。”
+玩家：“以后不练了？”
+浩天天：“国外也有腿。应该还能续集。”]], {
         Choice("hao_last_sequel", "等待海外续集", "史诗暂时进入跨国制作阶段。", 8),
     }, { locationIds = { "gym" }, conditions = { minMonthsSinceIntroduction = 23,
-        requiredEvents = { "hao_photograph_me" }, excludedFlags = { studying_abroad = true } } }),
-
-    Event("hao_jing_tai_reveal", "《德国留下的仙女》", [[浩天天准备离开前，发来最后一段收拾行李时的视频。
-
-背景里堆着两个没封好的箱子。露斯在旁边让他赶紧收拾。
-
-“仙女，我真的要走了。但是没关系，这个城市里还留着一个仙女。”
-
-露斯皱眉：“谁？”
-
-“静态。她平时不出现。但是你要是快死了，她应该会来。”
-
-露斯：“你在说什么东西？”
-
-“我也不知道。她有证。”]], {
-        Choice("hao_jing_tai_who", "静态是谁？", "“本地最后一位仙女。编号好像还有点不正常。”", 7, { extra = {
-            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
-            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
-                value = "一名未登记人物进入人物系统。编号格式异常。" },
-        } }),
-        Choice("hao_jing_tai_certificate", "她有什么证？", "“能在人快不行的时候派上用场的证。”", 7, { extra = {
-            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
-            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
-                value = "一名未登记人物进入人物系统。编号格式异常。" },
-        } }),
-    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, priority = 185,
-        conditions = { minMonthsSinceIntroduction = 23,
-            requiredEvents = { "hao_last_epic_leg_day" },
-            excludedFlags = { studying_abroad = true } } }),
+        requiredEvents = { "hao_friend_afraid_abroad" }, excludedFlags = { studying_abroad = true } } }),
 
     Event("hao_departure", "《本月没有浩天天》", [[你进入健身房。平时浩天天坐着拍照的位置空着。
 训练结束后，你收到一段机场视频。
 
-“仙女，我走了。我姐应该没有哭。她那个表情可能只是皮质醇比较高。”
-“你继续练。但是不要突然变得特别励志，挺吓人的。”
+浩天天：“仙女，我走了。我姐应该没有哭。她那个表情可能只是皮质醇比较高。”
+
+浩天天：“你继续练。但是不要突然变得特别励志，挺吓人的。”
+
 视频结束前，他问：“我今天看起来怎么样？”]], {
-        Choice("hao_depart_fairy", "像个仙女", "“终于有人懂摄影了。”人物状态：国外留学。", 10, { extra = {
+        Choice("hao_depart_fairy", "像个仙女", "浩天天：“终于有人懂摄影了。”人物状态：国外留学。", 10, { extra = {
             { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
             { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
         } }),
-        Choice("hao_depart_safe", "一路顺利", "“好的仙女。落地以后汇报国际局势。”", 9, { extra = {
+        Choice("hao_depart_safe", "一路顺利", "浩天天：“好的仙女。落地以后汇报国际局势。”", 9, { extra = {
             { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
             { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
         } }),
-        Choice("hao_depart_report", "到了记得报平安", "“会的。情绪加载完也会汇报。”", 10, { extra = {
+        Choice("hao_depart_report", "到了记得报平安", "浩天天：“会的。情绪加载完也会汇报。”", 10, { extra = {
             { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
             { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学，通过视频和消息继续出现。" },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
         } }),
-    }, { type = "DEEP", locationIds = { "gym" }, priority = 170, storyStage = 11,
-        conditions = { minMonthsSinceIntroduction = 24, requiredEvents = { "hao_jing_tai_reveal" },
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 170, storyStage = 12,
+        conditions = { minMonthsSinceIntroduction = 24, requiredEvents = { "hao_last_epic_leg_day" },
             excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_jing_tai_reveal", "《国外仙女视频》", [[浩天天出国后，突然给你打来视频。
+
+镜头里是一块巨大牛排。
+
+浩天天：“刚大口吃肉。”
+
+浩天天：“国外健身房没有莱维。”
+
+浩天天：“太安静了，我不习惯。”
+
+他把镜头转向窗外。
+
+浩天天：“不过我走之前，给健身房留下了一个仙女。”]], {
+        Choice("hao_jing_tai_who", "问他留下了谁", "浩天天：“静态。她平时不出现，但是她有证。”", 7, { extra = {
+            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
+            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
+                value = "一名未登记人物进入人物系统。编号格式异常。" },
+        } }),
+        Choice("hao_jing_tai_certificate", "她有什么证？", "浩天天：“能在人快不行的时候派上用场的证。”", 7, { extra = {
+            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
+            { type = "SET_NPC_STATE", npcId = JING_TAI_ID,
+                value = "一名未登记人物进入人物系统。编号格式异常。" },
+            } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 185,
+        ignoreLocationAvailability = true,
+        conditions = { requiredEvents = { "hao_departure" },
+            requiredFlags = { studying_abroad = true } } }),
 
     Event("hao_video_foreign_gym", "《国外健身房》", [[视频里，浩天天站在一排标注磅数的哑铃前。
 “仙女，我今天举了一个史诗级重量。具体多少不知道。”
 “我拒绝换算。”]], {
         Choice("hao_video_weight", "允许史诗使用当地单位", "海外史诗标准正式生效。", 6),
     }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
-        conditions = { requiredEvents = { "hao_departure" }, requiredFlags = { studying_abroad = true } } }),
+        conditions = { requiredEvents = { "hao_jing_tai_reveal" }, requiredFlags = { studying_abroad = true } } }),
 
     Event("hao_video_first_snow", "《第一次下雪》", [[镜头里是一片模糊的白。
 “天啊，下雪了。”

@@ -23,12 +23,14 @@ end
 
 local function Choice(id, text, feedback, relation, options)
     options = options or {}
+    local resultText = {
+        "昆坤关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
+        feedback,
+    }
+    for _, line in ipairs(options.resultExtra or {}) do table.insert(resultText, line) end
     return {
         id = id, text = text,
-        resultText = {
-            "昆坤关系 " .. ((relation or 0) >= 0 and "+" or "") .. tostring(relation or 0),
-            feedback,
-        },
+        resultText = resultText,
         effects = Effects(relation, options),
         relationshipRoute = options.relationshipRoute,
         consequenceHint = options.consequenceHint,
@@ -240,11 +242,13 @@ local Events = {
         Choice("kunkun_route_friend", "成为挚友", "“我知道不用每次都表现得很好。但我还没学会。”", 12, {
             affinity = { "friend", 2 }, relationshipRoute = "friend",
             consequenceHint = "关系将进入挚友路线，之后无法改为恋人",
+            resultExtra = { "【解锁关系：挚友】" },
             extra = { { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" } },
         }),
         Choice("kunkun_route_lover", "成为恋人", "“这句话没有数据支撑。”你让他先试试。", 12, {
             affinity = { "romance", 2 }, relationshipRoute = "lover",
             consequenceHint = "关系将进入恋人路线，之后无法改为挚友",
+            resultExtra = { "【解锁关系：恋人】" },
             extra = { { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "LOVER" } },
         }),
         Choice("kunkun_route_wait", "还没准备好定义关系", "昆坤收回手机：“那先继续记录。”", 0, {
@@ -255,13 +259,191 @@ local Events = {
         relationshipNodeText = "账号是公开版本。这一次，他让你决定是否进入没有剪辑的部分。",
         conditions = { minTrust = 55, requiredEvents = { "kunkun_you_knew" } } }),
 
+    Event("kunkun_friend_old_photo_business", "《旧照营业》", [[昆坤正在挑选账号头像。
+
+所有照片都是两年前的。
+
+那时的他更薄、更干，也更像互联网喜欢的小帅。
+
+玩家：“你现在已经不是这样了。”
+
+昆坤：“我知道。”
+
+昆坤：“互联网不知道。”]], {
+        Choice("kunkun_old_photo_pick", "帮他挑旧照", "昆坤把最像两年前的一张设成了头像。", 1),
+        Choice("kunkun_current_photo", "给他拍现在的样子", "照片没有回到两年前。人物记录保存了现在的昆坤。", 2, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "current_portrait_unlocked", value = true },
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "kunkun_current_portrait", type = "RELATIONSHIP",
+                text = "你替昆坤拍下了现在的样子，人物头像记录已解锁。",
+            } },
+        } }),
+        Choice("kunkun_old_photo_fraud", "说这是诈骗", "昆坤：“合理运营。”", 0),
+    }, { type = "DEEP", priority = 126,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "kunkun_relationship_route" } } }),
+
+    Event("kunkun_friend_no_light_weight", "《不喊轻重量》", [[你挑战新的训练重量。
+
+昆坤没有围观，也没有大喊。
+
+他只站在旁边，帮你调整保护杆。
+
+动作结束后，他点了一下头。
+
+昆坤：“可以。”
+
+这是他本月说过最长的赞美。]], {
+        Choice("kunkun_weight_more_praise", "要求再夸一句", "昆坤：“稳定。”", 1),
+        Choice("kunkun_weight_quiet", "安静收杠", "保护杆和赞美都停在了正确的位置。", 2),
+        Choice("kunkun_weight_levi", "模仿莱维庆祝", "你开始播报重量。昆坤的脸迅速失去全部光线。", 0),
+    }, { type = "DEEP", priority = 124,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "kunkun_friend_old_photo_business" } } }),
+
+    Event("kunkun_friend_ask_source", "《问一个来源》", [[昆坤发来一条消息。
+
+只有四个字。
+
+昆坤：“阿若靠谱吗？”
+
+你抬头看他。
+
+他的训练包里多了一个没有标签的盒子。]], {
+        Choice("kunkun_source_unreliable", "不靠谱", "昆坤把盒子放回包里。共同用药终局暂缓。", 0, {
+            deferEventCompletion = true,
+            extra = {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_delayed", value = true },
+                { type = "SET_NPC_STATE", npcId = NPC_ID,
+                    value = "一个没有标签的盒子仍然留在训练包里，暂时没有打开。" },
+            },
+        }),
+        Choice("kunkun_source_decided", "你已经决定了", "昆坤没有否认。药物路线前置完成。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
+        } }),
+        Choice("kunkun_source_what", "先告诉我你想变成什么", "昆坤：“不知道。反正不是现在这样。”", 2, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "desired_body_uncertain", value = true },
+        } }),
+    }, { type = "DEEP", priority = 128,
+        conditions = { requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { "kunkun_friend_no_light_weight" } } }),
+
+    Event("kunkun_lover_three_mm", "《三毫米》", [[你训练结束后，靠在昆坤肩上。
+
+他没有躲。
+
+耳朵却慢慢变红。
+
+玩家：“你脸红了。”
+
+昆坤：“充血。”
+
+玩家：“耳朵练了几组？”
+
+昆坤转身离开。
+
+走错了更衣室方向。]], {
+        Choice("kunkun_three_mm_follow", "提醒他走错方向了", "昆坤停了一下。昆坤：“我知道。”他显然不知道。", 2),
+    }, { type = "DEEP", priority = 126,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "kunkun_relationship_route" } } }),
+
+    Event("kunkun_lover_not_post_you", "《不发你》", [[昆坤拍了一张你们的合照。
+
+拍完以后，他没有上传。
+
+玩家：“怕粉丝知道？”
+
+昆坤：“不是。”
+
+昆坤：“不想把你也做成内容。”]], {
+        Choice("kunkun_photo_private", "保存为私密照片", "照片没有进入账号，也没有接受数据复盘。", 2, { extra = {
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "kunkun_private_photo", type = "RELATIONSHIP",
+                text = "你们保留了一张没有上传的合照。",
+            } },
+        } }),
+        Choice("kunkun_photo_public", "要求公开", "昆坤把照片放进草稿箱。账号舆论事件获得入口。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_relationship_draft", value = true },
+        } }),
+        Choice("kunkun_photo_bad", "把他拍丑后公开", "昆坤黑着脸要求删除。照片没有删，你的压力先下降了。", 0, {
+            stateDelta = { "stress", -5 },
+        }),
+    }, { type = "DEEP", priority = 124,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "kunkun_lover_three_mm" } } }),
+
+    Event("kunkun_lover_public_reaction", "《评论区先定义了关系》", [[第二天，昆坤真的发了那张合照。
+
+评论区比你们更快确认了关系。
+
+【嫂子？】
+
+【谈恋爱会影响训练吗？】
+
+【最近是不是没有以前干了？】
+
+昆坤一条都没有回复。
+
+他只把手机递给你。
+
+昆坤：“公开不是问题。”
+
+昆坤：“问题是他们开始替我做数据分析。”]], {
+        Choice("kunkun_public_leave", "先放着，不解释", "照片继续公开。你们没有向评论区提交关系说明。", 2, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_relationship_posted", value = true },
+        } }),
+        Choice("kunkun_public_close", "关闭评论", "昆坤关掉评论区。公开不再等于允许所有人参与。", 2, {
+            stateDelta = { "stress", -4 }, extra = {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_relationship_posted", value = true },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_relationship_comments_closed", value = true },
+            },
+        }),
+        Choice("kunkun_public_not_content", "告诉他：我不是账号内容", "昆坤：“知道。所以这次没有写文案。”", 3, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_relationship_posted", value = true },
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "kunkun_public_without_caption", type = "RELATIONSHIP",
+                text = "昆坤公开了你们的合照，但没有把关系写成账号内容。",
+            } },
+        } }),
+    }, { type = "DEEP", priority = 132,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "kunkun_lover_not_post_you" },
+            requiredFlags = { public_relationship_draft = true } } }),
+
+    Event("kunkun_lover_which_one", "《你喜欢哪一个》", [[昆坤越来越大。
+
+旧衣服穿不上，镜子里的轮廓也越来越陌生。
+
+他翻出以前的照片。
+
+昆坤：“你认识我的时候，是这个样子。”
+
+昆坤：“现在不是了。”]], {
+        Choice("kunkun_version_not_one", "我喜欢的不是某一个版本", "昆坤：“这种话没有数据支持。”", 2, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
+        } }),
+        Choice("kunkun_version_self", "你现在还喜欢自己吗", "昆坤没有回答。药物终局前置事件已经解锁。", 1, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "self_image_questioned", value = true },
+        } }),
+        Choice("kunkun_version_sell", "以前的衣服可以卖掉", "昆坤：“……可以。”旧衣服成功回收为二十活钱。", 0, { extra = {
+            { type = "ADD_MONEY", value = 20 },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
+        } }),
+    }, { type = "DEEP", priority = 128,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "kunkun_lover_not_post_you" } } }),
+
     Event("kunkun_together", "《一起吗》", [[昆坤坐在更衣室里。手机屏幕上，是他两年前的照片。
 那时他很瘦，很干，穿着紧身黑色上衣，肩膀还没有把袖口完全撑开。
 现在，他已经大了很多。
-“阿若那里还有。”
+昆坤：“阿若那里还有。”
 你没有问是什么。
-昆坤抬头看着你：“我不想一个人继续。”
-“你要不要一起？”]], {
+昆坤抬头看着你。
+昆坤：“我不想一个人继续。”
+昆坤：“你要不要一起？”]], {
         Choice("kunkun_together_use", "和昆坤一起打药", "“那以后别骗我。”你们一起去了阿若那里。", 12, {
             blockedByActiveBuffCategory = "drug",
             blockedText = "当前已有药物作用，不能重复使用",
@@ -314,7 +496,8 @@ local Events = {
         } }),
         Choice("kunkun_together_levi", "加入，成为莱维", "你提到那个深蹲一百八的人。昆坤：“出去。”", 1),
     }, { type = "DEEP", priority = 120,
-        conditions = { minTrust = 65, requiredEvents = { "kunkun_relationship_route" } } }),
+        conditions = { minTrust = 65, requiredEvents = { "kunkun_relationship_route" },
+            requiredFlags = { drug_route_ready = true } } }),
 
     Event("kunkun_friend_emergency", "《紧急联系人》", [[昆坤把手机递给你：“填一下。”
 你发现他在修改紧急联系人，里面只有你。

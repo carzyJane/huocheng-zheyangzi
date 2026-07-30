@@ -78,7 +78,7 @@ local Events = {
         awarenessReveals = { jing_tai = "INTRODUCED" },
         conditions = {
             introCompleted = false,
-            requiredGlobalEvents = { "hao_departure" },
+            requiredGlobalEvents = { "hao_departure", "hao_jing_tai_reveal" },
             minMonthsSinceGlobalEvent = { eventId = "hao_departure", months = 2 },
         },
     }),

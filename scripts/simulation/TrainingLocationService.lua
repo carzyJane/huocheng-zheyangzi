@@ -307,6 +307,22 @@ function TrainingLocationService.GetNormalEvent(state, locationId)
             }
         end
     end
+    if locationId == "cycling_route" then
+        local biYiState = NpcRelationshipService.EnsureState(state, "bi_yi")
+        if biYiState and biYiState.revealedFlags
+            and biYiState.revealedFlags.parallel_cycling == true then
+            for _, choice in ipairs(event.choices or {}) do
+                for _, effect in ipairs(choice.effects or {}) do
+                    if effect.type == "STATE_DELTA"
+                        and effect.target == "liveState.stress" and effect.delta < 0 then
+                        effect.delta = effect.delta - 2
+                    end
+                end
+                choice.direction = (choice.direction or "") .. " / 并排效果"
+            end
+            event.body = event.body .. " 有人愿意把速度调到与你并排，路线因此少了一点考核感。"
+        end
+    end
     return event
 end
 

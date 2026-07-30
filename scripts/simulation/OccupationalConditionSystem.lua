@@ -185,7 +185,8 @@ function OccupationalConditionSystem.AddAggravation(state, ledger, amount, sourc
     if amount == 0 then return false end
     local ownsNeckPillow = state.economy
         and state.economy.ownedItems
-        and state.economy.ownedItems.ergonomic_neck_pillow == true
+        and (state.economy.ownedItems.ergonomic_pillow == true
+            or state.economy.ownedItems.ergonomic_neck_pillow == true)
     local isOfficeWorker = (condition.sourceOccupation or condition.occupation) == "office_worker"
     local absoluteMonth = state.time and state.time.absoluteMonth or 1
     if ownsNeckPillow and isOfficeWorker and absoluteMonth % 3 == 0
