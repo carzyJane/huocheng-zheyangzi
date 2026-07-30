@@ -49,6 +49,10 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         ZhouKaidanService.CloseRomance(state, ledger, effect.mode)
     elseif effect.type == "SET_RELATIONSHIP_RESULT" then
         NpcRelationshipService.ResolveRelationshipResult(state, effect.npcId, effect.value)
+    elseif effect.type == "QUEUE_NPC_EVENT" then
+        if effect.npcId and effect.eventId then
+            NpcRelationshipService.QueuePendingEvent(state, effect.npcId, effect.eventId)
+        end
     elseif effect.type == "SET_NPC_STATE" then
         NpcRelationshipService.SetCurrentState(state, effect.npcId, effect.value)
     elseif effect.type == "SET_NPC_STATE_BY_RELATIONSHIP" then

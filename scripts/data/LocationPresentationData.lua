@@ -2,7 +2,9 @@ local NpcPresentationData = require("data.NpcPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingLocationEventData = require("data.TrainingLocationEventData")
 local PixelIconData = require("data.PixelIconData")
 
 local LocationPresentationData = {}
@@ -11,49 +13,49 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "climbing_gym", title = "攀岩馆", icon = "╱", iconPath = PixelIconData.climbingGym,
         traits = { "上肢", "技巧", "社交" },
-        npcPoolIds = { "bi_yi", "climbing_unknown_01", "climbing_unknown_02", "climbing_unknown_03" },
+        npcPoolIds = { "bi_yi" },
         unlockCondition = "完成一次攀岩邀请",
     },
     {
         id = "tennis_court", title = "网球场", icon = "○", iconPath = PixelIconData.tennisCourt,
         traits = { "耐力", "反应", "社交" },
-        npcPoolIds = { "lu_si", "hao_tiantian", "tennis_unknown_01", "tennis_unknown_02" },
+        npcPoolIds = { "lu_si", "hao_tiantian" },
         unlockCondition = "认识会带你打球的人",
     },
     {
         id = "cycling_route", title = "骑行道", icon = "◇", iconPath = PixelIconData.bicycle,
         traits = { "耐力", "放空", "晒太阳" },
-        npcPoolIds = { "bi_yi", "cycling_unknown_01", "cycling_unknown_02" },
+        npcPoolIds = { "bi_yi" },
         unlockCondition = "接受毕仪的骑行邀请",
     },
     {
         id = "swimming_pool", title = "游泳馆", icon = "≈", iconPath = PixelIconData.swimmingPool,
         traits = { "耐力", "恢复", "潮湿" },
-        npcPoolIds = { "swim_unknown_01", "swim_unknown_02" },
+        npcPoolIds = {},
         unlockCondition = "触发一次低冲击训练建议",
     },
     {
         id = "crossfit_box", title = "CrossFit Box", icon = "×",
         traits = { "爆发", "混合体能", "集体受苦" },
-        npcPoolIds = { "crossfit_unknown_01", "crossfit_unknown_02", "crossfit_unknown_03" },
+        npcPoolIds = {},
         unlockCondition = "完成功能性训练体验",
     },
     {
         id = "hyrox_point", title = "Hyrox 训练点", icon = "↔",
         traits = { "耐力", "力量", "不停折返" },
-        npcPoolIds = { "hyrox_unknown_01", "hyrox_unknown_02" },
+        npcPoolIds = { "jing_tai" },
         unlockCondition = "接受静态的神秘运动邀请",
     },
     {
         id = "rehab_room", title = "康复训练室", icon = "＋", iconPath = PixelIconData.hospital,
         traits = { "恢复", "动作", "重新做人" },
-        npcPoolIds = { "rehab_unknown_01", "rehab_unknown_02" },
+        npcPoolIds = {},
         unlockCondition = "完成身体异常诊断",
     },
     {
         id = "hiking_route", title = "徒步路线", icon = "⌃", iconPath = PixelIconData.tree,
         traits = { "耐力", "爬坡", "暂时离线" },
-        npcPoolIds = { "hiking_unknown_01", "hiking_unknown_02" },
+        npcPoolIds = {},
         unlockCondition = "在户外发现一条可以继续走的路",
     },
 }
@@ -84,7 +86,17 @@ local function NpcIdsFromPool(definition)
     return result
 end
 
+local function HasTrainingLocationContent(locationId, npcId)
+    local normalEvent = TrainingLocationEventData.NormalEvents[locationId]
+    if normalEvent and normalEvent.npcBonus
+        and normalEvent.npcBonus.npcId == npcId then
+        return true
+    end
+    return NpcEventService.HasConfiguredLocationContent(npcId, locationId)
+end
+
 function LocationPresentationData.ResolveNpc(state, npcId, featured)
+    if not NpcData.Get(npcId) then return nil end
     local relation = state.npcStates and state.npcStates[npcId]
         or state.npcRelations and state.npcRelations[npcId]
     local profile = NpcPresentationData.Get(state, npcId)
@@ -116,43 +128,46 @@ function LocationPresentationData.ResolveNpcPreviews(state, npcIds, featuredNpcI
     local featured = ToSet(featuredNpcIds)
     local result = {}
     for _, npcId in ipairs(npcIds or {}) do
-        table.insert(result, LocationPresentationData.ResolveNpc(state, npcId, featured[npcId]))
+        local preview = LocationPresentationData.ResolveNpc(state, npcId, featured[npcId])
+        if preview then table.insert(result, preview) end
     end
     return result
 end
 
 function LocationPresentationData.MonthlyNpcPreviews(state, location)
     local npcIds = location.monthlyNpcIds
-    local featured = location.monthlyFeaturedNpcIds
     local filtered = {}
     for _, npcId in ipairs(npcIds or {}) do
-        if not NpcData.Get(npcId)
-            or NpcEncounterService.CanAppear(state, npcId, location.trainingLocationId or "gym") then
+        if NpcData.Get(npcId)
+            and NpcEncounterService.CanAppear(state, npcId, location.trainingLocationId or "gym") then
             table.insert(filtered, npcId)
         end
     end
-    return LocationPresentationData.ResolveNpcPreviews(state, filtered, featured or {})
+    return LocationPresentationData.ResolveNpcPreviews(state, filtered)
 end
 
 function LocationPresentationData.ResolveTrainingLocations(state)
     NpcRelationshipService.EnsureAll(state)
     TrainingLocationService.Ensure(state)
-    local unavailable = ToSet(state.unavailableTrainingLocationIds)
     local ledger = state.currentLedger or {}
     local runtimeLocations = ledger.trainingLocationEvents or {}
     local handledLocations = ledger.trainingLocationHandledIds or {}
     local resolved = {}
     for _, definition in ipairs(LocationPresentationData.TrainingLocations) do
-        local npcPoolIds = NpcIdsFromPool(definition)
+        local npcPoolIds = {}
+        for _, npcId in ipairs(NpcIdsFromPool(definition)) do
+            if NpcData.Get(npcId)
+                and HasTrainingLocationContent(definition.id, npcId) then
+                table.insert(npcPoolIds, npcId)
+            end
+        end
         local runtime = runtimeLocations[definition.id]
         local locationState = TrainingLocationService.GetState(state, definition.id)
-        local isUnlocked = definition.defaultUnlocked
-            or (locationState and locationState.status == "UNLOCKED")
+        local isUnlocked = locationState and locationState.status == "UNLOCKED"
         local isConditionMet = locationState and locationState.status == "CONDITION_MET"
         local status = "locked"
         if isUnlocked then
             status = locationState and locationState.isNew and "new" or "available"
-            if unavailable[definition.id] then status = "unavailable" end
         elseif isConditionMet then
             status = "condition_met"
         end
@@ -163,7 +178,6 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             iconPath = definition.iconPath,
             traits = CopyList(definition.traits),
             npcPoolIds = npcPoolIds,
-            monthlyFeaturedNpcIds = CopyList(definition.monthlyFeaturedNpcIds),
             unlockCondition = definition.unlockCondition,
             conditionMet = isConditionMet == true,
             conditionMetAt = locationState and locationState.conditionMetAt,
@@ -175,7 +189,6 @@ function LocationPresentationData.ResolveTrainingLocations(state)
                 and "本月有事"
                 or runtime and runtime.currentStatus
                 or (status == "available" and "可前往" or nil),
-            expectedVisits = runtime and runtime.expectedVisits,
             trainingPlan = runtime and runtime.trainingPlan,
             event = runtime and runtime.event,
             npcIntroEvent = runtime and runtime.npcIntroEvent,
@@ -186,8 +199,7 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             handled = handledLocations[definition.id] == true,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(
                 state,
-                npcPoolIds,
-                definition.monthlyFeaturedNpcIds
+                npcPoolIds
             ),
         })
     end

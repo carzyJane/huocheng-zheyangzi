@@ -23,7 +23,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "climbing_gym_normal",
         title = "墙不会鼓励你",
         body = "墙面没有评价，也没有安慰。支点只负责留在那里，等你决定怎么上去。",
-        expectedVisits = "1～3 次",
         trainingPlan = "攀岩路线适应",
         npcBonus = { npcId = "bi_yi", choiceIds = {
             climbing_repeat_route = true, climbing_new_route = true,
@@ -52,7 +51,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "tennis_court_monthly_training",
         title = "风把球送回来",
         body = "球场有风，没有镜子。球每次越过球网，都要求你重新站好一次。",
-        expectedVisits = "1～3 次",
         trainingPlan = "球场适应训练",
         npcBonus = { npcId = "lu_si", choiceIds = { tennis_rally = true }, relation = 2 },
         choices = {
@@ -79,7 +77,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "cycling_route_normal",
         title = "路暂时没有尽头",
         body = "路向前延伸，暂时没有要求你证明抵达哪里才算有效。",
-        expectedVisits = "1～3 次",
         trainingPlan = "稳定骑行与路线适应",
         npcBonus = { npcId = "bi_yi", choiceIds = {
             cycling_steady_cadence = true, cycling_chase_rider = true,
@@ -108,7 +105,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "swimming_pool_normal",
         title = "泳道缓慢向前",
         body = "水把重量暂时接过去。你仍然需要向前，但不必每一步都和地面谈判。",
-        expectedVisits = "1～3 次",
         trainingPlan = "低冲击耐力与恢复",
         choices = {
             Choice("swim_slow", "连续慢游", "健康上升 / 耐力上升 / 压力下降",
@@ -131,7 +127,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "crossfit_box_normal",
         title = "白板今天也没有解释",
         body = "白板列出动作、次数和时间。它没有说明为什么所有人都同意这样受苦。",
-        expectedVisits = "1～3 次",
         trainingPlan = "功能性混合训练",
         choices = {
             Choice("crossfit_wod", "按标准完成 WOD", "健康上升 / 耐力上升 / 精力明显下降",
@@ -154,7 +149,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "hyrox_point_normal",
         title = "跑完以后还有东西",
         body = "你跑完一段，前面还有雪橇、负重和另一段跑步。项目对此没有歉意。",
-        expectedVisits = "1～3 次",
         trainingPlan = "跑步与负重循环",
         npcBonus = { npcId = "jing_tai", choiceIds = { hyrox_real_rest = true }, relation = 2 },
         choices = {
@@ -178,7 +172,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "rehab_room_normal",
         title = "动作小得不像训练",
         body = "这里的动作很小，没有人鼓掌。身体却比面对大重量时更认真。",
-        expectedVisits = "1～3 次",
         trainingPlan = "异常恢复与活动度训练",
         choices = {
             Choice("rehab_complete", "完成康复动作", "健康明显上升 / 异常恢复加快",
@@ -202,7 +195,6 @@ TrainingLocationEventData.NormalEvents = {
         id = "hiking_route_normal",
         title = "山没有月度计划",
         body = "山路没有 KPI，也没有提醒你本月还差多少米才算完成生活。",
-        expectedVisits = "1～3 次",
         trainingPlan = "户外步行与爬坡",
         choices = {
             Choice("hiking_normal", "按照正常速度走", "健康上升 / 耐力上升 / 压力明显下降",

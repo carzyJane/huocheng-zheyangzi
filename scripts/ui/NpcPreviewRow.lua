@@ -72,9 +72,9 @@ local function PreviewButton(preview, compact, callbacks)
         backgroundColor = { 0, 0, 0, 0 },
         children = children,
     }
-    if not known then
+    if not known or callbacks.disabled == true then
         -- Unknown, seen-only, and heard-about NPCs are informational silhouettes.
-        -- They must not expose a profile route or even look interactive.
+        -- Disabled location previews must not expose a profile route either.
         return UI.Panel(containerProps)
     end
     containerProps.hoverBackgroundColor = Theme.surfaceRaised

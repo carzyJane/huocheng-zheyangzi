@@ -221,15 +221,41 @@ function StateConsistency.Run()
     local trainingLocations = LocationPresentationData.ResolveTrainingLocations(locationState)
     assert(#trainingLocations == 8,
         "the special-location catalog must exclude the main-screen gym")
+    local expectedLocationNpcIds = {
+        climbing_gym = { "bi_yi" },
+        tennis_court = { "lu_si", "hao_tiantian" },
+        cycling_route = { "bi_yi" },
+        swimming_pool = {},
+        crossfit_box = {},
+        hyrox_point = { "jing_tai" },
+        rehab_room = {},
+        hiking_route = {},
+    }
     for _, trainingLocation in ipairs(trainingLocations) do
         assert(trainingLocation.id ~= "gym",
             "the main-screen gym must never be duplicated in special locations")
+        local expectedNpcIds = expectedLocationNpcIds[trainingLocation.id]
+        assert(#trainingLocation.npcPoolIds == #expectedNpcIds,
+            "special locations must not manufacture unknown NPC counts")
+        local normalEvent = TrainingLocationEventData.NormalEvents[trainingLocation.id]
+        for index, npcId in ipairs(expectedNpcIds) do
+            assert(trainingLocation.npcPoolIds[index] == npcId
+                and NpcData.Get(npcId)
+                and (NpcEventService.HasConfiguredLocationContent(
+                    npcId, trainingLocation.id
+                ) or (normalEvent and normalEvent.npcBonus
+                    and normalEvent.npcBonus.npcId == npcId)),
+                "every displayed location NPC must have a profile and real location content")
+        end
+        assert(trainingLocation.expectedVisits == nil,
+            "special locations must not promise unsupported visit counts")
     end
     for _, locationId in ipairs(TrainingLocationService.LocationIds) do
         local normalEvent = TrainingLocationEventData.NormalEvents[locationId]
         assert(normalEvent and normalEvent.trigger == "LOCATION_VISIT"
             and normalEvent.locationId == locationId
             and normalEvent.eventType == "NORMAL"
+            and normalEvent.expectedVisits == nil
             and #(normalEvent.choices or {}) >= 3,
             "every special location must retain an actionable normal event")
     end
@@ -255,6 +281,14 @@ function StateConsistency.Run()
     }
     HealthLocationEngine.GenerateMonth(tennisState, tennisState.currentLedger)
     local tennisLocations = LocationPresentationData.ResolveTrainingLocations(tennisState)
+    local haoPreview = nil
+    for _, preview in ipairs(tennisLocations[2].npcPreviews or {}) do
+        if preview.npcId == "hao_tiantian" then haoPreview = preview break end
+    end
+    assert(#tennisLocations[2].npcPreviews == 2
+        and haoPreview and haoPreview.state ~= "known"
+        and haoPreview.name == nil and haoPreview.avatar == nil,
+        "a real unintroduced tennis NPC must remain one non-clickable question preview")
     assert(tennisLocations[2].event
         and tennisLocations[2].event.id == "tennis_court_monthly_training"
         and tennisLocations[2].event.trigger == "LOCATION_VISIT"
@@ -292,6 +326,25 @@ function StateConsistency.Run()
     assert(TrainingLocationService.MarkVisited(locationStatusState, "swimming_pool")
         and newSwimming.firstVisitedAt == 1,
         "a migrated unlocked location must persist its first visit even without a new badge")
+
+    local legacyLocationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyLocationState.trainingLocationStates = nil
+    legacyLocationState.unlockedTrainingLocations = { "tennis_court" }
+    legacyLocationState.newTrainingLocationIds = { "tennis_court" }
+    legacyLocationState.trainingLocationConditionsMet = { "swimming_pool" }
+    TrainingLocationService.Ensure(legacyLocationState)
+    assert(TrainingLocationService.GetState(legacyLocationState, "tennis_court").status
+            == "UNLOCKED"
+        and TrainingLocationService.GetState(legacyLocationState, "tennis_court").isNew
+        and TrainingLocationService.GetState(legacyLocationState, "swimming_pool").status
+            == "CONDITION_MET",
+        "legacy location arrays must migrate into the unified location-state map")
+    TrainingLocationService.MarkVisited(legacyLocationState, "tennis_court")
+    assert(#legacyLocationState.unlockedTrainingLocations == 1
+        and legacyLocationState.unlockedTrainingLocations[1] == "tennis_court"
+        and #legacyLocationState.newTrainingLocationIds == 0
+        and legacyLocationState.trainingLocationConditionsMet[1] == "swimming_pool",
+        "the compatibility mirrors must stay synchronized after unified-state changes")
 
     local conditionState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     conditionState.liveState.health = 40
@@ -383,14 +436,15 @@ function StateConsistency.Run()
         and rehabState.currentLedger.healthLocationHandledId == "TRAINING:rehab_room",
         "rehabilitation choices must shorten anomaly recovery and consume the action only on resolve")
     local trainingResult = HealthLocationEngine.ResolveTrainingLocation(
-        locationState, "gym", "planned_training"
+        locationState, "climbing_gym", "climbing_repeat_route"
     )
-    assert(trainingResult and locationState.currentLedger.trainingLocationHandledIds.gym)
-    assert(locationState.currentLedger.healthLocationHandledId == "TRAINING:gym",
-        "handling a gym event must consume the monthly health-scene action")
+    assert(trainingResult
+        and locationState.currentLedger.trainingLocationHandledIds.climbing_gym)
+    assert(locationState.currentLedger.healthLocationHandledId == "TRAINING:climbing_gym",
+        "handling a real special-location event must consume the monthly health-scene action")
     local locationResult = HealthLocationEngine.Resolve(locationState, "LOAD", "leave_to_sleep")
     assert(locationResult == nil,
-        "a health scene must not remain actionable after a gym event consumes the slot")
+        "a health scene must not remain actionable after a location event consumes the slot")
     assert(FindHealthLocation(locationState, "RECOVERY").locked,
         "all unselected monthly health scenes must lock immediately")
     assert(FindHealthLocation(locationState, "STREET_STALL").locked,
@@ -437,14 +491,15 @@ function StateConsistency.Run()
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 4, maximum = 7 },
     }
+    TrainingLocationService.Unlock(healthFirstState, "swimming_pool", "test")
     HealthLocationEngine.GenerateMonth(healthFirstState, healthFirstState.currentLedger)
     assert(HealthLocationEngine.Resolve(healthFirstState, "LOAD", "leave_to_sleep"))
     assert(HealthLocationEngine.ResolveTrainingLocation(
-        healthFirstState, "gym", "planned_training"
-    ) == nil, "a gym event must not provide a second active handling action")
+        healthFirstState, "swimming_pool", "swim_slow"
+    ) == nil, "a special-location event must not provide a second active handling action")
     assert(healthFirstState.currentLedger.healthLocationHandledId == "LOAD"
-        and not healthFirstState.currentLedger.trainingLocationHandledIds.gym,
-        "health scenes and gym events must share the single monthly handling slot")
+        and not healthFirstState.currentLedger.trainingLocationHandledIds.swimming_pool,
+        "health scenes and special locations must share the single monthly handling slot")
 
     local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",
@@ -1634,6 +1689,51 @@ function StateConsistency.Run()
         and not ZhouKaidanService.BlockReasonForChoice(zhouFreeState, zhouRoute.choices[1]),
         "three paid choices must unlock the Zhou Kaidan romance prerequisite without requiring 150 spend")
 
+    local zhouAcceptedState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    zhouAcceptedState.time.absoluteMonth = 18
+    zhouAcceptedState.time.month = 6
+    zhouAcceptedState.economy.balance = 500
+    NpcRelationshipService.CompleteIntroduction(zhouAcceptedState, "zhou_kai_dan")
+    NpcRelationshipService.SetTrust(zhouAcceptedState, "zhou_kai_dan", 70)
+    ZhouKaidanService.RecordSpend(zhouAcceptedState, 50, false)
+    ZhouKaidanService.RecordSpend(zhouAcceptedState, 50, false)
+    ZhouKaidanService.RecordSpend(zhouAcceptedState, 50, false)
+    local acceptedLedger = NewLedger()
+    assert(EffectExecutor.ApplyAll(
+        zhouRoute.choices[1].effects,
+        zhouAcceptedState,
+        acceptedLedger,
+        "test:zhou_relationship_route_accept"
+    ))
+    NpcEventService.ResolveEvent(
+        zhouAcceptedState,
+        zhouRoute,
+        zhouRoute.choices[1]
+    )
+    local zhouAcceptedRelation = NpcRelationshipService.GetState(
+        zhouAcceptedState, "zhou_kai_dan"
+    )
+    assert(zhouAcceptedRelation.relationshipResult == "LOVER"
+        and zhouAcceptedRelation.completedEvents.zhou_relationship_route == true
+        and zhouAcceptedRelation.pendingEvents.zhou_last_sale == true
+        and NpcEventService.SelectSystemEvent(zhouAcceptedState).id == "zhou_last_sale",
+        "accepting Zhou Kaidan's confession must automatically queue the forced fraud ending")
+
+    local zhouLegacyLoverState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    zhouLegacyLoverState.time.absoluteMonth = 18
+    zhouLegacyLoverState.time.month = 6
+    NpcRelationshipService.CompleteIntroduction(zhouLegacyLoverState, "zhou_kai_dan")
+    local zhouLegacyRelation = NpcRelationshipService.GetState(
+        zhouLegacyLoverState, "zhou_kai_dan"
+    )
+    zhouLegacyRelation.relationshipResult = "LOVER"
+    zhouLegacyRelation.relationshipStatus = "LOVER"
+    zhouLegacyRelation.completedEvents.zhou_relationship_route = true
+    NpcEventService.QueueDueEvents(zhouLegacyLoverState)
+    assert(zhouLegacyRelation.pendingEvents.zhou_last_sale == true
+        and NpcEventService.SelectSystemEvent(zhouLegacyLoverState).id == "zhou_last_sale",
+        "existing lover saves must recover a missing Zhou Kaidan forced ending queue")
+
     local zhouEndingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     NpcRelationshipService.CompleteIntroduction(zhouEndingState, "zhou_kai_dan")
     NpcRelationshipService.SetTrust(zhouEndingState, "zhou_kai_dan", 70)
@@ -1644,7 +1744,7 @@ function StateConsistency.Run()
     ZhouKaidanService.RecordSpend(zhouEndingState, 70, false)
     zhouEndingState.economy.balance = 80
     zhouEndingState.economy.totalSpent = 70
-    NpcRelationshipService.QueuePendingEvent(zhouEndingState, "zhou_kai_dan", "zhou_last_sale")
+    NpcEventService.QueueDueEvents(zhouEndingState)
     assert(NpcEventService.SelectSystemEvent(zhouEndingState).id == "zhou_last_sale",
         "the last-sale fraud reveal must outrank ordinary scheduled events")
     local refundLedger = NewLedger()
@@ -1920,6 +2020,12 @@ function StateConsistency.Run()
     ) and npcPartnerState.lifeBackground.partnerNpcId == "levi"
         and LifeBackgroundData.RelationshipLabel(npcPartnerState.lifeBackground) == "与莱维已婚",
         "marrying through a life event must preserve and name the current NPC partner")
+    npcPartnerState.lifeBackground.partnerName = nil
+    assert(LifeBackgroundData.RelationshipLabel(npcPartnerState.lifeBackground) == "与莱维已婚"
+        and LifeStatusMajorEventService.PersonalizeEvent(
+            npcPartnerState, LifeStatusMajorEventData.Get("MAR-M02")
+        ).eventBadge == "⌂ 莱维·婚姻",
+        "legacy NPC-partner saves must recover the missing partner name from the NPC archive")
     LifeBackgroundData.SetNpcPartner(npcPartnerState, "levi", "莱维")
     local personalizedMarriageEvent = LifeStatusMajorEventService.PersonalizeEvent(
         npcPartnerState,
@@ -2589,30 +2695,35 @@ function StateConsistency.Run()
     assert(totalLevelsAfter == totalLevelsBefore - 1,
         "a hospital visit with multiple anomalies must reduce exactly one random level")
 
-    local zeroEnergyGymState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    zeroEnergyGymState.liveState.energy = 0
-    zeroEnergyGymState.currentLedger = {
+    local zeroEnergyTrainingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    zeroEnergyTrainingState.liveState.energy = 0
+    zeroEnergyTrainingState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
     }
-    HealthLocationEngine.GenerateMonth(zeroEnergyGymState, zeroEnergyGymState.currentLedger)
-    local zeroEnergyHealthBefore = zeroEnergyGymState.liveState.health
-    HealthLocationEngine.ResolveTrainingLocation(zeroEnergyGymState, "gym", "planned_training")
-    assert(zeroEnergyGymState.activeIllness
-        and zeroEnergyGymState.activeIllness.id == "zero_energy_illness",
-        "entering the gym at zero energy must always create an illness")
-    assert(zeroEnergyGymState.currentLedger.illnessTriggered == true)
-    assert(MonthlyScene.ResolveCharacterState(zeroEnergyGymState) == "sick")
-    local healthAfterFirstIllness = zeroEnergyGymState.liveState.health
+    TrainingLocationService.Unlock(zeroEnergyTrainingState, "crossfit_box", "test")
+    HealthLocationEngine.GenerateMonth(
+        zeroEnergyTrainingState, zeroEnergyTrainingState.currentLedger
+    )
+    local zeroEnergyHealthBefore = zeroEnergyTrainingState.liveState.health
+    HealthLocationEngine.ResolveTrainingLocation(
+        zeroEnergyTrainingState, "crossfit_box", "crossfit_wod"
+    )
+    assert(zeroEnergyTrainingState.activeIllness
+        and zeroEnergyTrainingState.activeIllness.id == "zero_energy_illness",
+        "handling a real training-location event at zero energy must create an illness")
+    assert(zeroEnergyTrainingState.currentLedger.illnessTriggered == true)
+    assert(MonthlyScene.ResolveCharacterState(zeroEnergyTrainingState) == "sick")
+    local healthAfterFirstIllness = zeroEnergyTrainingState.liveState.health
     UnifiedState.ApplyIllness(
-        zeroEnergyGymState,
-        zeroEnergyGymState.currentLedger,
+        zeroEnergyTrainingState,
+        zeroEnergyTrainingState.currentLedger,
         "month_training:zero_energy"
     )
-    assert(zeroEnergyGymState.liveState.health == healthAfterFirstIllness,
+    assert(zeroEnergyTrainingState.liveState.health == healthAfterFirstIllness,
         "the same zero-energy training month must not charge illness damage twice")
     assert(healthAfterFirstIllness < zeroEnergyHealthBefore + 6,
-        "zero-energy gym attendance must leave a real health cost")
+        "zero-energy location activity must leave a real health cost")
 
     local illnessHospitalState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     illnessHospitalState.economy.balance = 500

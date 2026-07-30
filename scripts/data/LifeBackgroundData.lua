@@ -1,3 +1,5 @@
+local NpcData = require("data.NpcData")
+
 local LifeBackgroundData = {}
 
 LifeBackgroundData.Relationships = {
@@ -30,6 +32,15 @@ local function FindLabel(options, value)
         if option.value == value then return option.label end
     end
     return "未登记"
+end
+
+function LifeBackgroundData.PartnerName(background)
+    if not background or background.partnerType ~= "npc" then return nil end
+    if background.partnerName and background.partnerName ~= "" then
+        return background.partnerName
+    end
+    local npc = background.partnerNpcId and NpcData.Get(background.partnerNpcId) or nil
+    return npc and npc.name or nil
 end
 
 function LifeBackgroundData.Copy(background)
@@ -77,6 +88,10 @@ end
 
 function LifeBackgroundData.Normalize(background, identityId, specializationId)
     local normalized = LifeBackgroundData.Copy(background)
+    if normalized and normalized.partnerType == "npc"
+        and normalized.partnerNpcId and not normalized.partnerName then
+        normalized.partnerName = LifeBackgroundData.PartnerName(normalized)
+    end
     if normalized and IsHighSchoolStudent(specializationId) then
         if normalized.relationship == "married" or normalized.relationship == "divorced" then
             normalized.relationship = "single"
@@ -121,12 +136,13 @@ end
 
 function LifeBackgroundData.RelationshipLabel(background)
     if not background then return "未登记" end
+    local partnerName = LifeBackgroundData.PartnerName(background)
     if (background.relationship == "dating" or background.relationship == "married")
         and background.partnerType == "npc"
-        and background.partnerName then
+        and partnerName then
         return background.relationship == "married"
-            and ("与" .. background.partnerName .. "已婚")
-            or ("与" .. background.partnerName .. "恋爱中")
+            and ("与" .. partnerName .. "已婚")
+            or ("与" .. partnerName .. "恋爱中")
     end
     return FindLabel(LifeBackgroundData.Relationships, background.relationship)
 end

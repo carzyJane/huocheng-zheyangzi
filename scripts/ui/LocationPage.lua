@@ -272,9 +272,6 @@ function LocationPage.Build(state, callbacks)
         trainingModal:SetTitle(location.title)
         trainingContent:ClearChildren()
         local summaryParts = {}
-        if location.expectedVisits then
-            table.insert(summaryParts, "预计到店 " .. location.expectedVisits)
-        end
         if location.trainingPlan then table.insert(summaryParts, location.trainingPlan) end
         if location.currentStatus then table.insert(summaryParts, location.currentStatus) end
         if #summaryParts == 0 then
@@ -429,13 +426,15 @@ function LocationPage.Build(state, callbacks)
                 "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
                 { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
             ))
-            trainingContent:AddChild(NpcPreviewRow.Build {
-                label = "可能遇见：",
-                previews = location.npcPreviews,
-                maxVisible = 3,
-                onOpenNpc = OpenNpcFromLocation,
-                onUnknownNpc = OnUnknownNpc,
-            })
+            if #(location.npcPreviews or {}) > 0 then
+                trainingContent:AddChild(NpcPreviewRow.Build {
+                    label = "可能遇见：",
+                    previews = location.npcPreviews,
+                    maxVisible = 3,
+                    onOpenNpc = OpenNpcFromLocation,
+                    onUnknownNpc = OnUnknownNpc,
+                })
+            end
         end
         trainingScrollView:ScrollToTop()
         trainingModal:Open()
@@ -562,8 +561,7 @@ function LocationPage.Build(state, callbacks)
                 actionText = actionText,
                 specialNpcPreviews = LocationPresentationData.ResolveNpcPreviews(
                     state,
-                    cardLocation.specialNpcIds or {},
-                    cardLocation.monthlyFeaturedNpcIds or {}
+                    cardLocation.specialNpcIds or {}
                 ),
                 onOpen = function() OpenLocation(cardLocation) end,
                 onUnavailable = onUnavailable,
@@ -597,9 +595,6 @@ function LocationPage.Build(state, callbacks)
             end
         end,
         onOpenLocation = OpenTrainingLocation,
-        onUnavailable = function()
-            ShowNotice("这个场地已经解锁，但本月暂不可前往。身体和日程正在互相甩锅。", "暂不可前往")
-        end,
         onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })

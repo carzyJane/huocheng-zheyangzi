@@ -58,14 +58,14 @@ end
 function LifeStatusMajorEventService.PersonalizeEvent(state, event)
     if not event or event.dimension ~= "relationship" then return event end
     local background = state.lifeBackground or {}
+    local partnerName = LifeBackgroundData.PartnerName(background)
     if background.partnerType ~= "npc" or not background.partnerNpcId
-        or not background.partnerName
+        or not partnerName
         or (background.relationship ~= "dating" and background.relationship ~= "married") then
         return event
     end
     local copy = {}
     for key, value in pairs(event) do copy[key] = value end
-    local partnerName = background.partnerName
     copy.title = PersonalizePartnerText(event.title, partnerName)
     copy.body = PersonalizePartnerText(event.body, partnerName)
     copy.eventBadge = "⌂ " .. partnerName

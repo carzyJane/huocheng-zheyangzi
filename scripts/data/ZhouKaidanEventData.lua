@@ -272,6 +272,7 @@ local Events = {
                 { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 70 },
                 { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "LOVER" },
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "romance_confession_accepted", value = true },
+                { type = "QUEUE_NPC_EVENT", npcId = NPC_ID, eventId = "zhou_last_sale" },
                 { type = "SET_NPC_STATE", npcId = NPC_ID, value = "刚刚成为恋人。下一张合同正在等待被看见。" },
             },
         }),

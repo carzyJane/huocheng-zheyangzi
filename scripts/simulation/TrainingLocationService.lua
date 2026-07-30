@@ -89,6 +89,8 @@ function TrainingLocationService.Ensure(state)
         state.trainingLocationProgress.outdoorActivities or 0
     state.trainingLocationProgress.lowImpactRecommended =
         state.trainingLocationProgress.lowImpactRecommended == true
+    -- Deprecated compatibility mirrors are read only while migrating an old save.
+    -- All current gameplay reads trainingLocationStates after this point.
     local legacyUnlocked = ToSet(state.unlockedTrainingLocations)
     local legacyNew = ToSet(state.newTrainingLocationIds)
     local legacyConditionMet = ToSet(state.trainingLocationConditionsMet)
@@ -113,11 +115,11 @@ function TrainingLocationService.Ensure(state)
         locationState.isNew = locationState.isNew == true
     end
     state.trainingLocationStateVersion = 1
-    TrainingLocationService.SyncLegacy(state)
+    TrainingLocationService.SyncLegacyTrainingLocationFields(state)
     return state.trainingLocationStates
 end
 
-function TrainingLocationService.SyncLegacy(state)
+function TrainingLocationService.SyncLegacyTrainingLocationFields(state)
     local unlocked, newlyUnlocked, conditionMet = {}, {}, {}
     for _, locationId in ipairs(TrainingLocationService.LocationIds) do
         local locationState = state.trainingLocationStates
@@ -131,6 +133,9 @@ function TrainingLocationService.SyncLegacy(state)
             end
         end
     end
+    -- Deprecated compatibility mirror.
+    -- Do not use as the primary source of truth.
+    -- Keep synchronized for old save migration.
     state.unlockedTrainingLocations = unlocked
     state.newTrainingLocationIds = newlyUnlocked
     state.trainingLocationConditionsMet = conditionMet
@@ -154,7 +159,7 @@ function TrainingLocationService.MarkConditionMet(state, locationId, sourceEvent
     locationState.conditionMetAt = CurrentMonth(state)
     locationState.conditionSourceEventId = sourceEventId
     locationState.isNew = false
-    TrainingLocationService.SyncLegacy(state)
+    TrainingLocationService.SyncLegacyTrainingLocationFields(state)
     print("[TrainingLocationService] condition met: " .. locationId)
     return true
 end
@@ -170,7 +175,7 @@ function TrainingLocationService.Unlock(state, locationId, sourceEventId)
     locationState.unlockSourceEventId = sourceEventId
     locationState.isNew = true
     locationState.nextUnlockPromptMonth = nil
-    TrainingLocationService.SyncLegacy(state)
+    TrainingLocationService.SyncLegacyTrainingLocationFields(state)
     print("[TrainingLocationService] unlocked: " .. locationId)
     return true
 end
@@ -182,7 +187,7 @@ function TrainingLocationService.MarkVisited(state, locationId)
     local wasNew = locationState.isNew == true
     locationState.firstVisitedAt = locationState.firstVisitedAt or CurrentMonth(state)
     locationState.isNew = false
-    TrainingLocationService.SyncLegacy(state)
+    TrainingLocationService.SyncLegacyTrainingLocationFields(state)
     return firstVisit or wasNew
 end
 
@@ -285,7 +290,6 @@ function TrainingLocationService.GetNormalEvent(state, locationId)
     local bonus = event.npcBonus
     if bonus and NpcRelationshipService.IsIntroduced(state, bonus.npcId)
         and NpcEncounterService.CanUseNormalInteraction(state, bonus.npcId, locationId) then
-        event.presentNpcId = bonus.npcId
         for _, choice in ipairs(event.choices or {}) do
             if bonus.choiceIds[choice.id] then
                 table.insert(choice.effects, {
@@ -337,5 +341,9 @@ end
 TrainingLocationService.markLocationConditionMet = TrainingLocationService.MarkConditionMet
 TrainingLocationService.unlockTrainingLocation = TrainingLocationService.Unlock
 TrainingLocationService.markTrainingLocationVisited = TrainingLocationService.MarkVisited
+TrainingLocationService.SyncLegacy =
+    TrainingLocationService.SyncLegacyTrainingLocationFields
+TrainingLocationService.syncLegacyTrainingLocationFields =
+    TrainingLocationService.SyncLegacyTrainingLocationFields
 
 return TrainingLocationService

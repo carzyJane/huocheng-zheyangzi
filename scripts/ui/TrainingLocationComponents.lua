@@ -14,12 +14,12 @@ local function Label(text, props)
 end
 
 local function StatusLabel(location)
-    if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
-    if location.status == "unavailable" then return "暂不可去", Theme.disabled, Theme.surfaceMuted end
     if location.status == "condition_met" or location.conditionMet then
         return "条件已满足", Theme.accentDark, Theme.accentSoft
     end
     if location.status == "locked" then return "未解锁", Theme.disabled, Theme.surfaceMuted end
+    if location.actionSpent then return "本月0次", Theme.disabled, Theme.surfaceMuted end
+    if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
     if location.currentStatus then
         local warning = location.currentStatus == "精力不足"
             or location.currentStatus == "训练受限"
@@ -34,7 +34,8 @@ end
 local function BaseTrainingLocationCard(props)
     local location = props.location
     local locked = props.locked == true or location.status == "condition_met"
-    local unavailable = location.status == "unavailable"
+    local actionSpent = not locked and location.actionSpent == true
+    local inactive = locked or actionSpent
     local handled = location.handled == true
     local statusText, statusColor, statusBackground = StatusLabel(location)
     local headerChildren = {
@@ -45,14 +46,14 @@ local function BaseTrainingLocationCard(props)
             justifyContent = "center",
             alignItems = "center",
             backgroundColor = location.iconPath and Theme.backgroundSecondary
-                or (locked and Theme.surfaceMuted or Theme.header),
+                or (inactive and Theme.surfaceMuted or Theme.header),
             borderWidth = location.iconPath and 1 or 0,
             borderColor = Theme.line,
             borderRadius = 2,
             children = {
                 location.iconPath and PixelIcon.Build(location.iconPath, 20) or Label(location.icon or "◇", {
                     fontSize = 13, fontWeight = "bold",
-                    fontColor = locked and Theme.disabled or Theme.textOnDark,
+                    fontColor = inactive and Theme.disabled or Theme.textOnDark,
                 }),
             },
         },
@@ -61,7 +62,7 @@ local function BaseTrainingLocationCard(props)
             minWidth = 0,
             fontSize = 13,
             fontWeight = "bold",
-            fontColor = locked and Theme.muted or Theme.text,
+            fontColor = inactive and Theme.muted or Theme.text,
             maxLines = 1,
         }),
     }
@@ -82,11 +83,6 @@ local function BaseTrainingLocationCard(props)
         and ("条件：" .. (location.unlockCondition or "等待后续事件"))
         or table.concat(location.traits or {}, " / ")
     local detailChildren = {}
-    if not locked and location.expectedVisits then
-        table.insert(detailChildren, Label("预计到店　" .. location.expectedVisits, {
-            fontSize = 9, fontColor = Theme.text,
-        }))
-    end
     if not locked and location.trainingPlan then
         table.insert(detailChildren, Label("当前计划　" .. location.trainingPlan, {
             fontSize = 9,
@@ -104,6 +100,33 @@ local function BaseTrainingLocationCard(props)
             maxLines = 2,
         }))
     end
+    local cardChildren = {
+        UI.Panel {
+            width = "100%",
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 6,
+            children = headerChildren,
+        },
+        UI.Panel { width = "100%", gap = 3, children = detailChildren },
+    }
+    if #(location.npcPreviews or {}) > 0 then
+        table.insert(cardChildren, NpcPreviewRow.Build {
+            label = "可能遇见：",
+            previews = location.npcPreviews,
+            maxVisible = 3,
+            compact = true,
+            onOpenNpc = props.onOpenNpc,
+            onUnknownNpc = props.onUnknownNpc,
+            disabled = inactive,
+        })
+    end
+    table.insert(cardChildren, Label(locked and ""
+        or (actionSpent and "本月次数已用完" or "进入  →"), {
+        fontSize = 9,
+        textAlign = "right",
+        fontColor = inactive and Theme.disabled or Theme.lineStrong,
+    }))
     return UI.Button {
         width = props.featured and "100%" or nil,
         height = props.featured and 168 or 148,
@@ -111,40 +134,17 @@ local function BaseTrainingLocationCard(props)
         paddingVertical = 9,
         gap = 7,
         borderWidth = 1,
-        borderColor = (locked or unavailable) and Theme.line or Theme.lineStrong,
+        borderColor = inactive and Theme.line or Theme.lineStrong,
         borderRadius = 3,
-        backgroundColor = locked and Theme.backgroundSecondary or (unavailable and Theme.surfaceMuted or Theme.surface),
-        hoverBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceRaised,
-        pressedBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceMuted,
-        disabledBackgroundColor = locked and Theme.backgroundSecondary or Theme.surface,
-        disabled = locked,
-        opacity = locked and 0.62 or (unavailable and 0.78 or (handled and 0.82 or 1)),
-        onClick = locked and nil or (unavailable and props.onUnavailable or props.onOpen),
-        children = {
-            UI.Panel {
-                width = "100%",
-                flexDirection = "row",
-                alignItems = "center",
-                gap = 6,
-                children = headerChildren,
-            },
-            UI.Panel { width = "100%", gap = 3, children = detailChildren },
-            NpcPreviewRow.Build {
-                label = "可能遇见：",
-                previews = location.npcPreviews,
-                maxVisible = 3,
-                compact = true,
-                onOpenNpc = props.onOpenNpc,
-                onUnknownNpc = props.onUnknownNpc,
-            },
-            Label(locked and "" or (handled and "仅查看  →"
-                or (unavailable and "暂不可前往"
-                    or (location.actionSpent and "仅查看  →" or "进入  →"))), {
-                fontSize = 9,
-                textAlign = "right",
-                fontColor = (locked or handled) and Theme.disabled or Theme.lineStrong,
-            }),
-        },
+        backgroundColor = locked and Theme.backgroundSecondary
+            or (actionSpent and Theme.surfaceMuted or Theme.surface),
+        hoverBackgroundColor = inactive and Theme.surfaceMuted or Theme.surfaceRaised,
+        pressedBackgroundColor = inactive and Theme.surfaceMuted or Theme.backgroundSecondary,
+        disabledBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceMuted,
+        disabled = inactive,
+        opacity = locked and 0.62 or (actionSpent and 0.56 or (handled and 0.82 or 1)),
+        onClick = inactive and nil or props.onOpen,
+        children = cardChildren,
     }
 end
 
@@ -167,7 +167,6 @@ local function BuildGrid(locations, cardBuilder, props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
-            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
             featured = false,
@@ -209,7 +208,6 @@ function TrainingLocationComponents.TrainingLocationSection(props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
-            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
         })
@@ -242,7 +240,6 @@ function TrainingLocationComponents.LockedLocationSection(props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
-            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
             featured = false,

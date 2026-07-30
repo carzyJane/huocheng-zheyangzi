@@ -35,7 +35,6 @@ return {
     clock = STREAMLINE .. "Interface-Essential-Clock--Streamline-Pixel.png",
     clip = STREAMLINE .. "Interface-Essential-Clip-2--Streamline-Pixel.png",
     gym = GENERATED .. "gym.png",
-    strengthGym = GENERATED .. "strength-gym.png",
     climbingGym = GENERATED .. "climbing-gym.png",
     swimmingPool = GENERATED .. "swimming-pool.png",
     tennisCourt = GENERATED .. "tennis-court.png",

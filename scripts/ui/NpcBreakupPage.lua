@@ -34,6 +34,9 @@ function NpcBreakupPage.BuildRelationshipRow(value, onRequest)
                 gap = 7,
                 children = {
                     Label(value, {
+                        width = 0,
+                        flexGrow = 1,
+                        flexBasis = 0,
                         flexShrink = 1,
                         minWidth = 0,
                         fontSize = 11,

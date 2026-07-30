@@ -472,6 +472,22 @@ function NpcEventService.Get(eventId)
     return EVENTS_BY_ID[eventId]
 end
 
+local function IndexHasNpc(index, locationId, npcId)
+    for _, event in ipairs(index[locationId] or {}) do
+        for _, eventNpcId in ipairs(event.npcIds or {}) do
+            if eventNpcId == npcId then return true end
+        end
+    end
+    return false
+end
+
+function NpcEventService.HasConfiguredLocationContent(npcId, locationId)
+    return IndexHasNpc(INTRO_EVENTS_BY_LOCATION, locationId, npcId)
+        or IndexHasNpc(LOCATION_VISIT_STORY_BY_LOCATION, locationId, npcId)
+        or IndexHasNpc(LOCATION_VISIT_REPEAT_BY_LOCATION, locationId, npcId)
+        or IndexHasNpc(FORMER_LOVER_EVENTS_BY_LOCATION, locationId, npcId)
+end
+
 function NpcEventService.EventUsesMajorSlot(event)
     return UsesMajorSlotDefinition(event)
 end
@@ -485,7 +501,12 @@ function NpcEventService.QueueDueEvents(state)
         local preferred = event.preferredMonth or earliest
         local expire = event.expireMonth or preferred
         local withinFreshWindow = now <= expire
-        local due = now >= earliest and (event.canDefer or now == preferred)
+        -- System-triggered events become due when their state conditions are met.
+        -- `canDefer = false` means the player cannot postpone the event; it must
+        -- not restrict the event to its default preferred month. Otherwise a
+        -- forced follow-up unlocked later in the game can never enter the queue.
+        local due = now >= earliest
+            and (event.systemTriggered == true or event.canDefer or now == preferred)
         if NpcEventService.EventUsesMajorSlot(event)
             and not IsCompleted(state, event) and (alreadyPending or (due and withinFreshWindow))
             and ConditionsMet(state, event) then
@@ -667,6 +688,7 @@ NpcEventService.selectMonthlyEvent = NpcEventService.SelectMonthlyEvent
 NpcEventService.selectFormerLoverEvent = NpcEventService.SelectFormerLoverEvent
 NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
 NpcEventService.selectIntroEvent = NpcEventService.SelectIntroEvent
+NpcEventService.hasConfiguredLocationContent = NpcEventService.HasConfiguredLocationContent
 NpcEventService.selectSystemEvent = NpcEventService.SelectSystemEvent
 NpcEventService.resolveEvent = NpcEventService.ResolveEvent
 

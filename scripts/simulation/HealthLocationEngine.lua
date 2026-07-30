@@ -1,6 +1,5 @@
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
-local Definitions = require("data.Definitions")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local NpcData = require("data.NpcData")
@@ -45,8 +44,6 @@ local function EnsureSpecialTrainingLocationEvents(state, ledger)
             ledger.trainingLocationEvents[locationId] = {
                 id = locationId,
                 trainingLocationId = locationId,
-                expectedVisits = (normalEvent and normalEvent.expectedVisits)
-                    or (selectedEvent and selectedEvent.expectedVisits),
                 trainingPlan = (normalEvent and normalEvent.trainingPlan)
                     or (selectedEvent and selectedEvent.trainingPlan),
                 currentStatus = isNpcEvent and "本月有事" or "本月可训练",
@@ -156,80 +153,6 @@ local function LoadLocation(state, live)
             effects = { { type = "STATE_DELTA", target = "liveState.stress", delta = 2 } },
         },
     }
-end
-
-local function ActivityLocation(state, ledger, live, anomaly)
-    local preview = ledger.trainingPreview or { minimum = 0, maximum = 0 }
-    local hasAnomaly = anomaly ~= nil
-    local trainingStatus = hasAnomaly and "训练受限"
-        or (live.energy < 35 and "精力不足"
-            or (live.stress > 78 and "训练过量" or "计划执行中"))
-    local activityDescription
-    local activityBody
-    if hasAnomaly then
-        activityDescription = string.format(
-            "预计到店 %d～%d 次。身体异常仍会参与本月训练。",
-            preview.minimum, preview.maximum
-        )
-    else
-        activityDescription = string.format(
-            "预计到店 %d～%d 次。训练计划仍在等待本人出现。",
-            preview.minimum, preview.maximum
-        )
-    end
-    activityBody = "器械都在原位。训练计划没有催你，但它显然记得今天。"
-    local location = {
-        id = "ACTIVITY", category = "ACTIVITY", name = "健身房",
-        trainingLocationId = "gym",
-        expectedVisits = string.format("%d～%d 次", preview.minimum, preview.maximum),
-        trainingPlan = Definitions.AnnualCommitmentLabels[
-            ledger.annualPlan and ledger.annualPlan.commitment
-        ] or "本月按现有计划训练",
-        currentStatus = trainingStatus,
-        monthlyNpcIds = {},
-        monthlyFeaturedNpcIds = {},
-        status = trainingStatus,
-        description = activityDescription,
-        signals = hasAnomaly and { "身体异常", "训练稳定" }
-            or (live.energy < 35 and { "精力不足", "训练稳定" } or { "训练稳定" }),
-        impacts = { "健康", "训练成长", "关系" },
-        event = {
-            title = "一次值得单独登记的训练",
-            body = activityBody,
-            choices = {
-                {
-                    id = "planned_training", text = "按计划完成训练", direction = "健康上升 / 精力下降 / 成长",
-                    conditionTags = {
-                        "UPPER_BACK", "SCAPULAR_STABILITY", "CORE_STABILITY",
-                        "GLUTE_STRENGTH", "KNEE_STABILITY", "FIXED_TRAINING_TIME",
-                    },
-                    conditionNature = "helpful",
-                    result = { "你完成了计划内训练。", "没有额外表演，训练仍然留下了可靠记录。" },
-                    effects = {
-                        { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
-                        { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
-                        { type = "STATE_DELTA", target = "playerStats.strength", delta = 1 },
-                    },
-                },
-                {
-                    id = "light_recovery", text = "改做轻量恢复", direction = "健康上升 / 精力恢复",
-                    conditionTags = {
-                        "NECK_MOBILITY", "LOW_IMPACT_CARDIO", "LOW_INTENSITY_RECOVERY",
-                        "HIP_MOBILITY", "WALKING",
-                    },
-                    conditionNature = "helpful",
-                    result = { "你把训练改成了轻量活动。", "今天没有突破，身体也没有提交新的反对材料。" },
-                    effects = {
-                        { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
-                        { type = "STATE_DELTA", target = "liveState.energy", delta = 1 },
-                        { type = "ADD_FACT", value = "CHOSE_REST" },
-                    },
-                },
-            },
-        },
-        auto = { text = "训练照常进行，但没有发生特别的突破。", effects = {} },
-    }
-    return location
 end
 
 local function EventHasLocation(event, locationId)
@@ -517,11 +440,9 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     end
     local live = UnifiedState.Ensure(state)
     local anomaly = FirstAnomaly(state)
-    local gymLocation = ActivityLocation(state, ledger, live, anomaly)
     local homeLocation = HomeLocation(live)
-    ledger.trainingLocationEvents = { gym = gymLocation }
+    ledger.trainingLocationEvents = {}
     EnsureSpecialTrainingLocationEvents(state, ledger)
-    ledger.promotedTrainingLocationIds = {}
     local healthLocations = { LoadLocation(state, live) }
     if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
     table.insert(healthLocations, HospitalLocation(state, anomaly))
@@ -531,9 +452,6 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     ledger.healthLocationsVersion = 8
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
-    if ledger.healthLocationHandledId == "ACTIVITY" then
-        ledger.trainingLocationHandledIds.gym = true
-    end
     if ledger.healthLocationHandledId then
         for _, location in ipairs(ledger.healthLocations) do
             local isHealthScene = location.id == "LOAD"
@@ -809,8 +727,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     if ledger.healthLocationHandledId then return nil end
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
-    if trainingLocationId ~= "gym"
-        and not TrainingLocationService.IsUnlocked(state, trainingLocationId) then return nil end
+    if not TrainingLocationService.IsUnlocked(state, trainingLocationId) then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
     if location and (location.npcLocationEvent or location.npcIntroEvent) then return nil end
     local choice = location and FindChoice(location, choiceId)
