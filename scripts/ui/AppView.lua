@@ -132,7 +132,58 @@ local function ParseInlineText(content)
     return tokens
 end
 
-local function WrapInlineTokens(tokens, maxChars)
+local inlineMeasureCache = {}
+local inlineMeasureCacheCount = 0
+local inlineMeasureFontVersion = -1
+
+local function MeasureInlineText(text, fontSize, fontWeight)
+    local fontVersion = UI.GetFontVersion()
+    if inlineMeasureFontVersion ~= fontVersion then
+        inlineMeasureCache = {}
+        inlineMeasureCacheCount = 0
+        inlineMeasureFontVersion = fontVersion
+    end
+    local cacheKey = table.concat({
+        tostring(fontSize), tostring(fontWeight or "normal"), text or "",
+    }, "\31")
+    local cached = inlineMeasureCache[cacheKey]
+    if cached then return cached end
+
+    local measured = UI.MeasureTextWidth(
+        text,
+        UI.Theme.FontSize(fontSize),
+        UI.Theme.FontFace(nil, fontWeight)
+    )
+    if not measured or measured <= 0 then
+        measured = (utf8.len(text or "") or #(text or ""))
+            * UI.Theme.FontSize(fontSize)
+    end
+    if inlineMeasureCacheCount >= 512 then
+        inlineMeasureCache = {}
+        inlineMeasureCacheCount = 0
+    end
+    inlineMeasureCache[cacheKey] = measured
+    inlineMeasureCacheCount = inlineMeasureCacheCount + 1
+    return measured
+end
+
+local INLINE_NO_LINE_START = {
+    ["，"] = true, ["。"] = true, ["！"] = true, ["？"] = true,
+    ["；"] = true, ["："] = true, ["、"] = true, ["…"] = true,
+    ["》"] = true, ["）"] = true, ["】"] = true, ["」"] = true,
+    ["』"] = true, ["”"] = true, ["’"] = true, ["〉"] = true,
+    [","] = true, ["."] = true, ["!"] = true, ["?"] = true,
+    [";"] = true, [":"] = true, [")"] = true, ["]"] = true,
+    ["}"] = true,
+}
+
+local INLINE_NO_LINE_END = {
+    ["《"] = true, ["（"] = true, ["【"] = true,
+    ["「"] = true, ["『"] = true, ["“"] = true, ["‘"] = true,
+    ["〈"] = true, ["("] = true, ["["] = true, ["{"] = true,
+}
+
+local function WrapInlineTokens(tokens, maxWidth, fontSize, fontWeight)
     local lines = { {} }
     local width = 0
     local function NewLine()
@@ -148,24 +199,67 @@ local function WrapInlineTokens(tokens, maxChars)
             table.insert(line, { kind = kind, text = value, url = url })
         end
     end
+
+    local units = {}
     for _, token in ipairs(tokens) do
         if token.kind == "break" then
-            NewLine()
+            table.insert(units, { kind = "break" })
         elseif token.kind == "link" then
-            local linkWidth = utf8.len(token.text) or #token.text
-            if width > 0 and width + linkWidth > maxChars then NewLine() end
-            AddSegment("link", token.text, token.url)
-            width = width + linkWidth
+            table.insert(units, {
+                kind = "link",
+                text = token.text,
+                url = token.url,
+                width = MeasureInlineText(token.text, fontSize, fontWeight),
+            })
         else
             for _, char in ipairs(Utf8Chars(token.text)) do
                 if char == "\n" then
-                    NewLine()
+                    table.insert(units, { kind = "break" })
                 else
-                    if width >= maxChars then NewLine() end
-                    AddSegment("text", char)
-                    width = width + 1
+                    table.insert(units, {
+                        kind = "text",
+                        text = char,
+                        width = MeasureInlineText(char, fontSize, fontWeight),
+                    })
                 end
             end
+        end
+    end
+
+    local function RequiredWidthFrom(index)
+        local unit = units[index]
+        local required = unit.width or 0
+        local cursor = index
+
+        -- Opening punctuation must stay with the following visible unit.
+        while INLINE_NO_LINE_END[units[cursor].text] do
+            local nextUnit = units[cursor + 1]
+            if not nextUnit or nextUnit.kind == "break" then break end
+            cursor = cursor + 1
+            required = required + (units[cursor].width or 0)
+        end
+
+        -- Closing punctuation must stay behind the preceding character/link.
+        while true do
+            local nextUnit = units[cursor + 1]
+            if not nextUnit or nextUnit.kind == "break"
+                or not INLINE_NO_LINE_START[nextUnit.text] then
+                break
+            end
+            cursor = cursor + 1
+            required = required + (units[cursor].width or 0)
+        end
+        return required
+    end
+
+    for index, unit in ipairs(units) do
+        if unit.kind == "break" then
+            NewLine()
+        else
+            local requiredWidth = RequiredWidthFrom(index)
+            if width > 0 and width + requiredWidth > maxWidth then NewLine() end
+            AddSegment(unit.kind, unit.text, unit.url)
+            width = width + (unit.width or 0)
         end
     end
     return lines
@@ -211,9 +305,15 @@ local function NpcLinkedText(text, props, callbacks)
         if not disableNpcLink and not linked:find("<link", 1, true) then
             linked = FirstNpcLinkedContent(linked, props.linkedNpcId)
         end
-        local maxChars = props.npcWrapChars or (fontSize <= 10 and 31 or (fontSize <= 12 and 25 or 21))
-        local lineHeight = math.ceil(fontSize * (props.lineHeight or 1.35))
-        local wrappedLines = WrapInlineTokens(ParseInlineText(linked), maxChars)
+        local viewportWidth = UI.GetWidth()
+        local availableWidth = math.max(120, math.min(360,
+            viewportWidth - (props.npcWrapInset or 72)))
+        local requestedWidth = props.npcWrapWidth
+        local maxWidth = math.max(120, math.min(availableWidth, requestedWidth or availableWidth) - 6)
+        local lineHeight = math.ceil(UI.Theme.FontSize(fontSize) * (props.lineHeight or 1.35))
+        local wrappedLines = WrapInlineTokens(
+            ParseInlineText(linked), maxWidth, fontSize, props.fontWeight
+        )
         panel:SetMinHeight(#wrappedLines * lineHeight + math.max(0, #wrappedLines - 1) * (props.lineGap or 1))
         for _, line in ipairs(wrappedLines) do
             local row = UI.Panel {
@@ -268,8 +368,8 @@ end
 
 local function FlowEventBody(text)
     local content = (text or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
-    content = content:gsub("\n%s*\n+", "<br><br>")
-    return content:gsub("\n", "")
+    content = content:gsub("[ \t]+\n", "\n"):gsub("[ \t]+$", "")
+    return content:gsub("^\n+", ""):gsub("\n+$", "")
 end
 
 local function Divider(color)
@@ -322,12 +422,16 @@ local function ResolveEventIcon(event)
 end
 
 local function ResolveNpcEventPortrait(state, event)
-    if event.category ~= "npc" then return nil end
+    if event.category ~= "npc" then return nil, nil, 0 end
     local npcId = event.eventNpcId or (event.npcIds and event.npcIds[1])
     local npc = npcId and NpcPresentationData.Get(state, npcId) or nil
     local portraits = npc and npc.eventPortraits or nil
-    if not portraits then return npc and npc.avatar or nil end
-    return (portraits.byEvent and portraits.byEvent[event.id]) or portraits.default or npc.avatar
+    if not npc then return nil, nil, 0 end
+    local image = not portraits and npc.avatar
+        or (portraits.byEvent and portraits.byEvent[event.id])
+        or portraits.default
+        or npc.avatar
+    return image, npc.eventPortraitSize or 58, npc.eventPortraitOffsetX or 0
 end
 
 local EVENT_SOURCE_TAGS = {
@@ -864,7 +968,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local submitButton = nil
     local rows = {}
     local rowRefs = {}
-    local eventPortrait = ResolveNpcEventPortrait(state, event)
+    local eventPortrait, eventPortraitSize, eventPortraitOffsetX = ResolveNpcEventPortrait(state, event)
+    local eventTextWidth = math.max(160, math.min(330, UI.GetWidth() - 132))
     local linkedNpcId = FirstEligibleEventNpcId(state, event)
     local linkedNpc = NpcLinkEntry(linkedNpcId)
     local titleUsesNpcLink = linkedNpc and event.title
@@ -1031,17 +1136,24 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     justifyContent = "center",
                     alignItems = "center",
                     backgroundColor = Theme.backgroundSecondary,
-                    backgroundImage = eventPortrait,
-                    backgroundFit = eventPortrait and "contain" or nil,
                     borderWidth = 1,
                     borderColor = Theme.line,
                     borderRadius = 0,
+                    overflow = "hidden",
                     cursor = linkedNpcId and "pointer" or "default",
                     onClick = linkedNpcId and function()
                         if callbacks.onOpenNpc then callbacks.onOpenNpc(linkedNpcId) end
                     end or nil,
-                    children = eventPortrait and {}
-                        or { PixelIcon.Build(ResolveEventIcon(event), 24) },
+                    children = eventPortrait and {
+                        UI.Panel {
+                            width = eventPortraitSize,
+                            height = eventPortraitSize,
+                            flexShrink = 0,
+                            translateX = eventPortraitOffsetX,
+                            backgroundImage = eventPortrait,
+                            backgroundFit = "contain",
+                        },
+                    } or { PixelIcon.Build(ResolveEventIcon(event), 24) },
                 },
                 UI.Panel {
                     flexGrow = 1,
@@ -1052,20 +1164,20 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                         NpcLinkedText(event.title, {
                             fontSize = 17,
                             fontWeight = "bold",
-                            npcWrapChars = 18,
                             lineHeight = 1.3,
                             lineGap = 2,
                             forceLinkedLayout = true,
+                            npcWrapWidth = eventTextWidth,
                             linkedNpcId = linkedNpcId,
                             disableNpcLink = linkedNpcId == nil,
                         }, callbacks),
                         NpcLinkedText(FlowEventBody(event.body), {
                             fontSize = 14,
                             fontColor = Theme.text,
-                            npcWrapChars = 20,
                             lineHeight = 1.45,
                             lineGap = 2,
                             forceLinkedLayout = true,
+                            npcWrapWidth = eventTextWidth,
                             linkedNpcId = linkedNpcId,
                             disableNpcLink = linkedNpcId == nil or titleUsesNpcLink,
                         }, callbacks),
@@ -1099,6 +1211,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
     local choiceChanges = snapshot.choiceChanges or {}
     local monthlyChanges = snapshot.monthlyChanges or snapshot.visibleChanges or {}
     local automaticEventImpacts = snapshot.automaticEventImpacts or {}
+    local resultTextWidth = math.max(160, math.min(350, UI.GetWidth() - 70))
     local nextLabel = state.time.month == 12 and "查看年度总结  →"
         or string.format("进入 %02d 月  →", state.time.month + 1)
     local advancing = false
@@ -1148,7 +1261,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             fontColor = isHeadline and Theme.text or Theme.lineStrong,
             lineHeight = isHeadline and 1.4 or 1.55,
             lineGap = isHeadline and 3 or 5,
-            npcWrapChars = isHeadline and 24 or 22,
+            npcWrapWidth = resultTextWidth,
             forceLinkedLayout = true,
             disableNpcLink = not canLinkNpc,
             linkedNpcId = lineNpcId,

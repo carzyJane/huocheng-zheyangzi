@@ -25,6 +25,8 @@ function NpcPresentationData.Get(state, npcId)
         avatar = runtime.avatar or configured.portrait,
         profilePortrait = runtime.profilePortrait or configured.profilePortrait or configured.portrait,
         eventPortraits = runtime.eventPortraits or configured.eventPortraits,
+        eventPortraitSize = runtime.eventPortraitSize or configured.eventPortraitSize,
+        eventPortraitOffsetX = runtime.eventPortraitOffsetX or configured.eventPortraitOffsetX,
         fullBodyPortrait = runtime.fullBodyPortrait or configured.fullBodyPortrait,
         fullBodyPortraits = runtime.fullBodyPortraits or configured.fullBodyPortraits,
         fullBodyStateText = runtime.fullBodyStateText or configured.fullBodyStateText,

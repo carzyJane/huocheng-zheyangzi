@@ -76,7 +76,7 @@ local Events = {
 她看了一眼旁边抢哑铃的人。
 “晚上看果蝇围着哑铃飞来飞去。”]], {
         Choice("lusi_intro_no_work", "别在健身房聊工作", "“行。算你还有下班的能力。”", 5),
-        Choice("lusi_intro_bad_project", "那个项目确实做得挺烂", "“不是挺烂。产品是肛门。”", 8),
+        Choice("lusi_intro_bad_project", "那个项目确实做得挺烂", "“不是挺烂。领导是肛门。”", 8),
         Choice("lusi_intro_forget", "假装不认识她", "“明天开会我会提醒大家，你出现了轻度失忆。”", -4),
     }, { type = "INTRO", priority = 210, earliestMonth = 1, expireMonth = 8,
         openingCandidate = true,
@@ -122,13 +122,13 @@ local Events = {
     }, { type = "CROSS", npcIds = { NPC_ID, TANG_BO_ID }, earliestMonth = 5,
         conditions = { minTrust = 5 } }),
 
-    Event("lusi_product_is_anus", "《产品是肛门》", [[露斯盯着手机。
+    Event("lusi_product_is_anus", "《领导是肛门》", [[露斯盯着手机。
 “产品说按钮要再圆一点。”
 一分钟后：“现在又说不要那么圆。”
 她把手机倒扣。
-“产品是肛门。所有人围着一滩屎飞来飞去。”]], {
+“领导是肛门。所有人围着一滩屎飞来飞去。”]], {
         Choice("lusi_product_flies", "你们是在养果蝇", "“你很有天赋。考虑转行吗？”", 5),
-        Choice("lusi_product_reason", "产品也有自己的考虑", "“你被夺舍了？”", -5),
+        Choice("lusi_product_reason", "领导也有自己的考虑", "“你被夺舍了？”", -5),
         Choice("lusi_product_train", "先练，练完再骂", "“可以。分组处理屎。”", 5, { stateDelta = { "health", 2 } }),
     }, { earliestMonth = 6, storyStage = 2,
         conditions = { requiredEvents = { "lusi_mirror_review" } } }),
@@ -137,7 +137,7 @@ local Events = {
 群里弹出一条消息：大家晚上方便快速过一下吗？
 露斯重新坐回椅子。
 “测试真的很像那种。平时装死，一到周五下班就要搞事情。”]], {
-        Choice("lusi_friday_leave", "跟她直接下班", "电梯关闭前，你们逃出了公司。她第一次露出接近笑容的东西。", 6,
+        Choice("lusi_friday_leave", "让她直接下班", "她第一次露出接近笑容的东西。", 6,
             { stateDelta = { "stress", -6 } }),
         Choice("lusi_friday_stay", "留下来快速过一下", "三个小时后，露斯发来消息：这里已经完蛋了。", 0, { extra = {
             { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
@@ -320,7 +320,7 @@ local Events = {
 
     Event("lusi_lover_friday_defense", "《周五保卫战》", [[周五晚上，公司群再次弹出消息。
 露斯看了一眼，直接把手机关机。
-“今天不处理。产品可以暂时保留肛门状态。”
+“今天不处理。领导可以暂时保留肛门状态。”
 她拉着你离开。]], {
         Choice("lusi_lover_leave", "一起离开", "本月的加班消息暂时失去管辖权。", 8, { affinity = { "romance", 1 }, stateDelta = { "stress", -8 }, extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friday_overtime_immunity", value = true },
