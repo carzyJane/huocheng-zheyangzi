@@ -11,6 +11,72 @@ local GLOBAL_COOLDOWN_MONTHS = 12
 local DIMENSION_COOLDOWN_MONTHS = 24
 local DIMENSIONS = { "relationship", "residence", "care", "pet" }
 
+local function ReplacePlain(text, source, replacement)
+    if not text or not source or source == "" then return text end
+    return text:gsub(source, function() return replacement end)
+end
+
+local function PersonalizePartnerText(text, partnerName)
+    if not text or not partnerName then return text end
+    local personalized = text
+    -- Replace longer phrases first so the result never becomes "你的莱维".
+    personalized = ReplacePlain(personalized, "你的对象", partnerName)
+    personalized = ReplacePlain(personalized, "你或伴侣", "你或" .. partnerName)
+    personalized = ReplacePlain(personalized, "对象", partnerName)
+    personalized = ReplacePlain(personalized, "伴侣", partnerName)
+    personalized = ReplacePlain(personalized, "对方", partnerName)
+    return personalized
+end
+
+local function PersonalizeChoice(choice, partnerName)
+    local copy = {}
+    for key, value in pairs(choice or {}) do copy[key] = value end
+    copy.text = PersonalizePartnerText(choice and choice.text, partnerName)
+    local relationshipChangeLabel = nil
+    for _, effect in ipairs(choice and choice.effects or {}) do
+        if effect.type == "CHANGE_LIFE_STATUS" and effect.dimension == "relationship" then
+            if effect.value == "married" then
+                relationshipChangeLabel = "生活状态变更：与" .. partnerName .. "已婚"
+            elseif effect.value == "dating" then
+                relationshipChangeLabel = "生活状态变更：与" .. partnerName .. "恋爱中"
+            end
+        end
+    end
+    if choice and choice.resultText then
+        copy.resultText = {}
+        for _, line in ipairs(choice.resultText) do
+            local personalized = PersonalizePartnerText(line, partnerName)
+            if relationshipChangeLabel and personalized:find("生活状态变更：", 1, true) == 1 then
+                personalized = relationshipChangeLabel
+            end
+            table.insert(copy.resultText, personalized)
+        end
+    end
+    return copy
+end
+
+function LifeStatusMajorEventService.PersonalizeEvent(state, event)
+    if not event or event.dimension ~= "relationship" then return event end
+    local background = state.lifeBackground or {}
+    if background.partnerType ~= "npc" or not background.partnerNpcId
+        or not background.partnerName
+        or (background.relationship ~= "dating" and background.relationship ~= "married") then
+        return event
+    end
+    local copy = {}
+    for key, value in pairs(event) do copy[key] = value end
+    local partnerName = background.partnerName
+    copy.title = PersonalizePartnerText(event.title, partnerName)
+    copy.body = PersonalizePartnerText(event.body, partnerName)
+    copy.eventBadge = "⌂ " .. partnerName
+        .. (background.relationship == "married" and "·婚姻" or "·恋爱")
+    copy.choices = {}
+    for _, choice in ipairs(event.choices or {}) do
+        table.insert(copy.choices, PersonalizeChoice(choice, partnerName))
+    end
+    return copy
+end
+
 local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
 end
@@ -129,7 +195,9 @@ function LifeStatusMajorEventService.SelectCandidate(state)
     if not MajorEventScheduler.WorldStatusMajorReady(state) then return nil end
     if progress.reservedEventId then
         local reserved = LifeStatusMajorEventData.Get(progress.reservedEventId)
-        if reserved and Eligible(state, progress, reserved) then return reserved end
+        if reserved and Eligible(state, progress, reserved) then
+            return LifeStatusMajorEventService.PersonalizeEvent(state, reserved)
+        end
         MajorEventScheduler.CancelPending(state, progress.reservedEventId)
         progress.reservedEventId = nil
     end
@@ -159,7 +227,7 @@ function LifeStatusMajorEventService.SelectCandidate(state)
 
     local selected = WeightedPick(progress, candidates)
     progress.reservedEventId = selected.id
-    return selected
+    return LifeStatusMajorEventService.PersonalizeEvent(state, selected)
 end
 
 function LifeStatusMajorEventService.ResolveEvent(state, event)
@@ -202,8 +270,9 @@ function LifeStatusMajorEventService.QueueFollowup(state, followupId)
     }
 end
 
-function LifeStatusMajorEventService.ChangeStatus(state, dimension, value)
+function LifeStatusMajorEventService.ChangeStatus(state, dimension, value, options)
     if not dimension or not value then return false end
+    options = options or {}
     state.lifeBackground = state.lifeBackground or {
         relationship = "single", residence = "alone", care = "none", pet = "none",
     }
@@ -217,7 +286,13 @@ function LifeStatusMajorEventService.ChangeStatus(state, dimension, value)
             NpcRelationshipService.RetireLifeEventPartner(
                 state,
                 background.partnerNpcId,
-                value == "divorced" and "婚姻在生活事件中结束" or "关系在生活事件中结束"
+                options.breakupReason
+                    or (value == "divorced" and "婚姻在生活事件中结束" or "关系在生活事件中结束"),
+                {
+                    shouldExitAfterBreakup = options.shouldExitAfterBreakup == true,
+                    exitReason = options.exitReason,
+                    departureLabel = options.departureLabel,
+                }
             )
         end
         background.previousRelationship = oldRelationship

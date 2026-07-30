@@ -3,6 +3,7 @@ local NpcData = require("data.NpcData")
 local NpcRelationshipService = {}
 
 local EXPERIENCE_PRIORITY = { RELATIONSHIP = 1, STORY = 2, CROSS = 3, COMMON = 4 }
+local FORMER_LOVER_AWKWARD_MONTHS = 3
 local REMOVED_ZHOU_KAIDAN_EVENT_IDS = {
     "zhou_lover_exclusive",
     "zhou_lover_weight",
@@ -25,6 +26,33 @@ local function CurrentAbsoluteMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 0
 end
 
+local function RefreshFormerLoverFields(state, npcState)
+    if npcState.relationshipResult ~= "FORMER_LOVER" then
+        npcState.formerLoverStage = nil
+        npcState.formerLoverStatusText = nil
+        npcState.encounterRateMultiplier = nil
+        return
+    end
+    local now = CurrentAbsoluteMonth(state)
+    npcState.breakupMonth = npcState.breakupMonth or now
+    if npcState.isActive == false then
+        npcState.formerLoverStage = "SETTLED"
+        npcState.formerLoverStatusText = "已结束恋爱关系"
+        npcState.encounterRateMultiplier = 0
+        return
+    end
+    local elapsed = math.max(0, now - npcState.breakupMonth)
+    if elapsed < FORMER_LOVER_AWKWARD_MONTHS then
+        npcState.formerLoverStage = "AWKWARD"
+        npcState.formerLoverStatusText = "最近见面有些尴尬"
+        npcState.encounterRateMultiplier = 0.5
+    else
+        npcState.formerLoverStage = "SETTLED"
+        npcState.formerLoverStatusText = "已结束恋爱关系"
+        npcState.encounterRateMultiplier = 1
+    end
+end
+
 local function DefaultState(npc)
     return {
         discovered = false,
@@ -43,8 +71,14 @@ local function DefaultState(npc)
         completedEvents = {},
         pendingEvents = {},
         relationshipResult = nil,
+        relationshipStatus = nil,
         temporarilyUnavailable = false,
         permanentlyGone = false,
+        isActive = true,
+        exitReason = nil,
+        formerLoverStage = nil,
+        formerLoverStatusText = nil,
+        encounterRateMultiplier = nil,
         revealedFlags = {},
         affinities = { romance = 0, friend = 0 },
         counters = {},
@@ -146,6 +180,10 @@ function NpcRelationshipService.EnsureState(state, npcId)
     npcState.storyStage = npcState.storyStage or 0
     npcState.completedEvents = npcState.completedEvents or {}
     npcState.pendingEvents = npcState.pendingEvents or {}
+    if npcState.relationshipResult == nil and npcState.relationshipStatus ~= nil then
+        npcState.relationshipResult = npcState.relationshipStatus
+    end
+    npcState.relationshipStatus = npcState.relationshipResult
     npcState.revealedFlags = npcState.revealedFlags or {}
     npcState.affinities = npcState.affinities or {}
     npcState.affinities.romance = Clamp(
@@ -184,6 +222,10 @@ function NpcRelationshipService.EnsureState(state, npcId)
         npcState.unavailableUntilMonth = nil
     end
     npcState.permanentlyGone = npcState.permanentlyGone == true
+    if npcState.isActive == nil then npcState.isActive = not npcState.permanentlyGone end
+    npcState.isActive = npcState.isActive ~= false
+    npcState.permanentlyGone = not npcState.isActive
+    RefreshFormerLoverFields(state, npcState)
     return npcState
 end
 
@@ -199,7 +241,7 @@ end
 function NpcRelationshipService.MigrateLegacyState(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
-    if state.npcStateMigrationVersion == 6 then
+    if state.npcStateMigrationVersion == 7 then
         return NpcRelationshipService.EnsureAll(state)
     end
     local previousMigrationVersion = state.npcStateMigrationVersion or 0
@@ -245,7 +287,40 @@ function NpcRelationshipService.MigrateLegacyState(state)
         end
     end
     if obsoleteResponseNpc then state.currentLedger.responseEvent = nil end
-    state.npcStateMigrationVersion = 6
+    if previousMigrationVersion < 7 then
+        for npcId, npcState in pairs(state.npcStates) do
+            local flags = npcState.revealedFlags or {}
+            local stats = npcState.stats or {}
+            local scamEnding = npcId == "zhou_kai_dan"
+                and (npcState.exitReason == "SCAM_ENDING"
+                    or flags.romance_fraud_revealed == true
+                    or stats.romanceFraudRevealed == true)
+            if scamEnding and npcState.relationshipResult == "RELATIONSHIP_ENDED" then
+                npcState.relationshipResult = "FORMER_LOVER"
+            end
+            if npcState.relationshipResult == "FORMER_LOVER" then
+                npcState.relationshipStatus = "FORMER_LOVER"
+                npcState.breakupMonth = npcState.breakupMonth or CurrentAbsoluteMonth(state)
+                if scamEnding or npcState.exitReason ~= nil then
+                    npcState.isActive = false
+                    npcState.permanentlyGone = true
+                    npcState.exitReason = npcState.exitReason or "SCAM_ENDING"
+                else
+                    npcState.isActive = true
+                    npcState.permanentlyGone = false
+                    npcState.temporarilyUnavailable = false
+                    npcState.unavailableUntilMonth = nil
+                    npcState.departureLabel = nil
+                    npcState.npcStatus = nil
+                    npcState.npcAvailable = true
+                    if npcState.currentLocationIds and #npcState.currentLocationIds == 0 then
+                        npcState.currentLocationIds = nil
+                    end
+                end
+            end
+        end
+    end
+    state.npcStateMigrationVersion = 7
     return NpcRelationshipService.EnsureAll(state)
 end
 
@@ -343,6 +418,7 @@ function NpcRelationshipService.ChangeAffinity(state, npcId, key, delta)
     if key ~= "romance" and key ~= "friend" then return 0 end
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState then return 0 end
+    if key == "romance" and npcState.relationshipResult == "FORMER_LOVER" then return 0 end
     local before = npcState.affinities[key] or 0
     npcState.affinities[key] = Clamp(before + (delta or 0), 0, 100)
     return npcState.affinities[key] - before
@@ -494,7 +570,16 @@ function NpcRelationshipService.SetAvailability(state, npcId, options)
     end
     if options.permanentlyGone ~= nil then
         npcState.permanentlyGone = options.permanentlyGone == true
+        npcState.isActive = not npcState.permanentlyGone
     end
+    if options.isActive ~= nil then
+        npcState.isActive = options.isActive ~= false
+        npcState.permanentlyGone = not npcState.isActive
+    end
+    if options.exitReason ~= nil then
+        npcState.exitReason = options.exitReason
+    end
+    RefreshFormerLoverFields(state, npcState)
 end
 
 function NpcRelationshipService.SetCurrentLocations(state, npcId, locationIds)
@@ -522,64 +607,62 @@ function NpcRelationshipService.ResolveRelationshipResult(state, npcId, result)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or npcState.relationshipResult then return false end
     npcState.relationshipResult = result
+    npcState.relationshipStatus = result
     NpcRelationshipService.RefreshRelationshipStage(state, npcId)
     return true
 end
 
-function NpcRelationshipService.RetireReplacedPartner(state, npcId, newPartnerName)
-    local npc = NpcData.Get(npcId)
+function NpcRelationshipService.SetFormerLover(state, npcId, options)
+    options = options or {}
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
-    if not npc or not npcState or npcState.relationshipResult ~= "LOVER" then return nil end
-
-    local pronoun = npc.gender == "female" and "她" or "他"
-    local message = pronoun .. "为了不再见到你，刻意避开了你的日常生活路线。"
-        .. "你从此失去了一位曾经认真喜欢你、如今只想把你从生活里绕过去的人。"
-    if newPartnerName then
-        message = message .. "系统已把“恋人”一栏改填为" .. newPartnerName .. "，但没有替任何人处理善后。"
-    end
-
+    if not npcState then return nil end
+    local isActive = options.isActive ~= false
     npcState.relationshipResult = "FORMER_LOVER"
-    npcState.permanentlyGone = true
+    npcState.relationshipStatus = "FORMER_LOVER"
+    npcState.relationshipType = "former_lover"
+    npcState.breakupMonth = options.breakupMonth or CurrentAbsoluteMonth(state)
+    npcState.isActive = isActive
+    npcState.permanentlyGone = not isActive
     npcState.temporarilyUnavailable = false
     npcState.unavailableUntilMonth = nil
-    npcState.currentLocationIds = {}
-    npcState.pendingEvents = {}
-    npcState.currentState = message
-    npcState.revealedFlags.replaced_by_new_partner = true
-    NpcRelationshipService.AddSharedExperience(state, npcId, {
-        id = "relationship_replaced_partner",
-        type = "RELATIONSHIP",
-        text = "你选择了别人。" .. npc.name .. "从此刻意避开你的生活路线。",
-    })
+    npcState.npcAvailable = isActive
+    if isActive then
+        npcState.exitReason = nil
+        npcState.npcStatus = nil
+        npcState.departureLabel = nil
+        if npcState.currentLocationIds and #npcState.currentLocationIds == 0 then
+            npcState.currentLocationIds = nil
+        end
+    else
+        npcState.exitReason = options.exitReason
+        npcState.npcStatus = "departed"
+        npcState.departureLabel = options.departureLabel or "永久离场"
+        if options.clearLocations ~= false then npcState.currentLocationIds = {} end
+    end
+    npcState.formerLoverEncounterRollMonth = nil
+    npcState.formerLoverEncounterRoll = nil
+    npcState.lastFormerLoverEventMonth = nil
+    npcState.reconcileBlockedUntilMonth = nil
+    RefreshFormerLoverFields(state, npcState)
     NpcRelationshipService.RefreshRelationshipStage(state, npcId)
-    print("[NpcRelationship] former lover permanently gone: " .. tostring(npcId))
-    return message
+    return npcState
 end
 
-function NpcRelationshipService.RetireLifeEventPartner(state, npcId, reason)
-    local npc = NpcData.Get(npcId)
+function NpcRelationshipService.RefreshFormerLoverState(state, npcId)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
-    if not npc or not npcState or npcState.relationshipResult ~= "LOVER" then return nil end
-    local pronoun = npc.gender == "female" and "她" or "他"
-    local message = pronoun .. "没有再出现在你熟悉的生活路线里。"
-        .. "你们曾经认真靠近过，后来只剩下双方都不再经过的那几条路。"
-    if reason then message = message .. "记录原因：" .. reason .. "。" end
-    npcState.relationshipResult = "FORMER_LOVER"
-    npcState.permanentlyGone = true
-    npcState.temporarilyUnavailable = false
-    npcState.unavailableUntilMonth = nil
-    npcState.currentLocationIds = {}
-    npcState.pendingEvents = {}
-    npcState.currentState = message
-    npcState.revealedFlags.life_event_relationship_ended = true
-    NpcRelationshipService.AddSharedExperience(state, npcId, {
-        id = "relationship_ended_by_life_event",
-        type = "RELATIONSHIP",
-        text = "你们的关系在生活变化中结束。" .. npc.name .. "从此避开了你的日常路线。",
-    })
-    NpcRelationshipService.RefreshRelationshipStage(state, npcId)
-    print("[NpcRelationship] life-event former lover permanently gone: " .. tostring(npcId))
-    return message
+    if not npcState then return nil end
+    RefreshFormerLoverFields(state, npcState)
+    return npcState.formerLoverStage
+end
+
+function NpcRelationshipService.RetireReplacedPartner(state, npcId, newPartnerName)
+    local NpcBreakupService = require("simulation.NpcBreakupService")
+    return NpcBreakupService.RetireReplacedPartner(state, npcId, newPartnerName)
+end
+
+function NpcRelationshipService.RetireLifeEventPartner(state, npcId, reason, options)
+    local NpcBreakupService = require("simulation.NpcBreakupService")
+    return NpcBreakupService.EndFromLifeEvent(state, npcId, reason, options)
 end
 
 function NpcRelationshipService.IsRelevant(state, npcId)
@@ -596,6 +679,7 @@ function NpcRelationshipService.RelationshipLabel(state, npcId)
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or not npcState.introCompleted then return "尚未认识" end
     if npcState.relationshipResult == "RELATIONSHIP_ENDED" then return "已解除" end
+    if npcState.relationshipResult == "FORMER_LOVER" then return "前任" end
     if npcState.stage == "FAMILIAR_FACE" and (npcState.interactionCount or 0) <= 1 then
         return "刚刚认识"
     end

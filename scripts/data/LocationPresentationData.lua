@@ -163,7 +163,9 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             unlockCondition = definition.unlockCondition,
             conditionMet = conditionMet[definition.id] == true,
             status = status,
-            currentStatus = runtime and runtime.npcIntroEvent and "本月有事"
+            currentStatus = runtime
+                and (runtime.npcLocationEvent or runtime.npcIntroEvent)
+                and "本月有事"
                 or runtime and runtime.currentStatus
                 or (status == "available" and "可前往" or nil),
             expectedVisits = runtime and runtime.expectedVisits,
@@ -171,6 +173,8 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             event = runtime and runtime.event,
             npcIntroEvent = runtime and runtime.npcIntroEvent,
             npcIntroPrompt = runtime and runtime.npcIntroPrompt,
+            npcLocationEvent = runtime and runtime.npcLocationEvent,
+            npcLocationPrompt = runtime and runtime.npcLocationPrompt,
             result = runtime and runtime.result,
             handled = handledLocations[definition.id] == true,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(

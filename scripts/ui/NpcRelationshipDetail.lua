@@ -259,7 +259,11 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     table.insert(children, ValueRow("出现状态", availability))
 
     table.insert(children, SectionTitle(PixelIcon.Paths.clock, "最近观察"))
-    table.insert(children, Label(npcRelation.currentState or "暂无新的观察记录。", {
+    table.insert(children, Label(
+        npcRelation.formerLoverStatusText
+            or npcRelation.currentState
+            or "暂无新的观察记录。",
+        {
         width = "100%",
         fontSize = 10,
         fontColor = Theme.text,

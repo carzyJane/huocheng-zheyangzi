@@ -37,6 +37,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local JingTaiEventData = require("data.JingTaiEventData")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local NpcBreakupService = require("simulation.NpcBreakupService")
 
 local StateConsistency = {}
 
@@ -1461,8 +1462,12 @@ function StateConsistency.Run()
         "Zhou Kaidan's accepted confession must immediately lead to the forced fraud ending")
     assert(leviEvents.zhou_career_upgrade.type == "COMMON"
         and leviEvents.zhou_career_upgrade.ignoreLocationAvailability == true
+        and leviEvents.zhou_career_upgrade.postExitEvent == true
         and leviEvents.zhou_new_feed.occupiesMajorSlot == false
-        and leviEvents.zhou_new_feed.ignoreLocationAvailability == true,
+        and leviEvents.zhou_new_feed.ignoreLocationAvailability == true
+        and leviEvents.zhou_new_feed.postExitEvent == true
+        and leviEvents.zhou_old_member.postExitEvent == true
+        and leviEvents.zhou_last_photo.postExitEvent == true,
         "Zhou Kaidan's resignation and social feed must remain lightweight post-departure notices")
 
     local zhouFreeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
@@ -1497,6 +1502,7 @@ function StateConsistency.Run()
     local zhouEndingRelation = NpcRelationshipService.GetState(zhouEndingState, "zhou_kai_dan")
     zhouEndingRelation.completedEvents.zhou_relationship_route = true
     zhouEndingRelation.relationshipResult = "LOVER"
+    LifeBackgroundData.SetNpcPartner(zhouEndingState, "zhou_kai_dan", "周开单")
     ZhouKaidanService.RecordSpend(zhouEndingState, 70, false)
     zhouEndingState.economy.balance = 80
     zhouEndingState.economy.totalSpent = 70
@@ -1519,16 +1525,21 @@ function StateConsistency.Run()
         and refundLedger.moneyChanges[1].delta == 70
         and table.concat(refundLedger.selectedResultText, " "):find("活钱 +70", 1, true),
         "the refund ending must return the latest large purchase without erasing historical spend")
-    assert(zhouEndingRelation.relationshipResult == "RELATIONSHIP_ENDED"
-        and zhouEndingRelation.relationshipType == "unlocked"
+    assert(zhouEndingRelation.relationshipResult == "FORMER_LOVER"
+        and zhouEndingRelation.relationshipStatus == "FORMER_LOVER"
+        and zhouEndingRelation.relationshipType == "former_lover"
+        and zhouEndingRelation.isActive == false
         and zhouEndingRelation.permanentlyGone == true
         and zhouEndingRelation.npcStatus == "departed"
+        and zhouEndingRelation.exitReason == "SCAM_ENDING"
         and zhouStats.romanceFraudRevealed == true
-        and zhouStats.romanceRouteClosed == true,
+        and zhouStats.romanceRouteClosed == true
+        and zhouEndingState.lifeBackground.relationship == "single"
+        and zhouEndingState.lifeBackground.partnerNpcId == nil,
         "the fraud ending must remove the lover label and permanently retire Zhou Kaidan")
-    assert(NpcRelationshipService.RelationshipLabel(zhouEndingState, "zhou_kai_dan") == "已解除"
+    assert(NpcRelationshipService.RelationshipLabel(zhouEndingState, "zhou_kai_dan") == "前任"
         and not NpcEncounterService.CanAppear(zhouEndingState, "zhou_kai_dan", "gym"),
-        "a departed Zhou Kaidan must display as ended and leave every encounter pool")
+        "the scam-ending former lover must remain archived but leave every encounter pool")
 
     local regularOpeningState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
@@ -1750,17 +1761,210 @@ function StateConsistency.Run()
     leviPartner.introCompleted = true
     leviPartner.relationshipResult = "LOVER"
     LifeBackgroundData.SetNpcPartner(npcPartnerState, "levi", "莱维")
+    local personalizedDatingEvent = LifeStatusMajorEventService.PersonalizeEvent(
+        npcPartnerState,
+        LifeStatusMajorEventData.Get("DAT-M03")
+    )
+    assert(personalizedDatingEvent.title:find("莱维获得了", 1, true)
+        and personalizedDatingEvent.body:find("莱维获得一份", 1, true)
+        and personalizedDatingEvent.choices[2].text == "要求莱维放弃机会"
+        and personalizedDatingEvent.eventBadge == "⌂ 莱维·恋爱",
+        "dating life events must name the active NPC instead of a generic partner")
+    local personalizedMarriageChoice = LifeStatusMajorEventService.PersonalizeEvent(
+        npcPartnerState,
+        LifeStatusMajorEventData.Get("DAT-M05")
+    ).choices[1]
+    assert(table.concat(personalizedMarriageChoice.resultText, " ")
+        :find("生活状态变更：与莱维已婚", 1, true),
+        "a marriage choice result must name the NPC it marries")
     assert(LifeStatusMajorEventService.ChangeStatus(
         npcPartnerState, "relationship", "married"
     ) and npcPartnerState.lifeBackground.partnerNpcId == "levi"
         and LifeBackgroundData.RelationshipLabel(npcPartnerState.lifeBackground) == "与莱维已婚",
         "marrying through a life event must preserve and name the current NPC partner")
+    LifeBackgroundData.SetNpcPartner(npcPartnerState, "levi", "莱维")
+    local personalizedMarriageEvent = LifeStatusMajorEventService.PersonalizeEvent(
+        npcPartnerState,
+        LifeStatusMajorEventData.Get("MAR-M02")
+    )
+    assert(npcPartnerState.lifeBackground.relationship == "married"
+        and personalizedMarriageEvent.body:find("你或莱维", 1, true)
+        and personalizedMarriageEvent.eventBadge == "⌂ 莱维·婚姻",
+        "re-syncing an NPC name must preserve marriage and personalize marriage events")
     assert(LifeStatusMajorEventService.ChangeStatus(
         npcPartnerState, "relationship", "single"
     ) and npcPartnerState.lifeBackground.partnerNpcId == nil
         and leviPartner.relationshipResult == "FORMER_LOVER"
-        and leviPartner.permanentlyGone == true,
-        "ending an NPC relationship through a life event must retire that NPC permanently")
+        and leviPartner.relationshipStatus == "FORMER_LOVER"
+        and leviPartner.isActive == true
+        and leviPartner.permanentlyGone == false
+        and NpcEncounterService.CanAppear(npcPartnerState, "levi", "gym"),
+        "an ordinary life-event breakup must preserve the former lover's original encounter locations")
+
+    local movedPartnerState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    local movedLevi = NpcRelationshipService.CompleteIntroduction(movedPartnerState, "levi")
+    movedLevi.relationshipResult = "LOVER"
+    LifeBackgroundData.SetNpcPartner(movedPartnerState, "levi", "莱维")
+    local distanceBreakupEffect = nil
+    for _, effect in ipairs(LifeStatusMajorEventData.Get("DAT-M03").choices[3].effects) do
+        if effect.type == "CHANGE_LIFE_STATUS" then distanceBreakupEffect = effect break end
+    end
+    assert(distanceBreakupEffect
+        and distanceBreakupEffect.type == "CHANGE_LIFE_STATUS"
+        and distanceBreakupEffect.shouldExitAfterBreakup == true
+        and distanceBreakupEffect.exitReason == "MOVED_AWAY",
+        "the distance breakup must explicitly opt into map departure")
+    assert(LifeStatusMajorEventService.ChangeStatus(
+        movedPartnerState,
+        "relationship",
+        "single",
+        {
+            shouldExitAfterBreakup = true,
+            exitReason = "MOVED_AWAY",
+            departureLabel = "已搬去外地",
+            breakupReason = "对方前往另一座城市长期发展",
+        }
+    ) and movedLevi.relationshipResult == "FORMER_LOVER"
+        and movedLevi.relationshipStatus == "FORMER_LOVER"
+        and movedLevi.isActive == false
+        and movedLevi.permanentlyGone == true
+        and movedLevi.exitReason == "MOVED_AWAY"
+        and movedLevi.departureLabel == "已搬去外地"
+        and not NpcEncounterService.CanAppear(movedPartnerState, "levi", "gym"),
+        "only an explicitly configured life-event departure may remove a former lover from the map")
+
+    local manualBreakupState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    manualBreakupState.time.absoluteMonth = 20
+    manualBreakupState.time.month = 8
+    NpcRelationshipService.CompleteIntroduction(manualBreakupState, "levi")
+    local manualLevi = NpcRelationshipService.EnsureState(manualBreakupState, "levi")
+    manualLevi.relationshipResult = "LOVER"
+    LifeBackgroundData.SetNpcPartner(manualBreakupState, "levi", "莱维")
+    local pendingLoverEvent = NpcEventService.Get("levi_lover_public_take")
+    NpcRelationshipService.QueuePendingEvent(
+        manualBreakupState, "levi", pendingLoverEvent.id
+    )
+    local manualLifeProgress = LifeStatusMajorEventService.Ensure(manualBreakupState)
+    manualLifeProgress.reservedEventId = "DAT-M03"
+    manualBreakupState.majorEventScheduler = { pending = {
+        [pendingLoverEvent.id] = { id = pendingLoverEvent.id },
+        ["DAT-M03"] = { id = "DAT-M03" },
+    } }
+    manualBreakupState.currentLedger = { responseEvent = pendingLoverEvent }
+    local breakupEvent = NpcBreakupService.Begin(manualBreakupState, "levi")
+    assert(breakupEvent and breakupEvent.title == "《关系已经结束》"
+        and breakupEvent.lines[1]:find("你先别删我训练视频", 1, true),
+        "manual breakup must open the configured short NPC farewell event")
+    assert(NpcBreakupService.Complete(manualBreakupState, "levi")
+        and manualLevi.relationshipResult == "FORMER_LOVER"
+        and manualLevi.relationshipStatus == "FORMER_LOVER"
+        and NpcRelationshipService.RelationshipLabel(manualBreakupState, "levi") == "前任"
+        and manualLevi.isActive == true
+        and manualLevi.permanentlyGone == false
+        and manualLevi.temporarilyUnavailable == false
+        and manualLevi.unavailableUntilMonth == nil
+        and manualLevi.reconcileBlockedUntilMonth == nil
+        and manualLevi.formerLoverStage == "AWKWARD"
+        and manualLevi.formerLoverStatusText == "最近见面有些尴尬"
+        and manualLevi.encounterRateMultiplier == 0.5
+        and NpcEncounterService.CanAppear(manualBreakupState, "levi", "gym")
+        and not NpcEncounterService.CanUseNormalInteraction(
+            manualBreakupState, "levi", "gym"
+        )
+        and manualBreakupState.lifeBackground.relationship == "single"
+        and manualBreakupState.lifeBackground.partnerNpcId == nil
+        and manualBreakupState.currentLedger.responseEvent == nil
+        and manualLevi.pendingEvents[pendingLoverEvent.id] == nil
+        and manualBreakupState.majorEventScheduler.pending[pendingLoverEvent.id] == nil
+        and manualBreakupState.majorEventScheduler.pending["DAT-M03"] == nil
+        and manualLifeProgress.reservedEventId == nil
+        and manualLifeProgress.dimensions.relationship.currentStatus == "single",
+        "manual breakup must create an active awkward-stage ex and stop unresolved lover events")
+    manualLevi.formerLoverEncounterRollMonth = 20
+    manualLevi.formerLoverEncounterRoll = 1
+    local awkwardFormerEvent = NpcEventService.SelectFormerLoverEvent(manualBreakupState, "gym")
+    assert(awkwardFormerEvent
+        and awkwardFormerEvent.formerLoverEvent == true
+        and awkwardFormerEvent.formerLoverStage == "AWKWARD"
+        and awkwardFormerEvent.conditions.requiredRelationshipResult == "FORMER_LOVER",
+        "an active former lover must read only the awkward former-lover pool during the first three months")
+    local interactionCountBeforeFormerEvent = manualLevi.interactionCount
+    NpcEventService.ResolveEvent(
+        manualBreakupState,
+        awkwardFormerEvent,
+        awkwardFormerEvent.choices[1]
+    )
+    assert(manualLevi.interactionCount == interactionCountBeforeFormerEvent
+        and manualLevi.lastSeenMonth == 20,
+        "former-lover encounters may update recency but must not advance the old relationship track")
+    local romanceAffinityBefore = manualLevi.affinities.romance
+    assert(NpcRelationshipService.ChangeAffinity(
+        manualBreakupState, "levi", "romance", 20
+    ) == 0 and manualLevi.affinities.romance == romanceAffinityBefore,
+        "former-lover events must not restart romance progress")
+    manualBreakupState.time.absoluteMonth = 23
+    manualBreakupState.time.month = 11
+    NpcRelationshipService.EnsureState(manualBreakupState, "levi")
+    local settledFormerEvent = NpcEventService.SelectFormerLoverEvent(manualBreakupState, "gym")
+    assert(manualLevi.formerLoverStage == "SETTLED"
+        and manualLevi.formerLoverStatusText == "已结束恋爱关系"
+        and manualLevi.encounterRateMultiplier == 1
+        and settledFormerEvent
+        and settledFormerEvent.formerLoverStage == "SETTLED",
+        "after three months an active former lover must return to the normal location rate and settled pool")
+
+    local venueFormerState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    venueFormerState.time.absoluteMonth = 20
+    venueFormerState.time.month = 8
+    venueFormerState.unlockedTrainingLocations = { "tennis_court" }
+    local venueLuSi = NpcRelationshipService.CompleteIntroduction(venueFormerState, "lu_si")
+    venueLuSi.relationshipResult = "LOVER"
+    NpcBreakupService.EndRelationship(venueFormerState, "lu_si", {
+        reasonType = "test_venue",
+        isActive = true,
+    })
+    venueLuSi.formerLoverEncounterRollMonth = 20
+    venueLuSi.formerLoverEncounterRoll = 1
+    venueFormerState.currentLedger = {
+        year = 2,
+        month = 8,
+        facts = {},
+        statChanges = {},
+        stateHistory = {},
+        trainingPreview = { minimum = 2, maximum = 4 },
+    }
+    HealthLocationEngine.GenerateMonth(venueFormerState, venueFormerState.currentLedger)
+    local venueRuntime = venueFormerState.currentLedger.trainingLocationEvents.tennis_court
+    assert(venueRuntime.event.title == "风把球送回来"
+        and venueRuntime.npcLocationEvent
+        and venueRuntime.npcLocationEvent.formerLoverEvent == true
+        and venueRuntime.npcLocationEvent.eventNpcId == "lu_si"
+        and HealthLocationEngine.ResolveTrainingLocation(
+            venueFormerState, "tennis_court", "tennis_rally"
+        ) == nil,
+        "a former lover at a special venue must replace ordinary NPC interaction with the former-lover pool")
+    local venueInteractionCount = venueLuSi.interactionCount
+    local venueFormerResult = HealthLocationEngine.ResolveNpcLocationEvent(
+        venueFormerState,
+        "tennis_court",
+        venueRuntime.npcLocationEvent.id,
+        venueRuntime.npcLocationEvent.choices[1].id
+    )
+    assert(venueFormerResult
+        and not table.concat(venueFormerResult.text or {}, " "):find("已解锁：", 1, true)
+        and venueLuSi.interactionCount == venueInteractionCount
+        and venueLuSi.lastSeenMonth == 20
+        and venueFormerState.currentLedger.healthLocationHandledId == "TRAINING:tennis_court",
+        "special-venue former-lover encounters must resolve through the shared location event flow")
 
     local careerMajorState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
@@ -1940,11 +2144,13 @@ function StateConsistency.Run()
     local breakupText = NpcRelationshipService.RetireReplacedPartner(
         replacedPartnerState, "levi", "唐薄"
     )
-    assert(breakupText and breakupText:find("刻意避开", 1, true)
+    assert(breakupText and breakupText:find("仍可能", 1, true)
         and formerLevi.relationshipResult == "FORMER_LOVER"
-        and formerLevi.permanentlyGone == true
-        and not NpcEncounterService.CanAppear(replacedPartnerState, "levi", "gym"),
-        "replaced NPC lovers must permanently leave future scenes while retaining an archive record")
+        and formerLevi.relationshipStatus == "FORMER_LOVER"
+        and formerLevi.isActive == true
+        and formerLevi.permanentlyGone == false
+        and NpcEncounterService.CanAppear(replacedPartnerState, "levi", "gym"),
+        "replaced NPC lovers must become active former lovers without losing their original locations")
     local legacyLeviState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     legacyLeviState.npcStateMigrationVersion = 3
     legacyLeviState.npcStates = {
@@ -1961,7 +2167,7 @@ function StateConsistency.Run()
     NpcRelationshipService.MigrateLegacyState(legacyLeviState)
     assert(legacyLeviState.npcStates.jiahao_laiwei == nil
         and legacyLeviState.npcStates.levi.trust == 27
-        and legacyLeviState.npcStateMigrationVersion == 6,
+        and legacyLeviState.npcStateMigrationVersion == 7,
         "legacy Jiahao-Levi progress must migrate to the hidden-name Levi profile")
     assert(legacyLeviState.npcStates.lin_wen == nil
         and legacyLeviState.npcProfiles.lin_wen == nil
@@ -1977,10 +2183,41 @@ function StateConsistency.Run()
     currentLinState.trust = 33
     currentLinSave.profileNpcId = "lin_wen"
     NpcRelationshipService.MigrateLegacyState(currentLinSave)
-    assert(currentLinSave.npcStateMigrationVersion == 6
+    assert(currentLinSave.npcStateMigrationVersion == 7
         and currentLinSave.npcStates.lin_wen.trust == 33
         and currentLinSave.profileNpcId == "lin_wen",
         "version-five saves must retain progress created by the restored Lin Wen framework")
+    local legacyFormerSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyFormerSave.npcStateMigrationVersion = 6
+    local legacyFormer = NpcRelationshipService.CompleteIntroduction(legacyFormerSave, "levi")
+    legacyFormer.relationshipResult = "FORMER_LOVER"
+    legacyFormer.permanentlyGone = true
+    legacyFormer.currentLocationIds = {}
+    legacyFormer.departureLabel = "已永久离开"
+    NpcRelationshipService.MigrateLegacyState(legacyFormerSave)
+    assert(legacyFormerSave.npcStateMigrationVersion == 7
+        and legacyFormer.relationshipStatus == "FORMER_LOVER"
+        and legacyFormer.isActive == true
+        and legacyFormer.permanentlyGone == false
+        and legacyFormer.currentLocationIds == nil
+        and legacyFormer.departureLabel == nil
+        and NpcEncounterService.CanAppear(legacyFormerSave, "levi", "gym"),
+        "legacy ordinary former lovers must be restored to their original encounter locations")
+    local legacyScamSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyScamSave.npcStateMigrationVersion = 6
+    local legacyScam = NpcRelationshipService.CompleteIntroduction(
+        legacyScamSave, "zhou_kai_dan"
+    )
+    legacyScam.relationshipResult = "RELATIONSHIP_ENDED"
+    legacyScam.revealedFlags.romance_fraud_revealed = true
+    NpcRelationshipService.MigrateLegacyState(legacyScamSave)
+    assert(legacyScam.relationshipResult == "FORMER_LOVER"
+        and legacyScam.relationshipStatus == "FORMER_LOVER"
+        and legacyScam.isActive == false
+        and legacyScam.permanentlyGone == true
+        and legacyScam.exitReason == "SCAM_ENDING"
+        and not NpcEncounterService.CanAppear(legacyScamSave, "zhou_kai_dan", "gym"),
+        "legacy Zhou Kaidan scam endings must remain permanently inactive")
     end)()
     (function()
     assert(Definitions.FixedEvents == nil,

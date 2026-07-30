@@ -17,6 +17,7 @@ local LifeBackgroundData = require("data.LifeBackgroundData")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
+local NpcBreakupService = require("simulation.NpcBreakupService")
 
 local App = {}
 
@@ -360,12 +361,12 @@ local function SyncNpcPartnerLifeBackground()
     for npcId, npcState in pairs(state_.npcStates or state_.npcRelations or {}) do
         if npcState.relationshipResult == "LOVER" then
             local background = state_.lifeBackground
+            local npc = NpcData.Get(npcId)
+            local npcName = npc and npc.name or "这个人"
             if not background or background.partnerType ~= "npc"
-                or background.partnerNpcId ~= npcId then
-                local npc = NpcData.Get(npcId)
-                LifeBackgroundData.SetNpcPartner(
-                    state_, npcId, npc and npc.name or "这个人"
-                )
+                or background.partnerNpcId ~= npcId
+                or background.partnerName ~= npcName then
+                LifeBackgroundData.SetNpcPartner(state_, npcId, npcName)
             end
             return
         end
@@ -454,7 +455,7 @@ Render = function()
         onResolveNpcLocationEvent = function(locationId, eventId, choiceId)
             DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
-            local result = HealthLocationEngine.ResolveNpcIntro(
+            local result = HealthLocationEngine.ResolveNpcLocationEvent(
                 state_, locationId, eventId, choiceId
             )
             if result then
@@ -552,6 +553,31 @@ Render = function()
             state_.profileTabId = "RELATIONS"
             Save()
             Render()
+        end,
+        onStartNpcBreakup = function(npcId)
+            DismissAutoEventNotice()
+            local breakupEvent = NpcBreakupService.Begin(state_, npcId)
+            if not breakupEvent then return false end
+            if not NpcBreakupService.Complete(state_, npcId) then return false end
+            breakupEvent.returnPhase = state_.phase
+            state_.breakupEvent = breakupEvent
+            state_.phase = "NPC_BREAKUP_EVENT"
+            state_.currentPage = "PROFILE"
+            Save()
+            Render()
+            return true
+        end,
+        onConfirmNpcBreakup = function(npcId)
+            local breakupEvent = state_.breakupEvent
+            if not breakupEvent or breakupEvent.npcId ~= npcId then return false end
+            state_.phase = breakupEvent.returnPhase or "MONTH_ACTIVE"
+            state_.breakupEvent = nil
+            state_.currentPage = "PROFILE"
+            state_.profileTabId = "RELATIONS"
+            state_.profileNpcId = nil
+            Save()
+            Render()
+            return true
         end,
         onPrepareMonth = function()
             DismissAutoEventNotice()
@@ -967,7 +993,8 @@ function App.Start()
         and state_.phase ~= "STUDENT_TRANSITION"
         and state_.phase ~= "STUDENT_OCCUPATION_SELECT"
         and state_.phase ~= "OCCUPATIONAL_DISEASE_EVENT"
-        and state_.phase ~= "STUDENT_CAREER_RESULT" then
+        and state_.phase ~= "STUDENT_CAREER_RESULT"
+        and state_.phase ~= "NPC_BREAKUP_EVENT" then
         StudentCareerSystem.ApplyPendingPhase(state_)
     end
     if state_ and state_.initialized then

@@ -69,6 +69,7 @@ local function Event(id, title, body, choices, options)
         openingCandidate = options.openingCandidate == true,
         ignoreLocationAvailability = options.ignoreLocationAvailability == true,
         systemTriggered = options.systemTriggered == true,
+        postExitEvent = options.postExitEvent == true,
         repeatable = options.repeatable,
         choices = choices,
     }
@@ -406,6 +407,7 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "left_old_gym", value = true },
         } }),
     }, { type = "COMMON", locationIds = { "gym" }, occupiesMajorSlot = false,
+        postExitEvent = true,
         ignoreLocationAvailability = true, conditions = {
             requiredFlags = { romance_fraud_revealed = true },
             requiredEvents = { "zhou_last_sale" },
@@ -423,6 +425,7 @@ local Events = {
 五分钟后，这条评论消失了。]], {
         Choice("zhou_feed_like", "不点赞，也不追问", "他的朋友圈继续提供专业服务，没有提供正面照。", 4),
     }, { type = "COMMON", locationIds = { "gym" }, occupiesMajorSlot = false,
+        postExitEvent = true,
         ignoreLocationAvailability = true, conditions = { requiredFlags = { left_old_gym = true },
             requiredEvents = { "zhou_career_upgrade" } } }),
 
@@ -437,6 +440,7 @@ local Events = {
 旧会员乙：“也是我最怕吃饭的时候。”]], {
         Choice("zhou_member_remember", "记住这两句话可以同时成立", "真实效果与真实伤害被记在同一张旧会员档案里。", 4),
     }, { type = "COMMON", locationIds = { "gym" }, occupiesMajorSlot = false,
+        postExitEvent = true,
         ignoreLocationAvailability = true, conditions = {
             requiredEvents = { "zhou_new_feed" },
         } }),
@@ -454,6 +458,7 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "last_photo_kept", value = true },
         } }),
     }, { type = "DEEP", locationIds = { "gym" }, priority = 96,
+        postExitEvent = true,
         ignoreLocationAvailability = true, conditions = {
             requiredEvents = { "zhou_old_member" },
         } }),

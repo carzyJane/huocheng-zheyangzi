@@ -41,6 +41,10 @@ local function C(text, spec)
             type = "CHANGE_LIFE_STATUS",
             dimension = spec.changeDimension,
             value = spec.changeValue,
+            shouldExitAfterBreakup = spec.shouldExitAfterBreakup == true,
+            exitReason = spec.exitReason,
+            departureLabel = spec.departureLabel,
+            breakupReason = spec.breakupReason,
         })
         table.insert(result, "生活状态变更：" .. (STATUS_LABELS[spec.changeValue] or spec.changeValue))
     end
@@ -128,7 +132,11 @@ local Events = {
         "对象获得一份不错的工作、学习或长期发展机会。\n\n地点在另一座城市。\n\n提供机会的一方称安排长期稳定，具体地点、周期和后续计划仍在调整。\n\n唯一确定的是距离。", {
         C("开始异地关系", { energy = -4, stress = 8, tag = "long_distance_relationship" }),
         C("要求对象放弃机会", { stress = 15, tag = "asked_partner_to_stay" }),
-        C("和平结束关系", { energy = -10, stress = 18, tag = "relationship_ended_by_distance", changeDimension = "relationship", changeValue = "single" }),
+        C("和平结束关系", { energy = -10, stress = 18,
+            tag = "relationship_ended_by_distance",
+            changeDimension = "relationship", changeValue = "single",
+            shouldExitAfterBreakup = true, exitReason = "MOVED_AWAY",
+            departureLabel = "已搬去外地", breakupReason = "对方前往另一座城市长期发展" }),
     }),
     E("DAT-M04", "relationship", "dating", 24, "双方家庭准备召开一次非正式正式会议",
         "双方家庭提出一起吃顿便饭。\n\n饭店包间已经预订，座位按照发言顺序排好。\n\n有人准备询问收入，有人准备询问房子，还有人负责说“我们就是随便聊聊”。\n\n这是一次没有会议纪要的尽职调查。", {

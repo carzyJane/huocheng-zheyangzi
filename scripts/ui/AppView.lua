@@ -28,6 +28,7 @@ local MoneyDisplay = require("ui.MoneyDisplay")
 local DebugTestPanel = require("ui.DebugTestPanel")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
+local NpcBreakupPage = require("ui.NpcBreakupPage")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
@@ -1633,7 +1634,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
         end
         local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
-        local currentNpcState = npcRelation.currentState or "暂无新的观察记录。"
+        local currentNpcState = npcRelation.formerLoverStatusText
+            or npcRelation.currentState
+            or "暂无新的观察记录。"
         local fields = NpcProfileService.UnlockedFields(state, npcId)
         local relationshipLabel = NpcRelationshipService.RelationshipLabel(state, npcId)
         local showArchiveCode = NpcRelationshipService.AwarenessAtLeast(npcRelation, "FAMILIAR")
@@ -1764,6 +1767,24 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
 
     BuildRelationsTab = function()
         local lifeDetails = LifeBackgroundData.Details(state.lifeBackground)
+        local partnerNpcId = state.lifeBackground
+            and state.lifeBackground.partnerType == "npc"
+            and state.lifeBackground.partnerNpcId or nil
+        local partnerState = partnerNpcId
+            and NpcRelationshipService.EnsureState(state, partnerNpcId) or nil
+        local relationshipRow = FieldRow("关系状态", lifeDetails.relationship)
+        if partnerNpcId and partnerState
+            and state.lifeBackground.relationship == "dating"
+            and partnerState.relationshipResult == "LOVER" then
+            relationshipRow = NpcBreakupPage.BuildRelationshipRow(
+                lifeDetails.relationship,
+                function()
+                    if callbacks.onRequestNpcBreakup then
+                        callbacks.onRequestNpcBreakup(partnerNpcId)
+                    end
+                end
+            )
+        end
         local children = {
             UI.Panel {
                 width = "100%",
@@ -1775,7 +1796,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 borderLeftColor = Theme.accentDark,
                 children = {
                     IconCaption(PixelIcon.Paths.home, "生活背景"),
-                    FieldRow("关系状态", lifeDetails.relationship),
+                    relationshipRow,
                     FieldRow("居住状态", lifeDetails.residence),
                     FieldRow("照护责任", lifeDetails.care),
                     FieldRow("宠物状态", lifeDetails.pet),
@@ -1794,6 +1815,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local recentText = onlyHeardAbout and "尚未正式见面"
                 or (npcRelation.permanentlyGone and (npcRelation.departureLabel or "已永久离开")
                 or (npcRelation.temporarilyUnavailable and "最近没有出现")
+                or npcRelation.formerLoverStatusText
                 or (monthsSinceLastSeen == 0 and "本月有记录"
                 or (tostring(monthsSinceLastSeen) .. " 个月未见")
                 ))
@@ -2182,6 +2204,7 @@ function AppView.Build(state, callbacks)
     local debugTestModal = nil
     local hospitalModal = nil
     local romanceConfirmationModal = nil
+    local breakupConfirmationModal = nil
     local pendingRomanceChoiceId = nil
     local function OpenDebugTestModal()
         if not debugTestModal then
@@ -2201,6 +2224,23 @@ function AppView.Build(state, callbacks)
     end
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
+    end
+    pageCallbacks.onRequestNpcBreakup = function(npcId)
+        if breakupConfirmationModal then
+            breakupConfirmationModal:Open()
+            return
+        end
+        local npc = NpcPresentationData.Get(state, npcId)
+        breakupConfirmationModal = NpcBreakupPage.BuildConfirmationModal(
+            npc and npc.name or "这个人",
+            function() end,
+            function()
+                if callbacks.onStartNpcBreakup then callbacks.onStartNpcBreakup(npcId) end
+            end
+        )
+        lazyOverlayHost:AddChild(breakupConfirmationModal)
+        UI.MarkLayoutDirty()
+        breakupConfirmationModal:Open()
     end
     pageCallbacks.onResolveMonth = function(choiceId)
         local ledger = state.currentLedger
@@ -2249,6 +2289,8 @@ function AppView.Build(state, callbacks)
     end
     if state.phase == "GAME_OVER" and state.currentYearReport then
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
+    elseif state.phase == "NPC_BREAKUP_EVENT" and state.breakupEvent then
+        pageChildren = { NpcBreakupPage.Build(state, pageCallbacks) }
     elseif forcedCareerPage then
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
         pageChildren = BuildMonthPage(state, pageCallbacks, BuildAnomalySummary, economyActions)
@@ -2273,6 +2315,7 @@ function AppView.Build(state, callbacks)
         }
     end
     if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER"
+        and state.phase ~= "NPC_BREAKUP_EVENT"
         and not forcedCareerPage and state.phase ~= "MONTH_RESULT" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
             fontSize = 9,
@@ -2377,7 +2420,7 @@ function AppView.Build(state, callbacks)
                                     },
                                 },
                             },
-                            state.phase == "GAME_OVER"
+                            (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")
                                 and UI.Panel { width = "100%", height = 0 }
                                 or LocationChrome.LocationBottomNavigation(state, callbacks),
                         },

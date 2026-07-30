@@ -91,7 +91,7 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
     elseif effect.type == "ADD_LIFE_MAJOR_TAG" then
         LifeStatusMajorEventService.AddTag(state, effect.value)
     elseif effect.type == "CHANGE_LIFE_STATUS" then
-        LifeStatusMajorEventService.ChangeStatus(state, effect.dimension, effect.value)
+        LifeStatusMajorEventService.ChangeStatus(state, effect.dimension, effect.value, effect)
     elseif effect.type == "QUEUE_LIFE_FOLLOWUP" then
         LifeStatusMajorEventService.QueueFollowup(state, effect.value)
     elseif effect.type == "ADD_JING_TAI_RECORD" then

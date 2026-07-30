@@ -154,11 +154,18 @@ function LifeBackgroundData.SetNpcPartner(state, npcId, npcName)
     local background = state.lifeBackground or {
         relationship = "single", residence = "alone", care = "none", pet = "none",
     }
+    local sameNpcPartner = background.partnerType == "npc"
+        and background.partnerNpcId == npcId
     if LifeBackgroundData.HasExistingPartner(background, npcId) then
         background.previousRelationship = background.relationship
         if background.residence == "with_partner" then background.residence = "alone" end
     end
-    background.relationship = "dating"
+    -- Re-syncing an existing NPC partner must preserve a marriage reached through
+    -- life events. A newly selected NPC partner always starts from dating.
+    if not sameNpcPartner
+        or (background.relationship ~= "dating" and background.relationship ~= "married") then
+        background.relationship = "dating"
+    end
     background.partnerType = "npc"
     background.partnerNpcId = npcId
     background.partnerName = npcName or "这个人"

@@ -66,7 +66,7 @@ function Presentation.ResultLabel(result)
     if result == "LOVER" or result == "lover" then return "恋人" end
     if result == "BEST_FRIEND" or result == "friend" then return "挚友" end
     if result == "MUTUAL_LIKES" or result == "mutual" then return "互赞之交" end
-    if result == "FORMER_LOVER" then return "已结束往来" end
+    if result == "FORMER_LOVER" then return "前任" end
     if result == "RELATIONSHIP_ENDED" then return "已解除" end
     return result or "尚未确定"
 end
@@ -180,12 +180,15 @@ function Presentation.BuildEventContext(state, event)
     if not npcRelation then return nil end
 
     local current = CurrentStage(config, npcRelation)
+    local currentLabel = npcRelation.relationshipResult == "FORMER_LOVER"
+        and "前任"
+        or (current and current.label or "眼熟")
     local children = {
         PixelIcon.Build(PixelIcon.Paths.hierarchy, 17),
         UI.Panel {
             flexGrow = 1, minWidth = 0,
             children = {
-                Label(config.name .. " · 当前关系：" .. (current and current.label or "眼熟"), {
+                Label(config.name .. " · 当前关系：" .. currentLabel, {
                     width = "100%", fontSize = 11, fontColor = Theme.text,
                 }),
             },

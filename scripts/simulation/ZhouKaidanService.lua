@@ -1,5 +1,6 @@
 local EconomyData = require("data.EconomyData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcBreakupService = require("simulation.NpcBreakupService")
 
 local ZhouKaidanService = {}
 
@@ -139,17 +140,20 @@ function ZhouKaidanService.CloseRomance(state, ledger, mode)
     stats.romanceRouteClosed = true
     npcState.revealedFlags.romance_fraud_revealed = true
     npcState.revealedFlags.romance_route_closed = true
-    npcState.relationshipResult = "RELATIONSHIP_ENDED"
-    npcState.relationshipType = "unlocked"
-    npcState.permanentlyGone = true
-    npcState.temporarilyUnavailable = false
-    npcState.unavailableUntilMonth = nil
-    npcState.currentLocationIds = {}
-    npcState.pendingEvents = {}
-    npcState.npcAvailable = false
-    npcState.npcStatus = "departed"
-    npcState.departureLabel = "永久离场"
-    npcState.currentState = "骗局暴露后，他迅速离开门店，也避开了你会出现的日常生活路线。"
+    NpcBreakupService.EndRelationship(state, NPC_ID, {
+        reasonType = "scam_ending",
+        isActive = false,
+        exitReason = "SCAM_ENDING",
+        departureLabel = "永久离场",
+        clearLocations = true,
+        clearLifeBackground = true,
+        relationshipValue = "single",
+        flag = "romance_fraud_revealed",
+        experienceId = "zhou_scam_relationship_ended",
+        experienceText = "周开单的恋爱骗局暴露。关系结束后，他永久离开了原来的活动路线。",
+        currentState = "骗局暴露后，他迅速离开门店，也避开了你会出现的日常生活路线。",
+    })
+    npcState = NpcRelationshipService.EnsureState(state, NPC_ID)
     StopCoachingEffects(state, stats)
 
     if mode == "refund" then RefundLastLargePurchase(state, ledger, stats) end

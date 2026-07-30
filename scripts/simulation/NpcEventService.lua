@@ -8,6 +8,7 @@ local EVENTS_BY_ID = {}
 local MAJOR_EVENTS = {}
 local MAJOR_EVENTS_BY_LOCATION = {}
 local MINOR_EVENTS_BY_LOCATION = {}
+local FORMER_LOVER_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_NPC_LOCATION = {}
 local SYSTEM_EVENTS = {}
@@ -42,6 +43,9 @@ for _, event in ipairs(NpcEventData.Events) do
                 AddIndexed(INTRO_EVENTS_BY_NPC_LOCATION, npcId .. "@" .. locationId, event)
             end
         end
+        if event.formerLoverEvent == true then
+            AddIndexed(FORMER_LOVER_EVENTS_BY_LOCATION, locationId, event)
+        end
     end
 end
 
@@ -64,6 +68,37 @@ local function MonthsSinceGlobalEvent(state, eventId)
         end
     end
     return nil
+end
+
+local function FormerLoverAccessAllowed(state, event)
+    local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local hasActiveFormer = false
+    local hasInactiveFormer = false
+    for _, npcId in ipairs(event.npcIds or {}) do
+        local npcState = NpcRelationshipService.EnsureState(state, npcId)
+        if npcState and npcState.relationshipResult == "FORMER_LOVER" then
+            if npcState.isActive == false then
+                hasInactiveFormer = true
+                if event.postExitEvent ~= true then return false end
+            else
+                hasActiveFormer = true
+                if event.formerLoverEvent ~= true then return false end
+                if event.formerLoverStage
+                    and npcState.formerLoverStage ~= event.formerLoverStage then return false end
+                local cooldown = event.formerLoverCooldownMonths or 0
+                if npcState.lastFormerLoverEventMonth
+                    and currentMonth - npcState.lastFormerLoverEventMonth < cooldown then
+                    return false
+                end
+                if not NpcEncounterService.PassesFormerLoverEncounterRoll(state, npcId) then
+                    return false
+                end
+            end
+        end
+    end
+    if event.formerLoverEvent == true and not hasActiveFormer then return false end
+    if event.postExitEvent == true and not hasInactiveFormer then return false end
+    return true
 end
 
 local function ConditionsMet(state, event)
@@ -120,6 +155,7 @@ local function ConditionsMet(state, event)
             end
         end
     end
+    if not FormerLoverAccessAllowed(state, event) then return false end
     if conditions.discoveredNpc and not npcState.discovered then return false end
     if npcState.trust < (conditions.minTrust or -100) then return false end
     if conditions.maxTrust and npcState.trust > conditions.maxTrust then return false end
@@ -437,7 +473,29 @@ function NpcEventService.SelectMonthlyEvent(state, locationId)
     if introduction then return introduction end
     local story = NpcEventService.SelectStoryEvent(state, locationId)
     if story then return story end
+    local formerLoverEvent = NpcEventService.SelectFormerLoverEvent(state, locationId)
+    if formerLoverEvent then return formerLoverEvent end
     return NpcEventService.SelectLocationEvent(state, locationId, { allowMajor = false })
+end
+
+function NpcEventService.SelectFormerLoverEvent(state, locationId)
+    local candidates = {}
+    for _, event in ipairs(FORMER_LOVER_EVENTS_BY_LOCATION[locationId] or {}) do
+        if ConditionsMet(state, event) then table.insert(candidates, event) end
+    end
+    if #candidates == 0 then return nil end
+    table.sort(candidates, function(a, b)
+        if (a.priority or 0) ~= (b.priority or 0) then
+            return (a.priority or 0) > (b.priority or 0)
+        end
+        return a.id < b.id
+    end)
+    local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local hash = now * 17
+    for index = 1, #(locationId or "") do
+        hash = (hash * 33 + string.byte(locationId, index)) % 9973
+    end
+    return candidates[(hash % #candidates) + 1]
 end
 
 function NpcEventService.SelectLocationEvent(state, locationId, options)
@@ -484,9 +542,14 @@ function NpcEventService.ResolveEvent(state, event, choice)
         if event.type == "INTRO" then
             NpcRelationshipService.CompleteIntroduction(state, npcId)
         end
-        local npcState = NpcRelationshipService.RecordInteraction(state, npcId, {
-            count = 1, checkEventUnlocks = false,
-        })
+        local npcState
+        if event.formerLoverEvent == true then
+            npcState = NpcRelationshipService.RecordEncounter(state, npcId)
+        else
+            npcState = NpcRelationshipService.RecordInteraction(state, npcId, {
+                count = 1, checkEventUnlocks = false,
+            })
+        end
         if not event.repeatable and not deferCompletion then
             NpcRelationshipService.MarkEventCompleted(state, npcId, event.id, event.storyStage)
         end
@@ -494,7 +557,14 @@ function NpcEventService.ResolveEvent(state, event, choice)
             for flag, value in pairs(event.revealedFlags or {}) do
                 npcState.revealedFlags[flag] = value
             end
-            NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+            if event.formerLoverEvent ~= true then
+                NpcRelationshipService.RefreshRelationshipStage(state, npcId)
+            end
+            if event.formerLoverEvent == true
+                and npcState.relationshipResult == "FORMER_LOVER" then
+                npcState.lastFormerLoverEventMonth = state.time
+                    and (state.time.absoluteMonth or state.time.month) or 0
+            end
         end
     end
     if event.type == "INTRO" then
@@ -512,6 +582,7 @@ end
 NpcEventService.queueDueEvents = NpcEventService.QueueDueEvents
 NpcEventService.selectStoryEvent = NpcEventService.SelectStoryEvent
 NpcEventService.selectMonthlyEvent = NpcEventService.SelectMonthlyEvent
+NpcEventService.selectFormerLoverEvent = NpcEventService.SelectFormerLoverEvent
 NpcEventService.selectLocationEvent = NpcEventService.SelectLocationEvent
 NpcEventService.selectIntroEvent = NpcEventService.SelectIntroEvent
 NpcEventService.selectSystemEvent = NpcEventService.SelectSystemEvent

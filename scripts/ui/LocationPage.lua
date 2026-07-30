@@ -174,8 +174,9 @@ function LocationPage.Build(state, callbacks)
             })
         end
 
-        local function ShowNpcIntro(event)
-            eventModal:SetTitle(location.name .. " / 初次相遇")
+        local function ShowNpcLocationEvent(event)
+            local eventLabel = event.formerLoverEvent == true and "前任偶遇" or "初次相遇"
+            eventModal:SetTitle(location.name .. " / " .. eventLabel)
             eventContent:ClearChildren()
             eventContent:AddChild(Label(event.title, { fontSize = 16 }))
             eventContent:AddChild(Label(event.body, {
@@ -203,7 +204,8 @@ function LocationPage.Build(state, callbacks)
                 return callbacks.onResolveHealthLocation(location.id, choiceId)
             end)
         end
-        if location.npcIntroEvent then
+        local npcLocationEvent = location.npcLocationEvent or location.npcIntroEvent
+        if npcLocationEvent then
             eventContent:AddChild(UI.Panel {
                 width = "100%",
                 marginTop = 4,
@@ -214,7 +216,11 @@ function LocationPage.Build(state, callbacks)
                 borderLeftWidth = 3,
                 borderLeftColor = Theme.accentDark,
                 children = {
-                    Label(location.npcIntroPrompt or "附近似乎发生了什么。", {
+                    Label(
+                        location.npcLocationPrompt
+                            or location.npcIntroPrompt
+                            or "附近似乎发生了什么。",
+                        {
                         fontSize = 11,
                         fontColor = Theme.text,
                         whiteSpace = "normal",
@@ -229,7 +235,7 @@ function LocationPage.Build(state, callbacks)
                         borderWidth = 1,
                         borderColor = Theme.lineStrong,
                         borderRadius = 0,
-                        onClick = function() ShowNpcIntro(location.npcIntroEvent) end,
+                        onClick = function() ShowNpcLocationEvent(npcLocationEvent) end,
                     },
                 },
             })
@@ -325,22 +331,26 @@ function LocationPage.Build(state, callbacks)
         end
         if location.handled and location.result then
             ShowTrainingResult(location.result)
-        elseif location.npcIntroEvent then
-            local introEvent = location.npcIntroEvent
-            trainingContent:AddChild(Label(location.npcIntroPrompt or introEvent.title, {
+        elseif location.npcLocationEvent or location.npcIntroEvent then
+            local npcLocationEvent = location.npcLocationEvent or location.npcIntroEvent
+            trainingContent:AddChild(Label(
+                location.npcLocationPrompt
+                    or location.npcIntroPrompt
+                    or npcLocationEvent.title,
+                {
                 fontSize = 16,
                 whiteSpace = "normal",
             }))
-            trainingContent:AddChild(Label(introEvent.body, {
+            trainingContent:AddChild(Label(npcLocationEvent.body, {
                 fontSize = 12,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
-            for _, choice in ipairs(introEvent.choices or {}) do
-                local introChoice = choice
-                AddTrainingChoiceButton(introChoice, function(choiceId)
+            for _, choice in ipairs(npcLocationEvent.choices or {}) do
+                local eventChoice = choice
+                AddTrainingChoiceButton(eventChoice, function(choiceId)
                     return callbacks.onResolveNpcLocationEvent(
-                        location.id, introEvent.id, choiceId
+                        location.id, npcLocationEvent.id, choiceId
                     )
                 end)
             end
