@@ -21,6 +21,8 @@ local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyAgentService = require("simulation.BodyAgentService")
+local StartPage = require("ui.StartPage")
+local GameMeta = require("data.GameMeta")
 
 local App = {}
 
@@ -44,6 +46,9 @@ local lastUpdateAt_ = nil
 local autoEventNotice_ = nil
 ---@type Widget|nil
 local autoEventNoticeWidget_ = nil
+local showStartPage_ = true
+---@type string|nil
+local startPageSceneLine_ = nil
 local Render = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
@@ -389,6 +394,53 @@ end
 
 Render = function()
     autoEventNoticeWidget_ = nil
+    if showStartPage_ then
+        local hasSave = state_ ~= nil and state_.initialized == true
+        local pageNames = {
+            MONTH = "本月",
+            LOCATIONS = "地点",
+            PROFILE = "本人",
+        }
+        local saveSummary = hasSave and {
+            id = "legacy-save-01",
+            name = "存档 01",
+            playerName = state_.playerName or "本人",
+            age = GameState.GetCurrentAge(state_),
+            year = state_.time and state_.time.year or 1,
+            month = state_.time and state_.time.month or 1,
+            locationName = pageNames[state_.currentPage] or "本月",
+            updatedText = "保存时间：当前设备存档",
+        } or nil
+        local continueSummary = saveSummary and string.format(
+            "第 %d 年 %02d 月 · %d 岁 · 回到最近一次离开的生活。",
+            saveSummary.year,
+            saveSummary.month,
+            saveSummary.age
+        ) or nil
+        UI.SetRoot(StartPage.Build({
+            gameName = GameMeta.Name,
+            subtitle = GameMeta.Subtitle,
+            version = GameMeta.Version,
+            hasSaves = hasSave,
+            saveSummary = saveSummary,
+            continueSummary = continueSummary,
+            selectedActionId = hasSave and "CONTINUE_GAME" or "NEW_GAME",
+            sceneLine = startPageSceneLine_ or StartPage.SceneLines[1],
+        }, {
+            -- 第一阶段只在没有旧存档时进入既有建档流程；已有存档的新槽位
+            -- 将在多存档系统接入后启用，避免当前单文件存档被静默覆盖。
+            onNewGame = hasSave and nil or function()
+                showStartPage_ = false
+                state_ = nil
+                Render()
+            end,
+            onContinueGame = hasSave and function()
+                showStartPage_ = false
+                Render()
+            end or nil,
+        }), true)
+        return
+    end
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
             or state_.phase == "STUDENT_CAREER_RESULT"
@@ -997,6 +1049,8 @@ end
 
 function App.Start()
     lastUpdateAt_ = NowMs()
+    showStartPage_ = true
+    startPageSceneLine_ = StartPage.PickSceneLine()
     PreloadMainViewAssets()
     state_ = SaveSystem.Load()
     local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
@@ -1073,7 +1127,7 @@ function App.Start()
         SyncSceneObservationState()
         Save()
     end
-    if state_ and state_.initialized and not mainAssetsReady_ then
+    if not mainAssetsReady_ then
         pendingInitialRender_ = true
         UI.SetRoot(BuildEnteringView(), true)
     else
@@ -1091,6 +1145,8 @@ function App.Stop()
     lastUpdateAt_ = nil
     autoEventNotice_ = nil
     autoEventNoticeWidget_ = nil
+    showStartPage_ = true
+    startPageSceneLine_ = nil
 end
 
 return App
