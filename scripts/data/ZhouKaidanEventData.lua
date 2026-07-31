@@ -4,6 +4,9 @@ local TANG_ID = "tang_bo"
 local KUN_ID = "kun_kun"
 local BI_YI_ID = "bi_yi"
 local LIN_WEN_ID = "lin_wen"
+local A_RUO_ID = "a_ruo"
+local HAO_ID = "hao_tiantian"
+local LU_SI_ID = "lu_si"
 
 local function Effects(relation, options)
     options = options or {}
@@ -469,6 +472,125 @@ local Events = {
     }, { type = "FINAL", storyStage = 15, priority = 122,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "zhou_friend_price" } } }),
+
+    Event("zhou_cross_aruo_success_case", "《成功案例》", [[周开单绕着阿若看了一圈。
+
+周开单：“你的变化很适合做学员案例。”
+
+阿若：“太屌利了，给我多少？”
+
+周开单：“可以送你两节体验课。”
+
+阿若沉默了。
+
+阿若：“你比我卖的东西还不纯。”]], {
+        Choice("zhou_cross_aruo_share", "帮他们谈分成",
+            "谈判最终停在体验课不能折现。阿若认为合同纯度仍然不足。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = A_RUO_ID, value = 2 },
+                },
+            }),
+        Choice("zhou_cross_aruo_buy_success", "购买同款成功",
+            "周开单立刻打开套餐页。阿若提醒你，成功案例里没有写他从未上过这套课。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = A_RUO_ID, value = 1 },
+                },
+            }),
+        Choice("zhou_cross_aruo_no_class", "提醒阿若没有上过他的课",
+            "阿若：“所以他卖的是因果关系。”周开单暂时关闭了案例征集页面。", 0, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = A_RUO_ID, value = 2 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, A_RUO_ID }, locationIds = { "gym" },
+        priority = 25, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, A_RUO_ID },
+            requiredAvailableNpcIds = { NPC_ID, A_RUO_ID },
+            excludedFlags = { romance_route_closed = true },
+        } }),
+
+    Event("zhou_cross_hao_leaving_abroad", "《即将出国》", [[周开单拦住浩天天。
+
+周开单：“你体态基础不错，可以系统练一下。”
+
+浩天天：“但我马上要出国了。”
+
+周开单：“我们有短期课包。”
+
+浩天天：“我明天走。”
+
+周开单停顿了一秒。
+
+周开单：“那今天还能上一节。”]], {
+        Choice("zhou_cross_hao_admire", "佩服周开单",
+            "周开单：“客户时间有限，更需要提高沟通效率。”浩天天开始寻找最近的出口。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = -1 },
+                },
+            }),
+        Choice("zhou_cross_hao_escape", "帮浩天天逃跑",
+            "浩天天成功离开自由力量区。周开单把这次接触登记为待跟进。", 0, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = 2 },
+                },
+            }),
+        Choice("zhou_cross_hao_airport", "问有没有机场体验课",
+            "周开单认真搜索了三秒。浩天天尖叫着取消了这个产品需求。", 1, {
+                stateDelta = { "stress", -4 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, HAO_ID }, locationIds = { "gym" },
+        priority = 24, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, HAO_ID },
+            requiredAvailableNpcIds = { NPC_ID, HAO_ID },
+            requiredGlobalEvents = { "hao_luggage_limit" },
+            excludedFlags = { romance_route_closed = true },
+        } }),
+
+    Event("zhou_cross_lusi_emotion_course", "《情绪管理课程》", [[周开单拦住刚下班的露斯。
+
+周开单：“你压力很大，运动可以改善情绪。”
+
+露斯：“我正在运动。”
+
+周开单：“系统训练效果更好。”
+
+露斯：“系统闭嘴效果最好。”
+
+周开单仍然递出了体验课二维码。]], {
+        Choice("zhou_cross_lusi_block_qr", "替露斯挡住二维码",
+            "周开单把二维码移向另一侧。露斯直接替整个体验流程点击了关闭。", 0, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = 2 },
+                },
+            }),
+        Choice("zhou_cross_lusi_scan", "扫码看看",
+            "周开单：“先了解，不一定要买。”露斯看你的眼神已经完成一次需求驳回。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = -1 },
+                },
+            }),
+        Choice("zhou_cross_lusi_stress_package", "问周开单有没有抗压套餐",
+            "周开单开始介绍课程。露斯：“原来压力可以按十二节续费。”", 1, {
+                stateDelta = { "stress", -3 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, locationIds = { "gym" },
+        priority = 23, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LU_SI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID },
+            excludedFlags = { romance_route_closed = true },
+        } }),
 
     Event("zhou_cross_free_assessment_end", "《免费体测的尽头》", [[周开单拦住莱维。
 

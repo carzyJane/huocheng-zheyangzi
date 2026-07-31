@@ -3226,6 +3226,18 @@ function StateConsistency.Run()
     end
 
     local expectedCrossParticipants = {
+        aruo_cross_not_juice = { "a_ruo", "hao_tiantian" },
+        aruo_cross_public_fridge = { "a_ruo", "lu_si" },
+        aruo_cross_precise_growth = { "a_ruo", "tang_bo" },
+        aruo_cross_asking_for_friend = { "a_ruo", "levi" },
+        hao_cross_photo_direction = { "hao_tiantian", "kun_kun" },
+        hao_cross_mirror_sovereignty = { "hao_tiantian", "tang_bo" },
+        hao_cross_epic_weight = { "hao_tiantian", "levi" },
+        lusi_cross_voice_is_load = { "lu_si", "levi" },
+        lusi_cross_knowledge_system = { "lu_si", "kun_kun" },
+        zhou_cross_aruo_success_case = { "zhou_kai_dan", "a_ruo" },
+        zhou_cross_hao_leaving_abroad = { "zhou_kai_dan", "hao_tiantian" },
+        zhou_cross_lusi_emotion_course = { "zhou_kai_dan", "lu_si" },
         zhou_cross_free_assessment_end = { "zhou_kai_dan", "levi" },
         zhou_cross_thin_lead = { "zhou_kai_dan", "tang_bo" },
         zhou_cross_influencer_rate = { "zhou_kai_dan", "kun_kun" },
@@ -3266,6 +3278,62 @@ function StateConsistency.Run()
                 "cross event participant order mismatch: " .. eventId)
         end
     end
+    local firstBatchCrossIds = {
+        "aruo_cross_not_juice",
+        "aruo_cross_public_fridge",
+        "aruo_cross_precise_growth",
+        "aruo_cross_asking_for_friend",
+        "hao_cross_photo_direction",
+        "hao_cross_mirror_sovereignty",
+        "zhou_cross_aruo_success_case",
+        "zhou_cross_hao_leaving_abroad",
+    }
+    for _, eventId in ipairs(firstBatchCrossIds) do
+        local event = FindEvent(NpcEventData.Events, eventId)
+        assert(event and event.locationIds[1] == "gym"
+            and event.handlingPriority == "normal"
+            and event.occupiesMajorSlot == false
+            and #event.choices == 3,
+            "first-batch gym cross events must remain lightweight three-choice interactions: "
+                .. eventId)
+        assert(#(event.conditions.requiredIntroducedNpcIds or {}) == #event.npcIds
+            and #(event.conditions.requiredAvailableNpcIds or {}) == #event.npcIds,
+            "first-batch cross events must require every participant to be unlocked and available: "
+                .. eventId)
+    end
+    for _, eventId in ipairs({
+        "zhou_cross_aruo_success_case",
+        "zhou_cross_hao_leaving_abroad",
+    }) do
+        local event = FindEvent(NpcEventData.Events, eventId)
+        assert(event.conditions.excludedFlags.romance_route_closed == true,
+            "Zhou Kaidan cross events must stop after the romance scam route closes: " .. eventId)
+    end
+    local haoLeavingCross = FindEvent(NpcEventData.Events, "zhou_cross_hao_leaving_abroad")
+    assert(haoLeavingCross.conditions.requiredGlobalEvents[1] == "hao_luggage_limit",
+        "Hao Tiantian's leaving-abroad cross event must wait until his luggage stage")
+    local secondBatchCrossIds = {
+        "hao_cross_epic_weight",
+        "lusi_cross_voice_is_load",
+        "lusi_cross_knowledge_system",
+        "zhou_cross_lusi_emotion_course",
+    }
+    for _, eventId in ipairs(secondBatchCrossIds) do
+        local event = FindEvent(NpcEventData.Events, eventId)
+        assert(event and event.locationIds[1] == "gym"
+            and event.handlingPriority == "normal"
+            and event.occupiesMajorSlot == false
+            and #event.choices == 3,
+            "second-batch gym cross events must remain lightweight three-choice interactions: "
+                .. eventId)
+        assert(#(event.conditions.requiredIntroducedNpcIds or {}) == #event.npcIds
+            and #(event.conditions.requiredAvailableNpcIds or {}) == #event.npcIds,
+            "second-batch cross events must require every participant to be unlocked and available: "
+                .. eventId)
+    end
+    local lusiEmotionCross = FindEvent(NpcEventData.Events, "zhou_cross_lusi_emotion_course")
+    assert(lusiEmotionCross.conditions.excludedFlags.romance_route_closed == true,
+        "Zhou Kaidan's emotion-course cross event must stop after the scam route closes")
     local cyclingJudgment = FindEvent(NpcEventData.Events, "jing_cross_cycling_judgment")
     assert(cyclingJudgment.trigger == "LOCATION_VISIT"
         and cyclingJudgment.locationId == "cycling_route"

@@ -1,5 +1,9 @@
 local NPC_ID = "a_ruo"
 local KUN_ID = "kun_kun"
+local HAO_ID = "hao_tiantian"
+local LU_SI_ID = "lu_si"
+local TANG_ID = "tang_bo"
+local LEVI_ID = "levi"
 
 local function Effects(relation, options)
     options = options or {}
@@ -27,12 +31,14 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
-        type = options.type or "STORY", npcIds = options.npcIds or { NPC_ID },
+        type = options.type or "STORY", npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or { "gym" },
         priority = options.priority or 68,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -277,6 +283,154 @@ local Events = {
         } }),
     }, { type = "DEEP", conditions = { minTrust = 65,
         requiredEvents = { "aruo_pure_vending", "aruo_other_effort" } } }),
+
+    Event("aruo_cross_not_juice", "《不是果汁》", [[浩天天拿起阿若的摇摇杯，闻了一下。
+
+浩天天：“什么口味？荔枝仙女？”
+
+阿若：“别喝，太屌利了。”
+
+浩天天立刻尖叫，把杯子放回原位。
+
+浩天天：“它刚才是不是在冒烟？”]], {
+        Choice("aruo_cross_not_juice_rinse", "让浩天天赶紧漱口",
+            "浩天天漱了三次口。阿若确认他没有真正摄入任何需要写说明书的东西。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = 2 },
+                },
+            }),
+        Choice("aruo_cross_not_juice_ask", "问阿若里面是什么",
+            "阿若：“荔枝味的恢复材料。”浩天天认为这句解释比冒烟更危险。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
+                },
+            }),
+        Choice("aruo_cross_not_juice_protein", "假装那只是蛋白粉",
+            "浩天天接受了这个版本。摇摇杯没有发表异议。", 1, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, HAO_ID }, locationIds = { "gym" },
+        priority = 24, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, HAO_ID },
+            requiredAvailableNpcIds = { NPC_ID, HAO_ID },
+        } }),
+
+    Event("aruo_cross_public_fridge", "《公共冰箱》", [[露斯从冰箱里拿出一支没有标签的小瓶。
+
+露斯：“这是谁的生化项目？”
+
+阿若：“我的营养补充。”
+
+露斯：“营养补充为什么需要避光保存？”
+
+阿若把瓶子收走了。
+
+阿若：“因为它害羞。”]], {
+        Choice("aruo_cross_public_fridge_clean", "支持露斯清理冰箱",
+            "露斯给所有无标签物品贴上待清理标记。阿若开始替瓶子补写假名。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = 2 },
+                },
+            }),
+        Choice("aruo_cross_public_fridge_privacy", "支持药物拥有隐私",
+            "露斯：“公共冰箱没有隐私设置。”阿若认为产品需求仍可讨论。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = -1 },
+                },
+            }),
+        Choice("aruo_cross_public_fridge_lost", "把瓶子放进失物招领",
+            "瓶子在失物招领处独处了五分钟，随后被阿若低调认领。", 1, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LU_SI_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, locationIds = { "gym" },
+        priority = 23, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LU_SI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID },
+        } }),
+
+    Event("aruo_cross_precise_growth", "《精准生长》", [[唐薄压低声音。
+
+唐薄：“有没有只长臀、不长腿的东西？”
+
+阿若认真思考了一会儿。
+
+阿若：“有。”
+
+唐薄：“真的？”
+
+阿若：“修图。”
+
+唐薄第一次觉得他说得很有道理。]], {
+        Choice("aruo_cross_precise_growth_train", "推荐正常训练",
+            "唐薄：“正常训练不能选择生长位置。”阿若点头，认为她已经掌握问题核心。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                },
+            }),
+        Choice("aruo_cross_precise_growth_filter", "推荐更自然的滤镜",
+            "唐薄保存了滤镜参数。精准生长暂时转由软件负责。", 1, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 2 },
+                },
+            }),
+        Choice("aruo_cross_precise_growth_pharmacology", "让阿若继续解释药理",
+            "阿若解释了十分钟。唐薄最后确认，修图仍然是副作用最少的方案。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = -1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, TANG_ID }, locationIds = { "gym" },
+        priority = 22, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, TANG_ID },
+            requiredAvailableNpcIds = { NPC_ID, TANG_ID },
+        } }),
+
+    Event("aruo_cross_asking_for_friend", "《替朋友问》", [[莱维把阿若拉到角落。
+
+莱维：“你那个东西，效果怎么样？”
+
+阿若：“你要？”
+
+莱维：“不是我，替朋友问。”
+
+阿若：“你朋友也叫莱维？”
+
+莱维开始强调这只是学术交流。]], {
+        Choice("aruo_cross_friend_academic", "加入学术交流",
+            "学术交流很快进入剂量、卧推和镜头角度三个互不承认的学科。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+        Choice("aruo_cross_friend_bench", "问朋友卧推多少",
+            "莱维：“保守一百四。”阿若：“那朋友先把数字停一下。”", 1, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 2 },
+                },
+            }),
+        Choice("aruo_cross_friend_legs", "劝莱维先把腿练完",
+            "莱维宣布腿部训练与本次学术交流无关。阿若认为这句话不够纯。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = -1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LEVI_ID }, locationIds = { "gym" },
+        priority = 21, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LEVI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LEVI_ID },
+        } }),
 
     Event("aruo_new_vest", "《新背心》", [[你送给阿若一件新背心。他穿了一次。
 第二天，又换回那件破的。

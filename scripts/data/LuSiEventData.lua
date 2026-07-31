@@ -1,5 +1,7 @@
 local NPC_ID = "lu_si"
 local TANG_BO_ID = "tang_bo"
+local LEVI_ID = "levi"
+local KUN_ID = "kun_kun"
 
 local function Effects(relation, options)
     options = options or {}
@@ -38,13 +40,15 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
         type = options.type or "STORY",
-        npcIds = options.npcIds or { NPC_ID },
+        npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or { "gym" },
         priority = options.priority or 75,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -386,6 +390,82 @@ local Events = {
     }, { type = "CROSS", npcIds = { NPC_ID, TANG_BO_ID }, earliestMonth = 22,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "lusi_friend_group_funeral" } } }),
+
+    Event("lusi_cross_voice_is_load", "《声音也是负重》", [[莱维正在向半个健身房讲解自己的训练计划。
+
+莱维：“我现在主要追求神经募集。”
+
+露斯摘下一边耳机。
+
+露斯：“你先募集一下音量控制。”
+
+莱维：“我声音大是因为呼吸有力。”
+
+露斯：“那你快缺氧了。”]], {
+        Choice("lusi_cross_voice_lower", "劝莱维降低音量",
+            "莱维把音量降低了一个档位，仍然足够覆盖四分之一个健身房。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+        Choice("lusi_cross_voice_headphones", "劝露斯戴回耳机",
+            "露斯戴回耳机。莱维把这理解为公开课进入自主学习阶段。", -1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+        Choice("lusi_cross_voice_class", "加入莱维的公开课",
+            "莱维立刻扩大授课范围。露斯确认神经募集已经影响到附近所有人的神经。", 0, {
+                stateDelta = { "stress", 3 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 2 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LEVI_ID }, locationIds = { "gym" },
+        priority = 18, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LEVI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LEVI_ID },
+        } }),
+
+    Event("lusi_cross_knowledge_system", "《知识体系》", [[昆坤正在给人解释动作细节。
+
+露斯在旁边听了一会儿。
+
+露斯：“这次居然说得没错。”
+
+昆坤看了她一眼。
+
+昆坤：“我平时也没错。”
+
+露斯：“你拍视频的时候比较错。”
+
+昆坤把手机收了起来。]], {
+        Choice("lusi_cross_knowledge_support_kun", "支持昆坤的知识体系",
+            "昆坤重新拿出手机，准备把这次支持剪进下一条视频。露斯拒绝出镜。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 2 },
+                },
+            }),
+        Choice("lusi_cross_knowledge_camera_off", "支持露斯关闭摄像头",
+            "昆坤收起手机后重新讲了一遍。内容确实比镜头打开时准确。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = -1 },
+                },
+            }),
+        Choice("lusi_cross_knowledge_demo", "要求现场演示",
+            "昆坤完成了标准示范。露斯没有夸他，只撤回了半句质疑。", 1, {
+                stateDelta = { "health", 1 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 2 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID }, locationIds = { "gym" },
+        priority = 17, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID },
+            requiredAvailableNpcIds = { NPC_ID, KUN_ID },
+        } }),
 
     Event("lusi_friend_ending", "《长期互相攻击》", [[多年后，你们已经不再频繁出现在健身房。
 露斯仍然打网球。每次结束，她都会说：“你退步了。”

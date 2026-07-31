@@ -1,6 +1,9 @@
 local NPC_ID = "hao_tiantian"
 local LU_SI_ID = "lu_si"
 local JING_TAI_ID = "jing_tai"
+local KUN_ID = "kun_kun"
+local TANG_ID = "tang_bo"
+local LEVI_ID = "levi"
 
 local function Effects(relation, options)
     options = options or {}
@@ -40,13 +43,15 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
         type = options.type or "STORY",
-        npcIds = options.npcIds or { NPC_ID },
+        npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or { "gym", "tennis_court" },
         priority = options.priority or 72,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -295,6 +300,120 @@ local Events = {
         Choice("hao_sister_record", "记录这次姐姐式鼓励", "记录被露斯要求立即销毁。", 6),
     }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID },
         conditions = { minMonthsSinceIntroduction = 20, requiredEvents = { "hao_school_offer" } } }),
+
+    Event("hao_cross_photo_direction", "《拍照指导》", [[浩天天把手机递给昆坤。
+
+浩天天：“仙女，帮我拍一张。”
+
+昆坤刚举起手机，浩天天突然皱眉。
+
+浩天天：“不对，你站低一点。”
+
+浩天天：“再歪一点，显我像偶然长这样。”
+
+昆坤第一次被人指导如何拍健身照。]], {
+        Choice("hao_cross_photo_keep_directing", "帮浩天天继续指挥",
+            "昆坤完成了八次机位调整，第一次意识到自然感需要如此精确地部署。", 2, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = -1 },
+                },
+            }),
+        Choice("hao_cross_photo_rescue", "解救昆坤",
+            "昆坤把手机还给浩天天。浩天天决定改用延时摄影继续折磨三脚架。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 2 },
+                },
+            }),
+        Choice("hao_cross_photo_group", "要求三人合照",
+            "照片里三个人都没有显得偶然，但至少全部进入了画面。", 2, {
+                stateDelta = { "stress", -3 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID }, locationIds = { "gym" },
+        priority = 20, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID },
+            requiredAvailableNpcIds = { NPC_ID, KUN_ID },
+        } }),
+
+    Event("hao_cross_mirror_sovereignty", "《镜面主权》", [[浩天天和唐薄同时站到了光线最好的一面镜子前。
+
+唐薄：“我在拍训练记录。”
+
+浩天天：“我也在记录仙女下凡。”
+
+两人互相看了一眼。
+
+浩天天：“你先吧，仙女。”
+
+唐薄：“还是你先，仙女。”
+
+十分钟后，谁都没有让开。]], {
+        Choice("hao_cross_mirror_timer", "帮他们计时轮流使用",
+            "两人各获得三分钟镜面使用权，并共同用掉七分钟调整第一张照片。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                },
+            }),
+        Choice("hao_cross_mirror_together", "建议直接合拍",
+            "两位仙女终于同时进入画面。照片发布前经过了两套完全不同的修图流程。", 2, {
+                stateDelta = { "stress", -3 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 2 },
+                },
+            }),
+        Choice("hao_cross_mirror_steal", "偷走镜子",
+            "你当然搬不动镜子。两个人第一次同时转头看你，主权争议暂时结束。", 1, {
+                stateDelta = { "stress", -5 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, TANG_ID }, locationIds = { "gym" },
+        priority = 19, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, TANG_ID },
+            requiredAvailableNpcIds = { NPC_ID, TANG_ID },
+        } }),
+
+    Event("hao_cross_epic_weight", "《史诗级重量》", [[莱维刚做完一组卧推，立刻坐起来报重量。
+
+莱维：“刚才其实还有余力。”
+
+浩天天看了一眼杠铃。
+
+浩天天：“天啊，史诗级空杆。”
+
+莱维：“这不是空杆，这是热身逻辑。”
+
+浩天天开始鼓掌。]], {
+        Choice("hao_cross_epic_weight_clap", "跟着鼓掌",
+            "莱维接受了双人掌声，并把热身逻辑临时升级为正式纪录。", 2, {
+                stateDelta = { "stress", -2 },
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+        Choice("hao_cross_epic_weight_plates", "帮莱维加片",
+            "莱维：“终于有人尊重训练进度。”浩天天继续用史诗级语气播报每一片。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 2 },
+                },
+            }),
+        Choice("hao_cross_epic_weight_stop", "告诉浩天天别再说了",
+            "浩天天停止鼓掌。莱维却开始独立解释空杆为什么不属于空杆。", -1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LEVI_ID }, locationIds = { "gym" },
+        priority = 18, occupiesMajorSlot = false, handlingPriority = "normal",
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LEVI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LEVI_ID },
+        } }),
 
     Event("hao_protein_heir", "《蛋白粉继承人》", [[浩天天把没喝完的蛋白粉送给莱维。
 莱维：“为什么给我？”
