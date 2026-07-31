@@ -1,5 +1,9 @@
 local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
+local BodyAgentService = require("simulation.BodyAgentService")
+local NpcData = require("data.NpcData")
+local GymObservationData = require("data.GymObservationData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local MonthlyScene = {}
 
@@ -116,6 +120,82 @@ local function ResolveEquipment(state)
     return "default", "equipment-default.png"
 end
 
+local function ReplacePlain(text, needle, replacement)
+    local result = {}
+    local position = 1
+    while true do
+        local startAt, endAt = text:find(needle, position, true)
+        if not startAt then
+            table.insert(result, text:sub(position))
+            break
+        end
+        table.insert(result, text:sub(position, startAt - 1))
+        table.insert(result, replacement)
+        position = endAt + 1
+    end
+    return table.concat(result)
+end
+
+local function NpcAvailableForGymObservation(state, npcId)
+    local npcState = NpcRelationshipService.GetState(state, npcId)
+    return npcState ~= nil and npcState.introCompleted == true and npcState.isActive ~= false
+        and not npcState.permanentlyGone and not npcState.temporarilyUnavailable
+end
+
+local function GymObservationEligible(state, entry, availabilityCache)
+    availabilityCache = availabilityCache or {}
+    for _, npcId in ipairs(entry and entry.npcIds or {}) do
+        if availabilityCache[npcId] == nil then
+            availabilityCache[npcId] = NpcAvailableForGymObservation(state, npcId)
+        end
+        if not availabilityCache[npcId] then return false end
+    end
+    return entry ~= nil
+end
+
+function MonthlyScene.GymObservationEligible(state, entry)
+    return GymObservationEligible(state, entry, {})
+end
+
+function MonthlyScene.BuildGymObservationText(entry)
+    local text = entry and entry.text or ""
+    for _, npcId in ipairs(entry and entry.npcIds or {}) do
+        local npc = NpcData.Get(npcId)
+        if npc and npc.name then
+            text = ReplacePlain(
+                text,
+                npc.name,
+                '<link url="npc:' .. npcId .. '">' .. npc.name .. '</link>'
+            )
+        end
+    end
+    return "[ 场馆观察 ]<br>" .. text
+end
+
+local function ResolveGymObservation(state)
+    local eligible = {}
+    local availabilityCache = {}
+    for _, entry in ipairs(GymObservationData.Entries) do
+        if GymObservationEligible(state, entry, availabilityCache) then
+            table.insert(eligible, entry)
+        end
+    end
+    if #eligible == 0 then return nil end
+
+    local month = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local hash = month * 97
+    for _, entry in ipairs(eligible) do
+        for index = 1, #entry.id do
+            hash = (hash * 33 + string.byte(entry.id, index)) % 10007
+        end
+    end
+    return eligible[(hash % #eligible) + 1]
+end
+
+function MonthlyScene.ResolveGymObservation(state)
+    return ResolveGymObservation(state)
+end
+
 local function ResolveWindow(month)
     if month == 12 or month <= 2 then
         return "night", "window-night.png"
@@ -140,12 +220,16 @@ end
 function MonthlyScene.Resolve(state)
     local ledger = state.currentLedger
     local characterVariant, characterAsset = ResolveCharacter(state)
+    local characterExpression = BodyAgentService.GetMonthlyExpression(state)
     local equipmentVariant, equipmentAsset = ResolveEquipment(state)
+    local gymObservation = ResolveGymObservation(state)
     local windowVariant, windowAsset = ResolveWindow(state.time.month)
     local narrationIndex = ((state.time.month - 1) % #DEFAULT_NARRATIONS) + 1
     local monthKey = string.format("year%02d-month%02d", state.time.year, state.time.month)
     local characterObservation = OBSERVATIONS.character[characterVariant]
-    local equipmentObservation = OBSERVATIONS.equipment[equipmentVariant]
+    local equipmentObservation = gymObservation
+        and MonthlyScene.BuildGymObservationText(gymObservation)
+        or OBSERVATIONS.equipment[equipmentVariant]
     local strongest = nil
     local hasUndiagnosed = false
     local diagnosedAnomalies = {}
@@ -174,6 +258,10 @@ function MonthlyScene.Resolve(state)
         end
         characterObservation = table.concat(lines, "<br>")
     end
+    if characterExpression == "BLACK_FACE" then
+        characterObservation = characterObservation
+            .. "<br>身体代理还在为“办公用品”评价黑脸。"
+    end
 
     local defaultNarration = DEFAULT_NARRATIONS[narrationIndex]
     for _, event in ipairs(ledger and ledger.events or {}) do
@@ -186,7 +274,9 @@ function MonthlyScene.Resolve(state)
         month = state.time.month,
         monthKey = monthKey,
         characterVariant = characterVariant,
+        characterExpression = characterExpression,
         equipmentVariant = equipmentVariant,
+        equipmentObservationKey = gymObservation and gymObservation.id or "default",
         windowVariant = windowVariant,
         assets = {
             base = ASSET_ROOT .. "scene-base.png",
@@ -203,8 +293,10 @@ function MonthlyScene.Resolve(state)
             catObservation = OBSERVATIONS.cat.resident,
         },
         observationIds = {
-            character = monthKey .. "-character-" .. characterVariant,
-            equipment = monthKey .. "-equipment-" .. equipmentVariant,
+            character = monthKey .. "-character-" .. characterVariant
+                .. "-" .. tostring(characterExpression or "default"),
+            equipment = monthKey .. "-equipment-" .. equipmentVariant
+                .. "-" .. tostring(gymObservation and gymObservation.id or "default"),
             window = monthKey .. "-window-" .. windowVariant,
             cat = monthKey .. "-cat-resident",
         },

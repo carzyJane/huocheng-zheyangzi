@@ -154,6 +154,13 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             lastSceneMonthKey = nil,
         },
 
+        bodyAgentSystem = {
+            -- The old guided tour no longer exists; the body agent is part of
+            -- the normal monthly scene from the beginning of every save.
+            guideCompleted = true,
+            thoughtReaders = {},
+        },
+
         liveState = {
             health = bodyProfile.health or 72,
             energy = bodyProfile.energy or 65,

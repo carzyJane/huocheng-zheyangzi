@@ -36,6 +36,7 @@ local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiEventData = require("data.JingTaiEventData")
 local JingTaiService = require("simulation.JingTaiService")
+local BodyAgentService = require("simulation.BodyAgentService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local TrainingLocationEventData = require("data.TrainingLocationEventData")
@@ -3188,8 +3189,8 @@ function StateConsistency.Run()
         and jingTaiConfig.friendshipAvailable == false
         and jingTaiConfig.hideRelationshipTrack == true,
         "Jing Tai must use the special relationship presentation without ordinary branches")
-    assert(#JingTaiEventData.Events == 16,
-        "Jing Tai must expose seven staged events plus Hyrox and eight added cross events")
+    assert(#JingTaiEventData.Events == 18,
+        "Jing Tai must expose the staged line, body-agent events, Hyrox, and cross events")
     local jingTaiEventIds = {}
     local jingTaiSystemEventCount = 0
     local jingTaiCrossEventCount = 0
@@ -3200,8 +3201,8 @@ function StateConsistency.Run()
         if event.systemTriggered == true then jingTaiSystemEventCount = jingTaiSystemEventCount + 1 end
         if event.type == "CROSS" then jingTaiCrossEventCount = jingTaiCrossEventCount + 1 end
     end
-    assert(jingTaiSystemEventCount == 7 and jingTaiCrossEventCount == 9,
-        "Jing Tai must keep seven staged system events and expose nine genuine cross events")
+    assert(jingTaiSystemEventCount == 9 and jingTaiCrossEventCount == 9,
+        "Jing Tai must expose seven staged, two body-agent, and nine cross events")
     local requiredSpecialLocationContent = {
         swimming_pool = { main = 1, cross = 2, repeatable = 1 },
         crossfit_box = { main = 1, cross = 2, repeatable = 1 },
@@ -3311,6 +3312,177 @@ function StateConsistency.Run()
     local dueJingTaiIntro = NpcEventService.SelectSystemEvent(jingTaiIntroState)
     assert(dueJingTaiIntro and dueJingTaiIntro.id == "jing_tai_intro_missing_button",
         "Jing Tai must formally appear two months after Hao Tiantian's departure")
+
+    (function()
+    local GymObservationData = require("data.GymObservationData")
+    assert(#GymObservationData.Entries == 29,
+        "the gym observation pool must contain all supplied absurd NPC lines and the cat line")
+    local observationIds = {}
+    local emptyObservationState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    for _, entry in ipairs(GymObservationData.Entries) do
+        assert(not observationIds[entry.id], "gym observation IDs must remain unique")
+        observationIds[entry.id] = true
+        local eligibleWithoutNpc = MonthlyScene.GymObservationEligible(
+            emptyObservationState, entry
+        )
+        assert(eligibleWithoutNpc == (#entry.npcIds == 0),
+            "NPC gym observations must stay hidden until every participant is introduced: "
+                .. entry.id)
+    end
+
+    local catObservation = MonthlyScene.ResolveGymObservation(emptyObservationState)
+    assert(catObservation and catObservation.id == "cat_between_sets"
+        and not MonthlyScene.BuildGymObservationText(catObservation):find("<link", 1, true),
+        "the cat line must be the only available gym observation before meeting NPCs")
+
+    NpcRelationshipService.CompleteIntroduction(emptyObservationState, "tang_bo")
+    local tangKunObservation = nil
+    for _, entry in ipairs(GymObservationData.Entries) do
+        if entry.id == "tang_waits_for_kun" then tangKunObservation = entry break end
+    end
+    assert(tangKunObservation
+        and not MonthlyScene.GymObservationEligible(emptyObservationState, tangKunObservation),
+        "cross observations must not appear when only one participant is introduced")
+    NpcRelationshipService.CompleteIntroduction(emptyObservationState, "kun_kun")
+    assert(MonthlyScene.GymObservationEligible(emptyObservationState, tangKunObservation),
+        "cross observations must unlock once every participant is introduced")
+
+    for _, npcId in ipairs(NpcData.Order) do
+        NpcRelationshipService.CompleteIntroduction(emptyObservationState, npcId)
+    end
+    for _, entry in ipairs(GymObservationData.Entries) do
+        assert(MonthlyScene.GymObservationEligible(emptyObservationState, entry),
+            "every supplied observation must become available after its NPCs are introduced")
+        local linked = MonthlyScene.BuildGymObservationText(entry)
+        for _, npcId in ipairs(entry.npcIds) do
+            local npc = NpcData.Get(npcId)
+            assert(linked:find('<link url="npc:' .. npcId .. '">' .. npc.name .. '</link>', 1, true),
+                "every participant name must be an orange relationship-page link: " .. entry.id)
+        end
+    end
+    end)()
+
+    (function()
+    local bodyAgentEvent = FindEvent(JingTaiEventData.Events, "jing_tai_body_agent_meeting")
+    local bodyAgentEcho = FindEvent(JingTaiEventData.Events, "jing_tai_body_agent_echo")
+    assert(bodyAgentEvent and bodyAgentEvent.chancePercent == 15
+        and bodyAgentEvent.conditions.minTrust == 15
+        and bodyAgentEvent.conditions.minInteractions == 3
+        and bodyAgentEvent.conditions.requiredBodyAgentGuideCompleted == true,
+        "the body-agent meeting must be a one-time low-probability familiar-stage event")
+    assert(bodyAgentEcho and bodyAgentEcho.repeatable == true
+        and bodyAgentEcho.cooldownMonths == 6
+        and bodyAgentEcho.schedulerManagedPending == false,
+        "only Jing Tai's small thought-reading follow-up may repeat without stale scheduling")
+
+    local bodyAgentState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    bodyAgentState.sceneObservationProgress.tutorialCompleted = false
+    bodyAgentState.sceneObservationProgress.tutorialGuideCompleted = nil
+    NpcRelationshipService.CompleteIntroduction(bodyAgentState, "jing_tai")
+    local bodyAgentNpcState = NpcRelationshipService.EnsureState(bodyAgentState, "jing_tai")
+    NpcRelationshipService.SetTrust(bodyAgentState, "jing_tai", 15)
+    bodyAgentNpcState.interactionCount = 2
+    for _, event in ipairs(JingTaiEventData.Events) do
+        if event.systemTriggered == true
+            and event.id ~= bodyAgentEvent.id and event.id ~= bodyAgentEcho.id then
+            bodyAgentState.npcCompletedEvents[event.id] = true
+            bodyAgentNpcState.completedEvents[event.id] = true
+        end
+    end
+    assert(BodyAgentService.HasCompletedGuide(bodyAgentState),
+        "removed tutorial fields must not block body-agent-aware content in old saves")
+    for month = 1, 36 do
+        bodyAgentState.time.absoluteMonth = month
+        bodyAgentState.time.year = math.floor((month - 1) / 12) + 1
+        bodyAgentState.time.month = ((month - 1) % 12) + 1
+        local selected = NpcEventService.SelectSystemEvent(bodyAgentState)
+        assert(not selected or selected.id ~= bodyAgentEvent.id,
+            "Jing Tai must reach at least three interactions before reading the body agent")
+    end
+
+    bodyAgentNpcState.interactionCount = 3
+    local bodyAgentTriggerMonth = nil
+    for month = 1, 120 do
+        bodyAgentState.time.absoluteMonth = month
+        bodyAgentState.time.year = math.floor((month - 1) / 12) + 1
+        bodyAgentState.time.month = ((month - 1) % 12) + 1
+        local firstSelection = NpcEventService.SelectSystemEvent(bodyAgentState)
+        local secondSelection = NpcEventService.SelectSystemEvent(bodyAgentState)
+        assert((firstSelection and firstSelection.id) == (secondSelection and secondSelection.id),
+            "one-time event chance must remain stable across repeated scheduling in one month")
+        if firstSelection and firstSelection.id == bodyAgentEvent.id then
+            bodyAgentTriggerMonth = month
+            break
+        end
+    end
+    assert(bodyAgentTriggerMonth,
+        "the low-probability body-agent event must eventually become eligible")
+    local bodyAgentLedger = NewLedger()
+    bodyAgentLedger.month = bodyAgentState.time.month
+    assert(EffectExecutor.ApplyAll(
+        bodyAgentEvent.choices[3].effects,
+        bodyAgentState,
+        bodyAgentLedger,
+        "test:jing_tai_body_agent"
+    ))
+    NpcEventService.ResolveEvent(bodyAgentState, bodyAgentEvent, bodyAgentEvent.choices[3])
+    assert(BodyAgentService.GetMonthlyExpression(bodyAgentState) == "BLACK_FACE"
+        and BodyAgentService.CanReadThoughts(bodyAgentState, "jing_tai")
+        and not BodyAgentService.CanReadThoughts(bodyAgentState, "levi"),
+        "the black face must last for this month and thought reading must remain exclusive to Jing Tai")
+    local blackFaceScene = MonthlyScene.Resolve(bodyAgentState)
+    assert(blackFaceScene.characterExpression == "BLACK_FACE"
+        and blackFaceScene.observations.characterObservation:find("黑脸", 1, true),
+        "the monthly body-agent scene must immediately display the black-face result")
+    bodyAgentState.time.absoluteMonth = bodyAgentTriggerMonth + 1
+    bodyAgentState.time.month = (bodyAgentState.time.month % 12) + 1
+    assert(BodyAgentService.GetMonthlyExpression(bodyAgentState) == nil,
+        "the body-agent black face must expire after the event month")
+
+    local bodyAgentRecordState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    EffectExecutor.ApplyAll(
+        bodyAgentEvent.choices[1].effects,
+        bodyAgentRecordState,
+        NewLedger(),
+        "test:jing_tai_body_agent_record"
+    )
+    EffectExecutor.ApplyAll(
+        bodyAgentEvent.choices[2].effects,
+        bodyAgentRecordState,
+        NewLedger(),
+        "test:jing_tai_body_agent_record"
+    )
+    assert(bodyAgentRecordState.jingTaiSystem.records.inner_meeting_room
+        and bodyAgentRecordState.jingTaiSystem.records.fully_read,
+        "both body-agent record choices must persist in Jing Tai's archive")
+
+    bodyAgentState.history = {
+        {
+            absoluteMonth = bodyAgentTriggerMonth,
+            selectedChoiceId = bodyAgentEvent.choices[3].id,
+            responseEvent = { id = bodyAgentEvent.id },
+        },
+    }
+    local bodyAgentEchoMonth = nil
+    for month = bodyAgentTriggerMonth + 1, bodyAgentTriggerMonth + 120 do
+        bodyAgentState.time.absoluteMonth = month
+        bodyAgentState.time.year = math.floor((month - 1) / 12) + 1
+        bodyAgentState.time.month = ((month - 1) % 12) + 1
+        local selected = NpcEventService.SelectSystemEvent(bodyAgentState)
+        if selected and selected.id == bodyAgentEcho.id then
+            bodyAgentEchoMonth = month
+            break
+        end
+    end
+    assert(bodyAgentEchoMonth,
+        "Jing Tai's thought-reading easter egg must enter the repeatable system pool")
+    NpcEventService.ResolveEvent(bodyAgentState, bodyAgentEcho, bodyAgentEcho.choices[1])
+    bodyAgentState.time.absoluteMonth = bodyAgentEchoMonth + 1
+    bodyAgentState.time.month = ((bodyAgentEchoMonth) % 12) + 1
+    local cooldownSelection = NpcEventService.SelectSystemEvent(bodyAgentState)
+    assert(not cooldownSelection or cooldownSelection.id ~= bodyAgentEcho.id,
+        "the body-agent easter egg must respect its six-month cooldown")
+    end)()
 
     local jingTaiRescueState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker", specializationId = "technical_role",

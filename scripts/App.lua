@@ -20,6 +20,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local BodyAgentService = require("simulation.BodyAgentService")
 
 local App = {}
 
@@ -117,6 +118,8 @@ local PERSISTENT_AUTO_EVENT_EFFECTS = {
     ADD_CAREER_MODIFIER = true,
     ADD_CAREER_TAG = true,
     ADD_JING_TAI_RECORD = true,
+    UNLOCK_BODY_AGENT_READER = true,
+    SET_BODY_AGENT_EXPRESSION = true,
     ADD_LIFE_MAJOR_TAG = true,
     ADD_NPC_AFFINITY = true,
     ADD_NPC_COUNTER = true,
@@ -330,6 +333,13 @@ local function SyncSceneObservationState()
     if previous then
         for _, hotspot in ipairs({ "character", "equipment", "window" }) do
             local currentVariant = scene[hotspot .. "Variant"]
+            if hotspot == "character" then
+                currentVariant = currentVariant .. ":"
+                    .. tostring(scene.characterExpression or "default")
+            elseif hotspot == "equipment" then
+                currentVariant = currentVariant .. ":"
+                    .. tostring(scene.equipmentObservationKey or "default")
+            end
             if previous[hotspot] ~= currentVariant then
                 progress.monthlyChangedHotspots[monthKey][hotspot] = true
                 progress.monthlyViewedHotspots[monthKey][hotspot] = false
@@ -337,8 +347,10 @@ local function SyncSceneObservationState()
         end
     end
     progress.lastSceneVariants = {
-        character = scene.characterVariant,
-        equipment = scene.equipmentVariant,
+        character = scene.characterVariant .. ":"
+            .. tostring(scene.characterExpression or "default"),
+        equipment = scene.equipmentVariant .. ":"
+            .. tostring(scene.equipmentObservationKey or "default"),
         window = scene.windowVariant,
     }
     progress.lastSceneMonthKey = monthKey
@@ -1003,6 +1015,7 @@ function App.Start()
         EconomySystem.Ensure(state_)
         OccupationalConditionSystem.EnsureAll(state_)
         StudentCareerSystem.Ensure(state_)
+        BodyAgentService.Ensure(state_)
         SyncNpcPartnerLifeBackground()
         LifeStatusMajorEventService.Ensure(state_)
         if needsUnifiedStateMigration then

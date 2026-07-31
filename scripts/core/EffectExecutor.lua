@@ -6,6 +6,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local BodyAgentService = require("simulation.BodyAgentService")
 
 local EffectExecutor = {}
 
@@ -103,6 +104,10 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
     elseif effect.type == "ADD_JING_TAI_RECORD" then
         local record = effect.value or {}
         JingTaiService.AddRecord(state, record.id, record.text)
+    elseif effect.type == "UNLOCK_BODY_AGENT_READER" then
+        BodyAgentService.UnlockThoughtReader(state, effect.npcId)
+    elseif effect.type == "SET_BODY_AGENT_EXPRESSION" then
+        BodyAgentService.SetMonthlyExpression(state, effect.value)
     elseif effect.type == "ADD_CAREER_MODIFIER" then
         CareerMajorEventService.AddModifier(state, effect.value)
     elseif effect.type == "ADJUST_MONTHLY_INCOME" then

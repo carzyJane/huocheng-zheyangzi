@@ -2,6 +2,7 @@ local NpcEventData = require("data.NpcEventData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local BodyAgentService = require("simulation.BodyAgentService")
 
 local NpcEventService = {}
 
@@ -88,19 +89,24 @@ local function LastCompletedMonth(state, eventId)
     return nil
 end
 
-local function PassesRepeatSchedule(state, event, locationId)
-    if event.repeatable ~= true then return true end
+local function PassesStableChance(state, event, contextId)
     local now = CurrentMonth(state)
-    local lastMonth = LastCompletedMonth(state, event.id)
-    if lastMonth and now - lastMonth < (event.cooldownMonths or 0) then return false end
     local chancePercent = event.chancePercent
     if not chancePercent then return true end
     local hash = now * 97
-    local seed = tostring(locationId or "") .. ":" .. tostring(event.id or "")
+    local seed = tostring(contextId or "") .. ":" .. tostring(event.id or "")
     for index = 1, #seed do
         hash = (hash * 33 + string.byte(seed, index)) % 10007
     end
     return (hash % 100) + 1 <= math.max(0, math.min(100, chancePercent))
+end
+
+local function PassesRepeatSchedule(state, event, contextId)
+    if event.repeatable ~= true then return true end
+    local now = CurrentMonth(state)
+    local lastMonth = LastCompletedMonth(state, event.id)
+    if lastMonth and now - lastMonth < (event.cooldownMonths or 0) then return false end
+    return PassesStableChance(state, event, contextId)
 end
 
 local function MonthsSinceGlobalEvent(state, eventId)
@@ -148,6 +154,12 @@ end
 
 local function ConditionsMet(state, event)
     local conditions = event.conditions or {}
+    if conditions.requiredBodyAgentGuideCompleted
+        and not BodyAgentService.HasCompletedGuide(state) then return false end
+    if conditions.requiredBodyAgentReader
+        and not BodyAgentService.CanReadThoughts(
+            state, conditions.requiredBodyAgentReader
+        ) then return false end
     if conditions.requiredTrainingLocationCondition
         and not TrainingLocationService.CanPromptUnlock(
             state, conditions.requiredTrainingLocationCondition
@@ -214,6 +226,7 @@ local function ConditionsMet(state, event)
     if not FormerLoverAccessAllowed(state, event) then return false end
     if conditions.discoveredNpc and not npcState.discovered then return false end
     if npcState.trust < (conditions.minTrust or -100) then return false end
+    if (npcState.interactionCount or 0) < (conditions.minInteractions or 0) then return false end
     if conditions.maxTrust and npcState.trust > conditions.maxTrust then return false end
     if npcState.storyStage < (conditions.minStoryStage or 0) then return false end
     if conditions.requiredCurrentState and npcState.currentState ~= conditions.requiredCurrentState then return false end
@@ -277,6 +290,9 @@ local function ConditionsMet(state, event)
             if not NpcEncounterService.CanAppear(state, npcId, locationId) then return false end
         end
     end
+    if event.systemTriggered == true and event.repeatable ~= true
+        and event.chancePercent and not IsPending(state, event)
+        and not PassesStableChance(state, event, "system") then return false end
     return true
 end
 
@@ -288,13 +304,17 @@ function NpcEventService.SelectSystemEvent(state)
     for _, event in ipairs(SYSTEM_EVENTS) do
         local earliest = event.earliestMonth or event.preferredMonth or 1
         local expire = event.expireMonth or 2400
-        local pendingOrIntro = event.type == "INTRO" or IsPending(state, event)
+        local pendingOrIntro = event.type == "INTRO" or event.repeatable == true
+            or IsPending(state, event)
         if now >= earliest and now <= expire
             and pendingOrIntro
             and not IsCompleted(state, event)
-            and ConditionsMet(state, event) then
+            and ConditionsMet(state, event)
+            and PassesRepeatSchedule(state, event, "system") then
             local preferred = event.preferredMonth or earliest
-            local urgency = math.max(0, now - preferred) * 8
+            -- Repeatable flavour events should remain lightweight even in late
+            -- saves; only unresolved one-time events gain overdue urgency.
+            local urgency = event.repeatable and 0 or math.max(0, now - preferred) * 8
             table.insert(candidates, {
                 event = event,
                 score = (event.priority or 0) + urgency,

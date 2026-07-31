@@ -835,6 +835,29 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         pointerEvents = "none",
     }
     local characterLayer = SceneLayer(scene.assets.character)
+    local expressionLayer = scene.characterExpression == "BLACK_FACE"
+        and scene.characterVariant ~= "empty" and UI.Panel {
+        position = "absolute",
+        left = "48.1%",
+        top = "55.5%",
+        width = "3.8%",
+        height = "9%",
+        pointerEvents = "none",
+        children = {
+            UI.Panel {
+                position = "absolute", left = "8%", top = "15%",
+                width = "28%", height = 2, backgroundColor = Theme.header,
+            },
+            UI.Panel {
+                position = "absolute", right = "8%", top = "15%",
+                width = "28%", height = 2, backgroundColor = Theme.header,
+            },
+            UI.Panel {
+                position = "absolute", left = "34%", top = "70%",
+                width = "32%", height = 2, backgroundColor = Theme.header,
+            },
+        },
+    } or nil
     local children = {
         windowLayer,
         baseLayer,
@@ -850,6 +873,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
     }
+    if expressionLayer then table.insert(children, 6, expressionLayer) end
     table.insert(children, UI.Panel {
         position = "absolute",
         left = 0,

@@ -73,6 +73,7 @@ local function Event(id, title, body, choices, options)
         once = options.once,
         cooldownMonths = options.cooldownMonths,
         chancePercent = options.chancePercent,
+        schedulerManagedPending = options.schedulerManagedPending,
         locationMainStory = options.locationMainStory == true,
         locationStoryKey = options.locationStoryKey,
         locationStoryStage = options.locationStoryStage,
@@ -121,6 +122,96 @@ local Events = {
         minMonthsSinceIntroduction = 1,
         requiredEvents = { "jing_tai_intro_missing_button" },
     } }),
+
+    Event("jing_tai_body_agent_meeting", "《你脑子里这个怎么这么矮》", [[静态盯着你身旁的身体代理看了很久。
+
+静态：“你脑子里这个怎么这么矮？”
+
+你低头。那里什么都没有。
+
+你：“什么？”
+
+静态：“豆豆人啊。”
+
+身体代理面无表情地站着。静态伸手比了比它的头顶。
+
+静态：“长得像一份没保存的 Excel。”
+
+你忽然意识到，她不只看得见身体代理。她还看见它头顶不断冒出的东西：
+
+今天不想上班。
+训练少一次应该不会怎样。
+他刚才是不是在看我？
+晚上吃土豆。
+好累。
+但是不能输。
+
+静态看完了。
+
+静态：“天啊。”
+
+静态：“你内心怎么一直在开会？”
+
+她对着身体代理做了一个“叭叭叭”的手势。
+
+身体代理沉默地黑脸了。]], {
+        Choice("jing_tai_body_agent_stop", "你能不能别看了？",
+            "静态：“可以。”她停顿两秒。“但它还在叭叭叭。”", 2,
+            { "stress", 2 }, {
+                { type = "ADD_JING_TAI_RECORD", value = {
+                    id = "inner_meeting_room",
+                    text = "静态评价：内心常驻会议室。",
+                } },
+                { type = "UNLOCK_BODY_AGENT_READER", npcId = NPC_ID },
+            }),
+        Choice("jing_tai_body_agent_more", "它还说什么了？",
+            "静态：“它说你其实很想被夸。”你：“闭嘴。”静态：“这句也是它说的。”", 3,
+            { "stress", -3 }, {
+                { type = "ADD_JING_TAI_RECORD", value = {
+                    id = "fully_read",
+                    text = "被完整阅读：静态看见了身体代理头顶全年无休的内部群聊。",
+                } },
+                { type = "UNLOCK_BODY_AGENT_READER", npcId = NPC_ID },
+            }),
+        Choice("jing_tai_body_agent_mock", "和她一起嘲笑豆豆人",
+            "你：“确实有点像办公用品。”静态：“不要侮辱办公用品。”身体代理缓慢地转过身。", 4,
+            { "stress", -5 }, {
+                { type = "STATE_DELTA", target = "liveState.energy", delta = 2,
+                    ignoreStressRecoveryPenalty = true },
+                { type = "SET_BODY_AGENT_EXPRESSION", value = "BLACK_FACE" },
+                { type = "UNLOCK_BODY_AGENT_READER", npcId = NPC_ID },
+            }),
+    }, { storyStage = 2, priority = 54, chancePercent = 15, conditions = {
+        introCompleted = true,
+        minTrust = 15,
+        minInteractions = 3,
+        requiredBodyAgentGuideCompleted = true,
+    } }),
+
+    Event("jing_tai_body_agent_echo", "《豆豆人又说了》", [[你心想：
+
+今天最好别训练。
+
+静态：“可以不练。”
+
+你：“我没说话。”
+
+静态：“但豆豆人说了。”]], {
+        Choice("jing_tai_body_agent_echo_accept", "假装这很正常",
+            "静态：“豆豆人今天发言比较短。”", 1, { "stress", -2 }),
+    }, { type = "COMMON", handlingPriority = "normal", occupiesMajorSlot = false,
+        priority = 18, repeatable = true, cooldownMonths = 6, chancePercent = 10,
+        schedulerManagedPending = false, conditions = {
+            introCompleted = true,
+            minTrust = 15,
+            minInteractions = 4,
+            requiredGlobalEvents = { "jing_tai_body_agent_meeting" },
+            minMonthsSinceGlobalEvent = {
+                eventId = "jing_tai_body_agent_meeting",
+                months = 1,
+            },
+            requiredBodyAgentReader = NPC_ID,
+        } }),
 
     Event("jing_tai_unlock_hyrox", "《做运动累了就休息》", [[静态在健身房把毕仪和露斯叫到一起，又把浩天天接进视频。
 
