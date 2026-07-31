@@ -69,6 +69,13 @@ local function Event(id, title, body, choices, options)
         trigger = options.trigger,
         locationId = options.locationId,
         eventType = options.eventType,
+        repeatable = options.repeatable,
+        once = options.once,
+        cooldownMonths = options.cooldownMonths,
+        chancePercent = options.chancePercent,
+        locationMainStory = options.locationMainStory == true,
+        locationStoryKey = options.locationStoryKey,
+        locationStoryStage = options.locationStoryStage,
         choices = choices,
     }
 end
@@ -228,7 +235,8 @@ local Events = {
             }),
     }, { type = "CROSS", npcIds = { NPC_ID, BI_YI_ID, LEVI_ID },
         locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 20,
+        trigger = "LOCATION_VISIT", eventType = "REPEAT", priority = 30,
+        repeatable = true, cooldownMonths = 12, chancePercent = 25,
         occupiesMajorSlot = false, handlingPriority = "normal",
         systemTriggered = false, ignoreLocationAvailability = true, conditions = {
             requiredIntroducedNpcIds = { NPC_ID, BI_YI_ID, LEVI_ID },

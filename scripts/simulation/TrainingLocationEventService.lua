@@ -9,7 +9,13 @@ function TrainingLocationEventService.GetTrainingLocationEvent(locationId, state
     local event = NpcEventService.SelectLocationVisitIntro(state, locationId)
     if event then return event end
 
-    event = NpcEventService.SelectLocationVisitStory(state, locationId)
+    event = NpcEventService.SelectLocationVisitMainStory(state, locationId)
+    if event then return event end
+
+    event = NpcEventService.SelectLocationVisitCross(state, locationId)
+    if event then return event end
+
+    event = NpcEventService.SelectLocationVisitOneTime(state, locationId)
     if event then return event end
 
     event = NpcEventService.SelectFormerLoverEvent(

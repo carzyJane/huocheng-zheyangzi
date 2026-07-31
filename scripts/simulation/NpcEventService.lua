@@ -70,6 +70,39 @@ local function AbsoluteMonth(entry)
     return ((entry.year or 1) - 1) * 12 + (entry.month or 1)
 end
 
+local function CurrentMonth(state)
+    return state.time and (state.time.absoluteMonth or state.time.month) or 1
+end
+
+local function LastCompletedMonth(state, eventId)
+    local recorded = state.npcEventLastCompletedMonths
+        and state.npcEventLastCompletedMonths[eventId]
+    if recorded then return recorded end
+    for index = #(state.history or {}), 1, -1 do
+        local ledger = state.history[index]
+        if ledger.responseEvent and ledger.responseEvent.id == eventId
+            and ledger.selectedChoiceId then
+            return AbsoluteMonth(ledger)
+        end
+    end
+    return nil
+end
+
+local function PassesRepeatSchedule(state, event, locationId)
+    if event.repeatable ~= true then return true end
+    local now = CurrentMonth(state)
+    local lastMonth = LastCompletedMonth(state, event.id)
+    if lastMonth and now - lastMonth < (event.cooldownMonths or 0) then return false end
+    local chancePercent = event.chancePercent
+    if not chancePercent then return true end
+    local hash = now * 97
+    local seed = tostring(locationId or "") .. ":" .. tostring(event.id or "")
+    for index = 1, #seed do
+        hash = (hash * 33 + string.byte(seed, index)) % 10007
+    end
+    return (hash % 100) + 1 <= math.max(0, math.min(100, chancePercent))
+end
+
 local function MonthsSinceGlobalEvent(state, eventId)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
     for index = #(state.history or {}), 1, -1 do
@@ -419,7 +452,7 @@ local function SelectIntroductionEvent(state, locationId)
     return available[1]
 end
 
-local function SelectLocationVisitFromIndex(state, locationId, index)
+local function SelectLocationVisitFromIndex(state, locationId, index, predicate, preferStoryStage)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
     local candidates = {}
     for _, event in ipairs(index[locationId] or {}) do
@@ -429,11 +462,20 @@ local function SelectLocationVisitFromIndex(state, locationId, index)
             and now >= earliest and now <= expire
             and EventHasLocation(event, locationId)
             and ConditionsMet(state, event)
-            and (event.repeatable or not IsCompleted(state, event)) then
+            and (event.repeatable or not IsCompleted(state, event))
+            and PassesRepeatSchedule(state, event, locationId)
+            and (not predicate or predicate(event)) then
             table.insert(candidates, event)
         end
     end
     table.sort(candidates, function(a, b)
+        if preferStoryStage then
+            local aLocationStage = a.locationStoryStage or math.huge
+            local bLocationStage = b.locationStoryStage or math.huge
+            if aLocationStage ~= bLocationStage then
+                return aLocationStage < bLocationStage
+            end
+        end
         if (a.priority or 0) ~= (b.priority or 0) then
             return (a.priority or 0) > (b.priority or 0)
         end
@@ -443,6 +485,32 @@ local function SelectLocationVisitFromIndex(state, locationId, index)
         return a.id < b.id
     end)
     return candidates[1]
+end
+
+function NpcEventService.SelectLocationVisitMainStory(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event) return event.locationMainStory == true end,
+        true
+    )
+end
+
+function NpcEventService.SelectLocationVisitCross(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event)
+            return event.type == "CROSS" and event.locationMainStory ~= true
+        end
+    )
+end
+
+function NpcEventService.SelectLocationVisitOneTime(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event)
+            return event.type ~= "CROSS" and event.locationMainStory ~= true
+        end
+    )
 end
 
 function NpcEventService.SelectLocationVisitStory(state, locationId)
@@ -646,6 +714,10 @@ function NpcEventService.ResolveEvent(state, event, choice)
     if not event or not event.npcIds then return end
     state.npcCompletedEvents = state.npcCompletedEvents or {}
     local deferCompletion = choice and choice.deferEventCompletion == true
+    state.npcEventLastCompletedMonths = state.npcEventLastCompletedMonths or {}
+    if not deferCompletion then
+        state.npcEventLastCompletedMonths[event.id] = CurrentMonth(state)
+    end
     if not event.repeatable and not deferCompletion then state.npcCompletedEvents[event.id] = true end
     for _, npcId in ipairs(event.npcIds) do
         if event.type == "INTRO" then
@@ -684,6 +756,19 @@ function NpcEventService.ResolveEvent(state, event, choice)
         schedule.eligibleMonths = 0
         schedule.lastEligibilityMonth = nil
         schedule.lastRoll = nil
+    end
+    if not deferCompletion and event.locationStoryKey and event.locationStoryStage then
+        state.trainingLocationProgress = state.trainingLocationProgress or {}
+        state.trainingLocationProgress.locationStoryStages =
+            state.trainingLocationProgress.locationStoryStages or {}
+        local stages = state.trainingLocationProgress.locationStoryStages
+        stages[event.locationStoryKey] = math.max(
+            stages[event.locationStoryKey] or 0,
+            event.locationStoryStage
+        )
+        if event.locationStoryKey == "biyi_cycling" then
+            state.trainingLocationProgress.biyiCyclingStage = stages[event.locationStoryKey]
+        end
     end
     TrainingLocationService.CheckConditions(state)
     NpcEventService.QueueDueEvents(state)

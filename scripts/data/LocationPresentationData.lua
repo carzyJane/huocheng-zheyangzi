@@ -31,31 +31,31 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "swimming_pool", title = "游泳馆", icon = "≈", iconPath = PixelIconData.swimmingPool,
         traits = { "耐力", "恢复", "潮湿" },
-        npcPoolIds = {},
+        npcPoolIds = { "jing_tai", "hao_tiantian", "lu_si", "tang_bo" },
         unlockCondition = "触发一次低冲击训练建议",
     },
     {
         id = "crossfit_box", title = "CrossFit Box", icon = "×",
         traits = { "爆发", "混合体能", "集体受苦" },
-        npcPoolIds = {},
+        npcPoolIds = { "levi", "kun_kun", "zhou_kai_dan" },
         unlockCondition = "完成功能性训练体验",
     },
     {
         id = "hyrox_point", title = "Hyrox 训练点", icon = "↔",
         traits = { "耐力", "力量", "不停折返" },
-        npcPoolIds = { "jing_tai" },
+        npcPoolIds = { "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
         unlockCondition = "接受静态的神秘运动邀请",
     },
     {
         id = "rehab_room", title = "康复训练室", icon = "＋", iconPath = PixelIconData.hospital,
         traits = { "恢复", "动作", "重新做人" },
-        npcPoolIds = {},
+        npcPoolIds = { "tang_bo", "levi", "kun_kun", "zhou_kai_dan", "lin_wen" },
         unlockCondition = "完成身体异常诊断",
     },
     {
         id = "hiking_route", title = "徒步路线", icon = "⌃", iconPath = PixelIconData.tree,
         traits = { "耐力", "爬坡", "暂时离线" },
-        npcPoolIds = {},
+        npcPoolIds = { "lin_wen", "tang_bo", "jing_tai", "bi_yi" },
         unlockCondition = "在户外发现一条可以继续走的路",
     },
 }

@@ -79,6 +79,10 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         )
     elseif effect.type == "DEFER_TRAINING_LOCATION_UNLOCK" then
         TrainingLocationService.DeferUnlock(state, effect.value, effect.months)
+    elseif effect.type == "SHORTEN_ANOMALY_RECOVERY" then
+        TrainingLocationService.ShortenAnomalyRecovery(
+            state, ledger, effect.sourceEventId or sourceId
+        )
     elseif effect.type == "UNLOCK_ARUO_VENDING" then
         state.enhancementSystem = state.enhancementSystem or {}
         local enhancement = state.enhancementSystem

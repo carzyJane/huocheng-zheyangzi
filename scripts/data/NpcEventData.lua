@@ -510,6 +510,11 @@ for _, event in ipairs(JingTaiEventData.Events) do
     table.insert(Events, event)
 end
 
+local SpecialLocationNpcEventData = require("data.SpecialLocationNpcEventData")
+for _, event in ipairs(SpecialLocationNpcEventData.Events) do
+    table.insert(Events, event)
+end
+
 local FormerLoverEventData = require("data.FormerLoverEventData")
 for _, event in ipairs(FormerLoverEventData.Events) do
     table.insert(Events, event)

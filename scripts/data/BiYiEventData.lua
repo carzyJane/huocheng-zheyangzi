@@ -66,9 +66,16 @@ local function Event(id, title, body, choices, options)
         relationshipNodeText = options.relationshipNodeText,
         bypassMidStageGate = options.bypassMidStageGate == true,
         repeatable = options.repeatable,
+        once = options.once,
+        cooldownMonths = options.cooldownMonths,
+        chancePercent = options.chancePercent,
         trigger = options.trigger,
         locationId = options.locationId,
         eventType = options.eventType,
+        ignoreLocationAvailability = options.ignoreLocationAvailability == true,
+        locationMainStory = options.locationMainStory == true,
+        locationStoryKey = options.locationStoryKey,
+        locationStoryStage = options.locationStoryStage,
         choices = choices,
     }
 end
@@ -297,8 +304,10 @@ local Events = {
 毕仪看着西瓜：“计划不知道这里有西瓜。”]], {
         Choice("biyi_watermelon_stop", "陪计划外的西瓜坐四十分钟", "码表仍在等待。毕仪没有。", 11),
         Choice("biyi_watermelon_record", "把西瓜录成补给点", "毕仪：“不用。它可以只发生一次。”", 9),
-    }, { locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 14,
+    }, { type = "COMMON", locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "REPEAT", priority = 30,
+        repeatable = true, cooldownMonths = 12, chancePercent = 25,
+        occupiesMajorSlot = false, storyStage = 14,
         conditions = { minMonthsSinceIntroduction = 14,
             requiredEvents = { "biyi_unlock_cycling" } } }),
 
@@ -312,8 +321,11 @@ local Events = {
         } }),
     }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID }, locationIds = { "cycling_route" },
         locationId = "cycling_route", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
-        storyStage = 15, conditions = { minTrust = 55, minMonthsSinceIntroduction = 15,
-            requiredEvents = { "biyi_plan_no_watermelon" } } }),
+        priority = 30, once = true, ignoreLocationAvailability = true,
+        conditions = { minTrust = 55, minMonthsSinceIntroduction = 15,
+            requiredIntroducedNpcIds = { KUN_ID },
+            requiredAvailableNpcIds = { NPC_ID, KUN_ID },
+            requiredEvents = { "biyi_unlock_cycling" } } }),
 
     Event("biyi_life_no_deploy", "《生活不走上线流程》", [[露斯发现毕仪周末经常临时骑车。
 露斯：“你变 P 了？”
@@ -327,8 +339,10 @@ local Events = {
         } }),
     }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, locationIds = { "cycling_route" },
         locationId = "cycling_route", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
-        storyStage = 16, priority = 3, occupiesMajorSlot = false,
+        priority = 3, occupiesMajorSlot = false,
+        once = true, ignoreLocationAvailability = true,
         conditions = { requiredIntroducedNpcIds = { LU_SI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID },
             requiredEvents = { "biyi_zero_kilometer" } } }),
 
     Event("biyi_unmapped_road", "《地图上没有的路》", [[毕仪发现一条地图上没有标记的小路。
@@ -345,6 +359,8 @@ local Events = {
         } }),
     }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
         trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 17,
+        priority = 100, once = true, locationMainStory = true,
+        locationStoryKey = "biyi_cycling", locationStoryStage = 1,
         conditions = { minTrust = 60, requiredEvents = { "biyi_zero_kilometer" } } }),
 
     Event("biyi_relationship_route", "《位置是真的》", [[毕仪向你共享实时位置。
@@ -375,7 +391,9 @@ local Events = {
             extra = { { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 69 } },
         }),
     }, { type = "FINAL", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 135,
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
+        once = true, locationMainStory = true,
+        locationStoryKey = "biyi_cycling", locationStoryStage = 2,
         relationshipNode = true,
         relationshipNodeText = "路线可能变化，位置是真的。她允许你决定是否进入没有需求文档的生活。",
         conditions = { minTrust = 65, requiredEvents = { "biyi_unmapped_road" } } }),
@@ -398,7 +416,9 @@ local Events = {
             },
         }),
     }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 128,
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
+        once = true, locationMainStory = true,
+        locationStoryKey = "biyi_cycling", locationStoryStage = 3,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_relationship_route" } } }),
 
@@ -414,7 +434,9 @@ local Events = {
             cost = 10,
         }),
     }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 126,
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
+        once = true, locationMainStory = true,
+        locationStoryKey = "biyi_cycling", locationStoryStage = 4,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_friend_no_leg_comments" } } }),
 
@@ -551,7 +573,9 @@ local Events = {
                 value = "与你并排骑行。落后和等待不再是同一件事。" },
         } }),
     }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 124,
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
+        once = true, locationMainStory = true,
+        locationStoryKey = "biyi_cycling", locationStoryStage = 4,
         conditions = { requiredRelationshipResult = "LOVER",
             requiredEvents = { "biyi_lover_no_scale" } } }),
 
@@ -579,6 +603,7 @@ local Events = {
     }, { type = "COMMON", locationIds = { "cycling_route" }, locationId = "cycling_route",
         trigger = "LOCATION_VISIT", eventType = "REPEAT", priority = 1,
         occupiesMajorSlot = false, repeatable = true,
+        cooldownMonths = 6, chancePercent = 18,
         conditions = { requiredEvents = { "biyi_relationship_route" } } }),
 }
 

@@ -237,11 +237,11 @@ function StateConsistency.Run()
         climbing_gym = { "bi_yi" },
         tennis_court = { "lu_si", "hao_tiantian" },
         cycling_route = { "bi_yi" },
-        swimming_pool = {},
-        crossfit_box = {},
-        hyrox_point = { "jing_tai" },
-        rehab_room = {},
-        hiking_route = {},
+        swimming_pool = { "jing_tai", "hao_tiantian", "lu_si", "tang_bo" },
+        crossfit_box = { "levi", "kun_kun", "zhou_kai_dan" },
+        hyrox_point = { "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
+        rehab_room = { "tang_bo", "levi", "kun_kun", "zhou_kai_dan", "lin_wen" },
+        hiking_route = { "lin_wen", "tang_bo", "jing_tai", "bi_yi" },
     }
     for _, trainingLocation in ipairs(trainingLocations) do
         assert(trainingLocation.id ~= "gym",
@@ -422,14 +422,41 @@ function StateConsistency.Run()
     NpcRelationshipService.MarkEventCompleted(
         cyclingStoryState, "bi_yi", "biyi_unlock_cycling", 13
     )
+    local cyclingKun = NpcRelationshipService.CompleteIntroduction(
+        cyclingStoryState, "kun_kun"
+    )
+    cyclingKun.currentLocationIds = { "gym", "commercial_gym" }
     TrainingLocationService.Unlock(cyclingStoryState, "cycling_route", "test")
     local cyclingStory = TrainingLocationEventService.GetTrainingLocationEvent(
         "cycling_route", cyclingStoryState
     )
-    assert(cyclingStory and cyclingStory.id == "biyi_plan_no_watermelon"
+    assert(cyclingStory and cyclingStory.id == "biyi_zero_kilometer"
         and cyclingStory.trigger == "LOCATION_VISIT"
         and cyclingStory.locationId == "cycling_route",
-        "an unfinished cycling storyline must take priority over the normal venue event")
+        "the first cycling CROSS event must ignore venue assignment without blocking on fake absence")
+    NpcEventService.ResolveEvent(cyclingStoryState, cyclingStory, cyclingStory.choices[1])
+    assert(cyclingStoryState.trainingLocationProgress.biyiCyclingStage == 0,
+        "cycling CROSS events must never advance Bi Yi's dedicated main-story stage")
+    local cyclingMain = TrainingLocationEventService.GetTrainingLocationEvent(
+        "cycling_route", cyclingStoryState
+    )
+    assert(cyclingMain and cyclingMain.id == "biyi_unmapped_road"
+        and cyclingMain.locationMainStory == true,
+        "an eligible Bi Yi cycling main event must be injected ahead of ordinary venue content")
+    NpcEventService.ResolveEvent(cyclingStoryState, cyclingMain, cyclingMain.choices[1])
+    assert(cyclingStoryState.trainingLocationProgress.biyiCyclingStage == 1,
+        "Bi Yi's cycling stage must advance only after the player resolves a main-story choice")
+
+    local oldCyclingSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local oldCyclingBiYi = NpcRelationshipService.CompleteIntroduction(oldCyclingSave, "bi_yi")
+    oldCyclingBiYi.completedEvents.biyi_plan_no_watermelon = true
+    oldCyclingSave.npcCompletedEvents.biyi_plan_no_watermelon = true
+    oldCyclingSave.trainingLocationStateVersion = 1
+    oldCyclingSave.trainingLocationProgress.biyiCyclingStage = nil
+    oldCyclingSave.trainingLocationProgress.locationStoryStages = nil
+    TrainingLocationService.Ensure(oldCyclingSave)
+    assert(oldCyclingSave.trainingLocationProgress.biyiCyclingStage == 0,
+        "old saves that only saw the watermelon event must not skip Bi Yi's cycling main route")
 
     local rehabState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     rehabState.activeAnomalies.waist = {
@@ -3175,6 +3202,28 @@ function StateConsistency.Run()
     end
     assert(jingTaiSystemEventCount == 7 and jingTaiCrossEventCount == 9,
         "Jing Tai must keep seven staged system events and expose nine genuine cross events")
+    local requiredSpecialLocationContent = {
+        swimming_pool = { main = 1, cross = 2, repeatable = 1 },
+        crossfit_box = { main = 1, cross = 2, repeatable = 1 },
+        hyrox_point = { main = 1, cross = 2, repeatable = 1 },
+        rehab_room = { main = 0, cross = 4, repeatable = 1 },
+        hiking_route = { main = 1, cross = 3, repeatable = 1 },
+    }
+    for locationId, expected in pairs(requiredSpecialLocationContent) do
+        local actual = { main = 0, cross = 0, repeatable = 0 }
+        for _, event in ipairs(NpcEventData.Events) do
+            if event.trigger == "LOCATION_VISIT" and event.locationId == locationId then
+                if event.locationMainStory then actual.main = actual.main + 1 end
+                if event.type == "CROSS" then actual.cross = actual.cross + 1 end
+                if event.repeatable then actual.repeatable = actual.repeatable + 1 end
+            end
+        end
+        assert(actual.main >= expected.main and actual.cross >= expected.cross
+            and actual.repeatable >= expected.repeatable,
+            "every completed special location must contain its real main, CROSS, and repeat pools: "
+                .. locationId)
+    end
+
     local expectedCrossParticipants = {
         zhou_cross_free_assessment_end = { "zhou_kai_dan", "levi" },
         zhou_cross_thin_lead = { "zhou_kai_dan", "tang_bo" },
@@ -3191,6 +3240,19 @@ function StateConsistency.Run()
         jing_cross_buys_card = { "jing_tai", "zhou_kai_dan" },
         biyi_cross_nobody_agrees = { "bi_yi", "kun_kun", "a_ruo" },
         jing_cross_designer_after_work = { "jing_tai", "lu_si", "tang_bo" },
+        swim_cross_fairies_water = { "jing_tai", "hao_tiantian", "lu_si" },
+        swim_cross_no_beauty = { "jing_tai", "tang_bo" },
+        crossfit_cross_voice = { "levi", "kun_kun" },
+        crossfit_cross_timer = { "levi", "zhou_kai_dan" },
+        hyrox_cross_sled_fairies = { "jing_tai", "hao_tiantian", "lu_si" },
+        hyrox_cross_parallel_not_favor = { "jing_tai", "bi_yi" },
+        rehab_cross_denial = { "tang_bo", "levi" },
+        rehab_cross_empty_bar = { "levi", "kun_kun" },
+        rehab_cross_no_compensation = { "tang_bo", "zhou_kai_dan" },
+        rehab_cross_recovery_not_regression = { "lin_wen", "kun_kun" },
+        hike_cross_no_mirror = { "lin_wen", "tang_bo" },
+        hike_cross_route_plan = { "lin_wen", "jing_tai", "bi_yi" },
+        hike_cross_more_than_gym = { "lin_wen", "jing_tai" },
     }
     for eventId, expectedParticipants in pairs(expectedCrossParticipants) do
         local crossEvent = FindEvent(NpcEventData.Events, eventId)
