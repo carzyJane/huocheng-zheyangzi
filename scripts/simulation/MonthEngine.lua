@@ -246,7 +246,15 @@ function MonthEngine.BodyEventChance(state)
     local enhancementBonus = state.enhancementSystem
         and state.enhancementSystem.bodyStartsAccounting and 10 or 0
     local occupationalBonus = OccupationalConditionSystem.RelatedEventChanceBonus(state)
-    return math.min(30, chance + bonus + enhancementBonus + occupationalBonus)
+    local crossEventReduction = state.crossEventBonuses
+        and (state.crossEventBonuses.injuryRiskReductionCharges or 0) > 0 and 5 or 0
+    local crossEventIncrease = state.crossEventBonuses
+        and (state.crossEventBonuses.injuryRiskIncreaseCharges or 0) > 0 and 5 or 0
+    return math.max(
+        0,
+        math.min(30, chance + bonus + enhancementBonus + occupationalBonus
+            + crossEventIncrease - crossEventReduction)
+    )
 end
 
 local function SelectForcedTrainingEvent(state, ledger)
@@ -271,6 +279,18 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
     local chance = MonthEngine.BodyEventChance(state)
     ledger.bodyEventChance = chance
     ledger.bodyEventRoll = roll or math.random(1, 100)
+    if state.crossEventBonuses
+        and (state.crossEventBonuses.injuryRiskReductionCharges or 0) > 0 then
+        state.crossEventBonuses.injuryRiskReductionCharges =
+            state.crossEventBonuses.injuryRiskReductionCharges - 1
+        ledger.injuryRiskReductionConsumed = true
+    end
+    if state.crossEventBonuses
+        and (state.crossEventBonuses.injuryRiskIncreaseCharges or 0) > 0 then
+        state.crossEventBonuses.injuryRiskIncreaseCharges =
+            state.crossEventBonuses.injuryRiskIncreaseCharges - 1
+        ledger.injuryRiskIncreaseConsumed = true
+    end
     if ledger.bodyEventRoll > chance then return nil end
 
     local function AbsoluteMonth(entry)

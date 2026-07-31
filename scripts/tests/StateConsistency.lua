@@ -2850,6 +2850,30 @@ function StateConsistency.Run()
     BodyComboEventEngine.ApplyChanceBonus(chanceState, 15, 2)
     assert(MonthEngine.BodyEventChance(chanceState) == 30,
         "body-event probability including combo bonuses must remain capped at thirty percent")
+    local reducedRiskState = NewState()
+    reducedRiskState.time = { absoluteMonth = 1, month = 1, year = 1 }
+    local reducedRiskLedger = NewLedger()
+    reducedRiskLedger.facts = {}
+    EffectExecutor.Apply({ type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+        reducedRiskState, reducedRiskLedger, "cross_event_test")
+    assert(MonthEngine.BodyEventChance(reducedRiskState) == 5,
+        "a cross-event safety lesson must reduce the next body-event chance by five points")
+    assert(MonthEngine.SelectBodyEventForTest(reducedRiskState, reducedRiskLedger, 6, 1) == nil
+        and reducedRiskState.crossEventBonuses.injuryRiskReductionCharges == 0
+        and reducedRiskLedger.injuryRiskReductionConsumed == true,
+        "the one-use injury-risk reduction must be consumed by the next body-event check")
+    local increasedRiskState = NewState()
+    increasedRiskState.time = { absoluteMonth = 1, month = 1, year = 1 }
+    local increasedRiskLedger = NewLedger()
+    increasedRiskLedger.facts = {}
+    EffectExecutor.Apply({ type = "ADD_INJURY_RISK_INCREASE_CHARGE", value = 1 },
+        increasedRiskState, increasedRiskLedger, "cross_event_test")
+    assert(MonthEngine.BodyEventChance(increasedRiskState) == 15,
+        "a cross-event overload must increase the next body-event chance by five points")
+    assert(MonthEngine.SelectBodyEventForTest(increasedRiskState, increasedRiskLedger, 16, 1) == nil
+        and increasedRiskState.crossEventBonuses.injuryRiskIncreaseCharges == 0
+        and increasedRiskLedger.injuryRiskIncreaseConsumed == true,
+        "the one-use injury-risk increase must be consumed by the next body-event check")
     local depletedState = NewState()
     depletedState.liveState.energy = 10
     local depletedLedger = NewLedger()
@@ -3137,14 +3161,64 @@ function StateConsistency.Run()
         and jingTaiConfig.friendshipAvailable == false
         and jingTaiConfig.hideRelationshipTrack == true,
         "Jing Tai must use the special relationship presentation without ordinary branches")
-    assert(#JingTaiEventData.Events == 7,
-        "the first Jing Tai batch must contain seven staged events")
+    assert(#JingTaiEventData.Events == 16,
+        "Jing Tai must expose seven staged events plus Hyrox and eight added cross events")
     local jingTaiEventIds = {}
+    local jingTaiSystemEventCount = 0
+    local jingTaiCrossEventCount = 0
     for _, event in ipairs(JingTaiEventData.Events) do
-        assert(event.systemTriggered == true and not jingTaiEventIds[event.id],
-            "Jing Tai staged events must be unique system-triggered events")
+        assert(not jingTaiEventIds[event.id],
+            "Jing Tai event IDs must remain unique")
         jingTaiEventIds[event.id] = true
+        if event.systemTriggered == true then jingTaiSystemEventCount = jingTaiSystemEventCount + 1 end
+        if event.type == "CROSS" then jingTaiCrossEventCount = jingTaiCrossEventCount + 1 end
     end
+    assert(jingTaiSystemEventCount == 7 and jingTaiCrossEventCount == 9,
+        "Jing Tai must keep seven staged system events and expose nine genuine cross events")
+    local expectedCrossParticipants = {
+        zhou_cross_free_assessment_end = { "zhou_kai_dan", "levi" },
+        zhou_cross_thin_lead = { "zhou_kai_dan", "tang_bo" },
+        zhou_cross_influencer_rate = { "zhou_kai_dan", "kun_kun" },
+        zhou_cross_package_not_fracture = { "zhou_kai_dan", "tang_bo", "bi_yi" },
+        zhou_cross_unconvertible = { "zhou_kai_dan", "lin_wen" },
+        jing_tai_unlock_hyrox = { "jing_tai", "bi_yi", "lu_si", "hao_tiantian" },
+        jing_cross_ed_fairy = { "jing_tai", "hao_tiantian", "lu_si" },
+        jing_cross_cycling_judgment = { "jing_tai", "bi_yi", "levi" },
+        jing_cross_drug_joke_real = { "jing_tai", "bi_yi", "a_ruo" },
+        jing_cross_cold_handsome_invalid = { "jing_tai", "kun_kun", "tang_bo" },
+        jing_cross_same_beginner_coach = { "jing_tai", "lin_wen" },
+        jing_cross_first_aid_holder = { "jing_tai", "zhou_kai_dan", "levi" },
+        jing_cross_buys_card = { "jing_tai", "zhou_kai_dan" },
+        biyi_cross_nobody_agrees = { "bi_yi", "kun_kun", "a_ruo" },
+        jing_cross_designer_after_work = { "jing_tai", "lu_si", "tang_bo" },
+    }
+    for eventId, expectedParticipants in pairs(expectedCrossParticipants) do
+        local crossEvent = FindEvent(NpcEventData.Events, eventId)
+        assert(crossEvent and crossEvent.type == "CROSS"
+            and crossEvent.participants == crossEvent.npcIds
+            and #crossEvent.npcIds == #expectedParticipants,
+            "cross event must register every real participant: " .. eventId)
+        for index, npcId in ipairs(expectedParticipants) do
+            assert(crossEvent.npcIds[index] == npcId,
+                "cross event participant order mismatch: " .. eventId)
+        end
+    end
+    local cyclingJudgment = FindEvent(NpcEventData.Events, "jing_cross_cycling_judgment")
+    assert(cyclingJudgment.trigger == "LOCATION_VISIT"
+        and cyclingJudgment.locationId == "cycling_route"
+        and cyclingJudgment.eventType == "NPC_STORY",
+        "the cycling judgment cross event must only be dispatched by a cycling-route visit")
+    local hyroxCross = FindEvent(NpcEventData.Events, "jing_tai_unlock_hyrox")
+    local hyroxUnlockChoiceCount = 0
+    for _, choice in ipairs(hyroxCross.choices or {}) do
+        for _, effect in ipairs(choice.effects or {}) do
+            if effect.type == "UNLOCK_TRAINING_LOCATION" and effect.value == "hyrox_point" then
+                hyroxUnlockChoiceCount = hyroxUnlockChoiceCount + 1
+            end
+        end
+    end
+    assert(hyroxUnlockChoiceCount == 2,
+        "two Hyrox cross-event choices must genuinely unlock the training location")
     local revealEvent = FindEvent(NpcEventData.Events, "hao_jing_tai_reveal")
     local departureEvent = FindEvent(NpcEventData.Events, "hao_departure")
     assert(revealEvent and departureEvent,

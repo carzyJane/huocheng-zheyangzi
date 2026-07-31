@@ -140,6 +140,13 @@ local function ConditionsMet(state, event)
         local requiredState = NpcRelationshipService.EnsureState(state, npcId)
         if not requiredState or not requiredState.introCompleted then return false end
     end
+    for _, npcId in ipairs(conditions.requiredAvailableNpcIds or {}) do
+        local requiredState = NpcRelationshipService.EnsureState(state, npcId)
+        if not requiredState or requiredState.isActive == false
+            or requiredState.permanentlyGone or requiredState.temporarilyUnavailable then
+            return false
+        end
+    end
     for _, npcId in ipairs(conditions.requiredUnintroducedNpcIds or {}) do
         local requiredState = NpcRelationshipService.EnsureState(state, npcId)
         if not requiredState or requiredState.introCompleted then return false end

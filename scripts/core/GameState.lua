@@ -173,6 +173,10 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             bodyEventChanceBonus = 0,
             bodyEventChanceBonusRemainingMonths = 0,
         },
+        crossEventBonuses = {
+            injuryRiskReductionCharges = 0,
+            injuryRiskIncreaseCharges = 0,
+        },
         activeBuffs = {},
 
         bodyShapeScores = {

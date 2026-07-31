@@ -1,4 +1,9 @@
 local NPC_ID = "zhou_kai_dan"
+local LEVI_ID = "levi"
+local TANG_ID = "tang_bo"
+local KUN_ID = "kun_kun"
+local BI_YI_ID = "bi_yi"
+local LIN_WEN_ID = "lin_wen"
 
 local function Effects(relation, options)
     options = options or {}
@@ -47,13 +52,15 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
         type = options.type or "STORY",
-        npcIds = options.npcIds or { NPC_ID },
+        npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or { "gym", "commercial_gym" },
         priority = options.priority or 76,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -462,6 +469,229 @@ local Events = {
     }, { type = "FINAL", storyStage = 15, priority = 122,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "zhou_friend_price" } } }),
+
+    Event("zhou_cross_free_assessment_end", "《免费体测的尽头》", [[周开单拦住莱维。
+
+周开单：“免费体测一下？”
+
+莱维挺起胸。
+
+莱维：“我体脂目测百分之八。”
+
+周开单捏了捏他的手臂。
+
+周开单：“你这个情况，最适合买四十八节增肌课。”
+
+莱维：“我自己就是半个教练。”
+
+周开单：“那你买二十四节，同行价。”]], {
+        Choice("zhou_cross_assessment_sell", "帮周开单推销",
+            "莱维开始向你推销他自己的训练计划。两套销售话术同时工作。", 1, {
+                stateDelta = { "stress", 5 },
+                extra = {
+                    { type = "ADD_NPC_FLAG", npcId = LEVI_ID,
+                        key = "tried_selling_own_plan", value = true },
+                },
+            }),
+        Choice("zhou_cross_assessment_show", "让莱维展示实力",
+            "莱维临时把卧推重量加大。下一次身体事件判定的伤病概率小幅上升。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                    { type = "ADD_INJURY_RISK_INCREASE_CHARGE", value = 1 },
+                    { type = "ADD_NPC_FLAG", npcId = LEVI_ID,
+                        key = "sales_dare_overload", value = true },
+                },
+            }),
+        Choice("zhou_cross_assessment_passing", "告诉他们你只是路过",
+            "周开单：“那你测一下？”莱维：“你要不要看我推？”你失去了路过资格。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LEVI_ID }, locationIds = { "gym" },
+        priority = 30, occupiesMajorSlot = false, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LEVI_ID },
+        } }),
+
+    Event("zhou_cross_thin_lead", "《薄肌精准获客》", [[唐薄正在拍照。
+
+周开单从镜子里出现。
+
+周开单：“你已经很瘦了。”
+
+唐薄满意地放下手机。
+
+周开单：“所以接下来需要塑形。”
+
+唐薄重新举起手机。
+
+唐薄：“你是不是对所有女生都这么说？”
+
+周开单：“不是。”
+
+周开单：“体脂高的我先说减脂。”]], {
+        Choice("zhou_cross_thin_warn", "提醒唐薄别买课",
+            "唐薄：“我本来就只是想听他说我瘦。”", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                },
+            }),
+        Choice("zhou_cross_thin_shape", "询问塑形是什么形状",
+            "周开单打开套餐页。你被迫看完一套没有具体形状的销售话术。", 1, {
+                stateDelta = { "stress", 3 },
+            }),
+        Choice("zhou_cross_thin_photo", "帮他们合影",
+            "周开单把照片发进朋友圈，配文【优秀会员蜕变记录】。唐薄当场要求删除。", 1, {
+                extra = {
+                    { type = "ADD_NPC_FLAG", npcId = TANG_ID,
+                        key = "zhou_publicity_photo_deleted", value = true },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, TANG_ID }, locationIds = { "gym" },
+        priority = 29, occupiesMajorSlot = false, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, TANG_ID },
+        } }),
+
+    Event("zhou_cross_influencer_rate", "《网红合作价》", [[周开单提出免费给昆坤上课。
+
+周开单：“你发一条视频就行。”
+
+昆坤：“我为什么需要你上课？”
+
+周开单：“不需要也可以拍。”
+
+昆坤看了他三秒。
+
+昆坤：“那你为什么需要我？”
+
+周开单第一次没有立刻回答。]], {
+        Choice("zhou_cross_influencer_mutual", "建议他们商业互吹",
+            "合拍视频标题是【专业教练带你认识专业网红】。评论区都在问谁教谁。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+                    { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                        key = "filmed_with_kunkun", value = true },
+                    { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                        key = "filmed_with_zhou", value = true },
+                },
+            }),
+        Choice("zhou_cross_influencer_train", "让昆坤帮周开单训练",
+            "周开单第二天请假。下一个完整月份里，他不会主动出现。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+                    { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID,
+                        temporarilyUnavailable = true, unavailableMonths = 2 },
+                    { type = "SET_NPC_STATE", npcId = NPC_ID,
+                        value = "被昆坤训练到请假，开始重新评估合作训练强度。" },
+                },
+            }),
+        Choice("zhou_cross_influencer_image", "指出两个人都在卖形象",
+            "两人同时沉默。销售和内容创作短暂失去包装。", 0, {
+                stateDelta = { "stress", -3 },
+                extra = {
+                    { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                        key = "image_business_called_out", value = true },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID }, locationIds = { "gym" },
+        priority = 28, occupiesMajorSlot = false, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID },
+            requiredGlobalEvents = { "kunkun_unpublished_set" },
+        } }),
+
+    Event("zhou_cross_package_not_fracture", "《套餐不能解决骨折》", [[唐薄经历了一次平地骨折，康复后拄着拐回到健身房。
+
+周开单立刻走来。
+
+周开单：“康复期更需要专业指导。”
+
+毕仪抬头。
+
+毕仪：“她走平地骨折。”
+
+周开单：“所以更要强化基础。”
+
+唐薄：“早知道在健身房骨折了。”
+
+唐薄：“至少还能谈赔偿。”
+
+毕仪看了她一眼。
+
+毕仪：“你先谈补钙。”]], {
+        Choice("zhou_cross_fracture_calcium", "支持补钙",
+            "唐薄获得状态【开始晒太阳】。她把这件事描述成户外补光。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                    { type = "ADD_NPC_FLAG", npcId = TANG_ID,
+                        key = "started_sun_exposure", value = true },
+                    { type = "SET_NPC_STATE", npcId = TANG_ID,
+                        value = "骨折康复后开始晒太阳，暂时把补钙列入计划。" },
+                },
+            }),
+        Choice("zhou_cross_fracture_price", "询问康复课价格",
+            "周开单瞬间恢复工作状态，套餐页完整弹出。", 2, {
+                extra = {
+                    { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                        key = "pitched_fracture_rehab_package", value = true },
+                },
+            }),
+        Choice("zhou_cross_fracture_leave", "扶唐薄离开",
+            "周开单跟到门口递名片。毕仪替唐薄把名片收进了废纸袋。", -1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, TANG_ID, BI_YI_ID },
+        locationIds = { "gym" }, priority = 27, occupiesMajorSlot = false, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, TANG_ID, BI_YI_ID },
+            requiredGlobalEvents = { "tang_bulk_alarm" },
+        } }),
+
+    Event("zhou_cross_unconvertible", "《销售遇到不可转化人群》", [[周开单向林稳介绍私教课。
+
+周开单：“年龄越大，越需要专业训练。”
+
+林稳点头。
+
+林稳：“有道理。”
+
+周开单刚打开合同。
+
+林稳完成了一组他从没见过的重量。
+
+周开单：“您以前练过？”
+
+林稳：“一点。”
+
+周开单：“那您考虑教练培训吗？”]], {
+        Choice("zhou_cross_unconvertible_record", "告诉周开单林稳的纪录",
+            "周开单迅速把套餐页面切成招聘页面。销售路径完成了实时转化。", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LIN_WEN_ID, value = 1 },
+                    { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                        key = "tried_recruiting_linwen", value = true },
+                },
+            }),
+        Choice("zhou_cross_unconvertible_silent", "保持沉默",
+            "林稳认真听完全部销售话术，最后说：“表达能力不错。”", 1, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LIN_WEN_ID, value = 1 },
+                },
+            }),
+        Choice("zhou_cross_unconvertible_reverse", "让林稳反向指导他",
+            "林稳重新示范动作。周开单本月不再评价别人的训练。", 0, {
+                extra = {
+                    { type = "ADD_RELATION", npcId = LIN_WEN_ID, value = 1 },
+                    { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                        key = "stopped_unsolicited_corrections", value = true },
+                    { type = "SET_NPC_STATE", npcId = NPC_ID,
+                        value = "曾被林稳反向指导，评价别人动作时会先停一下。" },
+                },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LIN_WEN_ID }, locationIds = { "gym" },
+        priority = 26, occupiesMajorSlot = false, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LIN_WEN_ID },
+        } }),
 
     Event("zhou_last_sale", "《最后一单》", [[前台公布本月销售冠军。
 

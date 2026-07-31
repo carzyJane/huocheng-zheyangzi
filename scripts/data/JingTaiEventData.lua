@@ -1,4 +1,13 @@
 local NPC_ID = "jing_tai"
+local BI_YI_ID = "bi_yi"
+local LU_SI_ID = "lu_si"
+local HAO_ID = "hao_tiantian"
+local LEVI_ID = "levi"
+local A_RUO_ID = "a_ruo"
+local KUN_ID = "kun_kun"
+local TANG_ID = "tang_bo"
+local LIN_WEN_ID = "lin_wen"
+local ZHOU_ID = "zhou_kai_dan"
 
 local function Effects(relation, stateDelta, extra)
     local effects = {
@@ -31,6 +40,7 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id,
         title = title,
@@ -42,7 +52,8 @@ local function Event(id, title, body, choices, options)
         eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "major",
         type = options.type or "STORY",
-        npcIds = { NPC_ID },
+        npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or {},
         priority = options.priority or 68,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -53,7 +64,11 @@ local function Event(id, title, body, choices, options)
         storyStage = options.storyStage,
         conditions = options.conditions or {},
         awarenessReveals = options.awarenessReveals,
-        systemTriggered = true,
+        systemTriggered = options.systemTriggered ~= false,
+        ignoreLocationAvailability = options.ignoreLocationAvailability == true,
+        trigger = options.trigger,
+        locationId = options.locationId,
+        eventType = options.eventType,
         choices = choices,
     }
 end
@@ -100,27 +115,370 @@ local Events = {
         requiredEvents = { "jing_tai_intro_missing_button" },
     } }),
 
-    Event("jing_tai_unlock_hyrox", "《做运动累了就休息》", [[静态向所有人发出邀请。
+    Event("jing_tai_unlock_hyrox", "《做运动累了就休息》", [[静态在健身房把毕仪和露斯叫到一起，又把浩天天接进视频。
 
-静态：“要不要参加一个做运动，累了就休息的项目？”
+静态：“要不要参加一个神秘项目？”
 
-她展示的项目说明里同时出现了跑步、雪橇和负重。
+露斯：“什么项目？”
 
-静态：“累了真的可以休息。项目没有权限删除你。”]], {
-        Choice("jing_tai_hyrox_visit", "去看看这个项目",
-            "Hyrox 训练点已解锁。静态认为休息条款已经写得足够清楚。", 6, nil, {
+静态：“做运动。”
+
+毕仪：“然后呢？”
+
+静态：“累了就休息。”
+
+浩天天：“这是什么史诗级赛事。”
+
+露斯看完项目介绍。
+
+露斯：“这不就是连续受苦？”
+
+静态：“中间可以推雪橇。”]], {
+        Choice("jing_tai_hyrox_group_signup", "集体报名",
+            "Hyrox 训练点已解锁。项目说明仍然坚持累了可以休息。", 6, nil, {
                 { type = "UNLOCK_TRAINING_LOCATION", value = "hyrox_point" },
                 { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = { "hyrox_point" } },
+                { type = "ADD_RELATION", npcId = BI_YI_ID, value = 1 },
+                { type = "ADD_RELATION", npcId = LU_SI_ID, value = 1 },
+                { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
             }),
-        Choice("jing_tai_hyrox_reasonable", "听起来过于合理",
-            "你暂时没有接受邀请。静态把链接留着，之后仍然可以打开。", 1, nil, {
+        Choice("jing_tai_hyrox_medal", "问有没有奖牌",
+            "浩天天立刻报名。Hyrox 训练点已解锁。", 3, nil, {
+                { type = "UNLOCK_TRAINING_LOCATION", value = "hyrox_point" },
+                { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = { "hyrox_point" } },
+                { type = "ADD_RELATION", npcId = HAO_ID, value = 2 },
+            }),
+        Choice("jing_tai_hyrox_rest_only", "问能不能只休息",
+            "静态：“可以在观众席完成。”邀请链接仍然保留。", 1, nil, {
                 { type = "DEFER_TRAINING_LOCATION_UNLOCK", value = "hyrox_point", months = 2 },
             }, { deferEventCompletion = true }),
-    }, { storyStage = 2, priority = 94, conditions = {
+    }, { type = "CROSS", npcIds = { NPC_ID, BI_YI_ID, LU_SI_ID, HAO_ID },
+        locationIds = { "gym" }, storyStage = 2, priority = 94,
+        systemTriggered = false, ignoreLocationAvailability = true, conditions = {
         introCompleted = true,
         requiredEvents = { "jing_tai_not_competing" },
+        requiredAvailableNpcIds = { NPC_ID, BI_YI_ID, LU_SI_ID },
         requiredTrainingLocationCondition = "hyrox_point",
     } }),
+
+    Event("jing_cross_ed_fairy", "《ED 小美罢了》", [[浩天天从国外接进视频时，正坐在当地健身房的地板上。
+
+浩天天：“没食欲。”
+
+静态：“ED 小美罢了。”
+
+露斯立刻转头看向屏幕。
+
+露斯：“你别教他这些。”
+
+浩天天：“姐姐，她在夸我。”
+
+露斯：“她没有。”]], {
+        Choice("jing_cross_ed_banana", "给浩天天点一根香蕉",
+            "香蕉出现在视频另一端。浩天天：“刚大口吃蕉。”", 1,
+            { "energy", 3 }, {
+                { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
+            }),
+        Choice("jing_cross_ed_explain", "让静态解释 ED",
+            "静态：“互联网工伤。”露斯的脸色证明解释没有改善任何事。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LU_SI_ID, value = -1 },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                    key = "explained_ed_as_internet_injury", value = true },
+            }),
+        Choice("jing_cross_ed_join", "加入胡说八道",
+            "露斯同时降低了对你和静态的评价。浩天天认为群聊气氛很好。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LU_SI_ID, value = -1 },
+                { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, HAO_ID, LU_SI_ID },
+        locationIds = { "gym" }, priority = 32, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, HAO_ID, LU_SI_ID },
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID },
+            requiredGlobalEvents = { "hao_free_photographer" },
+        } }),
+
+    Event("jing_cross_cycling_judgment", "《骑行搭子审判大会》", [[莱维穿着健身背心出现在骑行道。
+
+莱维：“我主要练爆发，骑车只是恢复。”
+
+毕仪看着他没有锁进脚踏的鞋。
+
+静态看着他反着戴的头盔。
+
+静态：“很全面。”
+
+莱维：“看得出来？”
+
+毕仪：“看得出来你第一次来。”]], {
+        Choice("jing_cross_cycling_gears", "教莱维调档",
+            "莱维把档位调到最重，五分钟后掉队，并宣布这是爆发训练。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = LEVI_ID,
+                    key = "cycling_wrong_gear", value = true },
+            }),
+        Choice("jing_cross_cycling_lead", "让他领骑",
+            "莱维冲出去三十秒，随后声称自己在等大家。", 0, nil, {
+                { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+            }),
+        Choice("jing_cross_cycling_leave", "和静态、毕仪先走",
+            "莱维在后面大喊：“我今天本来就是恢复！”", 1, nil, {
+                { type = "ADD_RELATION", npcId = BI_YI_ID, value = 1 },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, BI_YI_ID, LEVI_ID },
+        locationIds = { "cycling_route" }, locationId = "cycling_route",
+        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 20,
+        occupiesMajorSlot = false, handlingPriority = "normal",
+        systemTriggered = false, ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, BI_YI_ID, LEVI_ID },
+            requiredAvailableNpcIds = { NPC_ID, BI_YI_ID, LEVI_ID },
+        } }),
+
+    Event("jing_cross_drug_joke_real", "《药梗落地以后》", [[静态和毕仪正在自动贩卖机附近说药梗。
+
+阿若从机器后面探出头。
+
+阿若：“你们要高纯度的吗？”
+
+空气突然安静。
+
+静态：“我们说的是蛋白粉。”
+
+阿若：“蛋白粉有什么好笑的？”
+
+毕仪看着他。
+
+毕仪：“确实不好笑。”]], {
+        Choice("jing_cross_drug_leave", "迅速离开",
+            "阿若：“怎么都不懂欣赏。”药梗重新退回不能购买的状态。", 0,
+            { "stress", -3 }, {
+                { type = "ADD_NPC_FLAG", npcId = A_RUO_ID,
+                    key = "drug_joke_audience_left", value = true },
+            }),
+        Choice("jing_cross_drug_purity", "询问纯度",
+            "毕仪轻微嫌弃。阿若认为你终于问到了产品重点。", 0, nil, {
+                { type = "ADD_RELATION", npcId = BI_YI_ID, value = -1 },
+                { type = "ADD_RELATION", npcId = A_RUO_ID, value = 1 },
+            }),
+        Choice("jing_cross_drug_continue", "让静态继续讲",
+            "静态：“梗一旦能购买，就不好笑了。”阿若没有接受这份用户反馈。", 1, nil, {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                    key = "drug_joke_stopped_being_funny", value = true },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, BI_YI_ID, A_RUO_ID },
+        locationIds = { "gym" }, priority = 31, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, BI_YI_ID, A_RUO_ID },
+            requiredAvailableNpcIds = { NPC_ID, BI_YI_ID, A_RUO_ID },
+            requiredGlobalEvents = { "aruo_recovery_thing" },
+        } }),
+
+    Event("jing_cross_cold_handsome_invalid", "《冷面帅哥无效》", [[唐薄正在偷看昆坤。
+
+静态正在镜子区找自己的水杯。
+
+唐薄压低声音。
+
+唐薄：“你不觉得他很帅吗？”
+
+静态看了一眼昆坤。
+
+静态：“互联网流行小帅。”
+
+昆坤正好听见。
+
+昆坤：“什么意思？”
+
+静态：“有效期比较短。”
+
+唐薄立刻反驳。
+
+唐薄：“他现在还是很好看的。”
+
+昆坤的脸更黑了。]], {
+        Choice("jing_cross_cold_explain", "让静态解释有效期",
+            "静态：“练太大以后，受众会流失。”昆坤对药物路线的焦虑增加。", 1, nil, {
+                { type = "ADD_NPC_COUNTER", npcId = KUN_ID,
+                    key = "drug_route_pressure", value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                    key = "audience_loss_warning", value = true },
+                { type = "SET_NPC_STATE", npcId = KUN_ID,
+                    value = "开始担心继续增大会失去原本的受众。" },
+            }),
+        Choice("jing_cross_cold_now", "夸昆坤现在更好",
+            "唐薄轻微不赞同。昆坤假装没有听见完整句子。", 0, nil, {
+                { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+                { type = "ADD_RELATION", npcId = TANG_ID, value = -1 },
+            }),
+        Choice("jing_cross_cold_ignore", "假装没听见",
+            "昆坤接下来整场训练都在照镜子。", 0, nil, {
+                { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                    key = "mirror_checked_after_expiry_comment", value = true },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID, TANG_ID },
+        locationIds = { "gym" }, priority = 30, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID, TANG_ID },
+            requiredAvailableNpcIds = { NPC_ID, KUN_ID, TANG_ID },
+            requiredGlobalEvents = { "kunkun_progress" },
+        } }),
+
+    Event("jing_cross_same_beginner_coach", "《同一个入门教练》", [[林稳正在纠正静态的动作。
+
+静态忽然认出她。
+
+静态：“你以前是不是也跟那个教练练过？”
+
+林稳想了一会儿。
+
+林稳：“教人深蹲时，总说屁股往后坐？”
+
+静态：“对。”
+
+两个人同时做出一个过度后坐的动作，然后同时沉默。
+
+林稳：“我们能练到今天，也不容易。”]], {
+        Choice("jing_cross_coach_where", "询问那个教练去哪了",
+            "静态：“去教更多人屁股往后坐了。”这条职业路径没有得到纠正。", 1, nil, {
+                { type = "ADD_NPC_FLAG", npcId = LIN_WEN_ID,
+                    key = "old_beginner_coach_remembered", value = true },
+            }),
+        Choice("jing_cross_coach_reteach", "让林稳重新教一次",
+            "林稳重新示范了动作。下一次身体事件判定的伤病概率降低。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LIN_WEN_ID, value = 1 },
+                { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+            }),
+        Choice("jing_cross_coach_copy", "模仿错误动作",
+            "静态和林稳同时制止你。错误动作没有进入生产环境。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LIN_WEN_ID, value = 1 },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LIN_WEN_ID },
+        locationIds = { "gym" }, priority = 29, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LIN_WEN_ID },
+            requiredAvailableNpcIds = { NPC_ID, LIN_WEN_ID },
+        } }),
+
+    Event("jing_cross_first_aid_holder", "《急救证持有人》", [[莱维卧推时把杠铃压在胸口。
+
+周开单第一时间冲过来。
+
+周开单：“不要慌，我是教练。”
+
+静态从另一边把杠铃抬起。
+
+静态：“我是有证的。”
+
+莱维坐起来。
+
+莱维：“其实我自己能起来。”
+
+周开单和静态同时看着他。]], {
+        Choice("jing_cross_first_aid_check", "检查莱维状态",
+            "莱维坚持先确认视频有没有拍到。检查完成后，他仍然声称刚才能自己起来。", 1, nil, {
+                { type = "ADD_RELATION", npcId = LEVI_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = LEVI_ID,
+                    key = "first_aid_checked_after_bench", value = true },
+            }),
+        Choice("jing_cross_first_aid_zhou_certificate", "询问周开单有什么证",
+            "周开单：“销售冠军证书算吗？”静态没有把它登记为急救资质。", 1, nil, {
+                { type = "ADD_RELATION", npcId = ZHOU_ID, value = 1 },
+            }),
+        Choice("jing_cross_first_aid_lower", "让莱维降低重量",
+            "莱维：“刚才只是没收紧。”他下次仍然使用原重量。", 0, nil, {
+                { type = "ADD_NPC_FLAG", npcId = LEVI_ID,
+                    key = "refused_lower_weight_after_rescue", value = true },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, ZHOU_ID, LEVI_ID },
+        locationIds = { "gym" }, priority = 28, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, ZHOU_ID, LEVI_ID },
+            requiredAvailableNpcIds = { NPC_ID, ZHOU_ID, LEVI_ID },
+            requiredEvents = { "jing_tai_human_plugins" },
+            requiredFlags = { first_aid_registered = true },
+        } }),
+
+    Event("jing_cross_buys_card", "《静态也办卡》", [[周开单终于找到机会向静态推课。
+
+周开单：“你的训练目标是什么？”
+
+静态：“活着。”
+
+周开单：“可以具体一点吗？”
+
+静态：“活得久一点。”
+
+周开单翻了很久的课程表。
+
+周开单：“那我建议你办年卡。”]], {
+        Choice("jing_cross_card_zhou", "支持周开单",
+            "静态：“健身房不倒闭的话，可以。”周开单把这句话记录为高意向。", 0, nil, {
+                { type = "ADD_RELATION", npcId = ZHOU_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = ZHOU_ID,
+                    key = "jing_tai_high_intent_lead", value = true },
+            }),
+        Choice("jing_cross_card_jing", "支持静态",
+            "周开单：“活着也需要周期规划。”静态拒绝为存活提交年度 KPI。", 1, nil, {
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID,
+                    key = "rejected_survival_kpi", value = true },
+            }),
+        Choice("jing_cross_card_first_aid", "问急救课能不能反卖给周开单",
+            "静态开始介绍急救培训。周开单第一次成为潜在客户。", 1, nil, {
+                { type = "ADD_RELATION", npcId = ZHOU_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = ZHOU_ID,
+                    key = "first_aid_training_lead", value = true },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, ZHOU_ID },
+        locationIds = { "gym" }, priority = 27, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, ZHOU_ID },
+            requiredAvailableNpcIds = { NPC_ID, ZHOU_ID },
+        } }),
+
+    Event("jing_cross_designer_after_work", "《设计师下班以后》", [[唐薄请露斯帮她修照片。
+
+唐薄：“只要腰细一点，腿长一点。”
+
+露斯：“我下班了。”
+
+唐薄：“很快的。”
+
+静态路过看了一眼。
+
+静态：“直接把人换掉比较快。”
+
+唐薄沉默。
+
+露斯第一次笑了。]], {
+        Choice("jing_cross_designer_lusi", "让露斯帮忙",
+            "露斯打开软件后开始骂工作。照片还没修完，需求已经迭代了三次。", 0,
+            { "stress", 3 }, {
+                { type = "ADD_RELATION", npcId = LU_SI_ID, value = 1 },
+            }),
+        Choice("jing_cross_designer_jing", "让静态帮忙",
+            "静态把背景里的莱维裁掉了。唐薄认为这次修改准确命中需求。", 1, nil, {
+                { type = "ADD_RELATION", npcId = TANG_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = TANG_ID,
+                    key = "levi_cropped_from_photo", value = true },
+            }),
+        Choice("jing_cross_designer_original", "劝唐薄发原图",
+            "唐薄：“那我拍照的意义是什么？”原图没有获得发布权限。", 0, nil, {
+                { type = "ADD_NPC_FLAG", npcId = TANG_ID,
+                    key = "refused_original_photo", value = true },
+            }),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID, TANG_ID },
+        locationIds = { "gym" }, priority = 26, occupiesMajorSlot = false,
+        handlingPriority = "normal", systemTriggered = false,
+        ignoreLocationAvailability = true, conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, LU_SI_ID, TANG_ID },
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID, TANG_ID },
+        } }),
 
     Event("jing_tai_human_plugins", "《工作以外的人体插件》", [[你在公司附近看见静态。
 

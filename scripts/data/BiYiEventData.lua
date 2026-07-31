@@ -42,13 +42,15 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local participants = options.npcIds or { NPC_ID }
     return {
         id = id, title = title, body = body,
         category = "npc", source = "npc", eventCategory = "NPC_EVENT",
         eventNpcId = NPC_ID, eventBadge = "♟ 人物事件",
         handlingPriority = options.handlingPriority or "normal",
         type = options.type or "STORY",
-        npcIds = options.npcIds or { NPC_ID },
+        npcIds = participants,
+        participants = participants,
         locationIds = options.locationIds or { "gym" },
         priority = options.priority or 74,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -415,6 +417,52 @@ local Events = {
         trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 126,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_friend_no_leg_comments" } } }),
+
+    Event("biyi_cross_nobody_agrees", "《谁都不赞成》", [[阿若在自动贩卖机旁递给昆坤一个没有标签的盒子。
+
+毕仪站在旁边。
+
+毕仪：“我不赞成。”
+
+阿若：“你又没试过。”
+
+毕仪：“所以我还活得比较安静。”
+
+昆坤把盒子收起来。
+
+昆坤：“这是我的事。”
+
+毕仪：“对。”
+
+毕仪：“所以后果也是你的。”]], {
+        Choice("biyi_cross_nobody_support_biyi", "支持毕仪",
+            "昆坤没有把盒子拿出来。药物事件至少延后一个完整月份。", 1, { extra = {
+                { type = "ADD_RELATION", npcId = KUN_ID, value = -1 },
+                { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                    key = "drug_route_delayed_by_biyi", value = true },
+                { type = "SET_NPC_AVAILABILITY", npcId = KUN_ID,
+                    temporarilyUnavailable = true, unavailableMonths = 2 },
+                { type = "SET_NPC_STATE", npcId = KUN_ID,
+                    value = "曾把没有标签的盒子收起来，关于药物的决定仍未结束。" },
+            } }),
+        Choice("biyi_cross_nobody_support_kun", "支持昆坤",
+            "昆坤点了一下头。毕仪没有再替他决定，也没有表示赞成。", -1, { extra = {
+                { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = KUN_ID,
+                    key = "drug_choice_defended", value = true },
+            } }),
+        Choice("biyi_cross_nobody_manual", "问阿若有没有说明书",
+            "阿若：“太屌利了，不需要。”毕仪把这句话记成了反对理由。", 0, { extra = {
+                { type = "ADD_RELATION", npcId = A_RUO_ID, value = 1 },
+                { type = "ADD_NPC_FLAG", npcId = A_RUO_ID,
+                    key = "drug_manual_requested", value = true },
+            } }),
+    }, { type = "CROSS", npcIds = { NPC_ID, KUN_ID, A_RUO_ID },
+        locationIds = { "gym" }, priority = 30, occupiesMajorSlot = false,
+        conditions = {
+            requiredIntroducedNpcIds = { NPC_ID, KUN_ID, A_RUO_ID },
+            requiredGlobalEvents = { "aruo_recovery_thing" },
+        } }),
 
     Event("biyi_friend_slight_disagreement", "《一点点不赞同》", [[你和毕仪看见昆坤从阿若身边离开。
 

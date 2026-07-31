@@ -132,6 +132,20 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
             sourceId = sourceId or "career_major", delta = delta,
             balance = state.economy.balance,
         })
+    elseif effect.type == "ADD_INJURY_RISK_REDUCTION_CHARGE" then
+        state.crossEventBonuses = state.crossEventBonuses or {}
+        local bonuses = state.crossEventBonuses
+        bonuses.injuryRiskReductionCharges = math.max(
+            0,
+            (bonuses.injuryRiskReductionCharges or 0) + (effect.value or 1)
+        )
+    elseif effect.type == "ADD_INJURY_RISK_INCREASE_CHARGE" then
+        state.crossEventBonuses = state.crossEventBonuses or {}
+        local bonuses = state.crossEventBonuses
+        bonuses.injuryRiskIncreaseCharges = math.max(
+            0,
+            (bonuses.injuryRiskIncreaseCharges or 0) + (effect.value or 1)
+        )
     elseif effect.type == "STATE_DELTA" or effect.type == "ABNORMAL_PART" then
         UnifiedState.ApplyEffects(state, ledger, sourceId or "unknown", { effect })
     end
