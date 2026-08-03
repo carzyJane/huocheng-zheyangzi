@@ -56,11 +56,122 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function ActionRow(stepIndex, callbacks)
+    return UI.Panel {
+        width = "100%",
+        height = 30,
+        flexDirection = "row",
+        alignItems = "center",
+        justifyContent = "space-between",
+        gap = 8,
+        children = {
+            UI.Button {
+                text = "跳过引导",
+                width = 94,
+                height = 27,
+                fontSize = 9,
+                backgroundColor = Theme.surface,
+                hoverBackgroundColor = Theme.surfaceRaised,
+                pressedBackgroundColor = Theme.surfaceMuted,
+                textColor = Theme.muted,
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 0,
+                onClick = function()
+                    local handler = callbacks.onSkip or callbacks.onSkipMainPageTutorial
+                    if handler then handler() end
+                end,
+            },
+            UI.Button {
+                text = stepIndex == #STEPS and "开始活着" or "下一步　→",
+                width = 112,
+                height = 27,
+                fontSize = 9,
+                backgroundColor = Theme.header,
+                hoverBackgroundColor = Theme.headerSecondary,
+                pressedBackgroundColor = Theme.lineStrong,
+                textColor = Theme.textOnDark,
+                borderWidth = 1,
+                borderColor = Theme.accent,
+                borderRadius = 0,
+                onClick = function()
+                    local handler = callbacks.onAdvance or callbacks.onAdvanceMainPageTutorial
+                    if handler then handler(stepIndex) end
+                end,
+            },
+        },
+    }
+end
+
+-- 场景和事件区属于页面正常内容，直接包住真实组件，避免跨层坐标换算。
+function MainPageTutorial.WrapTarget(state, stepIndex, targetWidget, callbacks)
+    if not MainPageTutorial.IsActive(state)
+        or MainPageTutorial.CurrentStep(state) ~= stepIndex then return targetWidget end
+    local step = STEPS[stepIndex]
+    return UI.Panel {
+        width = "100%",
+        position = "relative",
+        gap = 0,
+        backgroundColor = Theme.surface,
+        borderWidth = 3,
+        borderColor = Theme.accent,
+        borderRadius = 1,
+        children = {
+            UI.Panel {
+                width = "100%",
+                paddingHorizontal = 10,
+                paddingTop = 36,
+                paddingBottom = 8,
+                gap = 7,
+                backgroundColor = Theme.surface,
+                borderBottomWidth = 2,
+                borderBottomColor = Theme.accent,
+                children = {
+                    Label(step.body, {
+                        width = "100%",
+                        fontSize = 9,
+                        lineHeight = 1.45,
+                        fontColor = Theme.muted,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                    }),
+                    ActionRow(stepIndex, callbacks or {}),
+                },
+            },
+            targetWidget,
+            UI.Panel {
+                position = "absolute",
+                right = 0,
+                top = 0,
+                minWidth = 112,
+                height = 28,
+                paddingHorizontal = 9,
+                justifyContent = "center",
+                alignItems = "center",
+                pointerEvents = "none",
+                backgroundColor = Theme.header,
+                borderLeftWidth = 2,
+                borderBottomWidth = 2,
+                borderLeftColor = Theme.accent,
+                borderBottomColor = Theme.accent,
+                borderRadius = 0,
+                children = {
+                    Label(step.title, {
+                        fontSize = 11,
+                        fontWeight = "bold",
+                        fontColor = Theme.textOnDark,
+                        textAlign = "center",
+                    }),
+                },
+            },
+        },
+    }
+end
+
 function MainPageTutorial.Build(state, callbacks)
     callbacks = callbacks or {}
     local stepIndex = MainPageTutorial.CurrentStep(state)
     local step = STEPS[stepIndex]
-    local bottomNavigationGuide = stepIndex >= 3
 
     local targetOutline = UI.Panel {
         position = "absolute",
@@ -76,22 +187,6 @@ function MainPageTutorial.Build(state, callbacks)
     local dimLeft = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = { 8, 27, 23, 92 } }
     local dimRight = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = { 8, 27, 23, 92 } }
     local dimBottom = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = { 8, 27, 23, 92 } }
-
-    local hotspotOutlines = {}
-    if stepIndex == 1 then
-        for index = 1, 3 do
-            hotspotOutlines[index] = UI.Panel {
-                position = "absolute",
-                left = 0, top = 0, width = 1, height = 1,
-                pointerEvents = "none",
-                opacity = 0.20,
-                backgroundColor = { 219, 146, 27, 18 },
-                borderWidth = 2,
-                borderColor = Theme.accent,
-                borderRadius = 1,
-            }
-        end
-    end
 
     local titleBadge = UI.Panel {
         position = "absolute",
@@ -116,48 +211,7 @@ function MainPageTutorial.Build(state, callbacks)
         },
     }
 
-    local actionRow = UI.Panel {
-        width = "100%",
-        height = 30,
-        flexDirection = "row",
-        alignItems = "center",
-        justifyContent = "space-between",
-        gap = 8,
-        children = {
-            UI.Button {
-                text = "跳过引导",
-                width = 94,
-                height = 27,
-                fontSize = 9,
-                backgroundColor = Theme.surface,
-                hoverBackgroundColor = Theme.surfaceRaised,
-                pressedBackgroundColor = Theme.surfaceMuted,
-                textColor = Theme.muted,
-                borderWidth = 1,
-                borderColor = Theme.line,
-                borderRadius = 0,
-                onClick = function()
-                    if callbacks.onSkip then callbacks.onSkip() end
-                end,
-            },
-            UI.Button {
-                text = stepIndex == #STEPS and "开始活着" or "下一步　→",
-                width = 112,
-                height = 27,
-                fontSize = 9,
-                backgroundColor = Theme.header,
-                hoverBackgroundColor = Theme.headerSecondary,
-                pressedBackgroundColor = Theme.lineStrong,
-                textColor = Theme.textOnDark,
-                borderWidth = 1,
-                borderColor = Theme.accent,
-                borderRadius = 0,
-                onClick = function()
-                    if callbacks.onAdvance then callbacks.onAdvance(stepIndex) end
-                end,
-            },
-        },
-    }
+    local actionRow = ActionRow(stepIndex, callbacks)
 
     local guideCard = UI.Panel {
         position = "absolute",
@@ -188,7 +242,6 @@ function MainPageTutorial.Build(state, callbacks)
     }
 
     local overlayChildren = { dimTop, dimLeft, dimRight, dimBottom, targetOutline, titleBadge }
-    for _, outline in ipairs(hotspotOutlines) do table.insert(overlayChildren, outline) end
     table.insert(overlayChildren, guideCard)
     local root = UI.Panel {
         position = "absolute",
@@ -200,19 +253,10 @@ function MainPageTutorial.Build(state, callbacks)
 
     function root:RefreshTarget(appRoot)
         local target = appRoot and appRoot:FindById(step.targetId) or nil
-        local rootRect = appRoot and appRoot:GetAbsoluteLayoutForHitTest() or nil
-        local viewportW = rootRect and rootRect.w or UI.GetWidth() or 390
-        local viewportH = rootRect and rootRect.h or UI.GetHeight() or 844
-        local originX = rootRect and rootRect.x or 0
-        local originY = rootRect and rootRect.y or 0
+        local viewportW = UI.GetWidth() or 390
+        local viewportH = UI.GetHeight() or 844
         local rect = target and target:GetAbsoluteLayoutForHitTest() or {
             x = 10, y = viewportH * 0.30, w = viewportW - 20, h = 120,
-        }
-        rect = {
-            x = rect.x - originX,
-            y = rect.y - originY,
-            w = rect.w,
-            h = rect.h,
         }
         local padding = stepIndex <= 2 and 3 or 2
         local x = math.max(0, rect.x - padding)
@@ -232,38 +276,14 @@ function MainPageTutorial.Build(state, callbacks)
         dimRight:SetStyle({ left = x + w, top = y, width = math.max(0, viewportW - x - w), height = h })
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
 
-        local cardWidth = bottomNavigationGuide and math.min(430, viewportW - 20) or w
-        local estimatedHeight = stepIndex <= 2 and 132 or 116
-        local cardTop
-        if bottomNavigationGuide then
-            cardTop = math.max(48, y - estimatedHeight - 8)
-        else
-            -- 场景和“待本人处理”均使用同一种教学框：
-            -- 橙色框精确包住目标，教材紧贴在框的下方。
-            cardTop = math.min(y + h, viewportH - estimatedHeight - 8)
-            cardTop = math.max(8, cardTop)
-        end
+        local cardWidth = math.min(430, viewportW - 20)
+        local estimatedHeight = 116
+        local cardTop = math.max(48, y - estimatedHeight - 8)
         guideCard:SetStyle({
-            left = bottomNavigationGuide and (viewportW - cardWidth) / 2 or x,
+            left = (viewportW - cardWidth) / 2,
             top = cardTop,
             width = cardWidth,
         })
-
-        if stepIndex == 1 and #hotspotOutlines == 3 then
-            local hotspotRects = {
-                { left = 0.02, top = 0.10, width = 0.28, height = 0.64 },
-                { left = 0.31, top = 0.08, width = 0.57, height = 0.58 },
-                { left = 0.43, top = 0.38, width = 0.15, height = 0.43 },
-            }
-            for index, hotspotRect in ipairs(hotspotRects) do
-                hotspotOutlines[index]:SetStyle({
-                    left = rect.x + rect.w * hotspotRect.left,
-                    top = rect.y + rect.h * hotspotRect.top,
-                    width = rect.w * hotspotRect.width,
-                    height = rect.h * hotspotRect.height,
-                })
-            end
-        end
     end
 
     function root:PlayPulse()
@@ -274,21 +294,6 @@ function MainPageTutorial.Build(state, callbacks)
             loop = true,
             direction = "alternate",
         })
-        if stepIndex == 1 and #hotspotOutlines == 3 then
-            local frames = {
-                { [0] = { opacity = 1 }, [0.27] = { opacity = 1 }, [0.33] = { opacity = 0.22 }, [1] = { opacity = 0.22 } },
-                { [0] = { opacity = 0.22 }, [0.31] = { opacity = 0.22 }, [0.37] = { opacity = 1 }, [0.60] = { opacity = 1 }, [0.66] = { opacity = 0.22 }, [1] = { opacity = 0.22 } },
-                { [0] = { opacity = 0.22 }, [0.64] = { opacity = 0.22 }, [0.70] = { opacity = 1 }, [0.94] = { opacity = 1 }, [1] = { opacity = 0.22 } },
-            }
-            for index, outline in ipairs(hotspotOutlines) do
-                if outline then outline:Animate({
-                    keyframes = frames[index],
-                    duration = 4.8,
-                    easing = "easeInOut",
-                    loop = true,
-                }) end
-            end
-        end
     end
 
     return root
