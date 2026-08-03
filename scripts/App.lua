@@ -112,13 +112,13 @@ local function NowMs()
 end
 
 local function FormatSaveTime(timestamp)
-    if not timestamp or timestamp <= 0 then return "保存时间：未记录" end
+    if not timestamp or timestamp <= 0 then return nil end
     local savedDate = os.date("%Y-%m-%d", timestamp)
     local currentDate = os.date("%Y-%m-%d")
     if savedDate == currentDate then
-        return "上次保存：今天 " .. os.date("%H:%M", timestamp)
+        return "今天 " .. os.date("%H:%M", timestamp)
     end
-    return "上次保存：" .. os.date("%Y-%m-%d %H:%M", timestamp)
+    return os.date("%Y-%m-%d %H:%M", timestamp)
 end
 
 local function DismissAutoEventNotice()
@@ -413,6 +413,7 @@ Render = function()
             LOCATIONS = "地点",
             PROFILE = "本人",
         }
+        local saveTimeText = FormatSaveTime(startPageSaveUpdatedAt_)
         local saveSummary = hasSave and {
             id = "legacy-save-01",
             name = "存档 01",
@@ -421,14 +422,16 @@ Render = function()
             year = state_.time and state_.time.year or 1,
             month = state_.time and state_.time.month or 1,
             locationName = pageNames[state_.currentPage] or "本月",
-            updatedText = FormatSaveTime(startPageSaveUpdatedAt_),
+            updatedText = saveTimeText and ("保存时间：" .. saveTimeText)
+                or "保存时间：未记录",
         } or nil
-        local continueSummary = saveSummary and string.format(
-            "第 %d 年 %02d 月\n%s",
-            saveSummary.year,
-            saveSummary.month,
-            saveSummary.updatedText
-        ) or nil
+        local continueSummary = saveSummary and (saveTimeText and string.format(
+            "第 %d 年 %02d 月 · 上次保存于%s",
+            saveSummary.year, saveSummary.month, saveTimeText
+        ) or string.format(
+            "第 %d 年 %02d 月 · 保存时间未记录",
+            saveSummary.year, saveSummary.month
+        )) or nil
         UI.SetRoot(StartPage.Build({
             gameName = GameMeta.Name,
             subtitle = GameMeta.Subtitle,
