@@ -58,15 +58,15 @@ local function SceneLayer(path)
 end
 
 local function BuildScene(sceneLine, layout)
-    local sceneHeight = layout.heroSceneHeight - 2
-    local captionHeight = layout.heroHeight - sceneHeight - 4
+    local sceneHeight = layout.heroSceneHeight - 1
+    local captionHeight = layout.heroHeight - sceneHeight - 2
     return UI.Panel {
         width = "100%",
         height = layout.heroHeight,
         flexShrink = 0,
         overflow = "hidden",
         backgroundColor = START_COLORS.green900,
-        borderWidth = 2,
+        borderWidth = 1,
         borderColor = START_COLORS.borderStrong,
         borderRadius = 0,
         children = {
@@ -489,7 +489,7 @@ end
 local function BuildActionButton(config, actionRefs, SelectAction, layout)
     local isPrimary = config.variant == "primary"
     local accentLine = UI.Panel {
-        width = isPrimary and 6 or 0,
+        width = isPrimary and 4 or 0,
         height = "100%",
         flexShrink = 0,
         backgroundColor = START_COLORS.accent,
@@ -559,8 +559,7 @@ local function BuildActionButton(config, actionRefs, SelectAction, layout)
         alignItems = "stretch",
         gap = 0,
         backgroundColor = isPrimary and START_COLORS.green800 or { 0, 0, 0, 0 },
-        borderWidth = 1,
-        borderColor = isPrimary and START_COLORS.accent or START_COLORS.borderNormal,
+        borderWidth = 0,
         borderRadius = 0,
         opacity = ref.disabled and 0.5 or 1,
         cursor = ref.disabled and "not-allowed" or "pointer",
@@ -628,9 +627,6 @@ local function BuildActionButton(config, actionRefs, SelectAction, layout)
         local background = ref.isPrimary
             and (hovered and START_COLORS.primaryHover or START_COLORS.green800)
             or (active and START_COLORS.secondaryHover or { 0, 0, 0, 0 })
-        local border = ref.isPrimary
-            and (active and START_COLORS.primaryHoverBorder or START_COLORS.accent)
-            or (active and START_COLORS.accentMuted or START_COLORS.borderNormal)
         local primaryText = ref.isPrimary and START_COLORS.textOnPrimary
             or START_COLORS.textPrimary
         local secondaryText = ref.isPrimary and START_COLORS.primaryDetail
@@ -639,7 +635,6 @@ local function BuildActionButton(config, actionRefs, SelectAction, layout)
             or (active and START_COLORS.accentMuted or START_COLORS.textSecondary)
         ref.button:SetStyle({
             backgroundColor = background,
-            borderColor = border,
             translateY = ref.pressed and 1 or 0,
         })
         ref.accentLine:SetStyle({
@@ -664,15 +659,9 @@ local function BuildDisabledContinue(layout)
         flexShrink = 0,
         flexDirection = "row",
         alignItems = "stretch",
-        opacity = 0.78,
+        opacity = 0.45,
         pointerEvents = "none",
         children = {
-            UI.Panel {
-                width = 2,
-                height = "100%",
-                flexShrink = 0,
-                backgroundColor = START_COLORS.green300,
-            },
             UI.Panel {
                 flexGrow = 1,
                 minWidth = 0,
@@ -712,6 +701,17 @@ local function BuildDisabledContinue(layout)
     }
 end
 
+local function MenuDivider()
+    return UI.Panel {
+        width = "100%",
+        height = 1,
+        flexShrink = 0,
+        backgroundColor = START_COLORS.green300,
+        opacity = 0.78,
+        pointerEvents = "none",
+    }
+end
+
 function StartPage.PickSceneLine()
     return StartPage.SceneLines[math.random(1, #StartPage.SceneLines)]
 end
@@ -724,20 +724,20 @@ function StartPage.Build(options, callbacks)
     local isSmall = viewportWidth < 430
     local layout = {
         pagePaddingX = isSmall and 3 or 13,
-        pagePaddingTop = 11,
-        pagePaddingBottom = 9,
+        pagePaddingTop = isSmall and 14 or 15,
+        pagePaddingBottom = isSmall and 12 or 15,
         contentMaxWidth = 548,
         headerHeight = isSmall and 72 or 82,
         titleFont = isSmall and 26.25 or 31.5,
         subtitleFont = isSmall and 9.75 or 10.5,
         versionFont = 7.5,
-        heroHeight = isSmall and 238 or 296,
-        heroSceneHeight = isSmall and 198 or 252,
+        heroHeight = isSmall and 360 or 382,
+        heroSceneHeight = isSmall and 320 or 338,
         captionFont = isSmall and 9 or 9.75,
-        primaryHeight = isSmall and 88 or 104,
-        secondaryHeight = isSmall and 62 or 70,
-        compactSecondaryHeight = isSmall and 62 or 64,
-        disabledHeight = 58,
+        primaryHeight = isSmall and 88 or 92,
+        secondaryHeight = isSmall and 68 or 70,
+        compactSecondaryHeight = isSmall and 64 or 66,
+        disabledHeight = isSmall and 58 or 60,
         primaryTitleFont = isSmall and 16 or 17.25,
         primaryBodyFont = isSmall and 9.75 or 10.5,
         secondaryTitleFont = isSmall and 12.75 or 13.5,
@@ -838,6 +838,12 @@ function StartPage.Build(options, callbacks)
     end
     SelectAction(selectedActionId)
 
+    local menuChildren = {}
+    for index, button in ipairs(buttons) do
+        if index > 1 then table.insert(menuChildren, MenuDivider()) end
+        table.insert(menuChildren, button)
+    end
+
     return UI.Panel {
         width = "100%",
         height = "100%",
@@ -878,7 +884,6 @@ function StartPage.Build(options, callbacks)
                                         width = "100%",
                                         maxWidth = layout.contentMaxWidth,
                                         flexShrink = 0,
-                                        gap = 14,
                                         children = {
                                             UI.Panel {
                                                 width = "100%",
@@ -921,7 +926,6 @@ function StartPage.Build(options, callbacks)
                                                     }),
                                                 },
                                             },
-                                            BuildScene(options.sceneLine, layout),
                                         },
                                     },
                                     UI.Panel {
@@ -930,9 +934,33 @@ function StartPage.Build(options, callbacks)
                                         flexGrow = 1,
                                         minHeight = 0,
                                         paddingTop = 18,
-                                        paddingBottom = 22,
-                                        gap = 10,
-                                        children = buttons,
+                                        justifyContent = "flex-start",
+                                        children = {
+                                            UI.Panel {
+                                                width = "100%",
+                                                flexShrink = 0,
+                                                children = {
+                                                    BuildScene(options.sceneLine, layout),
+                                                    UI.Panel {
+                                                        width = "100%",
+                                                        paddingHorizontal = 18,
+                                                        marginTop = -18,
+                                                        flexShrink = 0,
+                                                        children = {
+                                                            UI.Panel {
+                                                                width = "100%",
+                                                                flexShrink = 0,
+                                                                overflow = "hidden",
+                                                                backgroundColor = START_COLORS.panel,
+                                                                borderWidth = 1,
+                                                                borderColor = START_COLORS.borderStrong,
+                                                                children = menuChildren,
+                                                            },
+                                                        },
+                                                    },
+                                                },
+                                            },
+                                        },
                                     },
                                     UI.Panel {
                                         width = "100%",
