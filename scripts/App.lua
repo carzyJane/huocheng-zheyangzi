@@ -23,6 +23,7 @@ local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyAgentService = require("simulation.BodyAgentService")
 local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
+local MainPageTutorial = require("ui.MainPageTutorial")
 
 local App = {}
 
@@ -311,6 +312,16 @@ local function Save()
     end
 end
 
+local function SetMainPageTutorial(status, step)
+    if not state_ then return end
+    state_.uiState = state_.uiState or {}
+    state_.uiState.tutorials = state_.uiState.tutorials or {}
+    state_.uiState.tutorials[MainPageTutorial.Id] = {
+        status = status,
+        step = step,
+    }
+end
+
 local function EnsureSceneObservationProgress()
     local progress = state_.sceneObservationProgress or {}
     -- Remove obsolete guided-tour fields from existing saves.
@@ -453,6 +464,13 @@ Render = function()
                 showStartPage_ = false
                 Render()
             end or nil,
+            onReplayMainPageTutorial = hasSave and function()
+                SetMainPageTutorial("active", 1)
+                state_.currentPage = "MONTH"
+                showStartPage_ = false
+                Save()
+                Render()
+            end or nil,
         }), true)
         return
     end
@@ -514,6 +532,23 @@ Render = function()
             DismissAutoEventNotice()
             state_.currentPage = pageId
             if pageId == "LOCATIONS" then HealthLocationEngine.EnsureMonth(state_) end
+            Save()
+            Render()
+        end,
+        onAdvanceMainPageTutorial = function(step)
+            local tutorial = state_.uiState and state_.uiState.tutorials
+                and state_.uiState.tutorials[MainPageTutorial.Id] or nil
+            if not tutorial or tutorial.status ~= "active" then return end
+            if step >= 5 then
+                SetMainPageTutorial("completed", 5)
+            else
+                SetMainPageTutorial("active", step + 1)
+            end
+            Save()
+            Render()
+        end,
+        onSkipMainPageTutorial = function()
+            SetMainPageTutorial("completed", 5)
             Save()
             Render()
         end,
@@ -990,6 +1025,7 @@ Render = function()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
+    if root.RefreshTutorialLayout then root:RefreshTutorialLayout() end
     local totalMs = NowMs() - startedAt
     if totalMs >= 8 then
         print(string.format(

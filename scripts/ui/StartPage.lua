@@ -210,6 +210,8 @@ local function BuildInfoModal(title, rows)
             borderWidth = 1,
             borderColor = Theme.line,
             borderRadius = 0,
+            cursor = row.onClick and "pointer" or "default",
+            onClick = row.onClick,
             children = {
                 Label(row.icon or "◇", {
                     width = 18,
@@ -765,6 +767,10 @@ function StartPage.Build(options, callbacks)
         { icon = "◇", label = "动画", value = "开" },
         { icon = "↓", label = "存档导入", value = "待接入" },
         { icon = "↑", label = "存档导出", value = "待接入" },
+        options.hasSaves and {
+            icon = "↺", label = "重新查看新手引导", value = "从第一步开始",
+            onClick = callbacks.onReplayMainPageTutorial,
+        } or nil,
     })
     local helpModal = BuildInfoModal("帮助", {
         { icon = "01", label = "基础操作" },

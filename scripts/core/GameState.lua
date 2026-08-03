@@ -65,6 +65,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
                 specialLocationsExpanded = false,
             },
             autoEventToastSeen = {},
+            tutorials = {
+                main_page_first_visit_v1 = {
+                    status = "active",
+                    step = 1,
+                },
+            },
         },
 
         time = {

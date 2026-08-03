@@ -299,6 +299,9 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
             })
         end
         table.insert(children, UI.Button {
+            id = pageId == "MONTH" and "tutorial-nav-month"
+                or (pageId == "LOCATIONS" and "tutorial-nav-locations"
+                or "tutorial-nav-profile"),
             flexGrow = 1,
             height = 48,
             paddingHorizontal = 0,

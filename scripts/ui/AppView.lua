@@ -32,6 +32,7 @@ local NpcBreakupPage = require("ui.NpcBreakupPage")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local MainPageTutorial = require("ui.MainPageTutorial")
 
 local AppView = {}
 
@@ -888,6 +889,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         children = { narration },
     })
     return UI.Panel {
+        id = "tutorial-main-scene",
         width = "100%",
         aspectRatio = 780 / 300,
         minHeight = 118,
@@ -1230,7 +1232,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
     table.insert(content, submitButton)
 
-    return ArchiveSection("RESPONSE", ">> 待本人处理 <<", "", content, {
+    local section = ArchiveSection("RESPONSE", ">> 待本人处理 <<", "", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
         borderLeftWidth = 2,
@@ -1238,6 +1240,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         titleBar = true,
         rightWidget = EventTypeTags(event),
     })
+    section.id = "tutorial-response-event"
+    return section
 end
 
 local function BuildResponseResultSection(state, ledger, callbacks)
@@ -1567,12 +1571,14 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
-        table.insert(children, ArchiveSection("MONTH", "本月处理", "NO RESPONSE REQUIRED", {
+        local responseFallback = ArchiveSection("MONTH", "本月处理", "NO RESPONSE REQUIRED", {
             Label("本月没有向本人征求重大意见。", { fontSize = 14 }),
             PrimaryAction("完成本月归档  →", function(self)
                 callbacks.onResolveMonth(nil)
             end, false),
-        }))
+        })
+        responseFallback.id = "tutorial-response-event"
+        table.insert(children, responseFallback)
     end
     return children
 end
@@ -2456,7 +2462,17 @@ function AppView.Build(state, callbacks)
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
 
-    return UI.Panel {
+    local tutorialOverlay = nil
+    if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE"
+        and MainPageTutorial.IsActive(state) then
+        tutorialOverlay = MainPageTutorial.Build(state, {
+            onAdvance = callbacks.onAdvanceMainPageTutorial,
+            onSkip = callbacks.onSkipMainPageTutorial,
+        })
+        table.insert(overlayChildren, tutorialOverlay)
+    end
+
+    local appRoot = UI.Panel {
         width = "100%",
         height = "100%",
         pointerEvents = "box-none",
@@ -2521,6 +2537,13 @@ function AppView.Build(state, callbacks)
             },
         },
     }
+    if tutorialOverlay then
+        function appRoot:RefreshTutorialLayout()
+            tutorialOverlay:RefreshTarget(self)
+            tutorialOverlay:PlayPulse()
+        end
+    end
+    return appRoot
 end
 
 return AppView

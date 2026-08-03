@@ -351,6 +351,9 @@ NpcData.Npcs = {
     },
     qiao_mian = {
         id = "qiao_mian", name = "乔眠", number = "NPC-011", avatarText = "眠",
+        portrait = "image/npc_qiao_mian_avatar.png",
+        profilePortrait = "image/npc_qiao_mian_avatar.png",
+        fullBodyPortrait = "image/npc_qiao_mian_fullbody.png",
         gender = "female", genderLabel = "女", age = 27,
         identity = "自由字幕翻译", subtitle = "脑内首攀、长期缺觉、结果暂不发生",
         schedule = "攀岩馆", category = "sport", relationshipType = "unlocked",
@@ -378,6 +381,9 @@ NpcData.Npcs = {
     },
     dai_quan = {
         id = "dai_quan", name = "戴全", number = "NPC-012", avatarText = "戴",
+        portrait = "image/npc_dai_quan_avatar.png",
+        profilePortrait = "image/npc_dai_quan_avatar.png",
+        fullBodyPortrait = "image/npc_dai_quan_fullbody.png",
         gender = "male", genderLabel = "男", age = 31,
         identity = "硬件测试工程师", subtitle = "装备齐全、参数敏感、比分暂未变化",
         schedule = "网球场", category = "sport", relationshipType = "unlocked",
@@ -405,6 +411,9 @@ NpcData.Npcs = {
     },
     zhen_ziran = {
         id = "zhen_ziran", name = "甄自然", number = "NPC-013", avatarText = "甄",
+        portrait = "image/npc_zhen_ziran_avatar.png",
+        profilePortrait = "image/npc_zhen_ziran_avatar.png",
+        fullBodyPortrait = "image/npc_zhen_ziran_fullbody.png",
         gender = "non_binary", genderLabel = "非二元", pronoun = "ta", age = 29,
         identity = "数据分析师", subtitle = "反对数字，但身体记得每个终点线",
         schedule = "骑行道", category = "sport", relationshipType = "unlocked",
