@@ -61,31 +61,8 @@ function MainPageTutorial.Build(state, callbacks)
     local stepIndex = MainPageTutorial.CurrentStep(state)
     local step = STEPS[stepIndex]
 
-    local targetOutline = UI.Panel {
-        position = "absolute",
-        left = 0, top = 0, width = 1, height = 1,
-        pointerEvents = "auto",
-        backgroundColor = { 219, 146, 27, 9 },
-        borderWidth = 2,
-        borderColor = Theme.accent,
-        borderRadius = 1,
-    }
-
-    local hotspotOutlines = {}
-    if stepIndex == 1 then
-        for index = 1, 3 do
-            hotspotOutlines[index] = UI.Panel {
-                position = "absolute",
-                left = 0, top = 0, width = 1, height = 1,
-                pointerEvents = "none",
-                opacity = 0.22,
-                backgroundColor = { 219, 146, 27, 10 },
-                borderWidth = 1,
-                borderColor = Theme.accent,
-                borderRadius = 1,
-            }
-        end
-    end
+    local targetWidget = nil
+    local hotspotWidgets = {}
 
     local actionRow = UI.Panel {
         width = "100%",
@@ -177,20 +154,17 @@ function MainPageTutorial.Build(state, callbacks)
         },
     }
 
-    local children = { targetOutline }
-    for _, outline in ipairs(hotspotOutlines) do table.insert(children, outline) end
-    table.insert(children, guideCard)
-
     local root = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "auto",
         backgroundColor = { 0, 0, 0, 0 },
-        children = children,
+        children = { guideCard },
     }
 
     function root:RefreshTarget(appRoot)
         local target = appRoot and appRoot:FindById(step.targetId) or nil
+        targetWidget = target
         local viewportW = UI.GetWidth() or 390
         local viewportH = UI.GetHeight() or 844
         local rect = target and target:GetAbsoluteLayoutForHitTest() or {
@@ -201,7 +175,14 @@ function MainPageTutorial.Build(state, callbacks)
         local y = math.max(0, rect.y - padding)
         local w = math.min(viewportW - x, rect.w + padding * 2)
         local h = math.min(viewportH - y, rect.h + padding * 2)
-        targetOutline:SetStyle({ left = x, top = y, width = w, height = h })
+        if targetWidget then
+            -- 复用旧版做法：直接改变目标组件自己的边框，不在外层模拟框。
+            targetWidget:SetStyle({
+                borderWidth = 2,
+                borderColor = Theme.accent,
+                borderRadius = 1,
+            })
+        end
 
         local cardWidth = math.min(430, viewportW - 20)
         local estimatedHeight = stepIndex <= 2 and 132 or 108
@@ -219,45 +200,40 @@ function MainPageTutorial.Build(state, callbacks)
             width = cardWidth,
         })
 
-        if stepIndex == 1 and #hotspotOutlines == 3 then
-            -- 与场景真实点击区域保持一致：器械 → 窗外 → 人物。
-            local hotspotRects = {
-                { left = 0.02, top = 0.10, width = 0.28, height = 0.64 },
-                { left = 0.31, top = 0.08, width = 0.57, height = 0.58 },
-                { left = 0.43, top = 0.38, width = 0.15, height = 0.43 },
+        if stepIndex == 1 then
+            hotspotWidgets = {
+                appRoot:FindById("sceneHotspot-equipment"),
+                appRoot:FindById("sceneHotspot-window"),
+                appRoot:FindById("sceneHotspot-character"),
             }
-            for index, hotspotRect in ipairs(hotspotRects) do
-                hotspotOutlines[index]:SetStyle({
-                    left = rect.x + rect.w * hotspotRect.left,
-                    top = rect.y + rect.h * hotspotRect.top,
-                    width = rect.w * hotspotRect.width,
-                    height = rect.h * hotspotRect.height,
-                })
+            for _, hotspot in ipairs(hotspotWidgets) do
+                if hotspot then
+                    hotspot:SetStyle({
+                        opacity = 0.22,
+                        backgroundColor = { 219, 146, 27, 16 },
+                        borderWidth = 2,
+                        borderColor = Theme.accent,
+                        borderRadius = 1,
+                    })
+                end
             end
         end
     end
 
     function root:PlayPulse()
-        targetOutline:Animate({
-            keyframes = { [0] = { opacity = 0.68 }, [1] = { opacity = 1 } },
-            duration = 1.4,
-            easing = "easeInOut",
-            loop = true,
-            direction = "alternate",
-        })
-        if stepIndex == 1 and #hotspotOutlines == 3 then
+        if stepIndex == 1 and #hotspotWidgets == 3 then
             local frames = {
                 { [0] = { opacity = 1 }, [0.27] = { opacity = 1 }, [0.33] = { opacity = 0.22 }, [1] = { opacity = 0.22 } },
                 { [0] = { opacity = 0.22 }, [0.31] = { opacity = 0.22 }, [0.37] = { opacity = 1 }, [0.60] = { opacity = 1 }, [0.66] = { opacity = 0.22 }, [1] = { opacity = 0.22 } },
                 { [0] = { opacity = 0.22 }, [0.64] = { opacity = 0.22 }, [0.70] = { opacity = 1 }, [0.94] = { opacity = 1 }, [1] = { opacity = 0.22 } },
             }
-            for index, hotspot in ipairs(hotspotOutlines) do
-                hotspot:Animate({
+            for index, hotspot in ipairs(hotspotWidgets) do
+                if hotspot then hotspot:Animate({
                     keyframes = frames[index],
                     duration = 4.8,
                     easing = "easeInOut",
                     loop = true,
-                })
+                }) end
             end
         end
     end
