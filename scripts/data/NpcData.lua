@@ -442,6 +442,9 @@ NpcData.Npcs = {
     },
     chi_zhou = {
         id = "chi_zhou", name = "池舟", number = "NPC-014", avatarText = "池",
+        portrait = "image/npc_chi_zhou_avatar.png",
+        profilePortrait = "image/npc_chi_zhou_avatar.png",
+        fullBodyPortrait = "image/npc_chi_zhou_fullbody.png",
         gender = "female", genderLabel = "女", age = 26,
         identity = "培训机构英语老师", subtitle = "水感很好，上岸后重新学习双腿",
         schedule = "游泳馆", category = "location", relationshipType = "unlocked",
@@ -468,6 +471,9 @@ NpcData.Npcs = {
     },
     he_zu = {
         id = "he_zu", name = "贺组", number = "NPC-015", avatarText = "贺",
+        portrait = "image/npc_he_zu_avatar.png",
+        profilePortrait = "image/npc_he_zu_avatar.png",
+        fullBodyPortrait = "image/npc_he_zu_fullbody.png",
         gender = "male", genderLabel = "男", age = 34,
         identity = "广告公司项目经理", subtitle = "自己计数，动作幅度弹性",
         schedule = "CrossFit Box", category = "location", relationshipType = "unlocked",
@@ -494,6 +500,9 @@ NpcData.Npcs = {
     },
     chang_xie = {
         id = "chang_xie", name = "常歇", number = "NPC-016", avatarText = "歇",
+        portrait = "image/npc_chang_xie_avatar.png",
+        profilePortrait = "image/npc_chang_xie_avatar.png",
+        fullBodyPortrait = "image/npc_chang_xie_fullbody.png",
         gender = "female", genderLabel = "女", age = 32,
         identity = "行政主管", subtitle = "专业配速，战略休息",
         schedule = "Hyrox 训练点", category = "location", relationshipType = "unlocked",
@@ -520,6 +529,9 @@ NpcData.Npcs = {
     },
     gu_huan = {
         id = "gu_huan", name = "顾缓", number = "NPC-017", avatarText = "顾",
+        portrait = "image/npc_gu_huan_avatar.png",
+        profilePortrait = "image/npc_gu_huan_avatar.png",
+        fullBodyPortrait = "image/npc_gu_huan_fullbody.png",
         gender = "female", genderLabel = "女", age = 38,
         identity = "运动康复师", subtitle = "看穿代偿，不信嘴硬",
         schedule = "康复训练室", category = "location", relationshipType = "unlocked",
@@ -546,6 +558,9 @@ NpcData.Npcs = {
     },
     yue_zhen = {
         id = "yue_zhen", name = "岳真", number = "NPC-018", avatarText = "岳",
+        portrait = "image/npc_yue_zhen_avatar.png",
+        profilePortrait = "image/npc_yue_zhen_avatar.png",
+        fullBodyPortrait = "image/npc_yue_zhen_fullbody.png",
         gender = "male", genderLabel = "男", age = 36,
         identity = "保险公司内勤", subtitle = "重装短途，户外史诗",
         schedule = "徒步路线", category = "location", relationshipType = "unlocked",

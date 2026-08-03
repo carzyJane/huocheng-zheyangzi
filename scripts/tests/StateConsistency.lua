@@ -3861,6 +3861,8 @@ function StateConsistency.Run()
         assert(npc and npc.relationshipBranches == false
             and npc.romanceAvailable == false and npc.friendshipAvailable == false,
             "venue-only NPCs must stay outside friend and romance routes")
+        assert(npc.portrait and npc.profilePortrait and npc.fullBodyPortrait,
+            "venue-only NPCs must expose avatar and full-body artwork")
         assert(#(npc.relationshipStages or {}) == 3,
             "venue-only NPCs must expose exactly three relationship stages")
     end
@@ -3879,6 +3881,44 @@ function StateConsistency.Run()
         local event = FindEvent(NpcEventData.Events, eventId)
         assert(event and event.trigger == "LOCATION_VISIT",
             "every venue-only personal event must stay inside its venue")
+    end
+
+    local expectedLocationByNpc = {
+        chi_zhou = "swimming_pool",
+        he_zu = "crossfit_box",
+        chang_xie = "hyrox_point",
+        gu_huan = "rehab_room",
+        yue_zhen = "hiking_route",
+    }
+    local eventCounts, eventIds, choiceIds = {}, {}, {}
+    for _, event in ipairs(NpcEventData.Events) do
+        local expectedLocation = expectedLocationByNpc[event.eventNpcId]
+        local eventPrefix = event.eventNpcId and event.eventNpcId:gsub("_", "") .. "_" or nil
+        if expectedLocation and event.id:sub(1, #eventPrefix) == eventPrefix then
+            assert(not eventIds[event.id], "venue short-line event IDs must be unique: " .. event.id)
+            eventIds[event.id] = true
+            assert(event.trigger == "LOCATION_VISIT" and event.locationId == expectedLocation,
+                "venue short-line events must stay bound to their NPC venue: " .. event.id)
+            local counts = eventCounts[event.eventNpcId] or { intro = 0, story = 0, cross = 0 }
+            if event.type == "INTRO" then
+                counts.intro = counts.intro + 1
+            elseif event.type == "CROSS" then
+                counts.cross = counts.cross + 1
+            else
+                counts.story = counts.story + 1
+            end
+            eventCounts[event.eventNpcId] = counts
+            for _, choice in ipairs(event.choices or {}) do
+                assert(not choiceIds[choice.id],
+                    "venue short-line choice IDs must be unique: " .. choice.id)
+                choiceIds[choice.id] = true
+            end
+        end
+    end
+    for npcId in pairs(expectedLocationByNpc) do
+        local counts = eventCounts[npcId] or {}
+        assert(counts.intro == 1 and counts.story == 3 and counts.cross == 2,
+            "each venue NPC must have 1 intro, 3 stories and 2 cross events: " .. npcId)
     end
 
     local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
