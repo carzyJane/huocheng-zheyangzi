@@ -60,10 +60,22 @@ function MainPageTutorial.Build(state, callbacks)
     callbacks = callbacks or {}
     local stepIndex = MainPageTutorial.CurrentStep(state)
     local step = STEPS[stepIndex]
-    local simpleBottomGuide = stepIndex == 4 or stepIndex == 5
+    -- 底部导航三步共用同一种教学方式：说明紧贴目标按钮上方，
+    -- 不使用包住页面内容的教学外框。
+    local bottomNavigationGuide = stepIndex >= 3
+    local unifiedTargetGuide = stepIndex == 1 or stepIndex == 2
 
     local targetWidget = nil
     local hotspotWidgets = {}
+    local unifiedFrame = unifiedTargetGuide and UI.Panel {
+        position = "absolute",
+        left = 0, top = 0, width = 1, height = 1,
+        pointerEvents = "none",
+        backgroundColor = { 0, 0, 0, 0 },
+        borderWidth = 3,
+        borderColor = Theme.accent,
+        borderRadius = 1,
+    } or nil
 
     local actionRow = UI.Panel {
         width = "100%",
@@ -113,14 +125,14 @@ function MainPageTutorial.Build(state, callbacks)
         left = 10,
         top = 100,
         width = 330,
-        paddingHorizontal = simpleBottomGuide and 6 or 10,
-        paddingTop = simpleBottomGuide and 5 or 8,
-        paddingBottom = simpleBottomGuide and 4 or 7,
+        paddingHorizontal = bottomNavigationGuide and 6 or 10,
+        paddingTop = bottomNavigationGuide and 5 or 8,
+        paddingBottom = bottomNavigationGuide and 4 or 7,
         gap = 5,
-        backgroundColor = simpleBottomGuide and Theme.background or Theme.surface,
-        borderWidth = simpleBottomGuide and 0 or 1,
+        backgroundColor = bottomNavigationGuide and Theme.background or Theme.surface,
+        borderWidth = (bottomNavigationGuide or unifiedTargetGuide) and 0 or 1,
         borderColor = Theme.lineStrong,
-        borderTopWidth = simpleBottomGuide and 0 or 2,
+        borderTopWidth = (bottomNavigationGuide or unifiedTargetGuide) and 0 or 2,
         borderTopColor = Theme.accent,
         borderRadius = 0,
         children = {
@@ -156,12 +168,15 @@ function MainPageTutorial.Build(state, callbacks)
         },
     }
 
+    local overlayChildren = {}
+    if unifiedFrame then table.insert(overlayChildren, unifiedFrame) end
+    table.insert(overlayChildren, guideCard)
     local root = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "auto",
         backgroundColor = { 0, 0, 0, 0 },
-        children = { guideCard },
+        children = overlayChildren,
     }
 
     function root:RefreshTarget(appRoot)
@@ -177,7 +192,7 @@ function MainPageTutorial.Build(state, callbacks)
         local y = math.max(0, rect.y - padding)
         local w = math.min(viewportW - x, rect.w + padding * 2)
         local h = math.min(viewportH - y, rect.h + padding * 2)
-        if targetWidget then
+        if targetWidget and not unifiedTargetGuide then
             -- 复用旧版做法：直接改变目标组件自己的边框，不在外层模拟框。
             targetWidget:SetStyle({
                 borderWidth = 2,
@@ -187,8 +202,7 @@ function MainPageTutorial.Build(state, callbacks)
         end
 
         local cardWidth = math.min(430, viewportW - 20)
-        local estimatedHeight = stepIndex <= 2 and 132
-            or (simpleBottomGuide and 96 or 108)
+        local estimatedHeight = stepIndex <= 2 and 132 or 96
         local cardTop
         if stepIndex >= 3 then
             cardTop = math.max(48, y - estimatedHeight - 8)
@@ -202,6 +216,19 @@ function MainPageTutorial.Build(state, callbacks)
             top = cardTop,
             width = cardWidth,
         })
+        if unifiedFrame then
+            local cardLeft = (viewportW - cardWidth) / 2
+            local frameLeft = math.min(x, cardLeft)
+            local frameTop = math.min(y, cardTop)
+            local frameRight = math.max(x + w, cardLeft + cardWidth)
+            local frameBottom = math.max(y + h, cardTop + estimatedHeight)
+            unifiedFrame:SetStyle({
+                left = frameLeft,
+                top = frameTop,
+                width = frameRight - frameLeft,
+                height = frameBottom - frameTop,
+            })
+        end
 
         if stepIndex == 1 then
             hotspotWidgets = {
