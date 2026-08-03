@@ -60,6 +60,7 @@ function MainPageTutorial.Build(state, callbacks)
     callbacks = callbacks or {}
     local stepIndex = MainPageTutorial.CurrentStep(state)
     local step = STEPS[stepIndex]
+    local simpleBottomGuide = stepIndex == 4 or stepIndex == 5
 
     local targetWidget = nil
     local hotspotWidgets = {}
@@ -112,14 +113,14 @@ function MainPageTutorial.Build(state, callbacks)
         left = 10,
         top = 100,
         width = 330,
-        paddingHorizontal = 10,
-        paddingTop = 8,
-        paddingBottom = 7,
+        paddingHorizontal = simpleBottomGuide and 6 or 10,
+        paddingTop = simpleBottomGuide and 5 or 8,
+        paddingBottom = simpleBottomGuide and 4 or 7,
         gap = 5,
-        backgroundColor = Theme.surface,
-        borderWidth = 1,
+        backgroundColor = simpleBottomGuide and Theme.background or Theme.surface,
+        borderWidth = simpleBottomGuide and 0 or 1,
         borderColor = Theme.lineStrong,
-        borderTopWidth = 2,
+        borderTopWidth = simpleBottomGuide and 0 or 2,
         borderTopColor = Theme.accent,
         borderRadius = 0,
         children = {
@@ -139,6 +140,7 @@ function MainPageTutorial.Build(state, callbacks)
                         minWidth = 0,
                         fontSize = 12,
                         fontWeight = "bold",
+                        textAlign = "right",
                     }),
                 },
             },
@@ -185,7 +187,8 @@ function MainPageTutorial.Build(state, callbacks)
         end
 
         local cardWidth = math.min(430, viewportW - 20)
-        local estimatedHeight = stepIndex <= 2 and 132 or 108
+        local estimatedHeight = stepIndex <= 2 and 132
+            or (simpleBottomGuide and 96 or 108)
         local cardTop
         if stepIndex >= 3 then
             cardTop = math.max(48, y - estimatedHeight - 8)

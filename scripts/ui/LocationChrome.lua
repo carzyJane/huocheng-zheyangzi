@@ -5,6 +5,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local GameState = require("core.GameState")
+local MainPageTutorial = require("ui.MainPageTutorial")
 
 local LocationChrome = {}
 
@@ -275,6 +276,11 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         local active = (forcedCareerPage and pageId == "MONTH")
             or (not forcedCareerPage and state.currentPage == pageId)
         local forcedDisabled = forcedCareerPage and pageId ~= "MONTH"
+        local tutorialStep = MainPageTutorial.IsActive(state)
+            and MainPageTutorial.CurrentStep(state) or nil
+        local tutorialHighlighted = (tutorialStep == 3 and pageId == "MONTH")
+            or (tutorialStep == 4 and pageId == "LOCATIONS")
+            or (tutorialStep == 5 and pageId == "PROFILE")
         local pageChildren = {
             Label(page.label, {
                 fontSize = 13,
@@ -308,7 +314,8 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
             paddingVertical = 0,
             justifyContent = "center",
             alignItems = "center",
-            borderWidth = 0,
+            borderWidth = tutorialHighlighted and 3 or 0,
+            borderColor = tutorialHighlighted and Theme.accent or Theme.line,
             borderTopWidth = active and 2 or 1,
             borderTopColor = active and Theme.accent or Theme.line,
             borderRadius = 0,

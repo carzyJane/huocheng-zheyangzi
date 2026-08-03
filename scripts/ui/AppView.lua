@@ -562,6 +562,8 @@ local function ArchiveSection(code, title, rightText, children, props)
         borderRightColor = props.borderRightColor or Theme.line,
         borderBottomWidth = props.borderBottomWidth or 1,
         borderBottomColor = props.borderBottomColor or Theme.line,
+        borderTopWidth = props.borderTopWidth or 0,
+        borderTopColor = props.borderTopColor or Theme.line,
         backgroundImage = props.useFrame == false and nil or "image/ui/frame-panel-64.png",
         backgroundFit = props.useFrame == false and nil or "sliced",
         backgroundSlice = props.useFrame == false and nil or { 16, 16, 16, 16 },
@@ -695,6 +697,8 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
     local monthlyViewed = (progress.monthlyViewedHotspots or {})[scene.monthKey] or {}
     local monthlyChanged = (progress.monthlyChangedHotspots or {})[scene.monthKey] or {}
     local hasSickBodyDetails = scene.characterVariant == "sick"
+    local tutorialHighlight = MainPageTutorial.IsActive(state)
+        and MainPageTutorial.CurrentStep(state) == 1
     local initialNarration = scene.observations.defaultNarration
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
@@ -894,8 +898,8 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         aspectRatio = 780 / 300,
         minHeight = 118,
         backgroundColor = Theme.header,
-        borderWidth = 2,
-        borderColor = Theme.lineStrong,
+        borderWidth = tutorialHighlight and 3 or 2,
+        borderColor = tutorialHighlight and Theme.accent or Theme.lineStrong,
         borderRadius = 2,
         overflow = "hidden",
         children = children,
@@ -1232,10 +1236,18 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
     table.insert(content, submitButton)
 
+    local tutorialHighlight = MainPageTutorial.IsActive(state)
+        and MainPageTutorial.CurrentStep(state) == 2
     local section = ArchiveSection("RESPONSE", ">> 待本人处理 <<", "", content, {
         backgroundColor = Theme.surface,
         borderLeftColor = Theme.accent,
-        borderLeftWidth = 2,
+        borderLeftWidth = tutorialHighlight and 3 or 2,
+        borderRightWidth = tutorialHighlight and 3 or 1,
+        borderRightColor = tutorialHighlight and Theme.accent or Theme.line,
+        borderTopWidth = tutorialHighlight and 3 or 0,
+        borderTopColor = Theme.accent,
+        borderBottomWidth = tutorialHighlight and 3 or 1,
+        borderBottomColor = tutorialHighlight and Theme.accent or Theme.line,
         accentColor = Theme.accent,
         titleBar = true,
         rightWidget = EventTypeTags(event),
@@ -1571,11 +1583,22 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
+        local tutorialHighlight = MainPageTutorial.IsActive(state)
+            and MainPageTutorial.CurrentStep(state) == 2
         local responseFallback = ArchiveSection("MONTH", "本月处理", "NO RESPONSE REQUIRED", {
             Label("本月没有向本人征求重大意见。", { fontSize = 14 }),
             PrimaryAction("完成本月归档  →", function(self)
                 callbacks.onResolveMonth(nil)
             end, false),
+        }, {
+            borderLeftWidth = tutorialHighlight and 3 or 1,
+            borderRightWidth = tutorialHighlight and 3 or 1,
+            borderTopWidth = tutorialHighlight and 3 or 0,
+            borderBottomWidth = tutorialHighlight and 3 or 1,
+            borderLeftColor = tutorialHighlight and Theme.accent or Theme.line,
+            borderRightColor = tutorialHighlight and Theme.accent or Theme.line,
+            borderTopColor = tutorialHighlight and Theme.accent or Theme.line,
+            borderBottomColor = tutorialHighlight and Theme.accent or Theme.line,
         })
         responseFallback.id = "tutorial-response-event"
         table.insert(children, responseFallback)
