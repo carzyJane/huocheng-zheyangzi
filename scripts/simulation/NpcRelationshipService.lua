@@ -406,6 +406,7 @@ function NpcRelationshipService.RefreshRelationshipStage(state, npcId)
             SURVIVAL_PARTNER = "CLOSE",
             ACCOMPLICE = "CLOSE",
             OUTSIDE_RELATIONSHIP_SYSTEM = "CLOSE",
+            VENUE_REGULAR = "FAMILIAR",
         }
         NpcRelationshipService.SetAwareness(
             state, npcId, awarenessForStage[npcState.stage] or "INTRODUCED"
@@ -680,10 +681,12 @@ function NpcRelationshipService.RelationshipLabel(state, npcId)
     if not npcState or not npcState.introCompleted then return "尚未认识" end
     if npcState.relationshipResult == "RELATIONSHIP_ENDED" then return "已解除" end
     if npcState.relationshipResult == "FORMER_LOVER" then return "前任" end
-    if npcState.stage == "FAMILIAR_FACE" and (npcState.interactionCount or 0) <= 1 then
+    local npc = NpcData.Get(npcId)
+    if (not npc or npc.relationshipBranches ~= false)
+        and npcState.stage == "FAMILIAR_FACE"
+        and (npcState.interactionCount or 0) <= 1 then
         return "刚刚认识"
     end
-    local npc = NpcData.Get(npcId)
     for _, stage in ipairs(npc and npc.relationshipStages or {}) do
         if stage.id == npcState.stage then return stage.label end
     end

@@ -252,7 +252,9 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     table.insert(children, UI.Panel {
         width = "100%", height = 1, backgroundColor = Theme.line,
     })
-    table.insert(children, ValueRow("当前关系", CurrentRelationship(npcRelation)))
+    if config.relationshipBranches ~= false then
+        table.insert(children, ValueRow("当前关系", CurrentRelationship(npcRelation)))
+    end
     table.insert(children, ValueRow(
         "关系阶段", NpcRelationshipService.RelationshipLabel(state, npcId)
     ))

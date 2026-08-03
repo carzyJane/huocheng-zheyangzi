@@ -138,7 +138,7 @@ function Presentation.BuildStageTrack(config, npcRelation)
         })
     end
 
-    if not npcRelation.relationshipResult then
+    if config.relationshipBranches ~= false and not npcRelation.relationshipResult then
         table.insert(items, UI.Panel {
             flexGrow = 1, minWidth = 62, minHeight = 28,
             paddingHorizontal = 5, paddingVertical = 5,

@@ -71,6 +71,10 @@ local function HasDiagnosedAnomaly(state, lowerBodyOnly)
     return false
 end
 
+local function HasActiveAnomaly(state)
+    return next(state.activeAnomalies or {}) ~= nil
+end
+
 local function HasTravelTag(state)
     local tags = state.lifeMajorProgress and state.lifeMajorProgress.tags or {}
     return tags.used_free_period_to_travel == true
@@ -462,6 +466,131 @@ function TrainingLocationService.GetNormalEvent(state, locationId)
         elseif TrainingLocationService.HandledVisitCount(state, locationId) == 0 then
             event.body = event.body .. "\n\n前方有人关掉手机屏幕，又准确报出了自己的均速。"
         end
+    elseif locationId == "swimming_pool" then
+        local chi = NpcRelationshipService.EnsureState(state, "chi_zhou")
+        if chi and chi.introCompleted and chi.revealedFlags.water_adjustment_unlocked then
+            table.insert(event.choices, {
+                id = "chizhou_water_adjustment", text = "听取池舟建议",
+                direction = "受伤风险降低 / 精力消耗 -2 / 训练时间增加",
+                result = { "池舟把入水角度重新讲了一遍。", "训练慢了一点，身体没有因此落后。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -3 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
+                    { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+                    { type = "ADD_RELATION", npcId = "chi_zhou", value = 2 },
+                },
+                conditionTags = { "LOW_IMPACT_CARDIO", "CARDIO" },
+                specialFeature = "chizhou_water_adjustment",
+            })
+        end
+    elseif locationId == "crossfit_box" then
+        local he = NpcRelationshipService.EnsureState(state, "he_zu")
+        if he and he.introCompleted and he.revealedFlags.leaderboard_challenge_unlocked then
+            event.body = event.body .. "\n\n排行榜已经开放。贺组的成绩旁标着：动作有效性存疑。"
+            table.insert(event.choices, {
+                id = "hezu_leaderboard_normal", text = "提交普通成绩",
+                direction = "稳定完成 / 无额外风险",
+                result = { "你把完整动作提交到排行榜。", "成绩不夸张，因此看起来暂时可信。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
+                    { type = "ADD_RELATION", npcId = "he_zu", value = 1 },
+                },
+                conditionTags = { "CARDIO", "CORE_STABILITY" },
+                specialFeature = "hezu_normal_score",
+            })
+            table.insert(event.choices, {
+                id = "hezu_leaderboard_push", text = "挑战冲榜成绩",
+                direction = "成长提高 / 压力额外下降 / 受伤风险上升",
+                result = { "你追着计时器完成了冲榜。", "成长被放大，动作风险也没有缺席。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -9 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -7 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = 2 },
+                    { type = "ADD_INJURY_RISK_INCREASE_CHARGE", value = 1 },
+                    { type = "ADD_RELATION", npcId = "he_zu", value = 2 },
+                },
+                conditionTags = { "HIGH_IMPACT", "CARDIO", "CORE_STABILITY" },
+                highIntensity = true,
+                specialFeature = "hezu_leaderboard_push",
+            })
+        end
+    elseif locationId == "hyrox_point" then
+        local chang = NpcRelationshipService.EnsureState(state, "chang_xie")
+        if chang and chang.introCompleted and chang.revealedFlags.conservative_pacing_unlocked then
+            table.insert(event.choices, {
+                id = "changxie_conservative_pace", text = "采用保守配速",
+                direction = "精力消耗降低 / 风险下降 / 收益略降",
+                result = { "你按常歇的配速低速推进。", "完成时间增加了，身体仍然完整抵达。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
+                    { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+                    { type = "ADD_RELATION", npcId = "chang_xie", value = 2 },
+                },
+                conditionTags = { "CARDIO", "LOW_INTENSITY_RECOVERY" },
+                specialFeature = "changxie_conservative_pace",
+            })
+        end
+    elseif locationId == "rehab_room" then
+        local gu = NpcRelationshipService.EnsureState(state, "gu_huan")
+        local lastIntervention = gu and gu.revealedFlags.last_rehab_intervention_month or -999
+        if gu and gu.introCompleted and gu.revealedFlags.rehab_protection_unlocked
+            and HasActiveAnomaly(state) and now - lastIntervention >= 12 then
+            table.insert(event.choices, {
+                id = "guhuan_rehab_intervention", text = "接受顾缓介入",
+                direction = "免除一次普通伤病 / 强制恢复 / 本次收益减半",
+                result = { "顾缓把测试重量从计划里删掉。", "你完成恢复训练，没有获得继续硬练的选项。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -2 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
+                    { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+                    { type = "ADD_RELATION", npcId = "gu_huan", value = 2 },
+                },
+                conditionTags = { "LOW_INTENSITY_RECOVERY" },
+                shortenAnomalyRecovery = true,
+                specialFeature = "guhuan_rehab_intervention",
+            })
+        end
+    elseif locationId == "hiking_route" then
+        local yue = NpcRelationshipService.EnsureState(state, "yue_zhen")
+        if yue and yue.introCompleted and yue.revealedFlags.trail_discovery_unlocked then
+            local discoveries = {
+                { text = "便利店食品", energy = 3, stress = -3 },
+                { text = "一张风景照片", energy = 0, stress = -6 },
+                { text = "路边捡到的活钱", money = 6, stress = -2 },
+                { text = "一件户外纪念品", health = 1, stress = -4 },
+                { text = "一条没有标在首页的岔路", endurance = 1, stress = -4 },
+                { text = "岳真的长文，只有精神价值", energy = 0, stress = -5 },
+            }
+            local found = discoveries[math.random(1, #discoveries)]
+            local effects = {
+                { type = "STATE_DELTA", target = "liveState.health", delta = found.health or 2 },
+                { type = "STATE_DELTA", target = "liveState.energy", delta = found.energy or -4 },
+                { type = "STATE_DELTA", target = "liveState.stress", delta = found.stress or -4 },
+                { type = "ADD_RELATION", npcId = "yue_zhen", value = 2 },
+            }
+            if found.money then table.insert(effects, { type = "ADD_MONEY", value = found.money }) end
+            if found.endurance then
+                table.insert(effects, { type = "STATE_DELTA", target = "playerStats.endurance", delta = found.endurance })
+            end
+            table.insert(event.choices, {
+                id = "yuezhen_trail_discovery", text = "和岳真查看途中发现",
+                direction = "随机获得途中发现",
+                result = { "徒步结束时，你们发现了：" .. found.text .. "。", "岳真认为这足以写进本次路线总结。" },
+                effects = effects,
+                conditionTags = { "OUTDOOR_ACTIVITY", "WALKING" },
+                specialFeature = "yuezhen_trail_discovery",
+            })
+        end
     end
     return event
 end
@@ -491,6 +620,11 @@ function TrainingLocationService.RecordChoice(state, locationId, choice)
     elseif choice and choice.specialFeature == "dai_free_racket" then
         local npcState = NpcRelationshipService.EnsureState(state, "dai_quan")
         if npcState then npcState.revealedFlags.last_free_racket_month = CurrentMonth(state) end
+    elseif choice and choice.specialFeature == "guhuan_rehab_intervention" then
+        local npcState = NpcRelationshipService.EnsureState(state, "gu_huan")
+        if npcState then
+            npcState.revealedFlags.last_rehab_intervention_month = CurrentMonth(state)
+        end
     end
     TrainingLocationService.CheckConditions(state)
 end

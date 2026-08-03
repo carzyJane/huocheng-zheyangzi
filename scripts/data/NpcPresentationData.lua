@@ -45,6 +45,7 @@ function NpcPresentationData.Get(state, npcId)
         fields = fields,
         homeLocations = configured.homeLocations or {},
         hideRelationshipTrack = configured.hideRelationshipTrack == true,
+        relationshipBranches = configured.relationshipBranches ~= false,
     }
 end
 

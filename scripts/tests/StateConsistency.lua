@@ -238,11 +238,11 @@ function StateConsistency.Run()
         climbing_gym = { "bi_yi", "qiao_mian" },
         tennis_court = { "lu_si", "hao_tiantian", "dai_quan" },
         cycling_route = { "bi_yi", "zhen_ziran" },
-        swimming_pool = { "jing_tai", "hao_tiantian", "lu_si", "tang_bo" },
-        crossfit_box = { "levi", "kun_kun", "zhou_kai_dan" },
-        hyrox_point = { "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
-        rehab_room = { "tang_bo", "levi", "kun_kun", "zhou_kai_dan", "lin_wen" },
-        hiking_route = { "lin_wen", "tang_bo", "jing_tai", "bi_yi" },
+        swimming_pool = { "chi_zhou", "jing_tai", "hao_tiantian", "lu_si", "tang_bo" },
+        crossfit_box = { "he_zu", "levi", "kun_kun", "zhou_kai_dan" },
+        hyrox_point = { "chang_xie", "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
+        rehab_room = { "gu_huan", "tang_bo", "levi", "kun_kun", "zhou_kai_dan", "lin_wen" },
+        hiking_route = { "yue_zhen", "lin_wen", "tang_bo", "jing_tai", "bi_yi" },
     }
     for _, trainingLocation in ipairs(trainingLocations) do
         assert(trainingLocation.id ~= "gym",
@@ -3852,6 +3852,128 @@ function StateConsistency.Run()
         "Dai Quan racket rentals must use real money costs")
     assert(HasChoice(cycling, "zhen_no_data_ride"),
         "Zhen Ziran no-data mode must create a real cycling choice")
+    end)()
+
+    (function()
+    local venueNpcIds = { "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen" }
+    for _, npcId in ipairs(venueNpcIds) do
+        local npc = NpcData.Get(npcId)
+        assert(npc and npc.relationshipBranches == false
+            and npc.romanceAvailable == false and npc.friendshipAvailable == false,
+            "venue-only NPCs must stay outside friend and romance routes")
+        assert(#(npc.relationshipStages or {}) == 3,
+            "venue-only NPCs must expose exactly three relationship stages")
+    end
+    local requiredEventIds = {
+        "chizhou_intro_water_feel", "chizhou_cap_direction",
+        "chizhou_land_accident", "chizhou_explain_again",
+        "hezu_intro_twenty_eighth", "hezu_valid_rep", "hezu_last_two",
+        "hezu_board_maintenance", "changxie_intro_low_speed",
+        "changxie_shoelace_cycle", "changxie_professional_pace",
+        "changxie_do_not_lie", "guhuan_intro_yesterday", "guhuan_no_feeling",
+        "guhuan_already_better", "guhuan_pain_scale",
+        "yuezhen_intro_lost_contact", "yuezhen_three_day_food",
+        "yuezhen_no_mans_land", "yuezhen_lightweight",
+    }
+    for _, eventId in ipairs(requiredEventIds) do
+        local event = FindEvent(NpcEventData.Events, eventId)
+        assert(event and event.trigger == "LOCATION_VISIT",
+            "every venue-only personal event must stay inside its venue")
+    end
+
+    local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local featureConfigs = {
+        { npcId = "chi_zhou", locationId = "swimming_pool",
+            flag = "water_adjustment_unlocked", choiceId = "chizhou_water_adjustment" },
+        { npcId = "he_zu", locationId = "crossfit_box",
+            flag = "leaderboard_challenge_unlocked", choiceId = "hezu_leaderboard_push" },
+        { npcId = "chang_xie", locationId = "hyrox_point",
+            flag = "conservative_pacing_unlocked", choiceId = "changxie_conservative_pace" },
+        { npcId = "yue_zhen", locationId = "hiking_route",
+            flag = "trail_discovery_unlocked", choiceId = "yuezhen_trail_discovery" },
+    }
+    for _, config in ipairs(featureConfigs) do
+        TrainingLocationService.Unlock(featureState, config.locationId, "test:venue_short_npc")
+        local npcState = NpcRelationshipService.CompleteIntroduction(featureState, config.npcId)
+        npcState.revealedFlags[config.flag] = true
+        local event = TrainingLocationService.GetNormalEvent(featureState, config.locationId)
+        local found = false
+        for _, choice in ipairs(event.choices or {}) do
+            if choice.id == config.choiceId then found = true break end
+        end
+        assert(found, "venue-only NPC introductions must unlock a real venue function")
+    end
+    TrainingLocationService.Unlock(featureState, "rehab_room", "test:venue_short_npc")
+    local guHuan = NpcRelationshipService.CompleteIntroduction(featureState, "gu_huan")
+    guHuan.revealedFlags.rehab_protection_unlocked = true
+    featureState.activeAnomalies.test_knee = {
+        id = "test_knee", part = "膝部", level = 1, remainingMonths = 2, diagnosed = true,
+    }
+    local rehabEvent = TrainingLocationService.GetNormalEvent(featureState, "rehab_room")
+    local hasIntervention = false
+    for _, choice in ipairs(rehabEvent.choices or {}) do
+        if choice.id == "guhuan_rehab_intervention" then
+            hasIntervention = choice.shortenAnomalyRecovery == true
+            break
+        end
+    end
+    assert(hasIntervention, "Gu Huan must provide the annual rehab intervention")
+    end)()
+
+    (function()
+    local venueNpcIds = { "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen" }
+    local introIds = {
+        "chizhou_intro_water_feel", "hezu_intro_twenty_eighth",
+        "changxie_intro_low_speed", "guhuan_intro_yesterday",
+        "yuezhen_intro_lost_contact",
+    }
+    for index, npcId in ipairs(venueNpcIds) do
+        local npc = NpcData.Get(npcId)
+        assert(npc and npc.romanceAvailable == false
+            and npc.friendshipAvailable == false
+            and npc.relationshipBranches == false
+            and #(npc.relationshipStages or {}) == 3,
+            "venue short-line NPCs must expose only three non-branching stages")
+        assert(FindEvent(NpcEventData.Events, introIds[index]),
+            "every venue short-line NPC must have a location introduction")
+    end
+
+    local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    for _, locationId in ipairs({
+        "swimming_pool", "crossfit_box", "hyrox_point", "rehab_room", "hiking_route",
+    }) do
+        TrainingLocationService.Unlock(featureState, locationId, "test:venue_short_npc")
+    end
+    for _, npcId in ipairs(venueNpcIds) do
+        NpcRelationshipService.CompleteIntroduction(featureState, npcId)
+        NpcRelationshipService.ChangeTrust(featureState, npcId, 8)
+        NpcRelationshipService.RecordInteraction(featureState, npcId, { count = 1 })
+        assert(NpcRelationshipService.RelationshipLabel(featureState, npcId) == "熟面孔",
+            "venue short-line NPCs must use the dedicated three-stage labels")
+    end
+    featureState.npcStates.chi_zhou.revealedFlags.water_adjustment_unlocked = true
+    featureState.npcStates.he_zu.revealedFlags.leaderboard_challenge_unlocked = true
+    featureState.npcStates.chang_xie.revealedFlags.conservative_pacing_unlocked = true
+    featureState.npcStates.gu_huan.revealedFlags.rehab_protection_unlocked = true
+    featureState.npcStates.yue_zhen.revealedFlags.trail_discovery_unlocked = true
+    featureState.activeAnomalies.knee = {
+        part = "膝部", level = 1, remainingMonths = 2, diagnosed = true,
+    }
+    local expectedFeatures = {
+        swimming_pool = "chizhou_water_adjustment",
+        crossfit_box = "hezu_leaderboard_push",
+        hyrox_point = "changxie_conservative_pace",
+        rehab_room = "guhuan_rehab_intervention",
+        hiking_route = "yuezhen_trail_discovery",
+    }
+    for locationId, choiceId in pairs(expectedFeatures) do
+        local event = TrainingLocationService.GetNormalEvent(featureState, locationId)
+        local found = false
+        for _, choice in ipairs(event and event.choices or {}) do
+            if choice.id == choiceId then found = true break end
+        end
+        assert(found, "venue NPC feature must create a real location choice: " .. choiceId)
+    end
     end)()
 
     print("[StateConsistency] all tests passed")
