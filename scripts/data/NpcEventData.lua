@@ -520,4 +520,9 @@ for _, event in ipairs(FormerLoverEventData.Events) do
     table.insert(Events, event)
 end
 
+local NewSpecialLocationNpcEventData = require("data.NewSpecialLocationNpcEventData")
+for _, event in ipairs(NewSpecialLocationNpcEventData.Events) do
+    table.insert(Events, event)
+end
+
 return { Events = Events }

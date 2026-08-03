@@ -732,8 +732,18 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     if location and (location.npcLocationEvent or location.npcIntroEvent) then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
+    if choice.cost and choice.cost > 0 and not EconomySystem.CanAfford(state, choice.cost) then
+        return nil
+    end
 
     local beforeCount = #(ledger.statChanges or {}) + 1
+    local balanceBefore = EconomySystem.Balance(state)
+    if choice.cost and choice.cost > 0 then
+        if not EconomySystem.Spend(
+            state, ledger, choice.cost,
+            "training_location_cost:" .. trainingLocationId .. ":" .. choiceId
+        ) then return nil end
+    end
     local npcTrustBefore = {}
     local interactionNpcIds = {}
     for _, effect in ipairs(choice.effects or {}) do
@@ -778,6 +788,10 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     location.handled = true
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
+    local balanceAfter = EconomySystem.Balance(state)
+    if balanceAfter ~= balanceBefore and #changes < 3 then
+        table.insert(changes, { label = "活钱", delta = balanceAfter - balanceBefore })
+    end
     for npcId, relationBefore in pairs(npcTrustBefore) do
         local npcState = NpcRelationshipService.EnsureState(state, npcId)
         local relationAfter = npcState and npcState.trust or relationBefore

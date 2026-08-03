@@ -309,7 +309,17 @@ function LocationPage.Build(state, callbacks)
                 or ActiveBuffSystem.BlockReasonForChoice(state, choice)
                 or JingTaiService.BlockReasonForChoice(state, choice)
                 or ZhouKaidanService.BlockReasonForChoice(state, choice)
-            local enabled = blockedReason == nil
+            local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
+            local enabled = blockedReason == nil and affordable
+            local titleChildren = {
+                Label("□  " .. choice.text, { flexGrow = 1, fontSize = 13 }),
+            }
+            if choice.cost and choice.cost > 0 then
+                table.insert(titleChildren, MoneyDisplay.Amount(choice.cost, {
+                    fontSize = 10, iconSize = 14,
+                    fontColor = affordable and Theme.accentDark or Theme.disabled,
+                }))
+            end
             trainingContent:AddChild(UI.Button {
                 width = "100%",
                 height = "auto",
@@ -331,7 +341,10 @@ function LocationPage.Build(state, callbacks)
                     if type(result) == "table" then ShowTrainingResult(result) end
                 end or nil,
                 children = {
-                    Label("□  " .. choice.text, { fontSize = 13 }),
+                    UI.Panel {
+                        width = "100%", flexDirection = "row", alignItems = "center",
+                        gap = 8, children = titleChildren,
+                    },
                     Label("可能方向：" .. (choice.direction or "训练变化"), {
                         fontSize = 9,
                         fontColor = Theme.muted,
@@ -340,7 +353,9 @@ function LocationPage.Build(state, callbacks)
                         fontSize = 9,
                         fontColor = Theme.disabled,
                         whiteSpace = "normal",
-                    }) or nil,
+                    }) or (not affordable and Label("活钱不够，器材暂不支持赊账。", {
+                        fontSize = 9, fontColor = Theme.disabled,
+                    }) or nil),
                 },
             })
         end

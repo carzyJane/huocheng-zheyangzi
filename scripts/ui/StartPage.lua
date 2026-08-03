@@ -936,29 +936,24 @@ function StartPage.Build(options, callbacks)
                                         paddingTop = 18,
                                         justifyContent = "flex-start",
                                         children = {
+                                            BuildScene(options.sceneLine, layout),
+                                        },
+                                    },
+                                    UI.Panel {
+                                        width = "100%",
+                                        maxWidth = layout.contentMaxWidth,
+                                        paddingHorizontal = 18,
+                                        marginBottom = 10,
+                                        flexShrink = 0,
+                                        children = {
                                             UI.Panel {
                                                 width = "100%",
                                                 flexShrink = 0,
-                                                children = {
-                                                    BuildScene(options.sceneLine, layout),
-                                                    UI.Panel {
-                                                        width = "100%",
-                                                        paddingHorizontal = 18,
-                                                        marginTop = -18,
-                                                        flexShrink = 0,
-                                                        children = {
-                                                            UI.Panel {
-                                                                width = "100%",
-                                                                flexShrink = 0,
-                                                                overflow = "hidden",
-                                                                backgroundColor = START_COLORS.panel,
-                                                                borderWidth = 1,
-                                                                borderColor = START_COLORS.borderStrong,
-                                                                children = menuChildren,
-                                                            },
-                                                        },
-                                                    },
-                                                },
+                                                overflow = "hidden",
+                                                backgroundColor = START_COLORS.panel,
+                                                borderWidth = 1,
+                                                borderColor = START_COLORS.borderStrong,
+                                                children = menuChildren,
                                             },
                                         },
                                     },

@@ -13,19 +13,19 @@ LocationPresentationData.TrainingLocations = {
     {
         id = "climbing_gym", title = "攀岩馆", icon = "╱", iconPath = PixelIconData.climbingGym,
         traits = { "上肢", "技巧", "社交" },
-        npcPoolIds = { "bi_yi" },
+        npcPoolIds = { "bi_yi", "qiao_mian" },
         unlockCondition = "完成一次攀岩邀请",
     },
     {
         id = "tennis_court", title = "网球场", icon = "○", iconPath = PixelIconData.tennisCourt,
         traits = { "耐力", "反应", "社交" },
-        npcPoolIds = { "lu_si", "hao_tiantian" },
+        npcPoolIds = { "lu_si", "hao_tiantian", "dai_quan" },
         unlockCondition = "认识会带你打球的人",
     },
     {
         id = "cycling_route", title = "骑行道", icon = "◇", iconPath = PixelIconData.bicycle,
         traits = { "耐力", "放空", "晒太阳" },
-        npcPoolIds = { "bi_yi" },
+        npcPoolIds = { "bi_yi", "zhen_ziran" },
         unlockCondition = "接受毕仪的骑行邀请",
     },
     {

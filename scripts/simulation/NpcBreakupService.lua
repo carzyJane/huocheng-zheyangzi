@@ -57,6 +57,18 @@ local GIFTS = {
             "她不会表现得特别伤心。之后在骑行道遇见时，她会假装在调码表。",
         },
     },
+    qiao_mian = {
+        speaker = "乔眠",
+        lines = { "乔眠：\n“知道了。垫子还是可以躺，但不用再替我留位置。”" },
+    },
+    dai_quan = {
+        speaker = "戴全",
+        lines = { "戴全：\n“护腕不用还。它已经不属于双打识别系统了。”" },
+    },
+    zhen_ziran = {
+        speaker = "甄自然",
+        lines = { "甄自然：\n“以后遇见不用降速。也不用证明谁先到终点。”" },
+    },
 }
 
 local STRANGER_LINES = {

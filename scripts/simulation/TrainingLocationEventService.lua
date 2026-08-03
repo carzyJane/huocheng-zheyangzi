@@ -6,13 +6,16 @@ local TrainingLocationEventService = {}
 function TrainingLocationEventService.GetTrainingLocationEvent(locationId, state)
     if not TrainingLocationService.IsUnlocked(state, locationId) then return nil end
 
-    local event = NpcEventService.SelectLocationVisitIntro(state, locationId)
-    if event then return event end
+    local intro = NpcEventService.SelectLocationVisitIntro(state, locationId)
+    local mainStory = NpcEventService.SelectLocationVisitMainStory(state, locationId)
+    if intro and intro.deferForLocationMainStory == true and mainStory
+        and TrainingLocationService.HandledVisitCount(state, locationId) < 2 then
+        return mainStory
+    end
+    if intro then return intro end
+    if mainStory then return mainStory end
 
-    event = NpcEventService.SelectLocationVisitMainStory(state, locationId)
-    if event then return event end
-
-    event = NpcEventService.SelectLocationVisitCross(state, locationId)
+    local event = NpcEventService.SelectLocationVisitCross(state, locationId)
     if event then return event end
 
     event = NpcEventService.SelectLocationVisitOneTime(state, locationId)

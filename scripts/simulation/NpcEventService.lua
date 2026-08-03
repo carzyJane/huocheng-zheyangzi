@@ -164,6 +164,11 @@ local function ConditionsMet(state, event)
         and not TrainingLocationService.CanPromptUnlock(
             state, conditions.requiredTrainingLocationCondition
         ) then return false end
+    if conditions.requiredLocationHandledVisits then
+        local requirement = conditions.requiredLocationHandledVisits
+        if TrainingLocationService.HandledVisitCount(state, requirement.locationId)
+            < (requirement.count or 1) then return false end
+    end
     local identityCategory = state.identity and state.identity.category or state.occupation
     if conditions.requiredIdentityCategories then
         local matched = false

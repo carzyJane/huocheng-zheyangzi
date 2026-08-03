@@ -129,6 +129,9 @@ end
 local SPECIAL_LOCATION_IDS = {
     lu_si = { "tennis_court" },
     bi_yi = { "climbing_gym", "cycling_route" },
+    qiao_mian = { "climbing_gym" },
+    dai_quan = { "tennis_court" },
+    zhen_ziran = { "cycling_route" },
 }
 local locationEvents = {}
 for _, event in ipairs(Events) do

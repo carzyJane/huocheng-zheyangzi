@@ -235,9 +235,9 @@ function StateConsistency.Run()
     assert(#trainingLocations == 8,
         "the special-location catalog must exclude the main-screen gym")
     local expectedLocationNpcIds = {
-        climbing_gym = { "bi_yi" },
-        tennis_court = { "lu_si", "hao_tiantian" },
-        cycling_route = { "bi_yi" },
+        climbing_gym = { "bi_yi", "qiao_mian" },
+        tennis_court = { "lu_si", "hao_tiantian", "dai_quan" },
+        cycling_route = { "bi_yi", "zhen_ziran" },
         swimming_pool = { "jing_tai", "hao_tiantian", "lu_si", "tang_bo" },
         crossfit_box = { "levi", "kun_kun", "zhou_kai_dan" },
         hyrox_point = { "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
@@ -298,7 +298,7 @@ function StateConsistency.Run()
     for _, preview in ipairs(tennisLocations[2].npcPreviews or {}) do
         if preview.npcId == "hao_tiantian" then haoPreview = preview break end
     end
-    assert(#tennisLocations[2].npcPreviews == 2
+    assert(#tennisLocations[2].npcPreviews == 3
         and haoPreview and haoPreview.state ~= "known"
         and haoPreview.name == nil and haoPreview.avatar == nil,
         "a real unintroduced tennis NPC must remain one non-clickable question preview")
@@ -3803,6 +3803,57 @@ function StateConsistency.Run()
     assert(nearlyFullState.liveState.health == 96,
         "ordinary monthly recovery must not push very high health toward one hundred")
     end)()
+    (function()
+    local newNpcIds = { "qiao_mian", "dai_quan", "zhen_ziran" }
+    for _, npcId in ipairs(newNpcIds) do
+        local npc = NpcData.Get(npcId)
+        assert(npc and npc.romanceAvailable and npc.friendshipAvailable,
+            "new special-location NPCs must support both relationship routes")
+    end
+    assert(FindEvent(NpcEventData.Events, "qiaomian_intro_brain_flash")
+        and FindEvent(NpcEventData.Events, "daiquan_intro_third_racket")
+        and FindEvent(NpcEventData.Events, "zhenziran_intro_close_computer"),
+        "each new venue NPC must have a real location introduction")
+    assert(FindEvent(NpcEventData.Events, "qiaomian_friend_final")
+        and FindEvent(NpcEventData.Events, "qiaomian_lover_final")
+        and FindEvent(NpcEventData.Events, "daiquan_friend_final")
+        and FindEvent(NpcEventData.Events, "daiquan_lover_final")
+        and FindEvent(NpcEventData.Events, "zhenziran_friend_final")
+        and FindEvent(NpcEventData.Events, "zhenziran_lover_final"),
+        "each new venue NPC must have friend and lover endings")
+
+    local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    for _, locationId in ipairs({ "climbing_gym", "tennis_court", "cycling_route" }) do
+        TrainingLocationService.Unlock(featureState, locationId, "test:new_npc")
+    end
+    NpcRelationshipService.CompleteIntroduction(featureState, "qiao_mian")
+    NpcRelationshipService.CompleteIntroduction(featureState, "dai_quan")
+    NpcRelationshipService.CompleteIntroduction(featureState, "zhen_ziran")
+    local qiao = NpcRelationshipService.EnsureState(featureState, "qiao_mian")
+    local dai = NpcRelationshipService.EnsureState(featureState, "dai_quan")
+    local zhen = NpcRelationshipService.EnsureState(featureState, "zhen_ziran")
+    qiao.revealedFlags.route_preview_unlocked = true
+    dai.revealedFlags.racket_rental_unlocked = true
+    zhen.revealedFlags.no_data_mode_unlocked = true
+    local climbing = TrainingLocationService.GetNormalEvent(featureState, "climbing_gym")
+    local tennis = TrainingLocationService.GetNormalEvent(featureState, "tennis_court")
+    local cycling = TrainingLocationService.GetNormalEvent(featureState, "cycling_route")
+    local function HasChoice(event, choiceId)
+        for _, choice in ipairs(event.choices or {}) do
+            if choice.id == choiceId then return choice end
+        end
+        return nil
+    end
+    assert(HasChoice(climbing, "qiao_adjusted_route"),
+        "Qiao Mian route preview must create a real adjusted climbing choice")
+    assert(HasChoice(tennis, "dai_racket_comfort").cost == 8
+        and HasChoice(tennis, "dai_racket_control").cost == 12
+        and HasChoice(tennis, "dai_racket_attack").cost == 16,
+        "Dai Quan racket rentals must use real money costs")
+    assert(HasChoice(cycling, "zhen_no_data_ride"),
+        "Zhen Ziran no-data mode must create a real cycling choice")
+    end)()
+
     print("[StateConsistency] all tests passed")
     return true
 end

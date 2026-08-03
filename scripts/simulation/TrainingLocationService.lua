@@ -130,6 +130,7 @@ function TrainingLocationService.Ensure(state)
                 unlockedAt = legacyUnlocked[locationId] and CurrentMonth(state) or nil,
                 firstVisitedAt = nil,
                 isNew = legacyUnlocked[locationId] and legacyNew[locationId] == true or false,
+                handledVisitCount = 0,
             }
             state.trainingLocationStates[locationId] = locationState
         end
@@ -138,6 +139,9 @@ function TrainingLocationService.Ensure(state)
             locationState.status = locationState.unlockedAt and "UNLOCKED" or "LOCKED"
         end
         locationState.isNew = locationState.isNew == true
+        locationState.handledVisitCount = math.max(
+            0, tonumber(locationState.handledVisitCount) or 0
+        )
     end
     state.trainingLocationStateVersion = 2
     TrainingLocationService.SyncLegacyTrainingLocationFields(state)
@@ -348,10 +352,127 @@ function TrainingLocationService.GetNormalEvent(state, locationId)
             event.body = event.body .. " 有人愿意把速度调到与你并排，路线因此少了一点考核感。"
         end
     end
+    local now = CurrentMonth(state)
+    if locationId == "climbing_gym" then
+        local qiao = NpcRelationshipService.EnsureState(state, "qiao_mian")
+        if qiao and qiao.introCompleted and qiao.revealedFlags.route_preview_unlocked then
+            event.body = event.body .. "\n\n乔眠预读：中等难度；预计精力 -6；主要成长为耐力；建议避开最后一个过度动态的点。"
+            table.insert(event.choices, {
+                id = "qiao_adjusted_route", text = "按乔眠建议调整路线",
+                direction = "健康上升 / 耐力上升 / 精力消耗降低 / 受伤风险降低",
+                result = { "你按乔眠的预读调整支点。", "训练收益没有减少，身体少提交了一点风险。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -6 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = 1 },
+                    { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+                    { type = "ADD_RELATION", npcId = "qiao_mian", value = 2 },
+                },
+                conditionTags = { "CORE_STABILITY" }, specialFeature = "qiao_route_preview",
+            })
+            local lastRest = qiao.revealedFlags.last_brain_flash_rest_month or -999
+            if qiao.revealedFlags.brain_flash_rest_unlocked and now - lastRest >= 3 then
+                table.insert(event.choices, {
+                    id = "qiao_brain_flash_rest", text = "和乔眠完成一次脑内首攀",
+                    direction = "压力下降 / 不消耗精力 / 无训练成长",
+                    result = { "你们躺在保护垫上完成了整条路线。", "系统认证：这次什么都没练，但确实休息了。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -8 },
+                        { type = "ADD_RELATION", npcId = "qiao_mian", value = 1 },
+                    },
+                    conditionTags = { "LOW_INTENSITY_RECOVERY" }, specialFeature = "qiao_brain_rest",
+                })
+            end
+        elseif TrainingLocationService.HandledVisitCount(state, locationId) == 0 then
+            event.body = event.body .. "\n\n保护垫上有人躺着看墙。她没有起身，也没有解释。"
+        end
+    elseif locationId == "tennis_court" then
+        local dai = NpcRelationshipService.EnsureState(state, "dai_quan")
+        if dai and dai.introCompleted and dai.revealedFlags.racket_rental_unlocked then
+            local freeReady = dai.revealedFlags.free_racket_trial_unlocked
+                and now - (dai.revealedFlags.last_free_racket_month or -999) >= 3
+            local function Rental(id, text, cost, effects, direction)
+                table.insert(event.choices, {
+                    id = id, text = text .. (freeReady and "｜本次免费试用" or ""),
+                    cost = freeReady and 0 or cost, direction = direction,
+                    result = { "戴全记录了球拍参数。", "训练结束后，他没有等你回答就生成了一份使用报告。" },
+                    effects = effects, conditionTags = { "FOOTWORK", "OUTDOOR_TIME" },
+                    specialFeature = freeReady and "dai_free_racket" or "dai_racket_rental",
+                })
+            end
+            Rental("dai_racket_comfort", "租用舒适型球拍", 8, {
+                { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                { type = "STATE_DELTA", target = "liveState.energy", delta = -3 },
+                { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+                { type = "ADD_INJURY_RISK_REDUCTION_CHARGE", value = 1 },
+                { type = "ADD_RELATION", npcId = "dai_quan", value = 1 },
+            }, "精力消耗降低 / 受伤风险降低 / 成长略低")
+            Rental("dai_racket_control", "租用控制型球拍", 12, {
+                { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+                { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
+                { type = "STATE_DELTA", target = "liveState.stress", delta = -4 },
+                { type = "STATE_DELTA", target = "playerStats.endurance", delta = 2 },
+                { type = "ADD_RELATION", npcId = "dai_quan", value = 1 },
+            }, "训练稳定 / 技术成长提高 / 无额外风险")
+            Rental("dai_racket_attack", "租用进攻型球拍", 16, {
+                { type = "STATE_DELTA", target = "liveState.health", delta = 4 },
+                { type = "STATE_DELTA", target = "liveState.energy", delta = -9 },
+                { type = "STATE_DELTA", target = "playerStats.strength", delta = 2 },
+                { type = "ADD_INJURY_RISK_INCREASE_CHARGE", value = 1 },
+                { type = "ADD_RELATION", npcId = "dai_quan", value = 1 },
+            }, "训练成长提高 / 精力额外消耗 / 风险小幅增加")
+        elseif TrainingLocationService.HandledVisitCount(state, locationId) == 0 then
+            event.body = event.body .. "\n\n场边有人正在检查第三支球拍。比分还没有开始变化。"
+        end
+    elseif locationId == "cycling_route" then
+        local zhen = NpcRelationshipService.EnsureState(state, "zhen_ziran")
+        if zhen and zhen.introCompleted and zhen.revealedFlags.no_data_mode_unlocked then
+            local growth = math.random(0, 2)
+            table.insert(event.choices, {
+                id = "zhen_no_data_ride", text = "选择无数据骑行",
+                direction = "压力额外下降 / 精力消耗降低 / 成长随机",
+                result = { "你关掉均速、排名和完成时间。", growth > 0
+                    and "身体仍然记住了一部分成长。" or "也可能只是出去吹了一圈风。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
+                    { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
+                    { type = "STATE_DELTA", target = "liveState.stress", delta = -15 },
+                    { type = "STATE_DELTA", target = "playerStats.endurance", delta = growth },
+                    { type = "ADD_RELATION", npcId = "zhen_ziran", value = 2 },
+                },
+                conditionTags = { "CARDIO", "OUTDOOR_ACTIVITY" }, specialFeature = "zhen_no_data",
+            })
+            if zhen.revealedFlags.scenic_detour_unlocked then
+                table.insert(event.choices, {
+                    id = "zhen_scenic_route", text = "转入风景路线",
+                    direction = "压力明显下降 / 精力消耗较低 / 不记录排名",
+                    result = { "你们临时改道，骑进一条没有排行榜的路。", "路边出现了一张照片和一份刚好够吃的补给。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = -3 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -20 },
+                        { type = "ADD_MONEY", value = 3 },
+                        { type = "ADD_RELATION", npcId = "zhen_ziran", value = 2 },
+                    },
+                    conditionTags = { "OUTDOOR_ACTIVITY", "LOW_INTENSITY_RECOVERY" },
+                    specialFeature = "zhen_scenic_detour",
+                })
+            end
+        elseif TrainingLocationService.HandledVisitCount(state, locationId) == 0 then
+            event.body = event.body .. "\n\n前方有人关掉手机屏幕，又准确报出了自己的均速。"
+        end
+    end
     return event
 end
 
 function TrainingLocationService.RecordChoice(state, locationId, choice)
+    if locationId and LOCATION_SET[locationId] then
+        local locationState = TrainingLocationService.GetState(state, locationId)
+        if locationState then
+            locationState.handledVisitCount = (locationState.handledVisitCount or 0) + 1
+        end
+    end
     local tagSet = {}
     for _, tag in ipairs(choice and choice.conditionTags or {}) do tagSet[tag] = true end
     if tagSet.LOW_IMPACT_CARDIO or tagSet.LOW_IMPACT_TRAINING_ADVICE
@@ -364,7 +485,19 @@ function TrainingLocationService.RecordChoice(state, locationId, choice)
         state.trainingLocationProgress.outdoorActivities =
             (state.trainingLocationProgress.outdoorActivities or 0) + 1
     end
+    if choice and choice.specialFeature == "qiao_brain_rest" then
+        local npcState = NpcRelationshipService.EnsureState(state, "qiao_mian")
+        if npcState then npcState.revealedFlags.last_brain_flash_rest_month = CurrentMonth(state) end
+    elseif choice and choice.specialFeature == "dai_free_racket" then
+        local npcState = NpcRelationshipService.EnsureState(state, "dai_quan")
+        if npcState then npcState.revealedFlags.last_free_racket_month = CurrentMonth(state) end
+    end
     TrainingLocationService.CheckConditions(state)
+end
+
+function TrainingLocationService.HandledVisitCount(state, locationId)
+    local locationState = TrainingLocationService.GetState(state, locationId)
+    return locationState and (locationState.handledVisitCount or 0) or 0
 end
 
 function TrainingLocationService.ShortenAnomalyRecovery(state, ledger, sourceId)
