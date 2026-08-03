@@ -3,6 +3,13 @@ local SaveSystem = {}
 local SAVE_VERSION = 1
 local SAVE_FILE = "life_archive_save.json"
 
+function SaveSystem.GetLastModifiedTime()
+    if not fileSystem:FileExists(SAVE_FILE) then return nil end
+    local modifiedAt = fileSystem:GetLastModifiedTime(SAVE_FILE)
+    if not modifiedAt or modifiedAt <= 0 then return nil end
+    return modifiedAt
+end
+
 function SaveSystem.Load()
     if not fileSystem:FileExists(SAVE_FILE) then
         print("[SaveSystem] no local save")

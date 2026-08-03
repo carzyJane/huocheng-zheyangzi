@@ -49,6 +49,8 @@ local autoEventNoticeWidget_ = nil
 local showStartPage_ = true
 ---@type string|nil
 local startPageSceneLine_ = nil
+---@type integer|nil
+local startPageSaveUpdatedAt_ = nil
 local Render = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
@@ -107,6 +109,16 @@ end
 
 local function NowMs()
     return GetTime():GetElapsedTime() * 1000
+end
+
+local function FormatSaveTime(timestamp)
+    if not timestamp or timestamp <= 0 then return "保存时间：未记录" end
+    local savedDate = os.date("%Y-%m-%d", timestamp)
+    local currentDate = os.date("%Y-%m-%d")
+    if savedDate == currentDate then
+        return "上次保存：今天 " .. os.date("%H:%M", timestamp)
+    end
+    return "上次保存：" .. os.date("%Y-%m-%d %H:%M", timestamp)
 end
 
 local function DismissAutoEventNotice()
@@ -409,13 +421,13 @@ Render = function()
             year = state_.time and state_.time.year or 1,
             month = state_.time and state_.time.month or 1,
             locationName = pageNames[state_.currentPage] or "本月",
-            updatedText = "保存时间：当前设备存档",
+            updatedText = FormatSaveTime(startPageSaveUpdatedAt_),
         } or nil
         local continueSummary = saveSummary and string.format(
-            "第 %d 年 %02d 月 · %d 岁 · 回到最近一次离开的生活。",
+            "第 %d 年 %02d 月\n%s",
             saveSummary.year,
             saveSummary.month,
-            saveSummary.age
+            saveSummary.updatedText
         ) or nil
         UI.SetRoot(StartPage.Build({
             gameName = GameMeta.Name,
@@ -1052,6 +1064,7 @@ function App.Start()
     showStartPage_ = true
     startPageSceneLine_ = StartPage.PickSceneLine()
     PreloadMainViewAssets()
+    startPageSaveUpdatedAt_ = SaveSystem.GetLastModifiedTime()
     state_ = SaveSystem.Load()
     local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
     if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN and (not state_ or not state_.initialized) then
@@ -1147,6 +1160,7 @@ function App.Stop()
     autoEventNoticeWidget_ = nil
     showStartPage_ = true
     startPageSceneLine_ = nil
+    startPageSaveUpdatedAt_ = nil
 end
 
 return App

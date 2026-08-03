@@ -21,29 +21,6 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function StaticIcon(symbol)
-    return UI.Panel {
-        width = 34,
-        height = 34,
-        flexShrink = 0,
-        justifyContent = "center",
-        alignItems = "center",
-        backgroundColor = Theme.background,
-        borderWidth = 1,
-        borderColor = Theme.line,
-        borderRadius = 0,
-        pointerEvents = "none",
-        children = {
-            Label(symbol, {
-                fontSize = 15,
-                fontColor = Theme.header,
-                textAlign = "center",
-                pointerEvents = "none",
-            }),
-        },
-    }
-end
-
 local function SceneLayer(path)
     return UI.Panel {
         position = "absolute",
@@ -60,9 +37,9 @@ end
 local function BuildScene(sceneLine)
     return UI.Panel {
         width = "100%",
-        aspectRatio = 780 / 300,
-        minHeight = 122,
-        maxHeight = 200,
+        height = 230,
+        minHeight = 200,
+        maxHeight = 250,
         flexShrink = 0,
         overflow = "hidden",
         backgroundColor = Theme.header,
@@ -118,24 +95,42 @@ local function BuildScene(sceneLine)
     }
 end
 
-local function FooterButton(text, onClick)
-    return UI.Button {
-        text = text,
-        width = 94,
-        height = 34,
-        paddingHorizontal = 10,
-        paddingVertical = 0,
-        fontSize = 10,
-        backgroundColor = Theme.background,
-        hoverBackgroundColor = Theme.surfaceRaised,
-        pressedBackgroundColor = Theme.surfaceMuted,
-        textColor = Theme.muted,
-        borderWidth = 1,
-        borderColor = Theme.line,
-        hoverBorderColor = Theme.accent,
-        borderRadius = 0,
+local function FooterLink(text, onClick)
+    local textLabel = Label(text, {
+        fontSize = 9,
+        fontColor = Theme.muted,
+        textAlign = "center",
+        pointerEvents = "none",
+    })
+    ---@type Panel|nil
+    local link = nil
+    link = UI.Panel {
+        minWidth = 44,
+        height = 32,
+        paddingHorizontal = 7,
+        justifyContent = "center",
+        alignItems = "center",
+        cursor = "pointer",
+        onPointerEnter = function()
+            textLabel:SetStyle({ fontColor = Theme.accentDark })
+        end,
+        onPointerLeave = function()
+            textLabel:SetStyle({ fontColor = Theme.muted })
+        end,
+        onFocus = function()
+            textLabel:SetStyle({ fontColor = Theme.accentDark })
+        end,
+        onBlur = function()
+            textLabel:SetStyle({ fontColor = Theme.muted })
+        end,
         onClick = onClick,
+        children = { textLabel },
     }
+    link.focusable = true
+    function link:OnKeyDown(key)
+        if key == KEY_RETURN or key == KEY_SPACE then onClick() end
+    end
+    return link
 end
 
 local function ModalCloseButton(modal)
@@ -447,8 +442,9 @@ local function BuildLoadSaveModal(options, callbacks)
 end
 
 local function BuildActionButton(config, actionRefs, SelectAction)
+    local isPrimary = config.variant == "primary"
     local accentLine = UI.Panel {
-        width = 3,
+        width = isPrimary and 4 or 2,
         height = "100%",
         flexShrink = 0,
         backgroundColor = Theme.accent,
@@ -456,14 +452,14 @@ local function BuildActionButton(config, actionRefs, SelectAction)
         pointerEvents = "none",
     }
     local titleLabel = Label(config.title, {
-        fontSize = 13,
+        fontSize = isPrimary and 14 or 11,
         fontWeight = "bold",
         pointerEvents = "none",
     })
     local detailLabel = Label(config.detail, {
         width = "100%",
         minWidth = 0,
-        fontSize = 9,
+        fontSize = isPrimary and 9 or 8,
         fontColor = Theme.muted,
         maxLines = 2,
         lineHeight = 1.35,
@@ -475,7 +471,14 @@ local function BuildActionButton(config, actionRefs, SelectAction)
         color = Theme.muted,
         pointerEvents = "none",
     })
-    local icon = StaticIcon(config.icon)
+    local iconLabel = Label(config.icon, {
+        width = 18,
+        flexShrink = 0,
+        fontSize = isPrimary and 13 or 10,
+        fontColor = isPrimary and Theme.accentSoft or Theme.muted,
+        textAlign = "center",
+        pointerEvents = "none",
+    })
     ---@type Panel|nil
     local button = nil
     local ref = {
@@ -487,7 +490,8 @@ local function BuildActionButton(config, actionRefs, SelectAction)
         titleLabel = titleLabel,
         detailLabel = detailLabel,
         arrow = arrow,
-        icon = icon,
+        iconLabel = iconLabel,
+        isPrimary = isPrimary,
     }
 
     local function Activate()
@@ -498,12 +502,12 @@ local function BuildActionButton(config, actionRefs, SelectAction)
 
     button = UI.Panel {
         width = "100%",
-        minHeight = 76,
+        minHeight = isPrimary and 84 or 54,
         flexShrink = 0,
         flexDirection = "row",
         alignItems = "stretch",
         gap = 0,
-        backgroundColor = Theme.surface,
+        backgroundColor = isPrimary and Theme.header or Theme.background,
         borderWidth = 1,
         borderColor = Theme.lineStrong,
         borderRadius = 0,
@@ -527,14 +531,14 @@ local function BuildActionButton(config, actionRefs, SelectAction)
             UI.Panel {
                 flexGrow = 1,
                 minWidth = 0,
-                paddingHorizontal = 11,
-                paddingVertical = 9,
+                paddingHorizontal = isPrimary and 13 or 10,
+                paddingVertical = isPrimary and 11 or 8,
                 flexDirection = "row",
                 alignItems = "center",
                 gap = 10,
                 pointerEvents = "none",
                 children = {
-                    icon,
+                    iconLabel,
                     UI.Panel {
                         flexGrow = 1,
                         minWidth = 0,
@@ -556,25 +560,52 @@ local function BuildActionButton(config, actionRefs, SelectAction)
     function ref.Refresh()
         local selected = ref.selected and not ref.disabled
         local hovered = ref.hovered and not ref.disabled
-        local background = selected and Theme.header
-            or (hovered and Theme.surfaceRaised or Theme.surface)
-        local border = hovered and Theme.accent or Theme.lineStrong
-        local primaryText = selected and Theme.textOnDark or Theme.text
-        local secondaryText = selected and Theme.accentSoft or Theme.muted
-        local iconBackground = selected and Theme.headerSecondary or Theme.background
-        local iconBorder = (selected or hovered) and Theme.accent or Theme.line
+        local background = ref.isPrimary and Theme.header
+            or ((selected or hovered) and Theme.surfaceRaised or Theme.background)
+        local border = (selected or hovered) and Theme.accent
+            or (ref.isPrimary and Theme.lineStrong or Theme.line)
+        local primaryText = ref.isPrimary and Theme.textOnDark or Theme.text
+        local secondaryText = ref.isPrimary and Theme.accentSoft or Theme.muted
+        local iconColor = ref.isPrimary and Theme.accentSoft
+            or ((selected or hovered) and Theme.accentDark or Theme.muted)
         ref.button:SetStyle({ backgroundColor = background, borderColor = border })
-        ref.accentLine:SetStyle({ opacity = (selected or hovered) and 1 or 0 })
+        ref.accentLine:SetStyle({
+            opacity = (ref.isPrimary or selected or hovered) and 1 or 0,
+        })
         ref.titleLabel:SetStyle({ fontColor = primaryText })
         ref.detailLabel:SetStyle({ fontColor = secondaryText })
-        ref.icon:SetStyle({ backgroundColor = iconBackground, borderColor = iconBorder })
+        ref.iconLabel:SetStyle({ fontColor = iconColor })
         ref.arrow:SetStyle({
-            opacity = selected and 1 or 0.78,
+            opacity = ref.isPrimary and 1 or 0.65,
             translateX = hovered and 3 or (selected and 1 or 0),
         })
     end
     actionRefs[config.id] = ref
     return button
+end
+
+local function BuildDisabledContinue()
+    return UI.Panel {
+        width = "100%",
+        minHeight = 40,
+        paddingHorizontal = 8,
+        paddingVertical = 4,
+        justifyContent = "center",
+        gap = 2,
+        opacity = 0.62,
+        pointerEvents = "none",
+        children = {
+            Label("继续游戏", {
+                fontSize = 10,
+                fontWeight = "bold",
+                fontColor = Theme.disabled,
+            }),
+            Label("还没有可以继续的人生", {
+                fontSize = 8,
+                fontColor = Theme.disabled,
+            }),
+        },
+    }
 end
 
 function StartPage.PickSceneLine()
@@ -612,38 +643,59 @@ function StartPage.Build(options, callbacks)
         if callbacks.onSelectAction then callbacks.onSelectAction(actionId) end
     end
 
-    local continueDetail = options.hasSaves and options.continueSummary
-        or "还没有可以继续的人生。"
-    local buttons = {
-        BuildActionButton({
+    local function NewGameAction()
+        if options.hasSaves then
+            newGameModal:Open()
+        elseif callbacks.onNewGame then
+            callbacks.onNewGame()
+        end
+    end
+
+    local buttons = {}
+    if options.hasSaves then
+        table.insert(buttons, BuildActionButton({
+            id = "CONTINUE_GAME",
+            title = "继续游戏",
+            detail = options.continueSummary or "回到最近一次离开的生活。",
+            icon = "▶",
+            variant = "primary",
+            onClick = callbacks.onContinueGame,
+        }, actionRefs, SelectAction))
+        table.insert(buttons, BuildActionButton({
             id = "NEW_GAME",
             title = "新游戏",
             detail = "从零开始，重新活成一种样子。",
             icon = "＋",
-            onClick = function()
-                if options.hasSaves then
-                    newGameModal:Open()
-                elseif callbacks.onNewGame then
-                    callbacks.onNewGame()
-                end
-            end,
-        }, actionRefs, SelectAction),
-        BuildActionButton({
-            id = "CONTINUE_GAME",
-            title = "继续游戏",
-            detail = continueDetail,
-            icon = "▶",
-            disabled = not options.hasSaves,
-            onClick = callbacks.onContinueGame,
-        }, actionRefs, SelectAction),
-        BuildActionButton({
+            variant = "secondary",
+            onClick = NewGameAction,
+        }, actionRefs, SelectAction))
+        table.insert(buttons, BuildActionButton({
             id = "LOAD_SAVE",
             title = "读取存档",
             detail = "从已有记录中选择一个继续。",
             icon = "▣",
+            variant = "secondary",
             onClick = function() loadSaveModal:Open() end,
-        }, actionRefs, SelectAction),
-    }
+        }, actionRefs, SelectAction))
+    else
+        table.insert(buttons, BuildActionButton({
+            id = "NEW_GAME",
+            title = "新游戏",
+            detail = "从零开始，重新活成一种样子。",
+            icon = "＋",
+            variant = "primary",
+            onClick = NewGameAction,
+        }, actionRefs, SelectAction))
+        table.insert(buttons, BuildDisabledContinue())
+        table.insert(buttons, BuildActionButton({
+            id = "LOAD_SAVE",
+            title = "读取存档",
+            detail = "从已有记录中选择一个继续。",
+            icon = "▣",
+            variant = "secondary",
+            onClick = function() loadSaveModal:Open() end,
+        }, actionRefs, SelectAction))
+    end
     SelectAction(selectedActionId)
 
     return UI.Panel {
@@ -677,84 +729,83 @@ function StartPage.Build(options, callbacks)
                                 width = "100%",
                                 height = "100%",
                                 paddingHorizontal = 12,
-                                paddingTop = 12,
-                                paddingBottom = 8,
+                                paddingTop = 10,
+                                paddingBottom = 4,
                                 alignItems = "center",
-                                justifyContent = "space-between",
                                 backgroundColor = Theme.background,
                                 children = {
                                     UI.Panel {
                                         width = "100%",
                                         maxWidth = 520,
-                                        minHeight = 68,
                                         flexShrink = 0,
-                                        flexDirection = "row",
-                                        alignItems = "flex-start",
-                                        gap = 8,
+                                        gap = 6,
                                         children = {
                                             UI.Panel {
-                                                flexGrow = 1,
-                                                minWidth = 0,
-                                                gap = 4,
+                                                width = "100%",
+                                                flexDirection = "row",
+                                                alignItems = "flex-start",
+                                                gap = 8,
                                                 children = {
-                                                    Label(options.gameName or GameMeta.Name, {
-                                                        fontSize = 22,
-                                                        fontWeight = "bold",
-                                                        fontColor = Theme.header,
-                                                        maxLines = 1,
-                                                    }),
-                                                    Label(options.subtitle or GameMeta.Subtitle, {
-                                                        width = "100%",
-                                                        fontSize = 8,
-                                                        fontColor = Theme.muted,
-                                                        maxLines = 1,
+                                                    UI.Panel {
+                                                        flexGrow = 1,
+                                                        minWidth = 0,
+                                                        gap = 3,
+                                                        children = {
+                                                            Label(options.gameName or GameMeta.Name, {
+                                                                fontSize = 22,
+                                                                fontWeight = "bold",
+                                                                fontColor = Theme.header,
+                                                                maxLines = 1,
+                                                            }),
+                                                            Label(options.subtitle or GameMeta.Subtitle, {
+                                                                width = "100%",
+                                                                fontSize = 8,
+                                                                fontColor = Theme.muted,
+                                                                maxLines = 1,
+                                                            }),
+                                                        },
+                                                    },
+                                                    Label(options.version or GameMeta.Version, {
+                                                        flexShrink = 0,
+                                                        paddingTop = 4,
+                                                        fontSize = 7,
+                                                        fontColor = Theme.disabled,
+                                                        textAlign = "right",
                                                     }),
                                                 },
                                             },
-                                            Label(options.version or GameMeta.Version, {
-                                                flexShrink = 0,
-                                                paddingTop = 4,
-                                                fontSize = 7,
-                                                fontColor = Theme.disabled,
-                                                textAlign = "right",
-                                            }),
-                                        },
-                                    },
-                                    UI.Panel {
-                                        width = "100%",
-                                        maxWidth = 520,
-                                        flexShrink = 1,
-                                        gap = 10,
-                                        children = {
                                             BuildScene(options.sceneLine),
-                                            UI.Panel {
-                                                width = "100%",
-                                                gap = 8,
-                                                children = buttons,
-                                            },
                                         },
                                     },
                                     UI.Panel {
                                         width = "100%",
                                         maxWidth = 520,
-                                        minHeight = 38,
+                                        flexGrow = 1,
+                                        minHeight = 0,
+                                        paddingTop = 14,
+                                        gap = 8,
+                                        children = buttons,
+                                    },
+                                    UI.Panel {
+                                        width = "100%",
+                                        maxWidth = 520,
+                                        height = 32,
                                         flexShrink = 0,
                                         flexDirection = "row",
                                         alignItems = "center",
-                                        justifyContent = "space-between",
-                                        borderTopWidth = 1,
-                                        borderTopColor = Theme.line,
+                                        justifyContent = "center",
+                                        gap = 1,
                                         children = {
-                                            FooterButton("设置", function() settingsModal:Open() end),
-                                            Label("人生进度由本人承担", {
-                                                flexGrow = 1,
-                                                minWidth = 0,
-                                                fontSize = 7,
+                                            FooterLink("设置", function() settingsModal:Open() end),
+                                            Label("·", {
+                                                width = 8,
+                                                flexShrink = 0,
+                                                fontSize = 9,
                                                 fontColor = Theme.disabled,
                                                 textAlign = "center",
-                                                maxLines = 1,
+                                                pointerEvents = "none",
                                             }),
-                                            FooterButton("帮助", function() helpModal:Open() end),
+                                            FooterLink("帮助", function() helpModal:Open() end),
                                         },
                                     },
                                 },
