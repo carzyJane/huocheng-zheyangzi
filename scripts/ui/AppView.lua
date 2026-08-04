@@ -33,6 +33,7 @@ local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local MainPageTutorial = require("ui.MainPageTutorial")
+local ResultCoachMark = require("ui.ResultCoachMark")
 
 local AppView = {}
 
@@ -1865,6 +1866,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 inline = true,
             }) or nil
             table.insert(children, UI.Panel {
+                id = "tutorial-npc-card-" .. tostring(npcId),
                 width = "100%", height = "auto", minHeight = 102, padding = 10,
                 flexDirection = "row", alignItems = "center",
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
@@ -2480,6 +2482,29 @@ function AppView.Build(state, callbacks)
         })
         table.insert(overlayChildren, tutorialOverlay)
     end
+    local resultCoachOverlay = nil
+    local resultCoachGuide = state.uiState and state.uiState.resultCoachGuide or nil
+    if not tutorialOverlay and resultCoachGuide and resultCoachGuide.status == "active" then
+        resultCoachOverlay = ResultCoachMark.Build(resultCoachGuide, {
+            onAdvance = callbacks.onAdvanceResultCoachGuide,
+            onSkip = callbacks.onSkipResultCoachGuide,
+        })
+        if resultCoachOverlay then table.insert(overlayChildren, resultCoachOverlay) end
+    end
+
+    local mainScrollView = UI.ScrollView {
+        id = "tutorial-main-scroll",
+        width = "100%", flexGrow = 1, flexBasis = 0,
+        scrollY = true, showScrollbar = false,
+        backgroundColor = Theme.background,
+        children = {
+            UI.Panel {
+                id = "tutorial-page-content",
+                width = "100%", paddingHorizontal = 5, paddingTop = 5, gap = 5,
+                children = pageChildren,
+            },
+        },
+    }
 
     local appRoot = UI.Panel {
         width = "100%",
@@ -2514,23 +2539,7 @@ function AppView.Build(state, callbacks)
                             LocationChrome.LocationTopBar(state, {
                                 onOpenTestConsole = OpenDebugTestModal,
                             }),
-                            UI.ScrollView {
-                                width = "100%",
-                                flexGrow = 1,
-                                flexBasis = 0,
-                                scrollY = true,
-                                showScrollbar = false,
-                                backgroundColor = Theme.background,
-                                children = {
-                                    UI.Panel {
-                                        width = "100%",
-                                        paddingHorizontal = 5,
-                                        paddingTop = 5,
-                                        gap = 5,
-                                        children = pageChildren,
-                                    },
-                                },
-                            },
+                            mainScrollView,
                             (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")
                                 and UI.Panel { width = "100%", height = 0 }
                                 or LocationChrome.LocationBottomNavigation(state, callbacks),
@@ -2550,6 +2559,25 @@ function AppView.Build(state, callbacks)
         function appRoot:RefreshTutorialLayout()
             tutorialOverlay:RefreshTarget(self)
             tutorialOverlay:PlayPulse()
+        end
+    end
+    if resultCoachOverlay then
+        function appRoot:PrepareResultCoachLayout()
+            local guide = state.uiState and state.uiState.resultCoachGuide or nil
+            if not guide or guide.step ~= 2 then return end
+            local prefix = guide.kind == "NPC" and "tutorial-npc-card-"
+                or "tutorial-location-card-"
+            local target = self:FindById(prefix .. tostring(guide.targetId or ""))
+            if not target then return end
+            local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()
+            local targetRect = target:GetAbsoluteLayoutForHitTest()
+            local _, scrollY = mainScrollView:GetScroll()
+            local desiredTop = scrollRect.y + 18
+            mainScrollView:SetScroll(0, scrollY + targetRect.y - desiredTop)
+        end
+        function appRoot:RefreshTutorialLayout()
+            resultCoachOverlay:RefreshTarget(self)
+            resultCoachOverlay:PlayPulse()
         end
     end
     return appRoot

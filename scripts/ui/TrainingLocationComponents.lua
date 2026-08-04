@@ -128,6 +128,7 @@ local function BaseTrainingLocationCard(props)
         fontColor = inactive and Theme.disabled or Theme.lineStrong,
     }))
     return UI.Button {
+        id = "tutorial-location-card-" .. tostring(location.id),
         width = props.featured and "100%" or nil,
         height = props.featured and 168 or 148,
         paddingHorizontal = 9,

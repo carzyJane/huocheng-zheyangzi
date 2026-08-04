@@ -71,6 +71,14 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
                     step = 1,
                 },
             },
+            tutorialFlags = {
+                firstNpcUnlockGuideShown = false,
+                firstSpecialLocationGuideShown = false,
+            },
+            tutorialUnlockBaseline = {
+                npcIds = {},
+                locationIds = {},
+            },
         },
 
         time = {

@@ -355,6 +355,96 @@ local function SetMainPageTutorial(status, step)
     }
 end
 
+local function StartNextResultCoachGuide()
+    if not state_ or not state_.uiState then return end
+    local uiState = state_.uiState
+    if uiState.resultCoachGuide and uiState.resultCoachGuide.status == "active" then return end
+    local queue = uiState.resultCoachQueue or {}
+    if #queue == 0 then
+        uiState.resultCoachGuide = nil
+        return
+    end
+    uiState.resultCoachGuide = table.remove(queue, 1)
+    uiState.resultCoachGuide.status = "active"
+    uiState.resultCoachGuide.step = 1
+    uiState.resultCoachQueue = queue
+end
+
+local function QueueResultCoachGuide(kind, targetId)
+    if not state_ then return end
+    state_.uiState = state_.uiState or {}
+    local uiState = state_.uiState
+    uiState.resultCoachQueue = uiState.resultCoachQueue or {}
+    table.insert(uiState.resultCoachQueue, {
+        kind = kind,
+        targetId = targetId,
+        status = "queued",
+        step = 1,
+    })
+    StartNextResultCoachGuide()
+end
+
+local function DetectFirstUnlockGuides()
+    if not state_ or not state_.initialized then return end
+    state_.uiState = state_.uiState or {}
+    local uiState = state_.uiState
+    uiState.tutorialFlags = uiState.tutorialFlags or {}
+    local baseline = uiState.tutorialUnlockBaseline
+    local currentNpcIds = {}
+    local currentLocationIds = {}
+    for npcId in pairs(state_.npcStates or state_.npcRelations or {}) do
+        if NpcRelationshipService.IsIntroduced(state_, npcId) then
+            currentNpcIds[npcId] = true
+        end
+    end
+    TrainingLocationService.Ensure(state_)
+    for locationId, locationState in pairs(state_.trainingLocationStates or {}) do
+        if locationState.status == "UNLOCKED" then currentLocationIds[locationId] = true end
+    end
+    -- Existing saves establish a baseline silently. New saves create an empty
+    -- baseline in GameState, allowing the first future unlock to be detected.
+    if not baseline then
+        uiState.tutorialUnlockBaseline = {
+            npcIds = currentNpcIds,
+            locationIds = currentLocationIds,
+        }
+        Save()
+        return
+    end
+    baseline.npcIds = baseline.npcIds or {}
+    baseline.locationIds = baseline.locationIds or {}
+    local newNpcIds, newLocationIds = {}, {}
+    local ledger = state_.currentLedger
+    local unresolvedNpcIntroduction = ledger and ledger.responseEvent
+        and (ledger.responseEvent.category == "npc" or ledger.responseEvent.source == "npc")
+        and ledger.selectedChoiceId == nil
+    -- NPC events may reveal a name while the decision card is merely being
+    -- displayed. Wait for its choice to resolve before calling that a
+    -- successful introduction.
+    if not unresolvedNpcIntroduction then
+        for npcId in pairs(currentNpcIds) do
+            if not baseline.npcIds[npcId] then table.insert(newNpcIds, npcId) end
+            baseline.npcIds[npcId] = true
+        end
+    end
+    for locationId in pairs(currentLocationIds) do
+        if not baseline.locationIds[locationId] then table.insert(newLocationIds, locationId) end
+        baseline.locationIds[locationId] = true
+    end
+    table.sort(newNpcIds)
+    table.sort(newLocationIds)
+    if #newNpcIds > 0 and uiState.tutorialFlags.firstNpcUnlockGuideShown ~= true then
+        uiState.tutorialFlags.firstNpcUnlockGuideShown = true
+        QueueResultCoachGuide("NPC", newNpcIds[1])
+    end
+    if #newLocationIds > 0
+        and uiState.tutorialFlags.firstSpecialLocationGuideShown ~= true then
+        uiState.tutorialFlags.firstSpecialLocationGuideShown = true
+        QueueResultCoachGuide("LOCATION", newLocationIds[1])
+    end
+    if #newNpcIds > 0 or #newLocationIds > 0 then Save() end
+end
+
 local function EnsureSceneObservationProgress()
     local progress = state_.sceneObservationProgress or {}
     -- Remove obsolete guided-tour fields from existing saves.
@@ -519,6 +609,7 @@ Render = function()
     end
 
     RestorePersistentFirstMonthNotice()
+    DetectFirstUnlockGuides()
     local callbacks = {
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
@@ -596,6 +687,36 @@ Render = function()
         end,
         onSkipMainPageTutorial = function()
             SetMainPageTutorial("completed", MainPageTutorial.StepCount())
+            Save()
+            Render()
+        end,
+        onAdvanceResultCoachGuide = function(step)
+            local uiState = state_.uiState or {}
+            local guide = uiState.resultCoachGuide
+            if not guide or guide.status ~= "active" then return end
+            if step == 1 then
+                guide.step = 2
+                if guide.kind == "NPC" then
+                    state_.currentPage = "PROFILE"
+                    state_.profileTabId = "RELATIONS"
+                    state_.profileNpcId = nil
+                else
+                    state_.currentPage = "LOCATIONS"
+                    uiState.locationPage = uiState.locationPage or {}
+                    uiState.locationPage.specialLocationsExpanded = true
+                    HealthLocationEngine.EnsureMonth(state_)
+                end
+            else
+                uiState.resultCoachGuide = nil
+                StartNextResultCoachGuide()
+            end
+            Save()
+            Render()
+        end,
+        onSkipResultCoachGuide = function()
+            local uiState = state_.uiState or {}
+            uiState.resultCoachGuide = nil
+            StartNextResultCoachGuide()
             Save()
             Render()
         end,
@@ -1076,6 +1197,10 @@ Render = function()
     -- dirty, so measure after an explicit layout pass, then lay out the
     -- repositioned overlay once more.
     UI.Layout()
+    if root.PrepareResultCoachLayout then
+        root:PrepareResultCoachLayout()
+        UI.Layout()
+    end
     if root.RefreshTutorialLayout then
         root:RefreshTutorialLayout()
         UI.Layout()

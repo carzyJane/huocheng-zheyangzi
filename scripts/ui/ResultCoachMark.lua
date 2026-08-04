@@ -1,0 +1,158 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+
+local ResultCoachMark = {}
+
+local COPY = {
+    NPC = {
+        navTargetId = "tutorial-nav-profile",
+        pageTargetPrefix = "tutorial-npc-card-",
+        fallbackTargetId = "tutorial-page-content",
+        firstTitle = "已解锁人物",
+        firstBody = "你刚刚认识了一位新人物。\n\n在【本人】页面，可以查看你已经认识的人、当前关系，以及后续互动入口。",
+        secondTitle = "人物关系",
+        secondBody = "这里会记录你认识的每个人。\n\n你可以查看人物信息、当前关系，以及你们后续可能发生的故事。",
+    },
+    LOCATION = {
+        navTargetId = "tutorial-nav-locations",
+        pageTargetPrefix = "tutorial-location-card-",
+        fallbackTargetId = "tutorial-page-content",
+        firstTitle = "已解锁场地",
+        firstBody = "你刚刚解锁了一个新的特殊场地。\n\n在【地点】页面，可以查看你能去的地方，以及每个场地里可能遇见的人和事件。",
+        secondTitle = "特殊场地",
+        secondBody = "新解锁的特殊场地会出现在这里。\n\n不同场地会带来不同的人物、事件和训练方向，记得常来看看。",
+    },
+}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+function ResultCoachMark.Build(guide, callbacks)
+    callbacks = callbacks or {}
+    local copy = COPY[guide.kind]
+    if not copy then return nil end
+    local step = math.max(1, math.min(tonumber(guide.step) or 1, 2))
+    local targetId = step == 1 and copy.navTargetId
+        or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
+
+    local dimColor = { 5, 18, 16, 174 }
+    local dimTop = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
+    local dimLeft = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
+    local dimRight = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
+    local dimBottom = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
+    local outline = UI.Panel {
+        position = "absolute", left = 0, top = 0, width = 1, height = 1,
+        pointerEvents = "none", borderWidth = 2, borderColor = Theme.accent,
+        borderRadius = 4, backgroundColor = { 244, 203, 116, 10 },
+    }
+    local glow = UI.Panel {
+        position = "absolute", left = 0, top = 0, width = 1, height = 1,
+        pointerEvents = "none", borderWidth = 1, borderColor = Theme.accentSoft,
+        borderRadius = 6, opacity = 0.68,
+    }
+    local card = UI.Panel {
+        position = "absolute", left = 16, top = 300, width = 358,
+        paddingHorizontal = 14, paddingTop = 13, paddingBottom = 12, gap = 10,
+        backgroundColor = Theme.surface, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 2,
+        children = {
+            UI.Panel {
+                width = "100%", paddingBottom = 7, flexDirection = "row",
+                alignItems = "center", gap = 8,
+                borderBottomWidth = 1, borderBottomColor = Theme.accent,
+                children = {
+                    Label(tostring(step) .. " / 2", {
+                        fontSize = 13, fontWeight = "bold", fontColor = Theme.accentDark,
+                    }),
+                    Label(step == 1 and copy.firstTitle or copy.secondTitle, {
+                        flexGrow = 1, fontSize = 14, fontWeight = "bold",
+                    }),
+                },
+            },
+            Label(step == 1 and copy.firstBody or copy.secondBody, {
+                width = "100%", fontSize = 10, lineHeight = 1.45,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+            UI.Panel {
+                width = "100%", height = 36, flexDirection = "row", gap = 10,
+                children = {
+                    UI.Button {
+                        text = "跳过", flexGrow = 1, height = 36, fontSize = 11,
+                        backgroundColor = Theme.surface, textColor = Theme.text,
+                        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
+                        onClick = function()
+                            if callbacks.onSkip then callbacks.onSkip() end
+                        end,
+                    },
+                    UI.Button {
+                        text = step == 1 and "下一步　 →" or "我知道了",
+                        flexGrow = 1, height = 36, fontSize = 11,
+                        backgroundColor = Theme.header, textColor = Theme.textOnDark,
+                        borderWidth = 1, borderColor = Theme.accent, borderRadius = 0,
+                        onClick = function()
+                            if callbacks.onAdvance then callbacks.onAdvance(step) end
+                        end,
+                    },
+                },
+            },
+        },
+    }
+    local root = UI.Panel {
+        position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
+        pointerEvents = "auto", backgroundColor = { 0, 0, 0, 0 },
+        children = { dimTop, dimLeft, dimRight, dimBottom, glow, outline, card },
+    }
+
+    function root:RefreshTarget(appRoot)
+        local viewportW, viewportH = UI.GetWidth() or 390, UI.GetHeight() or 844
+        local target = appRoot and appRoot:FindById(targetId) or nil
+        if not target and step == 2 then
+            target = appRoot and appRoot:FindById(copy.fallbackTargetId) or nil
+        end
+        local rect = target and target:GetAbsoluteLayoutForHitTest()
+            or { x = 12, y = 96, w = viewportW - 24, h = viewportH - 180 }
+        local padding = 5
+        local x, y = math.max(0, rect.x - padding), math.max(0, rect.y - padding)
+        local w = math.min(viewportW - x, rect.w + padding * 2)
+        local h = math.min(viewportH - y, rect.h + padding * 2)
+        h = math.min(h, math.max(48, viewportH - y - 8))
+        outline:SetStyle({ left = x, top = y, width = w, height = h })
+        glow:SetStyle({
+            left = math.max(0, x - 3), top = math.max(0, y - 3),
+            width = math.min(viewportW, w + 6), height = math.min(viewportH, h + 6),
+        })
+        dimTop:SetStyle({ left = 0, top = 0, width = viewportW, height = y })
+        dimLeft:SetStyle({ left = 0, top = y, width = x, height = h })
+        dimRight:SetStyle({ left = x + w, top = y, width = math.max(0, viewportW - x - w), height = h })
+        dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
+        local cardWidth, cardHeight = math.max(240, viewportW - 32), 164
+        local below = y + h + 12
+        local cardTop = below + cardHeight <= viewportH - 12
+            and below or math.max(12, y - cardHeight - 12)
+        card:SetStyle({ left = 16, top = cardTop, width = cardWidth })
+    end
+
+    function root:PlayPulse()
+        outline:Animate({
+            keyframes = {
+                [0.00] = { opacity = 0.62, scale = 1.00 },
+                [0.16] = { opacity = 1.00, scale = 1.025 },
+                [0.33] = { opacity = 0.62, scale = 1.00 },
+                [0.49] = { opacity = 1.00, scale = 1.025 },
+                [0.66] = { opacity = 0.62, scale = 1.00 },
+                [0.82] = { opacity = 1.00, scale = 1.025 },
+                [1.00] = { opacity = 1.00, scale = 1.00 },
+            },
+            duration = 1.65, easing = "easeInOut", loop = false,
+        })
+    end
+
+    return root
+end
+
+return ResultCoachMark
