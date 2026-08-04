@@ -3,6 +3,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyAgentService = require("simulation.BodyAgentService")
+local BodyEchoService = require("simulation.BodyEchoService")
 
 local NpcEventService = {}
 
@@ -217,7 +218,7 @@ local function ConditionsMet(state, event)
             return false
         end
     end
-    if event.type ~= "INTRO" then
+    if event.type ~= "INTRO" and event.foreshadowOnly ~= true then
         for _, npcId in ipairs(event.npcIds or {}) do
             local participantState = NpcRelationshipService.EnsureState(state, npcId)
             local introducedByThisEvent = event.awarenessReveals
@@ -310,6 +311,7 @@ function NpcEventService.SelectSystemEvent(state)
         local earliest = event.earliestMonth or event.preferredMonth or 1
         local expire = event.expireMonth or 2400
         local pendingOrIntro = event.type == "INTRO" or event.repeatable == true
+            or event.systemFlavour == true
             or IsPending(state, event)
         if now >= earliest and now <= expire
             and pendingOrIntro
@@ -607,7 +609,7 @@ function NpcEventService.QueueDueEvents(state)
         -- forced follow-up unlocked later in the game can never enter the queue.
         local due = now >= earliest
             and (event.systemTriggered == true or event.canDefer or now == preferred)
-        if NpcEventService.EventUsesMajorSlot(event)
+        if event.systemFlavour ~= true and NpcEventService.EventUsesMajorSlot(event)
             and not IsCompleted(state, event) and (alreadyPending or (due and withinFreshWindow))
             and ConditionsMet(state, event) then
             for _, npcId in ipairs(event.npcIds or {}) do
@@ -665,6 +667,8 @@ end
 function NpcEventService.SelectMonthlyEvent(state, locationId)
     local introduction = SelectIntroductionEvent(state, locationId)
     if introduction then return introduction end
+    local bodyEcho = NpcEventService.SelectBodyEchoEvent(state, locationId)
+    if bodyEcho then return bodyEcho end
     local story = NpcEventService.SelectStoryEvent(state, locationId)
     if story then return story end
     local formerLoverEvent = NpcEventService.SelectFormerLoverEvent(
@@ -672,6 +676,13 @@ function NpcEventService.SelectMonthlyEvent(state, locationId)
     )
     if formerLoverEvent then return formerLoverEvent end
     return NpcEventService.SelectLocationEvent(state, locationId, { allowMajor = false })
+end
+
+function NpcEventService.SelectBodyEchoEvent(state, locationId)
+    local event = BodyEchoService.SelectEvent(state, locationId, function(npcId, targetLocationId)
+        return NpcEventService.HasConfiguredLocationContent(npcId, targetLocationId)
+    end)
+    return event
 end
 
 function NpcEventService.SelectFormerLoverEvent(state, locationId, options)
@@ -744,7 +755,19 @@ function NpcEventService.ResolveEvent(state, event, choice)
         state.npcEventLastCompletedMonths[event.id] = CurrentMonth(state)
     end
     if not event.repeatable and not deferCompletion then state.npcCompletedEvents[event.id] = true end
-    for _, npcId in ipairs(event.npcIds) do
+    if event.bodyEchoReaction then
+        for _, npcId in ipairs(event.npcIds) do
+            local npcState = NpcRelationshipService.EnsureState(state, npcId)
+            if npcState then
+                npcState.lastSeenMonth = CurrentMonth(state)
+                npcState.monthsSinceLastSeen = 0
+            end
+        end
+        BodyEchoService.Resolve(state, event)
+        NpcEventService.QueueDueEvents(state)
+        return
+    end
+    for _, npcId in ipairs(event.foreshadowOnly and {} or event.npcIds) do
         if event.type == "INTRO" then
             NpcRelationshipService.CompleteIntroduction(state, npcId)
         end

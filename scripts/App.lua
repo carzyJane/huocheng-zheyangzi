@@ -24,6 +24,7 @@ local BodyAgentService = require("simulation.BodyAgentService")
 local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
 local MainPageTutorial = require("ui.MainPageTutorial")
+local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
 
 local App = {}
 
@@ -48,6 +49,9 @@ local autoEventNotice_ = nil
 ---@type Widget|nil
 local autoEventNoticeWidget_ = nil
 local showStartPage_ = true
+---@type table|nil
+local entryLoading_ = nil
+local fadeMainOnNextRender_ = false
 ---@type string|nil
 local startPageSceneLine_ = nil
 ---@type integer|nil
@@ -340,6 +344,60 @@ local function BuildEnteringView()
     }
 end
 
+local function BeginEntryLoading(reason)
+    local characterAsset = nil
+    if state_ and state_.initialized and state_.currentLedger then
+        characterAsset = MonthlyScene.Resolve(state_).assets.character
+    end
+    local root = GameEntryLoadingPage.Build({ characterAsset = characterAsset })
+    entryLoading_ = {
+        reason = reason,
+        startedAt = NowMs(),
+        contentReady = false,
+        finalShownAt = nil,
+        root = root,
+    }
+    UI.SetRoot(root, true)
+end
+
+local function MarkEntryLoadingReady()
+    if entryLoading_ then entryLoading_.contentReady = true end
+end
+
+local function TickEntryLoading(now)
+    if not entryLoading_ then return false end
+    local loading = entryLoading_
+    local elapsed = now - loading.startedAt
+    if loading.root and loading.root.UpdateLoading then
+        loading.root:UpdateLoading(elapsed)
+    end
+    if loading.contentReady
+        and elapsed >= GameEntryLoadingPage.MinimumDurationMs
+        and not loading.finalShownAt then
+        loading.finalShownAt = now
+        if loading.root and loading.root.ShowFinal then loading.root:ShowFinal() end
+    end
+    if loading.finalShownAt
+        then
+        local closingElapsed = now - loading.finalShownAt
+        local fadeStart = GameEntryLoadingPage.FinalDurationMs * 0.55
+        local fadeDuration = GameEntryLoadingPage.FinalDurationMs - fadeStart
+        if closingElapsed >= fadeStart and loading.root then
+            loading.root:SetStyle({
+                opacity = math.max(0, 1 - (closingElapsed - fadeStart) / fadeDuration),
+            })
+        end
+    end
+    if loading.finalShownAt
+        and now - loading.finalShownAt >= GameEntryLoadingPage.FinalDurationMs then
+        entryLoading_ = nil
+        mainViewProbeStartedAt_ = loading.startedAt
+        fadeMainOnNextRender_ = true
+        Render()
+    end
+    return true
+end
+
 local function Save()
     if state_ then
         SaveSystem.Save(state_)
@@ -586,7 +644,7 @@ Render = function()
             end,
             onContinueGame = hasSave and function()
                 showStartPage_ = false
-                Render()
+                BeginEntryLoading("continue")
             end or nil,
             onReplayMainPageTutorial = hasSave and function()
                 SetMainPageTutorial("active", 1)
@@ -664,6 +722,7 @@ Render = function()
                 stage = "build_game",
                 startedAt = NowMs(),
             }
+            BeginEntryLoading("new_game")
         end,
         onNavigate = function(pageId)
             if not IsPersistentFirstMonthNotice(autoEventNotice_) then
@@ -1194,6 +1253,18 @@ Render = function()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
+    if fadeMainOnNextRender_ then
+        fadeMainOnNextRender_ = false
+        root:SetStyle({ opacity = 0 })
+        root:Animate({
+            duration = 0.28,
+            easing = "easeOut",
+            keyframes = {
+                [0] = { opacity = 0 },
+                [1] = { opacity = 1 },
+            },
+        })
+    end
     -- Coach marks depend on final Yoga coordinates. SetRoot only marks layout
     -- dirty, so measure after an explicit layout pass, then lay out the
     -- repositioned overlay once more.
@@ -1270,41 +1341,39 @@ function App.Update()
         and NowMs() >= autoEventNotice_.expiresAt then
         BeginAutoEventNoticeExit()
     end
-    if not pendingNewGame_ then return end
-    if not mainAssetsReady_ then
-        -- If profile creation finishes before DWP prefetching, keep a small,
-        -- responsive loading view instead of constructing the image-heavy page.
-        if pendingNewGame_.stage ~= "wait_assets" then
+    if pendingNewGame_ then
+        if not mainAssetsReady_ then
             pendingNewGame_.stage = "wait_assets"
-            UI.SetRoot(BuildEnteringView(), true)
+            TickEntryLoading(updateAt)
+            return
         end
-        return
+        if pendingNewGame_.stage == "wait_assets" then
+            pendingNewGame_.stage = "build_game"
+        end
+        if pendingNewGame_.stage == "build_game" then
+            local request = pendingNewGame_
+            pendingNewGame_ = nil
+            local startedAt = NowMs()
+            state_ = GameState.CreateNew(
+                request.initialWish,
+                request.commitment,
+                request.annualRange,
+                request.registration
+            )
+            PrepareMonth()
+            Save()
+            print(string.format(
+                "[Performance] new game data ready %.1fms",
+                NowMs() - startedAt
+            ))
+            MarkEntryLoadingReady()
+        end
+    elseif entryLoading_ and mainAssetsReady_ then
+        -- Continue/load-save paths already have their state. Resource readiness
+        -- is the only remaining gate before the closing line can appear.
+        MarkEntryLoadingReady()
     end
-    if pendingNewGame_.stage == "wait_assets" then
-        pendingNewGame_.stage = "build_game"
-    end
-    if pendingNewGame_.stage ~= "build_game" then
-        UI.SetRoot(BuildEnteringView(), true)
-        return
-    end
-
-    local request = pendingNewGame_
-    pendingNewGame_ = nil
-    local startedAt = NowMs()
-    state_ = GameState.CreateNew(
-        request.initialWish,
-        request.commitment,
-        request.annualRange,
-        request.registration
-    )
-    PrepareMonth()
-    Save()
-    print(string.format(
-        "[Performance] new game data ready %.1fms",
-        NowMs() - startedAt
-    ))
-    mainViewProbeStartedAt_ = request.startedAt
-    Render()
+    if TickEntryLoading(updateAt) then return end
 end
 
 function App.Start()
@@ -1400,6 +1469,8 @@ function App.Stop()
     Save()
     state_ = nil
     pendingNewGame_ = nil
+    entryLoading_ = nil
+    fadeMainOnNextRender_ = false
     debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil
     pendingInitialRender_ = false

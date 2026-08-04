@@ -26,6 +26,14 @@ end
 
 local function Choice(id, text, feedback, relation, stateDelta, extra, options)
     options = options or {}
+    if options.foreshadowOnly == true then
+        return {
+            id = id,
+            text = text,
+            resultText = { feedback },
+            effects = extra or {},
+        }
+    end
     return {
         id = id,
         text = text,
@@ -59,8 +67,8 @@ local function Event(id, title, body, choices, options)
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
         earliestMonth = options.earliestMonth or 1,
         preferredMonth = options.preferredMonth or options.earliestMonth or 1,
-        expireMonth = 2400,
-        canDefer = true,
+        expireMonth = options.expireMonth or 2400,
+        canDefer = options.canDefer ~= false,
         storyStage = options.storyStage,
         conditions = options.conditions or {},
         awarenessReveals = options.awarenessReveals,
@@ -73,6 +81,8 @@ local function Event(id, title, body, choices, options)
         once = options.once,
         cooldownMonths = options.cooldownMonths,
         chancePercent = options.chancePercent,
+        foreshadowOnly = options.foreshadowOnly == true,
+        systemFlavour = options.systemFlavour == true,
         schedulerManagedPending = options.schedulerManagedPending,
         locationMainStory = options.locationMainStory == true,
         locationStoryKey = options.locationStoryKey,
@@ -82,6 +92,54 @@ local function Event(id, title, body, choices, options)
 end
 
 local Events = {
+    Event("jing_tai_lost_first_aid_card", "《谁把证落这了》", [[地上有一本红十字封皮的小证。
+旁边还放着一颗土豆。
+
+你弯腰看了一眼。
+
+证件上写着：
+
+“救护员证”
+
+名字那一栏，被压住了一半。
+只看得见两个字：
+
+……静态
+
+远处有人“叭叭叭”地说了句什么。
+你没听清。]], {
+        Choice("jing_tai_card_turn_over", "翻起来看看", [[你把证翻过来。
+后面夹着一张工牌，和一根头发。
+
+你还没细看，东西就被人抽走了。
+
+？？？：“不好意思，这个不能乱拿。”
+？？？：“但你最好记住我。说不定以后用得上。”
+
+她穿着人字拖，另一只手里还提着头盔。]], 0, nil, {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "heard_of_jingtai", value = true },
+        }, { foreshadowOnly = true }),
+        Choice("jing_tai_card_ignore", "不关我事", [[你决定不碰。
+
+过了一会儿，证和土豆都不见了。
+
+像没出现过一样。]], 0, nil, nil, { foreshadowOnly = true }),
+    }, {
+        type = "COMMON",
+        priority = 44,
+        handlingPriority = "normal",
+        occupiesMajorSlot = true,
+        earliestMonth = 1,
+        preferredMonth = 1,
+        expireMonth = 3,
+        chancePercent = 24,
+        canDefer = false,
+        schedulerManagedPending = false,
+        systemFlavour = true,
+        foreshadowOnly = true,
+        conditions = { introCompleted = false },
+    }),
+
     Event("jing_tai_intro_missing_button", "《一个不存在的按钮》", [[浩天天离开后的第二个月。
 
 健身房更衣室外多了一张椅子。一个女人坐在那里，膝盖上放着电脑，反复点击空气。

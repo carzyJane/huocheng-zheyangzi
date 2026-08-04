@@ -17,6 +17,7 @@ local BodyComboEventData = require("data.BodyComboEventData")
 local CareerEventData = require("data.CareerEventData")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
+local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local EconomyData = require("data.EconomyData")
 local EconomySystem = require("simulation.EconomySystem")
@@ -72,6 +73,13 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    assert(GameEntryLoadingPage.MinimumDurationMs >= 1200
+        and GameEntryLoadingPage.FinalDurationMs >= 500,
+        "game-entry loading ritual must remain visible long enough to read")
+    assert(#GameEntryLoadingPage.StatusLines >= 15,
+        "game-entry loading ritual must have enough status lines for slow loads")
+    assert(GameEntryLoadingPage.StatusLines[1] ~= "正在加载资源",
+        "game-entry loading copy must stay in-world instead of using generic loading text")
     local standardizedUnlock = NpcUnlockResult.Normalize({
         "解锁人物：周开单",
         "照片很好看。你开始重新检查镜子里的自己。",
@@ -3189,8 +3197,8 @@ function StateConsistency.Run()
         and jingTaiConfig.friendshipAvailable == false
         and jingTaiConfig.hideRelationshipTrack == true,
         "Jing Tai must use the special relationship presentation without ordinary branches")
-    assert(#JingTaiEventData.Events == 18,
-        "Jing Tai must expose the staged line, body-agent events, Hyrox, and cross events")
+    assert(#JingTaiEventData.Events == 19,
+        "Jing Tai must expose the opening foreshadow, staged line, body-agent events, Hyrox, and cross events")
     local jingTaiEventIds = {}
     local jingTaiSystemEventCount = 0
     local jingTaiCrossEventCount = 0
@@ -3201,8 +3209,8 @@ function StateConsistency.Run()
         if event.systemTriggered == true then jingTaiSystemEventCount = jingTaiSystemEventCount + 1 end
         if event.type == "CROSS" then jingTaiCrossEventCount = jingTaiCrossEventCount + 1 end
     end
-    assert(jingTaiSystemEventCount == 9 and jingTaiCrossEventCount == 9,
-        "Jing Tai must expose seven staged, two body-agent, and nine cross events")
+    assert(jingTaiSystemEventCount == 10 and jingTaiCrossEventCount == 9,
+        "Jing Tai must expose the opening foreshadow, staged content, and nine cross events")
     local requiredSpecialLocationContent = {
         swimming_pool = { main = 1, cross = 2, repeatable = 1 },
         crossfit_box = { main = 1, cross = 2, repeatable = 1 },
@@ -3685,6 +3693,52 @@ function StateConsistency.Run()
     )
     assert(crowdedGameOver.relatedNpcCount == 4 and #crowdedGameOver.npcComments == 4,
         "game-over comments must keep only the four most relevant contacted NPCs")
+
+    local emptyCommentConfig = NpcData.Get("he_zu")
+    local savedComments = emptyCommentConfig.endingComments
+    emptyCommentConfig.endingComments = {
+        { id = "invalid_blank", text = "   " },
+        { id = "invalid_missing_text" },
+    }
+    local emptyCommentState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local emptyRelation = NpcRelationshipService.CompleteIntroduction(emptyCommentState, "he_zu")
+    emptyRelation.trust = 30
+    emptyRelation.interactionCount = 3
+    local emptyCommentReport = GameOverResult.Build(
+        emptyCommentState, nil, "stress_overload"
+    )
+    emptyCommentConfig.endingComments = savedComments
+    assert(emptyCommentReport.npcComments[1]
+        and emptyCommentReport.npcComments[1].comment:match("%S")
+        and emptyCommentReport.npcComments[1].commentId:match("^global_"),
+        "missing or blank NPC ending comments must safely use a global fallback")
+
+    local priorityState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local priorityRelation = NpcRelationshipService.CompleteIntroduction(priorityState, "kun_kun")
+    priorityRelation.trust = 80
+    priorityRelation.interactionCount = 12
+    priorityRelation.relationshipResult = "LOVER"
+    local priorityReport = GameOverResult.Build(priorityState, nil, "serious_injury")
+    assert(priorityReport.npcComments[1]
+        and priorityReport.npcComments[1].commentId == "kunkun_serious_injury",
+        "death-reason comments must outrank relationship-only and general comments")
+    local aliasedReasonReport = GameOverResult.Build(
+        priorityState, nil, "ENERGY_EXHAUSTED"
+    )
+    assert(aliasedReasonReport.endReason == "energy_zero",
+        "public death-reason aliases must remain compatible with saved internal IDs")
+
+    for _, npcId in ipairs(NpcData.Order) do
+        local npc = NpcData.Get(npcId)
+        local hasText = false
+        for _, comment in ipairs(npc and npc.endingComments or {}) do
+            if type(comment.text) == "string" and comment.text:match("%S") then
+                hasText = true
+                break
+            end
+        end
+        assert(hasText, "every NPC must have at least one valid ending comment: " .. npcId)
+    end
     end)()
 
     (function()
@@ -3749,6 +3803,10 @@ function StateConsistency.Run()
     assert(BodyImpressions.GetBodyTypeLabel({
         muscleScore = 18, fatScore = 75, bodySizeScore = 78, bellyFatScore = 68,
     }, "female") == "肉弹")
+    assert(BodyImpressions.Description("藏肚人类"):find("腹部", 1, true),
+        "neutral belly body type must have a dedicated description")
+    assert(BodyImpressions.Description("薄肌人类"):find("训练痕迹", 1, true),
+        "neutral lean-muscle body type must have a dedicated description")
 
     local state = NewState()
     local ledger = NewLedger()
@@ -4014,6 +4072,35 @@ function StateConsistency.Run()
         end
         assert(found, "venue NPC feature must create a real location choice: " .. choiceId)
     end
+    end)()
+
+    (function()
+    local event = FindEvent(NpcEventData.Events, "jing_tai_lost_first_aid_card")
+    assert(event and event.systemTriggered == true and event.systemFlavour == true,
+        "Jing Tai first-aid card foreshadow must be part of the system event pool")
+    assert(event.earliestMonth == 1 and event.expireMonth == 3
+        and event.chancePercent == 24 and event.canDefer == false,
+        "Jing Tai first-aid card foreshadow must remain a low-chance first-three-month event")
+
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local relation = NpcRelationshipService.GetState(state, "jing_tai")
+    local turnOver = event.choices[1]
+    local ledger = { facts = {}, selectedResultText = {} }
+    EffectExecutor.ApplyAll(turnOver.effects, state, ledger, "jing_tai_card_turn_over")
+    NpcEventService.ResolveEvent(state, event, turnOver)
+    assert(relation.revealedFlags.heard_of_jingtai == true,
+        "turning over the card must record heard_of_jingtai")
+    assert(relation.introCompleted == false and relation.interactionCount == 0,
+        "the first-aid card foreshadow must not introduce or interact with Jing Tai")
+    assert(state.npcCompletedEvents[event.id] == true,
+        "the first-aid card foreshadow must only occur once")
+
+    local ignoredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    EffectExecutor.ApplyAll(event.choices[2].effects, ignoredState, { facts = {} },
+        "jing_tai_card_ignore")
+    local ignoredRelation = NpcRelationshipService.GetState(ignoredState, "jing_tai")
+    assert(not ignoredRelation.revealedFlags.heard_of_jingtai,
+        "ignoring the card must not record the hidden Jing Tai flag")
     end)()
 
     print("[StateConsistency] all tests passed")

@@ -206,6 +206,11 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             bodySizeScore = 35,
             bellyFatScore = 55,
         },
+        bodyEchoCooldowns = {
+            npcMonths = {},
+            dimensionMonths = {},
+        },
+        bodyEchoHistory = {},
 
         playerStats = {
             weight = 62.4,

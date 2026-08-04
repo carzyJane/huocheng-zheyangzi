@@ -4,6 +4,7 @@ local UnifiedState = require("core.UnifiedState")
 local GameState = require("core.GameState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
+local BodyEchoService = require("simulation.BodyEchoService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local CareerEventEngine = require("simulation.CareerEventEngine")
@@ -103,6 +104,8 @@ local function CopyEvent(event)
         expireMonth = event.expireMonth,
         canDefer = event.canDefer,
         schedulerManagedPending = event.schedulerManagedPending,
+        foreshadowOnly = event.foreshadowOnly,
+        systemFlavour = event.systemFlavour,
         schedulerPriorityAdjustment = event.schedulerPriorityAdjustment,
         storyStage = event.storyStage,
         revealedFlags = event.revealedFlags,
@@ -124,6 +127,7 @@ local function CopyEvent(event)
         trigger = event.trigger,
         locationId = event.locationId,
         eventType = event.eventType,
+        bodyEchoReaction = event.bodyEchoReaction,
     }
 end
 
@@ -474,6 +478,7 @@ end
 
 function MonthEngine.PrepareMonth(state, options)
     options = options or {}
+    BodyEchoService.Expire(state)
     if StudentCareerSystem.PendingType(state) then
         print("[MonthEngine] skipped month preparation: mandatory career event pending")
         return false

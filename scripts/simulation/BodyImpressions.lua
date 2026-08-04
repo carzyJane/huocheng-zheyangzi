@@ -9,10 +9,12 @@ local DESCRIPTIONS = {
     ["泡芙人"] = "穿衣看着偏瘦，身体内部仍保留了一些松软内容。",
     ["藏肚小美"] = "穿衣服显瘦，腹部对此持有不同意见。",
     ["藏肚小帅"] = "穿衣服显瘦，腹部对此持有不同意见。",
+    ["藏肚人类"] = "肌肉量不高，整体体型不算厚重，但腹部更容易储存脂肪。",
     ["松软人类"] = "整体体型普通，肌肉支撑暂时处于试用阶段。",
     ["肉弹"] = "身体视觉体积较大，脂肪和惯性都比较充足。",
     ["薄肌小美"] = "看起来轻盈，但已经有了一点训练痕迹。",
     ["薄肌小帅"] = "看起来轻盈，但已经有了一点训练痕迹。",
+    ["薄肌人类"] = "体型偏轻，已经有少量训练痕迹，但肌肉围度仍然有限。",
     ["练过一点"] = "训练痕迹已经出现，但暂时没有申请成为主角。",
     ["厚实选手"] = "体格和训练痕迹正在共同占用画面。",
     ["钢筋身板"] = "身体不算宽，内部结构已经明显加固。",
@@ -57,6 +59,63 @@ end
 local STRENGTH_LABELS = { "手无缚鸡", "勉强能扛", "有点东西", "大力出奇迹", "巨兽" }
 local ENDURANCE_LABELS = { "弱不禁风", "三分钟电量", "普通续航", "越练越来劲", "永动机" }
 local RECOVERY_LABELS = { "一碰就碎", "回血缓慢", "正常恢复", "睡醒又行了", "满血怪物" }
+
+local function RecordReaction(state, previous, current, scores)
+    if not previous then return end
+    local candidates = {}
+    local function Add(dimension, previousTitle, currentTitle, previousIndex, currentIndex)
+        if not previousTitle or previousTitle == currentTitle then return end
+        local magnitude = math.abs((currentIndex or 0) - (previousIndex or 0))
+        table.insert(candidates, {
+            dimension = dimension,
+            previousTitle = previousTitle,
+            currentTitle = currentTitle,
+            direction = (currentIndex or 0) >= (previousIndex or 0) and "up" or "down",
+            magnitude = math.max(1, magnitude),
+        })
+    end
+    local previousScores = previous.scores or previous.labelScores or scores
+    if previous.bodyType ~= current.bodyType then
+        local oldVolume = (previousScores.muscleScore or 0) + (previousScores.fatScore or 0)
+            + (previousScores.bodySizeScore or 0)
+        local newVolume = (scores.muscleScore or 0) + (scores.fatScore or 0)
+            + (scores.bodySizeScore or 0)
+        local scoreDelta = newVolume - oldVolume
+        table.insert(candidates, {
+            dimension = "bodyType",
+            previousTitle = previous.bodyType,
+            currentTitle = current.bodyType,
+            direction = scoreDelta >= 0 and "up" or "down",
+            magnitude = math.max(1, math.floor(math.abs(scoreDelta) / 20 + 0.5)),
+        })
+    end
+    Add("strength", previous.strength, current.strength,
+        previous.strengthIndex, current.strengthIndex)
+    Add("endurance", previous.endurance, current.endurance,
+        previous.enduranceIndex, current.enduranceIndex)
+    Add("recovery", previous.recovery, current.recovery,
+        previous.recoveryIndex, current.recoveryIndex)
+    if #candidates == 0 then return end
+    local priority = { bodyType = 4, strength = 3, endurance = 2, recovery = 1 }
+    table.sort(candidates, function(a, b)
+        if a.magnitude ~= b.magnitude then return a.magnitude > b.magnitude end
+        return priority[a.dimension] > priority[b.dimension]
+    end)
+    local selected = candidates[1]
+    local changedMonth = state.time and (state.time.absoluteMonth or state.time.month) or 1
+    local existing = state.pendingBodyReaction
+    if existing and existing.changedMonth == changedMonth
+        and (existing.magnitude or 0) > selected.magnitude then return end
+    state.pendingBodyReaction = {
+        dimension = selected.dimension,
+        previousTitle = selected.previousTitle,
+        currentTitle = selected.currentTitle,
+        direction = selected.direction,
+        changedMonth = changedMonth,
+        eligibleMonth = changedMonth + 1,
+        magnitude = selected.magnitude,
+    }
+end
 
 local function BufferedIndex(score, previousIndex)
     local target = StrengthIndex(score)
@@ -157,7 +216,7 @@ function BodyImpressions.Refresh(state, force)
     local recoveryIndex = BufferedIndex(scores.recoveryScore, previous and previous.recoveryIndex)
     local bodyType = BodyTypeLabel(scores, Gender(state))
     local previousLabelScores = previous and (previous.labelScores or previous.scores)
-    if previous and bodyType ~= previous.bodyType
+    if previous and previousLabelScores and bodyType ~= previous.bodyType
         and math.abs(scores.muscleScore - previousLabelScores.muscleScore) < BUFFER
         and math.abs(scores.fatScore - previousLabelScores.fatScore) < BUFFER
         and math.abs(scores.bodySizeScore - (previousLabelScores.bodySizeScore or scores.bodySizeScore)) < BUFFER
@@ -168,7 +227,7 @@ function BodyImpressions.Refresh(state, force)
         and (previousLabelScores or scores)
         or scores
 
-    state.bodyImpressions = {
+    local refreshed = {
         monthKey = monthKey,
         scores = scores,
         labelScores = labelScores,
@@ -180,6 +239,8 @@ function BodyImpressions.Refresh(state, force)
         endurance = ENDURANCE_LABELS[enduranceIndex],
         recovery = RECOVERY_LABELS[recoveryIndex],
     }
+    RecordReaction(state, previous, refreshed, scores)
+    state.bodyImpressions = refreshed
     return state.bodyImpressions
 end
 

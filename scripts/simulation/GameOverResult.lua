@@ -6,6 +6,13 @@ local GameState = require("core.GameState")
 
 local GameOverResult = {}
 
+GameOverResult.DeathReason = {
+    HEALTH_ZERO_CONTINUE = "health_zero_continue_training",
+    STRESS_OVERLOAD = "stress_overload",
+    ENERGY_EXHAUSTED = "energy_zero",
+    SEVERE_INJURY = "serious_injury",
+}
+
 local VERDICTS = {
     health_zero_continue_training = {
         title = "你把自己练成了一次性耗材",
@@ -60,6 +67,19 @@ end
 local NPC_CONFIGS = NpcData.Npcs
 local NPC_ORDER = NpcData.Order
 
+local GLOBAL_DEATH_FALLBACKS = {
+    { id = "global_no_comment", text = "此人没有留下评价。", weight = 1 },
+    { id = "global_story_stopped", text = "你们的故事停在了这里。", weight = 1 },
+    { id = "global_too_late", text = "剩下的话，没有来得及说。", weight = 1 },
+}
+
+local DEATH_REASON_ALIASES = {
+    HEALTH_ZERO_CONTINUE = "health_zero_continue_training",
+    STRESS_OVERLOAD = "stress_overload",
+    ENERGY_EXHAUSTED = "energy_zero",
+    SEVERE_INJURY = "serious_injury",
+}
+
 local function CountTable(items)
     local count = 0
     for _ in pairs(items or {}) do count = count + 1 end
@@ -111,27 +131,77 @@ local function RelatedNpcs(state)
             or state.npcRelations and state.npcRelations[npcId]
         local interactions = NpcInteractionCount(state, npcId, relation)
         local relationship = relation and (relation.trust or relation.relationshipValue or 0) or 0
-        if NPC_CONFIGS[npcId] and NpcRelationshipService.IsRelevant(state, npcId) then
+        local retainedLostContact = npcId == "zhou_kai_dan" and relation
+            and relation.introCompleted == true and relation.isActive == false
+        if NPC_CONFIGS[npcId]
+            and (NpcRelationshipService.IsRelevant(state, npcId) or retainedLostContact) then
+            local result = relation and relation.relationshipResult
+            local relationshipRank = retainedLostContact and 0
+                or (result == "LOVER" and 6
+                or (result == "BEST_FRIEND" and 5
+                or (result == "SURVIVAL_PARTNER" and 4
+                or (relationship >= 55 and 3
+                or (relationship >= 30 and 2 or 1)))))
             table.insert(related, {
                 config = NPC_CONFIGS[npcId], relation = relation or {},
                 relationship = relationship, interactions = interactions,
-                special = relation and relation.relationshipResult and 1 or 0,
+                relationshipRank = relationshipRank,
                 recency = relation and relation.monthsSinceLastSeen or 999,
             })
         end
     end
     table.sort(related, function(a, b)
-        if a.special ~= b.special then return a.special > b.special end
+        if a.relationshipRank ~= b.relationshipRank then
+            return a.relationshipRank > b.relationshipRank
+        end
         if a.relationship ~= b.relationship then return a.relationship > b.relationship end
-        if a.interactions ~= b.interactions then return a.interactions > b.interactions end
-        return a.recency < b.recency
+        if a.recency ~= b.recency then return a.recency < b.recency end
+        return a.interactions > b.interactions
     end)
     while #related > 4 do table.remove(related) end
     return related
 end
 
+local function EndingRelationship(relationship, relation)
+    local result = relation and relation.relationshipResult
+    if result == "LOVER" then return "lover" end
+    if result == "BEST_FRIEND" then return "bestFriend" end
+    if relationship >= 55 then return "close" end
+    if relationship < 20 then return "low" end
+    return "normal"
+end
+
+local function CommentReason(item)
+    if item.reason then return DEATH_REASON_ALIASES[item.reason] or item.reason end
+    if item.endReasons then
+        for reason, enabled in pairs(item.endReasons) do
+            if enabled then return DEATH_REASON_ALIASES[reason] or reason end
+        end
+    end
+    return nil
+end
+
+local function CommentRelationship(item)
+    if item.relationship then return item.relationship end
+    if item.requiredRelationshipResult == "LOVER" then return "lover" end
+    if item.requiredRelationshipResult == "BEST_FRIEND" then return "bestFriend" end
+    return nil
+end
+
+local function HasFlags(relation, requiredFlags, excludedFlags)
+    local flags = relation and relation.revealedFlags or {}
+    for _, flag in ipairs(requiredFlags or {}) do
+        if flags[flag] ~= true then return false end
+    end
+    for _, flag in ipairs(excludedFlags or {}) do
+        if flags[flag] == true then return false end
+    end
+    return true
+end
+
 local function MatchesComment(item, context, relationship, relation)
-    if item.endReasons and not item.endReasons[context.endReason] then return false end
+    if type(item) ~= "table" or type(item.text) ~= "string"
+        or not item.text:match("%S") then return false end
     if item.minRelationship and relationship < item.minRelationship then return false end
     if item.maxRelationship and relationship > item.maxRelationship then return false end
     if item.requiredRelationshipResult
@@ -141,6 +211,7 @@ local function MatchesComment(item, context, relationship, relation)
     if item.requiredFlag
         and (not relation or not relation.revealedFlags
             or relation.revealedFlags[item.requiredFlag] ~= true) then return false end
+    if not HasFlags(relation, item.requiredFlags, item.excludedFlags) then return false end
     if item.minPlayerAge and context.playerAge < item.minPlayerAge then return false end
     if item.maxPlayerAge and context.playerAge > item.maxPlayerAge then return false end
     if item.minWorkoutCount and context.effectiveWorkoutCount < item.minWorkoutCount then return false end
@@ -150,6 +221,7 @@ local function MatchesComment(item, context, relationship, relation)
 end
 
 local function StableWeightedPick(items, salt)
+    if type(items) ~= "table" or #items == 0 then return nil end
     local total = 0
     for _, item in ipairs(items) do total = total + (item.weight or 1) end
     local hash = 0
@@ -163,29 +235,74 @@ local function StableWeightedPick(items, salt)
     return items[1]
 end
 
+local function CommentSpecificity(item)
+    local score = #(item.requiredFlags or {}) + #(item.excludedFlags or {})
+    if item.requiredFlag then score = score + 1 end
+    if item.requiredRelationshipResult then score = score + 1 end
+    if item.minRelationship then score = score + 1 end
+    if item.maxRelationship then score = score + 1 end
+    if item.minPlayerAge then score = score + 1 end
+    if item.maxPlayerAge then score = score + 1 end
+    if item.minWorkoutCount then score = score + 1 end
+    if item.hasAnomaly ~= nil then score = score + 1 end
+    if item.lastChoiceType then score = score + 1 end
+    return score
+end
+
+local function MostSpecific(items)
+    local result, highest = {}, -1
+    for _, item in ipairs(items or {}) do
+        local specificity = CommentSpecificity(item)
+        if specificity > highest then
+            result, highest = { item }, specificity
+        elseif specificity == highest then
+            table.insert(result, item)
+        end
+    end
+    return result
+end
+
+local function SelectNpcDeathComment(entry, context)
+    local relationship = EndingRelationship(entry.relationship, entry.relation)
+    local pools = { {}, {}, {}, {} }
+    for _, item in ipairs(entry.config.endingComments or {}) do
+        if MatchesComment(item, context, entry.relationship, entry.relation) then
+            local reason = CommentReason(item)
+            local itemRelationship = CommentRelationship(item)
+            if reason == context.endReason and itemRelationship == relationship then
+                table.insert(pools[1], item)
+            elseif reason == context.endReason and itemRelationship == nil then
+                table.insert(pools[2], item)
+            elseif reason == nil and itemRelationship == relationship then
+                table.insert(pools[3], item)
+            elseif reason == nil and itemRelationship == nil then
+                table.insert(pools[4], item)
+            end
+        end
+    end
+    local salt = entry.config.id .. ":" .. context.endReason .. ":"
+        .. relationship .. ":" .. context.effectiveWorkoutCount
+    for _, pool in ipairs(pools) do
+        local selected = StableWeightedPick(MostSpecific(pool), salt)
+        if selected then return selected end
+    end
+    return StableWeightedPick(GLOBAL_DEATH_FALLBACKS, salt)
+end
+
 local function BuildNpcComments(state, context, related)
     local result = {}
     local subject = SubjectFor(state)
     for _, entry in ipairs(related) do
         local profileFields = NpcProfileService.UnlockedFields(state, entry.config.id)
-        local matched = {}
-        for _, item in ipairs(entry.config.endingComments or {}) do
-            if MatchesComment(item, context, entry.relationship, entry.relation) then
-                table.insert(matched, item)
-            end
-        end
-        local selected = StableWeightedPick(
-            #matched > 0 and matched or entry.config.endingComments,
-            entry.config.id .. ":" .. context.endReason .. ":" .. context.effectiveWorkoutCount
-        )
+        local selected = SelectNpcDeathComment(entry, context)
         table.insert(result, {
             npcId = entry.config.id,
             npcName = entry.config.name,
             npcRoleLabel = profileFields.occupation or profileFields.trainingIdentity
                 or profileFields.publicIdentity or "健身房认识的人",
             avatar = entry.config.portrait or entry.config.avatarText,
-            comment = ReplaceSubject(selected.text, subject),
-            commentId = selected.id,
+            comment = ReplaceSubject(selected and selected.text or "此人没有留下评价。", subject),
+            commentId = selected and selected.id or "global_no_comment",
         })
     end
     return result
@@ -283,6 +400,7 @@ end
 
 function GameOverResult.Build(state, ledger, endReason)
     endReason = endReason or "health_zero_continue_training"
+    endReason = DEATH_REASON_ALIASES[endReason] or endReason
     local verdict = VERDICTS[endReason] or VERDICTS.health_zero_continue_training
     local _, effectiveWorkoutCount = TrainingTotals(state.history)
     local related = RelatedNpcs(state)
