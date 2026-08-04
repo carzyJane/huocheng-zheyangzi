@@ -105,8 +105,13 @@ function ResultCoachMark.Build(guide, callbacks)
     local root = UI.Panel {
         position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "auto", backgroundColor = { 0, 0, 0, 0 },
+        opacity = step == 2 and 0 or 1,
         children = { dimTop, dimLeft, dimRight, dimBottom, glow, outline, card },
     }
+
+    function root:ShowReady()
+        self:SetStyle({ opacity = 1 })
+    end
 
     function root:RefreshTarget(appRoot)
         local viewportW, viewportH = UI.GetWidth() or 390, UI.GetHeight() or 844

@@ -2563,21 +2563,27 @@ function AppView.Build(state, callbacks)
     end
     if resultCoachOverlay then
         appRoot._resultCoachLayoutPending = true
+        appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step == 2
+        appRoot._resultCoachLayoutStage = resultCoachGuide.step == 2 and "scroll" or "show"
+        appRoot._resultCoachTargetAttempts = 0
+        appRoot._resultCoachReadyAt = nil
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
-            if not guide or guide.step ~= 2 then return end
+            if not guide or guide.step ~= 2 then return true end
             local prefix = guide.kind == "NPC" and "tutorial-npc-card-"
                 or "tutorial-location-card-"
             local target = self:FindById(prefix .. tostring(guide.targetId or ""))
-            if not target then return end
+            if not target then return false end
             local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()
             local targetRect = target:GetAbsoluteLayoutForHitTest()
             local _, scrollY = mainScrollView:GetScroll()
             local desiredTop = scrollRect.y + 18
             mainScrollView:SetScroll(0, scrollY + targetRect.y - desiredTop)
+            return true
         end
         function appRoot:RefreshTutorialLayout()
             resultCoachOverlay:RefreshTarget(self)
+            resultCoachOverlay:ShowReady()
             resultCoachOverlay:PlayPulse()
         end
     end

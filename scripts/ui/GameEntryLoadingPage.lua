@@ -3,8 +3,11 @@ local Theme = require("ui.Theme")
 
 local GameEntryLoadingPage = {}
 
-GameEntryLoadingPage.MinimumDurationMs = 1500
-GameEntryLoadingPage.FinalDurationMs = 700
+-- The entry ritual intentionally covers the expensive first AppView build.
+-- 6.5s status phase + 0.9s closing line = about 7.4s minimum total.
+GameEntryLoadingPage.MinimumDurationMs = 6500
+GameEntryLoadingPage.FinalDurationMs = 900
+GameEntryLoadingPage.StatusIntervalMs = 1400
 
 GameEntryLoadingPage.StatusLines = {
     "骨骼连接正常",
@@ -150,7 +153,9 @@ function GameEntryLoadingPage.Build(options)
         glow:SetStyle({ opacity = fade * (0.22 + math.sin(elapsedMs / 340) * 0.08) })
         mainLabel:SetStyle({ opacity = fade })
         if self._finalShown then return end
-        local step = math.floor(math.max(0, elapsedMs - 520) / 560) + 1
+        local step = math.floor(
+            math.max(0, elapsedMs - 650) / GameEntryLoadingPage.StatusIntervalMs
+        ) + 1
         local index = ((step - 1) % #selectedLines) + 1
         if step > self._lastStatusIndex then
             self._lastStatusIndex = step

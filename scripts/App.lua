@@ -368,6 +368,9 @@ local function BeginEntryLoading(reason)
         contentReady = false,
         finalShownAt = nil,
         root = root,
+        mainPrepared = false,
+        mainRoot = nil,
+        compositeRoot = nil,
     }
     UI.SetRoot(root, true)
     return true
@@ -408,7 +411,22 @@ local function TickEntryLoading(now)
         entryLoading_ = nil
         mainViewProbeStartedAt_ = loading.startedAt
         fadeMainOnNextRender_ = false
-        Render()
+        if loading.root then
+            loading.root:SetVisible(false)
+            if loading.compositeRoot then
+                loading.compositeRoot:RemoveChild(loading.root)
+            end
+            loading.root:Destroy()
+            loading.root = nil
+        end
+        UI.Layout()
+        if loading.mainRoot and loading.mainRoot.RefreshTutorialLayout then
+            loading.mainRoot:RefreshTutorialLayout()
+            UI.Layout()
+            loading.mainRoot._tutorialViewportW = UI.GetWidth()
+            loading.mainRoot._tutorialViewportH = UI.GetHeight()
+        end
+        BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
         return true
     end
     return true
@@ -1274,10 +1292,34 @@ Render = function()
     local startedAt = NowMs()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
-    UI.SetRoot(root, true)
-    if state_ and state_.initialized then
-        BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
+    local displayRoot = root
+    local preparingBehindLoading = entryLoading_ ~= nil
+    if preparingBehindLoading then
+        entryLoading_.mainPrepared = true
+        entryLoading_.mainRoot = root
+        entryLoading_.root:SetStyle({
+            position = "absolute",
+            left = 0, right = 0, top = 0, bottom = 0,
+            width = "100%", height = "100%",
+            zIndex = 9999,
+            opacity = 1,
+        })
+        displayRoot = UI.Panel {
+            width = "100%",
+            height = "100%",
+            pointerEvents = "box-none",
+            children = { root, entryLoading_.root },
+        }
+        entryLoading_.compositeRoot = displayRoot
+        -- Keep the existing loading widget alive while moving it under the
+        -- composite root. It is destroyed only when the cover is removed.
+        UI.SetRoot(displayRoot, false)
     else
+        UI.SetRoot(displayRoot, true)
+    end
+    if state_ and state_.initialized and not preparingBehindLoading then
+        BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
+    elseif not preparingBehindLoading then
         BackgroundMusic.Stop()
     end
     -- The loading layer has already faded itself out. Keep the new root at a
@@ -1315,16 +1357,38 @@ function App.Update()
     local currentRoot = UI.GetRoot()
     if currentRoot and currentRoot._resultCoachLayoutPending
         and currentRoot.PrepareResultCoachLayout then
-        UI.Layout()
-        currentRoot:PrepareResultCoachLayout()
-        UI.Layout()
-        if currentRoot.RefreshTutorialLayout then
-            currentRoot:RefreshTutorialLayout()
+        local stage = currentRoot._resultCoachLayoutStage or "show"
+        if stage == "scroll" then
             UI.Layout()
+            local found = currentRoot:PrepareResultCoachLayout()
+            currentRoot._resultCoachTargetAttempts =
+                (currentRoot._resultCoachTargetAttempts or 0) + 1
+            if found then
+                -- SetScroll updates the scroll state immediately, but absolute
+                -- child coordinates settle during following render frames.
+                currentRoot._resultCoachLayoutStage = "wait_scroll"
+                currentRoot._resultCoachReadyAt = updateAt + 180
+            elseif currentRoot._resultCoachTargetAttempts >= 60 then
+                -- Roughly one second at 60fps: allow the documented page-level
+                -- fallback instead of leaving the guide invisible forever.
+                currentRoot._resultCoachLayoutStage = "show"
+            end
+        elseif stage == "wait_scroll" then
+            if updateAt >= (currentRoot._resultCoachReadyAt or updateAt) then
+                UI.Layout()
+                currentRoot._resultCoachLayoutStage = "show"
+            end
         end
-        currentRoot._resultCoachLayoutPending = false
-        currentRoot._tutorialViewportW = UI.GetWidth()
-        currentRoot._tutorialViewportH = UI.GetHeight()
+        if currentRoot._resultCoachLayoutStage == "show" then
+            UI.Layout()
+            if currentRoot.RefreshTutorialLayout then
+                currentRoot:RefreshTutorialLayout()
+                UI.Layout()
+            end
+            currentRoot._resultCoachLayoutPending = false
+            currentRoot._tutorialViewportW = UI.GetWidth()
+            currentRoot._tutorialViewportH = UI.GetHeight()
+        end
     end
     if currentRoot and currentRoot.RefreshTutorialLayout then
         local layoutW, layoutH = UI.GetWidth(), UI.GetHeight()
@@ -1387,11 +1451,13 @@ function App.Update()
                 NowMs() - startedAt
             ))
             MarkEntryLoadingReady()
+            if entryLoading_ and not entryLoading_.mainPrepared then Render() end
         end
     elseif entryLoading_ and mainAssetsReady_ then
         -- Continue/load-save paths already have their state. Resource readiness
         -- is the only remaining gate before the closing line can appear.
         MarkEntryLoadingReady()
+        if not entryLoading_.mainPrepared then Render() end
     end
     if TickEntryLoading(updateAt) then return end
 end
