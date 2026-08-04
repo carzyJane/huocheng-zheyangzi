@@ -5,7 +5,7 @@
     "id": "1427832885"
   },
   "entry": "main.lua",
-  "version": "1.0.16",
+  "version": "1.0.17",
   "taptap_publish": {
     "title": "活成这样子",
     "description": "信息量巨大，处处有细节，处处埋彩蛋！\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
@@ -29,22 +29,20 @@
     ],
     "promotional_image": "./game_material/PROMO_2026-08-04T10-28-48_01.jpg",
     "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png",
-    "cover_horizontal": "./game_material/cover_horizontal.png",
-    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
-    "cover_vertical": "./game_material/COVER_VERTICAL_2026-08-04T09-35-46_01.png",
-    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-04T09-35-46_01.png",
     "screenshot_urls": [
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_1.png",
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_2.png",
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
     ],
     "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/PROMO_2026-08-04T10-28-48_01.jpg",
-    "square_promotional_image": "./game_material/square_promotional.png",
-    "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
+    "cover_vertical": "./.project/game_material/COVER_VERTICAL_2026-08-04T10-31-00_01.png",
+    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-04T10-31-00_01.png",
+    "cover_horizontal": "./.project/game_material/COVER_HORIZONTAL_2026-08-04T10-31-00_01.png",
+    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_HORIZONTAL_2026-08-04T10-31-00_01.png"
   },
   "metadata": {
-    "updated_at": "2026-08-04T10:27:15.585Z",
-    "promo_dependent_hash": "873bf5145667dbfc79a3f1d849098047"
+    "updated_at": "2026-08-04T10:31:51.209Z",
+    "promo_dependent_hash": "4d257d1523dd8a541d1058be65a4fc4f"
   },
   "test_qrcode": {
     "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1785838899254.png",
