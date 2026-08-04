@@ -737,8 +737,31 @@ function StartPage.Build(options, callbacks)
     local newGameModal = BuildNewGameModal(callbacks)
     local loadSaveModal = BuildLoadSaveModal(options, callbacks)
     local musicPercent = math.floor(math.max(0, math.min(100, options.musicVolume or 65)) + 0.5)
+    local soundEnabled = options.soundEnabled ~= false
+    local soundValueLabel = Label(soundEnabled and "开" or "关", {
+        flexShrink = 0, fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+    })
     local settingsModal = BuildInfoModal("设置", {
-        { icon = "♪", label = "音效", value = "开" },
+        {
+            icon = "♪", label = "音效",
+            buildContent = function()
+                return {
+                    Label("♪", {
+                        width = 18, flexShrink = 0, fontSize = 10,
+                        fontColor = Theme.accentDark, textAlign = "center",
+                    }),
+                    Label("音效", { flexGrow = 1, minWidth = 0, fontSize = 10 }),
+                    soundValueLabel,
+                }
+            end,
+            onClick = function()
+                soundEnabled = not soundEnabled
+                soundValueLabel:SetText(soundEnabled and "开" or "关")
+                if callbacks.onSoundEnabledChange then
+                    callbacks.onSoundEnabledChange(soundEnabled)
+                end
+            end,
+        },
         {
             buildContent = function()
                 local valueLabel = Label(tostring(musicPercent) .. "%", {

@@ -68,13 +68,34 @@ end
 
 function InGameInfoModals.BuildSettings(options)
     options = options or {}
+    local soundEnabled = options.soundEnabled ~= false
+    local soundValueLabel = Label(soundEnabled and "开" or "关", {
+        flexShrink = 0, fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+    })
     local musicPercent = math.floor(math.max(0, math.min(100, options.musicVolume or 65)) + 0.5)
     local valueLabel = Label(tostring(musicPercent) .. "%", {
         width = 34, flexShrink = 0, fontSize = 9,
         fontColor = Theme.muted, textAlign = "right",
     })
     return BuildModal("设置", {
-        { icon = "♪", label = "音效", value = "开" },
+        {
+            icon = "♪", label = "音效",
+            children = {
+                Label("♪", {
+                    width = 18, flexShrink = 0, fontSize = 10,
+                    fontColor = Theme.accentDark, textAlign = "center",
+                }),
+                Label("音效", { flexGrow = 1, minWidth = 0, fontSize = 10 }),
+                soundValueLabel,
+            },
+            onClick = function()
+                soundEnabled = not soundEnabled
+                soundValueLabel:SetText(soundEnabled and "开" or "关")
+                if options.onSoundEnabledChange then
+                    options.onSoundEnabledChange(soundEnabled)
+                end
+            end,
+        },
         {
             children = {
                 Label("♫", {

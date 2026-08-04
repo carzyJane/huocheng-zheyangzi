@@ -27,6 +27,7 @@ local MainPageTutorial = require("ui.MainPageTutorial")
 local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
 local UserSettings = require("core.UserSettings")
 local BackgroundMusic = require("audio.BackgroundMusic")
+local ClickSound = require("audio.ClickSound")
 
 local App = {}
 
@@ -73,6 +74,7 @@ local tutorialHelpHintUntil_ = nil
 local MAIN_VIEW_ASSETS = {
     "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.ttf",
     "audio/sonican-sneaky-jazz-curious-loop-527153.mp3",
+    "audio/mixkit-modern-technology-select-3124.wav",
     "image/ui/header-city.png",
     "image/ui/frame-outer-96.png",
     "image/ui/start-page-cover.png",
@@ -713,6 +715,7 @@ Render = function()
             selectedActionId = hasSave and "CONTINUE_GAME" or "NEW_GAME",
             sceneLine = startPageSceneLine_ or StartPage.SceneLines[1],
             musicVolume = math.floor(UserSettings.GetMusicVolume(userSettings_) * 100 + 0.5),
+            soundEnabled = UserSettings.GetSoundEnabled(userSettings_),
             openLoadSave = openLoadSave,
         }, {
             -- 第一阶段只在没有旧存档时进入既有建档流程；已有存档的新槽位
@@ -738,6 +741,12 @@ Render = function()
                 UserSettings.SetMusicVolume(userSettings_, percent / 100)
                 UserSettings.Save(userSettings_)
                 BackgroundMusic.SetVolume(userSettings_.musicVolume)
+            end,
+            onSoundEnabledChange = function(enabled)
+                UserSettings.SetSoundEnabled(userSettings_, enabled)
+                UserSettings.Save(userSettings_)
+                ClickSound.SetEnabled(enabled)
+                if enabled then ClickSound.Play() end
             end,
         }), true)
         return
@@ -847,6 +856,15 @@ Render = function()
         end,
         getMusicVolumePercent = function()
             return math.floor(UserSettings.GetMusicVolume(userSettings_) * 100 + 0.5)
+        end,
+        getSoundEnabled = function()
+            return UserSettings.GetSoundEnabled(userSettings_)
+        end,
+        onSoundEnabledChange = function(enabled)
+            UserSettings.SetSoundEnabled(userSettings_, enabled)
+            UserSettings.Save(userSettings_)
+            ClickSound.SetEnabled(enabled)
+            if enabled then ClickSound.Play() end
         end,
         onMusicVolumeChange = function(percent)
             UserSettings.SetMusicVolume(userSettings_, percent / 100)
@@ -1594,6 +1612,7 @@ end
 function App.Start()
     BackgroundMusic.Stop()
     userSettings_ = UserSettings.Load()
+    ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
     lastUpdateAt_ = NowMs()
     showStartPage_ = true
@@ -1686,6 +1705,7 @@ end
 
 function App.Stop()
     BackgroundMusic.Stop()
+    ClickSound.Stop()
     Save()
     state_ = nil
     pendingNewGame_ = nil

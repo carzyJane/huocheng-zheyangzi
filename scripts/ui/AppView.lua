@@ -2309,7 +2309,10 @@ function AppView.Build(state, callbacks)
             settingsModal = InGameInfoModals.BuildSettings({
                 musicVolume = callbacks.getMusicVolumePercent
                     and callbacks.getMusicVolumePercent() or 65,
+                soundEnabled = callbacks.getSoundEnabled
+                    and callbacks.getSoundEnabled() ~= false,
                 onMusicVolumeChange = callbacks.onMusicVolumeChange,
+                onSoundEnabledChange = callbacks.onSoundEnabledChange,
                 onReturnToTitle = callbacks.onReturnToTitle,
             })
             lazyOverlayHost:AddChild(settingsModal)
