@@ -9,7 +9,7 @@ local STEPS = {
     {
         targetId = "tutorial-main-scene",
         title = "颅内剧场",
-        body = "点点器械、窗外和人物，会看到观察、内心话或藏起来的小彩蛋。\n\n画面中的人物只是你的身体代理，不代表你的真实长相。",
+        body = "点击器械、窗外和人物，会看到观察、内心话或藏起来的小彩蛋。\n\n画面中的人物只是你的身体代理，不代表你的真实长相。",
     },
     {
         targetId = "tutorial-response-event",
@@ -56,35 +56,16 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function Marker()
+local function HotspotPulse()
     return UI.Panel {
         position = "absolute",
         left = 0, top = 0,
-        width = 40, height = 40,
+        width = 1, height = 1,
         pointerEvents = "none",
-        justifyContent = "center",
-        alignItems = "center",
         borderWidth = 2,
         borderColor = Theme.accent,
-        borderRadius = 999,
-        backgroundColor = { 219, 146, 27, 22 },
-        children = {
-            UI.Panel {
-                width = 20, height = 20,
-                justifyContent = "center",
-                alignItems = "center",
-                borderWidth = 2,
-                borderColor = Theme.accent,
-                borderRadius = 999,
-                children = {
-                    UI.Panel {
-                        width = 7, height = 7,
-                        backgroundColor = Theme.accent,
-                        borderRadius = 999,
-                    },
-                },
-            },
-        },
+        borderRadius = 3,
+        backgroundColor = { 244, 203, 116, 18 },
     }
 end
 
@@ -120,22 +101,22 @@ function MainPageTutorial.Build(state, callbacks)
 
     local markers = {}
     if stepIndex == 1 then
-        markers = { Marker(), Marker(), Marker() }
+        markers = { HotspotPulse(), HotspotPulse(), HotspotPulse() }
     end
 
     local actionRow = UI.Panel {
         width = "100%",
-        height = 44,
+        height = 36,
         flexDirection = "row",
         alignItems = "center",
         justifyContent = "space-between",
-        gap = 16,
+        gap = 10,
         children = {
             UI.Button {
                 text = "跳过",
                 flexGrow = 1,
-                height = 42,
-                fontSize = 12,
+                height = 36,
+                fontSize = 11,
                 backgroundColor = Theme.surface,
                 hoverBackgroundColor = Theme.surfaceRaised,
                 pressedBackgroundColor = Theme.surfaceMuted,
@@ -150,8 +131,8 @@ function MainPageTutorial.Build(state, callbacks)
             UI.Button {
                 text = stepIndex == #STEPS and "开始活着" or "下一步　 →",
                 flexGrow = 1,
-                height = 42,
-                fontSize = 12,
+                height = 36,
+                fontSize = 11,
                 backgroundColor = Theme.header,
                 hoverBackgroundColor = Theme.headerSecondary,
                 pressedBackgroundColor = Theme.lineStrong,
@@ -168,47 +149,43 @@ function MainPageTutorial.Build(state, callbacks)
 
     local guideCard = UI.Panel {
         position = "absolute",
-        left = 20, top = 420,
-        width = 350,
-        paddingHorizontal = 22,
-        paddingTop = 20,
-        paddingBottom = 18,
-        gap = 15,
+        left = 16, top = 420,
+        width = 358,
+        paddingHorizontal = 14,
+        paddingTop = 13,
+        paddingBottom = 12,
+        gap = 10,
         backgroundColor = Theme.surface,
-        borderWidth = 2,
+        borderWidth = 1,
         borderColor = Theme.lineStrong,
         borderRadius = 2,
         children = {
             UI.Panel {
                 width = "100%",
-                paddingBottom = 11,
+                paddingBottom = 7,
                 flexDirection = "row",
                 alignItems = "center",
-                gap = 12,
+                gap = 8,
                 borderBottomWidth = 1,
                 borderBottomColor = Theme.accent,
                 children = {
                     Label(tostring(stepIndex) .. " / " .. tostring(#STEPS), {
-                        fontSize = 15,
+                        fontSize = 13,
                         fontWeight = "bold",
                         fontColor = Theme.accentDark,
                     }),
                     Label(step.title, {
                         flexGrow = 1,
-                        fontSize = 17,
+                        fontSize = 14,
                         fontWeight = "bold",
                         fontColor = Theme.text,
-                    }),
-                    Label("✦", {
-                        fontSize = 18,
-                        fontColor = Theme.accentDark,
                     }),
                 },
             },
             Label(step.body, {
                 width = "100%",
-                fontSize = 11,
-                lineHeight = 1.55,
+                fontSize = 10,
+                lineHeight = 1.45,
                 fontColor = Theme.text,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
@@ -254,18 +231,18 @@ function MainPageTutorial.Build(state, callbacks)
         dimRight:SetStyle({ left = x + w, top = y, width = math.max(0, viewportW - x - w), height = h })
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
 
-        local cardWidth = math.min(360, viewportW - 30)
-        local cardHeight = stepIndex <= 2 and 214 or 184
+        local cardWidth = math.max(240, viewportW - 32)
+        local cardHeight = stepIndex <= 2 and 164 or 142
         local cardTop
-        if stepIndex >= 3 then
-            cardTop = math.max(28, y - cardHeight - 14)
+        local belowTop = y + h + 12
+        if belowTop + cardHeight <= viewportH - 12 then
+            cardTop = belowTop
         else
-            cardTop = math.max(y + h + 18, viewportH * 0.47)
-            cardTop = math.min(cardTop, viewportH - cardHeight - 72)
+            cardTop = math.max(12, y - cardHeight - 12)
         end
         guideCard:SetStyle({
-            left = (viewportW - cardWidth) / 2,
-            top = math.max(24, cardTop),
+            left = 16,
+            top = cardTop,
             width = cardWidth,
         })
 
@@ -279,9 +256,12 @@ function MainPageTutorial.Build(state, callbacks)
                 local hotspot = appRoot and appRoot:FindById(hotspotId) or nil
                 local hotspotRect = hotspot and hotspot:GetAbsoluteLayoutForHitTest() or nil
                 if hotspotRect then
+                    local pulsePadding = 3
                     markers[index]:SetStyle({
-                        left = hotspotRect.x + hotspotRect.w * 0.5 - 20,
-                        top = hotspotRect.y + hotspotRect.h * 0.5 - 20,
+                        left = hotspotRect.x - pulsePadding,
+                        top = hotspotRect.y - pulsePadding,
+                        width = hotspotRect.w + pulsePadding * 2,
+                        height = hotspotRect.h + pulsePadding * 2,
                     })
                 end
             end
@@ -289,33 +269,22 @@ function MainPageTutorial.Build(state, callbacks)
     end
 
     function root:PlayPulse()
-        targetOutline:Animate({
-            keyframes = { [0] = { opacity = 0.70 }, [1] = { opacity = 1 } },
-            duration = 1.8,
-            easing = "easeInOut",
-            loop = true,
-            direction = "alternate",
-        })
         if stepIndex == 1 then
-            local phases = {
-                { start = 0.00, finish = 0.28 },
-                { start = 0.34, finish = 0.62 },
-                { start = 0.68, finish = 0.96 },
-            }
             for index, marker in ipairs(markers) do
-                local phase = phases[index]
                 marker:Animate({
                     keyframes = {
-                        [0] = { opacity = 0.25, scale = 0.90 },
-                        [phase.start] = { opacity = 0.25, scale = 0.90 },
-                        [math.min(1, phase.start + 0.05)] = { opacity = 1, scale = 1.08 },
-                        [phase.finish] = { opacity = 1, scale = 1.08 },
-                        [math.min(1, phase.finish + 0.04)] = { opacity = 0.25, scale = 0.90 },
-                        [1] = { opacity = 0.25, scale = 0.90 },
+                        [0.00] = { opacity = 0.20, scale = 1.00 },
+                        [0.16] = { opacity = 1.00, scale = 1.03 },
+                        [0.33] = { opacity = 0.20, scale = 1.00 },
+                        [0.49] = { opacity = 1.00, scale = 1.03 },
+                        [0.66] = { opacity = 0.20, scale = 1.00 },
+                        [0.82] = { opacity = 1.00, scale = 1.03 },
+                        [1.00] = { opacity = 0.35, scale = 1.00 },
                     },
-                    duration = 4.8,
+                    duration = 1.65,
+                    delay = (index - 1) * 0.12,
                     easing = "easeInOut",
-                    loop = true,
+                    loop = false,
                 })
             end
         end

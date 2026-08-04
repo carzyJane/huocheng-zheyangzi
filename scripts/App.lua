@@ -1025,7 +1025,16 @@ Render = function()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
-    if root.RefreshTutorialLayout then root:RefreshTutorialLayout() end
+    -- Coach marks depend on final Yoga coordinates. SetRoot only marks layout
+    -- dirty, so measure after an explicit layout pass, then lay out the
+    -- repositioned overlay once more.
+    UI.Layout()
+    if root.RefreshTutorialLayout then
+        root:RefreshTutorialLayout()
+        UI.Layout()
+        root._tutorialViewportW = UI.GetWidth()
+        root._tutorialViewportH = UI.GetHeight()
+    end
     local totalMs = NowMs() - startedAt
     if totalMs >= 8 then
         print(string.format(
@@ -1041,6 +1050,18 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    local currentRoot = UI.GetRoot()
+    if currentRoot and currentRoot.RefreshTutorialLayout then
+        local layoutW, layoutH = UI.GetWidth(), UI.GetHeight()
+        if currentRoot._tutorialViewportW ~= layoutW
+            or currentRoot._tutorialViewportH ~= layoutH then
+            UI.Layout()
+            currentRoot:RefreshTutorialLayout()
+            UI.Layout()
+            currentRoot._tutorialViewportW = layoutW
+            currentRoot._tutorialViewportH = layoutH
+        end
+    end
     if pendingInitialRender_ then
         if mainAssetsReady_ then
             pendingInitialRender_ = false
