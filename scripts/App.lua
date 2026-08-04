@@ -25,6 +25,8 @@ local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
 local MainPageTutorial = require("ui.MainPageTutorial")
 local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
+local UserSettings = require("core.UserSettings")
+local BackgroundMusic = require("audio.BackgroundMusic")
 
 local App = {}
 
@@ -57,12 +59,14 @@ local startPageSceneLine_ = nil
 ---@type integer|nil
 local startPageSaveUpdatedAt_ = nil
 local Render = nil
+local userSettings_ = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
 -- Start fetching the first-screen resources while the profile form is open.
 local MAIN_VIEW_ASSETS = {
     "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.ttf",
+    "audio/sonican-sneaky-jazz-curious-loop-527153.mp3",
     "image/ui/header-city.png",
     "image/ui/frame-outer-96.png",
     "image/ui/start-page-cover.png",
@@ -345,6 +349,9 @@ local function BuildEnteringView()
 end
 
 local function BeginEntryLoading(reason)
+    -- A pointer release or a delayed callback must never start a second entry
+    -- sequence while the current loading page is still being consumed.
+    if entryLoading_ then return end
     local characterAsset = nil
     if state_ and state_.initialized and state_.currentLedger then
         characterAsset = MonthlyScene.Resolve(state_).assets.character
@@ -390,10 +397,13 @@ local function TickEntryLoading(now)
     end
     if loading.finalShownAt
         and now - loading.finalShownAt >= GameEntryLoadingPage.FinalDurationMs then
+        -- Clear the state before replacing the root. Render/layout callbacks may
+        -- run synchronously, so they must observe that loading is already over.
         entryLoading_ = nil
         mainViewProbeStartedAt_ = loading.startedAt
-        fadeMainOnNextRender_ = true
+        fadeMainOnNextRender_ = false
         Render()
+        return true
     end
     return true
 end
@@ -634,6 +644,7 @@ Render = function()
             continueSummary = continueSummary,
             selectedActionId = hasSave and "CONTINUE_GAME" or "NEW_GAME",
             sceneLine = startPageSceneLine_ or StartPage.SceneLines[1],
+            musicVolume = math.floor(UserSettings.GetMusicVolume(userSettings_) * 100 + 0.5),
         }, {
             -- 第一阶段只在没有旧存档时进入既有建档流程；已有存档的新槽位
             -- 将在多存档系统接入后启用，避免当前单文件存档被静默覆盖。
@@ -653,6 +664,11 @@ Render = function()
                 Save()
                 Render()
             end or nil,
+            onMusicVolumeChange = function(percent)
+                UserSettings.SetMusicVolume(userSettings_, percent / 100)
+                UserSettings.Save(userSettings_)
+                BackgroundMusic.SetVolume(userSettings_.musicVolume)
+            end,
         }), true)
         return
     end
@@ -1253,18 +1269,12 @@ Render = function()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
-    if fadeMainOnNextRender_ then
-        fadeMainOnNextRender_ = false
-        root:SetStyle({ opacity = 0 })
-        root:Animate({
-            duration = 0.28,
-            easing = "easeOut",
-            keyframes = {
-                [0] = { opacity = 0 },
-                [1] = { opacity = 1 },
-            },
-        })
-    end
+    BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
+    -- The loading layer has already faded itself out. Keep the new root at a
+    -- deterministic opacity: animating the root here races with coach-mark
+    -- pulse animations created during this same render/layout pass.
+    fadeMainOnNextRender_ = false
+    root:SetStyle({ opacity = 1 })
     -- Coach marks depend on final Yoga coordinates. SetRoot only marks layout
     -- dirty, so measure after an explicit layout pass, then lay out the
     -- repositioned overlay once more.
@@ -1377,6 +1387,8 @@ function App.Update()
 end
 
 function App.Start()
+    BackgroundMusic.Stop()
+    userSettings_ = UserSettings.Load()
     lastUpdateAt_ = NowMs()
     showStartPage_ = true
     startPageSceneLine_ = StartPage.PickSceneLine()
@@ -1466,6 +1478,7 @@ function App.Start()
 end
 
 function App.Stop()
+    BackgroundMusic.Stop()
     Save()
     state_ = nil
     pendingNewGame_ = nil

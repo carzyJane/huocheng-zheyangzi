@@ -171,21 +171,11 @@ end
 local function BuildInfoModal(title, rows)
     local children = {}
     for _, row in ipairs(rows) do
-        table.insert(children, UI.Panel {
-            width = "100%",
-            minHeight = 38,
-            paddingHorizontal = 10,
-            paddingVertical = 8,
-            flexDirection = "row",
-            alignItems = "center",
-            gap = 8,
-            backgroundColor = Theme.surface,
-            borderWidth = 1,
-            borderColor = Theme.line,
-            borderRadius = 0,
-            cursor = row.onClick and "pointer" or "default",
-            onClick = row.onClick,
-            children = {
+        local rowChildren
+        if row.buildContent then
+            rowChildren = row.buildContent()
+        else
+            rowChildren = {
                 Label(row.icon or "◇", {
                     width = 18,
                     flexShrink = 0,
@@ -206,7 +196,23 @@ local function BuildInfoModal(title, rows)
                     fontColor = Theme.muted,
                     textAlign = "right",
                 }) or nil,
-            },
+            }
+        end
+        table.insert(children, UI.Panel {
+            width = "100%",
+            minHeight = 38,
+            paddingHorizontal = 10,
+            paddingVertical = 8,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
+            backgroundColor = Theme.surface,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 0,
+            cursor = row.onClick and "pointer" or "default",
+            onClick = row.onClick,
+            children = rowChildren,
         })
     end
 
@@ -733,9 +739,49 @@ function StartPage.Build(options, callbacks)
         or (options.hasSaves and "CONTINUE_GAME" or "NEW_GAME")
     local newGameModal = BuildNewGameModal(callbacks)
     local loadSaveModal = BuildLoadSaveModal(options, callbacks)
+    local musicPercent = math.floor(math.max(0, math.min(100, options.musicVolume or 65)) + 0.5)
     local settingsModal = BuildInfoModal("设置", {
         { icon = "♪", label = "音效", value = "开" },
-        { icon = "♫", label = "背景音乐音量", value = "80%" },
+        {
+            buildContent = function()
+                local valueLabel = Label(tostring(musicPercent) .. "%", {
+                    width = 34,
+                    flexShrink = 0,
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                    textAlign = "right",
+                })
+                return {
+                    Label("♫", {
+                        width = 18, flexShrink = 0, fontSize = 10,
+                        fontColor = Theme.accentDark, textAlign = "center",
+                    }),
+                    UI.Panel {
+                        flexGrow = 1,
+                        minWidth = 0,
+                        gap = 7,
+                        children = {
+                            Label("背景音乐音量", { width = "100%", fontSize = 10 }),
+                            UI.Slider {
+                                width = "100%",
+                                value = musicPercent,
+                                min = 0,
+                                max = 100,
+                                step = 1,
+                                onChange = function(_, value)
+                                    musicPercent = math.floor(value + 0.5)
+                                    valueLabel:SetText(tostring(musicPercent) .. "%")
+                                    if callbacks.onMusicVolumeChange then
+                                        callbacks.onMusicVolumeChange(musicPercent)
+                                    end
+                                end,
+                            },
+                        },
+                    },
+                    valueLabel,
+                }
+            end,
+        },
         { icon = "字", label = "字体大小", value = "标准" },
         { icon = "◇", label = "动画", value = "开" },
         { icon = "↓", label = "存档导入", value = "待接入" },
