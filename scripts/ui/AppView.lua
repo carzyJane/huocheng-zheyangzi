@@ -460,7 +460,17 @@ local function EventSourceForDisplay(event)
     return "random"
 end
 
-local function EventTypeTag(icon, text, color)
+local function EventTypeTag(icon, text, color, iconPath)
+    if not iconPath and text == "身体事件" then iconPath = PixelIcon.Paths.bodyEvent end
+    if not iconPath and text == "生活事件" then iconPath = PixelIcon.Paths.lifeEvent end
+    local iconWidget = iconPath and PixelIcon.Build(iconPath, 13) or Label(icon, {
+        width = 13,
+        height = 14,
+        textAlign = "center",
+        verticalAlign = "middle",
+        fontSize = 9,
+        fontColor = color,
+    })
     return UI.Panel {
         minHeight = 22,
         flexShrink = 0,
@@ -474,12 +484,7 @@ local function EventTypeTag(icon, text, color)
         borderRadius = 0,
         backgroundColor = { 0, 0, 0, 0 },
         children = {
-            Label(icon, {
-                height = 14,
-                verticalAlign = "middle",
-                fontSize = 9,
-                fontColor = color,
-            }),
+            iconWidget,
             Label(text, {
                 height = 14,
                 verticalAlign = "middle",
@@ -1039,7 +1044,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     height = 16,
                     alignSelf = "center",
                     verticalAlign = "middle",
-                    translateY = 1,
+                    translateY = 0,
                     fontSize = 9,
                     fontColor = Theme.accentDark,
                     whiteSpace = "normal",
@@ -2705,14 +2710,16 @@ function AppView.Build(state, callbacks)
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
             if not guide or guide.step ~= 2 then return true end
-            local prefix = guide.kind == "NPC" and "tutorial-npc-card-"
-                or "tutorial-location-card-"
-            local target = self:FindById(prefix .. tostring(guide.targetId or ""))
+            local targetId = guide.kind == "NPC"
+                and ("tutorial-npc-card-" .. tostring(guide.targetId or ""))
+                or "tutorial-special-locations-section"
+            local target = self:FindById(targetId)
             if not target then return false end
             local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()
             local targetRect = target:GetAbsoluteLayoutForHitTest()
             local _, scrollY = mainScrollView:GetScroll()
-            local desiredTop = scrollRect.y + 18
+            local desiredTop = guide.kind == "LOCATION"
+                and (scrollRect.y + 188) or (scrollRect.y + 18)
             mainScrollView:SetScroll(0, scrollY + targetRect.y - desiredTop)
             return true
         end

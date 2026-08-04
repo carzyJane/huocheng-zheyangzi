@@ -285,6 +285,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
         end,
     }
     return UI.Panel {
+        id = "tutorial-special-locations-section",
         width = "100%",
         gap = 8,
         children = { header, specialContent },

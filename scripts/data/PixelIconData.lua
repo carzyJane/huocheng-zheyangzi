@@ -4,6 +4,8 @@ local GENERATED = ROOT .. "generated/"
 
 return {
     healthScene = STREAMLINE .. "Health-Monitor-Heart-Beat--Streamline-Pixel.png",
+    bodyEvent = STREAMLINE .. "Health-Monitor-Heart-Beat--Streamline-Pixel.png",
+    lifeEvent = STREAMLINE .. "Interface-Essential-Home-2--Streamline-Pixel.png",
     hospital = STREAMLINE .. "Health-Drug-Medicine-Bag-Aid-1--Streamline-Pixel.png",
     massage = STREAMLINE .. "Hand-Like--Streamline-Pixel.png",
     streetStall = STREAMLINE .. "Food-Drink-Pizza--Streamline-Pixel.png",

@@ -15,7 +15,7 @@ local COPY = {
     },
     LOCATION = {
         navTargetId = "tutorial-nav-locations",
-        pageTargetPrefix = "tutorial-location-card-",
+        pageTargetId = "tutorial-special-locations-section",
         fallbackTargetId = "tutorial-page-content",
         firstTitle = "已解锁场地",
         firstBody = "你刚刚解锁了一个新的特殊场地。\n\n在【地点】页面，可以查看你能去的地方，以及每个场地里可能遇见的人和事件。",
@@ -38,6 +38,7 @@ function ResultCoachMark.Build(guide, callbacks)
     if not copy then return nil end
     local step = math.max(1, math.min(tonumber(guide.step) or 1, 2))
     local targetId = step == 1 and copy.navTargetId
+        or copy.pageTargetId
         or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
 
     local dimColor = { 5, 18, 16, 174 }
@@ -145,8 +146,10 @@ function ResultCoachMark.Build(guide, callbacks)
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
         local cardWidth, cardHeight = math.max(240, viewportW - 32), 164
         local below = y + h + 12
-        local cardTop = below + cardHeight <= viewportH - 12
-            and below or math.max(12, y - cardHeight - 12)
+        local forceAbove = step == 2 and guide.kind == "LOCATION"
+        local cardTop = forceAbove and math.max(12, y - cardHeight - 12)
+            or (below + cardHeight <= viewportH - 12
+                and below or math.max(12, y - cardHeight - 12))
         card:SetStyle({ left = 16, top = cardTop, width = cardWidth })
     end
 
