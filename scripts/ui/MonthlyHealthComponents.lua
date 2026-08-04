@@ -86,7 +86,11 @@ local function StatusTag(text, handled)
 end
 
 function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
-    return UI.Panel {
+    local remainingLabel = Label(string.format("可处理 %02d 次", remainingActions), {
+        fontSize = 10,
+        fontColor = Theme.accent,
+    })
+    local root = UI.Panel {
         width = "100%",
         gap = 8,
         children = {
@@ -128,10 +132,7 @@ function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
                         borderColor = Theme.accent,
                         borderRadius = 2,
                         children = {
-                            Label(string.format("可处理 %02d 次", remainingActions), {
-                                fontSize = 10,
-                                fontColor = Theme.accent,
-                            }),
+                            remainingLabel,
                         },
                     },
                 },
@@ -143,6 +144,7 @@ function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
             }),
         },
     }
+    return root, remainingLabel
 end
 
 function MonthlyHealthComponents.HealthSceneCard(props)

@@ -873,7 +873,7 @@ Render = function()
         end,
         onSkipMainPageTutorial = function()
             SetMainPageTutorial("completed", MainPageTutorial.StepCount())
-            tutorialHelpHintUntil_ = NowMs() + 5000
+            tutorialHelpHintUntil_ = nil
             Save()
             Render()
         end,

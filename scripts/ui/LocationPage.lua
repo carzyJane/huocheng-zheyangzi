@@ -52,6 +52,7 @@ function LocationPage.Build(state, callbacks)
     local trainingCloseButton = nil
     local eventFooter = nil
     local trainingFooter = nil
+    local remainingActionsLabel = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
@@ -126,6 +127,7 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
             return
         end
+        if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
         eventModal:SetFooter(nil)
         local function AddChoiceButton(choice, onResolve)
             local blockedReason = choice.relationshipRoute == "lover"
@@ -274,6 +276,7 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
             return
         end
+        if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
         trainingModal:SetFooter(nil)
         trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
@@ -450,7 +453,11 @@ function LocationPage.Build(state, callbacks)
             trainingModal:SetTitle("特殊地点｜" .. location.title .. " · 已处理")
             if trainingFooter then trainingModal:SetFooter(trainingFooter) end
         end
-        if ledger.healthLocationHandledId or monthClosed then
+        local pendingHere = ledger.pendingLocationEntry
+            and ledger.pendingLocationEntry.isTrainingLocation == true
+            and ledger.pendingLocationEntry.locationId == location.id
+            and ledger.healthLocationHandledId == "TRAINING:" .. location.id
+        if (ledger.healthLocationHandledId and not pendingHere) or monthClosed then
             trainingContent:AddChild(Label("本月已经进行过一次现场活动。", {
                 fontSize = 13,
                 whiteSpace = "normal",
@@ -460,6 +467,7 @@ function LocationPage.Build(state, callbacks)
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
+            if trainingFooter then trainingModal:SetFooter(trainingFooter) end
         elseif location.handled and location.result then
             ShowTrainingResult(location.result)
             trainingContent:AddChild(Label("你可以看看，但身体拒绝再次提交工单。", {
@@ -682,8 +690,11 @@ function LocationPage.Build(state, callbacks)
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
     local remainingActions = (ledger.healthLocationHandledId or monthClosed) and 0 or 1
+    local monthlyHealthHeader
+    monthlyHealthHeader, remainingActionsLabel =
+        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
     local sectionChildren = {
-        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions),
+        monthlyHealthHeader,
         MonthlyHealthComponents.HealthSceneSection {
             scenes = healthScenes,
             onOpenNpc = OpenNpcFromLocation,

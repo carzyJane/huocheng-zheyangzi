@@ -1034,9 +1034,10 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 Label(table.concat(displayOrigin.labels, " · "), {
                     flexGrow = 1,
                     minWidth = 0,
-                    minHeight = 16,
+                    height = 16,
                     alignSelf = "center",
                     verticalAlign = "middle",
+                    translateY = 1,
                     fontSize = 9,
                     fontColor = Theme.accentDark,
                     whiteSpace = "normal",
@@ -2498,6 +2499,7 @@ function AppView.Build(state, callbacks)
 
     local overlayChildren = {}
     local autoEventNoticeHost = nil
+    local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
         and callbacks.getAutoEventNotice() or nil
     if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE" and autoEventNotice then
@@ -2506,8 +2508,10 @@ function AppView.Build(state, callbacks)
             onPause = callbacks.onPauseAutoEventNotice,
             onResume = callbacks.onResumeAutoEventNotice,
         })
+        noticeWidget.id = "tutorial-monthly-notice"
+        autoEventNoticeWidget = noticeWidget
         autoEventNoticeHost = UI.Panel {
-            id = "tutorial-monthly-notice",
+            id = "monthly-notice-host",
             position = "absolute",
             left = 20,
             right = 96,
@@ -2664,7 +2668,9 @@ function AppView.Build(state, callbacks)
         if not scene then return end
         local rootRect = root:GetAbsoluteLayoutForHitTest()
         local sceneRect = scene:GetAbsoluteLayoutForHitTest()
-        local noticeRect = autoEventNoticeHost:GetAbsoluteLayoutForHitTest()
+        local noticeRect = autoEventNoticeWidget
+            and autoEventNoticeWidget:GetAbsoluteLayoutForHitTest()
+            or autoEventNoticeHost:GetAbsoluteLayoutForHitTest()
         local noticeHeight = noticeRect.h or 0
         if noticeHeight <= 0 then noticeHeight = 56 end
         autoEventNoticeHost:SetStyle({
