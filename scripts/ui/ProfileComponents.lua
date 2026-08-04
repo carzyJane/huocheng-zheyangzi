@@ -314,7 +314,7 @@ function ProfileComponents.BodyImpressionSection(items, onSelect, hintLabel)
         })
     end
     table.insert(rows, hintLabel)
-    return ProfileComponents.ModuleCard("身体印象", "点击查看解释", rows, { gap = 0 })
+    return ProfileComponents.ModuleCard("身体评价", "点击查看解释", rows, { gap = 0 })
 end
 
 return ProfileComponents

@@ -1,0 +1,118 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local ProfileComponents = require("ui.ProfileComponents")
+local PixelIcon = require("ui.PixelIcon")
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+
+local ProfileEffectsSection = {}
+
+local function Label(text, props)
+    props = props or {}
+    props.text = text
+    props.fontColor = props.fontColor or Theme.text
+    props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
+    return UI.Label(props)
+end
+
+local function FormatMultiplier(label, value)
+    if not value or value == 1 then return nil end
+    return string.format("%s ×%.2g", label, value)
+end
+
+local function BuffEffectText(buff)
+    local effects = {
+        FormatMultiplier("训练成长", buff.trainingGrowthModifier),
+        FormatMultiplier("力量成长", buff.strengthGrowthMultiplier),
+        FormatMultiplier("肌肉成长", buff.muscleGrowthMultiplier),
+        FormatMultiplier("减脂效率", buff.fatLossMultiplier),
+        FormatMultiplier("训练精力消耗", buff.trainingEnergyCostMultiplier),
+    }
+    if buff.preventDietFatGain then table.insert(effects, "饮食不再增加脂肪") end
+    local visible = {}
+    for _, effect in ipairs(effects) do
+        if effect then table.insert(visible, effect) end
+    end
+    return #visible > 0 and table.concat(visible, "｜") or "效果正在运行，系统未提供进一步说明。"
+end
+
+local BUFF_SOURCE_LABELS = {
+    ["kunkun event"] = "昆坤共同事件",
+    store = "身体自救商店",
+    unknown = "来源未归档",
+}
+
+local function BuffSourceText(source)
+    return BUFF_SOURCE_LABELS[source] or tostring(source or BUFF_SOURCE_LABELS.unknown)
+end
+
+local function EffectRow(icon, kind, name, meta, description, accentColor)
+    return UI.Panel {
+        width = "100%",
+        paddingLeft = 9,
+        paddingVertical = 8,
+        gap = 4,
+        borderLeftWidth = 2,
+        borderLeftColor = accentColor,
+        backgroundColor = Theme.backgroundSecondary,
+        children = {
+            UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 7,
+                children = {
+                    PixelIcon.Build(icon, 15),
+                    Label(kind, { fontSize = 8, fontColor = Theme.muted }),
+                    Label(name, {
+                        flexGrow = 1, minWidth = 0, fontSize = 12, fontWeight = "bold",
+                        whiteSpace = "normal", wordBreak = "break-word",
+                    }),
+                    meta and Label(meta, {
+                        fontSize = 8, fontColor = accentColor, textAlign = "right",
+                    }) or nil,
+                },
+            },
+            Label(description, {
+                width = "100%", fontSize = 9, fontColor = Theme.muted,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }),
+        },
+    }
+end
+
+function ProfileEffectsSection.Build(state)
+    local children = {}
+    local talent = state.rareTalent
+    if talent then
+        table.insert(children, EffectRow(
+            PixelIcon.Paths.rareTalent,
+            "天赋档案",
+            talent.name or "未命名天赋",
+            talent.rarity,
+            (talent.description or "") .. "\n" .. (talent.effect or ""),
+            Theme.accentDark
+        ))
+    end
+
+    local buffs = ActiveBuffSystem.Ensure(state)
+    for _, buff in ipairs(buffs) do
+        table.insert(children, EffectRow(
+            PixelIcon.Paths.warning,
+            "临时效果",
+            buff.name or buff.id,
+            string.format("剩余 %d 个月", buff.remainingMonths or 0),
+            BuffEffectText(buff) .. "\n来源：" .. BuffSourceText(buff.source),
+            Theme.success
+        ))
+    end
+
+    if #children == 0 then return nil end
+    local count = #buffs + (talent and 1 or 0)
+    return ProfileComponents.ModuleCard("天赋与效果", string.format("%d 项记录", count), children, {
+        accentColor = Theme.accentDark,
+    })
+end
+
+ProfileEffectsSection.BuffEffectText = BuffEffectText
+
+return ProfileEffectsSection

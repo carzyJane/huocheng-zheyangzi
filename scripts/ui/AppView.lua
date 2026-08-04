@@ -23,6 +23,8 @@ local NpcPresentationData = require("data.NpcPresentationData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
+local ProfileEffectsSection = require("ui.ProfileEffectsSection")
+local ProfileTitlesSection = require("ui.ProfileTitlesSection")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local InGameInfoModals = require("ui.InGameInfoModals")
@@ -1645,7 +1647,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
 
     local function BuildOverviewTab()
         local impressions = BodyData.Impressions(state)
-        local impressionHint = Label("点击称号查看身体对此的简短说明。", {
+        local impressionHint = Label("点击身体评价，查看系统拒绝委婉的部分。", {
             width = "100%",
             paddingTop = 7,
             fontSize = 9,
@@ -1662,10 +1664,12 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             ProfileComponents.MonthlyStatusHint(function() callbacks.onNavigate("MONTH") end),
             OccupationalConditionTags.Build(state),
             buildAnomalySummary(),
-            ProfileComponents.BodyImpressionSection(impressionItems, function(value)
-                impressionHint:SetText(BodyData.ImpressionDescription(value))
-            end, impressionHint),
         }
+        local effectsSection = ProfileEffectsSection.Build(state)
+        if effectsSection then table.insert(children, effectsSection) end
+        table.insert(children, ProfileComponents.BodyImpressionSection(impressionItems, function(value)
+            impressionHint:SetText(BodyData.ImpressionDescription(value))
+        end, impressionHint))
         return UI.Panel { width = "100%", gap = 10, children = children }
     end
 
@@ -2000,6 +2004,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local function BuildRecordsTab()
         local economy = EconomySystem.Ensure(state)
         local purchaseHistory = economy.purchaseHistory or {}
+        local titlesSection = ProfileTitlesSection.Build(state)
         local jingTaiRecords = {}
         for _, record in pairs(
             state.jingTaiSystem and state.jingTaiSystem.records or {}
@@ -2012,7 +2017,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             end
             return tostring(a.id or "") < tostring(b.id or "")
         end)
-        if #state.history == 0 and #purchaseHistory == 0 and #jingTaiRecords == 0 then
+        if #state.history == 0 and #purchaseHistory == 0 and #jingTaiRecords == 0
+            and not titlesSection then
             return ProfileComponents.ModuleCard("人生记录", "暂无", {
                 UI.Panel {
                     width = "100%",
@@ -2027,6 +2033,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             })
         end
         local children = {}
+        if titlesSection then table.insert(children, titlesSection) end
         if #jingTaiRecords > 0 then
             table.insert(children, UI.Panel {
                 width = "100%",
