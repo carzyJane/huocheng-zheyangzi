@@ -8,7 +8,7 @@
   "version": "1.0.16",
   "taptap_publish": {
     "title": "活成这样子",
-    "description": "信息量巨大，处处有细节，处处埋彩蛋！\n人生负责把你榨干，健身房负责留下证据。\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
+    "description": "信息量巨大，处处有细节，处处埋彩蛋！\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
     "category": "simulation",
     "screen_orientation": "portrait",
     "collection_type": "sce",
@@ -27,7 +27,7 @@
       "./game_material/screenshot_2.png",
       "./game_material/screenshot_3.png"
     ],
-    "promotional_image": "./game_material/promotional.png",
+    "promotional_image": "./game_material/PROMO_2026-08-04T10-28-48_01.jpg",
     "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png",
     "cover_horizontal": "./game_material/cover_horizontal.png",
     "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
@@ -38,12 +38,12 @@
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_2.png",
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
     ],
-    "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/promotional.png",
+    "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/PROMO_2026-08-04T10-28-48_01.jpg",
     "square_promotional_image": "./game_material/square_promotional.png",
     "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-04T10:26:35.115Z",
+    "updated_at": "2026-08-04T10:27:15.585Z",
     "promo_dependent_hash": "873bf5145667dbfc79a3f1d849098047"
   },
   "test_qrcode": {
