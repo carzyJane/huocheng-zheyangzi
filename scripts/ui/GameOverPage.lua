@@ -111,6 +111,8 @@ local function Card(children, props)
         paddingHorizontal = props.paddingHorizontal or LAYOUT.cardPaddingX,
         paddingVertical = props.paddingVertical or LAYOUT.cardPaddingY,
         gap = props.gap or LAYOUT.contentGap,
+        flexDirection = props.flexDirection,
+        alignItems = props.alignItems,
         backgroundColor = props.backgroundColor or Theme.surface,
         borderWidth = props.borderWidth == nil and 1 or props.borderWidth,
         borderColor = props.borderColor or Theme.line,
@@ -484,6 +486,25 @@ local function BuildReplay(report)
 end
 
 local function BuildNpcComment(comment)
+    -- reportVersion=2 的早期存档曾把 portrait 路径写进 avatar；继续兼容，
+    -- 但绝不能再把资源路径交给 Label，否则会逐字符换行并溢出整页。
+    local portrait = comment.portrait
+    if not portrait and type(comment.avatar) == "string"
+        and comment.avatar:find("/", 1, true) then
+        portrait = comment.avatar
+    end
+    local avatarText = comment.avatarText
+        or (not portrait and comment.avatar)
+        or (comment.npcName and comment.npcName:sub(1, 3))
+        or "?"
+    local avatarChildren = {}
+    if not portrait then
+        table.insert(avatarChildren, Label(avatarText, {
+            fontSize = 16,
+            lineHeight = 1,
+            fontWeight = "bold",
+        }))
+    end
     return Card({
         UI.Panel {
             width = 42,
@@ -492,16 +513,13 @@ local function BuildNpcComment(comment)
             justifyContent = "center",
             alignItems = "center",
             backgroundColor = Theme.surfaceRaised,
+            backgroundImage = portrait,
+            backgroundFit = portrait and "cover" or nil,
             borderWidth = 1,
             borderColor = Theme.lineStrong,
             borderRadius = 0,
-            children = {
-                Label(comment.avatar or "?", {
-                    fontSize = 16,
-                    lineHeight = 1,
-                    fontWeight = "bold",
-                }),
-            },
+            overflow = "hidden",
+            children = avatarChildren,
         },
         UI.Panel {
             minWidth = 0,
@@ -541,7 +559,7 @@ local function BuildNpcComment(comment)
                 }),
             },
         },
-    }, { gap = 10 })
+    }, { gap = 10, flexDirection = "row", alignItems = "flex-start" })
 end
 
 local function BuildNpcComments(report)

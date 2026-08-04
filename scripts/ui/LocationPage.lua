@@ -7,9 +7,9 @@ local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
 local TrainingLocationComponents = require("ui.TrainingLocationComponents")
 local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
-local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local GameState = require("core.GameState")
+local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
@@ -48,23 +48,16 @@ function LocationPage.Build(state, callbacks)
     local eventModal = nil
     local noticeModal = nil
     local trainingModal = nil
+    local eventCloseButton = nil
+    local trainingCloseButton = nil
+    local eventFooter = nil
+    local trainingFooter = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
-    local trainingScrollView = UI.ScrollView {
-        width = "100%",
-        height = 410,
-        minHeight = 180,
-        flexShrink = 1,
-        scrollX = false,
-        scrollY = true,
-        showScrollbar = false,
-        bounces = true,
-        children = { trainingContent },
-    }
 
     local function OpenNpcFromLocation(npcId)
         if not npcId or not callbacks.onOpenNpc or navigatingToNpc then return end
@@ -116,6 +109,7 @@ function LocationPage.Build(state, callbacks)
             eventContent:AddChild(changes)
         end
         eventModal:SetTitle(location.name .. " / 已处理")
+        if eventFooter then eventModal:SetFooter(eventFooter) end
     end
 
     local function OpenLocation(location)
@@ -127,6 +121,12 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
             return
         end
+        if callbacks.onCommitLocationEntry
+            and not callbacks.onCommitLocationEntry(location.id, false) then
+            ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+            return
+        end
+        eventModal:SetFooter(nil)
         local function AddChoiceButton(choice, onResolve)
             local blockedReason = choice.relationshipRoute == "lover"
                 and GameState.IsUnder18(state) and "未满18岁，暂不开放恋人分流"
@@ -269,37 +269,45 @@ function LocationPage.Build(state, callbacks)
             location.status = "available"
             pageNeedsRefresh = true
         end
-        trainingModal:SetTitle(location.title)
+        if callbacks.onCommitLocationEntry
+            and not callbacks.onCommitLocationEntry(location.id, true) then
+            ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+            return
+        end
+        trainingModal:SetFooter(nil)
+        trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
-        local summaryParts = {}
-        if location.trainingPlan then table.insert(summaryParts, location.trainingPlan) end
-        if location.currentStatus then table.insert(summaryParts, location.currentStatus) end
-        if #summaryParts == 0 then
-            for _, trait in ipairs(location.traits or {}) do table.insert(summaryParts, trait) end
+        local summaryRows = {}
+        if location.trainingPlan then
+            table.insert(summaryRows, Label("训练计划　" .. location.trainingPlan, {
+                width = "100%", flexShrink = 0, fontSize = 9,
+                fontColor = Theme.muted, whiteSpace = "normal",
+            }))
+        end
+        if location.currentStatus then
+            table.insert(summaryRows, Label("本月状态　" .. location.currentStatus, {
+                width = "100%", flexShrink = 0, fontSize = 9,
+                fontColor = Theme.muted, whiteSpace = "normal",
+            }))
+        end
+        if #summaryRows == 0 then
+            table.insert(summaryRows, Label(
+                "场地特点　" .. table.concat(location.traits or {}, " / "), {
+                    width = "100%", flexShrink = 0, fontSize = 9,
+                    fontColor = Theme.muted, whiteSpace = "normal",
+                }
+            ))
         end
         trainingContent:AddChild(UI.Panel {
             width = "100%",
             minHeight = 36,
-            paddingHorizontal = 9,
-            paddingVertical = 7,
-            flexDirection = "row",
-            alignItems = "center",
-            gap = 7,
+            paddingHorizontal = 10,
+            paddingVertical = 8,
+            gap = 4,
             backgroundColor = Theme.backgroundSecondary,
             borderLeftWidth = 3,
             borderLeftColor = Theme.accentDark,
-            children = {
-                location.iconPath and PixelIcon.Build(location.iconPath, 20)
-                    or Label(location.icon or "◇", { fontSize = 12, fontColor = Theme.accentDark }),
-                Label(table.concat(summaryParts, "　/　"), {
-                    flexGrow = 1,
-                    minWidth = 0,
-                    fontSize = 9,
-                    fontColor = Theme.muted,
-                    whiteSpace = "normal",
-                    maxLines = 2,
-                }),
-            },
+            children = summaryRows,
         })
 
         local ShowTrainingResult = nil
@@ -364,20 +372,83 @@ function LocationPage.Build(state, callbacks)
             pageNeedsRefresh = true
             trainingContent:ClearChildren()
             trainingContent:AddChild(Label("处理结果", {
+                width = "100%", flexShrink = 0, paddingHorizontal = 10,
                 fontSize = 10, fontColor = Theme.info,
             }))
             for _, line in ipairs(result.text or {}) do
-                trainingContent:AddChild(Label(line, {
-                    fontSize = 13, whiteSpace = "normal",
-                }))
+                local unlockedNpcId = nil
+                if line:find("已解锁：", 1, true) == 1 then
+                    for _, npcId in ipairs(result.newlyIntroducedNpcIds or {}) do
+                        local npc = NpcData.Get(npcId)
+                        if npc and line:find(npc.name, 1, true) then
+                            unlockedNpcId = npcId
+                            break
+                        end
+                    end
+                    if not unlockedNpcId then
+                        for _, npcId in ipairs(NpcData.Order) do
+                            local npc = NpcData.Get(npcId)
+                            if npc and line:find(npc.name, 1, true) then
+                                unlockedNpcId = npcId
+                                break
+                            end
+                        end
+                    end
+                end
+                local unlockedNpc = unlockedNpcId and NpcData.Get(unlockedNpcId) or nil
+                if unlockedNpc then
+                    local targetNpcId = unlockedNpcId
+                    local nameStart, nameEnd = line:find(unlockedNpc.name, 1, true)
+                    local prefix = line:sub(1, nameStart - 1)
+                    local suffix = line:sub(nameEnd + 1)
+                    trainingContent:AddChild(UI.Panel {
+                        width = "100%",
+                        minHeight = 28,
+                        flexShrink = 0,
+                        paddingHorizontal = 10,
+                        flexDirection = "row",
+                        alignItems = "center",
+                        flexWrap = "wrap",
+                        children = {
+                            Label(prefix, {
+                                flexShrink = 0, fontSize = 16,
+                                fontWeight = "bold", whiteSpace = "nowrap",
+                            }),
+                            UI.Panel {
+                                flexShrink = 0,
+                                borderBottomWidth = 1,
+                                borderBottomColor = Theme.accent,
+                                cursor = "pointer",
+                                onClick = function() OpenNpcFromLocation(targetNpcId) end,
+                                children = {
+                                    Label(unlockedNpc.name, {
+                                        flexShrink = 0, fontSize = 16,
+                                        fontWeight = "bold", fontColor = Theme.accent,
+                                        whiteSpace = "nowrap",
+                                    }),
+                                },
+                            },
+                            suffix ~= "" and Label(suffix, {
+                                flexShrink = 0, fontSize = 16,
+                                fontWeight = "bold", whiteSpace = "nowrap",
+                            }) or nil,
+                        },
+                    })
+                else
+                    trainingContent:AddChild(Label(line, {
+                        width = "100%", flexShrink = 0, paddingHorizontal = 10,
+                        fontSize = 13, lineHeight = 1.5, whiteSpace = "normal",
+                    }))
+                end
             end
             for _, change in ipairs(result.changes or {}) do
                 trainingContent:AddChild(Label(ChangeText(change), {
-                    fontSize = 11, fontColor = Theme.muted,
+                    width = "100%", flexShrink = 0, paddingHorizontal = 10,
+                    fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal",
                 }))
             end
-            trainingModal:SetTitle(location.title .. " / 已处理")
-            trainingScrollView:ScrollToTop()
+            trainingModal:SetTitle("特殊地点｜" .. location.title .. " · 已处理")
+            if trainingFooter then trainingModal:SetFooter(trainingFooter) end
         end
         if ledger.healthLocationHandledId or monthClosed then
             trainingContent:AddChild(Label("本月已经进行过一次现场活动。", {
@@ -403,11 +474,18 @@ function LocationPage.Build(state, callbacks)
                     or location.npcIntroPrompt
                     or npcLocationEvent.title,
                 {
+                width = "100%",
+                flexShrink = 0,
+                paddingHorizontal = 10,
                 fontSize = 16,
                 whiteSpace = "normal",
             }))
             trainingContent:AddChild(Label(npcLocationEvent.body, {
+                width = "100%",
+                flexShrink = 0,
+                paddingHorizontal = 10,
                 fontSize = 12,
+                lineHeight = 1.55,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
@@ -424,9 +502,16 @@ function LocationPage.Build(state, callbacks)
                 end)
             end
         elseif location.event then
-            trainingContent:AddChild(Label(location.event.title, { fontSize = 16 }))
+            trainingContent:AddChild(Label(location.event.title, {
+                width = "100%", flexShrink = 0, paddingHorizontal = 10,
+                fontSize = 16, whiteSpace = "normal",
+            }))
             trainingContent:AddChild(Label(location.event.body, {
+                width = "100%",
+                flexShrink = 0,
+                paddingHorizontal = 10,
                 fontSize = 12,
+                lineHeight = 1.55,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }))
@@ -451,7 +536,6 @@ function LocationPage.Build(state, callbacks)
                 })
             end
         end
-        trainingScrollView:ScrollToTop()
         trainingModal:Open()
     end
 
@@ -460,8 +544,8 @@ function LocationPage.Build(state, callbacks)
         size = "md",
         isOpen = false,
         closeOnOverlay = false,
-        closeOnEscape = true,
-        showCloseButton = true,
+        closeOnEscape = false,
+        showCloseButton = false,
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
@@ -473,24 +557,23 @@ function LocationPage.Build(state, callbacks)
         end,
         children = { eventContent },
     }
-    eventModal:SetFooter(UI.Panel {
+    eventCloseButton = UI.Button {
+        text = "关闭",
+        width = 88,
+        height = 34,
+        fontSize = 10,
+        backgroundColor = Theme.surface,
+        textColor = Theme.text,
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderRadius = 0,
+        onClick = function() eventModal:Close() end,
+    }
+    eventFooter = UI.Panel {
         width = "100%",
         alignItems = "flex-end",
-        children = {
-            UI.Button {
-                text = "关闭",
-                width = 88,
-                height = 34,
-                fontSize = 10,
-                backgroundColor = Theme.surface,
-                textColor = Theme.text,
-                borderWidth = 1,
-                borderColor = Theme.lineStrong,
-                borderRadius = 0,
-                onClick = function() eventModal:Close() end,
-            },
-        },
-    })
+        children = { eventCloseButton },
+    }
     noticeModal = UI.Modal {
         title = "地点提示",
         size = "sm",
@@ -507,8 +590,8 @@ function LocationPage.Build(state, callbacks)
         size = "md",
         isOpen = false,
         closeOnOverlay = false,
-        closeOnEscape = true,
-        showCloseButton = true,
+        closeOnEscape = false,
+        showCloseButton = false,
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
@@ -518,35 +601,39 @@ function LocationPage.Build(state, callbacks)
                 callbacks.onRefresh()
             end
         end,
-        children = { trainingScrollView },
+        children = { trainingContent },
     }
-    trainingModal:SetFooter(UI.Panel {
+    trainingCloseButton = UI.Button {
+        text = "关闭",
+        width = 88,
+        height = 34,
+        fontSize = 10,
+        backgroundColor = Theme.surface,
+        textColor = Theme.text,
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderRadius = 0,
+        onClick = function() trainingModal:Close() end,
+    }
+    trainingFooter = UI.Panel {
         width = "100%",
         alignItems = "flex-end",
-        children = {
-            UI.Button {
-                text = "关闭",
-                width = 88,
-                height = 34,
-                fontSize = 10,
-                backgroundColor = Theme.surface,
-                textColor = Theme.text,
-                borderWidth = 1,
-                borderColor = Theme.lineStrong,
-                borderRadius = 0,
-                onClick = function() trainingModal:Close() end,
-            },
-        },
-    })
+        children = { trainingCloseButton },
+    }
 
     local function InteractionState(location)
         local handled = location.handled == true
+        local pendingHere = location.entryCommitted == true
+            and ledger.healthLocationHandledId == location.id
         local isHealthScene = location.id == "LOAD"
             or location.id == "RECOVERY" or location.id == "ACTIVITY"
         local locked = monthClosed and not handled
-        if isHealthScene and ledger.healthLocationHandledId and not handled then locked = true end
-        if ledger.healthLocationHandledId and not handled then locked = true end
-        local actionText = handled and "本月已处理" or (locked and "本月未处理" or "进入处理  →")
+        if isHealthScene and ledger.healthLocationHandledId
+            and not handled and not pendingHere then locked = true end
+        if ledger.healthLocationHandledId and not handled and not pendingHere then locked = true end
+        local actionText = handled and "本月已处理"
+            or (pendingHere and "继续处理  →"
+            or (locked and "本月未处理" or "进入处理  →"))
         return handled, locked, actionText
     end
 
@@ -586,7 +673,10 @@ function LocationPage.Build(state, callbacks)
 
     local specialLocations = {}
     for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
-        location.actionSpent = ledger.healthLocationHandledId ~= nil or monthClosed
+        local pendingHere = location.entryCommitted == true
+            and ledger.healthLocationHandledId == "TRAINING:" .. location.id
+        location.actionSpent = (ledger.healthLocationHandledId ~= nil and not pendingHere)
+            or monthClosed
         table.insert(specialLocations, location)
     end
 

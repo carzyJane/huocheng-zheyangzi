@@ -101,13 +101,9 @@ function InGameInfoModals.BuildSettings(options)
                 valueLabel,
             },
         },
-        { icon = "字", label = "字体大小", value = "标准" },
-        { icon = "◇", label = "动画", value = "开" },
-        { icon = "↓", label = "存档导入", value = "待接入" },
-        { icon = "↑", label = "存档导出", value = "待接入" },
         {
-            icon = "↺", label = "重新查看新手引导", value = "从第一步开始",
-            onClick = options.onReplayMainPageTutorial,
+            icon = "←", label = "返回主界面", value = "保留当前存档",
+            onClick = options.onReturnToTitle,
         },
     })
 end

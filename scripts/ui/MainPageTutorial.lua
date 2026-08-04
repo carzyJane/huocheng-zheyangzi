@@ -12,6 +12,11 @@ local STEPS = {
         body = "点击器械、窗外和人物，会看到观察、内心话或藏起来的小彩蛋。\n\n画面中的人物只是你的身体代理，不代表你的真实长相。",
     },
     {
+        targetId = "tutorial-live-money",
+        title = "活钱",
+        body = "这是你能直接支配的钱，用来买饮料、装备、训练场地和身体维护，也会影响部分事件选项。\n\n每月结束时，会按你的身份与就业状态结算收入；打零工或特定事件也可能额外增加。职业变化和失业会改变到账数。",
+    },
+    {
         targetId = "tutorial-response-event",
         title = "待本人处理",
         body = "每个月，这里会随机出现一件重大人生事件。\n\n你的选择可能改变健康、精力和压力，也可能影响金钱、人物关系与后续剧情。部分后果不会立刻出现。",
@@ -236,7 +241,8 @@ function MainPageTutorial.Build(state, callbacks)
         local rect = target and target:GetAbsoluteLayoutForHitTest() or {
             x = 12, y = 180, w = viewportW - 24, h = 140,
         }
-        local padding = stepIndex <= 3 and 6 or 3
+        local isNavigationStep = step.targetId:find("tutorial%-nav%-") == 1
+        local padding = isNavigationStep and 3 or 6
         local x = math.max(0, rect.x - padding)
         local y = math.max(0, rect.y - padding)
         local w = math.min(viewportW - x, rect.w + padding * 2)
@@ -256,7 +262,7 @@ function MainPageTutorial.Build(state, callbacks)
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
 
         local cardWidth = math.max(240, viewportW - 32)
-        local cardHeight = stepIndex <= 3 and 164 or 142
+        local cardHeight = isNavigationStep and 142 or 164
         local cardTop
         local belowTop = y + h + 12
         if belowTop + cardHeight <= viewportH - 12 then

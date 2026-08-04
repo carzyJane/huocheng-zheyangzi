@@ -1508,8 +1508,10 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         CareerMajorEventService.ApplyModifiers(state, ledger)
-        if ledger.responseEvent.category == "npc" then
+        if ledger.responseEvent.category == "npc" or ledger.responseEvent.systemFlavour == true then
             NpcEventService.ResolveEvent(state, ledger.responseEvent, selected)
+        end
+        if ledger.responseEvent.category == "npc" then
             for _, locationId in ipairs(ledger.responseEvent.locationIds or {}) do
                 if locationId == "gym" or locationId == "commercial_gym" then
                     ledger.npcGymVisitRequired = true

@@ -465,6 +465,21 @@ local function Save()
     end
 end
 
+local function RestorePreDeathCheckpoint()
+    if not state_ or state_.phase ~= "GAME_OVER"
+        or type(state_.preDeathCheckpoint) ~= "table" then
+        return false
+    end
+
+    state_ = DeepCopy(state_.preDeathCheckpoint)
+    -- A restored life must not carry the rollback snapshot into later saves.
+    -- The next fatal decision will create a fresh checkpoint of its own.
+    state_.preDeathCheckpoint = nil
+    Save()
+    print("[GameOver] restored checkpoint before fatal choice")
+    return true
+end
+
 local function SetMainPageTutorial(status, step)
     if not state_ then return end
     state_.uiState = state_.uiState or {}
@@ -708,6 +723,7 @@ Render = function()
                 Render()
             end,
             onContinueGame = hasSave and function()
+                RestorePreDeathCheckpoint()
                 showStartPage_ = false
                 BeginEntryLoading("continue")
             end or nil,
@@ -739,7 +755,8 @@ Render = function()
 
     RestorePersistentFirstMonthNotice()
     DetectFirstUnlockGuides()
-    local function ReturnGameOverToTitle(openLoadSave)
+    local function ReturnToTitle(openLoadSave)
+        Save()
         BackgroundMusic.Stop()
         pendingNewGame_ = nil
         entryLoading_ = nil
@@ -754,7 +771,7 @@ Render = function()
         startPageOpenLoadSave_ = openLoadSave == true
         startPageSceneLine_ = StartPage.PickSceneLine()
         startPageSaveUpdatedAt_ = SaveSystem.GetLastModifiedTime()
-        print("[GameOver] returned to title; save preserved")
+        print("[App] returned to title; save preserved")
         Render()
     end
     local callbacks = {
@@ -900,6 +917,15 @@ Render = function()
             local changed = TrainingLocationService.MarkVisited(state_, locationId)
             if changed then Save() end
             return changed
+        end,
+        onCommitLocationEntry = function(locationId, isTrainingLocation)
+            DismissAutoEventNotice()
+            if CareerActionBlocked() then return false end
+            local committed = HealthLocationEngine.CommitLocationEntry(
+                state_, locationId, isTrainingLocation == true
+            )
+            if committed then Save() end
+            return committed
         end,
         onResolveHealthLocation = function(locationId, choiceId)
             DismissAutoEventNotice()
@@ -1120,7 +1146,15 @@ Render = function()
             local replacedNpcId = isNpcRomance and options.replaceExistingPartner == true
                 and state_.lifeBackground and state_.lifeBackground.partnerType == "npc"
                 and state_.lifeBackground.partnerNpcId or nil
+            -- Keep the exact playable state before this decision. If the choice
+            -- is fatal, "读取存档" restores this snapshot so the player can
+            -- choose again instead of loading the death report itself.
+            local preChoiceCheckpoint = DeepCopy(state_)
+            preChoiceCheckpoint.preDeathCheckpoint = nil
             if MonthEngine.ResolveMonth(state_, choiceId) then
+                if state_.phase == "GAME_OVER" then
+                    state_.preDeathCheckpoint = preChoiceCheckpoint
+                end
                 if isNpcRomance and romanceNpcId then
                     local npc = NpcData.Get(romanceNpcId)
                     local replacementText = replacedNpcId and NpcRelationshipService.RetireReplacedPartner(
@@ -1375,8 +1409,8 @@ Render = function()
                 Render()
             end
         end,
-        onLoadGame = function() ReturnGameOverToTitle(true) end,
-        onReturnToTitle = function() ReturnGameOverToTitle(false) end,
+        onLoadGame = function() ReturnToTitle(true) end,
+        onReturnToTitle = function() ReturnToTitle(false) end,
     }
 
     local startedAt = NowMs()

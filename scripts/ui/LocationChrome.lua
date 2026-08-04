@@ -119,6 +119,7 @@ local function CoverHeader(state, callbacks)
                 },
             },
             UI.Panel {
+                id = "tutorial-live-money",
                 position = "absolute",
                 right = 12,
                 bottom = 8,
@@ -285,6 +286,7 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
     local children = {}
     local forcedCareerPage = IsForcedCareerPage(state)
     local ledger = state.currentLedger
+    local hasCommittedEntry = ledger and ledger.pendingLocationEntry ~= nil
     local hasPendingLocation = ledger
         and ledger.settlement == nil
         and ledger.healthLocationHandledId == nil
@@ -294,12 +296,13 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         local pageId = page.id
         local active = (forcedCareerPage and pageId == "MONTH")
             or (not forcedCareerPage and state.currentPage == pageId)
-        local forcedDisabled = forcedCareerPage and pageId ~= "MONTH"
+        local forcedDisabled = (forcedCareerPage and pageId ~= "MONTH")
+            or (hasCommittedEntry and pageId ~= "LOCATIONS")
         local tutorialStep = MainPageTutorial.IsActive(state)
             and MainPageTutorial.CurrentStep(state) or nil
-        local tutorialHighlighted = (tutorialStep == 4 and pageId == "MONTH")
-            or (tutorialStep == 5 and pageId == "LOCATIONS")
-            or (tutorialStep == 6 and pageId == "PROFILE")
+        local tutorialHighlighted = (tutorialStep == 5 and pageId == "MONTH")
+            or (tutorialStep == 6 and pageId == "LOCATIONS")
+            or (tutorialStep == 7 and pageId == "PROFILE")
         local pageChildren = {
             Label(page.label, {
                 fontSize = 13,

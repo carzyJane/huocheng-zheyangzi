@@ -237,7 +237,6 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     if tags then table.insert(children, tags) end
 
     local knownIdentity = {}
-    if fields.age then table.insert(knownIdentity, fields.age) end
     if fields.occupation then table.insert(knownIdentity, fields.occupation) end
     if #knownIdentity > 0 then
         table.insert(children, ValueRow("已知身份", table.concat(knownIdentity, "，")))

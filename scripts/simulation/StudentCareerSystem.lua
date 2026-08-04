@@ -140,6 +140,11 @@ function StudentCareerSystem.Ensure(state)
     if unemployment.isUnemployed then
         state.employmentStatus = "unemployed"
         state.incomeMode = "unemployed"
+        state.identity = state.identity or {}
+        state.identity.category = "unemployed"
+        state.identity.subtype = nil
+        state.identity.specializationName = nil
+        state.identity.displayName = "失业中"
     end
     if CanTriggerJobLoss(state) and state.employmentStatus == "employed"
         and not unemployment.hasTriggered and not unemployment.isResolved
@@ -399,6 +404,11 @@ local function StartUnemployment(state, transitionType)
     unemployment.pendingForcedEvent = nil
     state.employmentStatus = "unemployed"
     state.incomeMode = "unemployed"
+    state.identity = state.identity or {}
+    state.identity.category = "unemployed"
+    state.identity.subtype = nil
+    state.identity.specializationName = nil
+    state.identity.displayName = "失业中"
     state.lastMonthlyIncome = 0
     state.occupationRemarks = { "白天突然很长", "消息通知仍然紧张" }
     table.insert(state.careerHistory, {

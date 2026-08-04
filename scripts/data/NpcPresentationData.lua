@@ -14,7 +14,6 @@ function NpcPresentationData.Get(state, npcId)
     configured = configured or {}
     local fields = state and NpcProfileService.UnlockedFields(state, npcId) or {}
     local identityParts = {}
-    if fields.age then table.insert(identityParts, fields.age) end
     if fields.occupation then table.insert(identityParts, fields.occupation) end
     local identity = #identityParts > 0 and table.concat(identityParts, "，")
         or fields.trainingIdentity or fields.publicIdentity

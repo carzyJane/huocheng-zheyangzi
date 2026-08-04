@@ -318,7 +318,8 @@ local function BuildNpcComments(state, context, related)
             relationshipLabel = NpcRelationshipService.RelationshipLabel(
                 state, entry.config.id
             ),
-            avatar = entry.config.portrait or entry.config.avatarText,
+            portrait = entry.config.portrait,
+            avatarText = entry.config.avatarText,
             comment = ReplaceSubject(selected and selected.text or "此人没有留下评价。", subject),
             commentId = selected and selected.id or "global_no_comment",
         })

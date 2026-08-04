@@ -550,6 +550,23 @@ function StateConsistency.Run()
         and not healthFirstState.currentLedger.trainingLocationHandledIds.swimming_pool,
         "health scenes and special locations must share the single monthly handling slot")
 
+    local committedEntryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    committedEntryState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(committedEntryState, committedEntryState.currentLedger)
+    assert(HealthLocationEngine.CommitLocationEntry(committedEntryState, "LOAD", false)
+        and committedEntryState.currentLedger.healthLocationHandledId == "LOAD"
+        and committedEntryState.currentLedger.pendingLocationEntry.locationId == "LOAD",
+        "opening a non-store location must immediately reserve the monthly handling slot")
+    assert(not HealthLocationEngine.CommitLocationEntry(
+        committedEntryState, "HOSPITAL", false
+    ), "a committed location entry must block every other location")
+    assert(HealthLocationEngine.Resolve(committedEntryState, "LOAD", "leave_to_sleep")
+        and committedEntryState.currentLedger.pendingLocationEntry == nil,
+        "the reserved location must remain resolvable and clear its pending entry after a choice")
+
     local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",
         bodyProfile = { health = 60, energy = 40, stress = 55 },
@@ -756,6 +773,11 @@ function StateConsistency.Run()
     assert(StudentCareerSystem.EnterUnemployment(unemploymentState)
         and StudentCareerSystem.EnterUnemployment(unemploymentState) == nil,
         "job loss must resolve exactly once")
+    assert(unemploymentState.identity.displayName == "失业中"
+        and unemploymentState.identity.category == "unemployed"
+        and unemploymentState.identity.subtype == nil
+        and unemploymentState.identity.specializationName == nil,
+        "job loss must remove the previous occupation from the current identity")
     assert(EconomySystem.MonthlyIncomeFor(unemploymentState) == 0,
         "unemployed characters must receive zero monthly income")
     local beforeUnemployment = {
@@ -1365,9 +1387,9 @@ function StateConsistency.Run()
     assert(introducedHaoState.introCompleted and introducedHaoState.introducedMonth == 12,
         "linked introductions must timestamp the newly introduced participant")
     assert(NpcData.Get("kun_kun") and NpcData.Get("kun_kun").gender == "male"
-        and NpcData.Get("kun_kun").profileFields.age.value == "27 岁"
+        and NpcData.Get("kun_kun").profileFields.age == nil
         and NpcData.Get("kun_kun").personalityTags[1] == "冷面小帅",
-        "Kun Kun must expose his age, creator identity, and cold fitness persona")
+        "Kun Kun must expose his creator identity and persona without a fixed age")
     local kunEventCount = 0
     for eventId in pairs(leviEvents) do
         if eventId:match("^kunkun_") then kunEventCount = kunEventCount + 1 end
@@ -1732,9 +1754,9 @@ function StateConsistency.Run()
     local linWen = NpcData.Get("lin_wen")
     assert(linWen and linWen.gender == "female"
         and linWen.romanceAvailable == false and linWen.friendshipAvailable == true
-        and linWen.profileFields.age.value == "61 岁"
+        and linWen.profileFields.age == nil
         and linWen.profileFields.trainingIdentity.requiredEvent == "linwen_record_happened",
-        "Lin Wen must be a sixty-one-year-old late-game friendship-only NPC with a hidden record")
+        "Lin Wen must be a late-game friendship-only NPC without a fixed age")
     local linWenEventCount = 0
     for eventId in pairs(leviEvents) do
         if eventId:match("^linwen_") then linWenEventCount = linWenEventCount + 1 end
@@ -3700,6 +3722,10 @@ function StateConsistency.Run()
     )
     assert(crowdedGameOver.relatedNpcCount == 5 and #crowdedGameOver.npcComments == 4,
         "game-over summaries must count every introduced NPC while comments keep only four")
+    assert(crowdedGameOver.npcComments[1].portrait
+        and crowdedGameOver.npcComments[1].avatarText
+        and crowdedGameOver.npcComments[1].avatar == nil,
+        "game-over NPC comments must keep portrait resources separate from text fallbacks")
 
     local emptyCommentConfig = NpcData.Get("he_zu")
     local savedComments = emptyCommentConfig.endingComments
@@ -4095,8 +4121,9 @@ function StateConsistency.Run()
     local ledger = { facts = {}, selectedResultText = {} }
     EffectExecutor.ApplyAll(turnOver.effects, state, ledger, "jing_tai_card_turn_over")
     NpcEventService.ResolveEvent(state, event, turnOver)
-    assert(relation.revealedFlags.heard_of_jingtai == true,
-        "turning over the card must record heard_of_jingtai")
+    assert(event.category == "random" and event.source == "random"
+        and #(event.npcIds or {}) == 0,
+        "the first-aid card anomaly must use ordinary event handling, not NPC flow")
     assert(relation.introCompleted == false and relation.interactionCount == 0,
         "the first-aid card foreshadow must not introduce or interact with Jing Tai")
     assert(state.npcCompletedEvents[event.id] == true,
@@ -4106,8 +4133,8 @@ function StateConsistency.Run()
     EffectExecutor.ApplyAll(event.choices[2].effects, ignoredState, { facts = {} },
         "jing_tai_card_ignore")
     local ignoredRelation = NpcRelationshipService.GetState(ignoredState, "jing_tai")
-    assert(not ignoredRelation.revealedFlags.heard_of_jingtai,
-        "ignoring the card must not record the hidden Jing Tai flag")
+    assert(not next(relation.revealedFlags) and not next(ignoredRelation.revealedFlags),
+        "the first-aid card anomaly must not mutate Jing Tai's NPC state")
     end)()
 
     print("[StateConsistency] all tests passed")

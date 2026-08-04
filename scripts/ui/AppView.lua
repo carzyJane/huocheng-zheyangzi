@@ -1025,12 +1025,18 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             children = {
                 Label("来自于：", {
                     flexShrink = 0,
+                    height = 16,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
                     fontSize = 9,
                     fontColor = Theme.muted,
                 }),
                 Label(table.concat(displayOrigin.labels, " · "), {
                     flexGrow = 1,
                     minWidth = 0,
+                    minHeight = 16,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
                     fontSize = 9,
                     fontColor = Theme.accentDark,
                     whiteSpace = "normal",
@@ -1342,11 +1348,11 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local canLinkNpc = lineNpc ~= nil
         local isHeadline = #content == 0
         table.insert(content, NpcLinkedText(line, {
-            fontSize = isHeadline and 18 or 14,
+            fontSize = isHeadline and 15 or 12,
             fontWeight = isHeadline and "bold" or "normal",
             fontColor = isHeadline and Theme.text or Theme.lineStrong,
-            lineHeight = isHeadline and 1.4 or 1.55,
-            lineGap = isHeadline and 3 or 5,
+            lineHeight = isHeadline and 1.35 or 1.45,
+            lineGap = isHeadline and 2 or 3,
             npcWrapWidth = resultTextWidth,
             forceLinkedLayout = true,
             disableNpcLink = not canLinkNpc,
@@ -1779,7 +1785,6 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             table.insert(children, FieldRow("通常出现", fields.schedule))
         end
         local knownIdentity = {}
-        if fields.age then table.insert(knownIdentity, fields.age) end
         if fields.occupation then table.insert(knownIdentity, fields.occupation) end
         if #knownIdentity > 0 then
             table.insert(children, FieldRow("已知身份", table.concat(knownIdentity, "，")))
@@ -2233,8 +2238,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             "\n第 %d / 3 年", StudentCareerSystem.StageYear(state)
         )
     elseif state.employmentStatus == "unemployed" and state.unemploymentState then
-        identityDisplay = identityDisplay .. string.format(
-            "\n失业中 · 第 %d / 12 月",
+        identityDisplay = string.format(
+            "失业中 · 第 %d / 12 月",
             state.unemploymentState.monthsUnemployed or 0
         )
     end
@@ -2292,7 +2297,7 @@ function AppView.Build(state, callbacks)
                 musicVolume = callbacks.getMusicVolumePercent
                     and callbacks.getMusicVolumePercent() or 65,
                 onMusicVolumeChange = callbacks.onMusicVolumeChange,
-                onReplayMainPageTutorial = callbacks.onReplayMainPageTutorial,
+                onReturnToTitle = callbacks.onReturnToTitle,
             })
             lazyOverlayHost:AddChild(settingsModal)
             UI.MarkLayoutDirty()
@@ -2492,6 +2497,7 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
+    local autoEventNoticeHost = nil
     local autoEventNotice = callbacks.getAutoEventNotice
         and callbacks.getAutoEventNotice() or nil
     if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE" and autoEventNotice then
@@ -2500,12 +2506,14 @@ function AppView.Build(state, callbacks)
             onPause = callbacks.onPauseAutoEventNotice,
             onResume = callbacks.onResumeAutoEventNotice,
         })
-        table.insert(overlayChildren, UI.Panel {
+        autoEventNoticeHost = UI.Panel {
             id = "tutorial-monthly-notice",
             position = "absolute",
             left = 20,
             right = 96,
-            top = 45,
+            -- Refined after the first layout pass so the notice's bottom edge
+            -- sits exactly on the top edge of the cranial-theater scene.
+            top = 136,
             alignItems = "flex-start",
             pointerEvents = "box-none",
             children = {
@@ -2516,7 +2524,8 @@ function AppView.Build(state, callbacks)
                     children = { noticeWidget },
                 },
             },
-        })
+        }
+        table.insert(overlayChildren, autoEventNoticeHost)
         if callbacks.onAutoEventNoticeMounted then
             callbacks.onAutoEventNoticeMounted(noticeWidget)
         end
@@ -2649,8 +2658,27 @@ function AppView.Build(state, callbacks)
             },
         },
     }
+    local function RefreshAutoEventNoticeLayout(root)
+        if not autoEventNoticeHost then return end
+        local scene = root:FindById("tutorial-main-scene")
+        if not scene then return end
+        local rootRect = root:GetAbsoluteLayoutForHitTest()
+        local sceneRect = scene:GetAbsoluteLayoutForHitTest()
+        local noticeRect = autoEventNoticeHost:GetAbsoluteLayoutForHitTest()
+        local noticeHeight = noticeRect.h or 0
+        if noticeHeight <= 0 then noticeHeight = 56 end
+        autoEventNoticeHost:SetStyle({
+            top = math.max(6, sceneRect.y - rootRect.y - noticeHeight),
+        })
+    end
+    if autoEventNoticeHost then
+        function appRoot:RefreshTutorialLayout()
+            RefreshAutoEventNoticeLayout(self)
+        end
+    end
     if tutorialOverlay then
         function appRoot:RefreshTutorialLayout()
+            RefreshAutoEventNoticeLayout(self)
             tutorialOverlay:RefreshTarget(self)
             tutorialOverlay:PlayPulse()
         end
@@ -2676,6 +2704,7 @@ function AppView.Build(state, callbacks)
             return true
         end
         function appRoot:RefreshTutorialLayout()
+            RefreshAutoEventNoticeLayout(self)
             resultCoachOverlay:RefreshTarget(self)
             resultCoachOverlay:ShowReady()
             resultCoachOverlay:PlayPulse()

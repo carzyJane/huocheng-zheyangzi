@@ -197,6 +197,7 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             npcLocationPrompt = runtime and runtime.npcLocationPrompt,
             result = runtime and runtime.result,
             handled = handledLocations[definition.id] == true,
+            entryCommitted = runtime and runtime.entryCommitted == true,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(
                 state,
                 npcPoolIds

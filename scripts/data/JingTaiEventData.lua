@@ -48,20 +48,21 @@ end
 
 local function Event(id, title, body, choices, options)
     options = options or {}
+    local isSystemAnomaly = options.systemFlavour == true and options.foreshadowOnly == true
     local participants = options.npcIds or { NPC_ID }
     return {
         id = id,
         title = title,
         body = body,
-        category = "npc",
-        source = "npc",
-        eventCategory = "NPC_EVENT",
-        eventNpcId = NPC_ID,
-        eventBadge = "♟ 人物事件",
+        category = isSystemAnomaly and "random" or "npc",
+        source = isSystemAnomaly and "random" or "npc",
+        eventCategory = isSystemAnomaly and "SYSTEM_ANOMALY" or "NPC_EVENT",
+        eventNpcId = isSystemAnomaly and nil or NPC_ID,
+        eventBadge = isSystemAnomaly and "◈ 异常事件" or "♟ 人物事件",
         handlingPriority = options.handlingPriority or "major",
         type = options.type or "STORY",
-        npcIds = participants,
-        participants = participants,
+        npcIds = isSystemAnomaly and {} or participants,
+        participants = isSystemAnomaly and {} or participants,
         locationIds = options.locationIds or {},
         priority = options.priority or 68,
         occupiesMajorSlot = options.occupiesMajorSlot ~= false,
@@ -117,7 +118,7 @@ local Events = {
 ？？？：“但你最好记住我。说不定以后用得上。”
 
 她穿着人字拖，另一只手里还提着头盔。]], 0, nil, {
-            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "heard_of_jingtai", value = true },
+            -- Deliberately no NPC effect: this is only an anomalous ordinary event.
         }, { foreshadowOnly = true }),
         Choice("jing_tai_card_ignore", "不关我事", [[你决定不碰。
 
