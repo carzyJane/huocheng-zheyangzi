@@ -3141,7 +3141,13 @@ function StateConsistency.Run()
     assert(gameOverState.currentYearReport.endReason == "health_zero_continue_training")
     assert(gameOverState.currentYearReport.verdictTitle == "你把自己练成了一次性耗材")
     assert(gameOverState.currentYearReport.finalResultTitle == "再去你会死")
-    assert(#gameOverState.currentYearReport.replayItems <= 3)
+    assert(#gameOverState.currentYearReport.replayItems >= 3
+        and #gameOverState.currentYearReport.replayItems <= 5)
+    assert(gameOverState.currentYearReport.reportVersion == 2
+        and gameOverState.currentYearReport.totalMonths == 1
+        and gameOverState.currentYearReport.finalBodyState.health == 0
+        and #gameOverState.currentYearReport.legacyRecords >= 1,
+        "game-over reports must expose the complete terminal-report presentation model")
     assert(#gameOverState.currentYearReport.historyRecords == 1
         and gameOverState.currentYearReport.historyRecords[1].gameOver == true)
     assert(gameOverState.currentYearReport.relatedNpcCount == 0)
@@ -3692,8 +3698,8 @@ function StateConsistency.Run()
     local crowdedGameOver = GameOverResult.Build(
         crowdedGameOverState, nil, "health_zero_continue_training"
     )
-    assert(crowdedGameOver.relatedNpcCount == 4 and #crowdedGameOver.npcComments == 4,
-        "game-over comments must keep only the four most relevant contacted NPCs")
+    assert(crowdedGameOver.relatedNpcCount == 5 and #crowdedGameOver.npcComments == 4,
+        "game-over summaries must count every introduced NPC while comments keep only four")
 
     local emptyCommentConfig = NpcData.Get("he_zu")
     local savedComments = emptyCommentConfig.endingComments

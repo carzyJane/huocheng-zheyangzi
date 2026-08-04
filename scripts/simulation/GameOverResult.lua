@@ -16,28 +16,28 @@ GameOverResult.DeathReason = {
 local VERDICTS = {
     health_zero_continue_training = {
         title = "你把自己练成了一次性耗材",
-        description = "健康归零后，你仍坚持训练。身体决定单方面解除合作。",
+        description = "系统曾提供停止训练的机会。本人拒绝了。",
         finalTitle = "再去你会死",
         finalReason = "{subject}因拒绝停止而结束本局。",
         systemNote = "健康归零不是新的训练区间。该行为已阻止继续推进。",
     },
     stress_overload = {
         title = "你成功坚持到了身体放弃坚持",
-        description = "长期压力超过系统承载上限。{subject}已停止响应。",
+        description = "压力持续超过承载范围，生活系统最终失去响应。",
         finalTitle = "生活赢了",
         finalReason = "{subject}因长期超载而结束本局。",
         systemNote = "压力达到 100 后不会自动转换为意志力。",
     },
     energy_zero = {
         title = "长期透支，最终关机",
-        description = "精力长期归零，但训练计划仍未取消。",
+        description = "精力长期归零，但训练计划始终没有撤回。",
         finalTitle = "{subject}已耗尽",
         finalReason = "{subject}因持续耗尽而结束本局。",
         systemNote = "精力归零不代表进入隐藏状态。",
     },
     serious_injury = {
         title = "身体已经报警，你选择把声音关掉",
-        description = "身体异常持续恶化，最终终止本次人生运行。",
+        description = "伤病已经要求停机，但本人仍选择继续运行。",
         finalTitle = "这次真练不了了",
         finalReason = "{subject}因身体异常失控而结束本局。",
         systemNote = "身体异常不会因为忽略而自动关闭。",
@@ -86,6 +86,14 @@ local function CountTable(items)
     return count
 end
 
+local function CountEnabled(items)
+    local count = 0
+    for _, enabled in pairs(items or {}) do
+        if enabled == true then count = count + 1 end
+    end
+    return count
+end
+
 local function SubjectFor(state)
     local name = tostring(state.playerName or ""):match("^%s*(.-)%s*$")
     return name ~= "" and name or "本人"
@@ -95,10 +103,17 @@ local function ReplaceSubject(text, subject)
     return (text:gsub("{subject}", subject))
 end
 
-local function TrainingTotals(history)
+local function TrainingTotals(history, currentLedger)
     local visits, effective = 0, 0
+    local countedCurrent = false
     for _, month in ipairs(history or {}) do
         local training = month.training or {}
+        visits = visits + (training.actualVisits or training.gymVisits or 0)
+        effective = effective + (training.effectiveSessions or 0)
+        if currentLedger and month == currentLedger then countedCurrent = true end
+    end
+    if currentLedger and not countedCurrent then
+        local training = currentLedger.training or {}
         visits = visits + (training.actualVisits or training.gymVisits or 0)
         effective = effective + (training.effectiveSessions or 0)
     end
@@ -300,12 +315,101 @@ local function BuildNpcComments(state, context, related)
             npcName = entry.config.name,
             npcRoleLabel = profileFields.occupation or profileFields.trainingIdentity
                 or profileFields.publicIdentity or "健身房认识的人",
+            relationshipLabel = NpcRelationshipService.RelationshipLabel(
+                state, entry.config.id
+            ),
             avatar = entry.config.portrait or entry.config.avatarText,
             comment = ReplaceSubject(selected and selected.text or "此人没有留下评价。", subject),
             commentId = selected and selected.id or "global_no_comment",
         })
     end
     return result
+end
+
+local function CountIntroducedNpcs(state)
+    local count = 0
+    for _, npcId in ipairs(NPC_ORDER) do
+        local relation = state.npcStates and state.npcStates[npcId]
+            or state.npcRelations and state.npcRelations[npcId]
+        if relation and relation.introCompleted == true then count = count + 1 end
+    end
+    return count
+end
+
+local function CountUnlockedLocations(state)
+    local count = 0
+    for _, location in pairs(state.trainingLocationStates or {}) do
+        if location.status == "UNLOCKED" then count = count + 1 end
+    end
+    return count
+end
+
+local function BuildLegacyRecords(state, npcCount, locationCount, itemCount, injuryCount)
+    local records = {}
+    local function Add(text)
+        if #records < 4 then table.insert(records, text) end
+    end
+    if npcCount > 0 then Add(string.format("认识了 %d 个人。", npcCount)) end
+    if locationCount > 0 then
+        Add(string.format("解锁了 %d 个特殊场地。", locationCount))
+    end
+    if itemCount > 0 then Add(string.format("获得了 %d 件长期装备。", itemCount)) end
+    if injuryCount > 0 then
+        Add(string.format("留下了 %d 项身体异常。", injuryCount))
+    end
+    if #records == 0 then Add("没有留下足够稳定的生活痕迹。") end
+    return records
+end
+
+local function BodyFinalComment(endReason)
+    if endReason == "health_zero_continue_training" then
+        return "身体没有偷懒。身体只是坏了。"
+    elseif endReason == "energy_zero" then
+        return "身体已经退出，计划表仍然保持满勤。"
+    elseif endReason == "stress_overload" then
+        return "本人一直在坚持，身体没有参加投票。"
+    elseif endReason == "serious_injury" then
+        return "最后一个月，身体和意志正式解除合作。"
+    end
+    return "你成功完成了计划，没有成功完成自己。"
+end
+
+local function LifeResultComment(state, endReason, effective, npcCount, locationCount)
+    if endReason == "stress_overload" then
+        return "你处理了许多事情，唯独一直没有处理自己。"
+    end
+    local enhancement = state.enhancementSystem or {}
+    if enhancement.bodyStartsAccounting then
+        return "身体变化得很快，代价也没有迟到。"
+    end
+    if locationCount >= 3 then
+        return "你去过许多地方，最后还是没能离开自己的身体。"
+    end
+    if npcCount >= 5 then
+        return "你离开后，仍有一些人的生活留下了你的痕迹。"
+    end
+    if npcCount <= 1 then
+        return "很少有人知道你究竟经历了什么。"
+    end
+    if effective <= 10 then return "训练刚刚成为习惯，人生先结束了。" end
+    if effective >= 80 then
+        return "你把训练坚持了下来，没有把自己一起留下。"
+    end
+    return "身体停止运行，人生进度保留至此。"
+end
+
+local function FinalRemark(endReason, effective, subject)
+    if endReason == "energy_zero" then return "训练计划仍然有效，执行人已经失效。" end
+    if endReason == "stress_overload" then
+        return "身体从来没有背叛你。它只是比你更早承认撑不住了。"
+    end
+    if endReason == "serious_injury" then
+        return "身体已成功从所有计划中永久退出。"
+    end
+    if effective >= 80 then
+        return "你留下的不是一具完成品，而是一段使用记录。"
+    end
+    return subject .. "的档案已经停止计算未来月份。"
 end
 
 local function BuildReplay(state, effectiveWorkoutCount, endReason)
@@ -320,23 +424,33 @@ local function BuildReplay(state, effectiveWorkoutCount, endReason)
         local visits = training.actualVisits or training.gymVisits or 0
         if visits > 0 then
             Add("last_workout", string.format(
-                "最后一次到店：留下了 %d 次到店记录，%s称其为正常发挥",
-                visits, subject
+                "最后一次到店，留下了 %d 次到店记录。",
+                visits
             ), 90)
             break
         end
     end
     if endReason == "health_zero_continue_training" then
-        Add("fatal_choice", "健康归零后：仍选择继续训练", 100)
+        Add("fatal_choice", "健康已经归零。", 110)
+        Add("fatal_action", "本人仍没有停止消耗身体。", 105)
+        Add("fatal_warning", "最后一次警告未被处理。", 100)
     elseif endReason == "stress_overload" then
-        Add("fatal_stress", "压力达到上限后：" .. subject .. "仍按普通工作日处理", 100)
+        Add("fatal_stress", "压力持续超过安全范围。", 110)
+        Add("fatal_action", "多个生活事件没有得到处理。", 105)
+        Add("fatal_warning", "最终一次刺激使系统彻底失衡。", 100)
     elseif endReason == "energy_zero" then
-        Add("fatal_energy", "精力长期归零后：训练计划仍未撤回", 100)
+        Add("fatal_energy", "精力连续多月处于危险状态。", 110)
+        Add("fatal_action", "训练计划始终没有撤回。", 105)
+        Add("fatal_warning", "身体最终失去继续运行的能力。", 100)
     elseif endReason == "serious_injury" then
-        Add("fatal_injury", "身体异常持续恶化后：" .. subject .. "继续关闭提示音", 100)
+        Add("fatal_injury", "伤病已经影响日常活动。", 110)
+        Add("fatal_action", "康复与休息建议没有被执行。", 105)
+        Add("fatal_warning", "本人继续使用受损部位。", 100)
     end
     if effectiveWorkoutCount > 0 then
-        Add("effective_total", string.format("有效训练统计：%d 次", effectiveWorkoutCount), 70)
+        Add("effective_total", string.format(
+            "本次人生完成了 %d 次有效训练。", effectiveWorkoutCount
+        ), 70)
     end
     local anomalyCount = CountTable(state.activeAnomalies)
     if anomalyCount >= 3 then
@@ -347,7 +461,7 @@ local function BuildReplay(state, effectiveWorkoutCount, endReason)
         Add("stress", "压力已经爆表，但" .. subject .. "认为睡一觉就好", 80)
     end
     table.sort(items, function(a, b) return a.priority > b.priority end)
-    while #items > 3 do table.remove(items) end
+    while #items > 5 do table.remove(items) end
     return items
 end
 
@@ -402,7 +516,7 @@ function GameOverResult.Build(state, ledger, endReason)
     endReason = endReason or "health_zero_continue_training"
     endReason = DEATH_REASON_ALIASES[endReason] or endReason
     local verdict = VERDICTS[endReason] or VERDICTS.health_zero_continue_training
-    local _, effectiveWorkoutCount = TrainingTotals(state.history)
+    local _, effectiveWorkoutCount = TrainingTotals(state.history, ledger)
     local related = RelatedNpcs(state)
     local context = {
         endReason = endReason,
@@ -414,6 +528,11 @@ function GameOverResult.Build(state, ledger, endReason)
     local identity = state.identity or {}
     local identityLabel = identity.displayName or "未登记身份"
     local subject = SubjectFor(state)
+    local live = UnifiedState.Ensure(state)
+    local introducedNpcCount = CountIntroducedNpcs(state)
+    local unlockedLocationCount = CountUnlockedLocations(state)
+    local ownedItemCount = CountEnabled(state.economy and state.economy.ownedItems)
+    local injuryCount = CountTable(state.activeAnomalies)
     local specialRecords = BuildSpecialRecords(state)
     local verdictTitle = ReplaceSubject(verdict.title, subject)
     if endReason == "serious_injury" then verdictTitle = SeriousInjuryConclusion(state) end
@@ -422,6 +541,7 @@ function GameOverResult.Build(state, ledger, endReason)
         systemNote = systemNote .. "\n静态：这次我不能替你点返回了。"
     end
     return {
+        reportVersion = 2,
         isGameOver = true,
         endReason = endReason,
         playerName = subject,
@@ -431,17 +551,39 @@ function GameOverResult.Build(state, ledger, endReason)
         subIdentityLabel = identity.specializationName,
         year = state.time.year,
         month = state.time.month,
+        totalMonths = state.time.absoluteMonth or ((state.time.year - 1) * 12 + state.time.month),
         effectiveWorkoutCount = effectiveWorkoutCount,
+        finalBodyState = {
+            health = math.floor(live.health + 0.5),
+            energy = math.floor(live.energy + 0.5),
+            stress = math.floor(live.stress + 0.5),
+            healthLabel = UnifiedState.HealthLabel(live.health),
+            energyLabel = UnifiedState.EnergyLabel(live.energy),
+            stressLabel = UnifiedState.StressLabel(live.stress),
+            comment = BodyFinalComment(endReason),
+        },
         replayItems = BuildReplay(state, effectiveWorkoutCount, endReason),
         relatedNpcIds = (function()
             local ids = {}
             for _, entry in ipairs(related) do table.insert(ids, entry.config.id) end
             return ids
         end)(),
-        relatedNpcCount = #related,
+        relatedNpcCount = introducedNpcCount,
         npcComments = BuildNpcComments(state, context, related),
         historyRecords = BuildHistoryRecords(state, ledger),
         specialRecords = specialRecords,
+        legacyRecords = BuildLegacyRecords(
+            state, introducedNpcCount, unlockedLocationCount,
+            ownedItemCount, injuryCount
+        ),
+        unlockedLocationCount = unlockedLocationCount,
+        ownedItemCount = ownedItemCount,
+        injuryCount = injuryCount,
+        lifeResultComment = LifeResultComment(
+            state, endReason, effectiveWorkoutCount,
+            introducedNpcCount, unlockedLocationCount
+        ),
+        finalRemark = FinalRemark(endReason, effectiveWorkoutCount, subject),
         finalResultTitle = ReplaceSubject(verdict.finalTitle, subject),
         finalResultDescription = string.format(
             "%s完成了 %d 次有效训练。\n第 %02d 年 %02d 月，%s%s",

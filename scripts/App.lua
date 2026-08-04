@@ -58,6 +58,7 @@ local fadeMainOnNextRender_ = false
 local startPageSceneLine_ = nil
 ---@type integer|nil
 local startPageSaveUpdatedAt_ = nil
+local startPageOpenLoadSave_ = false
 local Render = nil
 local userSettings_ = nil
 -- Entry is a one-shot transaction for the lifetime of App.Start(). Old UI
@@ -660,6 +661,8 @@ end
 Render = function()
     autoEventNoticeWidget_ = nil
     if showStartPage_ then
+        local openLoadSave = startPageOpenLoadSave_
+        startPageOpenLoadSave_ = false
         local hasSave = state_ ~= nil and state_.initialized == true
         local pageNames = {
             MONTH = "本月",
@@ -695,6 +698,7 @@ Render = function()
             selectedActionId = hasSave and "CONTINUE_GAME" or "NEW_GAME",
             sceneLine = startPageSceneLine_ or StartPage.SceneLines[1],
             musicVolume = math.floor(UserSettings.GetMusicVolume(userSettings_) * 100 + 0.5),
+            openLoadSave = openLoadSave,
         }, {
             -- 第一阶段只在没有旧存档时进入既有建档流程；已有存档的新槽位
             -- 将在多存档系统接入后启用，避免当前单文件存档被静默覆盖。
@@ -735,6 +739,24 @@ Render = function()
 
     RestorePersistentFirstMonthNotice()
     DetectFirstUnlockGuides()
+    local function ReturnGameOverToTitle(openLoadSave)
+        BackgroundMusic.Stop()
+        pendingNewGame_ = nil
+        entryLoading_ = nil
+        entryRequestConsumed_ = false
+        pendingInitialRender_ = false
+        mainViewProbeStartedAt_ = nil
+        fadeMainOnNextRender_ = false
+        autoEventNotice_ = nil
+        autoEventNoticeWidget_ = nil
+        tutorialHelpHintUntil_ = nil
+        showStartPage_ = true
+        startPageOpenLoadSave_ = openLoadSave == true
+        startPageSceneLine_ = StartPage.PickSceneLine()
+        startPageSaveUpdatedAt_ = SaveSystem.GetLastModifiedTime()
+        print("[GameOver] returned to title; save preserved")
+        Render()
+    end
     local callbacks = {
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
@@ -1330,11 +1352,31 @@ Render = function()
         end,
         onRestartGame = function()
             if SaveSystem.Reset() then
+                -- A finished life returns to the start page as a fresh entry
+                -- transaction. The previous entry latch must not survive the
+                -- death report, otherwise the next profile/annual-plan submit
+                -- is silently rejected by onCreateGame.
+                BackgroundMusic.Stop()
                 state_ = nil
                 debugSnapshot_ = nil
+                pendingNewGame_ = nil
+                entryLoading_ = nil
+                entryRequestConsumed_ = false
+                pendingInitialRender_ = false
+                mainViewProbeStartedAt_ = nil
+                fadeMainOnNextRender_ = false
+                autoEventNotice_ = nil
+                autoEventNoticeWidget_ = nil
+                tutorialHelpHintUntil_ = nil
+                showStartPage_ = true
+                startPageSceneLine_ = StartPage.PickSceneLine()
+                startPageSaveUpdatedAt_ = nil
+                print("[GameOver] life reset; returned to start page")
                 Render()
             end
         end,
+        onLoadGame = function() ReturnGameOverToTitle(true) end,
+        onReturnToTitle = function() ReturnGameOverToTitle(false) end,
     }
 
     local startedAt = NowMs()
@@ -1549,7 +1591,8 @@ function App.Start()
         end
         if state_.phase == "GAME_OVER"
             and state_.currentYearReport
-            and (not state_.currentYearReport.verdictTitle
+            and (state_.currentYearReport.reportVersion ~= 2
+                or not state_.currentYearReport.verdictTitle
                 or not state_.currentYearReport.playerName) then
             state_.currentYearReport = GameOverResult.Build(
                 state_, state_.currentLedger,
@@ -1623,6 +1666,7 @@ function App.Stop()
     showStartPage_ = true
     startPageSceneLine_ = nil
     startPageSaveUpdatedAt_ = nil
+    startPageOpenLoadSave_ = false
     entryRequestConsumed_ = false
     tutorialHelpHintUntil_ = nil
 end

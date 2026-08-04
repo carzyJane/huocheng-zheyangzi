@@ -859,6 +859,7 @@ function StartPage.Build(options, callbacks)
         }, actionRefs, SelectAction, layout))
     end
     SelectAction(selectedActionId)
+    if options.openLoadSave then loadSaveModal:Open() end
 
     local menuChildren = {}
     for index, button in ipairs(buttons) do

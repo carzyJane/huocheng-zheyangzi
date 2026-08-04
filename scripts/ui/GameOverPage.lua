@@ -277,7 +277,7 @@ local function FormatIdentity(report)
     return identity
 end
 
-local function SummaryCell(label, value)
+local function SummaryCell(label, value, helper)
     return UI.Panel {
         width = 0,
         flexGrow = 1,
@@ -318,13 +318,20 @@ local function SummaryCell(label, value)
                 whiteSpace = "normal",
                 wordBreak = "break-word",
             }),
+            helper and Label(helper, {
+                width = "100%",
+                fontSize = TYPE.helper,
+                lineHeight = 1.35,
+                fontColor = Theme.disabled,
+                whiteSpace = "normal",
+            }) or nil,
         },
     }
 end
 
 local function BuildSummary(report)
     return Section({
-        SectionTitle("基础总结", nil, nil, PixelIcon.Paths.clip),
+        SectionTitle("01　基础总结", nil, nil, PixelIcon.Paths.clip),
         UI.Panel {
             width = "100%",
             flexDirection = "row",
@@ -335,7 +342,11 @@ local function BuildSummary(report)
                     report.playerName or "本人",
                     FormatIdentity(report)
                 )),
-                SummaryCell("存活时间", string.format("第 %02d 年 %02d 月", report.year, report.month)),
+                SummaryCell(
+                    "存活时间",
+                    string.format("第 %02d 年 %02d 月", report.year, report.month),
+                    string.format("本次人生共运行 %d 个月", report.totalMonths or 1)
+                ),
             },
         },
         UI.Panel {
@@ -343,14 +354,63 @@ local function BuildSummary(report)
             flexDirection = "row",
             gap = 8,
             children = {
-                SummaryCell("有效训练", tostring(report.effectiveWorkoutCount or 0) .. " 次"),
-                SummaryCell("关联 NPC", tostring(report.relatedNpcCount or 0) .. " 人"),
+                SummaryCell("有效训练", tostring(report.effectiveWorkoutCount or 0) .. " 次", "身体真正记住的训练"),
+                SummaryCell("关联人物", tostring(report.relatedNpcCount or 0) .. " 人", "曾与你产生联系"),
             },
         },
     })
 end
 
-local function ReplayRow(text)
+local function BuildFinalBodyState(report)
+    local body = report.finalBodyState or {}
+    local rows = {}
+    for _, item in ipairs({
+        { "健康", body.health or 0, body.healthLabel or "未记录" },
+        { "精力", body.energy or 0, body.energyLabel or "未记录" },
+        { "压力", body.stress or 0, body.stressLabel or "未记录" },
+    }) do
+        table.insert(rows, UI.Panel {
+            width = "100%",
+            minHeight = 30,
+            paddingHorizontal = 10,
+            flexDirection = "row",
+            alignItems = "center",
+            borderBottomWidth = 1,
+            borderBottomColor = Theme.line,
+            children = {
+                Label(item[1], { width = 50, fontSize = 10, fontColor = Theme.muted }),
+                Label(tostring(item[2]), {
+                    width = 42, fontSize = 12, fontWeight = "bold",
+                }),
+                Label(item[3], {
+                    flexGrow = 1, minWidth = 0, fontSize = 10,
+                    fontColor = Theme.text, textAlign = "right",
+                }),
+            },
+        })
+    end
+    return Section({
+        SectionTitle("03　身体最后状态", nil, nil, PixelIcon.Paths.bodyType),
+        UI.Panel {
+            width = "100%",
+            backgroundColor = Theme.surface,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            children = rows,
+        },
+        Label(body.comment or "身体已经退出，计划表仍然保持满勤。", {
+            width = "100%",
+            paddingHorizontal = 10,
+            paddingVertical = 8,
+            fontSize = TYPE.body,
+            lineHeight = 1.5,
+            fontColor = Theme.text,
+            whiteSpace = "normal",
+        }),
+    })
+end
+
+local function ReplayRow(text, darkBackground)
     return UI.Panel {
         width = "100%",
         minWidth = 0,
@@ -372,7 +432,7 @@ local function ReplayRow(text)
                 flexShrink = 0,
                 fontSize = TYPE.replay,
                 lineHeight = 1.55,
-                fontColor = Theme.textOnDark,
+                fontColor = darkBackground == false and Theme.text or Theme.textOnDark,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
             }),
@@ -383,7 +443,7 @@ end
 local function BuildReplay(report)
     local rows = {}
     for _, item in ipairs(report.replayItems or {}) do
-        table.insert(rows, ReplayRow(item.text))
+        table.insert(rows, ReplayRow(item.text, true))
     end
     if #rows == 0 then
         table.insert(rows, ReplayRow(string.format(
@@ -405,7 +465,7 @@ local function BuildReplay(report)
         pointerEvents = "none",
     })
     return Section({
-        SectionTitle("事故回放", "REC ●", nil, PixelIcon.Paths.clock),
+        SectionTitle("02　事故回放", "REC ●", nil, PixelIcon.Paths.clock),
         UI.Panel {
             width = "100%",
             minHeight = 100,
@@ -461,7 +521,8 @@ local function BuildNpcComment(comment)
                             lineHeight = 1.3,
                             fontWeight = "bold",
                         }),
-                        Label(comment.npcRoleLabel, {
+                        Label(comment.npcRoleLabel .. " · "
+                            .. (comment.relationshipLabel or "普通关系"), {
                             flexShrink = 1,
                             fontSize = TYPE.helper,
                             lineHeight = 1.3,
@@ -484,7 +545,7 @@ local function BuildNpcComment(comment)
 end
 
 local function BuildNpcComments(report)
-    local content = { SectionTitle("相关人士评价", nil, nil, PixelIcon.Paths.relationship) }
+    local content = { SectionTitle("04　关联人士评价", nil, nil, PixelIcon.Paths.relationship) }
     if #(report.npcComments or {}) == 0 then
         table.insert(content, UI.Panel {
             width = "100%",
@@ -496,12 +557,12 @@ local function BuildNpcComments(report)
             borderLeftWidth = 2,
             borderLeftColor = Theme.line,
             children = {
-                Label("没有人留下评价。", {
+                Label("本次终止没有收到人物评价。", {
                     fontSize = TYPE.body,
                     lineHeight = 1.5,
                     fontWeight = "bold",
                 }),
-                Label("系统推测：可能没人发现你已经不来了。", {
+                Label("没有人及时知道这件事。", {
                     width = "100%",
                     flexShrink = 0,
                     fontSize = TYPE.helper,
@@ -516,7 +577,7 @@ local function BuildNpcComments(report)
             table.insert(content, BuildNpcComment(comment))
         end
     end
-    table.insert(content, Label("部分评价来自与你产生过联系的 NPC。", {
+    table.insert(content, Label("部分评价来自曾与你产生联系的人。", {
         width = "100%",
         fontSize = TYPE.helper,
         lineHeight = 1.5,
@@ -525,6 +586,19 @@ local function BuildNpcComments(report)
         whiteSpace = "normal",
     }))
     return Section(content, { gap = 8 })
+end
+
+local function BuildLegacyRecords(report)
+    local rows = {}
+    for _, text in ipairs(report.legacyRecords or {}) do
+        table.insert(rows, ReplayRow(text, false))
+    end
+    return Section({
+        SectionTitle("05　遗留记录", nil, nil, PixelIcon.Paths.clip),
+        Card(#rows > 0 and rows or {
+            Label("没有留下足够稳定的生活痕迹。", { fontSize = TYPE.body }),
+        }, { gap = 8 }),
+    })
 end
 
 local function GoldDivider()
@@ -539,52 +613,22 @@ end
 
 local function BuildFinalResult(report)
     return Card({
-        SectionTitle("人生结果", nil, GAME_OVER_GOLD),
-        UI.Panel {
-            width = "100%",
-            minWidth = 0,
-            marginTop = 10,
-            marginBottom = 6,
-            flexDirection = "row",
-            alignItems = "center",
-            justifyContent = "center",
-            gap = 10,
-            children = {
-                GoldDivider(),
-                Label("☠", {
-                    flexShrink = 0,
-                    fontSize = 17,
-                    lineHeight = 1,
-                    fontColor = GAME_OVER_GOLD,
-                }),
-                Label(report.finalResultTitle, {
-                    minWidth = 0,
-                    flexShrink = 1,
-                    fontSize = 23,
-                    lineHeight = 1.2,
-                    fontWeight = "bold",
-                    fontColor = GAME_OVER_GOLD,
-                    textAlign = "center",
-                    whiteSpace = "normal",
-                    wordBreak = "break-word",
-                }),
-                Label("☠", {
-                    flexShrink = 0,
-                    fontSize = 17,
-                    lineHeight = 1,
-                    fontColor = GAME_OVER_GOLD,
-                }),
-                GoldDivider(),
-            },
-        },
-        Label(report.finalResultDescription, {
+        SectionTitle("06　人生结果", nil, GAME_OVER_GOLD),
+        Label(string.format(
+            "%s完成了 %d 次有效训练。",
+            report.playerName or "本人", report.effectiveWorkoutCount or 0
+        ), {
             width = "100%",
             flexShrink = 0,
-            fontSize = TYPE.body,
-            lineHeight = 1.7,
-            textAlign = "center",
+            fontSize = 15,
+            fontWeight = "bold",
+            lineHeight = 1.5,
             whiteSpace = "normal",
             wordBreak = "break-word",
+        }),
+        Label(report.lifeResultComment or "身体停止运行，人生进度保留至此。", {
+            width = "100%", fontSize = TYPE.body, lineHeight = 1.6,
+            fontColor = Theme.muted, whiteSpace = "normal",
         }),
     }, {
         paddingHorizontal = 16,
@@ -632,13 +676,13 @@ local function BuildSystemNote(report)
                 flexShrink = 1,
                 gap = 4,
                 children = {
-                    Label("系统备注", {
+                    Label("07　最终评语", {
                         fontSize = TYPE.helper,
                         lineHeight = 1.3,
                         fontWeight = "bold",
                         fontColor = GAME_OVER_GOLD,
                     }),
-                    Label(report.systemNote, {
+                    Label(report.finalRemark or report.systemNote, {
                         width = "100%",
                         flexShrink = 0,
                         fontSize = TYPE.body,
@@ -654,7 +698,19 @@ local function BuildSystemNote(report)
 end
 
 local function BuildHistoryModal(report)
-    local rows = {}
+    local rows = {
+        Label(string.format(
+            "人物 %d · 特殊场地 %d · 装备 %d · 身体异常 %d",
+            report.relatedNpcCount or 0,
+            report.unlockedLocationCount or 0,
+            report.ownedItemCount or 0,
+            report.injuryCount or 0
+        ), {
+            width = "100%", paddingVertical = 8,
+            fontSize = 10, fontColor = Theme.muted,
+            whiteSpace = "normal",
+        }),
+    }
     for _, month in ipairs(report.historyRecords or {}) do
         table.insert(rows, UI.Panel {
             width = "100%",
@@ -725,36 +781,39 @@ end
 local function BuildActions(callbacks, historyModal)
     return UI.Panel {
         width = "100%",
-        flexDirection = "row",
-        gap = 10,
+        gap = 8,
         children = {
-            UI.Button {
-                text = "重新开始",
-                width = 0,
-                minHeight = 52,
-                flexGrow = 1,
-                flexBasis = 0,
-                fontSize = 12,
-                backgroundColor = Theme.header,
-                textColor = Theme.textOnDark,
-                borderWidth = 1,
-                borderColor = Theme.header,
-                borderRadius = 0,
-                onClick = function() callbacks.onRestartGame() end,
+            UI.Panel {
+                width = "100%", flexDirection = "row", gap = 8,
+                children = {
+                    UI.Button {
+                        text = "读取存档",
+                        width = 0, minHeight = 48, flexGrow = 1, flexBasis = 0,
+                        fontSize = 11, backgroundColor = Theme.header,
+                        textColor = Theme.textOnDark, borderWidth = 1,
+                        borderColor = Theme.header, borderRadius = 0,
+                        onClick = function()
+                            if callbacks.onLoadGame then callbacks.onLoadGame() end
+                        end,
+                    },
+                    UI.Button {
+                        text = "查看完整记录",
+                        width = 0, minHeight = 48, flexGrow = 1, flexBasis = 0,
+                        fontSize = 11, backgroundColor = Theme.background,
+                        textColor = Theme.text, borderWidth = 1,
+                        borderColor = Theme.line, borderRadius = 0,
+                        onClick = function() historyModal:Open() end,
+                    },
+                },
             },
             UI.Button {
-                text = "查看本局记录",
-                width = 0,
-                minHeight = 52,
-                flexGrow = 1,
-                flexBasis = 0,
-                fontSize = 12,
-                backgroundColor = Theme.background,
-                textColor = Theme.text,
-                borderWidth = 1,
-                borderColor = Theme.line,
-                borderRadius = 0,
-                onClick = function() historyModal:Open() end,
+                text = "返回标题",
+                width = "100%", minHeight = 44, fontSize = 11,
+                backgroundColor = Theme.surface, textColor = Theme.text,
+                borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
+                onClick = function()
+                    if callbacks.onReturnToTitle then callbacks.onReturnToTitle() end
+                end,
             },
         },
     }
@@ -774,11 +833,13 @@ function GameOverPage.Build(report, callbacks)
             BuildVerdict(report),
             BuildSummary(report),
             BuildReplay(report),
+            BuildFinalBodyState(report),
             BuildNpcComments(report),
+            BuildLegacyRecords(report),
             BuildFinalResult(report),
             BuildSystemNote(report),
             BuildActions(callbacks, historyModal),
-            Label("本页面由系统自动生成。部分评价来自与你产生联系的 NPC。", {
+            Label("终止报告不会修改当前存档。", {
                 width = "100%",
                 flexShrink = 0,
                 fontSize = TYPE.helper,
