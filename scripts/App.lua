@@ -60,6 +60,10 @@ local startPageSceneLine_ = nil
 local startPageSaveUpdatedAt_ = nil
 local Render = nil
 local userSettings_ = nil
+-- Entry is a one-shot transaction for the lifetime of App.Start(). Old UI
+-- widgets may finish a delayed pointer gesture after SetRoot replaces them;
+-- this latch prevents such callbacks from creating a second life/loading page.
+local entryRequestConsumed_ = false
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -351,7 +355,8 @@ end
 local function BeginEntryLoading(reason)
     -- A pointer release or a delayed callback must never start a second entry
     -- sequence while the current loading page is still being consumed.
-    if entryLoading_ then return end
+    if entryRequestConsumed_ or entryLoading_ then return false end
+    entryRequestConsumed_ = true
     local characterAsset = nil
     if state_ and state_.initialized and state_.currentLedger then
         characterAsset = MonthlyScene.Resolve(state_).assets.character
@@ -365,6 +370,7 @@ local function BeginEntryLoading(reason)
         root = root,
     }
     UI.SetRoot(root, true)
+    return true
 end
 
 local function MarkEntryLoadingReady()
@@ -729,7 +735,8 @@ Render = function()
             ResumeAutoEventNotice(reason)
         end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
-            if pendingNewGame_ then return end
+            if pendingNewGame_ or entryRequestConsumed_ then return end
+            if not BeginEntryLoading("new_game") then return end
             pendingNewGame_ = {
                 initialWish = initialWish,
                 commitment = commitment,
@@ -738,7 +745,6 @@ Render = function()
                 stage = "build_game",
                 startedAt = NowMs(),
             }
-            BeginEntryLoading("new_game")
         end,
         onNavigate = function(pageId)
             if not IsPersistentFirstMonthNotice(autoEventNotice_) then
@@ -1269,7 +1275,11 @@ Render = function()
     local root = AppView.Build(state_, callbacks)
     local buildMs = NowMs() - startedAt
     UI.SetRoot(root, true)
-    BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
+    if state_ and state_.initialized then
+        BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
+    else
+        BackgroundMusic.Stop()
+    end
     -- The loading layer has already faded itself out. Keep the new root at a
     -- deterministic opacity: animating the root here races with coach-mark
     -- pulse animations created during this same render/layout pass.
@@ -1389,6 +1399,7 @@ end
 function App.Start()
     BackgroundMusic.Stop()
     userSettings_ = UserSettings.Load()
+    entryRequestConsumed_ = false
     lastUpdateAt_ = NowMs()
     showStartPage_ = true
     startPageSceneLine_ = StartPage.PickSceneLine()
@@ -1493,6 +1504,7 @@ function App.Stop()
     showStartPage_ = true
     startPageSceneLine_ = nil
     startPageSaveUpdatedAt_ = nil
+    entryRequestConsumed_ = false
 end
 
 return App
