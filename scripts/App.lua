@@ -61,6 +61,7 @@ local MAIN_VIEW_ASSETS = {
     "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.ttf",
     "image/ui/header-city.png",
     "image/ui/frame-outer-96.png",
+    "image/ui/start-page-cover.png",
     "image/ui/living-money-icon.png",
     "image/ui/scene/scene-base.png",
     "image/ui/scene/window-sunny.png",
@@ -1197,11 +1198,9 @@ Render = function()
     -- dirty, so measure after an explicit layout pass, then lay out the
     -- repositioned overlay once more.
     UI.Layout()
-    if root.PrepareResultCoachLayout then
-        root:PrepareResultCoachLayout()
-        UI.Layout()
-    end
-    if root.RefreshTutorialLayout then
+    -- Result guides that must scroll to a newly rendered card are positioned
+    -- on the next update, after ScrollView has measured its content height.
+    if root.RefreshTutorialLayout and not root.PrepareResultCoachLayout then
         root:RefreshTutorialLayout()
         UI.Layout()
         root._tutorialViewportW = UI.GetWidth()
@@ -1223,11 +1222,28 @@ function App.Update()
     end
     lastUpdateAt_ = updateAt
     local currentRoot = UI.GetRoot()
+    if currentRoot and currentRoot._resultCoachLayoutPending
+        and currentRoot.PrepareResultCoachLayout then
+        UI.Layout()
+        currentRoot:PrepareResultCoachLayout()
+        UI.Layout()
+        if currentRoot.RefreshTutorialLayout then
+            currentRoot:RefreshTutorialLayout()
+            UI.Layout()
+        end
+        currentRoot._resultCoachLayoutPending = false
+        currentRoot._tutorialViewportW = UI.GetWidth()
+        currentRoot._tutorialViewportH = UI.GetHeight()
+    end
     if currentRoot and currentRoot.RefreshTutorialLayout then
         local layoutW, layoutH = UI.GetWidth(), UI.GetHeight()
         if currentRoot._tutorialViewportW ~= layoutW
             or currentRoot._tutorialViewportH ~= layoutH then
             UI.Layout()
+            if currentRoot.PrepareResultCoachLayout then
+                currentRoot:PrepareResultCoachLayout()
+                UI.Layout()
+            end
             currentRoot:RefreshTutorialLayout()
             UI.Layout()
             currentRoot._tutorialViewportW = layoutW

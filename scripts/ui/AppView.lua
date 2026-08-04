@@ -2562,6 +2562,7 @@ function AppView.Build(state, callbacks)
         end
     end
     if resultCoachOverlay then
+        appRoot._resultCoachLayoutPending = true
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
             if not guide or guide.step ~= 2 then return end

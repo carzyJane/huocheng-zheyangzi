@@ -44,19 +44,6 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-local function SceneLayer(path)
-    return UI.Panel {
-        position = "absolute",
-        left = 0,
-        right = 0,
-        top = 0,
-        bottom = 0,
-        backgroundImage = path,
-        backgroundFit = "fill",
-        pointerEvents = "none",
-    }
-end
-
 local function BuildScene(sceneLine, layout)
     local sceneHeight = layout.heroSceneHeight - 1
     local captionHeight = layout.heroHeight - sceneHeight - 2
@@ -77,28 +64,14 @@ local function BuildScene(sceneLine, layout)
                 overflow = "hidden",
                 backgroundColor = START_COLORS.green900,
                 children = {
-                    SceneLayer("image/ui/scene/window-rainy.png"),
-                    SceneLayer("image/ui/scene/scene-base.png"),
-                    SceneLayer("image/ui/scene/equipment-default.png"),
                     UI.Panel {
                         position = "absolute",
-                        left = "62%",
-                        top = "62%",
-                        width = "18%",
-                        height = "24%",
-                        backgroundImage = "image/ui/scene/cat-fat-black.png",
+                        left = 0,
+                        right = 0,
+                        top = 0,
+                        bottom = 0,
+                        backgroundImage = "image/ui/start-page-cover.png",
                         backgroundFit = "contain",
-                        pointerEvents = "none",
-                    },
-                    SceneLayer("image/ui/scene/character-neutral.png"),
-                    UI.Panel {
-                        position = "absolute",
-                        right = "2.05%",
-                        top = "22%",
-                        width = 3,
-                        height = 6,
-                        backgroundColor = START_COLORS.accent,
-                        opacity = 0.72,
                         pointerEvents = "none",
                     },
                 },
