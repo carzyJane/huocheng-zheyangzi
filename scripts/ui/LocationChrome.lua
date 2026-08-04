@@ -31,6 +31,27 @@ local function Label(text, props)
 end
 
 local function CoverHeader(state, callbacks)
+    local function HeaderAction(text, onClick)
+        return UI.Panel {
+            minHeight = 22,
+            paddingHorizontal = 7,
+            paddingVertical = 3,
+            justifyContent = "center",
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 0,
+            backgroundColor = Theme.backgroundSecondary,
+            cursor = onClick and "pointer" or "default",
+            onClick = onClick,
+            children = {
+                Label("[" .. text .. "]", {
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                    verticalAlign = "middle",
+                }),
+            },
+        }
+    end
     return UI.Panel {
         width = "100%",
         height = 96,
@@ -90,22 +111,11 @@ local function CoverHeader(state, callbacks)
                 position = "absolute",
                 right = 12,
                 top = 10,
-                minHeight = 22,
-                paddingHorizontal = 7,
-                paddingVertical = 3,
-                justifyContent = "center",
-                borderWidth = 1,
-                borderColor = Theme.line,
-                borderRadius = 0,
-                backgroundColor = Theme.backgroundSecondary,
-                cursor = callbacks and callbacks.onOpenTestConsole and "pointer" or "default",
-                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                flexDirection = "row",
+                gap = 5,
                 children = {
-                    Label("[测试]", {
-                        fontSize = 9,
-                        fontColor = Theme.muted,
-                        verticalAlign = "middle",
-                    }),
+                    HeaderAction("设置", callbacks and callbacks.onOpenSettings or nil),
+                    HeaderAction("帮助", callbacks and callbacks.onOpenHelp or nil),
                 },
             },
             UI.Panel {
@@ -152,9 +162,18 @@ local function CompactHeader(state, callbacks)
                 height = 28,
                 paddingLeft = 10,
                 justifyContent = "center",
-                onClick = callbacks and callbacks.onOpenTestConsole or nil,
+                onClick = callbacks and callbacks.onOpenSettings or nil,
                 children = {
-                    Label("测试", { fontSize = 10, fontColor = Theme.muted }),
+                    Label("设置", { fontSize = 10, fontColor = Theme.muted }),
+                },
+            },
+            UI.Panel {
+                height = 28,
+                paddingLeft = 8,
+                justifyContent = "center",
+                onClick = callbacks and callbacks.onOpenHelp or nil,
+                children = {
+                    Label("帮助", { fontSize = 10, fontColor = Theme.muted }),
                 },
             },
         },

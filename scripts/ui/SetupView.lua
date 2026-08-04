@@ -37,7 +37,7 @@ local function RandomButton(onClick)
         onClick = onClick,
         children = {
             PixelIcon.Build(PixelIcon.Paths.random, 16),
-            Label("不想填，完全随机", { fontSize = 10 }),
+            Label("随便活，完全随机", { fontSize = 10 }),
         },
     }
 end

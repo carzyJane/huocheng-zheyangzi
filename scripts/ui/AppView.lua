@@ -25,7 +25,7 @@ local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
-local DebugTestPanel = require("ui.DebugTestPanel")
+local InGameInfoModals = require("ui.InGameInfoModals")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
 local NpcBreakupPage = require("ui.NpcBreakupPage")
@@ -34,6 +34,7 @@ local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local MainPageTutorial = require("ui.MainPageTutorial")
 local ResultCoachMark = require("ui.ResultCoachMark")
+local EventOriginService = require("simulation.EventOriginService")
 
 local AppView = {}
 
@@ -1005,6 +1006,39 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     local linkedNpc = NpcLinkEntry(linkedNpcId)
     local titleUsesNpcLink = linkedNpc and event.title
         and event.title:find(linkedNpc.name, 1, true) ~= nil
+    local displayOrigin = EventOriginService.ForDisplay(state, event)
+
+    local function BuildOriginRow()
+        if not displayOrigin or #(displayOrigin.labels or {}) == 0 then return nil end
+        return UI.Panel {
+            width = "100%",
+            minHeight = 25,
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 5,
+            backgroundColor = Theme.backgroundSecondary,
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.accent,
+            borderRadius = 0,
+            children = {
+                Label("来自于：", {
+                    flexShrink = 0,
+                    fontSize = 9,
+                    fontColor = Theme.muted,
+                }),
+                Label(table.concat(displayOrigin.labels, " · "), {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    fontSize = 9,
+                    fontColor = Theme.accentDark,
+                    whiteSpace = "normal",
+                    wordBreak = "break-word",
+                }),
+            },
+        }
+    end
 
     local function SelectChoice(choice, index)
         if callbacks.onDismissAutoEventNotice then
@@ -1162,6 +1196,31 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
     end, true)
 
+    local eventTextChildren = {
+        NpcLinkedText(event.title, {
+            fontSize = 17,
+            fontWeight = "bold",
+            lineHeight = 1.3,
+            lineGap = 2,
+            forceLinkedLayout = true,
+            npcWrapWidth = eventTextWidth,
+            linkedNpcId = linkedNpcId,
+            disableNpcLink = linkedNpcId == nil,
+        }, callbacks),
+    }
+    local originRow = BuildOriginRow()
+    if originRow then table.insert(eventTextChildren, originRow) end
+    table.insert(eventTextChildren, NpcLinkedText(FlowEventBody(event.body), {
+        fontSize = 14,
+        fontColor = Theme.text,
+        lineHeight = 1.45,
+        lineGap = 2,
+        forceLinkedLayout = true,
+        npcWrapWidth = eventTextWidth,
+        linkedNpcId = linkedNpcId,
+        disableNpcLink = linkedNpcId == nil or titleUsesNpcLink,
+    }, callbacks))
+
     local content = {
         UI.Panel {
             width = "100%",
@@ -1200,28 +1259,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     flexShrink = 1,
                     minWidth = 0,
                     gap = 8,
-                    children = {
-                        NpcLinkedText(event.title, {
-                            fontSize = 17,
-                            fontWeight = "bold",
-                            lineHeight = 1.3,
-                            lineGap = 2,
-                            forceLinkedLayout = true,
-                            npcWrapWidth = eventTextWidth,
-                            linkedNpcId = linkedNpcId,
-                            disableNpcLink = linkedNpcId == nil,
-                        }, callbacks),
-                        NpcLinkedText(FlowEventBody(event.body), {
-                            fontSize = 14,
-                            fontColor = Theme.text,
-                            lineHeight = 1.45,
-                            lineGap = 2,
-                            forceLinkedLayout = true,
-                            npcWrapWidth = eventTextWidth,
-                            linkedNpcId = linkedNpcId,
-                            disableNpcLink = linkedNpcId == nil or titleUsesNpcLink,
-                        }, callbacks),
-                    },
+                    children = eventTextChildren,
                 },
             },
         },
@@ -2241,19 +2279,33 @@ function AppView.Build(state, callbacks)
         pointerEvents = "box-none",
     }
     local pageCallbacks = setmetatable({}, { __index = callbacks })
-    local debugTestModal = nil
+    local settingsModal = nil
+    local helpModal = nil
     local hospitalModal = nil
     local romanceConfirmationModal = nil
     local breakupConfirmationModal = nil
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
-    local function OpenDebugTestModal()
-        if not debugTestModal then
-            debugTestModal = DebugTestPanel.Build(state, callbacks)
-            lazyOverlayHost:AddChild(debugTestModal)
+    local function OpenSettingsModal()
+        if not settingsModal then
+            settingsModal = InGameInfoModals.BuildSettings({
+                musicVolume = callbacks.getMusicVolumePercent
+                    and callbacks.getMusicVolumePercent() or 65,
+                onMusicVolumeChange = callbacks.onMusicVolumeChange,
+                onReplayMainPageTutorial = callbacks.onReplayMainPageTutorial,
+            })
+            lazyOverlayHost:AddChild(settingsModal)
             UI.MarkLayoutDirty()
         end
-        debugTestModal:Open()
+        settingsModal:Open()
+    end
+    local function OpenHelpModal()
+        if not helpModal then
+            helpModal = InGameInfoModals.BuildHelp()
+            lazyOverlayHost:AddChild(helpModal)
+            UI.MarkLayoutDirty()
+        end
+        helpModal:Open()
     end
     local function OpenHospitalModal()
         if not hospitalModal then
@@ -2473,6 +2525,47 @@ function AppView.Build(state, callbacks)
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
 
+    if callbacks.getTutorialHelpHint and callbacks.getTutorialHelpHint() then
+        table.insert(overlayChildren, UI.Panel {
+            position = "absolute",
+            left = 16, right = 16, top = 14,
+            zIndex = 80,
+            alignItems = "center",
+            pointerEvents = "box-none",
+            children = {
+                UI.Panel {
+                    width = "100%",
+                    maxWidth = 440,
+                    minHeight = 42,
+                    paddingHorizontal = 11,
+                    paddingVertical = 9,
+                    flexDirection = "row",
+                    alignItems = "center",
+                    gap = 8,
+                    backgroundColor = Theme.surface,
+                    borderWidth = 1,
+                    borderColor = Theme.accent,
+                    borderRadius = 0,
+                    cursor = "pointer",
+                    onClick = callbacks.onDismissTutorialHelpHint,
+                    children = {
+                        Label("提示", {
+                            flexShrink = 0, fontSize = 9,
+                            fontColor = Theme.accentDark, fontWeight = "bold",
+                        }),
+                        Label("之后可以在右上角【帮助】中重新查看。", {
+                            flexGrow = 1, minWidth = 0, fontSize = 9,
+                            fontColor = Theme.text, whiteSpace = "normal",
+                        }),
+                        Label("×", {
+                            flexShrink = 0, fontSize = 11, fontColor = Theme.muted,
+                        }),
+                    },
+                },
+            },
+        })
+    end
+
     local tutorialOverlay = nil
     if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE"
         and MainPageTutorial.IsActive(state) then
@@ -2537,7 +2630,8 @@ function AppView.Build(state, callbacks)
                         borderRadius = 0,
                         children = {
                             LocationChrome.LocationTopBar(state, {
-                                onOpenTestConsole = OpenDebugTestModal,
+                                onOpenSettings = OpenSettingsModal,
+                                onOpenHelp = OpenHelpModal,
                             }),
                             mainScrollView,
                             (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")

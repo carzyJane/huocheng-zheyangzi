@@ -5,6 +5,7 @@ local GameState = require("core.GameState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
 local BodyEchoService = require("simulation.BodyEchoService")
+local EventOriginService = require("simulation.EventOriginService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local CareerEventEngine = require("simulation.CareerEventEngine")
@@ -118,6 +119,7 @@ local function CopyEvent(event)
         isCareerMajorEvent = event.isCareerMajorEvent,
         isLifeStatusMajorEvent = event.isLifeStatusMajorEvent,
         jobKey = event.jobKey,
+        minCareerMonths = event.minCareerMonths,
         dimension = event.dimension,
         requiredStatus = event.requiredStatus,
         minStatusMonths = event.minStatusMonths,
@@ -615,6 +617,7 @@ function MonthEngine.PrepareMonth(state, options)
     end
     if not options.debugPreview then BodyComboEventEngine.AdvanceChanceBonusMonth(state) end
     ledger.responseEvent = forcedEvent or comboEvent or scheduledMajorEvent
+    EventOriginService.Capture(state, ledger.responseEvent)
     local selectedCareerMajor = ledger.responseEvent
         and ledger.responseEvent.isCareerMajorEvent == true
     if not options.debugPreview and not hasExtremeRisk and not selectedCareerMajor then

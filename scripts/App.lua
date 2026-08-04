@@ -64,6 +64,7 @@ local userSettings_ = nil
 -- widgets may finish a delayed pointer gesture after SetRoot replaces them;
 -- this latch prevents such callbacks from creating a second life/loading page.
 local entryRequestConsumed_ = false
+local tutorialHelpHintUntil_ = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -741,6 +742,13 @@ Render = function()
         getAutoEventNotice = function()
             return autoEventNotice_
         end,
+        getTutorialHelpHint = function()
+            return tutorialHelpHintUntil_ and NowMs() < tutorialHelpHintUntil_
+        end,
+        onDismissTutorialHelpHint = function()
+            tutorialHelpHintUntil_ = nil
+            Render()
+        end,
         onAutoEventNoticeMounted = function(widget)
             autoEventNoticeWidget_ = widget
             if autoEventNotice_ and autoEventNotice_.state == "waiting" then
@@ -798,6 +806,20 @@ Render = function()
             Save()
             Render()
         end,
+        getMusicVolumePercent = function()
+            return math.floor(UserSettings.GetMusicVolume(userSettings_) * 100 + 0.5)
+        end,
+        onMusicVolumeChange = function(percent)
+            UserSettings.SetMusicVolume(userSettings_, percent / 100)
+            UserSettings.Save(userSettings_)
+            BackgroundMusic.SetVolume(userSettings_.musicVolume)
+        end,
+        onReplayMainPageTutorial = function()
+            SetMainPageTutorial("active", 1)
+            state_.currentPage = "MONTH"
+            Save()
+            Render()
+        end,
         onAdvanceMainPageTutorial = function(step)
             local tutorial = state_.uiState and state_.uiState.tutorials
                 and state_.uiState.tutorials[MainPageTutorial.Id] or nil
@@ -812,6 +834,7 @@ Render = function()
         end,
         onSkipMainPageTutorial = function()
             SetMainPageTutorial("completed", MainPageTutorial.StepCount())
+            tutorialHelpHintUntil_ = NowMs() + 5000
             Save()
             Render()
         end,
@@ -1450,6 +1473,11 @@ function App.Update()
         and NowMs() >= autoEventNotice_.expiresAt then
         BeginAutoEventNoticeExit()
     end
+    if tutorialHelpHintUntil_ and NowMs() >= tutorialHelpHintUntil_ then
+        tutorialHelpHintUntil_ = nil
+        Render()
+        return
+    end
     if pendingNewGame_ then
         if not mainAssetsReady_ then
             pendingNewGame_.stage = "wait_assets"
@@ -1596,6 +1624,7 @@ function App.Stop()
     startPageSceneLine_ = nil
     startPageSaveUpdatedAt_ = nil
     entryRequestConsumed_ = false
+    tutorialHelpHintUntil_ = nil
 end
 
 return App
