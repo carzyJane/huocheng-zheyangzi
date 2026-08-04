@@ -772,11 +772,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
     end
 
     local function Hotspot(hotspot, label, left, top, width, height)
-        local tutorialStep = MainPageTutorial.IsActive(state)
-            and MainPageTutorial.CurrentStep(state) or nil
-        local tutorialIndex = hotspot == "equipment" and 1
-            or (hotspot == "window" and 2 or (hotspot == "character" and 3 or nil))
-        local tutorialHighlighted = tutorialStep == 1 and tutorialIndex ~= nil
         local panel = UI.Panel {
             id = "sceneHotspot-" .. hotspot,
             position = "absolute",
@@ -784,9 +779,8 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             top = top,
             width = width,
             height = height,
-            backgroundColor = tutorialHighlighted and { 219, 146, 27, 18 }
-                or { 0, 0, 0, 0 },
-            borderWidth = tutorialHighlighted and 2 or 0,
+            backgroundColor = { 0, 0, 0, 0 },
+            borderWidth = 0,
             borderColor = Theme.accent,
             cursor = "pointer",
             ariaLabel = label,
@@ -794,23 +788,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             onClick = function(self) ActivateHotspot(hotspot) end,
         }
         panel.focusable = true
-        if tutorialHighlighted then
-            local start = (tutorialIndex - 1) / 3
-            local finish = start + 0.28
-            panel:Animate({
-                keyframes = {
-                    [0] = { opacity = 0.28 },
-                    [start] = { opacity = 0.28 },
-                    [math.min(1, start + 0.04)] = { opacity = 1 },
-                    [finish] = { opacity = 1 },
-                    [math.min(1, finish + 0.04)] = { opacity = 0.28 },
-                    [1] = { opacity = 0.28 },
-                },
-                duration = 4.8,
-                easing = "easeInOut",
-                loop = true,
-            })
-        end
         function panel:OnKeyDown(key)
             if key == KEY_RETURN or key == KEY_SPACE then ActivateHotspot(hotspot) end
         end
@@ -1597,12 +1574,10 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
 
     local liveStatus = BuildLiveStatus(state)
     local children = {}
-    local scenePanel = BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus)
-    table.insert(children, MainPageTutorial.WrapTarget(state, 1, scenePanel, callbacks))
+    table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
     table.insert(children, liveStatus)
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
-        local responseSection = BuildResponseSection(state, ledger, ledger.responseEvent, callbacks)
-        table.insert(children, MainPageTutorial.WrapTarget(state, 2, responseSection, callbacks))
+        table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then
         local responseFallback = ArchiveSection("MONTH", "本月处理", "NO RESPONSE REQUIRED", {
             Label("本月没有向本人征求重大意见。", { fontSize = 14 }),
@@ -1611,7 +1586,7 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
             end, false),
         })
         responseFallback.id = "tutorial-response-event"
-        table.insert(children, MainPageTutorial.WrapTarget(state, 2, responseFallback, callbacks))
+        table.insert(children, responseFallback)
     end
     return children
 end
@@ -2497,8 +2472,7 @@ function AppView.Build(state, callbacks)
 
     local tutorialOverlay = nil
     if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE"
-        and MainPageTutorial.IsActive(state)
-        and MainPageTutorial.CurrentStep(state) >= 3 then
+        and MainPageTutorial.IsActive(state) then
         tutorialOverlay = MainPageTutorial.Build(state, {
             onAdvance = callbacks.onAdvanceMainPageTutorial,
             onSkip = callbacks.onSkipMainPageTutorial,
