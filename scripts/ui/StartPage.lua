@@ -47,22 +47,23 @@ end
 local function BuildScene(sceneLine, layout)
     return UI.Panel {
         width = "100%",
-        height = layout.heroHeight,
-        flexShrink = 0,
+        height = "100%",
+        minHeight = 0,
+        justifyContent = "center",
+        alignItems = "center",
         overflow = "hidden",
-        backgroundColor = START_COLORS.green900,
-        borderWidth = 1,
-        borderColor = START_COLORS.borderStrong,
+        backgroundColor = START_COLORS.page,
+        borderWidth = 0,
         borderRadius = 0,
         children = {
             UI.Panel {
                 position = "absolute",
                 left = 0,
                 right = 0,
-                top = layout.coverImageTop,
-                height = layout.coverImageHeight,
+                top = 0,
+                bottom = 0,
                 backgroundImage = "image/ui/start-page-cover.png",
-                backgroundFit = "fill",
+                backgroundFit = "contain",
                 pointerEvents = "none",
             },
             UI.Panel {
@@ -698,19 +699,8 @@ function StartPage.Build(options, callbacks)
     options = options or {}
     callbacks = callbacks or {}
     local viewportWidth = UI.GetWidth() or 600
-    local viewportHeight = UI.GetHeight() or 844
     if viewportWidth <= 0 then viewportWidth = 600 end
-    if viewportHeight <= 0 then viewportHeight = 844 end
     local isSmall = viewportWidth < 430
-    local responsiveHeroHeight = math.floor(viewportHeight * 0.455)
-    responsiveHeroHeight = math.max(isSmall and 342 or 360,
-        math.min(isSmall and 400 or 430, responsiveHeroHeight))
-    local estimatedSceneWidth = math.min(548,
-        viewportWidth - (isSmall and 32 or 52))
-    local coverImageHeight = estimatedSceneWidth * (1672 / 941)
-    -- Equivalent to object-position: 50% 55%. This anchor keeps the body
-    -- agent and cat visible while retaining the bicycle and right-side gear.
-    local coverImageTop = responsiveHeroHeight * 0.5 - coverImageHeight * 0.55
     local layout = {
         pagePaddingX = isSmall and 3 or 13,
         pagePaddingTop = isSmall and 14 or 15,
@@ -720,10 +710,7 @@ function StartPage.Build(options, callbacks)
         titleFont = isSmall and 26.25 or 31.5,
         subtitleFont = isSmall and 9.75 or 10.5,
         versionFont = 7.5,
-        heroHeight = responsiveHeroHeight,
-        coverImageHeight = coverImageHeight,
-        coverImageTop = coverImageTop,
-        captionOverlayHeight = isSmall and 66 or 72,
+        captionOverlayHeight = isSmall and 48 or 52,
         captionFont = isSmall and 9 or 9.75,
         primaryHeight = 86,
         secondaryHeight = isSmall and 68 or 70,
@@ -966,14 +953,16 @@ function StartPage.Build(options, callbacks)
                                     UI.Panel {
                                         width = "100%",
                                         maxWidth = layout.contentMaxWidth,
-                                        flexShrink = 0,
+                                        flexGrow = 1,
+                                        flexBasis = 0,
+                                        minHeight = 0,
+                                        paddingVertical = 8,
                                         children = { BuildScene(options.sceneLine, layout) },
                                     },
                                     UI.Panel {
                                         width = "100%",
                                         maxWidth = layout.contentMaxWidth,
                                         paddingHorizontal = 18,
-                                        marginTop = -20,
                                         flexShrink = 0,
                                         children = {
                                             UI.Panel {
