@@ -8,7 +8,7 @@
   "version": "1.0.14",
   "taptap_publish": {
     "title": "活成这样子",
-    "description": "一款按月把人活坏，再试图练回来的荒诞养成游戏。工作、关系、睡眠和训练会共同改造你的身体，而腰痛、体脂、肌肉和黑眼圈会负责当场揭穿你。",
+    "description": "人生负责把你榨干，健身房负责留下证据。\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子？",
     "category": "simulation",
     "screen_orientation": "portrait",
     "collection_type": "sce",
@@ -17,20 +17,30 @@
     "app_platforms": "1,2",
     "developer_id": 427435,
     "app_id": 891354,
-    "miniapp_id": "tapmcodbunfdk259w7"
+    "miniapp_id": "tapmcodbunfdk259w7",
+    "gameplay_demo_video_source": "https://tapcode-sce.spark.xd.com/videos/p_i0lc/1785836818201-rec_937e8d01-2e29-473a-82cd-77263d94adb7.mp4"
   },
   "assets": {
     "icon": "./game_material/icon.png",
-    "screenshots": [],
+    "screenshots": [
+      "./game_material/screenshot_1.png",
+      "./game_material/screenshot_2.png",
+      "./game_material/screenshot_3.png"
+    ],
     "promotional_image": "",
     "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png",
     "cover_horizontal": "./game_material/cover_horizontal.png",
     "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
     "cover_vertical": "./game_material/COVER_VERTICAL_2026-08-04T09-35-46_01.png",
-    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-04T09-35-46_01.png"
+    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-04T09-35-46_01.png",
+    "screenshot_urls": [
+      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_1.png",
+      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_2.png",
+      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
+    ]
   },
   "metadata": {
-    "updated_at": "2026-08-04T09:35:49.033Z"
+    "updated_at": "2026-08-04T09:53:46.909Z"
   },
   "test_qrcode": {
     "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1785833612597.png",
