@@ -17,6 +17,11 @@ local STEPS = {
         body = "每个月，这里会随机出现一件重大人生事件。\n\n你的选择可能改变健康、精力和压力，也可能影响金钱、人物关系与后续剧情。部分后果不会立刻出现。",
     },
     {
+        targetId = "tutorial-monthly-notice",
+        title = "月度提示",
+        body = "这里会留下本月刚刚发生的变化。它可能来自生活事件、人物关系或身体状态。\n\n提示不会替你作出选择。看完后可以关闭，本月的重要处理仍在下方。",
+    },
+    {
         targetId = "tutorial-nav-month",
         title = "本月",
         body = "这里是当前月份的总览。查看颅内小剧场、身体状态，以及本月需要处理的事件。",
@@ -46,6 +51,10 @@ end
 function MainPageTutorial.CurrentStep(state)
     local tutorial = TutorialState(state)
     return math.max(1, math.min(tonumber(tutorial and tutorial.step) or 1, #STEPS))
+end
+
+function MainPageTutorial.StepCount()
+    return #STEPS
 end
 
 local function Label(text, props)
@@ -212,7 +221,7 @@ function MainPageTutorial.Build(state, callbacks)
         local rect = target and target:GetAbsoluteLayoutForHitTest() or {
             x = 12, y = 180, w = viewportW - 24, h = 140,
         }
-        local padding = stepIndex <= 2 and 6 or 3
+        local padding = stepIndex <= 3 and 6 or 3
         local x = math.max(0, rect.x - padding)
         local y = math.max(0, rect.y - padding)
         local w = math.min(viewportW - x, rect.w + padding * 2)
@@ -232,7 +241,7 @@ function MainPageTutorial.Build(state, callbacks)
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
 
         local cardWidth = math.max(240, viewportW - 32)
-        local cardHeight = stepIndex <= 2 and 164 or 142
+        local cardHeight = stepIndex <= 3 and 164 or 142
         local cardTop
         local belowTop = y + h + 12
         if belowTop + cardHeight <= viewportH - 12 then

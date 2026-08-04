@@ -130,6 +130,31 @@ local function DismissAutoEventNotice()
     end
 end
 
+local function IsPersistentFirstMonthNotice(notice)
+    return notice and notice.persistentFirstMonth == true
+end
+
+local function RememberPersistentFirstMonthNotice()
+    if not state_ then return end
+    state_.uiState = state_.uiState or {}
+    if IsPersistentFirstMonthNotice(autoEventNotice_) then
+        state_.uiState.persistentFirstMonthAutoEventNotice = DeepCopy(autoEventNotice_)
+    end
+end
+
+local function RestorePersistentFirstMonthNotice()
+    if autoEventNotice_ or not state_ or not state_.time
+        or state_.time.absoluteMonth ~= 1 then return end
+    local uiState = state_.uiState or {}
+    local stored = uiState.persistentFirstMonthAutoEventNotice
+    if not stored or uiState.firstMonthAutoEventNoticeDismissed == true then return end
+    autoEventNotice_ = DeepCopy(stored)
+    autoEventNotice_.state = "visible"
+    autoEventNotice_.expiresAt = nil
+    autoEventNotice_.pausedAt = nil
+    autoEventNotice_.pauseReasons = {}
+end
+
 local PERSISTENT_AUTO_EVENT_EFFECTS = {
     ABNORMAL_PART = true,
     ADD_ACTIVE_BUFF = true,
@@ -200,6 +225,12 @@ local function AdvanceAutoEventNotice()
     local notice = autoEventNotice_
     if not notice then return end
     autoEventNoticeWidget_ = nil
+    if IsPersistentFirstMonthNotice(notice)
+        and state_ and state_.uiState
+        and state_.uiState.firstMonthAutoEventNoticeDismissed == true then
+        DismissAutoEventNotice()
+        return
+    end
     notice.currentIndex = (notice.currentIndex or 1) + 1
     if notice.currentIndex > #(notice.items or {}) then
         DismissAutoEventNotice()
@@ -267,7 +298,9 @@ local function QueueAutoEventNotice()
         state = "waiting",
         expiresAt = nil,
         pauseReasons = {},
+        persistentFirstMonth = state_.time and state_.time.absoluteMonth == 1 or false,
     }
+    RememberPersistentFirstMonthNotice()
 end
 
 local function BuildEnteringView()
@@ -485,6 +518,7 @@ Render = function()
         return pending
     end
 
+    RestorePersistentFirstMonthNotice()
     local callbacks = {
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
@@ -496,7 +530,12 @@ Render = function()
             autoEventNoticeWidget_ = widget
             if autoEventNotice_ and autoEventNotice_.state == "waiting" then
                 autoEventNotice_.state = "visible"
-                autoEventNotice_.expiresAt = NowMs() + 5000
+                if IsPersistentFirstMonthNotice(autoEventNotice_) then
+                    autoEventNotice_.expiresAt = nil
+                    RememberPersistentFirstMonthNotice()
+                else
+                    autoEventNotice_.expiresAt = NowMs() + 5000
+                end
                 if widget.PlayEnter then widget:PlayEnter() end
             elseif autoEventNotice_ and autoEventNotice_.state == "visible" then
                 widget:SetStyle({ opacity = 1, translateX = 0 })
@@ -509,6 +548,12 @@ Render = function()
             end
         end,
         onDismissAutoEventNotice = function()
+            if IsPersistentFirstMonthNotice(autoEventNotice_) then
+                state_.uiState = state_.uiState or {}
+                state_.uiState.firstMonthAutoEventNoticeDismissed = true
+                state_.uiState.persistentFirstMonthAutoEventNotice = nil
+                Save()
+            end
             BeginAutoEventNoticeExit()
         end,
         onPauseAutoEventNotice = function(reason)
@@ -529,7 +574,9 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
-            DismissAutoEventNotice()
+            if not IsPersistentFirstMonthNotice(autoEventNotice_) then
+                DismissAutoEventNotice()
+            end
             state_.currentPage = pageId
             if pageId == "LOCATIONS" then HealthLocationEngine.EnsureMonth(state_) end
             Save()
@@ -539,8 +586,8 @@ Render = function()
             local tutorial = state_.uiState and state_.uiState.tutorials
                 and state_.uiState.tutorials[MainPageTutorial.Id] or nil
             if not tutorial or tutorial.status ~= "active" then return end
-            if step >= 5 then
-                SetMainPageTutorial("completed", 5)
+            if step >= MainPageTutorial.StepCount() then
+                SetMainPageTutorial("completed", MainPageTutorial.StepCount())
             else
                 SetMainPageTutorial("active", step + 1)
             end
@@ -548,7 +595,7 @@ Render = function()
             Render()
         end,
         onSkipMainPageTutorial = function()
-            SetMainPageTutorial("completed", 5)
+            SetMainPageTutorial("completed", MainPageTutorial.StepCount())
             Save()
             Render()
         end,

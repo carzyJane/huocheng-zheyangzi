@@ -2447,6 +2447,7 @@ function AppView.Build(state, callbacks)
             onResume = callbacks.onResumeAutoEventNotice,
         })
         table.insert(overlayChildren, UI.Panel {
+            id = "tutorial-monthly-notice",
             position = "absolute",
             left = 20,
             right = 96,
