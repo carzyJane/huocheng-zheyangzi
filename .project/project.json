@@ -27,7 +27,7 @@
       "./game_material/screenshot_2.png",
       "./game_material/screenshot_3.png"
     ],
-    "promotional_image": "",
+    "promotional_image": "./game_material/promotional.png",
     "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png",
     "cover_horizontal": "./game_material/cover_horizontal.png",
     "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
@@ -37,10 +37,11 @@
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_1.png",
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_2.png",
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
-    ]
+    ],
+    "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-04T09:53:46.909Z"
+    "updated_at": "2026-08-04T09:56:27.628Z"
   },
   "test_qrcode": {
     "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1785833612597.png",
