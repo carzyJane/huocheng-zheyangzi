@@ -5,10 +5,10 @@
     "id": "1427832885"
   },
   "entry": "main.lua",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "taptap_publish": {
     "title": "活成这样子",
-    "description": "人生负责把你榨干，健身房负责留下证据。\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子？",
+    "description": "信息量巨大，处处有细节，处处埋彩蛋！\n人生负责把你榨干，健身房负责留下证据。\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
     "category": "simulation",
     "screen_orientation": "portrait",
     "collection_type": "sce",
@@ -43,10 +43,10 @@
     "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/SQUARE_PROMO_2026-08-04T10-01-19_01.jpg"
   },
   "metadata": {
-    "updated_at": "2026-08-04T10:19:05.447Z"
+    "updated_at": "2026-08-04T10:21:39.387Z"
   },
   "test_qrcode": {
-    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1785838745301.png",
-    "generated_at": "2026-08-04T10:19:05.447Z"
+    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1785838899254.png",
+    "generated_at": "2026-08-04T10:21:39.387Z"
   }
 }
