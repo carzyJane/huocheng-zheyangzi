@@ -411,20 +411,45 @@ local function TickEntryLoading(now)
         entryLoading_ = nil
         mainViewProbeStartedAt_ = loading.startedAt
         fadeMainOnNextRender_ = false
+
+        -- The composite root only exists while the entry cover is visible.
+        -- Leaving it installed after the cover is gone makes hit testing start
+        -- from a stale wrapper instead of AppView. In particular, spotlight
+        -- cards remain visible but their buttons can no longer receive input.
+        -- Detach both children first, promote the already prepared AppView to
+        -- the real UI root, and only then destroy the empty wrapper.
+        local mainRoot = loading.mainRoot
+        local compositeRoot = loading.compositeRoot
         if loading.root then
             loading.root:SetVisible(false)
-            if loading.compositeRoot then
-                loading.compositeRoot:RemoveChild(loading.root)
+            if compositeRoot then
+                compositeRoot:RemoveChild(loading.root)
             end
             loading.root:Destroy()
             loading.root = nil
         end
+
+        if compositeRoot and mainRoot then
+            compositeRoot:RemoveChild(mainRoot)
+            UI.SetRoot(mainRoot, false)
+            compositeRoot:Destroy()
+            print("[EntryLoading] promoted prepared AppView to UI root")
+        elseif mainRoot then
+            -- Defensive fallback for an interrupted composite setup.
+            UI.SetRoot(mainRoot, false)
+            print("[EntryLoading] promoted AppView without composite root")
+        else
+            print("[EntryLoading] warning: loading completed without prepared AppView")
+        end
+
+        loading.mainRoot = nil
+        loading.compositeRoot = nil
         UI.Layout()
-        if loading.mainRoot and loading.mainRoot.RefreshTutorialLayout then
-            loading.mainRoot:RefreshTutorialLayout()
+        if mainRoot and mainRoot.RefreshTutorialLayout then
+            mainRoot:RefreshTutorialLayout()
             UI.Layout()
-            loading.mainRoot._tutorialViewportW = UI.GetWidth()
-            loading.mainRoot._tutorialViewportH = UI.GetHeight()
+            mainRoot._tutorialViewportW = UI.GetWidth()
+            mainRoot._tutorialViewportH = UI.GetHeight()
         end
         BackgroundMusic.Start(UserSettings.GetMusicVolume(userSettings_))
         return true
