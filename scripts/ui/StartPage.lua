@@ -63,7 +63,7 @@ local function BuildScene(sceneLine, layout)
                 top = 0,
                 bottom = 0,
                 backgroundImage = "image/ui/start-page-cover.png",
-                backgroundFit = "contain",
+                backgroundFit = "cover",
                 pointerEvents = "none",
             },
             UI.Panel {
@@ -962,7 +962,6 @@ function StartPage.Build(options, callbacks)
                                     UI.Panel {
                                         width = "100%",
                                         maxWidth = layout.contentMaxWidth,
-                                        paddingHorizontal = 18,
                                         flexShrink = 0,
                                         children = {
                                             UI.Panel {
