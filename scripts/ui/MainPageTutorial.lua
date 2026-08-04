@@ -160,6 +160,8 @@ function MainPageTutorial.Build(state, callbacks)
         position = "absolute",
         left = 16, top = 420,
         width = 358,
+        zIndex = 20,
+        pointerEvents = "auto",
         paddingHorizontal = 14,
         paddingTop = 13,
         paddingBottom = 12,
@@ -203,13 +205,26 @@ function MainPageTutorial.Build(state, callbacks)
         },
     }
 
-    local children = { dimTop, dimLeft, dimRight, dimBottom, outerGlow, targetOutline }
+    -- Keep input blocking separate from the coach-card container. A full-screen
+    -- root with pointerEvents="auto" can win hit testing before nested buttons
+    -- after the game root is mounted beneath the loading overlay.
+    local interactionBlocker = UI.Panel {
+        position = "absolute",
+        left = 0, right = 0, top = 0, bottom = 0,
+        zIndex = 0,
+        pointerEvents = "auto",
+        backgroundColor = { 0, 0, 0, 0 },
+    }
+    local children = {
+        interactionBlocker,
+        dimTop, dimLeft, dimRight, dimBottom, outerGlow, targetOutline,
+    }
     for _, marker in ipairs(markers) do table.insert(children, marker) end
     table.insert(children, guideCard)
     local root = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
-        pointerEvents = "auto",
+        pointerEvents = "box-none",
         backgroundColor = { 0, 0, 0, 0 },
         children = children,
     }
