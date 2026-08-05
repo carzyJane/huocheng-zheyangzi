@@ -4458,6 +4458,16 @@ function StateConsistency.Run()
     assert(friendFinal and friendFinal.conditions.requiredRelationshipResult == "BEST_FRIEND"
         and loverFinal and loverFinal.conditions.requiredRelationshipResult == "LOVER",
         "Zhou Xu friend and lover endings must use mature relationship results")
+    local optionalPublic = FindEvent(NpcEventData.Events, "zhouxu_c03_two_sets")
+    local optionalCross = FindEvent(NpcEventData.Events, "zhouxu_k01_two_systems")
+    local relationshipRepeat = FindEvent(NpcEventData.Events, "zhouxu_relationship_repeat")
+    assert(optionalPublic and not NpcEventService.EventUsesMajorSlot(optionalPublic)
+        and optionalCross and not NpcEventService.EventUsesMajorSlot(optionalCross),
+        "Zhou Xu optional and crossover pools must not occupy the monthly major slot")
+    assert(relationshipRepeat and relationshipRepeat.cooldownMonths == 4
+        and not NpcEventService.EventUsesMajorSlot(relationshipRepeat)
+        and relationshipRepeat.priority == 0,
+        "Zhou Xu infrastructure repeat must wait four months and yield to ordinary interactions")
     end)()
 
     print("[StateConsistency] all tests passed")

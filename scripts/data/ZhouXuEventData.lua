@@ -96,14 +96,14 @@ Chain("zhouxu_c03_two_sets", "还有两组", [[昆坤：“还有几组？”
     Choice("zhouxu_c03_know", "你们认识？", "刚完成本月最长的一次交流。", 4),
     Choice("zhouxu_c03_relation", "你们关系不好？", "没有关系。", 3, { abstract = 1 }),
     Choice("zhouxu_c03_style", "你们训练方式差很多", "但都能把杠铃片放回去。", 5, { affinity = { "friend", 1 } }),
-})
+}, { type = "COMMON", occupiesMajorSlot = false, priority = 24 })
 Chain("zhouxu_c04_cup_contents", "杯中内容", "周序每做完一组，都会从保温杯里喝一口。\n\n玩家：“今天里面是什么？”", "zhouxu_c03_two_sets", {
     Choice("zhouxu_c04_coffee", "咖啡？", "错误。", 0),
     Choice("zhouxu_c04_electrolyte", "电解质水？", "错误。", 0),
     Choice("zhouxu_c04_liquid", "液体？", "回答正确。", 4, { abstract = 1 }),
     Choice("zhouxu_c04_drink", "给我喝一口", "高关系时，他倒出一点温水：“基础设施。”", 5, { affinity = { "friend", 1 } }),
-})
-Chain("zhouxu_c05_change_one", "只改一个", "周序征得一名新手同意后，只纠正了一个动作问题。\n\n玩家：“你明明还看出了其他问题。”", "zhouxu_c04_cup_contents", {
+}, { type = "COMMON", occupiesMajorSlot = false, priority = 22 })
+Chain("zhouxu_c05_change_one", "只改一个", "周序征得一名新手同意后，只纠正了一个动作问题。\n\n玩家：“你明明还看出了其他问题。”", "zhouxu_c02_not_in_plan", {
     Choice("zhouxu_c05_why", "为什么不全说？", "一次改太多，会全部忘掉。", 5),
     Choice("zhouxu_c05_plan", "你可以直接给他安排计划", "不知道睡眠、伤病和目标，不具备立项条件。", 4),
     Choice("zhouxu_c05_like", "你很喜欢指导别人？", "没有。但不想看见他受伤。", 6, { affinity = { "friend", 1 } }),
@@ -128,19 +128,19 @@ Chain("zhouxu_c09_curator_absent", "馆长缺勤", "健身房的猫今天没有�
     Choice("zhouxu_c09_work", "没有猫就不练了？", "基层员工只能正常上班。", 4),
     Choice("zhouxu_c09_find", "它可能在储物柜后面", "你们找到正在睡觉的猫。", 5),
     Choice("zhouxu_c09_goal", "你到底是来练还是来看猫？", "项目可以有多个目标。", 4, { abstract = 1 }),
-})
+}, { type = "COMMON", occupiesMajorSlot = false, priority = 24 })
 Chain("zhouxu_c10_loose_lid", "杯盖松动", "周序用手指敲着保温杯，手机屏幕短暂显示：《杯盖松动 demo 7》。", "zhouxu_c09_curator_absent", {
     Choice("zhouxu_c10_music", "你在做音乐？", "没有充分证据。", 4),
     Choice("zhouxu_c10_play", "播放一下", "拒绝未经授权的人体实验。", 4, { abstract = 1 }),
     Choice("zhouxu_c10_beat", "你敲得挺准", "杯子受过训练。", 4),
-})
-Chain("zhouxu_c11_static_reveal", "静态失控", "静态盯住周序：“序列外老师？”\n\n周序：“这里没有这个人。现在是练背时间。”\n\n你得知周序还是地下嘻哈歌手“序列外”。", "zhouxu_c10_loose_lid", {
+}, { type = "COMMON", occupiesMajorSlot = false, priority = 22 })
+Chain("zhouxu_c11_static_reveal", "静态失控", "静态盯住周序：“序列外老师？”\n\n周序：“这里没有这个人。现在是练背时间。”\n\n你得知周序还是地下嘻哈歌手“序列外”。", "zhouxu_c08_stable", {
     Choice("zhouxu_c11_rapper", "你居然会说唱？", "我也会使用洗衣机。", 4),
     Choice("zhouxu_c11_sign", "序列外老师，签个杯子", "不签保温杯。", 4, { abstract = 1 }),
     Choice("zhouxu_c11_rhythm", "难怪你总敲节奏", "证据链已经形成。", 5),
     Choice("zhouxu_c11_tell", "我要告诉其他人", "我来这里是训练的。", -7),
 }, { revealedFlags = { sequence_outside_revealed = true }, npcIds = { NPC_ID, "jing_tai" },
-    conditions = { requiredEvents = { "zhouxu_c10_loose_lid" }, requiredIntroducedNpcIds = { "jing_tai" } } })
+    conditions = { requiredEvents = { "zhouxu_c08_stable" }, requiredIntroducedNpcIds = { "jing_tai" } } })
 Chain("zhouxu_c12_no_degree_gate", "不是中专也可以", "有人惊讶博士也做嘻哈。\n\n周序：“不是中专也可以做嘻哈啊。问题是偏见，不是学历。”", "zhouxu_c11_static_reveal", {
     Choice("zhouxu_c12_no_gate", "学历和音乐没有准入关系", "周序认可了这个结论。", 7),
     Choice("zhouxu_c12_rare", "博士 rapper 确实很稀有", "谢谢展品介绍。", -4),
@@ -261,13 +261,14 @@ end
 Add(Event("zhouxu_relationship_repeat", "基础设施", "周序用深绿色保温杯敲了两下节奏。猫占据训练包，你占据旁边的位置。", {
     Choice("zhouxu_repeat_friend", "各练各的", "共同训练协议继续有效。", 1, { stateDelta = { "stress", -5 } }),
     Choice("zhouxu_repeat_lover", "共享组间休息", "周序为你装了喜欢的饮料。", 1, { stateDelta = { "stress", -6 } }),
-}, { type = "COMMON", repeatable = true, cooldownMonths = 2, priority = 30,
+}, { type = "COMMON", occupiesMajorSlot = false,
+    repeatable = true, cooldownMonths = 4, priority = 0,
     conditions = { requiredAnyRelationshipResults = { "BEST_FRIEND", "LOVER" } } }))
 
 local function Cross(id, title, body, npcIds, prerequisite)
     Add(Event(id, title, body, {
         Choice(id .. "_observe", "留在现场", "这次交流被健身房记录下来。", 2),
-    }, { type = "CROSS", npcIds = npcIds, priority = 46,
+    }, { type = "CROSS", npcIds = npcIds, occupiesMajorSlot = false, priority = 18,
         conditions = { requiredEvents = { prerequisite }, requiredIntroducedNpcIds = npcIds } }))
 end
 

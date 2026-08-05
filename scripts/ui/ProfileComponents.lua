@@ -54,7 +54,7 @@ function ProfileComponents.ProfileHeroHeader(playerName)
                 wordBreak = "break-word",
                 maxLines = 2,
             }),
-            Label("VERSION 1.0", {
+            Label("VERSION 1.1", {
                 height = 31,
                 alignSelf = "center",
                 verticalAlign = "middle",
