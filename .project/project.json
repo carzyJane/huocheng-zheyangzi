@@ -5,7 +5,7 @@
     "id": "1427832885"
   },
   "entry": "main.lua",
-  "version": "1.0.19",
+  "version": "1.0.21",
   "taptap_publish": {
     "title": "活成这样子",
     "description": "信息量巨大，处处有细节，处处埋彩蛋！\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
@@ -43,7 +43,7 @@
     "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-05T09:24:45.614Z",
+    "updated_at": "2026-08-05T09:27:33.635Z",
     "promo_dependent_hash": "4d257d1523dd8a541d1058be65a4fc4f"
   },
   "test_qrcode": {
