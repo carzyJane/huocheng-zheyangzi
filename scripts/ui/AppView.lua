@@ -34,6 +34,7 @@ local NpcBreakupPage = require("ui.NpcBreakupPage")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local ResultValueFormatter = require("ui.ResultValueFormatter")
 local MainPageTutorial = require("ui.MainPageTutorial")
 local ResultCoachMark = require("ui.ResultCoachMark")
 local EventOriginService = require("simulation.EventOriginService")
@@ -1202,10 +1203,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             self:SetDisabled(true)
             self:SetText("正在归档...")
             local result = callbacks.onResolveMonth(selectedChoiceId)
-            if result == "confirmation_required" then
+            if result ~= true then
                 submitting = false
                 self:SetDisabled(false)
-                self:SetText("提交处理意见")
+                self:SetText(result == "resolve_failed"
+                    and "处理失败，请重试" or "提交处理意见")
             end
         end
     end, true)
@@ -1428,10 +1430,9 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local values = {}
         for _, change in ipairs(impact.changes or {}) do
             table.insert(values, string.format(
-                "%s %s%d",
+                "%s %s",
                 change.label,
-                change.delta > 0 and "+" or "",
-                change.delta
+                ResultValueFormatter.Signed(change.delta)
             ))
         end
         if #values > 0 then
@@ -1922,6 +1923,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 id = "tutorial-npc-card-" .. tostring(npcId),
                 width = "100%", height = "auto", minHeight = 102, padding = 10,
                 flexDirection = "row", alignItems = "center",
+                overflow = "hidden",
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
                 children = {
                     UI.Panel {
@@ -1937,15 +1939,20 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                         },
                     },
                     UI.Panel {
+                        width = 0, flexBasis = 0,
                         flexGrow = 1, flexShrink = 1, minWidth = 0,
                         paddingLeft = 10, gap = 3,
                         children = {
                             UI.Panel {
-                                width = "100%", flexDirection = "row", alignItems = "center", gap = 6,
+                                alignSelf = "stretch", minWidth = 0,
+                                flexDirection = "row", alignItems = "center", gap = 6,
                                 children = {
                                     UI.Panel {
+                                        flexBasis = 0,
                                         flexGrow = 1,
+                                        flexShrink = 1,
                                         minWidth = 0,
+                                        overflow = "hidden",
                                         flexDirection = "row",
                                         alignItems = "center",
                                         gap = 6,
@@ -1957,7 +1964,14 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                                         },
                                     },
                                     Label(relationText, {
-                                        flexShrink = 0, fontSize = 11, fontColor = Theme.success,
+                                        maxWidth = 58,
+                                        flexShrink = 0,
+                                        fontSize = 11,
+                                        fontColor = Theme.success,
+                                        textAlign = "right",
+                                        whiteSpace = "normal",
+                                        wordBreak = "break-word",
+                                        maxLines = 2,
                                     }),
                                 },
                             },

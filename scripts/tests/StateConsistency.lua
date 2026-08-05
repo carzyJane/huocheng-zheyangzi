@@ -44,6 +44,8 @@ local NpcBreakupService = require("simulation.NpcBreakupService")
 local TrainingLocationEventData = require("data.TrainingLocationEventData")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
+local StateTransaction = require("core.StateTransaction")
+local ResultValueFormatter = require("ui.ResultValueFormatter")
 
 local StateConsistency = {}
 
@@ -3315,6 +3317,79 @@ function StateConsistency.Run()
                 "cross event participant order mismatch: " .. eventId)
         end
     end
+
+    (function()
+    local event = FindEvent(NpcEventData.Events, "jing_cross_cold_handsome_invalid")
+    assert(event and #event.choices == 3,
+        "the cold-handsome cross event must expose all three decisions")
+    for _, choice in ipairs(event.choices) do
+        local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        for _, npcId in ipairs(event.npcIds or {}) do
+            NpcRelationshipService.CompleteIntroduction(state, npcId)
+        end
+        assert(MonthEngine.PrepareMonth(state))
+        -- Reproduce a late-life mobile save without duplicating that complete
+        -- state. The submit path must remain valid with hundreds of ledgers.
+        state.history = {}
+        for absoluteMonth = 1, 320 do
+            table.insert(state.history, {
+                absoluteMonth = absoluteMonth,
+                year = math.floor((absoluteMonth - 1) / 12) + 1,
+                month = ((absoluteMonth - 1) % 12) + 1,
+                events = {},
+                facts = {},
+            })
+        end
+        state.currentLedger.responseEvent = event
+        assert(MonthEngine.ResolveMonth(state, choice.id)
+            and state.phase == "MONTH_RESULT"
+            and state.currentLedger.selectedChoiceId == choice.id,
+            "every cold-handsome choice must resolve on a long-history state: " .. choice.id)
+        local snapshot = state.currentLedger.eventResultSnapshot
+        assert(snapshot and type(snapshot.resultText) == "table"
+            and type(snapshot.resultText[1]) == "string",
+            "cold-handsome results must remain renderable after settlement: " .. choice.id)
+    end
+    end)()
+
+    (function()
+    local liveValue = 1
+    local committed = false
+    local rolledBack = false
+    local finished = false
+    local result, failure = StateTransaction.Run({
+        resolve = function()
+            liveValue = 2
+            return true
+        end,
+        render = function()
+            error("forced result-page failure")
+        end,
+        commit = function()
+            committed = true
+            return true
+        end,
+        finish = function()
+            finished = true
+        end,
+        rollback = function()
+            liveValue = 1
+            rolledBack = true
+        end,
+    })
+    assert(result == false and failure:find("forced result-page failure", 1, true)
+        and liveValue == 1 and rolledBack and finished and not committed,
+        "a failed result render must restore the committed state before any save")
+    assert(not StateTransaction.ChoiceNeedsDeathCheckpoint({})
+        and StateTransaction.ChoiceNeedsDeathCheckpoint({ gameOver = true }),
+        "only explicitly fatal decisions may clone a death checkpoint")
+    assert(type(GameEntryLoadingPage.BuildFailure) == "function",
+        "entry render failures must have a recoverable page instead of a line-only screen")
+    assert(ResultValueFormatter.Signed(2) == "+2"
+        and ResultValueFormatter.Signed(0.5) == "+0.5"
+        and ResultValueFormatter.Signed(-1.5) == "-1.5",
+        "result pages must safely format fractional automatic-event deltas")
+    end)()
     local firstBatchCrossIds = {
         "aruo_cross_not_juice",
         "aruo_cross_public_fridge",

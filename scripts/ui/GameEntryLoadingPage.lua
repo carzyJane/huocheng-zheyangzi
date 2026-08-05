@@ -179,4 +179,78 @@ function GameEntryLoadingPage.Build(options)
     return root
 end
 
+function GameEntryLoadingPage.BuildFailure(options)
+    options = options or {}
+    local retryButton = options.onRetry and UI.Button {
+        text = "重试读取",
+        width = "100%",
+        height = 38,
+        fontSize = 11,
+        backgroundColor = Theme.header,
+        hoverBackgroundColor = Theme.headerSecondary,
+        pressedBackgroundColor = Theme.lineStrong,
+        textColor = Theme.textOnDark,
+        borderWidth = 1,
+        borderColor = Theme.accent,
+        borderRadius = 0,
+        onClick = options.onRetry,
+    } or nil
+    local returnButton = UI.Button {
+        text = "返回标题",
+        width = "100%",
+        height = 36,
+        fontSize = 10,
+        backgroundColor = Theme.surface,
+        hoverBackgroundColor = Theme.surfaceRaised,
+        pressedBackgroundColor = Theme.surfaceMuted,
+        textColor = Theme.text,
+        borderWidth = 1,
+        borderColor = Theme.lineStrong,
+        borderRadius = 0,
+        onClick = options.onReturnToTitle,
+    }
+    local actions = {}
+    if retryButton then table.insert(actions, retryButton) end
+    table.insert(actions, returnButton)
+
+    return UI.Panel {
+        width = "100%",
+        height = "100%",
+        justifyContent = "center",
+        alignItems = "center",
+        paddingHorizontal = 20,
+        backgroundColor = { 4, 10, 9, 255 },
+        children = {
+            UI.Panel {
+                width = "100%",
+                maxWidth = 420,
+                paddingHorizontal = 20,
+                paddingVertical = 22,
+                gap = 10,
+                backgroundColor = Theme.surface,
+                borderWidth = 1,
+                borderColor = Theme.accent,
+                borderRadius = 0,
+                children = {
+                    Label("这次读取没有完成", {
+                        width = "100%",
+                        fontSize = 15,
+                        fontColor = Theme.text,
+                    }),
+                    Label(options.message or "存档仍保留在上一次可用状态，没有写入本次异常数据。", {
+                        width = "100%",
+                        fontSize = 10,
+                        lineHeight = 1.5,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                        fontColor = Theme.muted,
+                    }),
+                    UI.Panel { width = "100%", height = 2, backgroundColor = Theme.accent },
+                    UI.Panel { width = "100%", gap = 8, children = actions },
+                },
+            },
+        },
+    }
+end
+
 return GameEntryLoadingPage

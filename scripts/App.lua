@@ -28,6 +28,7 @@ local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
 local UserSettings = require("core.UserSettings")
 local BackgroundMusic = require("audio.BackgroundMusic")
 local ClickSound = require("audio.ClickSound")
+local StateTransaction = require("core.StateTransaction")
 
 local App = {}
 
@@ -61,12 +62,16 @@ local startPageSceneLine_ = nil
 local startPageSaveUpdatedAt_ = nil
 local startPageOpenLoadSave_ = false
 local Render = nil
+---@type fun(message: string, failure: any)
+local ShowRecoveryPage = nil
 local userSettings_ = nil
 -- Entry is a one-shot transaction for the lifetime of App.Start(). Old UI
 -- widgets may finish a delayed pointer gesture after SetRoot replaces them;
 -- this latch prevents such callbacks from creating a second life/loading page.
 local entryRequestConsumed_ = false
 local tutorialHelpHintUntil_ = nil
+local stateTransactionActive_ = false
+local stateSaveDeferred_ = false
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -462,9 +467,12 @@ local function TickEntryLoading(now)
 end
 
 local function Save()
-    if state_ then
-        SaveSystem.Save(state_)
+    if not state_ then return false end
+    if stateTransactionActive_ then
+        stateSaveDeferred_ = true
+        return true
     end
+    return SaveSystem.Save(state_)
 end
 
 local function RestorePreDeathCheckpoint()
@@ -522,7 +530,7 @@ local function QueueResultCoachGuide(kind, targetId)
 end
 
 local function DetectFirstUnlockGuides()
-    if not state_ or not state_.initialized then return end
+    if not state_ or not state_.initialized then return false end
     state_.uiState = state_.uiState or {}
     local uiState = state_.uiState
     uiState.tutorialFlags = uiState.tutorialFlags or {}
@@ -545,8 +553,7 @@ local function DetectFirstUnlockGuides()
             npcIds = currentNpcIds,
             locationIds = currentLocationIds,
         }
-        Save()
-        return
+        return true
     end
     baseline.npcIds = baseline.npcIds or {}
     baseline.locationIds = baseline.locationIds or {}
@@ -579,7 +586,7 @@ local function DetectFirstUnlockGuides()
         uiState.tutorialFlags.firstSpecialLocationGuideShown = true
         QueueResultCoachGuide("LOCATION", newLocationIds[1])
     end
-    if #newNpcIds > 0 or #newLocationIds > 0 then Save() end
+    return #newNpcIds > 0 or #newLocationIds > 0
 end
 
 local function EnsureSceneObservationProgress()
@@ -763,7 +770,7 @@ Render = function()
     end
 
     RestorePersistentFirstMonthNotice()
-    DetectFirstUnlockGuides()
+    local guideStateChanged = DetectFirstUnlockGuides()
     local function ReturnToTitle(openLoadSave)
         Save()
         BackgroundMusic.Stop()
@@ -1164,37 +1171,86 @@ Render = function()
             local replacedNpcId = isNpcRomance and options.replaceExistingPartner == true
                 and state_.lifeBackground and state_.lifeBackground.partnerType == "npc"
                 and state_.lifeBackground.partnerNpcId or nil
-            -- Keep the exact playable state before this decision. If the choice
-            -- is fatal, "读取存档" restores this snapshot so the player can
-            -- choose again instead of loading the death report itself.
-            local preChoiceCheckpoint = DeepCopy(state_)
-            preChoiceCheckpoint.preDeathCheckpoint = nil
-            if MonthEngine.ResolveMonth(state_, choiceId) then
-                if state_.phase == "GAME_OVER" then
-                    state_.preDeathCheckpoint = preChoiceCheckpoint
-                end
-                if isNpcRomance and romanceNpcId then
-                    local npc = NpcData.Get(romanceNpcId)
-                    local replacementText = replacedNpcId and NpcRelationshipService.RetireReplacedPartner(
-                        state_, replacedNpcId, npc and npc.name or "这个人"
-                    ) or nil
-                    LifeBackgroundData.SetNpcPartner(
-                        state_, romanceNpcId, npc and npc.name or "这个人"
-                    )
-                    if replacementText and ledger then
-                        ledger.directResult = ledger.directResult or {}
-                        table.insert(ledger.directResult, replacementText)
-                        if ledger.eventResultSnapshot then
-                            ledger.eventResultSnapshot.resultText = ledger.directResult
+            -- Ordinary decisions use the last committed disk save for error
+            -- rollback. Only an explicitly fatal choice needs an embedded
+            -- checkpoint for the intentional "load before death" feature.
+            ---@type table|nil
+            local preChoiceCheckpoint = nil
+            local resolved, failure = StateTransaction.Run({
+                begin = function()
+                    if stateTransactionActive_ then
+                        error("another state transaction is already active")
+                    end
+                    stateTransactionActive_ = true
+                    stateSaveDeferred_ = false
+                end,
+                resolve = function()
+                    if StateTransaction.ChoiceNeedsDeathCheckpoint(selectedChoice) then
+                        preChoiceCheckpoint = DeepCopy(state_)
+                        preChoiceCheckpoint.preDeathCheckpoint = nil
+                    end
+                    return MonthEngine.ResolveMonth(state_, choiceId)
+                end,
+                afterResolve = function()
+                    if state_.phase == "GAME_OVER" then
+                        state_.preDeathCheckpoint = preChoiceCheckpoint
+                    end
+                    if isNpcRomance and romanceNpcId then
+                        local npc = NpcData.Get(romanceNpcId)
+                        local replacementText = replacedNpcId
+                            and NpcRelationshipService.RetireReplacedPartner(
+                                state_, replacedNpcId, npc and npc.name or "这个人"
+                            ) or nil
+                        LifeBackgroundData.SetNpcPartner(
+                            state_, romanceNpcId, npc and npc.name or "这个人"
+                        )
+                        if replacementText and ledger then
+                            ledger.directResult = ledger.directResult or {}
+                            table.insert(ledger.directResult, replacementText)
+                            if ledger.eventResultSnapshot then
+                                ledger.eventResultSnapshot.resultText = ledger.directResult
+                            end
                         end
                     end
-                end
-                SyncSceneObservationState()
-                Save()
-                Render()
-                return true
-            end
-            return false
+                    SyncSceneObservationState()
+                end,
+                render = Render,
+                -- Bypass Save() while the transaction gate is active. This is
+                -- the only disk write, after the result page is fully usable.
+                commit = function()
+                    return SaveSystem.Save(state_)
+                end,
+                finish = function()
+                    stateTransactionActive_ = false
+                    stateSaveDeferred_ = false
+                end,
+                rollback = function(transactionFailure)
+                    print("[StateTransaction] month resolution rolled back\n"
+                        .. tostring(transactionFailure))
+                    autoEventNotice_ = nil
+                    autoEventNoticeWidget_ = nil
+                    local restored = SaveSystem.Load()
+                    if restored then
+                        state_ = restored
+                        local recoveryOk, recoveryFailure = StateTransaction.Try(Render)
+                        if not recoveryOk then
+                            print("[StateTransaction] rollback render failed\n"
+                                .. tostring(recoveryFailure))
+                            ShowRecoveryPage(
+                                "本次处理没有写入存档，但旧页面也未能恢复。请返回标题后重新读取。",
+                                recoveryFailure
+                            )
+                        end
+                    else
+                        ShowRecoveryPage(
+                            "没有找到可恢复的有效存档。本次异常状态不会继续写入。",
+                            transactionFailure
+                        )
+                    end
+                end,
+            })
+            if failure then return "resolve_failed" end
+            return resolved
         end,
         onObserveScene = function(hotspot, observationId, monthKey)
             DismissAutoEventNotice()
@@ -1488,6 +1544,83 @@ Render = function()
             buildMs, totalMs
         ))
     end
+    -- Guide detection mutates UI metadata. Persist it only after the complete
+    -- page has built and laid out, so a render failure cannot poison a save.
+    if guideStateChanged then Save() end
+end
+
+local function LoadLastCommittedState()
+    local restored = SaveSystem.Load()
+    if type(restored) ~= "table" or restored.initialized ~= true then return false end
+    state_ = restored
+    return true
+end
+
+local function ResetEntryRuntime()
+    pendingNewGame_ = nil
+    entryLoading_ = nil
+    entryRequestConsumed_ = false
+    pendingInitialRender_ = false
+    mainViewProbeStartedAt_ = nil
+    fadeMainOnNextRender_ = false
+end
+
+ShowRecoveryPage = function(message, failure)
+    if failure then
+        print("[EntryRecovery] " .. tostring(failure))
+    end
+    BackgroundMusic.Stop()
+    ResetEntryRuntime()
+    stateTransactionActive_ = false
+    stateSaveDeferred_ = false
+
+    local function ReturnToTitle()
+        LoadLastCommittedState()
+        showStartPage_ = true
+        startPageOpenLoadSave_ = false
+        startPageSceneLine_ = StartPage.PickSceneLine()
+        startPageSaveUpdatedAt_ = SaveSystem.GetLastModifiedTime()
+        local ok, renderFailure = StateTransaction.Try(Render)
+        if not ok then
+            ShowRecoveryPage("标题页也未能完成显示，请重启游戏后再试。", renderFailure)
+        end
+    end
+
+    local function RetryLoad()
+        if not LoadLastCommittedState() then
+            ShowRecoveryPage("没有找到可读取的有效存档。", "valid save missing")
+            return
+        end
+        showStartPage_ = false
+        entryRequestConsumed_ = false
+        local ok, retryFailure = StateTransaction.Try(function()
+            if not BeginEntryLoading("retry") then
+                error("entry retry request was rejected")
+            end
+        end)
+        if not ok then
+            ShowRecoveryPage("重新读取仍未能开始，存档没有被改写。", retryFailure)
+        end
+    end
+
+    UI.SetRoot(GameEntryLoadingPage.BuildFailure({
+        message = message,
+        onRetry = RetryLoad,
+        onReturnToTitle = ReturnToTitle,
+    }), true)
+end
+
+local function PrepareEntryMainSafely()
+    local ok, failure = StateTransaction.Try(Render)
+    if ok then return true end
+
+    print("[EntryLoading] main view render failed\n" .. tostring(failure))
+    LoadLastCommittedState()
+    ShowRecoveryPage(
+        "主页面没有完成构建。存档仍保留在上一次可用状态，你可以重试或先返回标题。",
+        failure
+    )
+    return false
 end
 
 function App.Update()
@@ -1598,19 +1731,23 @@ function App.Update()
                 NowMs() - startedAt
             ))
             MarkEntryLoadingReady()
-            if entryLoading_ and not entryLoading_.mainPrepared then Render() end
+            if entryLoading_ and not entryLoading_.mainPrepared then
+                PrepareEntryMainSafely()
+            end
         end
     elseif entryLoading_ and mainAssetsReady_ then
         -- Continue/load-save paths already have their state. Resource readiness
         -- is the only remaining gate before the closing line can appear.
         MarkEntryLoadingReady()
-        if not entryLoading_.mainPrepared then Render() end
+        if not entryLoading_.mainPrepared then PrepareEntryMainSafely() end
     end
     if TickEntryLoading(updateAt) then return end
 end
 
 function App.Start()
     BackgroundMusic.Stop()
+    stateTransactionActive_ = false
+    stateSaveDeferred_ = false
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
@@ -1706,7 +1843,11 @@ end
 function App.Stop()
     BackgroundMusic.Stop()
     ClickSound.Stop()
-    Save()
+    if stateTransactionActive_ then
+        print("[StateTransaction] app stopped during mutation; skipped partial save")
+    else
+        Save()
+    end
     state_ = nil
     pendingNewGame_ = nil
     entryLoading_ = nil
@@ -1723,6 +1864,8 @@ function App.Stop()
     startPageOpenLoadSave_ = false
     entryRequestConsumed_ = false
     tutorialHelpHintUntil_ = nil
+    stateTransactionActive_ = false
+    stateSaveDeferred_ = false
 end
 
 return App
