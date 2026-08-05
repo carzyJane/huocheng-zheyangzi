@@ -8,7 +8,7 @@ local TrainingLocationComponents = require("ui.TrainingLocationComponents")
 local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
 local MoneyDisplay = require("ui.MoneyDisplay")
-local GameState = require("core.GameState")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
@@ -113,6 +113,31 @@ function LocationPage.Build(state, callbacks)
         if eventFooter then eventModal:SetFooter(eventFooter) end
     end
 
+    local function ChoiceBlockReason(choice)
+        return choice.relationshipRoute == "lover"
+            and StudentCareerSystem.IsHighSchoolStudent(state)
+            and "高中阶段暂不开放恋人分流"
+            or ActiveBuffSystem.BlockReasonForChoice(state, choice)
+            or JingTaiService.BlockReasonForChoice(state, choice)
+            or ZhouKaidanService.BlockReasonForChoice(state, choice)
+    end
+
+    local function ChoiceIsAvailable(choice)
+        return ChoiceBlockReason(choice) == nil
+            and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
+    end
+
+    local function LocationHasAvailableChoice(location)
+        for _, choice in ipairs(location.event and location.event.choices or {}) do
+            if ChoiceIsAvailable(choice) then return true end
+        end
+        local npcEvent = location.npcLocationEvent or location.npcIntroEvent
+        for _, choice in ipairs(npcEvent and npcEvent.choices or {}) do
+            if ChoiceIsAvailable(choice) then return true end
+        end
+        return false
+    end
+
     local function OpenLocation(location)
         if location.handled then
             ShowNotice("这个地点本月已经处理过一次。生活可以重复，按钮先不。", "本月已处理")
@@ -122,19 +147,20 @@ function LocationPage.Build(state, callbacks)
             ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
             return
         end
-        if callbacks.onCommitLocationEntry
-            and not callbacks.onCommitLocationEntry(location.id, false) then
-            ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
-            return
+        local hasAvailableChoice = LocationHasAvailableChoice(location)
+        if hasAvailableChoice then
+            if callbacks.onCommitLocationEntry
+                and not callbacks.onCommitLocationEntry(location.id, false) then
+                ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+                return
+            end
+            if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
         end
-        if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
-        eventModal:SetFooter(nil)
+        -- Viewing an unaffordable/blocked service must never trap input or spend
+        -- the monthly action. The close footer remains available in every state.
+        eventModal:SetFooter(eventFooter)
         local function AddChoiceButton(choice, onResolve)
-            local blockedReason = choice.relationshipRoute == "lover"
-                and GameState.IsUnder18(state) and "未满18岁，暂不开放恋人分流"
-                or ActiveBuffSystem.BlockReasonForChoice(state, choice)
-                or JingTaiService.BlockReasonForChoice(state, choice)
-                or ZhouKaidanService.BlockReasonForChoice(state, choice)
+            local blockedReason = ChoiceBlockReason(choice)
             local affordable = not blockedReason
                 and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
             local choiceTitle = "□  " .. choice.text
@@ -277,7 +303,7 @@ function LocationPage.Build(state, callbacks)
             return
         end
         if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
-        trainingModal:SetFooter(nil)
+        trainingModal:SetFooter(trainingFooter)
         trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
         local summaryRows = {}
@@ -316,7 +342,8 @@ function LocationPage.Build(state, callbacks)
         local ShowTrainingResult = nil
         local function AddTrainingChoiceButton(choice, onResolve)
             local blockedReason = choice.relationshipRoute == "lover"
-                and GameState.IsUnder18(state) and "未满18岁，暂不开放恋人分流"
+                and StudentCareerSystem.IsHighSchoolStudent(state)
+                and "高中阶段暂不开放恋人分流"
                 or ActiveBuffSystem.BlockReasonForChoice(state, choice)
                 or JingTaiService.BlockReasonForChoice(state, choice)
                 or ZhouKaidanService.BlockReasonForChoice(state, choice)

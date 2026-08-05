@@ -1,5 +1,6 @@
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcInterestService = require("simulation.NpcInterestService")
 
 local UnifiedState = {}
 
@@ -20,6 +21,9 @@ local function Round(value, digits)
 end
 
 function UnifiedState.Ensure(state)
+    -- Player age was removed from the game model. Clear the legacy field while
+    -- loading old saves so it cannot leak back into UI or result generation.
+    state.initialAge = nil
     OccupationalConditionSystem.Ensure(state)
     if state.unifiedStateVersion ~= STATE_SCHEMA_VERSION then
         state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
@@ -61,6 +65,7 @@ function UnifiedState.Ensure(state)
     state.npcStates = state.npcStates or state.npcRelations or {}
     state.npcRelations = state.npcStates
     NpcRelationshipService.MigrateLegacyState(state)
+    NpcInterestService.Ensure(state)
     state.playerStats = state.playerStats or {
         weight = 62.4,
         bodyFat = 24.7,

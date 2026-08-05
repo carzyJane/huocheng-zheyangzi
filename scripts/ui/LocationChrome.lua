@@ -227,10 +227,8 @@ function LocationChrome.LocationTopBar(state, callbacks)
             borderTopWidth = 1,
             borderTopColor = Theme.line,
             children = {
-                LocationChrome.StatusCell(PixelIcon.Paths.age, "年龄",
-                    string.format("%d岁", GameState.GetCurrentAge(state)), false, Theme.lineStrong),
                 LocationChrome.StatusCell(PixelIcon.Paths.clock, "活了",
-                    GameState.GetSurvivalText(state), true),
+                    GameState.GetSurvivalText(state), false),
                 LocationChrome.StatusCell(PixelIcon.Paths.calendar, "",
                     string.format("第%d年 %02d月", state.time.year, state.time.month), true),
             },

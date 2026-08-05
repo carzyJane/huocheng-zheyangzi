@@ -163,7 +163,6 @@ function SetupView.Build(callbacks)
                 gap = 10,
                 children = {
                     Label("01 身份登记", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
-                    RandomButton(function() randomizeAll() end),
                 },
             },
             FieldBlock("姓名", nameField),
@@ -210,7 +209,20 @@ function SetupView.Build(callbacks)
     local content = UI.Panel { width = "100%", paddingHorizontal = 16, paddingVertical = 16, gap = 26,
         backgroundColor = Theme.surface, borderRadius = 0,
         children = {
-            Label("新建本人档案", { fontSize = 20 }),
+            UI.Panel {
+                width = "100%",
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 10,
+                children = {
+                    Label("新建本人档案", {
+                        flexGrow = 1,
+                        minWidth = 0,
+                        fontSize = 20,
+                    }),
+                    RandomButton(function() randomizeAll() end),
+                },
+            },
             identityCard,
             bodyCard,
             reasonPanel,

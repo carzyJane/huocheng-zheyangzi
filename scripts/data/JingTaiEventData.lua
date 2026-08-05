@@ -58,6 +58,9 @@ local function Event(id, title, body, choices, options)
         source = isSystemAnomaly and "random" or "npc",
         eventCategory = isSystemAnomaly and "SYSTEM_ANOMALY" or "NPC_EVENT",
         eventNpcId = isSystemAnomaly and nil or NPC_ID,
+        -- System anomalies must remain outside the visible participant list,
+        -- but their conditions still need to inspect Jing Tai's hidden state.
+        conditionNpcId = isSystemAnomaly and NPC_ID or participants[1],
         eventBadge = isSystemAnomaly and "◈ 异常事件" or "♟ 人物事件",
         handlingPriority = options.handlingPriority or "major",
         type = options.type or "STORY",
@@ -82,6 +85,8 @@ local function Event(id, title, body, choices, options)
         once = options.once,
         cooldownMonths = options.cooldownMonths,
         chancePercent = options.chancePercent,
+        guaranteedFromMonth = options.guaranteedFromMonth,
+        retainPendingWhenConditionsChange = options.retainPendingWhenConditionsChange == true,
         foreshadowOnly = options.foreshadowOnly == true,
         systemFlavour = options.systemFlavour == true,
         schedulerManagedPending = options.schedulerManagedPending,
@@ -127,13 +132,16 @@ local Events = {
 像没出现过一样。]], 0, nil, nil, { foreshadowOnly = true }),
     }, {
         type = "COMMON",
-        priority = 44,
+        -- Once the early roll passes (or the month-three guarantee begins),
+        -- this should beat ordinary schedulable events instead of expiring unseen.
+        priority = 164,
         handlingPriority = "normal",
         occupiesMajorSlot = true,
         earliestMonth = 1,
         preferredMonth = 1,
-        expireMonth = 3,
+        expireMonth = 12,
         chancePercent = 24,
+        guaranteedFromMonth = 3,
         canDefer = false,
         schedulerManagedPending = false,
         systemFlavour = true,
@@ -688,7 +696,7 @@ local Events = {
         minMonthsSinceIntroduction = 7,
         anomalyLevelAtLeast = 1,
         requiredEvents = { "jing_tai_passing_green" },
-    } }),
+    }, retainPendingWhenConditionsChange = true }),
 
     Event("jing_tai_cat_hair", "《猫毛证明她存在》", [[静态有一段时间没有出现。
 

@@ -240,22 +240,68 @@ local function BuildInfoModal(title, rows)
     return modal
 end
 
-local function BuildNewGameModal(callbacks)
-    local statusLabel = Label(
-        "多存档位置将在下一阶段接入；当前存档没有变化。",
-        {
-            width = "100%",
-            visible = false,
-            fontSize = 9,
-            fontColor = Theme.muted,
-            whiteSpace = "normal",
-            wordBreak = "break-word",
-        }
-    )
+local function BuildNewGameModal(options, callbacks)
+    local summaries = options.saveSummaries or {}
+    local slotCount = options.saveSlotCount or 3
+    local selectedSlot = nil
+    for _, summary in ipairs(summaries) do
+        if not summary.occupied then selectedSlot = summary.id break end
+    end
+    selectedSlot = selectedSlot or options.activeSaveSlot or 1
+    local statusLabel = Label("", {
+        width = "100%", fontSize = 9, fontColor = Theme.muted,
+        whiteSpace = "normal", wordBreak = "break-word",
+    })
     ---@type Modal|nil
     local modal = nil
     ---@type Button|nil
     local confirmButton = nil
+    local slotButtons = {}
+    local function SummaryText(summary)
+        if not summary or not summary.occupied then return "空档位" end
+        return string.format("%s · 第 %d 年 %02d 月",
+            summary.playerName or "本人", summary.year or 1, summary.month or 1)
+    end
+    local function RefreshSelection()
+        local selectedSummary = summaries[selectedSlot] or { id = selectedSlot, occupied = false }
+        for slotId, button in pairs(slotButtons) do
+            local selected = slotId == selectedSlot
+            button:SetStyle({
+                backgroundColor = selected and Theme.surfaceRaised or Theme.surface,
+                borderColor = selected and Theme.accent or Theme.line,
+            })
+        end
+        if selectedSummary.occupied then
+            statusLabel:SetText("该档位已有记录。继续会覆盖此档位，其他档位不受影响。")
+            statusLabel:SetStyle({ fontColor = Theme.accentDark })
+            if confirmButton then confirmButton:SetText("覆盖并开始") end
+        else
+            statusLabel:SetText("将创建到空档位，现有存档不会被修改。")
+            statusLabel:SetStyle({ fontColor = Theme.muted })
+            if confirmButton then confirmButton:SetText("开始新游戏") end
+        end
+    end
+    local slotChildren = {}
+    for slotId = 1, slotCount do
+        local currentSlotId = slotId
+        local summary = summaries[currentSlotId] or { id = currentSlotId, occupied = false }
+        local button = UI.Button {
+            text = string.format("存档 %02d　%s", currentSlotId, SummaryText(summary)),
+            width = "100%", height = 42, fontSize = 10,
+            textAlign = "left", paddingHorizontal = 10,
+            backgroundColor = Theme.surface,
+            hoverBackgroundColor = Theme.surfaceRaised,
+            pressedBackgroundColor = Theme.surfaceMuted,
+            textColor = Theme.text,
+            borderWidth = 1, borderColor = Theme.line, borderRadius = 0,
+            onClick = function()
+                selectedSlot = currentSlotId
+                RefreshSelection()
+            end,
+        }
+        slotButtons[currentSlotId] = button
+        table.insert(slotChildren, button)
+    end
     modal = UI.Modal {
         title = "开始另一段生活？",
         size = "sm",
@@ -273,13 +319,14 @@ local function BuildNewGameModal(callbacks)
         contentPadding = 16,
         contentGap = 10,
         children = {
-            Label("新游戏不会自动删除现有存档，但会创建一个新的存档位置。", {
+            Label("选择新人生要写入的档位。默认优先使用空档位。", {
                 width = "100%",
                 fontSize = 11,
                 lineHeight = 1.55,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
             }),
+            UI.Panel { width = "100%", gap = 6, children = slotChildren },
             statusLabel,
         },
     }
@@ -297,14 +344,10 @@ local function BuildNewGameModal(callbacks)
         borderRadius = 0,
         onClick = function()
             if callbacks.onNewGame then
-                modal:Close()
-                callbacks.onNewGame()
-                return
+                if callbacks.onNewGame(selectedSlot) ~= false then modal:Close() end
+            else
+                statusLabel:SetText("无法开始新游戏，请关闭弹窗后重试。")
             end
-            statusLabel:SetVisible(true)
-            confirmButton:SetDisabled(true)
-            confirmButton:SetOpacity(0.5)
-            UI.MarkLayoutDirty()
         end,
     }
     modal:SetFooter(UI.Panel {
@@ -330,106 +373,55 @@ local function BuildNewGameModal(callbacks)
             confirmButton,
         },
     })
+    RefreshSelection()
     return modal
 end
 
 local function BuildLoadSaveModal(options, callbacks)
-    local summary = options.saveSummary
-    local cardChildren
-    if options.hasSaves and summary then
-        cardChildren = {
-            UI.Panel {
-                flexGrow = 1,
-                minWidth = 0,
-                gap = 4,
-                pointerEvents = "none",
-                children = {
-                    Label(summary.name or "存档 01", {
-                        fontSize = 12,
-                        fontWeight = "bold",
-                        pointerEvents = "none",
-                    }),
-                    Label(string.format(
-                        "%s / %d 岁 · 第 %d 年 %02d 月",
-                        summary.playerName or "本人",
-                        summary.age or 29,
-                        summary.year or 1,
-                        summary.month or 1
-                    ), {
-                        fontSize = 9,
-                        fontColor = Theme.muted,
-                        pointerEvents = "none",
-                    }),
-                    Label(summary.locationName
-                        and ("最近页面：" .. summary.locationName)
-                        or "最近页面：本月", {
-                        fontSize = 9,
-                        fontColor = Theme.muted,
-                        pointerEvents = "none",
-                    }),
-                    Label(summary.updatedText or "保存时间：当前设备存档", {
-                        fontSize = 8,
-                        fontColor = Theme.disabled,
-                        pointerEvents = "none",
-                    }),
-                },
-            },
-            Label("→", {
-                width = 18,
-                flexShrink = 0,
-                fontSize = 13,
-                fontColor = Theme.accentDark,
-                textAlign = "center",
-                pointerEvents = "none",
-            }),
-        }
-    else
-        cardChildren = {
-            Label("还没有可以读取的人生。", {
-                width = "100%",
-                fontSize = 10,
-                fontColor = Theme.muted,
-                textAlign = "center",
-                pointerEvents = "none",
-            }),
-        }
-    end
-
+    local summaries = options.saveSummaries or {}
+    local slotCount = options.saveSlotCount or 3
     ---@type Modal|nil
     local modal = nil
-    ---@type Panel|nil
-    local saveCard = nil
-    saveCard = UI.Panel {
-        width = "100%",
-        minHeight = 92,
-        padding = 12,
-        flexDirection = "row",
-        alignItems = "center",
-        gap = 8,
-        backgroundColor = Theme.surface,
-        borderWidth = 1,
-        borderColor = options.hasSaves and Theme.lineStrong or Theme.line,
-        borderRadius = 0,
-        opacity = options.hasSaves and 1 or 0.62,
-        cursor = options.hasSaves and "pointer" or "not-allowed",
-        onPointerEnter = options.hasSaves and function()
-            saveCard:SetStyle({
-                backgroundColor = Theme.surfaceRaised,
-                borderColor = Theme.accent,
-            })
-        end or nil,
-        onPointerLeave = options.hasSaves and function()
-            saveCard:SetStyle({
-                backgroundColor = Theme.surface,
-                borderColor = Theme.lineStrong,
-            })
-        end or nil,
-        onClick = options.hasSaves and function()
-            modal:Close()
-            if callbacks.onContinueGame then callbacks.onContinueGame() end
-        end or nil,
-        children = cardChildren,
-    }
+    local cards = {}
+    for slotId = 1, slotCount do
+        local currentSlotId = slotId
+        local summary = summaries[currentSlotId] or { id = currentSlotId, occupied = false }
+        local occupied = summary.occupied == true
+        table.insert(cards, UI.Button {
+            width = "100%", height = "auto", minHeight = occupied and 78 or 48,
+            padding = 10, alignItems = "stretch", gap = 3,
+            backgroundColor = Theme.surface,
+            hoverBackgroundColor = occupied and Theme.surfaceRaised or Theme.surface,
+            pressedBackgroundColor = Theme.surfaceMuted,
+            borderWidth = 1,
+            borderColor = occupied and Theme.lineStrong or Theme.line,
+            borderRadius = 0,
+            disabled = not occupied,
+            opacity = occupied and 1 or 0.62,
+            onClick = occupied and function()
+                if callbacks.onLoadSave and callbacks.onLoadSave(currentSlotId) ~= false then
+                    modal:Close()
+                end
+            end or nil,
+            children = occupied and {
+                Label(summary.name or string.format("存档 %02d", currentSlotId), {
+                    width = "100%", fontSize = 11, fontWeight = "bold",
+                }),
+                Label(string.format("%s / 已生活 %s · 第 %d 年 %02d 月",
+                    summary.playerName or "本人", summary.survivalText or "1月",
+                    summary.year or 1, summary.month or 1), {
+                    width = "100%", fontSize = 9, fontColor = Theme.muted,
+                }),
+                Label(summary.updatedText or "保存时间：未记录", {
+                    width = "100%", fontSize = 8, fontColor = Theme.disabled,
+                }),
+            } or {
+                Label(string.format("存档 %02d　空档位", currentSlotId), {
+                    width = "100%", fontSize = 10, fontColor = Theme.muted,
+                }),
+            },
+        })
+    end
     modal = UI.Modal {
         title = "读取存档",
         size = "sm",
@@ -446,16 +438,7 @@ local function BuildLoadSaveModal(options, callbacks)
         titleTextColor = Theme.text,
         contentPadding = 14,
         contentGap = 8,
-        children = {
-            saveCard,
-            Label("多存档列表、重命名、复制与删除将在接入真实存档逻辑时启用。", {
-                width = "100%",
-                fontSize = 8,
-                fontColor = Theme.disabled,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-            }),
-        },
+        children = cards,
     }
     modal:SetFooter(UI.Panel {
         width = "100%",
@@ -734,7 +717,7 @@ function StartPage.Build(options, callbacks)
     local actionRefs = {}
     local selectedActionId = options.selectedActionId
         or (options.hasSaves and "CONTINUE_GAME" or "NEW_GAME")
-    local newGameModal = BuildNewGameModal(callbacks)
+    local newGameModal = BuildNewGameModal(options, callbacks)
     local loadSaveModal = BuildLoadSaveModal(options, callbacks)
     local musicPercent = math.floor(math.max(0, math.min(100, options.musicVolume or 65)) + 0.5)
     local soundEnabled = options.soundEnabled ~= false
@@ -802,10 +785,6 @@ function StartPage.Build(options, callbacks)
                 }
             end,
         },
-        { icon = "字", label = "字体大小", value = "标准" },
-        { icon = "◇", label = "动画", value = "开" },
-        { icon = "↓", label = "存档导入", value = "待接入" },
-        { icon = "↑", label = "存档导出", value = "待接入" },
         options.hasSaves and {
             icon = "↺", label = "重新查看新手引导", value = "从第一步开始",
             onClick = callbacks.onReplayMainPageTutorial,

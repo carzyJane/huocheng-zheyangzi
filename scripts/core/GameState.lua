@@ -7,34 +7,6 @@ local TrainingLocationService = require("simulation.TrainingLocationService")
 
 local GameState = {}
 
-local INITIAL_AGE_BY_SUBTYPE = {
-    high_school_student = 17,
-    undergraduate_student = 20,
-    graduate_student = 24,
-    phd_student = 28,
-    technical_role = 29,
-    administrative_role = 29,
-    medical_care = 28,
-    education_role = 30,
-    delivery_rider = 27,
-}
-
-local INITIAL_AGE_BY_IDENTITY = {
-    student = 20,
-    office_worker = 29,
-    public_institution = 30,
-    platform_worker = 27,
-    family_caregiver = 34,
-    freelancer = 28,
-}
-
-local function InferInitialAge(stateOrRegistration)
-    local identity = stateOrRegistration.identity or {}
-    local subtype = stateOrRegistration.specializationId or identity.subtype
-    local category = stateOrRegistration.identityId or identity.category
-    return INITIAL_AGE_BY_SUBTYPE[subtype] or INITIAL_AGE_BY_IDENTITY[category] or 29
-end
-
 local function CreateAnnualPlan(year, commitment, range, startedAtMonth)
     return {
         year = year,
@@ -57,7 +29,6 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         initialized = true,
         playerName = registration.playerName or "本人",
         gender = registration.gender or "female",
-        initialAge = registration.initialAge or InferInitialAge(registration),
         currentPage = "MONTH",
         phase = "MONTH_ACTIVE",
         uiState = {
@@ -248,6 +219,14 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         npcCompletedEvents = {},
         npcStateMigrationVersion = 7,
         npcLifecycleLastAdvancedMonth = nil,
+        npcInterest = {
+            version = 1,
+            selectedNpcId = nil,
+            selectedAtMonth = nil,
+            guaranteeEligibleMonth = nil,
+            guaranteePending = false,
+            lastGuaranteedEncounterMonth = nil,
+        },
 
         currentLedger = nil,
         history = {},
@@ -263,22 +242,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     return state
 end
 
-function GameState.GetInitialAge(state)
-    if not state.initialAge then state.initialAge = InferInitialAge(state) end
-    return state.initialAge
-end
-
-function GameState.GetCurrentAge(state)
-    local absoluteMonth = state.time and state.time.absoluteMonth or 1
-    return GameState.GetInitialAge(state) + math.floor(math.max(0, absoluteMonth - 1) / 12)
-end
-
-function GameState.IsUnder18(state)
-    return GameState.GetCurrentAge(state) < 18
+function GameState.GetSurvivalMonths(state)
+    return math.max(1, state.time and state.time.absoluteMonth or 1)
 end
 
 function GameState.GetSurvivalText(state)
-    local absoluteMonth = state.time and state.time.absoluteMonth or 1
+    local absoluteMonth = GameState.GetSurvivalMonths(state)
     local years = math.floor(absoluteMonth / 12)
     local months = absoluteMonth % 12
     if years > 0 and months > 0 then return string.format("%d年%d月", years, months) end

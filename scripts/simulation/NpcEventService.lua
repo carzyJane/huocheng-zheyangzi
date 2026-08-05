@@ -1,6 +1,7 @@
 local NpcEventData = require("data.NpcEventData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
+local NpcInterestService = require("simulation.NpcInterestService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyAgentService = require("simulation.BodyAgentService")
 local BodyEchoService = require("simulation.BodyEchoService")
@@ -64,7 +65,9 @@ for _, event in ipairs(NpcEventData.Events) do
 end
 
 local function PrimaryState(state, event)
-    return NpcRelationshipService.EnsureState(state, event.npcIds[1])
+    return NpcRelationshipService.EnsureState(
+        state, event.conditionNpcId or (event.npcIds or {})[1]
+    )
 end
 
 local function AbsoluteMonth(entry)
@@ -74,6 +77,15 @@ end
 
 local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
+end
+
+local function StableSelectionJitter(eventId, month, contextId)
+    local hash = month * 29
+    local seed = tostring(contextId or "") .. ":" .. tostring(eventId or "")
+    for index = 1, #seed do
+        hash = (hash * 33 + string.byte(seed, index)) % 10007
+    end
+    return hash % 13
 end
 
 local function LastCompletedMonth(state, eventId)
@@ -296,7 +308,9 @@ local function ConditionsMet(state, event)
             if not NpcEncounterService.CanAppear(state, npcId, locationId) then return false end
         end
     end
-    if event.systemTriggered == true and event.repeatable ~= true
+    local guaranteed = event.guaranteedFromMonth
+        and CurrentMonth(state) >= event.guaranteedFromMonth
+    if event.systemTriggered == true and event.repeatable ~= true and not guaranteed
         and event.chancePercent and not IsPending(state, event)
         and not PassesStableChance(state, event, "system") then return false end
     return true
@@ -313,10 +327,13 @@ function NpcEventService.SelectSystemEvent(state)
         local pendingOrIntro = event.type == "INTRO" or event.repeatable == true
             or event.systemFlavour == true
             or IsPending(state, event)
+        local pending = IsPending(state, event)
+        local conditionsSatisfied = ConditionsMet(state, event)
+            or (pending and event.retainPendingWhenConditionsChange == true)
         if now >= earliest and now <= expire
             and pendingOrIntro
             and not IsCompleted(state, event)
-            and ConditionsMet(state, event)
+            and conditionsSatisfied
             and PassesRepeatSchedule(state, event, "system") then
             local preferred = event.preferredMonth or earliest
             -- Repeatable flavour events should remain lightweight even in late
@@ -503,9 +520,13 @@ local function SelectLocationVisitFromIndex(state, locationId, index, predicate,
                 return aLocationStage < bLocationStage
             end
         end
-        if (a.priority or 0) ~= (b.priority or 0) then
-            return (a.priority or 0) > (b.priority or 0)
-        end
+        local aPriority = math.floor(((a.priority or 0) * 20 + 24)
+            * NpcInterestService.EventWeightMultiplier(state, a) + 0.5)
+            + StableSelectionJitter(a.id, now, locationId)
+        local bPriority = math.floor(((b.priority or 0) * 20 + 24)
+            * NpcInterestService.EventWeightMultiplier(state, b) + 0.5)
+            + StableSelectionJitter(b.id, now, locationId)
+        if aPriority ~= bPriority then return aPriority > bPriority end
         local aStage = a.storyStage or 0
         local bStage = b.storyStage or 0
         if aStage ~= bStage then return aStage < bStage end
@@ -652,7 +673,8 @@ function NpcEventService.SelectStoryEvent(state, locationId)
             local rotationPenalty = primaryNpcId and primaryNpcId == lastNpcId and 35 or 0
             table.insert(candidates, {
                 event = event,
-                score = (event.priority or 0) + urgency - rotationPenalty,
+                score = (event.priority or 0) + urgency - rotationPenalty
+                    + NpcInterestService.EventScoreBonus(state, event),
             })
         end
     end
@@ -713,6 +735,7 @@ end
 
 function NpcEventService.SelectLocationEvent(state, locationId, options)
     options = options or {}
+    local now = CurrentMonth(state)
     local candidates = {}
     local source = options.allowMajor == true and NpcEventData.Events
         or (MINOR_EVENTS_BY_LOCATION[locationId] or {})
@@ -726,9 +749,16 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
     end
     table.sort(candidates, function(a, b)
         local typePriority = { INTRO = 5, STORY = 4, DEEP = 4, FINAL = 4, CROSS = 3, COMMON = 2 }
-        local aScore = (typePriority[a.type] or 0) * 1000 + (a.priority or 0)
-        local bScore = (typePriority[b.type] or 0) * 1000 + (b.priority or 0)
-        return aScore > bScore
+        local aScore = (typePriority[a.type] or 0) * 1000
+            + math.floor(((a.priority or 0) * 20 + 24)
+                * NpcInterestService.EventWeightMultiplier(state, a) + 0.5)
+            + StableSelectionJitter(a.id, now, locationId)
+        local bScore = (typePriority[b.type] or 0) * 1000
+            + math.floor(((b.priority or 0) * 20 + 24)
+                * NpcInterestService.EventWeightMultiplier(state, b) + 0.5)
+            + StableSelectionJitter(b.id, now, locationId)
+        if aScore ~= bScore then return aScore > bScore end
+        return a.id < b.id
     end)
     return candidates[1]
 end

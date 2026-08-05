@@ -16,6 +16,7 @@ local DebugTestSystem = require("simulation.DebugTestSystem")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcInterestService = require("simulation.NpcInterestService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
@@ -687,24 +688,46 @@ Render = function()
     if showStartPage_ then
         local openLoadSave = startPageOpenLoadSave_
         startPageOpenLoadSave_ = false
-        local hasSave = state_ ~= nil and state_.initialized == true
         local pageNames = {
             MONTH = "本月",
             LOCATIONS = "地点",
             PROFILE = "本人",
         }
-        local saveTimeText = FormatSaveTime(startPageSaveUpdatedAt_)
-        local saveSummary = hasSave and {
-            id = "legacy-save-01",
-            name = "存档 01",
-            playerName = state_.playerName or "本人",
-            age = GameState.GetCurrentAge(state_),
-            year = state_.time and state_.time.year or 1,
-            month = state_.time and state_.time.month or 1,
-            locationName = pageNames[state_.currentPage] or "本月",
-            updatedText = saveTimeText and ("保存时间：" .. saveTimeText)
-                or "保存时间：未记录",
-        } or nil
+        local saveSummaries = {}
+        local hasSave = false
+        for _, slot in ipairs(SaveSystem.ListSlots()) do
+            local slotState = slot.state
+            local saveTimeText = FormatSaveTime(slot.modifiedAt)
+            local summary = {
+                id = slot.id,
+                name = slot.name,
+                occupied = slot.occupied,
+            }
+            if slotState then
+                hasSave = true
+                summary.playerName = slotState.playerName or "本人"
+                summary.survivalText = GameState.GetSurvivalText(slotState)
+                summary.year = slotState.time and slotState.time.year or 1
+                summary.month = slotState.time and slotState.time.month or 1
+                summary.locationName = pageNames[slotState.currentPage] or "本月"
+                summary.updatedText = saveTimeText and ("保存时间：" .. saveTimeText)
+                    or "保存时间：未记录"
+            end
+            table.insert(saveSummaries, summary)
+        end
+        local activeSlot = SaveSystem.GetActiveSlot()
+        local saveSummary = saveSummaries[activeSlot]
+        if not saveSummary or not saveSummary.occupied then
+            local recentSlot = SaveSystem.GetMostRecentSlot()
+            saveSummary = recentSlot and saveSummaries[recentSlot] or nil
+            if recentSlot then
+                SaveSystem.SetActiveSlot(recentSlot)
+                state_ = SaveSystem.Load(recentSlot)
+                if state_ then UnifiedState.Ensure(state_) end
+            end
+        end
+        local saveTimeText = saveSummary and saveSummary.updatedText
+            and saveSummary.updatedText:gsub("^保存时间：", "") or nil
         local continueSummary = saveSummary and (saveTimeText and string.format(
             "第 %d 年 %02d 月 · 上次保存于%s",
             saveSummary.year, saveSummary.month, saveTimeText
@@ -718,6 +741,9 @@ Render = function()
             version = GameMeta.Version,
             hasSaves = hasSave,
             saveSummary = saveSummary,
+            saveSummaries = saveSummaries,
+            saveSlotCount = SaveSystem.SlotCount,
+            activeSaveSlot = SaveSystem.GetActiveSlot(),
             continueSummary = continueSummary,
             selectedActionId = hasSave and "CONTINUE_GAME" or "NEW_GAME",
             sceneLine = startPageSceneLine_ or StartPage.SceneLines[1],
@@ -725,18 +751,29 @@ Render = function()
             soundEnabled = UserSettings.GetSoundEnabled(userSettings_),
             openLoadSave = openLoadSave,
         }, {
-            -- 第一阶段只在没有旧存档时进入既有建档流程；已有存档的新槽位
-            -- 将在多存档系统接入后启用，避免当前单文件存档被静默覆盖。
-            onNewGame = hasSave and nil or function()
+            onNewGame = function(slotId)
+                if not SaveSystem.SetActiveSlot(slotId or SaveSystem.GetFirstEmptySlot() or 1) then
+                    return false
+                end
                 showStartPage_ = false
                 state_ = nil
                 Render()
+                return true
             end,
             onContinueGame = hasSave and function()
                 RestorePreDeathCheckpoint()
                 showStartPage_ = false
                 BeginEntryLoading("continue")
             end or nil,
+            onLoadSave = function(slotId)
+                local loaded = SaveSystem.Load(slotId)
+                if not loaded or loaded.initialized ~= true then return false end
+                state_ = loaded
+                UnifiedState.Ensure(state_)
+                showStartPage_ = false
+                BeginEntryLoading("load-slot")
+                return true
+            end,
             onReplayMainPageTutorial = hasSave and function()
                 SetMainPageTutorial("active", 1)
                 state_.currentPage = "MONTH"
@@ -976,7 +1013,7 @@ Render = function()
             end
             local isNpcRomance = selectedChoice
                 and selectedChoice.relationshipRoute == "lover"
-            if isNpcRomance and GameState.IsUnder18(state_) then return false end
+            if isNpcRomance and StudentCareerSystem.IsHighSchoolStudent(state_) then return false end
             local romanceNpcId = isNpcRomance and event and event.npcIds
                 and event.npcIds[1] or nil
             if isNpcRomance and LifeBackgroundData.HasExistingPartner(
@@ -1095,6 +1132,12 @@ Render = function()
             state_.profileNpcId = nil
             Save()
         end,
+        onToggleNpcInterest = function(npcId)
+            if not NpcInterestService.Toggle(state_, npcId) then return false end
+            Save()
+            Render()
+            return true
+        end,
         onOpenNpc = function(npcId)
             DismissAutoEventNotice()
             state_.currentPage = "PROFILE"
@@ -1158,7 +1201,7 @@ Render = function()
                 end
             end
             local isNpcRomance = selectedChoice and selectedChoice.relationshipRoute == "lover"
-            if isNpcRomance and GameState.IsUnder18(state_) then
+            if isNpcRomance and StudentCareerSystem.IsHighSchoolStudent(state_) then
                 return false
             end
             local romanceNpcId = isNpcRomance and ledger.responseEvent.npcIds
@@ -1755,8 +1798,10 @@ function App.Start()
     showStartPage_ = true
     startPageSceneLine_ = StartPage.PickSceneLine()
     PreloadMainViewAssets()
+    local initialSlot = SaveSystem.GetMostRecentSlot()
+    SaveSystem.SetActiveSlot(initialSlot or SaveSystem.GetFirstEmptySlot() or 1)
     startPageSaveUpdatedAt_ = SaveSystem.GetLastModifiedTime()
-    state_ = SaveSystem.Load()
+    state_ = initialSlot and SaveSystem.Load(initialSlot) or nil
     local needsUnifiedStateMigration = state_ and state_.initialized and state_.liveState == nil
     if DEBUG_SKIP_PROFILE_AND_ANNUAL_PLAN and (not state_ or not state_.initialized) then
         -- 正式的 BuildSetup / onCreateGame 入口仍保留，仅在调试模式下不展示。

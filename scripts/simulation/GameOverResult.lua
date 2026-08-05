@@ -2,7 +2,6 @@ local UnifiedState = require("core.UnifiedState")
 local NpcData = require("data.NpcData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcProfileService = require("simulation.NpcProfileService")
-local GameState = require("core.GameState")
 
 local GameOverResult = {}
 
@@ -227,8 +226,10 @@ local function MatchesComment(item, context, relationship, relation)
         and (not relation or not relation.revealedFlags
             or relation.revealedFlags[item.requiredFlag] ~= true) then return false end
     if not HasFlags(relation, item.requiredFlags, item.excludedFlags) then return false end
-    if item.minPlayerAge and context.playerAge < item.minPlayerAge then return false end
-    if item.maxPlayerAge and context.playerAge > item.maxPlayerAge then return false end
+    if item.minSurvivalMonths
+        and context.survivalMonths < item.minSurvivalMonths then return false end
+    if item.maxSurvivalMonths
+        and context.survivalMonths > item.maxSurvivalMonths then return false end
     if item.minWorkoutCount and context.effectiveWorkoutCount < item.minWorkoutCount then return false end
     if item.hasAnomaly ~= nil and item.hasAnomaly ~= context.hasAnomaly then return false end
     if item.lastChoiceType and item.lastChoiceType ~= context.lastChoiceType then return false end
@@ -256,8 +257,8 @@ local function CommentSpecificity(item)
     if item.requiredRelationshipResult then score = score + 1 end
     if item.minRelationship then score = score + 1 end
     if item.maxRelationship then score = score + 1 end
-    if item.minPlayerAge then score = score + 1 end
-    if item.maxPlayerAge then score = score + 1 end
+    if item.minSurvivalMonths then score = score + 1 end
+    if item.maxSurvivalMonths then score = score + 1 end
     if item.minWorkoutCount then score = score + 1 end
     if item.hasAnomaly ~= nil then score = score + 1 end
     if item.lastChoiceType then score = score + 1 end
@@ -524,7 +525,7 @@ function GameOverResult.Build(state, ledger, endReason)
         effectiveWorkoutCount = effectiveWorkoutCount,
         hasAnomaly = next(state.activeAnomalies or {}) ~= nil,
         lastChoiceType = endReason == "health_zero_continue_training" and "TRAIN" or nil,
-        playerAge = GameState.GetCurrentAge(state),
+        survivalMonths = math.max(1, state.time and state.time.absoluteMonth or 1),
     }
     local identity = state.identity or {}
     local identityLabel = identity.displayName or "未登记身份"

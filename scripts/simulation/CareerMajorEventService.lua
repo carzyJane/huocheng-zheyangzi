@@ -109,8 +109,8 @@ local function Eligible(state, progress, event)
 end
 
 local function Weight(progress, event)
-    local age = math.max(0, progress.monthsInCurrentJob - (event.minCareerMonths or 0))
-    local weight = age <= 6 and 4 or (age <= 18 and 2 or 1)
+    local elapsedMonths = math.max(0, progress.monthsInCurrentJob - (event.minCareerMonths or 0))
+    local weight = elapsedMonths <= 6 and 4 or (elapsedMonths <= 18 and 2 or 1)
     if event.extraTrigger then weight = weight + 3 end
     return weight
 end

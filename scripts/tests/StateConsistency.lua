@@ -27,6 +27,7 @@ local NpcPresentationData = require("data.NpcPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
+local NpcInterestService = require("simulation.NpcInterestService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
@@ -209,8 +210,12 @@ function StateConsistency.Run()
         bodyProfile = { health = 56, energy = 43, stress = 74 },
     })
     assert(locationState.playerName == "小满", "registration name must persist into game state")
-    assert(GameState.GetCurrentAge(locationState) == 29,
-        "technical-role profiles must start at the configured identity age")
+    assert(locationState.initialAge == nil,
+        "new profiles must not store a real player age")
+    locationState.initialAge = 29
+    UnifiedState.Ensure(locationState)
+    assert(locationState.initialAge == nil,
+        "loading a legacy save must discard its stored player age")
     assert(GameState.GetSurvivalText(locationState) == "1月",
         "the first active month must be shown as one month survived")
     assert(locationState.uiState.locationPage.specialLocationsExpanded == false,
@@ -218,9 +223,9 @@ function StateConsistency.Run()
     locationState.time.absoluteMonth = 26
     locationState.time.year = 3
     locationState.time.month = 2
-    assert(GameState.GetCurrentAge(locationState) == 31
+    assert(GameState.GetSurvivalMonths(locationState) == 26
         and GameState.GetSurvivalText(locationState) == "2年2月",
-        "age and survival duration must advance from the absolute game month")
+        "survival duration must advance from the absolute game month without deriving an age")
     locationState.time.absoluteMonth = 1
     locationState.time.year = 1
     locationState.time.month = 1
@@ -1236,12 +1241,17 @@ function StateConsistency.Run()
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "student", specializationId = "high_school_student" }
     )
-    assert(GameState.IsUnder18(highSchoolRomanceState),
-        "players under 18 must be detected for NPC romance route blocking")
+    assert(StudentCareerSystem.IsHighSchoolStudent(highSchoolRomanceState),
+        "high-school students must be detected for NPC romance route blocking")
     highSchoolRomanceState.time.absoluteMonth = 13
-    assert(GameState.GetCurrentAge(highSchoolRomanceState) == 18
-        and not GameState.IsUnder18(highSchoolRomanceState),
-        "romance route blocking must end at age 18 even if the player is still in high school")
+    assert(StudentCareerSystem.IsHighSchoolStudent(highSchoolRomanceState),
+        "romance route blocking must remain while the player is still in high school")
+    local undergraduateRomanceState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "student", specializationId = "undergraduate_student" }
+    )
+    assert(not StudentCareerSystem.IsHighSchoolStudent(undergraduateRomanceState),
+        "non-high-school students must not be blocked by a hidden age rule")
     local leviEvents = {}
     for _, event in ipairs(NpcEventData.Events) do leviEvents[event.id] = event end
     assert(leviEvents.levi_intro.body:find("刚才九十", 1, true)
@@ -1800,18 +1810,17 @@ function StateConsistency.Run()
     assert(leviEvents.linwen_no_answer_health.conditions.healthAtMost == 45
         and leviEvents.linwen_no_answer_injury.conditions.anomalyLevelAtLeast == 3,
         "Lin Wen's no-answer scene must react to low health or a serious body anomaly")
-    local hundredYearState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
-        initialAge = 100,
-    })
+    local hundredYearState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    hundredYearState.time.absoluteMonth = 1200
     local hundredYearLin = NpcRelationshipService.CompleteIntroduction(hundredYearState, "lin_wen")
     hundredYearLin.trust = 75
     hundredYearLin.interactionCount = 10
     hundredYearLin.relationshipResult = "BEST_FRIEND"
-    local hundredYearReport = GameOverResult.Build(hundredYearState, NewLedger(), "energy_zero")
+    local hundredYearReport = GameOverResult.Build(hundredYearState, NewLedger(), "serious_injury")
     assert(hundredYearReport.npcComments[1]
         and hundredYearReport.npcComments[1].npcId == "lin_wen"
         and hundredYearReport.npcComments[1].comment:find("熬成了回忆", 1, true),
-        "a player who reaches one hundred must receive Lin Wen's dedicated ending comment")
+        "a player who survives one hundred years must receive Lin Wen's dedicated ending comment")
     local kunRoute = leviEvents.kunkun_relationship_route
     assert(kunRoute and kunRoute.relationshipNode == true
         and kunRoute.choices[1].relationshipRoute == "friend"
@@ -4186,9 +4195,17 @@ function StateConsistency.Run()
     local event = FindEvent(NpcEventData.Events, "jing_tai_lost_first_aid_card")
     assert(event and event.systemTriggered == true and event.systemFlavour == true,
         "Jing Tai first-aid card foreshadow must be part of the system event pool")
-    assert(event.earliestMonth == 1 and event.expireMonth == 3
-        and event.chancePercent == 24 and event.canDefer == false,
-        "Jing Tai first-aid card foreshadow must remain a low-chance first-three-month event")
+    assert(event.earliestMonth == 1 and event.expireMonth == 12
+        and event.chancePercent == 24 and event.guaranteedFromMonth == 3
+        and event.priority == 164
+        and event.canDefer == false and event.conditionNpcId == "jing_tai",
+        "Jing Tai first-aid card foreshadow must keep early randomness and become guaranteed from month three")
+
+    local guaranteedState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    guaranteedState.time.absoluteMonth = 3
+    assert(NpcEventService.SelectSystemEvent(guaranteedState).id
+        == "jing_tai_lost_first_aid_card",
+        "Jing Tai's hidden anomaly must pass its hidden-NPC condition and enter the month-three guarantee")
 
     local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local relation = NpcRelationshipService.GetState(state, "jing_tai")
@@ -4210,6 +4227,106 @@ function StateConsistency.Run()
     local ignoredRelation = NpcRelationshipService.GetState(ignoredState, "jing_tai")
     assert(not next(relation.revealedFlags) and not next(ignoredRelation.revealedFlags),
         "the first-aid card anomaly must not mutate Jing Tai's NPC state")
+
+    local retainedState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local retainedJing = NpcRelationshipService.CompleteIntroduction(retainedState, "jing_tai")
+    retainedJing.introducedMonth = 1
+    retainedJing.completedEvents.jing_tai_passing_green = true
+    retainedState.time.absoluteMonth = 8
+    retainedState.activeAnomalies.shoulder = { level = 1, remainingMonths = 1 }
+    NpcEventService.QueueDueEvents(retainedState)
+    assert(retainedJing.pendingEvents.jing_tai_body_not_spec,
+        "Jing Tai's anomaly-dependent stage must queue while a body anomaly is active")
+    retainedState.activeAnomalies = {}
+    assert(NpcEventService.SelectSystemEvent(retainedState).id == "jing_tai_body_not_spec",
+        "the queued anomaly-dependent stage must survive recovery until it is shown")
+    end)()
+
+    (function()
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local levi = NpcRelationshipService.CompleteIntroduction(state, "levi")
+    NpcRelationshipService.CompleteIntroduction(state, "kun_kun")
+    NpcRelationshipService.CompleteIntroduction(state, "jing_tai")
+    assert(NpcInterestService.CanSelect(state, "levi")
+        and not NpcInterestService.CanSelect(state, "jing_tai"),
+        "interest selection must allow introduced ordinary NPCs but exclude system NPCs")
+
+    assert(NpcInterestService.Toggle(state, "levi")
+        and NpcInterestService.IsSelected(state, "levi")
+        and not NpcInterestService.IsActive(state),
+        "interest selection must be stored now without affecting the current month")
+    local currentMonthLedger = { year = 1, month = 1, events = {} }
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, currentMonthLedger),
+        "interest guarantee must not trigger in the selection month")
+
+    GameState.AdvanceMonth(state)
+    local nextMonthLedger = { year = 1, month = 2, events = {} }
+    assert(NpcInterestService.ApplyMonthlyEncounter(state, nextMonthLedger)
+        and #nextMonthLedger.events == 1
+        and nextMonthLedger.events[1].kind == "NPC_INTEREST_ENCOUNTER",
+        "the next eligible month must receive a lightweight guaranteed encounter")
+    assert(levi.lastSeenMonth == 2 and levi.interactionCount == 0,
+        "the lightweight encounter must record a meeting without granting free relationship progress")
+    assert(not state.npcInterest.guaranteePending
+        and not NpcInterestService.ApplyMonthlyEncounter(state, nextMonthLedger),
+        "a guaranteed encounter must be consumed exactly once")
+
+    assert(NpcInterestService.EventScoreBonus(state, {
+        type = "STORY", npcIds = { "levi" },
+    }) == NpcInterestService.PrimaryEventBonus
+        and NpcInterestService.EventScoreBonus(state, {
+            type = "CROSS", npcIds = { "kun_kun", "levi" },
+        }) == NpcInterestService.CrossEventBonus
+        and NpcInterestService.EventWeightMultiplier(state, {
+            type = "COMMON", npcIds = { "levi" },
+        }) == 1.75,
+        "active interest must raise later authored-event scheduling without guaranteeing it")
+
+    assert(NpcInterestService.Toggle(state, "kun_kun")
+        and NpcInterestService.IsSelected(state, "kun_kun")
+        and not NpcInterestService.IsSelected(state, "levi")
+        and not NpcInterestService.IsActive(state),
+        "selecting another NPC must switch the single focus and defer its effect to next month")
+    assert(NpcInterestService.Toggle(state, "kun_kun")
+        and NpcInterestService.SelectedNpcId(state) == nil,
+        "selecting the focused NPC again must cancel interest")
+    end)()
+
+    (function()
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local levi = NpcRelationshipService.CompleteIntroduction(state, "levi")
+    NpcInterestService.Toggle(state, "levi")
+    GameState.AdvanceMonth(state)
+    levi.temporarilyUnavailable = true
+    local delayedLedger = { year = 1, month = 2, events = {} }
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, delayedLedger)
+        and state.npcInterest.guaranteePending,
+        "temporary absence must postpone rather than consume the guarantee")
+    GameState.AdvanceMonth(state)
+    levi.temporarilyUnavailable = false
+    local resumedLedger = { year = 1, month = 3, events = {} }
+    assert(NpcInterestService.ApplyMonthlyEncounter(state, resumedLedger)
+        and levi.lastSeenMonth == 3,
+        "the postponed guarantee must trigger in the next eligible month")
+
+    local authoredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local authoredLevi = NpcRelationshipService.CompleteIntroduction(authoredState, "levi")
+    NpcInterestService.Toggle(authoredState, "levi")
+    GameState.AdvanceMonth(authoredState)
+    local authoredLedger = {
+        year = 1,
+        month = 2,
+        events = {},
+        responseEvent = {
+            id = "test_focused_authored_event",
+            npcIds = { "levi" },
+            locationIds = { "gym" },
+        },
+    }
+    assert(NpcInterestService.ApplyMonthlyEncounter(
+        authoredState, authoredLedger, { canEncounter = false }
+    ) and #authoredLedger.events == 0 and authoredLevi.lastSeenMonth == nil,
+        "an authored focused-NPC event must fulfill the guarantee without adding a duplicate encounter")
     end)()
 
     print("[StateConsistency] all tests passed")

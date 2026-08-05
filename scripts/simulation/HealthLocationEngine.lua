@@ -8,7 +8,7 @@ local NpcEventService = require("simulation.NpcEventService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
-local GameState = require("core.GameState")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
@@ -896,7 +896,8 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         if choice.id == choiceId then selected = choice break end
     end
     if not selected then return nil end
-    if selected.relationshipRoute == "lover" and GameState.IsUnder18(state) then return nil end
+    if selected.relationshipRoute == "lover"
+        and StudentCareerSystem.IsHighSchoolStudent(state) then return nil end
     if ActiveBuffSystem.BlockReasonForChoice(state, selected)
         or JingTaiService.BlockReasonForChoice(state, selected)
         or ZhouKaidanService.BlockReasonForChoice(state, selected) then return nil end

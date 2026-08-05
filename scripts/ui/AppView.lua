@@ -6,7 +6,6 @@ local AnnualPlanModal = require("ui.AnnualPlanModal")
 local SetupView = require("ui.SetupView")
 local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
-local GameState = require("core.GameState")
 local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
@@ -21,6 +20,7 @@ local EconomyPanel = require("ui.EconomyPanel")
 local LocationChrome = require("ui.LocationChrome")
 local NpcPresentationData = require("data.NpcPresentationData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcInterestService = require("simulation.NpcInterestService")
 local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
 local ProfileEffectsSection = require("ui.ProfileEffectsSection")
@@ -1096,12 +1096,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     end
 
     for index, choice in ipairs(event.choices or {}) do
-        local underageRomanceBlocked = choice.relationshipRoute == "lover"
-            and GameState.IsUnder18(state)
+        local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
+            and StudentCareerSystem.IsHighSchoolStudent(state)
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
         local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, choice)
-        local affordable = not underageRomanceBlocked and not buffBlockReason
+        local affordable = not highSchoolRomanceBlocked and not buffBlockReason
             and not jingTaiBlockReason
             and not zhouKaidanBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
@@ -1145,8 +1145,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 fontColor = affordable and (routeStyle and routeStyle.text or Theme.muted) or Theme.disabled,
             }))
         end
-        if underageRomanceBlocked then
-            table.insert(choiceTextChildren, Label("未满18岁，暂不开放恋人分流", {
+        if highSchoolRomanceBlocked then
+            table.insert(choiceTextChildren, Label("高中阶段暂不开放恋人分流", {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
             }))
         end
@@ -1919,6 +1919,33 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 compact = true,
                 inline = true,
             }) or nil
+            local interestSelected = NpcInterestService.IsSelected(state, npcId)
+            local interestAvailable = not onlyHeardAbout
+                and NpcInterestService.CanSelect(state, npcId)
+            local interestButton = nil
+            if interestSelected or interestAvailable then
+                interestButton = UI.Button {
+                    width = 62,
+                    height = 31,
+                    flexShrink = 0,
+                    marginLeft = 6,
+                    paddingHorizontal = 4,
+                    text = interestSelected and "◎ 关注中" or "◎",
+                    fontSize = interestSelected and 9 or 15,
+                    fontWeight = interestSelected and "bold" or "normal",
+                    textColor = Theme.accentDark,
+                    backgroundColor = interestSelected and Theme.accentSoft or Theme.surface,
+                    hoverBackgroundColor = Theme.accentSelected,
+                    pressedBackgroundColor = Theme.accent,
+                    borderWidth = 1,
+                    borderColor = interestSelected and Theme.accentDark or Theme.line,
+                    borderRadius = 0,
+                    onClick = function(self, event)
+                        if event and event.StopPropagation then event:StopPropagation() end
+                        callbacks.onToggleNpcInterest(npcId)
+                    end,
+                }
+            end
             table.insert(children, UI.Panel {
                 id = "tutorial-npc-card-" .. tostring(npcId),
                 width = "100%", height = "auto", minHeight = 102, padding = 10,
@@ -1991,6 +2018,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                             },
                         },
                     },
+                    interestButton or UI.Panel { width = 0, height = 0, flexShrink = 0 },
                     Label(onlyHeardAbout and "" or ">", {
                         width = 20, fontSize = 17, textAlign = "right",
                     }),
@@ -2714,6 +2742,11 @@ function AppView.Build(state, callbacks)
     if tutorialOverlay then
         function appRoot:RefreshTutorialLayout()
             RefreshAutoEventNoticeLayout(self)
+            -- RefreshAutoEventNoticeLayout changes the absolute host's `top`.
+            -- Yoga still exposes the previous coordinates until the next layout
+            -- pass, which made the tutorial outline lag one position behind the
+            -- visible monthly notice. Settle that move before measuring target.
+            if autoEventNoticeHost then UI.Layout() end
             tutorialOverlay:RefreshTarget(self)
             tutorialOverlay:PlayPulse()
         end

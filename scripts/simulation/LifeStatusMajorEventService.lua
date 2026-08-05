@@ -172,11 +172,11 @@ end
 
 local function Weight(progress, event)
     local dimensionProgress = progress.dimensions[event.dimension]
-    local age = math.max(
+    local elapsedMonths = math.max(
         0,
         (dimensionProgress.monthsInStatus or 0) - (event.minStatusMonths or 0)
     )
-    return age <= 6 and 4 or (age <= 18 and 2 or 1)
+    return elapsedMonths <= 6 and 4 or (elapsedMonths <= 18 and 2 or 1)
 end
 
 local function WeightedPick(progress, candidates)

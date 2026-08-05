@@ -1,7 +1,6 @@
 local ConditionEvaluator = require("core.ConditionEvaluator")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
-local GameState = require("core.GameState")
 local Definitions = require("data.Definitions")
 local BodyImpressions = require("simulation.BodyImpressions")
 local BodyEchoService = require("simulation.BodyEchoService")
@@ -16,6 +15,7 @@ local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcLifecycleService = require("simulation.NpcLifecycleService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local NpcInterestService = require("simulation.NpcInterestService")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
@@ -107,6 +107,9 @@ local function CopyEvent(event)
         schedulerManagedPending = event.schedulerManagedPending,
         foreshadowOnly = event.foreshadowOnly,
         systemFlavour = event.systemFlavour,
+        conditionNpcId = event.conditionNpcId,
+        guaranteedFromMonth = event.guaranteedFromMonth,
+        retainPendingWhenConditionsChange = event.retainPendingWhenConditionsChange,
         schedulerPriorityAdjustment = event.schedulerPriorityAdjustment,
         storyStage = event.storyStage,
         revealedFlags = event.revealedFlags,
@@ -601,7 +604,13 @@ function MonthEngine.PrepareMonth(state, options)
         end
         if not options.debugPreview and hasGymVisitOpportunity then
             local npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
-            if npcEvent then table.insert(candidates, CopyEvent(npcEvent)) end
+            if npcEvent then
+                local copiedNpcEvent = CopyEvent(npcEvent)
+                copiedNpcEvent.schedulerPriorityAdjustment =
+                    (copiedNpcEvent.schedulerPriorityAdjustment or 0)
+                    + NpcInterestService.EventScoreBonus(state, npcEvent)
+                table.insert(candidates, copiedNpcEvent)
+            end
         elseif not options.debugPreview then
             NpcEventService.QueueDueEvents(state)
         end
@@ -631,6 +640,13 @@ function MonthEngine.PrepareMonth(state, options)
         ledger.responseEvent and ledger.responseEvent.awarenessReveals or {}
     ) do
         NpcRelationshipService.SetAwareness(state, npcId, awarenessStage)
+    end
+    if not options.debugPreview then
+        NpcInterestService.ApplyMonthlyEncounter(state, ledger, {
+            canEncounter = hasGymVisitOpportunity
+                and not hasExtremeRisk
+                and ledger.trainingBlocked ~= true,
+        })
     end
     EconomySystem.EnsureMonth(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
@@ -1406,8 +1422,9 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if not selected then
             return false
         end
-        if selected.relationshipRoute == "lover" and GameState.IsUnder18(state) then
-            print("[MonthEngine] blocked under-18 romance route: " .. tostring(choiceId))
+        if selected.relationshipRoute == "lover"
+            and StudentCareerSystem.IsHighSchoolStudent(state) then
+            print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
             return false
         end
         local buffBlockReason = ActiveBuffSystem.BlockReasonForChoice(state, selected)
