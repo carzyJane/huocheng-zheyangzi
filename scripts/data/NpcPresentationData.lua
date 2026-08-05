@@ -43,6 +43,7 @@ function NpcPresentationData.Get(state, npcId)
         realName = runtime.realName or configured.realName,
         fields = fields,
         homeLocations = configured.homeLocations or {},
+        locationLimited = configured.locationLimited == true,
         hideRelationshipTrack = configured.hideRelationshipTrack == true,
         relationshipBranches = configured.relationshipBranches ~= false,
     }

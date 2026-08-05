@@ -20,6 +20,7 @@ local LOCATION_VISIT_REPEAT_BY_LOCATION = {}
 local SYSTEM_EVENTS = {}
 local IsCompleted = nil
 local IsPending = nil
+local StoryCandidates = nil
 
 local function AddIndexed(index, key, event)
     index[key] = index[key] or {}
@@ -77,6 +78,14 @@ end
 
 local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
+end
+
+local function EventContainsNpc(event, npcId)
+    if not npcId then return false end
+    for _, eventNpcId in ipairs(event and event.npcIds or {}) do
+        if eventNpcId == npcId then return true end
+    end
+    return false
 end
 
 local function StableSelectionJitter(eventId, month, contextId)
@@ -236,6 +245,13 @@ local function ConditionsMet(state, event)
         local elapsed = MonthsSinceGlobalEvent(state, requirement.eventId)
         if elapsed == nil or elapsed < (requirement.months or 0) then return false end
     end
+    if conditions.noActiveAnomalies and next(state.activeAnomalies or {}) then return false end
+    if conditions.minMonthsSinceNpcFlag then
+        local requirement = conditions.minMonthsSinceNpcFlag
+        local recorded = npcState.revealedFlags and npcState.revealedFlags[requirement.key]
+        if type(recorded) ~= "number"
+            or currentMonth - recorded < (requirement.months or 0) then return false end
+    end
     if conditions.minMonthsSinceAnyGlobalEvent then
         local requirement = conditions.minMonthsSinceAnyGlobalEvent
         local eligible = false
@@ -280,6 +296,22 @@ local function ConditionsMet(state, event)
     if conditions.requiredCurrentState and npcState.currentState ~= conditions.requiredCurrentState then return false end
     if conditions.requiredRelationshipResult
         and npcState.relationshipResult ~= conditions.requiredRelationshipResult then return false end
+    if conditions.requiredAnyRelationshipResults then
+        local matched = false
+        for _, result in ipairs(conditions.requiredAnyRelationshipResults) do
+            if npcState.relationshipResult == result then matched = true break end
+        end
+        if not matched then return false end
+    end
+    if conditions.requiredNoRelationshipResult and npcState.relationshipResult ~= nil then return false end
+    if conditions.noActiveLover then
+        for npcId in pairs(state.npcStates or state.npcRelations or {}) do
+            local other = NpcRelationshipService.EnsureState(state, npcId)
+            if other and other.relationshipResult == "LOVER" and other.isActive ~= false then
+                return false
+            end
+        end
+    end
     for npcId, result in pairs(conditions.requiredNpcRelationshipResults or {}) do
         local requiredState = NpcRelationshipService.EnsureState(state, npcId)
         if not requiredState or requiredState.relationshipResult ~= result then return false end
@@ -321,6 +353,13 @@ local function ConditionsMet(state, event)
     end
     for _, requiredId in ipairs(conditions.requiredEvents or {}) do
         if not npcState.completedEvents[requiredId] then return false end
+    end
+    if conditions.requiredAnyEvents then
+        local found = false
+        for _, requiredId in ipairs(conditions.requiredAnyEvents) do
+            if npcState.completedEvents[requiredId] then found = true break end
+        end
+        if not found then return false end
     end
     for _, excludedId in ipairs(conditions.excludedEvents or {}) do
         if npcState.completedEvents[excludedId] then return false end
@@ -578,11 +617,43 @@ function NpcEventService.SelectLocationVisitMainStory(state, locationId)
 end
 
 function NpcEventService.SelectLocationVisitCross(state, locationId)
+    local schedule = state.npcSchedule or {}
+    if schedule.lastLocationVisitEventType == "CROSS" then return nil end
     return SelectLocationVisitFromIndex(
         state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
         function(event)
             return event.type == "CROSS" and event.locationMainStory ~= true
         end
+    )
+end
+
+function NpcEventService.SelectLocationVisitPersonal(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event)
+            return event.type == "STORY" and event.storyStage ~= nil
+                and event.eventType ~= "NPC_RELATIONSHIP"
+                and event.locationMainStory ~= true
+        end,
+        true
+    )
+end
+
+function NpcEventService.SelectLocationVisitDeep(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event) return event.type == "DEEP" end
+    )
+end
+
+function NpcEventService.SelectLocationVisitRelationship(state, locationId)
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event)
+            return event.eventType == "NPC_RELATIONSHIP"
+                and event.type ~= "DEEP" and event.type ~= "CROSS"
+        end,
+        true
     )
 end
 
@@ -601,6 +672,105 @@ end
 
 function NpcEventService.SelectLocationVisitRepeat(state, locationId)
     return SelectLocationVisitFromIndex(state, locationId, LOCATION_VISIT_REPEAT_BY_LOCATION)
+end
+
+function NpcEventService.SelectFocusedStoryEvent(state, locationId)
+    if not NpcInterestService.IsGuaranteeDue(state) then return nil end
+    local npcId = NpcInterestService.SelectedNpcId(state)
+    local candidates = StoryCandidates(state, locationId, npcId)
+    local event = candidates[1] and candidates[1].event or nil
+    if event then
+        NpcInterestService.ReserveAuthoredEvent(
+            state, event.id, event.locationIds and event.locationIds[1] or locationId
+        )
+    end
+    return event
+end
+
+local function FocusedLocationEvent(state, locationId, npcId)
+    local function IsFocused(event)
+        return EventContainsNpc(event, npcId)
+    end
+    return SelectLocationVisitFromIndex(
+        state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+        function(event) return IsFocused(event) and event.locationMainStory == true end,
+        true
+    ), 4
+end
+
+function NpcEventService.ReserveFocusedLocationEvent(state)
+    if not NpcInterestService.IsGuaranteeDue(state) then return nil end
+    local npcId = NpcInterestService.SelectedNpcId(state)
+    local candidates = {}
+    for _, locationId in ipairs(TrainingLocationService.LocationIds or {}) do
+        if TrainingLocationService.IsUnlocked(state, locationId) then
+            local event, rank = FocusedLocationEvent(state, locationId, npcId)
+            if not event then
+                event = SelectLocationVisitFromIndex(
+                    state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+                    function(item)
+                        return EventContainsNpc(item, npcId)
+                            and item.type == "CROSS" and item.locationMainStory ~= true
+                    end
+                )
+                rank = 3
+            end
+            if not event then
+                event = SelectLocationVisitFromIndex(
+                    state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
+                    function(item)
+                        return EventContainsNpc(item, npcId)
+                            and item.type ~= "CROSS" and item.locationMainStory ~= true
+                    end
+                )
+                rank = 2
+            end
+            if not event then
+                event = SelectLocationVisitFromIndex(
+                    state, locationId, LOCATION_VISIT_REPEAT_BY_LOCATION,
+                    function(item) return EventContainsNpc(item, npcId) end
+                )
+                rank = 1
+            end
+            if event then
+                table.insert(candidates, {
+                    event = event,
+                    locationId = locationId,
+                    rank = rank,
+                })
+            end
+        end
+    end
+    table.sort(candidates, function(a, b)
+        if a.rank ~= b.rank then return a.rank > b.rank end
+        if (a.event.priority or 0) ~= (b.event.priority or 0) then
+            return (a.event.priority or 0) > (b.event.priority or 0)
+        end
+        return a.event.id < b.event.id
+    end)
+    local selected = candidates[1]
+    if not selected then return nil end
+    NpcInterestService.ReserveAuthoredEvent(
+        state, selected.event.id, selected.locationId
+    )
+    return selected.event
+end
+
+function NpcEventService.SelectReservedInterestLocationEvent(state, locationId)
+    if not NpcInterestService.IsGuaranteeDue(state)
+        or NpcInterestService.ReservedAuthoredLocationId(state) ~= locationId then
+        return nil
+    end
+    local eventId = NpcInterestService.ReservedAuthoredEventId(state)
+    local event = eventId and EVENTS_BY_ID[eventId] or nil
+    if not event or event.trigger ~= "LOCATION_VISIT"
+        or not EventHasLocation(event, locationId)
+        or IsCompleted(state, event) or not ConditionsMet(state, event)
+        or not PassesRepeatSchedule(state, event, locationId) then
+        NpcInterestService.ClearAuthoredReservation(state)
+        return nil
+    end
+    return event
 end
 
 function NpcEventService.SelectLocationVisitIntro(state, locationId)
@@ -651,6 +821,7 @@ end
 
 function NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    state.npcEventQueuedMonths = state.npcEventQueuedMonths or {}
     local queued = {}
     for _, event in ipairs(MAJOR_EVENTS) do
         local alreadyPending = IsPending(state, event)
@@ -670,57 +841,89 @@ function NpcEventService.QueueDueEvents(state)
             for _, npcId in ipairs(event.npcIds or {}) do
                 NpcRelationshipService.QueuePendingEvent(state, npcId, event.id)
             end
+            -- Start overdue urgency only after every condition is genuinely met.
+            -- Old saves with boolean pending flags are initialized to the current
+            -- month instead of inheriting an artificial "waiting since month 1".
+            if not state.npcEventQueuedMonths[event.id] then
+                state.npcEventQueuedMonths[event.id] = now
+            end
             table.insert(queued, event.id)
         end
     end
     return queued
 end
 
-local function LastResolvedNpcId(state)
+local function RecentNpcRotationPenalty(state, npcId)
+    if not npcId then return 0 end
+    local now = CurrentMonth(state)
+    local appearances = 0
+    local appearedLastMonth = false
     for index = #(state.history or {}), 1, -1 do
         local ledger = state.history[index]
         local responseEvent = ledger and ledger.responseEvent
+        local age = now - AbsoluteMonth(ledger or {})
+        if age > 4 then break end
         if responseEvent and responseEvent.category == "npc"
-            and ledger.selectedChoiceId then
-            return responseEvent.npcIds and responseEvent.npcIds[1]
-                or responseEvent.eventNpcId
+            and ledger.selectedChoiceId and age >= 1
+            and EventContainsNpc(responseEvent, npcId) then
+            appearances = appearances + 1
+            if age == 1 then appearedLastMonth = true end
         end
     end
-    return nil
+    if appearances == 0 then return 0 end
+    local penalty = appearances * 18
+    if appearedLastMonth then penalty = penalty + 32 end
+    if appearances >= 2 then penalty = penalty + (appearances - 1) * 40 end
+    return penalty
 end
 
-function NpcEventService.SelectStoryEvent(state, locationId)
+StoryCandidates = function(state, locationId, focusedNpcId)
     NpcEventService.QueueDueEvents(state)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
-    local lastNpcId = LastResolvedNpcId(state)
     local candidates = {}
     for _, event in ipairs(MAJOR_EVENTS_BY_LOCATION[locationId] or MAJOR_EVENTS) do
         if NpcEventService.EventUsesMajorSlot(event)
             and IsPending(state, event) and not IsCompleted(state, event)
             and EventHasLocation(event, locationId)
-            and ConditionsMet(state, event) then
-            local preferred = event.preferredMonth or event.earliestMonth or now
-            local expire = event.expireMonth or preferred
-            local urgency = math.max(0, now - preferred) * 10
+            and ConditionsMet(state, event)
+            and (not focusedNpcId or EventContainsNpc(event, focusedNpcId)) then
+            local queuedMonth = state.npcEventQueuedMonths
+                and state.npcEventQueuedMonths[event.id] or now
+            local expire = event.expireMonth or math.huge
+            local urgency = math.max(0, now - queuedMonth) * 10
             if now >= expire then urgency = urgency + 100 end
             local primaryNpcId = event.npcIds and event.npcIds[1] or event.eventNpcId
-            local rotationPenalty = primaryNpcId and primaryNpcId == lastNpcId and 35 or 0
+            local rotationPenalty = RecentNpcRotationPenalty(state, primaryNpcId)
             table.insert(candidates, {
                 event = event,
                 score = (event.priority or 0) + urgency - rotationPenalty
-                    + NpcInterestService.EventScoreBonus(state, event),
+                    + NpcInterestService.EventScoreBonus(state, event)
+                    + StableSelectionJitter(event.id, now, locationId),
+                queuedMonth = queuedMonth,
             })
         end
     end
     table.sort(candidates, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
-        return (a.event.preferredMonth or 0) < (b.event.preferredMonth or 0)
+        if a.queuedMonth ~= b.queuedMonth then return a.queuedMonth < b.queuedMonth end
+        return a.event.id < b.event.id
     end)
+    return candidates
+end
+
+function NpcEventService.SelectStoryEvent(state, locationId)
+    local candidates = StoryCandidates(state, locationId)
     return candidates[1] and candidates[1].event or nil
 end
 
 
 function NpcEventService.SelectMonthlyEvent(state, locationId)
+    if NpcInterestService.IsGuaranteeDue(state) then
+        NpcInterestService.ClearAuthoredReservation(state)
+        local focusedStory = NpcEventService.SelectFocusedStoryEvent(state, locationId)
+        if focusedStory then return focusedStory end
+        NpcEventService.ReserveFocusedLocationEvent(state)
+    end
     local introduction = SelectIntroductionEvent(state, locationId)
     if introduction then return introduction end
     local bodyEcho = NpcEventService.SelectBodyEchoEvent(state, locationId)
@@ -812,11 +1015,16 @@ end
 
 function NpcEventService.ResolveEvent(state, event, choice)
     if not event or not event.npcIds then return end
+    if event.trigger == "LOCATION_VISIT" then
+        state.npcSchedule = state.npcSchedule or {}
+        state.npcSchedule.lastLocationVisitEventType = event.type
+    end
     state.npcCompletedEvents = state.npcCompletedEvents or {}
     local deferCompletion = choice and choice.deferEventCompletion == true
     state.npcEventLastCompletedMonths = state.npcEventLastCompletedMonths or {}
     if not deferCompletion then
         state.npcEventLastCompletedMonths[event.id] = CurrentMonth(state)
+        if state.npcEventQueuedMonths then state.npcEventQueuedMonths[event.id] = nil end
     end
     if not event.repeatable and not deferCompletion then state.npcCompletedEvents[event.id] = true end
     if event.bodyEchoReaction then
@@ -884,6 +1092,9 @@ function NpcEventService.ResolveEvent(state, event, choice)
     end
     TrainingLocationService.CheckConditions(state)
     NpcEventService.QueueDueEvents(state)
+    NpcInterestService.MarkAuthoredEventFulfilled(
+        state, event, event.locationId or (event.locationIds and event.locationIds[1])
+    )
 end
 
 NpcEventService.queueDueEvents = NpcEventService.QueueDueEvents

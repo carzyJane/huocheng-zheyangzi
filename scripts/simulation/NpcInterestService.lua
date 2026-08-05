@@ -3,9 +3,10 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local NpcInterestService = {}
 
-local STATE_VERSION = 1
+local STATE_VERSION = 2
 local PRIMARY_EVENT_BONUS = 18
 local CROSS_EVENT_BONUS = 10
+local GUARANTEED_EVENT_PRIORITY_BONUS = 1000
 
 local LOCATION_LABELS = {
     gym = "健身房",
@@ -24,11 +25,17 @@ local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
 end
 
+local function ClearReservation(interest)
+    interest.reservedAuthoredEventId = nil
+    interest.reservedAuthoredLocationId = nil
+end
+
 local function ClearSelection(interest)
     interest.selectedNpcId = nil
     interest.selectedAtMonth = nil
     interest.guaranteeEligibleMonth = nil
     interest.guaranteePending = false
+    ClearReservation(interest)
 end
 
 local function ContainsNpc(event, npcId)
@@ -67,11 +74,13 @@ function NpcInterestService.Ensure(state)
     local interest = state.npcInterest
     interest.version = STATE_VERSION
     interest.guaranteePending = interest.guaranteePending == true
+    if not interest.guaranteePending then ClearReservation(interest) end
 
     local selectedNpcId = interest.selectedNpcId
     local npc = selectedNpcId and NpcData.Get(selectedNpcId) or nil
     local npcState = npc and NpcRelationshipService.EnsureState(state, selectedNpcId) or nil
-    if selectedNpcId and (not npc or npc.category == "system" or not npcState
+    if selectedNpcId and (not npc or npc.category == "system" or npc.locationLimited == true
+        or not npcState
         or not npcState.introCompleted or npcState.isActive == false
         or npcState.permanentlyGone) then
         ClearSelection(interest)
@@ -81,7 +90,9 @@ end
 
 function NpcInterestService.CanSelect(state, npcId)
     local npc = NpcData.Get(npcId)
-    if not npc or npc.category == "system" then return false end
+    if not npc or npc.category == "system" or npc.locationLimited == true then
+        return false
+    end
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or not npcState.introCompleted or npcState.isActive == false
         or npcState.permanentlyGone or npcState.temporarilyUnavailable then
@@ -105,6 +116,7 @@ function NpcInterestService.Toggle(state, npcId)
         return true
     end
     if not NpcInterestService.CanSelect(state, npcId) then return false end
+    ClearReservation(interest)
     local currentMonth = CurrentMonth(state)
     interest.selectedNpcId = npcId
     interest.selectedAtMonth = currentMonth
@@ -117,6 +129,38 @@ function NpcInterestService.IsActive(state)
     local interest = NpcInterestService.Ensure(state)
     return interest.selectedNpcId ~= nil
         and CurrentMonth(state) > (interest.selectedAtMonth or CurrentMonth(state))
+end
+
+function NpcInterestService.IsGuaranteeDue(state)
+    local interest = NpcInterestService.Ensure(state)
+    return interest.selectedNpcId ~= nil
+        and interest.guaranteePending == true
+        and CurrentMonth(state) >= (interest.guaranteeEligibleMonth or math.huge)
+end
+
+function NpcInterestService.EventFulfillsGuarantee(state, event)
+    if not NpcInterestService.IsGuaranteeDue(state) then return false end
+    return ContainsNpc(event, NpcInterestService.SelectedNpcId(state))
+end
+
+function NpcInterestService.ReserveAuthoredEvent(state, eventId, locationId)
+    if not eventId or not NpcInterestService.IsGuaranteeDue(state) then return false end
+    local interest = NpcInterestService.Ensure(state)
+    interest.reservedAuthoredEventId = eventId
+    interest.reservedAuthoredLocationId = locationId
+    return true
+end
+
+function NpcInterestService.ClearAuthoredReservation(state)
+    ClearReservation(NpcInterestService.Ensure(state))
+end
+
+function NpcInterestService.ReservedAuthoredEventId(state)
+    return NpcInterestService.Ensure(state).reservedAuthoredEventId
+end
+
+function NpcInterestService.ReservedAuthoredLocationId(state)
+    return NpcInterestService.Ensure(state).reservedAuthoredLocationId
 end
 
 function NpcInterestService.EventScoreBonus(state, event)
@@ -137,6 +181,7 @@ local function MarkGuaranteeFulfilled(interest, ledger, npcId, eventId, location
         or (ledger.year and ledger.month and ((ledger.year - 1) * 12 + ledger.month))
         or interest.guaranteeEligibleMonth
     interest.guaranteePending = false
+    ClearReservation(interest)
     interest.lastGuaranteedEncounterMonth = now
     interest.lastGuaranteedNpcId = npcId
     ledger.npcInterestEncounter = {
@@ -145,6 +190,19 @@ local function MarkGuaranteeFulfilled(interest, ledger, npcId, eventId, location
         locationId = locationId,
         guaranteed = true,
     }
+end
+
+function NpcInterestService.MarkAuthoredEventFulfilled(state, event, locationId)
+    if not NpcInterestService.EventFulfillsGuarantee(state, event) then return false end
+    local interest = NpcInterestService.Ensure(state)
+    interest.guaranteePending = false
+    interest.lastGuaranteedEncounterMonth = CurrentMonth(state)
+    interest.lastGuaranteedNpcId = interest.selectedNpcId
+    interest.lastGuaranteedEventId = event.id
+    interest.lastGuaranteedLocationId = locationId
+        or (event.locationIds and event.locationIds[1])
+    ClearReservation(interest)
+    return true
 end
 
 function NpcInterestService.ApplyMonthlyEncounter(state, ledger, options)
@@ -182,6 +240,11 @@ function NpcInterestService.ApplyMonthlyEncounter(state, ledger, options)
         return true
     end
 
+
+    -- An eligible authored story is already reserved. Keep the guarantee alive
+    -- until that story is resolved instead of consuming it with a generic cameo.
+    if interest.reservedAuthoredEventId then return false end
+
     if options.canEncounter == false then return false end
 
     local locations = AvailableLocations(npc, npcState)
@@ -210,5 +273,6 @@ end
 
 NpcInterestService.PrimaryEventBonus = PRIMARY_EVENT_BONUS
 NpcInterestService.CrossEventBonus = CROSS_EVENT_BONUS
+NpcInterestService.GuaranteedEventPriorityBonus = GUARANTEED_EVENT_PRIORITY_BONUS
 
 return NpcInterestService

@@ -610,6 +610,11 @@ function MonthEngine.PrepareMonth(state, options)
                 copiedNpcEvent.schedulerPriorityAdjustment =
                     (copiedNpcEvent.schedulerPriorityAdjustment or 0)
                     + NpcInterestService.EventScoreBonus(state, npcEvent)
+                if NpcInterestService.EventFulfillsGuarantee(state, npcEvent) then
+                    copiedNpcEvent.schedulerPriorityAdjustment =
+                        copiedNpcEvent.schedulerPriorityAdjustment
+                        + NpcInterestService.GuaranteedEventPriorityBonus
+                end
                 table.insert(candidates, copiedNpcEvent)
             end
         elseif not options.debugPreview then

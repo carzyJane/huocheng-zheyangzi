@@ -84,6 +84,9 @@ function StateConsistency.Run()
         "game-entry loading ritual must have enough status lines for slow loads")
     assert(GameEntryLoadingPage.StatusLines[1] ~= "正在加载资源",
         "game-entry loading copy must stay in-world instead of using generic loading text")
+    assert(NpcPresentationData.Get(nil, "chi_zhou").locationLimited == true
+        and NpcPresentationData.Get(nil, "levi").locationLimited == false,
+        "NPC presentation must expose the location-limited marker for relationship cards")
     local standardizedUnlock = NpcUnlockResult.Normalize({
         "解锁人物：周开单",
         "照片很好看。你开始重新检查镜子里的自己。",
@@ -4033,9 +4036,9 @@ function StateConsistency.Run()
     local venueNpcIds = { "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen" }
     for _, npcId in ipairs(venueNpcIds) do
         local npc = NpcData.Get(npcId)
-        assert(npc and npc.relationshipBranches == false
-            and npc.romanceAvailable == false and npc.friendshipAvailable == false,
-            "venue-only NPCs must stay outside friend and romance routes")
+        assert(npc and npc.relationshipBranches == true
+            and npc.romanceAvailable == true and npc.friendshipAvailable == true,
+            "venue-only NPCs must expose the added friend and romance routes")
         assert(npc.portrait and npc.profilePortrait and npc.fullBodyPortrait,
             "venue-only NPCs must expose avatar and full-body artwork")
         assert(#(npc.relationshipStages or {}) == 3,
@@ -4092,8 +4095,8 @@ function StateConsistency.Run()
     end
     for npcId in pairs(expectedLocationByNpc) do
         local counts = eventCounts[npcId] or {}
-        assert(counts.intro == 1 and counts.story == 3 and counts.cross == 2,
-            "each venue NPC must have 1 intro, 3 stories and 2 cross events: " .. npcId)
+        assert(counts.intro == 1 and counts.story == 10 and counts.cross == 2,
+            "each venue NPC must have 1 intro, 3 personal, 2 cross and 7 relationship events: " .. npcId)
     end
 
     local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
@@ -4144,9 +4147,9 @@ function StateConsistency.Run()
     }
     for index, npcId in ipairs(venueNpcIds) do
         local npc = NpcData.Get(npcId)
-        assert(npc and npc.romanceAvailable == false
-            and npc.friendshipAvailable == false
-            and npc.relationshipBranches == false
+        assert(npc and npc.romanceAvailable == true
+            and npc.friendshipAvailable == true
+            and npc.relationshipBranches == true
             and #(npc.relationshipStages or {}) == 3,
             "venue short-line NPCs must expose only three non-branching stages")
         assert(FindEvent(NpcEventData.Events, introIds[index]),
@@ -4244,12 +4247,60 @@ function StateConsistency.Run()
 
     (function()
     local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    state.time.absoluteMonth = 70
+    state.time.year = 6
+    state.time.month = 10
+    local lin = NpcRelationshipService.CompleteIntroduction(state, "lin_wen")
+    lin.introducedMonth = 60
+    lin.completedEvents.linwen_intro = true
+    local aruo = NpcRelationshipService.CompleteIntroduction(state, "a_ruo")
+    aruo.introducedMonth = 60
+    aruo.completedEvents.kunkun_aruo_intro = true
+    local kun = NpcRelationshipService.CompleteIntroduction(state, "kun_kun")
+    kun.introducedMonth = 60
+    kun.completedEvents.kunkun_intro = true
+    state.history = {
+        { absoluteMonth = 66, selectedChoiceId = "test", responseEvent = {
+            id = "test_lin_66", category = "npc", npcIds = { "lin_wen" },
+        } },
+        { absoluteMonth = 67, selectedChoiceId = "test", responseEvent = {
+            id = "test_aruo_67", category = "npc", npcIds = { "a_ruo" },
+        } },
+        { absoluteMonth = 68, selectedChoiceId = "test", responseEvent = {
+            id = "test_lin_68", category = "npc", npcIds = { "lin_wen" },
+        } },
+        { absoluteMonth = 69, selectedChoiceId = "test", responseEvent = {
+            id = "test_aruo_69", category = "npc", npcIds = { "a_ruo" },
+        } },
+    }
+    local rotated = NpcEventService.SelectStoryEvent(state, "gym")
+    assert(rotated and rotated.id == "kunkun_not_filming_face",
+        "the recent four-month window must break a Lin Wen/A Ruo alternating monopoly")
+    assert(state.npcEventQueuedMonths.linwen_no_unsolicited_advice == 70
+        and state.npcEventQueuedMonths.aruo_head_arrived == 70
+        and state.npcEventQueuedMonths.kunkun_not_filming_face == 70,
+        "NPC overdue urgency must begin when all event conditions first become eligible")
+    end)()
+
+    (function()
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local levi = NpcRelationshipService.CompleteIntroduction(state, "levi")
     NpcRelationshipService.CompleteIntroduction(state, "kun_kun")
     NpcRelationshipService.CompleteIntroduction(state, "jing_tai")
+    NpcRelationshipService.CompleteIntroduction(state, "chi_zhou")
     assert(NpcInterestService.CanSelect(state, "levi")
-        and not NpcInterestService.CanSelect(state, "jing_tai"),
-        "interest selection must allow introduced ordinary NPCs but exclude system NPCs")
+        and not NpcInterestService.CanSelect(state, "jing_tai")
+        and not NpcInterestService.CanSelect(state, "chi_zhou"),
+        "interest selection must allow ordinary NPCs but exclude system and location-limited NPCs")
+
+    state.npcInterest.selectedNpcId = "chi_zhou"
+    state.npcInterest.selectedAtMonth = 1
+    state.npcInterest.guaranteeEligibleMonth = 2
+    state.npcInterest.guaranteePending = true
+    NpcInterestService.Ensure(state)
+    assert(state.npcInterest.selectedNpcId == nil
+        and not state.npcInterest.guaranteePending,
+        "old saves must clear a location-limited NPC interest selection")
 
     assert(NpcInterestService.Toggle(state, "levi")
         and NpcInterestService.IsSelected(state, "levi")
@@ -4295,6 +4346,59 @@ function StateConsistency.Run()
     (function()
     local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local levi = NpcRelationshipService.CompleteIntroduction(state, "levi")
+    levi.introducedMonth = 1
+    levi.completedEvents.levi_intro = true
+    assert(NpcInterestService.Toggle(state, "levi"))
+    GameState.AdvanceMonth(state)
+    local focusedStory = NpcEventService.SelectMonthlyEvent(state, "gym")
+    assert(focusedStory and focusedStory.id == "levi_vest"
+        and NpcInterestService.ReservedAuthoredEventId(state) == "levi_vest",
+        "a due focus must reserve an eligible authored gym story before ordinary rotation")
+    local ledger = {
+        absoluteMonth = 2,
+        year = 1,
+        month = 2,
+        events = {},
+        responseEvent = focusedStory,
+    }
+    assert(NpcInterestService.ApplyMonthlyEncounter(state, ledger)
+        and #ledger.events == 0 and not state.npcInterest.guaranteePending,
+        "a reserved authored gym story must fulfill focus without a duplicate cameo")
+    end)()
+
+    (function()
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    state.time.absoluteMonth = 7
+    state.time.month = 7
+    local biyi = NpcRelationshipService.CompleteIntroduction(state, "bi_yi")
+    biyi.introducedMonth = 1
+    biyi.trust = 30
+    biyi.completedEvents.biyi_unlock_climbing = true
+    TrainingLocationService.Unlock(state, "climbing_gym", "test:focused_biyi")
+    assert(NpcInterestService.Toggle(state, "bi_yi"))
+    GameState.AdvanceMonth(state)
+    NpcEventService.SelectMonthlyEvent(state, "gym")
+    assert(NpcInterestService.ReservedAuthoredEventId(state) == "biyi_climbing_timeout"
+        and NpcInterestService.ReservedAuthoredLocationId(state) == "climbing_gym",
+        "a focused location story must be reserved at its authored venue")
+    local ledger = { absoluteMonth = 8, year = 1, month = 8, events = {} }
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, ledger)
+        and state.npcInterest.guaranteePending and #ledger.events == 0,
+        "a reserved location story must not be consumed by a generic monthly cameo")
+    local locationEvent = TrainingLocationEventService.GetTrainingLocationEvent(
+        "climbing_gym", state
+    )
+    assert(locationEvent and locationEvent.id == "biyi_climbing_timeout",
+        "entering the reserved venue must surface the focused NPC's authored story first")
+    NpcEventService.ResolveEvent(state, locationEvent, locationEvent.choices[1])
+    assert(not state.npcInterest.guaranteePending
+        and NpcInterestService.ReservedAuthoredEventId(state) == nil,
+        "resolving a reserved location story must fulfill and clear the focus guarantee")
+    end)()
+
+    (function()
+    local state = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    local levi = NpcRelationshipService.CompleteIntroduction(state, "levi")
     NpcInterestService.Toggle(state, "levi")
     GameState.AdvanceMonth(state)
     levi.temporarilyUnavailable = true
@@ -4327,6 +4431,33 @@ function StateConsistency.Run()
         authoredState, authoredLedger, { canEncounter = false }
     ) and #authoredLedger.events == 0 and authoredLevi.lastSeenMonth == nil,
         "an authored focused-NPC event must fulfill the guarantee without adding a duplicate encounter")
+    end)()
+
+    (function()
+    local zhouXu = NpcData.Get("zhou_xu")
+    assert(zhouXu and zhouXu.category == "gym"
+        and zhouXu.romanceAvailable and zhouXu.friendshipAvailable,
+        "Zhou Xu must be registered as a full gym relationship NPC")
+    assert(zhouXu.portrait == "image/npc_zhou_xu_avatar.png"
+        and zhouXu.fullBodyPortrait == "image/npc_zhou_xu_fullbody.png",
+        "Zhou Xu must use the extracted avatar and full-body assets")
+    local count, ids = 0, {}
+    for _, event in ipairs(NpcEventData.Events) do
+        if event.eventNpcId == "zhou_xu" then
+            count = count + 1
+            assert(not ids[event.id], "Zhou Xu event IDs must be unique: " .. event.id)
+            ids[event.id] = true
+        end
+    end
+    assert(count >= 60, "Zhou Xu must expose the complete personal, branch and crossover package")
+    local intro = FindEvent(NpcEventData.Events, "zhouxu_c01_venue_approval")
+    local friendFinal = FindEvent(NpcEventData.Events, "zhouxu_f06_fixed_variable")
+    local loverFinal = FindEvent(NpcEventData.Events, "zhouxu_r11_long_project")
+    assert(intro and intro.type == "INTRO" and intro.openingCandidate,
+        "Zhou Xu must enter through the mature random-introduction scheduler")
+    assert(friendFinal and friendFinal.conditions.requiredRelationshipResult == "BEST_FRIEND"
+        and loverFinal and loverFinal.conditions.requiredRelationshipResult == "LOVER",
+        "Zhou Xu friend and lover endings must use mature relationship results")
     end)()
 
     print("[StateConsistency] all tests passed")

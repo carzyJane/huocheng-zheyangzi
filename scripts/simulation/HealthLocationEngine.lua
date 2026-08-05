@@ -15,6 +15,32 @@ local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local HealthLocationEngine = {}
 
+local LOCATION_INTRO_ACTIVITY_CHOICE = {
+    swimming_pool = "swim_recovery",
+    crossfit_box = "crossfit_technique",
+    hyrox_point = "hyrox_cycle",
+    rehab_room = "rehab_complete",
+    hiking_route = "hiking_normal",
+}
+
+local function IntroActivityChoice(state, locationId)
+    local normal = TrainingLocationService.GetNormalEvent(state, locationId)
+    local wanted = LOCATION_INTRO_ACTIVITY_CHOICE[locationId]
+    for _, choice in ipairs(normal and normal.choices or {}) do
+        if choice.id == wanted then return choice end
+    end
+    return normal and normal.choices and normal.choices[1] or nil
+end
+
+local function HasActiveLover(state)
+    for _, npcState in pairs(state.npcStates or state.npcRelations or {}) do
+        if npcState.relationshipResult == "LOVER" and npcState.isActive ~= false then
+            return true
+        end
+    end
+    return false
+end
+
 local LOAD_LOCATIONS = {
     student = { default = "教室", graduate_student = "实验室", high_school_student = "教室" },
     office_worker = { default = "公司工位", technical_role = "公司工位", administrative_role = "会议室" },
@@ -676,6 +702,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         )
     end
     TrainingLocationService.RecordChoice(state, location.trainingLocationId or locationId, choice)
+    state.npcSchedule = state.npcSchedule or {}
+    state.npcSchedule.lastLocationVisitEventType = "NORMAL"
     if choice.highIntensity then ledger.heavyTraining = true end
     if choice.officeEarning and math.random(1, 100) <= 15 then
         OccupationalConditionSystem.AddAggravation(
@@ -821,6 +849,8 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
         )
     end
     TrainingLocationService.RecordChoice(state, trainingLocationId, choice)
+    state.npcSchedule = state.npcSchedule or {}
+    state.npcSchedule.lastLocationVisitEventType = "NORMAL"
     local recoveryShortened = choice.shortenAnomalyRecovery == true
         and TrainingLocationService.ShortenAnomalyRecovery(
             state, ledger, sourceId .. ":recovery"
@@ -896,8 +926,23 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         if choice.id == choiceId then selected = choice break end
     end
     if not selected then return nil end
+    if selected.requiredRelationshipResult then
+        local primary = event.npcIds and event.npcIds[1]
+        local relation = primary and NpcRelationshipService.EnsureState(state, primary)
+        if not relation or relation.relationshipResult ~= selected.requiredRelationshipResult then
+            return nil
+        end
+    end
     if selected.relationshipRoute == "lover"
         and StudentCareerSystem.IsHighSchoolStudent(state) then return nil end
+    if selected.relationshipRoute == "lover" and HasActiveLover(state) then return nil end
+    if selected.requiresNoActiveAnomalies and next(state.activeAnomalies or {}) then return nil end
+    if selected.requiresRehabBoundary then
+        local gu = NpcRelationshipService.EnsureState(state, "gu_huan")
+        local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+        local last = gu and gu.revealedFlags.last_rehab_intervention_month
+        if type(last) == "number" and now - last < 3 then return nil end
+    end
     if ActiveBuffSystem.BlockReasonForChoice(state, selected)
         or JingTaiService.BlockReasonForChoice(state, selected)
         or ZhouKaidanService.BlockReasonForChoice(state, selected) then return nil end
@@ -931,11 +976,27 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     end
     local eventSource = isIntro and "npc_intro:"
         or (isFormerLoverEvent and "former_lover_location:" or "npc_location_story:")
+    local beforeCount = #(ledger.statChanges or {}) + 1
+    local resolvedChoice = selected
+    if isIntro and isTrainingLocation then
+        local activity = IntroActivityChoice(state, locationId)
+        if activity then
+            resolvedChoice = {}
+            for key, value in pairs(selected) do resolvedChoice[key] = value end
+            resolvedChoice.effects = CopyList(activity.effects)
+            for _, effect in ipairs(selected.effects or {}) do
+                table.insert(resolvedChoice.effects, effect)
+            end
+            resolvedChoice.conditionTags = CopyList(activity.conditionTags)
+            resolvedChoice.highIntensity = activity.highIntensity
+            resolvedChoice.shortenAnomalyRecovery = activity.shortenAnomalyRecovery
+        end
+    end
     if not EffectExecutor.ApplyAll(
-        selected.effects, state, ledger, eventSource .. eventId .. ":" .. choiceId
+        resolvedChoice.effects, state, ledger, eventSource .. eventId .. ":" .. choiceId
     ) then return nil end
     NpcEventService.ResolveEvent(state, event, selected)
-    TrainingLocationService.RecordChoice(state, locationId, selected)
+    TrainingLocationService.RecordChoice(state, locationId, resolvedChoice)
     ledger.npcEncounterResult = {
         intensity = "FORMAL",
         npcIds = event.npcIds or {},
@@ -954,7 +1015,7 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
     local newlyIntroducedNpcIds = {}
-    local changes = {}
+    local changes = CaptureChanges(ledger, beforeCount)
     for _, npcId in ipairs(event.npcIds or {}) do
         local npcState = NpcRelationshipService.EnsureState(state, npcId)
         if npcState and npcState.introCompleted and not introducedBefore[npcId] then

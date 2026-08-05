@@ -544,10 +544,14 @@ function TrainingLocationService.GetNormalEvent(state, locationId)
         local lastIntervention = gu and gu.revealedFlags.last_rehab_intervention_month or -999
         if gu and gu.introCompleted and gu.revealedFlags.rehab_protection_unlocked
             and HasActiveAnomaly(state) and now - lastIntervention >= 12 then
+            local isLover = gu.relationshipResult == "LOVER"
             table.insert(event.choices, {
-                id = "guhuan_rehab_intervention", text = "接受顾缓介入",
-                direction = "免除一次普通伤病 / 强制恢复 / 本次收益减半",
-                result = { "顾缓把测试重量从计划里删掉。", "你完成恢复训练，没有获得继续硬练的选项。" },
+                id = "guhuan_rehab_intervention",
+                text = isLover and "采用顾缓留下的恢复方案" or "接受顾缓介入",
+                direction = "健康 +3 / 精力 -2 / 压力 -2 / 降低一次受伤风险 / 异常恢复 -1个月",
+                result = isLover
+                    and { "你采用了顾缓留下的恢复方案。", "这次恢复不再由她直接处理。" }
+                    or { "顾缓调整了恢复方案。", "身体异常的恢复进度向前走了一个月。" },
                 effects = {
                     { type = "STATE_DELTA", target = "liveState.health", delta = 3 },
                     { type = "STATE_DELTA", target = "liveState.energy", delta = -2 },

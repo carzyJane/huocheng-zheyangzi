@@ -170,10 +170,38 @@ function LocationPage.Build(state, callbacks)
         if eventFooter then eventModal:SetFooter(eventFooter) end
     end
 
+    local function VenueRelationshipBlockReason(choice)
+        local primaryNpcId = choice.npcId
+        local primaryState = primaryNpcId and state.npcStates and state.npcStates[primaryNpcId]
+        if choice.requiredRelationshipResult
+            and (not primaryState
+                or primaryState.relationshipResult ~= choice.requiredRelationshipResult) then
+            return "当前关系分支不可用"
+        end
+        if choice.relationshipRoute == "lover" then
+            for _, npcState in pairs(state.npcStates or {}) do
+                if npcState.relationshipResult == "LOVER" and npcState.isActive ~= false then
+                    return "你目前已经有一段需要认真对待的关系。"
+                end
+            end
+        end
+        if choice.requiresNoActiveAnomalies and next(state.activeAnomalies or {}) then
+            return "当前康复疗程尚未结束"
+        end
+        if choice.requiresRehabBoundary then
+            local gu = state.npcStates and state.npcStates.gu_huan
+            local last = gu and gu.revealedFlags and gu.revealedFlags.last_rehab_intervention_month
+            local now = state.time and (state.time.absoluteMonth or state.time.month) or 0
+            if type(last) == "number" and now - last < 3 then return "职业边界尚未满足" end
+        end
+        return nil
+    end
+
     local function ChoiceBlockReason(choice)
         return choice.relationshipRoute == "lover"
             and StudentCareerSystem.IsHighSchoolStudent(state)
             and "高中阶段暂不开放恋人分流"
+            or VenueRelationshipBlockReason(choice)
             or ActiveBuffSystem.BlockReasonForChoice(state, choice)
             or JingTaiService.BlockReasonForChoice(state, choice)
             or ZhouKaidanService.BlockReasonForChoice(state, choice)
@@ -370,6 +398,7 @@ function LocationPage.Build(state, callbacks)
             local blockedReason = choice.relationshipRoute == "lover"
                 and StudentCareerSystem.IsHighSchoolStudent(state)
                 and "高中阶段暂不开放恋人分流"
+                or VenueRelationshipBlockReason(choice)
                 or ActiveBuffSystem.BlockReasonForChoice(state, choice)
                 or JingTaiService.BlockReasonForChoice(state, choice)
                 or ZhouKaidanService.BlockReasonForChoice(state, choice)

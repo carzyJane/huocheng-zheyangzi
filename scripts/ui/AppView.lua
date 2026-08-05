@@ -1958,6 +1958,36 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     end,
                 }
             end
+            local avatarChildren = {}
+            if onlyHeardAbout or not config.avatar then
+                table.insert(avatarChildren, Label(onlyHeardAbout and "?" or "▣", {
+                    fontSize = 17, fontColor = Theme.textOnDark,
+                }))
+            end
+            if config.locationLimited then
+                table.insert(avatarChildren, UI.Panel {
+                    position = "absolute",
+                    left = 0,
+                    top = 0,
+                    width = 46,
+                    height = 15,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    backgroundColor = Theme.accentDark,
+                    borderWidth = 1,
+                    borderColor = Theme.accent,
+                    pointerEvents = "none",
+                    children = {
+                        Label("地点限定", {
+                            fontSize = 8,
+                            fontWeight = "bold",
+                            fontColor = Theme.textOnDark,
+                            textAlign = "center",
+                            flexShrink = 0,
+                        }),
+                    },
+                })
+            end
             table.insert(children, UI.Panel {
                 id = "tutorial-npc-card-" .. tostring(npcId),
                 width = "100%", height = "auto", minHeight = 102, padding = 10,
@@ -1966,16 +1996,15 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
                 children = {
                     UI.Panel {
+                        position = "relative",
                         width = 68, height = 68, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
                         backgroundColor = Theme.header,
                         backgroundImage = not onlyHeardAbout and config.avatar or nil,
                         backgroundFit = not onlyHeardAbout and config.avatar and "contain" or nil,
-                        children = not onlyHeardAbout and config.avatar and {} or {
-                            Label(onlyHeardAbout and "?" or "▣", {
-                                fontSize = 17, fontColor = Theme.textOnDark,
-                            }),
-                        },
+                        borderWidth = config.locationLimited and 2 or 0,
+                        borderColor = config.locationLimited and Theme.accentDark or Theme.header,
+                        children = avatarChildren,
                     },
                     UI.Panel {
                         width = 0, flexBasis = 0,
