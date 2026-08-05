@@ -36,6 +36,7 @@ local function Choice(id, text, feedback, relation, options)
         resultText = resultText,
         effects = Effects(relation, options),
         relationshipRoute = options.relationshipRoute,
+        disallowPartnerReplacement = options.disallowPartnerReplacement == true,
         consequenceHint = options.consequenceHint,
         deferEventCompletion = options.deferEventCompletion,
     }
@@ -69,9 +70,13 @@ local function Event(id, title, body, choices, options)
         relationshipNodeText = options.relationshipNodeText,
         bypassMidStageGate = options.bypassMidStageGate == true,
         repeatable = options.repeatable,
+        cooldownMonths = options.cooldownMonths,
+        chancePercent = options.chancePercent,
         trigger = options.trigger,
         locationId = options.locationId,
         eventType = options.eventType,
+        formerLoverEvent = options.formerLoverEvent == true,
+        formerLoverCooldownMonths = options.formerLoverCooldownMonths,
         choices = choices,
     }
 end
@@ -444,18 +449,12 @@ local Events = {
         conditions = { minMonthsSinceIntroduction = 22, requiredEvents = { "hao_luggage_limit" },
             excludedFlags = { studying_abroad = true } } }),
 
-    Event("hao_best_friend_route", "《仙女内部群》", [[浩天天把相册统计页面给你看。
+    Event("hao_best_friend_route", "《仙女内部群》", [[浩天天：“仙女，你现在是内部人员了。”
 
-里面有七十多张你训练时的照片。
+玩家：“什么内部？”
 
-大部分糊了。
-
-还有三张拍到了地板。
-
-浩天天：“我一般不存别人的照片。”
-
-浩天天：“但你已经占了我八个G。”]], {
-        Choice("hao_group_confirm", "所以我们算朋友了？", "浩天天：“天啊。你居然还需要确认。”", 10, {
+浩天天：“可以听我自言自语，还要继续给我拍照的内部。”]], {
+        Choice("hao_group_confirm", "批准，我申请当群管理员。", "浩天天：“天啊仙女，你的权限好大。”", 10, {
             affinity = { "friend", 3 }, relationshipRoute = "friend",
             consequenceHint = "关系将锁定为挚友",
             resultExtra = { "【解锁关系：挚友】" },
@@ -467,21 +466,25 @@ local Events = {
                     value = "你的训练照片已经占用他八个G。本人认为关系无需再次确认。" },
             },
         }),
-        Choice("hao_group_send", "先把能看的发给我", "浩天天：“友谊不应该建立在审美上。”他还是发来了一张勉强能看的。", 10, {
-            affinity = { "friend", 3 }, relationshipRoute = "friend",
-            consequenceHint = "关系将锁定为挚友，并留下照片记录",
-            resultExtra = { "【解锁关系：挚友】", "获得记录：一张勉强能看的照片" },
+        Choice("hao_group_pin", "我不想进群，我想单独置顶。", [[浩天天：“天啊仙女。”
+浩天天：“你这是在跟我告白吗？”
+玩家：“你可以理解快一点。”
+浩天天：“我现在脑子里的四肢也很多。”]], 10, {
+            affinity = { "romance", 3 }, relationshipRoute = "lover",
+            disallowPartnerReplacement = true,
+            consequenceHint = "关系将锁定为恋人，并留下照片记录",
+            resultExtra = { "【解锁关系：恋人】", "获得记录：一张勉强能看的照片", "获得标记：单独置顶" },
             extra = {
                 { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 80 },
-                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
-                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "fairy_inner_circle", value = true },
+                { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "LOVER" },
+                { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "individually_pinned", value = true },
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "barely_usable_photo", value = true },
                 { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
                     id = "hao_barely_usable_photo", type = "RELATIONSHIP",
                     text = "浩天天发来一张勉强能看的训练照片。",
                 } },
                 { type = "SET_NPC_STATE", npcId = NPC_ID,
-                    value = "你的训练照片已经占用他八个G，其中一张勉强能看。" },
+                    value = "你被他单独置顶。海外男朋友产量等待上线。" },
             },
         }),
     }, { type = "FINAL", locationIds = { "gym" }, storyStage = 11, priority = 136,
@@ -657,6 +660,268 @@ local Events = {
         }),
     }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
         conditions = { minTrust = 70, requiredEvents = { "hao_video_miss_home" } } }),
+
+    Event("hao_lover_epic_photo", "《史诗级拍照》", [[浩天天：“男朋友拍照是不是不用收费？”
+
+玩家：“你以前也没付过。”
+
+浩天天：“那我把本人抵在这里。”
+
+玩家：“暂时不收。”]], {
+        Choice("hao_lover_photo_accept", "暂时不收", "浩天天认为本人继续具有抵押价值。", 3),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 129,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_best_friend_route" }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_afraid_abroad", "《其实有一点害怕》", [[浩天天：“我其实有一点害怕。”
+
+玩家：“怕出国？”
+
+浩天天：“怕出去以后，我们就变成以前认识的人。”
+
+玩家：“你每天发视频就不会。”
+
+浩天天：“那你不要嫌我烦。”]], {
+        Choice("hao_lover_afraid_promise", "消息可以晚回，但不会不看", "海外男朋友产量获得继续上传许可。", 5),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 131,
+        conditions = { minMonthsSinceIntroduction = 23, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_epic_photo" }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_last_leg_day", "《最后一次史诗级练腿》", [[浩天天：“这是出国前最后一次史诗级练腿。”
+
+玩家：“只是最后一次练腿？”
+
+浩天天：“都不许说最后一次。”]], {
+        Choice("hao_lover_last_continue", "那就等下一次", "这次训练照常完成。最后一次被改名为出国前的一次。", 8),
+    }, { locationIds = { "gym" }, conditions = { minMonthsSinceIntroduction = 23,
+        requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_afraid_abroad" },
+        excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_departure", "《本月没有浩天天》", [[浩天天：“天啊仙女，我真的要走了。”
+
+玩家：“到了给我发消息。”
+
+浩天天：“我会从机场开始发。”
+
+玩家：“不用发那么多。”
+
+浩天天：“异地男朋友不能突然降低产量。”]], {
+        Choice("hao_lover_depart_message", "到了给我发消息", "浩天天从机场开始恢复海外男朋友产量。人物状态：国外留学。", 5, { extra = {
+            { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = {} },
+            { type = "SET_NPC_AVAILABILITY", npcId = NPC_ID, temporarilyUnavailable = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "国外留学。你仍被单独置顶。" },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "studying_abroad", value = true },
+        } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 171, storyStage = 12,
+        conditions = { minMonthsSinceIntroduction = 24, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_last_leg_day" }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_jing_tai_reveal", "《国外仙女视频》", [[浩天天：“天啊仙女，海外男朋友试播。”
+
+玩家：“画面很糊。”
+
+浩天天：“感情清楚就行。”
+
+玩家：“镜头转一下。”
+
+浩天天：“你先夸我今天好看。”]], {
+        Choice("hao_lover_reveal_static", "今天好看。镜头转一下", "浩天天接受跨国夸奖，并提起留在本地的静态。", 3, { extra = {
+            { type = "SET_NPC_AWARENESS", npcId = JING_TAI_ID, value = "HEARD_ABOUT" },
+            { type = "SET_NPC_STATE", npcId = JING_TAI_ID, value = "一名未登记人物进入人物系统。编号格式异常。" },
+        } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 186,
+        ignoreLocationAvailability = true, conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_departure" }, requiredFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_timezones", "《时差不是下线》", [[浩天天：“仙女，我们最近像两个不同时区的软件。”
+玩家：“你也很久没回。”
+浩天天：“我不知道你什么时候方便。”
+
+玩家：“消息可以晚回，但不能不发。”
+浩天天：“收到，恢复海外男朋友产量。”]], {
+        Choice("hao_timezones_restore", "消息可以晚回，但不能不发", "海外男朋友恢复产量。", 5),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 150,
+        ignoreLocationAvailability = true, conditions = { requiredRelationshipResult = "LOVER",
+            minMonthsSinceLastSeen = 2, requiredEvents = { "hao_lover_jing_tai_reveal" } } }),
+
+    Event("hao_lover_foreign_gym", "《国外健身房》", [[浩天天：“这里的人都很壮。”
+玩家：“你也不小。”
+浩天天：“天啊，跨国夸奖。”
+
+浩天天：“你再说一次，我录下来。”]], {
+        Choice("hao_lover_foreign_repeat", "你也不小", "跨国夸奖被正式录音。", 3),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_jing_tai_reveal" } } }),
+
+    Event("hao_lover_photo_direction", "《跨国摄影指导》", [[浩天天发来十二张自拍。
+玩家：“第五张最好。”
+浩天天：“为什么？”
+玩家：“看起来最像你。”
+
+浩天天：“其他十一张是谁？”
+玩家：“完全名媛。”]], {
+        Choice("hao_lover_photo_fifth", "第五张最好", "其他十一张继续保留完全名媛身份。", 4),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 82, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_foreign_gym" } } }),
+
+    Event("hao_lover_first_snow", "《第一次下雪》", [[浩天天：“仙女，下雪了。”
+玩家：“拍给我看。”
+浩天天：“正在拍。”
+
+浩天天：“但是你不在，怎么看都像背景图。”]], {
+        Choice("hao_lover_snow_watch", "我在看", "这场雪终于从背景图变成了共同记录。", 3),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_foreign_gym" } } }),
+
+    Event("hao_lover_cooking", "《我做饭了》", [[浩天天：“我做饭了。”
+玩家：“能吃吗？”
+浩天天：“能吃。”
+
+玩家：“那你进步了。”
+浩天天：“但不能因为这个催婚。”]], {
+        Choice("hao_lover_food_progress", "先确认真的能吃", "催婚议题暂未进入本次厨房验收。", 2),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_first_snow" } } }),
+
+    Event("hao_lover_friends", "《我好像交到朋友了》", [[浩天天：“我好像交到朋友了。”
+玩家：“那我失宠了？”
+浩天天：“他们是国外朋友。”
+
+浩天天：“你是仙女总部。”]], {
+        Choice("hao_lover_headquarters", "批准海外分部成立", "仙女总部地位保持稳定。", 2),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_cooking" } } }),
+
+    Event("hao_lover_leg_day", "《国外史诗级练腿》", [[浩天天：“今天练腿了。”
+玩家：“史诗级吗？”
+浩天天：“重量是。”
+
+浩天天：“但是没有免费摄影师，史诗感少了一半。”]], {
+        Choice("hao_lover_leg_record", "先欠一张训练照", "跨国摄影订单进入待处理列表。", 2),
+    }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_friends" } } }),
+
+    Event("hao_lover_miss_home", "《有一点想家》", [[浩天天：“我有一点想家。”
+玩家：“只想家？”
+浩天天：“你不要逼一个名媛说两次。”
+
+玩家：“我也想你。”
+浩天天：“天啊仙女，你早说。”]], {
+        Choice("hao_lover_miss_you", "我也想你", "不用再逼名媛说第二次。", 5, { stateDelta = { "stress", -3 } }),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 60, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_leg_day" } } }),
+
+    Event("hao_lover_not_disappeared", "《没有突然消失》", [[浩天天：“我以前以为出国以后，很多关系会自然消失。”
+玩家：“我们没有。”
+浩天天：“因为我每天都在发视频？”
+
+玩家：“因为我每天都在看。”
+浩天天：“天啊仙女。”]], {
+        Choice("hao_lover_watch_daily", "因为我每天都在看", "这段关系没有被时差自动清理。", 6),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 86, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_miss_home" } } }),
+
+    Event("hao_lover_live_first", "《你先活一阵子》", [[浩天天：“仙女，你先活一阵子。”
+玩家：“这是什么鼓励？”
+浩天天：“就是不要急着把自己耗完。”
+
+浩天天：“我还没有回来。”]], {
+        Choice("hao_lover_live_wait", "我等你回来", "你决定先不把自己耗完。", 4, { stateDelta = { "stress", -6 } }),
+    }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
+        conditions = { minTrust = 70, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_miss_home" } } }),
+
+    Event("hao_lover_next_photo", "《下一张不是你一个人》", [[浩天天：“我回来以后，你还给我拍照吗？”
+玩家：“拍。”
+浩天天：“这次不能只拍我。”
+
+玩家：“那拍谁？”
+浩天天：“拍我们。”]], {
+        Choice("hao_lover_next_us", "拍我们", "恋爱结局《下一张不是你一个人》已解锁。", 6, { extra = {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "overseas_pinned", value = true },
+            { type = "SET_NPC_STATE", npcId = NPC_ID, value = "下一张照片不会只拍一个人。" },
+        } }),
+    }, { type = "FINAL", locationIds = { "gym" }, priority = 175,
+        ignoreLocationAvailability = true, relationshipNode = true,
+        relationshipNodeText = "时差没有让关系下线，下一张照片会拍两个人。",
+        conditions = { minTrust = 92, requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_lover_live_first", "hao_lover_not_disappeared" } } }),
+
+    Event("hao_lover_overseas_checkin", "《海外置顶》", [[浩天天发来一段没有剪辑的视频。
+
+内容包括当地健身房、半份晚饭，以及一段忘记关掉镜头的天花板。
+
+浩天天：“异地男朋友按时上线。”]], {
+        Choice("hao_overseas_checkin_watch", "看完这次视频", "普通的一次联系让时差没有继续扩大。压力下降。", 1, {
+            stateDelta = { "stress", -3 },
+        }),
+    }, { type = "COMMON", locationIds = { "gym" }, priority = 42,
+        occupiesMajorSlot = false, ignoreLocationAvailability = true,
+        repeatable = true, cooldownMonths = 2,
+        conditions = { requiredRelationshipResult = "LOVER",
+            requiredFlags = { studying_abroad = true, overseas_pinned = true } } }),
+
+    Event("hao_former_overseas_message", "《普通海外消息》", [[浩天天发来一张国外健身房的照片。
+
+没有男朋友试播，也没有关系确认。
+
+只有一句：“今天这个器械很像国内那个。”]], {
+        Choice("hao_former_overseas_reply", "回复一句收到", "普通海外联系被保留下来。", 0),
+    }, { type = "COMMON", locationIds = { "gym" }, priority = 24,
+        occupiesMajorSlot = false, ignoreLocationAvailability = true,
+        repeatable = true, cooldownMonths = 2, formerLoverEvent = true,
+        formerLoverCooldownMonths = 2, conditions = { requiredRelationshipResult = "FORMER_LOVER",
+            requiredFlags = { keep_ordinary_overseas_videos = true } } }),
+
+    Event("hao_rebuild_friendship", "《拍照权限还在》", [[浩天天发来一张普通训练照片。
+
+浩天天：“男朋友权限没有了。”
+
+浩天天：“但是拍照权限还在，对吧？”]], {
+        Choice("hao_rebuild_friend_confirm", "批准恢复群管理员权限", "你们重新以挚友关系留在彼此的生活里。", 3, { extra = {
+            { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 80 },
+            { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "BEST_FRIEND" },
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "fairy_inner_circle", value = true },
+        } }),
+    }, { type = "DEEP", locationIds = { "gym" }, priority = 80,
+        ignoreLocationAvailability = true, conditions = {
+            requiredFlags = { can_rebuild_friendship = true },
+        } }),
+
+    Event("hao_lover_sister_knows", "《姐姐已经知道了》", [[露斯：“你最近怎么一直看手机？”
+浩天天：“处理国际事务。”
+玩家：“他还没出国。”
+
+露斯：“那就是恋爱了。”
+浩天天：“姐姐，你不要处理得这么快。”]], {
+        Choice("hao_sister_knows_accept", "她处理得没错", "露斯认为这件事没有继续开会的必要。", 2),
+    }, { type = "CROSS", npcIds = { NPC_ID, LU_SI_ID }, locationIds = { "gym", "tennis_court" },
+        priority = 30, occupiesMajorSlot = false, conditions = { requiredRelationshipResult = "LOVER",
+            requiredAvailableNpcIds = { NPC_ID, LU_SI_ID }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_epic_boyfriend", "《史诗级男朋友》", [[浩天天：“你觉得我像不像一个合格男朋友？”
+莱维：“不知道。”
+浩天天：“那你观察一下。”
+
+莱维：“先把这组做完。”]], {
+        Choice("hao_boyfriend_finish_set", "先把这组做完", "男朋友资格观察进入组间休息。", 2),
+    }, { type = "CROSS", npcIds = { NPC_ID, LEVI_ID }, locationIds = { "gym" },
+        priority = 29, occupiesMajorSlot = false, conditions = { requiredRelationshipResult = "LOVER",
+            requiredAvailableNpcIds = { NPC_ID, LEVI_ID }, excludedFlags = { studying_abroad = true } } }),
+
+    Event("hao_lover_mirror_upgrade", "《镜面主权升级》", [[唐薄：“谈恋爱以后还抢镜子？”
+浩天天：“更要抢。”
+
+唐薄：“为什么？”
+浩天天：“仙女可能正在看我。”]], {
+        Choice("hao_mirror_upgrade_watch", "我确实正在看", "镜面主权获得恋爱用途补充条款。", 2),
+    }, { type = "CROSS", npcIds = { NPC_ID, TANG_ID }, locationIds = { "gym" },
+        priority = 28, occupiesMajorSlot = false, conditions = { requiredRelationshipResult = "LOVER",
+            requiredEvents = { "hao_cross_mirror_sovereignty" },
+            requiredAvailableNpcIds = { NPC_ID, TANG_ID }, excludedFlags = { studying_abroad = true } } }),
 }
 
 return { Events = Events }

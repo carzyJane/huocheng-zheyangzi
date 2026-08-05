@@ -247,7 +247,7 @@ NpcData.Npcs = {
         defaultStateText = "站在露斯旁边，正在安静研究球拍。",
         unknownDescription = "露斯带来的陌生男生，四肢似乎还没有连接完成。",
         category = "life", relationshipType = "unlocked",
-        romanceAvailable = false, friendshipAvailable = true,
+        romanceAvailable = true, friendshipAvailable = true,
         personalityTags = { "露斯的弟弟", "仙女摄影师", "启动较慢", "史诗级练腿", "准备留学" },
         catchphrases = { "天啊，仙女！", "我完全名媛啊。", "今天史诗级练腿。" },
         profileFields = {
@@ -262,6 +262,7 @@ NpcData.Npcs = {
             { id = "FAMILIAR", minTrust = 30, minInteractions = 7, label = "熟人" },
             { id = "FRIEND", minTrust = 50, minInteractions = 12, label = "朋友" },
             { id = "CLOSE", minTrust = 70, minInteractions = 18, label = "远程仙女" },
+            { id = "LOVER", minTrust = 80, requiredRelationshipResult = "LOVER", label = "恋人" },
             { id = "BEST_FRIEND", minTrust = 80, requiredRelationshipResult = "BEST_FRIEND", label = "挚友" },
         },
         eventPools = { intro = {}, common = {}, story = {}, cross = {}, deep = {}, final = {} },

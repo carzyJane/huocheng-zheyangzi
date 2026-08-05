@@ -195,6 +195,10 @@ local function ConditionsMet(state, event)
     end
     local npcState = PrimaryState(state, event)
     if not npcState then return false end
+    local noContactUntil = npcState.revealedFlags
+        and npcState.revealedFlags.no_contact_until_month
+    local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    if type(noContactUntil) == "number" and currentMonth < noContactUntil then return false end
     if not event.ignoreLocationAvailability
         and (npcState.permanentlyGone or npcState.temporarilyUnavailable) then return false end
     if conditions.introCompleted ~= nil
@@ -217,10 +221,32 @@ local function ConditionsMet(state, event)
     for _, eventId in ipairs(conditions.requiredGlobalEvents or {}) do
         if not state.npcCompletedEvents or not state.npcCompletedEvents[eventId] then return false end
     end
+    if conditions.requiredAnyGlobalEvents then
+        local found = false
+        for _, eventId in ipairs(conditions.requiredAnyGlobalEvents) do
+            if state.npcCompletedEvents and state.npcCompletedEvents[eventId] then
+                found = true
+                break
+            end
+        end
+        if not found then return false end
+    end
     if conditions.minMonthsSinceGlobalEvent then
         local requirement = conditions.minMonthsSinceGlobalEvent
         local elapsed = MonthsSinceGlobalEvent(state, requirement.eventId)
         if elapsed == nil or elapsed < (requirement.months or 0) then return false end
+    end
+    if conditions.minMonthsSinceAnyGlobalEvent then
+        local requirement = conditions.minMonthsSinceAnyGlobalEvent
+        local eligible = false
+        for _, eventId in ipairs(requirement.eventIds or {}) do
+            local elapsed = MonthsSinceGlobalEvent(state, eventId)
+            if elapsed ~= nil and elapsed >= (requirement.months or 0) then
+                eligible = true
+                break
+            end
+        end
+        if not eligible then return false end
     end
     if conditions.minMonthsSinceIntroduction then
         local introducedMonth = npcState.introducedMonth
@@ -229,6 +255,10 @@ local function ConditionsMet(state, event)
             or currentMonth - introducedMonth < conditions.minMonthsSinceIntroduction then
             return false
         end
+    end
+    if conditions.minMonthsSinceLastSeen
+        and (npcState.monthsSinceLastSeen or 0) < conditions.minMonthsSinceLastSeen then
+        return false
     end
     if event.type ~= "INTRO" and event.foreshadowOnly ~= true then
         for _, npcId in ipairs(event.npcIds or {}) do
@@ -250,6 +280,10 @@ local function ConditionsMet(state, event)
     if conditions.requiredCurrentState and npcState.currentState ~= conditions.requiredCurrentState then return false end
     if conditions.requiredRelationshipResult
         and npcState.relationshipResult ~= conditions.requiredRelationshipResult then return false end
+    for npcId, result in pairs(conditions.requiredNpcRelationshipResults or {}) do
+        local requiredState = NpcRelationshipService.EnsureState(state, npcId)
+        if not requiredState or requiredState.relationshipResult ~= result then return false end
+    end
     for flag, expected in pairs(conditions.requiredFlags or {}) do
         if npcState.revealedFlags[flag] ~= expected then return false end
     end

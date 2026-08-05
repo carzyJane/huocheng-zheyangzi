@@ -7,11 +7,14 @@ local COPY = {
     NPC = {
         navTargetId = "tutorial-nav-profile",
         pageTargetPrefix = "tutorial-npc-card-",
+        interestTargetPrefix = "tutorial-npc-interest-",
         fallbackTargetId = "tutorial-page-content",
         firstTitle = "已解锁人物",
         firstBody = "你刚刚认识了一位新人物。\n\n在【本人】页面，可以查看你已经认识的人、当前关系，以及后续互动入口。",
         secondTitle = "人物关系",
         secondBody = "这里会记录你认识的每个人。\n\n你可以查看人物信息、当前关系，以及你们后续可能发生的故事。",
+        thirdTitle = "关注感兴趣的人",
+        thirdBody = "现实里，想多见一个人，往往会记住 ta 常去哪里，也会挑 ta 可能出现的时间过去。\n\n点击【关注】后，下个月会更容易在常见地点偶遇 ta，之后碰面的机会也会增加。每次只能关注一个人。",
     },
     LOCATION = {
         navTargetId = "tutorial-nav-locations",
@@ -36,10 +39,17 @@ function ResultCoachMark.Build(guide, callbacks)
     callbacks = callbacks or {}
     local copy = COPY[guide.kind]
     if not copy then return nil end
-    local step = math.max(1, math.min(tonumber(guide.step) or 1, 2))
+    local stepCount = guide.kind == "NPC" and 3 or 2
+    local step = math.max(1, math.min(tonumber(guide.step) or 1, stepCount))
     local targetId = step == 1 and copy.navTargetId
+        or (step == 3 and copy.interestTargetPrefix
+            and (copy.interestTargetPrefix .. tostring(guide.targetId or "")))
         or copy.pageTargetId
         or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
+    local stepTitle = step == 1 and copy.firstTitle
+        or (step == 2 and copy.secondTitle or copy.thirdTitle)
+    local stepBody = step == 1 and copy.firstBody
+        or (step == 2 and copy.secondBody or copy.thirdBody)
 
     local dimColor = { 5, 18, 16, 174 }
     local dimTop = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
@@ -68,15 +78,15 @@ function ResultCoachMark.Build(guide, callbacks)
                 alignItems = "center", gap = 8,
                 borderBottomWidth = 1, borderBottomColor = Theme.accent,
                 children = {
-                    Label(tostring(step) .. " / 2", {
+                    Label(tostring(step) .. " / " .. tostring(stepCount), {
                         fontSize = 13, fontWeight = "bold", fontColor = Theme.accentDark,
                     }),
-                    Label(step == 1 and copy.firstTitle or copy.secondTitle, {
+                    Label(stepTitle, {
                         flexGrow = 1, fontSize = 14, fontWeight = "bold",
                     }),
                 },
             },
-            Label(step == 1 and copy.firstBody or copy.secondBody, {
+            Label(stepBody, {
                 width = "100%", fontSize = 10, lineHeight = 1.45,
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
@@ -92,7 +102,7 @@ function ResultCoachMark.Build(guide, callbacks)
                         end,
                     },
                     UI.Button {
-                        text = step == 1 and "下一步　 →" or "我知道了",
+                        text = step < stepCount and "下一步　 →" or "我知道了",
                         flexGrow = 1, height = 36, fontSize = 11,
                         backgroundColor = Theme.header, textColor = Theme.textOnDark,
                         borderWidth = 1, borderColor = Theme.accent, borderRadius = 0,
@@ -111,7 +121,7 @@ function ResultCoachMark.Build(guide, callbacks)
     local root = UI.Panel {
         position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "box-none", backgroundColor = { 0, 0, 0, 0 },
-        opacity = step == 2 and 0 or 1,
+        opacity = step > 1 and 0 or 1,
         children = {
             interactionBlocker,
             dimTop, dimLeft, dimRight, dimBottom, glow, outline, card,
@@ -125,7 +135,7 @@ function ResultCoachMark.Build(guide, callbacks)
     function root:RefreshTarget(appRoot)
         local viewportW, viewportH = UI.GetWidth() or 390, UI.GetHeight() or 844
         local target = appRoot and appRoot:FindById(targetId) or nil
-        if not target and step == 2 then
+        if not target and step > 1 then
             target = appRoot and appRoot:FindById(copy.fallbackTargetId) or nil
         end
         local rect = target and target:GetAbsoluteLayoutForHitTest()
@@ -144,7 +154,8 @@ function ResultCoachMark.Build(guide, callbacks)
         dimLeft:SetStyle({ left = 0, top = y, width = x, height = h })
         dimRight:SetStyle({ left = x + w, top = y, width = math.max(0, viewportW - x - w), height = h })
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
-        local cardWidth, cardHeight = math.max(240, viewportW - 32), 164
+        local cardWidth = math.max(240, viewportW - 32)
+        local cardHeight = step == 3 and 190 or 164
         local below = y + h + 12
         local forceAbove = step == 2 and guide.kind == "LOCATION"
         local cardTop = forceAbove and math.max(12, y - cardHeight - 12)

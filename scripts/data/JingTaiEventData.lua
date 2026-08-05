@@ -168,8 +168,10 @@ local Events = {
         awarenessReveals = { jing_tai = "INTRODUCED" },
         conditions = {
             introCompleted = false,
-            requiredGlobalEvents = { "hao_departure", "hao_jing_tai_reveal" },
-            minMonthsSinceGlobalEvent = { eventId = "hao_departure", months = 2 },
+            requiredAnyGlobalEvents = { "hao_jing_tai_reveal", "hao_lover_jing_tai_reveal" },
+            minMonthsSinceAnyGlobalEvent = {
+                eventIds = { "hao_departure", "hao_lover_departure" }, months = 2,
+            },
         },
     }),
 
@@ -739,6 +741,24 @@ local Events = {
         minMonthsSinceIntroduction = 10,
         requiredEvents = { "jing_tai_cat_hair" },
     } }),
+
+    Event("jing_tai_knows_hao_lover", "《静态知道那是谁了》", [[静态：“视频里那个就是浩天天？”
+
+玩家：“嗯。”
+
+静态：“你男朋友？”
+
+玩家：“嗯。”
+
+静态：“四肢确实很多。”]], {
+        Choice("jing_tai_knows_hao_confirm", "确认她理解正确", "静态知道了浩天天是谁，也知道了你们是什么关系。", 3, nil, {
+            { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "knows_hao_tiantian", value = true },
+        }),
+    }, { type = "CROSS", npcIds = { NPC_ID, "hao_tiantian" },
+        ignoreLocationAvailability = true, priority = 45, occupiesMajorSlot = false,
+        conditions = { introCompleted = true,
+            requiredGlobalEvents = { "hao_lover_jing_tai_reveal" },
+            requiredNpcRelationshipResults = { hao_tiantian = "LOVER" } } }),
 }
 
 return { Events = Events }

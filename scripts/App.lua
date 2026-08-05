@@ -955,6 +955,8 @@ Render = function()
                     uiState.locationPage.specialLocationsExpanded = true
                     HealthLocationEngine.EnsureMonth(state_)
                 end
+            elseif step == 2 and guide.kind == "NPC" then
+                guide.step = 3
             else
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
@@ -1177,6 +1179,19 @@ Render = function()
             Render()
             return true
         end,
+        onResolveNpcBreakupChoice = function(npcId, choiceId)
+            local breakupEvent = state_.breakupEvent
+            if not breakupEvent or breakupEvent.npcId ~= npcId then return false end
+            if not NpcBreakupService.ResolveAfterChoice(state_, npcId, choiceId) then return false end
+            state_.phase = breakupEvent.returnPhase or "MONTH_ACTIVE"
+            state_.breakupEvent = nil
+            state_.currentPage = "PROFILE"
+            state_.profileTabId = "RELATIONS"
+            state_.profileNpcId = npcId
+            Save()
+            Render()
+            return true
+        end,
         onPrepareMonth = function()
             DismissAutoEventNotice()
             if OpenPendingCareerEvent() then
@@ -1206,6 +1221,10 @@ Render = function()
             end
             local romanceNpcId = isNpcRomance and ledger.responseEvent.npcIds
                 and ledger.responseEvent.npcIds[1] or nil
+            if isNpcRomance and selectedChoice.disallowPartnerReplacement == true
+                and LifeBackgroundData.HasExistingPartner(
+                    state_.lifeBackground, romanceNpcId
+                ) then return false end
             if isNpcRomance and LifeBackgroundData.HasExistingPartner(
                 state_.lifeBackground, romanceNpcId
             ) and options.replaceExistingPartner ~= true then

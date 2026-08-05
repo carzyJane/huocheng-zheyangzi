@@ -2,6 +2,7 @@ local ConditionEvaluator = require("core.ConditionEvaluator")
 local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local Definitions = require("data.Definitions")
+local LifeBackgroundData = require("data.LifeBackgroundData")
 local BodyImpressions = require("simulation.BodyImpressions")
 local BodyEchoService = require("simulation.BodyEchoService")
 local EventOriginService = require("simulation.EventOriginService")
@@ -1426,6 +1427,14 @@ function MonthEngine.ResolveMonth(state, choiceId)
             and StudentCareerSystem.IsHighSchoolStudent(state) then
             print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
             return false
+        end
+        if selected.relationshipRoute == "lover"
+            and selected.disallowPartnerReplacement == true then
+            local npcId = ledger.responseEvent.npcIds and ledger.responseEvent.npcIds[1]
+            if LifeBackgroundData.HasExistingPartner(state.lifeBackground, npcId) then
+                print("[MonthEngine] blocked exclusive romance route: " .. tostring(choiceId))
+                return false
+            end
         end
         local buffBlockReason = ActiveBuffSystem.BlockReasonForChoice(state, selected)
         if buffBlockReason then

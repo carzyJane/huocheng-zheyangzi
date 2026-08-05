@@ -161,6 +161,44 @@ function NpcBreakupPage.Build(state, callbacks)
             lineHeight = 1.55,
         }))
     end
+    local actionButtons = {}
+    for _, option in ipairs(event.afterChoices or {}) do
+        local choice = option
+        table.insert(actionButtons, UI.Button {
+            text = choice.text,
+            width = "100%",
+            height = 42,
+            fontSize = 11,
+            backgroundColor = Theme.surface,
+            hoverBackgroundColor = Theme.surfaceRaised,
+            pressedBackgroundColor = Theme.backgroundSecondary,
+            textColor = Theme.text,
+            borderWidth = 1,
+            borderColor = Theme.lineStrong,
+            borderRadius = 0,
+            onClick = function()
+                if callbacks.onResolveNpcBreakupChoice then
+                    callbacks.onResolveNpcBreakupChoice(event.npcId, choice.id)
+                end
+            end,
+        })
+    end
+    if #actionButtons == 0 then
+        table.insert(actionButtons, UI.Button {
+            text = "结束这段关系",
+            width = "100%", height = 46, fontSize = 11,
+            backgroundColor = Theme.header,
+            hoverBackgroundColor = Theme.headerSecondary,
+            pressedBackgroundColor = Theme.lineStrong,
+            textColor = Theme.textOnDark,
+            borderWidth = 1, borderColor = Theme.danger, borderRadius = 0,
+            onClick = function()
+                if callbacks.onConfirmNpcBreakup then
+                    callbacks.onConfirmNpcBreakup(event.npcId)
+                end
+            end,
+        })
+    end
     return UI.Panel {
         width = "100%",
         height = "auto",
@@ -245,24 +283,7 @@ function NpcBreakupPage.Build(state, callbacks)
                     }),
                 },
             },
-            UI.Button {
-                text = "结束这段关系",
-                width = "100%",
-                height = 46,
-                fontSize = 11,
-                backgroundColor = Theme.header,
-                hoverBackgroundColor = Theme.headerSecondary,
-                pressedBackgroundColor = Theme.lineStrong,
-                textColor = Theme.textOnDark,
-                borderWidth = 1,
-                borderColor = Theme.danger,
-                borderRadius = 0,
-                onClick = function()
-                    if callbacks.onConfirmNpcBreakup then
-                        callbacks.onConfirmNpcBreakup(event.npcId)
-                    end
-                end,
-            },
+            UI.Panel { width = "100%", gap = 8, children = actionButtons },
         },
     }
 end

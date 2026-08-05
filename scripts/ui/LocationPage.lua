@@ -52,6 +52,7 @@ function LocationPage.Build(state, callbacks)
     local trainingCloseButton = nil
     local eventFooter = nil
     local trainingFooter = nil
+    local trainingScrollView = nil
     local remainingActionsLabel = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
@@ -59,6 +60,62 @@ function LocationPage.Build(state, callbacks)
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
+
+    local function TrainingEventTitle(event, title)
+        local npcId = event and (event.eventNpcId
+            or (event.npcIds and event.npcIds[1])
+            or (event.participants and event.participants[1]))
+        local npc = npcId and NpcData.Get(npcId) or nil
+        if not npc then
+            return Label(title, {
+                width = "100%", flexShrink = 0, paddingHorizontal = 10,
+                fontSize = 16, whiteSpace = "normal",
+            })
+        end
+        local avatarChildren = {}
+        if not npc.portrait then
+            table.insert(avatarChildren, Label(npc.avatarText or "人", {
+                fontSize = 10,
+                fontWeight = "bold",
+                fontColor = Theme.textOnDark,
+                textAlign = "center",
+            }))
+        end
+        return UI.Panel {
+            width = "100%",
+            minHeight = 34,
+            flexShrink = 0,
+            paddingHorizontal = 10,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
+            children = {
+                UI.Panel {
+                    width = 30,
+                    height = 30,
+                    flexShrink = 0,
+                    justifyContent = "center",
+                    alignItems = "center",
+                    borderWidth = 1,
+                    borderColor = Theme.line,
+                    backgroundColor = Theme.header,
+                    backgroundImage = npc.portrait,
+                    backgroundFit = npc.portrait and "cover" or nil,
+                    children = avatarChildren,
+                },
+                Label(title, {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    fontSize = 16,
+                    whiteSpace = "normal",
+                }),
+            },
+        }
+    end
+
+    local function ResetTrainingScroll()
+        if trainingScrollView then trainingScrollView:ScrollToTop() end
+    end
 
     local function OpenNpcFromLocation(npcId)
         if not npcId or not callbacks.onOpenNpc or navigatingToNpc then return end
@@ -306,38 +363,7 @@ function LocationPage.Build(state, callbacks)
         trainingModal:SetFooter(trainingFooter)
         trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
-        local summaryRows = {}
-        if location.trainingPlan then
-            table.insert(summaryRows, Label("训练计划　" .. location.trainingPlan, {
-                width = "100%", flexShrink = 0, fontSize = 9,
-                fontColor = Theme.muted, whiteSpace = "normal",
-            }))
-        end
-        if location.currentStatus then
-            table.insert(summaryRows, Label("本月状态　" .. location.currentStatus, {
-                width = "100%", flexShrink = 0, fontSize = 9,
-                fontColor = Theme.muted, whiteSpace = "normal",
-            }))
-        end
-        if #summaryRows == 0 then
-            table.insert(summaryRows, Label(
-                "场地特点　" .. table.concat(location.traits or {}, " / "), {
-                    width = "100%", flexShrink = 0, fontSize = 9,
-                    fontColor = Theme.muted, whiteSpace = "normal",
-                }
-            ))
-        end
-        trainingContent:AddChild(UI.Panel {
-            width = "100%",
-            minHeight = 36,
-            paddingHorizontal = 10,
-            paddingVertical = 8,
-            gap = 4,
-            backgroundColor = Theme.backgroundSecondary,
-            borderLeftWidth = 3,
-            borderLeftColor = Theme.accentDark,
-            children = summaryRows,
-        })
+        ResetTrainingScroll()
 
         local ShowTrainingResult = nil
         local function AddTrainingChoiceButton(choice, onResolve)
@@ -401,6 +427,7 @@ function LocationPage.Build(state, callbacks)
         ShowTrainingResult = function(result)
             pageNeedsRefresh = true
             trainingContent:ClearChildren()
+            ResetTrainingScroll()
             trainingContent:AddChild(Label("处理结果", {
                 width = "100%", flexShrink = 0, paddingHorizontal = 10,
                 fontSize = 10, fontColor = Theme.info,
@@ -504,17 +531,12 @@ function LocationPage.Build(state, callbacks)
             }))
         elseif location.npcLocationEvent or location.npcIntroEvent then
             local npcLocationEvent = location.npcLocationEvent or location.npcIntroEvent
-            trainingContent:AddChild(Label(
+            trainingContent:AddChild(TrainingEventTitle(
+                npcLocationEvent,
                 location.npcLocationPrompt
                     or location.npcIntroPrompt
-                    or npcLocationEvent.title,
-                {
-                width = "100%",
-                flexShrink = 0,
-                paddingHorizontal = 10,
-                fontSize = 16,
-                whiteSpace = "normal",
-            }))
+                    or npcLocationEvent.title
+            ))
             trainingContent:AddChild(Label(npcLocationEvent.body, {
                 width = "100%",
                 flexShrink = 0,
@@ -620,6 +642,18 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 16, 18, 16, 18 },
         children = { noticeText },
     }
+    trainingScrollView = UI.ScrollView {
+        width = "100%",
+        height = 400,
+        minHeight = 180,
+        flexShrink = 1,
+        scrollX = false,
+        scrollY = true,
+        showScrollbar = true,
+        scrollbarInteractive = true,
+        bounces = true,
+        children = { trainingContent },
+    }
     trainingModal = UI.Modal {
         title = "训练去处",
         size = "md",
@@ -636,7 +670,7 @@ function LocationPage.Build(state, callbacks)
                 callbacks.onRefresh()
             end
         end,
-        children = { trainingContent },
+        children = { trainingScrollView },
     }
     trainingCloseButton = UI.Button {
         text = "关闭",

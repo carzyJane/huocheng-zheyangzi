@@ -34,7 +34,8 @@ local GIFTS = {
     hao_tiantian = {
         speaker = "浩天天",
         lines = {
-            "浩天天：\n“天啊仙女，我们居然下线了。那你以后还给我拍照吗？”",
+            "浩天天：\n“天啊仙女，男朋友权限被回收了。”",
+            "浩天天：\n“那拍照权限还能保留吗？”",
         },
     },
     kun_kun = {
@@ -188,7 +189,7 @@ function NpcBreakupService.Begin(state, npcId)
     local npc = NpcData.Get(npcId)
     local name = npc and npc.name or state.lifeBackground.partnerName or "这个人"
     local gift = GiftFor(npcId, name)
-    return {
+    local event = {
         npcId = npcId,
         npcName = name,
         speaker = gift.speaker,
@@ -196,6 +197,41 @@ function NpcBreakupService.Begin(state, npcId)
         title = "《关系已经结束》",
         startedMonth = CurrentMonth(state),
     }
+    if npcId == "hao_tiantian" then
+        event.afterChoices = {
+            { id = "keep_photo", text = "可以。" },
+            { id = "pause_contact", text = "暂时不要联系了。" },
+            { id = "keep_overseas", text = "以后再说。" },
+        }
+    end
+    return event
+end
+
+function NpcBreakupService.ResolveAfterChoice(state, npcId, choiceId)
+    if npcId ~= "hao_tiantian" then return false end
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    if not npcState or npcState.relationshipResult ~= "FORMER_LOVER" then return false end
+    local now = CurrentMonth(state)
+    if choiceId == "keep_photo" then
+        npcState.relationshipResult = nil
+        npcState.relationshipStatus = nil
+        npcState.relationshipType = "unlocked"
+        npcState.breakupMonth = nil
+        npcState.revealedFlags.can_rebuild_friendship = true
+        npcState.currentState = "男朋友权限已经回收，拍照权限仍然保留。"
+    elseif choiceId == "pause_contact" then
+        npcState.temporarilyUnavailable = true
+        npcState.unavailableUntilMonth = now + 6
+        npcState.npcAvailable = false
+        npcState.revealedFlags.no_contact_until_month = now + 6
+        npcState.currentState = "暂时停止联系六个月。"
+    elseif choiceId == "keep_overseas" then
+        npcState.revealedFlags.keep_ordinary_overseas_videos = true
+        npcState.currentState = "恋爱事件已经关闭，普通海外消息仍会保留。"
+    else
+        return false
+    end
+    return true
 end
 
 local function ClearLifeBackground(state, npcId, relationshipValue)

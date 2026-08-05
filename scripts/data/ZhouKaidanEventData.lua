@@ -140,10 +140,10 @@ local Events = {
     }, { storyStage = 1, conditions = { introCompleted = true,
         minMonthsSinceIntroduction = 1, requiredEvents = { "zhou_intro" } } }),
 
-    Event("zhou_not_too_heavy", "《女生不要练太重》", [[你准备给深蹲加重量。
+    Event("zhou_not_too_heavy", "《没必要练那么重》", [[你准备给深蹲加重量。
 周开单从另一位客户身边走过来。
 
-周开单：“女生不用追求那么重。你要的是线条，不是块头。”
+周开单：“没必要追求那么重。塑形看的是控制，不是杠铃片。”
 
 他拿掉两片杠铃片，换成一根弹力带，让你做二十次侧向行走。
 

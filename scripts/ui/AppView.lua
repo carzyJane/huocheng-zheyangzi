@@ -1098,10 +1098,16 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     for index, choice in ipairs(event.choices or {}) do
         local highSchoolRomanceBlocked = choice.relationshipRoute == "lover"
             and StudentCareerSystem.IsHighSchoolStudent(state)
+        local exclusiveRomanceBlocked = choice.relationshipRoute == "lover"
+            and choice.disallowPartnerReplacement == true
+            and LifeBackgroundData.HasExistingPartner(
+                state.lifeBackground, event.npcIds and event.npcIds[1]
+            )
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
         local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, choice)
-        local affordable = not highSchoolRomanceBlocked and not buffBlockReason
+        local affordable = not highSchoolRomanceBlocked and not exclusiveRomanceBlocked
+            and not buffBlockReason
             and not jingTaiBlockReason
             and not zhouKaidanBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
@@ -1147,6 +1153,11 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
         if highSchoolRomanceBlocked then
             table.insert(choiceTextChildren, Label("高中阶段暂不开放恋人分流", {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+            }))
+        end
+        if exclusiveRomanceBlocked then
+            table.insert(choiceTextChildren, Label("你目前已经有一段需要认真对待的关系。", {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
             }))
         end
@@ -1925,14 +1936,15 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local interestButton = nil
             if interestSelected or interestAvailable then
                 interestButton = UI.Button {
+                    id = "tutorial-npc-interest-" .. tostring(npcId),
                     width = 62,
                     height = 31,
                     flexShrink = 0,
                     marginLeft = 6,
                     paddingHorizontal = 4,
-                    text = interestSelected and "◎ 关注中" or "◎",
-                    fontSize = interestSelected and 9 or 15,
-                    fontWeight = interestSelected and "bold" or "normal",
+                    text = interestSelected and "◎ 关注中" or "◎ 关注",
+                    fontSize = 9,
+                    fontWeight = "bold",
                     textColor = Theme.accentDark,
                     backgroundColor = interestSelected and Theme.accentSoft or Theme.surface,
                     hoverBackgroundColor = Theme.accentSelected,
@@ -2753,15 +2765,16 @@ function AppView.Build(state, callbacks)
     end
     if resultCoachOverlay then
         appRoot._resultCoachLayoutPending = true
-        appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step == 2
-        appRoot._resultCoachLayoutStage = resultCoachGuide.step == 2 and "scroll" or "show"
+        appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step > 1
+        appRoot._resultCoachLayoutStage = resultCoachGuide.step > 1 and "scroll" or "show"
         appRoot._resultCoachTargetAttempts = 0
         appRoot._resultCoachReadyAt = nil
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
-            if not guide or guide.step ~= 2 then return true end
+            if not guide or guide.step <= 1 then return true end
             local targetId = guide.kind == "NPC"
-                and ("tutorial-npc-card-" .. tostring(guide.targetId or ""))
+                and ((guide.step == 3 and "tutorial-npc-interest-" or "tutorial-npc-card-")
+                    .. tostring(guide.targetId or ""))
                 or "tutorial-special-locations-section"
             local target = self:FindById(targetId)
             if not target then return false end
