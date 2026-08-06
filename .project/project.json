@@ -8,7 +8,7 @@
   "version": "1.0.23",
   "taptap_publish": {
     "title": "活成这样子",
-    "description": "信息量巨大，处处有细节，处处埋彩蛋！\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
+    "description": "信息量巨大，处处有细节，处处埋彩蛋！\n这是个赛博朋克游戏，\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
     "category": "simulation",
     "screen_orientation": "portrait",
     "collection_type": "sce",
@@ -35,15 +35,15 @@
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
     ],
     "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/PROMO_2026-08-04T10-28-48_01.jpg",
-    "cover_vertical": "./.project/game_material/COVER_VERTICAL_2026-08-04T10-31-00_01.png",
-    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-04T10-31-00_01.png",
+    "cover_vertical": "./game_material/cover_vertical.png",
+    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_vertical.png",
     "cover_horizontal": "./game_material/cover_horizontal.png",
     "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
     "square_promotional_image": "./game_material/square_promotional.png",
     "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-06T04:02:55.750Z",
+    "updated_at": "2026-08-06T04:07:13.470Z",
     "promo_dependent_hash": "4d257d1523dd8a541d1058be65a4fc4f"
   },
   "test_qrcode": {
