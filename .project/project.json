@@ -5,7 +5,7 @@
     "id": "1427832885"
   },
   "entry": "main.lua",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "taptap_publish": {
     "title": "活成这样子",
     "description": "信息量巨大，处处有细节，处处埋彩蛋！\n\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
@@ -35,16 +35,14 @@
       "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
     ],
     "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/promotional.png",
-    "cover_vertical": "./game_material/cover_vertical.png",
-    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_vertical.png",
-    "cover_horizontal": "./game_material/cover_horizontal.png",
-    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/cover_horizontal.png",
-    "square_promotional_image": "./game_material/square_promotional.png",
-    "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
+    "cover_vertical": "./.project/game_material/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
+    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
+    "cover_horizontal": "./.project/game_material/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png",
+    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png"
   },
   "metadata": {
-    "updated_at": "2026-08-06T07:43:22.064Z",
-    "promo_dependent_hash": "4d257d1523dd8a541d1058be65a4fc4f"
+    "updated_at": "2026-08-06T07:47:15.713Z",
+    "promo_dependent_hash": "d87e546ccea53407d98fb2c8b0a22924"
   },
   "test_qrcode": {
     "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1786002201922.png",
