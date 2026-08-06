@@ -3,23 +3,11 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local NpcInterestService = {}
 
-local STATE_VERSION = 3
+local STATE_VERSION = 4
 local PRIMARY_EVENT_BONUS = 18
 local CROSS_EVENT_BONUS = 10
 local GUARANTEED_EVENT_PRIORITY_BONUS = 1000
-
-local LOCATION_LABELS = {
-    gym = "健身房",
-    commercial_gym = "商业健身房",
-    climbing_gym = "攀岩馆",
-    tennis_court = "网球场",
-    cycling_route = "骑行道",
-    swimming_pool = "游泳馆",
-    crossfit_box = "CrossFit Box",
-    hyrox_point = "Hyrox 训练点",
-    rehab_room = "康复训练室",
-    hiking_route = "徒步路线",
-}
+local FOCUS_INTERVAL_MONTHS = 3
 
 local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
@@ -35,6 +23,7 @@ local function ClearSelection(interest)
     interest.selectedAtMonth = nil
     interest.guaranteeEligibleMonth = nil
     interest.guaranteePending = false
+    interest.stableRotationActivated = nil
     ClearReservation(interest)
 end
 
@@ -54,8 +43,8 @@ local function AvailableLocations(npc, npcState)
         table.insert(locations, locationId)
     end
     -- A few gym NPCs intentionally omit homeLocations because their authored
-    -- events control their exact position. The lightweight guaranteed meeting
-    -- may still happen in the ordinary gym.
+    -- events control their exact position. They can still be focused through
+    -- their ordinary authored gym content.
     if #locations == 0 and not hasExplicitLocations and npc.category == "gym" then
         table.insert(locations, "gym")
     end
@@ -72,12 +61,18 @@ function NpcInterestService.Ensure(state)
         lastGuaranteedEncounterMonth = nil,
     }
     local interest = state.npcInterest
+    local previousVersion = interest.version or 1
     interest.version = STATE_VERSION
-    -- Version 3 restores the player-facing meaning of interest: it is a
-    -- persistent scheduling preference, not a one-shot guaranteed encounter.
-    interest.guaranteeEligibleMonth = nil
-    interest.guaranteePending = false
-    ClearReservation(interest)
+    -- Version 4 keeps interest as a persistent preference and restores one
+    -- authored-event guarantee. Old focused saves receive the same guarantee
+    -- without consuming it on a synthetic cameo.
+    if previousVersion < STATE_VERSION and interest.selectedNpcId then
+        interest.guaranteeEligibleMonth = math.max(
+            CurrentMonth(state), (interest.selectedAtMonth or CurrentMonth(state)) + 1
+        )
+        interest.guaranteePending = true
+        ClearReservation(interest)
+    end
 
     local selectedNpcId = interest.selectedNpcId
     local npc = selectedNpcId and NpcData.Get(selectedNpcId) or nil
@@ -87,6 +82,15 @@ function NpcInterestService.Ensure(state)
         or not npcState.introCompleted or npcState.isActive == false
         or npcState.permanentlyGone) then
         ClearSelection(interest)
+    end
+    if interest.selectedNpcId and npcState and (npcState.relationshipResult == "BEST_FRIEND"
+        or npcState.relationshipResult == "LOVER")
+        and interest.stableRotationActivated ~= true then
+        interest.stableRotationActivated = true
+        if interest.guaranteePending ~= true then
+            interest.guaranteePending = true
+            interest.guaranteeEligibleMonth = CurrentMonth(state) + 1
+        end
     end
     return interest
 end
@@ -98,10 +102,11 @@ function NpcInterestService.CanSelect(state, npcId)
     end
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or not npcState.introCompleted or npcState.isActive == false
-        or npcState.permanentlyGone or npcState.temporarilyUnavailable then
+        or npcState.permanentlyGone
+        or (npcState.temporarilyUnavailable and npc.remoteContactAvailable ~= true) then
         return false
     end
-    return #AvailableLocations(npc, npcState) > 0
+    return npc.remoteContactAvailable == true or #AvailableLocations(npc, npcState) > 0
 end
 
 function NpcInterestService.SelectedNpcId(state)
@@ -123,8 +128,9 @@ function NpcInterestService.Toggle(state, npcId)
     local currentMonth = CurrentMonth(state)
     interest.selectedNpcId = npcId
     interest.selectedAtMonth = currentMonth
-    interest.guaranteeEligibleMonth = nil
-    interest.guaranteePending = false
+    interest.guaranteeEligibleMonth = currentMonth + 1
+    interest.guaranteePending = true
+    interest.stableRotationActivated = false
     return true
 end
 
@@ -139,6 +145,12 @@ function NpcInterestService.IsGuaranteeDue(state)
     return interest.selectedNpcId ~= nil
         and interest.guaranteePending == true
         and CurrentMonth(state) >= (interest.guaranteeEligibleMonth or math.huge)
+end
+
+function NpcInterestService.IsRemoteGuaranteeDue(state)
+    if not NpcInterestService.IsGuaranteeDue(state) then return false end
+    local npc = NpcData.Get(NpcInterestService.SelectedNpcId(state))
+    return npc and npc.remoteContactAvailable == true or false
 end
 
 function NpcInterestService.EventFulfillsGuarantee(state, event)
@@ -179,11 +191,24 @@ function NpcInterestService.EventWeightMultiplier(state, event)
     return NpcInterestService.EventScoreBonus(state, event) > 0 and 1.75 or 1
 end
 
-local function MarkGuaranteeFulfilled(interest, ledger, npcId, eventId, locationId)
+local function ScheduleNextGuarantee(interest, now, stableRelationship)
+    if stableRelationship then
+        interest.guaranteePending = true
+        interest.guaranteeEligibleMonth = now + FOCUS_INTERVAL_MONTHS
+        interest.stableRotationActivated = true
+    else
+        interest.guaranteePending = false
+        interest.guaranteeEligibleMonth = nil
+    end
+end
+
+local function MarkGuaranteeFulfilled(
+    interest, ledger, npcId, eventId, locationId, stableRelationship
+)
     local now = ledger.absoluteMonth
         or (ledger.year and ledger.month and ((ledger.year - 1) * 12 + ledger.month))
         or interest.guaranteeEligibleMonth
-    interest.guaranteePending = false
+    ScheduleNextGuarantee(interest, now, stableRelationship)
     ClearReservation(interest)
     interest.lastGuaranteedEncounterMonth = now
     interest.lastGuaranteedNpcId = npcId
@@ -198,8 +223,12 @@ end
 function NpcInterestService.MarkAuthoredEventFulfilled(state, event, locationId)
     if not NpcInterestService.EventFulfillsGuarantee(state, event) then return false end
     local interest = NpcInterestService.Ensure(state)
-    interest.guaranteePending = false
-    interest.lastGuaranteedEncounterMonth = CurrentMonth(state)
+    local now = CurrentMonth(state)
+    local npcState = NpcRelationshipService.EnsureState(state, interest.selectedNpcId)
+    local stableRelationship = npcState and (npcState.relationshipResult == "BEST_FRIEND"
+        or npcState.relationshipResult == "LOVER")
+    ScheduleNextGuarantee(interest, now, stableRelationship)
+    interest.lastGuaranteedEncounterMonth = now
     interest.lastGuaranteedNpcId = interest.selectedNpcId
     interest.lastGuaranteedEventId = event.id
     interest.lastGuaranteedLocationId = locationId
@@ -238,7 +267,9 @@ function NpcInterestService.ApplyMonthlyEncounter(state, ledger, options)
             ledger,
             npcId,
             responseEvent.id,
-            responseEvent.locationIds and responseEvent.locationIds[1]
+            responseEvent.locationIds and responseEvent.locationIds[1],
+            npcState.relationshipResult == "BEST_FRIEND"
+                or npcState.relationshipResult == "LOVER"
         )
         return true
     end
@@ -250,28 +281,9 @@ function NpcInterestService.ApplyMonthlyEncounter(state, ledger, options)
 
     if options.canEncounter == false then return false end
 
-    local locations = AvailableLocations(npc, npcState)
-    local locationId = locations[1]
-    if not locationId then return false end
-    NpcRelationshipService.RecordEncounter(state, npcId)
-    local eventId = string.format("npc_interest_encounter:%s:%d", npcId, now)
-    ledger.events = ledger.events or {}
-    table.insert(ledger.events, {
-        id = eventId,
-        kind = "NPC_INTEREST_ENCOUNTER",
-        source = "social",
-        category = "social",
-        title = "偶遇 · " .. npc.name,
-        body = string.format(
-            "你在%s碰见了%s。只是打了个照面，没有占用本月待处理事项。",
-            LOCATION_LABELS[locationId] or "训练地点",
-            npc.name
-        ),
-        npcIds = { npcId },
-        locationIds = { locationId },
-    })
-    MarkGuaranteeFulfilled(interest, ledger, npcId, eventId, locationId)
-    return true
+    -- No eligible authored content: keep waiting. A generic meeting must not
+    -- consume the player's focus guarantee or fabricate relationship progress.
+    return false
 end
 
 NpcInterestService.PrimaryEventBonus = PRIMARY_EVENT_BONUS

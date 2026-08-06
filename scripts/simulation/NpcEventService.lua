@@ -17,6 +17,7 @@ local INTRO_EVENTS_BY_LOCATION = {}
 local INTRO_EVENTS_BY_NPC_LOCATION = {}
 local LOCATION_VISIT_STORY_BY_LOCATION = {}
 local LOCATION_VISIT_REPEAT_BY_LOCATION = {}
+local ROTATION_EVENTS_BY_POOL = {}
 local SYSTEM_EVENTS = {}
 local DEFAULT_REPEAT_COOLDOWN_MONTHS = 6
 local IsCompleted = nil
@@ -40,6 +41,9 @@ end
 
 for _, event in ipairs(NpcEventData.Events) do
     EVENTS_BY_ID[event.id] = event
+    if event.rotationPoolId then
+        AddIndexed(ROTATION_EVENTS_BY_POOL, event.rotationPoolId, event)
+    end
     local isMajor = UsesMajorSlotDefinition(event)
     local isLocationVisit = event.trigger == "LOCATION_VISIT"
     if isMajor and not isLocationVisit then table.insert(MAJOR_EVENTS, event) end
@@ -136,6 +140,33 @@ local function PassesRepeatSchedule(state, event, contextId)
     if cooldownMonths == nil then cooldownMonths = DEFAULT_REPEAT_COOLDOWN_MONTHS end
     if lastMonth and now - lastMonth < cooldownMonths then return false end
     return PassesStableChance(state, event, contextId)
+end
+
+local function RotationPoolState(state, poolId)
+    state.npcEventRotationPools = state.npcEventRotationPools or {}
+    state.npcEventRotationPools[poolId] = state.npcEventRotationPools[poolId] or {
+        usedEventIds = {},
+        cycle = 1,
+    }
+    return state.npcEventRotationPools[poolId]
+end
+
+local function RotationEventAvailable(state, event)
+    if not event.rotationPoolId then return true end
+    local pool = RotationPoolState(state, event.rotationPoolId)
+    local configured = ROTATION_EVENTS_BY_POOL[event.rotationPoolId] or {}
+    local allUsed = #configured > 0
+    for _, configuredEvent in ipairs(configured) do
+        if not pool.usedEventIds[configuredEvent.id] then
+            allUsed = false
+            break
+        end
+    end
+    if allUsed then
+        pool.usedEventIds = {}
+        pool.cycle = (pool.cycle or 1) + 1
+    end
+    return pool.usedEventIds[event.id] ~= true
 end
 
 local function MonthsSinceGlobalEvent(state, eventId)
@@ -914,13 +945,27 @@ function NpcEventService.SelectStoryEvent(state, locationId)
 end
 
 
-function NpcEventService.SelectMonthlyEvent(state, locationId)
+function NpcEventService.SelectFocusedMonthlyEvent(state, locationId, allowVenueReservation)
     if NpcInterestService.IsGuaranteeDue(state) then
         NpcInterestService.ClearAuthoredReservation(state)
         local focusedStory = NpcEventService.SelectFocusedStoryEvent(state, locationId)
         if focusedStory then return focusedStory end
-        NpcEventService.ReserveFocusedLocationEvent(state)
+        local focusedRotation = NpcEventService.SelectLocationEvent(state, locationId, {
+            allowMajor = false,
+            focusedNpcId = NpcInterestService.SelectedNpcId(state),
+            relationshipPostOnly = true,
+        })
+        if focusedRotation then return focusedRotation end
+        if allowVenueReservation ~= false then
+            NpcEventService.ReserveFocusedLocationEvent(state)
+        end
     end
+    return nil
+end
+
+function NpcEventService.SelectMonthlyEvent(state, locationId)
+    local focused = NpcEventService.SelectFocusedMonthlyEvent(state, locationId, true)
+    if focused then return focused end
     local introduction = SelectIntroductionEvent(state, locationId)
     if introduction then return introduction end
     local bodyEcho = NpcEventService.SelectBodyEchoEvent(state, locationId)
@@ -982,12 +1027,19 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
     for _, event in ipairs(source) do
         local locationMatched = EventHasLocation(event, locationId)
         local majorAllowed = options.allowMajor == true or not NpcEventService.EventUsesMajorSlot(event)
-        if locationMatched and majorAllowed and ConditionsMet(state, event)
+        local focusMatched = not options.focusedNpcId
+            or EventContainsNpc(event, options.focusedNpcId)
+        local postMatched = not options.relationshipPostOnly
+            or event.relationshipPostRotation == true
+        if locationMatched and majorAllowed and focusMatched and postMatched
+            and ConditionsMet(state, event)
             and (event.repeatable or not IsCompleted(state, event))
             -- The ordinary monthly card is authored dialogue, not a grindable
-            -- location interaction. Even repeatable flavour text may occupy
-            -- this main-flow slot only once per save.
-            and (event.repeatable ~= true or LastCompletedMonth(state, event.id) == nil)
+            -- location interaction. Legacy repeatable flavour text remains
+            -- one-time here; explicit relationship rotation pools may cycle.
+            and (event.relationshipPostRotation == true
+                or event.repeatable ~= true or LastCompletedMonth(state, event.id) == nil)
+            and RotationEventAvailable(state, event)
             and PassesRepeatSchedule(state, event, locationId) then
             table.insert(candidates, event)
         end
@@ -1033,6 +1085,12 @@ function NpcEventService.ResolveEvent(state, event, choice)
     if not deferCompletion then
         state.npcEventLastCompletedMonths[event.id] = CurrentMonth(state)
         if state.npcEventQueuedMonths then state.npcEventQueuedMonths[event.id] = nil end
+        if event.rotationPoolId then
+            local pool = RotationPoolState(state, event.rotationPoolId)
+            pool.usedEventIds[event.id] = true
+            pool.lastEventId = event.id
+            pool.lastCompletedMonth = CurrentMonth(state)
+        end
     end
     if not event.repeatable and not deferCompletion then state.npcCompletedEvents[event.id] = true end
     if event.bodyEchoReaction then

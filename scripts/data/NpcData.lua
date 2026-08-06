@@ -285,6 +285,7 @@ NpcData.Npcs = {
         defaultStateText = "站在露斯旁边，正在安静研究球拍。",
         unknownDescription = "露斯带来的陌生男生，四肢似乎还没有连接完成。",
         category = "life", relationshipType = "unlocked",
+        remoteContactAvailable = true,
         romanceAvailable = true, friendshipAvailable = true,
         personalityTags = { "露斯的弟弟", "仙女摄影师", "启动较慢", "史诗级练腿", "准备留学" },
         catchphrases = { "天啊，仙女！", "我完全名媛啊。", "今天史诗级练腿。" },

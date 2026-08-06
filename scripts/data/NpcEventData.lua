@@ -510,6 +510,11 @@ for _, event in ipairs(ZhouXuEventData.Events) do
     table.insert(Events, event)
 end
 
+local RelationshipPostEventData = require("data.RelationshipPostEventData")
+for _, event in ipairs(RelationshipPostEventData.Events) do
+    table.insert(Events, event)
+end
+
 local JingTaiEventData = require("data.JingTaiEventData")
 for _, event in ipairs(JingTaiEventData.Events) do
     table.insert(Events, event)

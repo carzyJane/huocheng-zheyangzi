@@ -603,8 +603,14 @@ function MonthEngine.PrepareMonth(state, options)
             local systemNpcEvent = NpcEventService.SelectSystemEvent(state)
             if systemNpcEvent then table.insert(candidates, CopyEvent(systemNpcEvent)) end
         end
-        if not options.debugPreview and hasGymVisitOpportunity then
-            local npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
+        if not options.debugPreview and (hasGymVisitOpportunity
+            or NpcInterestService.IsRemoteGuaranteeDue(state)) then
+            local npcEvent
+            if hasGymVisitOpportunity then
+                npcEvent = NpcEventService.SelectMonthlyEvent(state, "gym")
+            else
+                npcEvent = NpcEventService.SelectFocusedMonthlyEvent(state, "gym", false)
+            end
             if npcEvent then
                 local copiedNpcEvent = CopyEvent(npcEvent)
                 copiedNpcEvent.schedulerPriorityAdjustment =
