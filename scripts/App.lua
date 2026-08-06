@@ -759,12 +759,29 @@ Render = function()
             openLoadSave = openLoadSave,
         }, {
             onNewGame = function(slotId)
-                if not SaveSystem.SetActiveSlot(slotId or SaveSystem.GetFirstEmptySlot() or 1) then
+                local requestedSlot = slotId or SaveSystem.GetFirstEmptySlot() or 1
+                print(string.format(
+                    "[App] preparing new game in slot %02d (occupied=%s)",
+                    tonumber(requestedSlot) or -1,
+                    tostring(saveSummaries[tonumber(requestedSlot) or -1]
+                        and saveSummaries[tonumber(requestedSlot) or -1].occupied == true)
+                ))
+                if not SaveSystem.SetActiveSlot(requestedSlot) then
+                    print("[App] new game rejected: invalid save slot " .. tostring(requestedSlot))
                     return false
                 end
+                -- A new setup transaction must not inherit an entry latch or pending
+                -- request from the life that was showing before returning to title.
+                pendingNewGame_ = nil
+                entryLoading_ = nil
+                entryRequestConsumed_ = false
                 showStartPage_ = false
                 state_ = nil
                 Render()
+                print(string.format(
+                    "[App] new game setup opened for slot %02d",
+                    SaveSystem.GetActiveSlot()
+                ))
                 return true
             end,
             onContinueGame = hasSave and function()
@@ -889,8 +906,24 @@ Render = function()
             ResumeAutoEventNotice(reason)
         end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
-            if pendingNewGame_ or entryRequestConsumed_ then return end
-            if not BeginEntryLoading("new_game") then return end
+            if pendingNewGame_ or entryRequestConsumed_ then
+                print(string.format(
+                    "[App] new game creation ignored for slot %02d: request already active",
+                    SaveSystem.GetActiveSlot()
+                ))
+                return
+            end
+            if not BeginEntryLoading("new_game") then
+                print(string.format(
+                    "[App] new game creation rejected for slot %02d: loading unavailable",
+                    SaveSystem.GetActiveSlot()
+                ))
+                return
+            end
+            print(string.format(
+                "[App] creating new game data for slot %02d",
+                SaveSystem.GetActiveSlot()
+            ))
             pendingNewGame_ = {
                 initialWish = initialWish,
                 commitment = commitment,

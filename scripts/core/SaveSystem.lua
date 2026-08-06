@@ -67,6 +67,7 @@ function SaveSystem.SetActiveSlot(slotId)
     local normalized = NormalizeSlot(slotId)
     if not normalized then return false end
     activeSlot_ = normalized
+    print(string.format("[SaveSystem] active slot set to %02d", normalized))
     return true
 end
 

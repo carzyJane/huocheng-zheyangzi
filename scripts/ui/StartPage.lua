@@ -343,10 +343,21 @@ local function BuildNewGameModal(options, callbacks)
         borderColor = Theme.accent,
         borderRadius = 0,
         onClick = function()
-            if callbacks.onNewGame then
-                if callbacks.onNewGame(selectedSlot) ~= false then modal:Close() end
-            else
+            if not callbacks.onNewGame then
                 statusLabel:SetText("无法开始新游戏，请关闭弹窗后重试。")
+                return
+            end
+
+            -- Close the overlay before the callback replaces the title-page root.
+            -- Destroying this button/modal from inside its own pointer callback leaves
+            -- mobile pointer-up dispatch working on an already-destroyed widget tree.
+            local requestedSlot = selectedSlot
+            print(string.format("[StartPage] new game confirmed for slot %02d", requestedSlot))
+            modal:Close()
+            if callbacks.onNewGame(requestedSlot) == false then
+                print(string.format("[StartPage] new game rejected for slot %02d", requestedSlot))
+                statusLabel:SetText("无法使用该档位，请重试或选择其他档位。")
+                modal:Open()
             end
         end,
     }
