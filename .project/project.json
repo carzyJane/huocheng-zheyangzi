@@ -38,10 +38,12 @@
     "cover_vertical": "./.project/game_material/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
     "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
     "cover_horizontal": "./.project/game_material/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png",
-    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png"
+    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png",
+    "square_promotional_image": "./game_material/square_promotional.png",
+    "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-06T09:52:26.860Z",
+    "updated_at": "2026-08-06T09:54:08.009Z",
     "promo_dependent_hash": "d87e546ccea53407d98fb2c8b0a22924"
   },
   "test_qrcode": {
