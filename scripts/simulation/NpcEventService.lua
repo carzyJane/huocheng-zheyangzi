@@ -18,6 +18,7 @@ local INTRO_EVENTS_BY_NPC_LOCATION = {}
 local LOCATION_VISIT_STORY_BY_LOCATION = {}
 local LOCATION_VISIT_REPEAT_BY_LOCATION = {}
 local SYSTEM_EVENTS = {}
+local DEFAULT_REPEAT_COOLDOWN_MONTHS = 6
 local IsCompleted = nil
 local IsPending = nil
 local StoryCandidates = nil
@@ -127,7 +128,9 @@ local function PassesRepeatSchedule(state, event, contextId)
     if event.repeatable ~= true then return true end
     local now = CurrentMonth(state)
     local lastMonth = LastCompletedMonth(state, event.id)
-    if lastMonth and now - lastMonth < (event.cooldownMonths or 0) then return false end
+    local cooldownMonths = event.cooldownMonths
+    if cooldownMonths == nil then cooldownMonths = DEFAULT_REPEAT_COOLDOWN_MONTHS end
+    if lastMonth and now - lastMonth < cooldownMonths then return false end
     return PassesStableChance(state, event, contextId)
 end
 
@@ -951,7 +954,13 @@ function NpcEventService.SelectFormerLoverEvent(state, locationId, options)
         local triggerMatched = options.locationVisit == true
             and event.trigger == "LOCATION_VISIT"
             or options.locationVisit ~= true and event.trigger ~= "LOCATION_VISIT"
-        if triggerMatched and ConditionsMet(state, event) then
+        local monthlyRepeatAlreadyShown = options.monthly == true
+            and event.repeatable == true
+            and LastCompletedMonth(state, event.id) ~= nil
+        if triggerMatched and not monthlyRepeatAlreadyShown
+            and (event.repeatable or not IsCompleted(state, event))
+            and PassesRepeatSchedule(state, event, locationId)
+            and ConditionsMet(state, event) then
             table.insert(candidates, event)
         end
     end
@@ -980,7 +989,12 @@ function NpcEventService.SelectLocationEvent(state, locationId, options)
         local locationMatched = EventHasLocation(event, locationId)
         local majorAllowed = options.allowMajor == true or not NpcEventService.EventUsesMajorSlot(event)
         if locationMatched and majorAllowed and ConditionsMet(state, event)
-            and (event.repeatable or not IsCompleted(state, event)) then
+            and (event.repeatable or not IsCompleted(state, event))
+            -- The ordinary monthly card is authored dialogue, not a grindable
+            -- location interaction. Even repeatable flavour text may occupy
+            -- this main-flow slot only once per save.
+            and (event.repeatable ~= true or LastCompletedMonth(state, event.id) == nil)
+            and PassesRepeatSchedule(state, event, locationId) then
             table.insert(candidates, event)
         end
     end

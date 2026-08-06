@@ -3,7 +3,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local NpcInterestService = {}
 
-local STATE_VERSION = 2
+local STATE_VERSION = 3
 local PRIMARY_EVENT_BONUS = 18
 local CROSS_EVENT_BONUS = 10
 local GUARANTEED_EVENT_PRIORITY_BONUS = 1000
@@ -73,8 +73,11 @@ function NpcInterestService.Ensure(state)
     }
     local interest = state.npcInterest
     interest.version = STATE_VERSION
-    interest.guaranteePending = interest.guaranteePending == true
-    if not interest.guaranteePending then ClearReservation(interest) end
+    -- Version 3 restores the player-facing meaning of interest: it is a
+    -- persistent scheduling preference, not a one-shot guaranteed encounter.
+    interest.guaranteeEligibleMonth = nil
+    interest.guaranteePending = false
+    ClearReservation(interest)
 
     local selectedNpcId = interest.selectedNpcId
     local npc = selectedNpcId and NpcData.Get(selectedNpcId) or nil
@@ -120,8 +123,8 @@ function NpcInterestService.Toggle(state, npcId)
     local currentMonth = CurrentMonth(state)
     interest.selectedNpcId = npcId
     interest.selectedAtMonth = currentMonth
-    interest.guaranteeEligibleMonth = currentMonth + 1
-    interest.guaranteePending = true
+    interest.guaranteeEligibleMonth = nil
+    interest.guaranteePending = false
     return true
 end
 

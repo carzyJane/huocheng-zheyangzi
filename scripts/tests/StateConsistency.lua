@@ -47,6 +47,7 @@ local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
 local StateTransaction = require("core.StateTransaction")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
+local ProgressDiagnostics = require("core.ProgressDiagnostics")
 
 local StateConsistency = {}
 
@@ -77,6 +78,26 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    local diagnosticLines = ProgressDiagnostics.BuildLines({
+        saveVersion = 1,
+        playerName = "不得进入日志的姓名",
+        userId = "不得进入日志的账号",
+        time = { absoluteMonth = 9, year = 1 },
+        npcInterest = { selectedNpcId = "bi_yi" },
+        npcStates = {
+            bi_yi = {
+                introCompleted = true, storyStage = 4, trust = 31,
+                interactionCount = 6, isActive = true,
+                completedEvents = { biyi_intro = true }, pendingEvents = {},
+                currentLocationIds = { "gym" },
+            },
+        },
+    }, 1)
+    local diagnosticText = table.concat(diagnosticLines, "\n")
+    assert(diagnosticText:find("npc=bi_yi", 1, true)
+        and diagnosticText:find("completed=biyi_intro", 1, true)
+        and not diagnosticText:find("不得进入日志", 1, true),
+        "progress diagnostics must expose event IDs without leaking free-form identity fields")
     assert(GameEntryLoadingPage.MinimumDurationMs >= 1200
         and GameEntryLoadingPage.FinalDurationMs >= 500,
         "game-entry loading ritual must remain visible long enough to read")
@@ -4312,15 +4333,12 @@ function StateConsistency.Run()
 
     GameState.AdvanceMonth(state)
     local nextMonthLedger = { year = 1, month = 2, events = {} }
-    assert(NpcInterestService.ApplyMonthlyEncounter(state, nextMonthLedger)
-        and #nextMonthLedger.events == 1
-        and nextMonthLedger.events[1].kind == "NPC_INTEREST_ENCOUNTER",
-        "the next eligible month must receive a lightweight guaranteed encounter")
-    assert(levi.lastSeenMonth == 2 and levi.interactionCount == 0,
-        "the lightweight encounter must record a meeting without granting free relationship progress")
-    assert(not state.npcInterest.guaranteePending
-        and not NpcInterestService.ApplyMonthlyEncounter(state, nextMonthLedger),
-        "a guaranteed encounter must be consumed exactly once")
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, nextMonthLedger)
+        and #nextMonthLedger.events == 0
+        and NpcInterestService.IsActive(state),
+        "interest must raise authored-event frequency without manufacturing a guaranteed cameo")
+    assert(levi.lastSeenMonth == nil and levi.interactionCount == 0,
+        "selecting interest alone must not fabricate an encounter or relationship progress")
 
     assert(NpcInterestService.EventScoreBonus(state, {
         type = "STORY", npcIds = { "levi" },
@@ -4350,10 +4368,10 @@ function StateConsistency.Run()
     levi.completedEvents.levi_intro = true
     assert(NpcInterestService.Toggle(state, "levi"))
     GameState.AdvanceMonth(state)
-    local focusedStory = NpcEventService.SelectMonthlyEvent(state, "gym")
+    local focusedStory = NpcEventService.SelectStoryEvent(state, "gym")
     assert(focusedStory and focusedStory.id == "levi_vest"
-        and NpcInterestService.ReservedAuthoredEventId(state) == "levi_vest",
-        "a due focus must reserve an eligible authored gym story before ordinary rotation")
+        and NpcInterestService.ReservedAuthoredEventId(state) == nil,
+        "interest may favor an eligible authored event without reserving or guaranteeing it")
     local ledger = {
         absoluteMonth = 2,
         year = 1,
@@ -4361,9 +4379,9 @@ function StateConsistency.Run()
         events = {},
         responseEvent = focusedStory,
     }
-    assert(NpcInterestService.ApplyMonthlyEncounter(state, ledger)
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, ledger)
         and #ledger.events == 0 and not state.npcInterest.guaranteePending,
-        "a reserved authored gym story must fulfill focus without a duplicate cameo")
+        "an authored event must not create a duplicate synthetic interest cameo")
     end)()
 
     (function()
@@ -4378,13 +4396,13 @@ function StateConsistency.Run()
     assert(NpcInterestService.Toggle(state, "bi_yi"))
     GameState.AdvanceMonth(state)
     NpcEventService.SelectMonthlyEvent(state, "gym")
-    assert(NpcInterestService.ReservedAuthoredEventId(state) == "biyi_climbing_timeout"
-        and NpcInterestService.ReservedAuthoredLocationId(state) == "climbing_gym",
-        "a focused location story must be reserved at its authored venue")
+    assert(NpcInterestService.ReservedAuthoredEventId(state) == nil
+        and NpcInterestService.ReservedAuthoredLocationId(state) == nil,
+        "interest must not reserve a location story or bypass ordinary event pacing")
     local ledger = { absoluteMonth = 8, year = 1, month = 8, events = {} }
     assert(not NpcInterestService.ApplyMonthlyEncounter(state, ledger)
-        and state.npcInterest.guaranteePending and #ledger.events == 0,
-        "a reserved location story must not be consumed by a generic monthly cameo")
+        and not state.npcInterest.guaranteePending and #ledger.events == 0,
+        "interest must never be converted into a generic monthly cameo")
     local locationEvent = TrainingLocationEventService.GetTrainingLocationEvent(
         "climbing_gym", state
     )
@@ -4393,7 +4411,7 @@ function StateConsistency.Run()
     NpcEventService.ResolveEvent(state, locationEvent, locationEvent.choices[1])
     assert(not state.npcInterest.guaranteePending
         and NpcInterestService.ReservedAuthoredEventId(state) == nil,
-        "resolving a reserved location story must fulfill and clear the focus guarantee")
+        "resolving a location story must leave interest as an ongoing scheduling preference")
     end)()
 
     (function()
@@ -4404,14 +4422,14 @@ function StateConsistency.Run()
     levi.temporarilyUnavailable = true
     local delayedLedger = { year = 1, month = 2, events = {} }
     assert(not NpcInterestService.ApplyMonthlyEncounter(state, delayedLedger)
-        and state.npcInterest.guaranteePending,
-        "temporary absence must postpone rather than consume the guarantee")
+        and NpcInterestService.IsSelected(state, "levi"),
+        "temporary absence must retain the selected interest without fabricating an encounter")
     GameState.AdvanceMonth(state)
     levi.temporarilyUnavailable = false
     local resumedLedger = { year = 1, month = 3, events = {} }
-    assert(NpcInterestService.ApplyMonthlyEncounter(state, resumedLedger)
-        and levi.lastSeenMonth == 3,
-        "the postponed guarantee must trigger in the next eligible month")
+    assert(not NpcInterestService.ApplyMonthlyEncounter(state, resumedLedger)
+        and levi.lastSeenMonth == nil,
+        "returning from absence must restore weighted scheduling without a guaranteed cameo")
 
     local authoredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local authoredLevi = NpcRelationshipService.CompleteIntroduction(authoredState, "levi")
@@ -4427,10 +4445,42 @@ function StateConsistency.Run()
             locationIds = { "gym" },
         },
     }
-    assert(NpcInterestService.ApplyMonthlyEncounter(
+    assert(not NpcInterestService.ApplyMonthlyEncounter(
         authoredState, authoredLedger, { canEncounter = false }
     ) and #authoredLedger.events == 0 and authoredLevi.lastSeenMonth == nil,
-        "an authored focused-NPC event must fulfill the guarantee without adding a duplicate encounter")
+        "an authored focused-NPC event must not add a duplicate synthetic encounter")
+    end)()
+
+    (function()
+    local repeatState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    repeatState.time = { absoluteMonth = 30, year = 3, month = 6 }
+    local aRuoState = NpcRelationshipService.CompleteIntroduction(repeatState, "a_ruo")
+    aRuoState.currentLocationIds = { "gym", "commercial_gym" }
+    for _, event in ipairs(NpcEventData.Events) do
+        if event.eventNpcId == "a_ruo" and event.repeatable ~= true then
+            NpcRelationshipService.MarkEventCompleted(
+                repeatState, "a_ruo", event.id, event.storyStage
+            )
+        end
+    end
+    local repeatEvent = NpcEventService.SelectLocationEvent(
+        repeatState, "gym", { allowMajor = false }
+    )
+    assert(repeatEvent and repeatEvent.id == "aruo_body_opinion",
+        "an unused terminal NPC repeat may enter the ordinary monthly pool")
+    NpcEventService.ResolveEvent(repeatState, repeatEvent, repeatEvent.choices[1])
+    repeatState.time = { absoluteMonth = 31, year = 3, month = 7 }
+    local immediateRepeat = NpcEventService.SelectLocationEvent(
+        repeatState, "gym", { allowMajor = false }
+    )
+    assert(not immediateRepeat or immediateRepeat.id ~= "aruo_body_opinion",
+        "the same repeatable NPC dialogue must not occupy consecutive months")
+    repeatState.time = { absoluteMonth = 36, year = 3, month = 12 }
+    local cooledRepeat = NpcEventService.SelectLocationEvent(
+        repeatState, "gym", { allowMajor = false }
+    )
+    assert(not cooledRepeat or cooledRepeat.id ~= "aruo_body_opinion",
+        "main-flow NPC dialogue must remain one-time even after its flavour cooldown")
     end)()
 
     (function()

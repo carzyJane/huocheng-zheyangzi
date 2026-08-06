@@ -1,4 +1,5 @@
 local SaveSystem = {}
+local ProgressDiagnostics = require("core.ProgressDiagnostics")
 
 local SAVE_VERSION = 1
 local LEGACY_SAVE_FILE = "life_archive_save.json"
@@ -95,6 +96,7 @@ function SaveSystem.Load(slotId)
     end
     activeSlot_ = normalized
     print(string.format("[SaveSystem] slot %02d loaded", normalized))
+    ProgressDiagnostics.Log(data, normalized)
     return data
 end
 
