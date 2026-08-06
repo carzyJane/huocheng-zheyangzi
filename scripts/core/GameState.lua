@@ -45,6 +45,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             tutorialFlags = {
                 firstNpcUnlockGuideShown = false,
                 firstSpecialLocationGuideShown = false,
+                aruoDrugUnlockGuideShown = false,
             },
             tutorialUnlockBaseline = {
                 npcIds = {},

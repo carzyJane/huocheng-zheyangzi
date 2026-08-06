@@ -14,10 +14,10 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function NpcBreakupPage.BuildRelationshipRow(value, onRequest)
+function NpcBreakupPage.BuildRelationshipRow(value, onRequest, actionLabel)
     return UI.Panel {
         width = "100%",
-        minHeight = 28,
+        minHeight = 36,
         flexDirection = "row",
         alignItems = "center",
         children = {
@@ -47,24 +47,21 @@ function NpcBreakupPage.BuildRelationshipRow(value, onRequest)
                         maxLines = 2,
                     }),
                     UI.Button {
-                        text = "分手",
-                        width = 44,
-                        height = 24,
+                        text = actionLabel or "分手",
+                        width = 64,
+                        height = 30,
                         flexShrink = 0,
-                        fontSize = 9,
-                        backgroundColor = Theme.surface,
-                        hoverBackgroundColor = Theme.danger,
+                        fontSize = 10,
+                        fontWeight = "bold",
+                        backgroundColor = Theme.danger,
+                        hoverBackgroundColor = { 179, 88, 78, 255 },
                         pressedBackgroundColor = { 121, 60, 56, 255 },
-                        textColor = Theme.muted,
-                        borderWidth = 1,
-                        borderColor = Theme.line,
-                        borderRadius = 0,
-                        onPointerEnter = function(_, button)
-                            button:SetStyle({ textColor = Theme.textOnDark })
-                        end,
-                        onPointerLeave = function(_, button)
-                            button:SetStyle({ textColor = Theme.muted })
-                        end,
+                        textColor = Theme.textOnDark,
+                        borderWidth = 2,
+                        borderColor = { 121, 60, 56, 255 },
+                        borderRadius = 2,
+                        ariaLabel = (actionLabel or "分手") .. "：结束当前关系",
+                        accessibilityLabel = (actionLabel or "分手") .. "：结束当前关系",
                         onClick = onRequest,
                     },
                 },
@@ -73,7 +70,9 @@ function NpcBreakupPage.BuildRelationshipRow(value, onRequest)
     }
 end
 
-function NpcBreakupPage.BuildConfirmationModal(npcName, onCancel, onConfirm)
+function NpcBreakupPage.BuildConfirmationModal(npcName, onCancel, onConfirm, options)
+    options = options or {}
+    local isDivorce = options.kind == "DIVORCE"
     local modal = UI.Modal {
         title = "关系确认",
         size = "sm",
@@ -85,15 +84,18 @@ function NpcBreakupPage.BuildConfirmationModal(npcName, onCancel, onConfirm)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         children = {
-            Label("要结束这段关系吗？", {
+            Label(isDivorce and "要结束这段婚姻吗？" or "要结束这段关系吗？", {
                 fontSize = 16,
                 fontWeight = "bold",
             }),
-            Label("当前恋人：" .. (npcName or "这个人"), {
+            Label((isDivorce and "当前配偶：" or "当前恋人：")
+                .. (npcName or (isDivorce and "未具名配偶" or "这个人")), {
                 fontSize = 10,
                 fontColor = Theme.info,
             }),
-            Label("分手后，你们将成为前任。\n恋爱事件停止，不会自动复合。", {
+            Label(isDivorce
+                and "离婚后，生活状态将改为“离异”。\n婚姻事件停止；如果配偶是已认识的 NPC，你们会成为前任。"
+                or "分手后，你们将成为前任。\n恋爱事件停止，不会自动复合。", {
                 width = "100%",
                 fontSize = 11,
                 fontColor = Theme.muted,
@@ -125,7 +127,7 @@ function NpcBreakupPage.BuildConfirmationModal(npcName, onCancel, onConfirm)
                 end,
             },
             UI.Button {
-                text = "确认分手",
+                text = isDivorce and "确认离婚" or "确认分手",
                 flexGrow = 1,
                 height = 38,
                 fontSize = 10,
@@ -148,6 +150,7 @@ end
 
 function NpcBreakupPage.Build(state, callbacks)
     local event = state.breakupEvent or {}
+    local isDivorce = event.separationKind == "DIVORCE"
     local npc = NpcPresentationData.Get(state, event.npcId)
     local portrait = npc and npc.avatar or nil
     local dialogue = {}
@@ -185,7 +188,7 @@ function NpcBreakupPage.Build(state, callbacks)
     end
     if #actionButtons == 0 then
         table.insert(actionButtons, UI.Button {
-            text = "结束这段关系",
+            text = isDivorce and "结束这段婚姻" or "结束这段关系",
             width = "100%", height = 46, fontSize = 11,
             backgroundColor = Theme.header,
             hoverBackgroundColor = Theme.headerSecondary,
@@ -274,7 +277,11 @@ function NpcBreakupPage.Build(state, callbacks)
                 borderColor = Theme.line,
                 backgroundColor = Theme.backgroundSecondary,
                 children = {
-                    Label("你们已被记录为前任。恋爱事件停止，之后仍可能在原地点遇见。", {
+                    Label(isDivorce
+                        and (event.hasNpcPartner
+                            and "生活状态已改为离异。你们成为前任，婚姻事件停止，之后仍可能在原地点遇见。"
+                            or "生活状态已改为离异。婚姻事件停止，原有共同居住状态也已结束。")
+                        or "你们已被记录为前任。恋爱事件停止，之后仍可能在原地点遇见。", {
                         width = "100%",
                         fontSize = 9,
                         fontColor = Theme.muted,

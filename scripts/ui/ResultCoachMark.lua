@@ -25,6 +25,24 @@ local COPY = {
         secondTitle = "特殊场地",
         secondBody = "新解锁的特殊场地会出现在这里。\n\n不同场地会带来不同的人物、事件和训练方向，记得常来看看。",
     },
+    ARUO_DRUG = {
+        navTargetId = "tutorial-nav-month",
+        pageTargetId = "sceneHotspot-vending",
+        thirdTargetId = "tutorial-spending-vending",
+        fourthTargetId = "tutorial-spending-self-help",
+        fifthTargetId = "tutorial-profile-tab-records",
+        fallbackTargetId = "tutorial-page-content",
+        firstTitle = "已解锁神秘药物",
+        firstBody = "阿若的高纯度神秘药物已加入自动售货机的隐藏商品池。\n\n解锁不会刷新本月已经生成的库存；从下个月起，它可能随机出现在自动售货机中。",
+        secondTitle = "留意自动售货机",
+        secondBody = "之后每个月都可以来这里查看自动售货机。\n\n高纯度神秘药物并非每月必定出现；购买前请留意商品详情中的强烈效果、健康代价与使用限制。",
+        thirdTitle = "自动贩卖机 · 每月一次",
+        thirdBody = "【地点】页也能从这里打开自动贩卖机。整台机器每月只能成功购买一件商品，买完后本月不能再买第二件。\n\n部分人物剧情会解锁隐藏商品和彩蛋；满足条件后，它们才可能混入之后月份的随机库存。",
+        fourthTitle = "身体自救商店 · 不限整店次数",
+        fourthBody = "身体自救商店可以反复进入，也没有“整店每月只能买一次”的限制，可以购买多件不同商品。\n\n但单件商品仍可能有自己的持有或当月购买上限；人物关系、剧情和身体状态也可能让隐藏商品与彩蛋出现。",
+        fifthTitle = "购入记录",
+        fifthBody = "身体自救商店中成功购买的物品会保存在【本人 → 记录】。\n\n这里会记录商品名称、购买月份、价格、物品类型与效果；自动贩卖机的即时消费不会记入这份商店购入档案。",
+    },
 }
 
 local function Label(text, props)
@@ -39,17 +57,25 @@ function ResultCoachMark.Build(guide, callbacks)
     callbacks = callbacks or {}
     local copy = COPY[guide.kind]
     if not copy then return nil end
-    local stepCount = guide.kind == "NPC" and 3 or 2
+    local stepCount = guide.kind == "NPC" and 3
+        or (guide.kind == "ARUO_DRUG" and 5 or 2)
     local step = math.max(1, math.min(tonumber(guide.step) or 1, stepCount))
     local targetId = step == 1 and copy.navTargetId
+        or (step == 5 and copy.fifthTargetId)
+        or (step == 4 and copy.fourthTargetId)
+        or (step == 3 and copy.thirdTargetId)
         or (step == 3 and copy.interestTargetPrefix
             and (copy.interestTargetPrefix .. tostring(guide.targetId or "")))
         or copy.pageTargetId
         or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
     local stepTitle = step == 1 and copy.firstTitle
-        or (step == 2 and copy.secondTitle or copy.thirdTitle)
+        or (step == 2 and copy.secondTitle
+            or (step == 3 and copy.thirdTitle
+                or (step == 4 and copy.fourthTitle or copy.fifthTitle)))
     local stepBody = step == 1 and copy.firstBody
-        or (step == 2 and copy.secondBody or copy.thirdBody)
+        or (step == 2 and copy.secondBody
+            or (step == 3 and copy.thirdBody
+                or (step == 4 and copy.fourthBody or copy.fifthBody)))
 
     local dimColor = { 5, 18, 16, 174 }
     local dimTop = UI.Panel { position = "absolute", pointerEvents = "none", backgroundColor = dimColor }
@@ -155,7 +181,8 @@ function ResultCoachMark.Build(guide, callbacks)
         dimRight:SetStyle({ left = x + w, top = y, width = math.max(0, viewportW - x - w), height = h })
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
         local cardWidth = math.max(240, viewportW - 32)
-        local cardHeight = step == 3 and 190 or 164
+        local cardHeight = (step >= 3 and guide.kind == "ARUO_DRUG")
+            and 210 or (step == 3 and 190 or 164)
         local below = y + h + 12
         local forceAbove = step == 2 and guide.kind == "LOCATION"
         local cardTop = forceAbove and math.max(12, y - cardHeight - 12)

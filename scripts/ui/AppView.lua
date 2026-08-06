@@ -1877,7 +1877,17 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         local partnerState = partnerNpcId
             and NpcRelationshipService.EnsureState(state, partnerNpcId) or nil
         local relationshipRow = FieldRow("关系状态", lifeDetails.relationship)
-        if partnerNpcId and partnerState
+        if state.lifeBackground and state.lifeBackground.relationship == "married" then
+            relationshipRow = NpcBreakupPage.BuildRelationshipRow(
+                lifeDetails.relationship,
+                function()
+                    if callbacks.onRequestNpcDivorce then
+                        callbacks.onRequestNpcDivorce(partnerNpcId)
+                    end
+                end,
+                "离婚"
+            )
+        elseif partnerNpcId and partnerState
             and state.lifeBackground.relationship == "dating"
             and partnerState.relationshipResult == "LOVER" then
             relationshipRow = NpcBreakupPage.BuildRelationshipRow(
@@ -1889,6 +1899,24 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 end
             )
         end
+        local lifeBackgroundRows = {
+            IconCaption(PixelIcon.Paths.home, "生活背景"),
+            relationshipRow,
+            FieldRow("居住状态", lifeDetails.residence),
+            FieldRow("照护责任", lifeDetails.care),
+        }
+        local familyPlan = state.lifeMajorProgress
+            and state.lifeMajorProgress.familyPlanning or nil
+        if familyPlan and familyPlan.status == "WAITING" then
+            local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+            local remaining = math.max(0, (familyPlan.dueMonth or now) - now)
+            table.insert(lifeBackgroundRows, FieldRow(
+                "家庭计划",
+                "等待孩子出生 · 还剩 " .. tostring(remaining) .. " 个月",
+                Theme.accentDark
+            ))
+        end
+        table.insert(lifeBackgroundRows, FieldRow("宠物状态", lifeDetails.pet))
         local children = {
             UI.Panel {
                 width = "100%",
@@ -1898,13 +1926,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 backgroundColor = Theme.backgroundSecondary,
                 borderLeftWidth = 3,
                 borderLeftColor = Theme.accentDark,
-                children = {
-                    IconCaption(PixelIcon.Paths.home, "生活背景"),
-                    relationshipRow,
-                    FieldRow("居住状态", lifeDetails.residence),
-                    FieldRow("照护责任", lifeDetails.care),
-                    FieldRow("宠物状态", lifeDetails.pet),
-                },
+                children = lifeBackgroundRows,
             },
         }
         local knownNpcIds = NpcPresentationData.KnownIds(state)
@@ -2439,6 +2461,24 @@ function AppView.Build(state, callbacks)
         UI.MarkLayoutDirty()
         breakupConfirmationModal:Open()
     end
+    pageCallbacks.onRequestNpcDivorce = function(npcId)
+        if breakupConfirmationModal then
+            breakupConfirmationModal:Open()
+            return
+        end
+        local npc = npcId and NpcPresentationData.Get(state, npcId) or nil
+        breakupConfirmationModal = NpcBreakupPage.BuildConfirmationModal(
+            npc and npc.name or (state.lifeBackground and state.lifeBackground.partnerName),
+            function() end,
+            function()
+                if callbacks.onStartNpcDivorce then callbacks.onStartNpcDivorce(npcId) end
+            end,
+            { kind = "DIVORCE" }
+        )
+        lazyOverlayHost:AddChild(breakupConfirmationModal)
+        UI.MarkLayoutDirty()
+        breakupConfirmationModal:Open()
+    end
     pageCallbacks.onResolveMonth = function(choiceId)
         local ledger = state.currentLedger
         local event = ledger and ledger.responseEvent
@@ -2801,10 +2841,24 @@ function AppView.Build(state, callbacks)
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
             if not guide or guide.step <= 1 then return true end
-            local targetId = guide.kind == "NPC"
-                and ((guide.step == 3 and "tutorial-npc-interest-" or "tutorial-npc-card-")
-                    .. tostring(guide.targetId or ""))
-                or "tutorial-special-locations-section"
+            local targetId
+            if guide.kind == "NPC" then
+                targetId = (guide.step == 3
+                    and "tutorial-npc-interest-" or "tutorial-npc-card-")
+                    .. tostring(guide.targetId or "")
+            elseif guide.kind == "ARUO_DRUG" then
+                if guide.step == 2 then
+                    targetId = "sceneHotspot-vending"
+                elseif guide.step == 3 then
+                    targetId = "tutorial-spending-vending"
+                elseif guide.step == 4 then
+                    targetId = "tutorial-spending-self-help"
+                else
+                    targetId = "tutorial-profile-tab-records"
+                end
+            else
+                targetId = "tutorial-special-locations-section"
+            end
             local target = self:FindById(targetId)
             if not target then return false end
             local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()

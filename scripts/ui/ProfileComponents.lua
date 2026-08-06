@@ -140,6 +140,7 @@ function ProfileComponents.ProfileTabs(tabs, activeId, onSelect)
         local tabId = tab.id
         local active = tabId == activeId
         local button = UI.Button {
+            id = "tutorial-profile-tab-" .. string.lower(tabId),
             flexGrow = 1,
             height = 38,
             paddingHorizontal = 0,

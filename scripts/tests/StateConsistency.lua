@@ -48,6 +48,7 @@ local TrainingLocationEventService = require("simulation.TrainingLocationEventSe
 local StateTransaction = require("core.StateTransaction")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
+local TutorialUnlockService = require("simulation.TutorialUnlockService")
 
 local StateConsistency = {}
 
@@ -1533,10 +1534,22 @@ function StateConsistency.Run()
     EffectExecutor.Apply(
         { type = "UNLOCK_ARUO_VENDING" }, aRuoEconomyState, NewLedger(), "test:aruo_unlock"
     )
+    assert(TutorialUnlockService.ClaimAruoDrugGuide(aRuoEconomyState)
+            == "high_purity_mystery_drug"
+        and aRuoEconomyState.uiState.tutorialFlags.aruoDrugUnlockGuideShown == true
+        and TutorialUnlockService.ClaimAruoDrugGuide(aRuoEconomyState) == nil,
+        "A Ruo's hidden drug unlock must claim exactly one result tutorial")
     assert(EconomySystem.ItemUnlocked(
         aRuoEconomyState, EconomyData.VendingById.high_purity_mystery_drug
     ) and not HasAruoVendingItem(aRuoEconomyState),
         "unlocking an NPC item must not reroll the already-saved current-month snapshot")
+    local legacyAruoGuideState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyAruoGuideState.enhancementSystem = { hiddenVendingUnlocked = true }
+    legacyAruoGuideState.uiState.tutorialFlags.aruoDrugUnlockGuideShown = nil
+    assert(TutorialUnlockService.ClaimAruoDrugGuide(legacyAruoGuideState)
+            == "high_purity_mystery_drug"
+        and TutorialUnlockService.ClaimAruoDrugGuide(legacyAruoGuideState) == nil,
+        "legacy saves with the drug unlocked must receive the missing tutorial once")
     aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
     local firstDrugLedger = { year = 2, month = 8, facts = {}, statChanges = {}, stateHistory = {} }
     firstDrugLedger.month = 9
@@ -2309,8 +2322,8 @@ function StateConsistency.Run()
     assert(#CareerMajorEventData.ForJob("undergraduate_student") == 0,
         "undergraduates must not silently borrow graduate major events")
 
-    assert(#LifeStatusMajorEventData.Events == 65,
-        "life-status major event V1 must contain five events for each of its thirteen pools")
+    assert(#LifeStatusMajorEventData.Events == 66,
+        "life-status major events must include the additional married family-planning event")
     local lifeStatusPools = {
         relationship = { "single", "dating", "married", "divorced" },
         residence = { "alone", "with_partner", "with_parents", "shared" },
@@ -2320,8 +2333,10 @@ function StateConsistency.Run()
     local lifeChoiceIds = {}
     for dimension, statuses in pairs(lifeStatusPools) do
         for _, status in ipairs(statuses) do
-            assert(#LifeStatusMajorEventData.ForStatus(dimension, status) == 5,
-                "each life-status pool must expose exactly five events: "
+            local expectedCount = dimension == "relationship" and status == "married"
+                and 6 or 5
+            assert(#LifeStatusMajorEventData.ForStatus(dimension, status) == expectedCount,
+                "each life-status pool must expose its configured event count: "
                     .. dimension .. ":" .. status)
         end
     end
@@ -2337,6 +2352,86 @@ function StateConsistency.Run()
             lifeChoiceIds[choice.id] = true
         end
     end
+
+    local childPlanEvent = LifeStatusMajorEventData.Get("MAR-CHILD-01")
+    assert(childPlanEvent and childPlanEvent.requiredStatus == "married"
+        and childPlanEvent.requiredCareStatus == "none"
+        and childPlanEvent.requiredNoChildPlan == true
+        and #childPlanEvent.choices == 4,
+        "the family-planning event must require marriage without an existing care duty")
+    local birthPlanEffect = nil
+    for _, effect in ipairs(childPlanEvent.choices[1].effects or {}) do
+        if effect.type == "START_CHILD_PLAN" then birthPlanEffect = effect break end
+    end
+    assert(birthPlanEffect and birthPlanEffect.route == "birth"
+        and birthPlanEffect.months == 12,
+        "agreeing to childbirth must create an explicit twelve-month plan")
+
+    local birthPlanState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { lifeBackground = {
+            relationship = "married", residence = "with_partner",
+            care = "none", pet = "none",
+        } }
+    )
+    birthPlanState.time = { absoluteMonth = 10, year = 1, month = 10 }
+    EffectExecutor.ApplyAll(
+        childPlanEvent.choices[1].effects, birthPlanState, NewLedger(),
+        "test:family_plan_birth"
+    )
+    local birthPlan = birthPlanState.lifeMajorProgress.familyPlanning
+    assert(birthPlan and birthPlan.status == "WAITING"
+        and birthPlan.startedMonth == 10 and birthPlan.dueMonth == 22
+        and birthPlanState.lifeBackground.care == "none",
+        "a birth plan must persist without granting child care early")
+    birthPlanState.time = { absoluteMonth = 21, year = 2, month = 9 }
+    LifeStatusMajorEventService.CompleteSettledMonth(
+        birthPlanState, { year = 2, month = 9 }
+    )
+    assert(birthPlanState.lifeBackground.care == "none"
+        and birthPlan.status == "WAITING",
+        "a birth plan must not complete before twelve full months")
+    birthPlanState.time = { absoluteMonth = 22, year = 2, month = 10 }
+    local birthLedger = { year = 2, month = 10 }
+    LifeStatusMajorEventService.CompleteSettledMonth(birthPlanState, birthLedger)
+    assert(birthPlanState.lifeBackground.care == "children"
+        and birthPlan.status == "COMPLETED"
+        and birthPlan.completedMonth == 22
+        and birthLedger.familyPlanningOutcome.route == "birth"
+        and birthLedger.selectedResultText[1]:find("孩子出生了", 1, true),
+        "the twelfth-month settlement must add a child and begin care responsibility")
+
+    local adoptionState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { lifeBackground = {
+            relationship = "married", residence = "with_partner",
+            care = "none", pet = "none",
+        } }
+    )
+    EffectExecutor.ApplyAll(
+        childPlanEvent.choices[2].effects, adoptionState, NewLedger(),
+        "test:family_plan_adoption"
+    )
+    assert(adoptionState.lifeBackground.care == "children"
+        and not (adoptionState.lifeMajorProgress
+            and adoptionState.lifeMajorProgress.familyPlanning),
+        "agreeing to adoption must add the child without creating a birth countdown")
+
+    local refusalState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { lifeBackground = {
+            relationship = "married", residence = "with_partner",
+            care = "none", pet = "none",
+        } }
+    )
+    EffectExecutor.ApplyAll(
+        childPlanEvent.choices[3].effects, refusalState, NewLedger(),
+        "test:family_plan_refusal"
+    )
+    assert(refusalState.lifeBackground.care == "none"
+        and not (refusalState.lifeMajorProgress
+            and refusalState.lifeMajorProgress.familyPlanning),
+        "refusing the child plan must not silently start a countdown or care duty")
 
     local lifeMajorState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
@@ -2529,6 +2624,70 @@ function StateConsistency.Run()
         and manualLifeProgress.reservedEventId == nil
         and manualLifeProgress.dimensions.relationship.currentStatus == "single",
         "manual breakup must create an active awkward-stage ex and stop unresolved lover events")
+
+    local npcDivorceState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    npcDivorceState.time = { absoluteMonth = 30, year = 3, month = 6 }
+    local divorcedLevi = NpcRelationshipService.CompleteIntroduction(npcDivorceState, "levi")
+    divorcedLevi.relationshipResult = "LOVER"
+    LifeBackgroundData.SetNpcPartner(npcDivorceState, "levi", "莱维")
+    npcDivorceState.lifeBackground.relationship = "married"
+    npcDivorceState.lifeBackground.residence = "with_partner"
+    npcDivorceState.lifeTags = LifeBackgroundData.Tags(npcDivorceState.lifeBackground)
+    local npcDivorceProgress = LifeStatusMajorEventService.Ensure(npcDivorceState)
+    npcDivorceProgress.reservedEventId = "MAR-M01"
+    npcDivorceState.majorEventScheduler = { pending = {
+        ["MAR-M01"] = { id = "MAR-M01" },
+    } }
+    npcDivorceState.currentLedger = {
+        responseEvent = LifeStatusMajorEventData.Get("MAR-M01"),
+    }
+    local npcDivorceEvent = NpcBreakupService.BeginDivorce(npcDivorceState)
+    assert(npcDivorceEvent and npcDivorceEvent.separationKind == "DIVORCE"
+        and npcDivorceEvent.npcId == "levi"
+        and npcDivorceEvent.title == "《婚姻已经结束》"
+        and NpcBreakupService.CompleteDivorce(npcDivorceState)
+        and divorcedLevi.relationshipResult == "FORMER_LOVER"
+        and divorcedLevi.revealedFlags.manual_divorce == true
+        and npcDivorceState.lifeBackground.relationship == "divorced"
+        and npcDivorceState.lifeBackground.previousRelationship == "married"
+        and npcDivorceState.lifeBackground.partnerNpcId == nil
+        and npcDivorceState.lifeBackground.residence == "alone"
+        and npcDivorceProgress.reservedEventId == nil
+        and npcDivorceProgress.dimensions.relationship.currentStatus == "divorced"
+        and npcDivorceState.currentLedger.responseEvent == nil,
+        "divorcing an NPC spouse must reuse the former-lover flow and stop marriage events")
+
+    local backgroundDivorceState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { lifeBackground = {
+            relationship = "married", residence = "with_partner",
+            care = "children", pet = "none",
+        } }
+    )
+    local backgroundDivorceProgress = LifeStatusMajorEventService.Ensure(backgroundDivorceState)
+    backgroundDivorceProgress.reservedEventId = "MAR-M01"
+    backgroundDivorceState.majorEventScheduler = { pending = {
+        ["MAR-M01"] = { id = "MAR-M01" },
+    } }
+    backgroundDivorceState.currentLedger = {
+        responseEvent = LifeStatusMajorEventData.Get("MAR-M01"),
+    }
+    local backgroundDivorceEvent = NpcBreakupService.BeginDivorce(backgroundDivorceState)
+    assert(backgroundDivorceEvent and backgroundDivorceEvent.npcId == nil
+        and backgroundDivorceEvent.hasNpcPartner == false
+        and NpcBreakupService.CompleteDivorce(backgroundDivorceState)
+        and backgroundDivorceState.lifeBackground.relationship == "divorced"
+        and backgroundDivorceState.lifeBackground.previousRelationship == "married"
+        and backgroundDivorceState.lifeBackground.residence == "alone"
+        and backgroundDivorceState.lifeBackground.care == "children"
+        and backgroundDivorceProgress.reservedEventId == nil
+        and backgroundDivorceProgress.dimensions.relationship.currentStatus == "divorced"
+        and backgroundDivorceState.currentLedger.responseEvent == nil,
+        "a background-only spouse must support the same divorce flow without inventing an NPC")
+
     manualLevi.formerLoverEncounterRollMonth = 20
     manualLevi.formerLoverEncounterRoll = 1
     local awkwardFormerEvent = NpcEventService.SelectFormerLoverEvent(manualBreakupState, "gym")

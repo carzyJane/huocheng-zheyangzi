@@ -12,6 +12,21 @@ local function Label(text, props)
 end
 
 function SpendingComponents.ShopEntryButton(props)
+    local statusLabel = Label(props.status or "", {
+        fontSize = 8,
+        fontColor = props.statusColor or Theme.accentDark,
+    })
+    local statusPanel = UI.Panel {
+        visible = props.status ~= nil,
+        alignSelf = "flex-start",
+        paddingHorizontal = 6,
+        paddingVertical = 2,
+        borderWidth = 1,
+        borderColor = props.statusColor or Theme.accentDark,
+        borderRadius = 2,
+        backgroundColor = props.statusBackground or Theme.accentSoft,
+        children = { statusLabel },
+    }
     local centerChildren = {
         Label(props.title, { fontSize = 13, fontWeight = "bold" }),
         Label(props.subtitle, {
@@ -21,24 +36,9 @@ function SpendingComponents.ShopEntryButton(props)
             maxLines = 2,
         }),
     }
-    if props.status then
-        table.insert(centerChildren, UI.Panel {
-            alignSelf = "flex-start",
-            paddingHorizontal = 6,
-            paddingVertical = 2,
-            borderWidth = 1,
-            borderColor = props.statusColor or Theme.accentDark,
-            borderRadius = 2,
-            backgroundColor = props.statusBackground or Theme.accentSoft,
-            children = {
-                Label(props.status, {
-                    fontSize = 8,
-                    fontColor = props.statusColor or Theme.accentDark,
-                }),
-            },
-        })
-    end
-    return UI.Button {
+    table.insert(centerChildren, statusPanel)
+    local button = UI.Button {
+        id = props.id,
         width = "100%",
         height = "auto",
         minHeight = 66,
@@ -77,6 +77,17 @@ function SpendingComponents.ShopEntryButton(props)
             Label("→", { fontSize = 16, fontColor = Theme.lineStrong, flexShrink = 0 }),
         },
     }
+    function button:SetEntryStatus(status, color, backgroundColor)
+        statusLabel:SetText(status or "")
+        local resolvedColor = color or Theme.accentDark
+        statusLabel:SetStyle({ fontColor = resolvedColor })
+        statusPanel:SetStyle({
+            borderColor = resolvedColor,
+            backgroundColor = backgroundColor or Theme.accentSoft,
+        })
+        statusPanel:SetVisible(status ~= nil)
+    end
+    return button
 end
 
 function SpendingComponents.SpendingSection(props)
@@ -101,7 +112,9 @@ function SpendingComponents.SpendingSection(props)
         },
     }
     for _, entry in ipairs(props.entries or {}) do
-        table.insert(children, SpendingComponents.ShopEntryButton(entry))
+        local entryButton = SpendingComponents.ShopEntryButton(entry)
+        if props.entryRefs and entry.id then props.entryRefs[entry.id] = entryButton end
+        table.insert(children, entryButton)
     end
     for _, extra in ipairs(props.extraChildren or {}) do table.insert(children, extra) end
     return UI.Panel {

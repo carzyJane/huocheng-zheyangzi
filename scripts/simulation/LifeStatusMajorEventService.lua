@@ -160,6 +160,11 @@ local function Eligible(state, progress, event)
     local dimensionProgress = progress.dimensions[event.dimension]
     if not dimensionProgress then return false end
     return CurrentStatus(state, event.dimension) == event.requiredStatus
+        and (not event.requiredCareStatus
+            or CurrentStatus(state, "care") == event.requiredCareStatus)
+        and (not event.requiredNoChildPlan
+            or not progress.familyPlanning
+            or progress.familyPlanning.status ~= "WAITING")
         and dimensionProgress.monthsInStatus >= (event.minStatusMonths or 0)
         and not progress.completedEventIds[event.id]
 end
@@ -180,6 +185,9 @@ local function Weight(progress, event)
 end
 
 local function WeightedPick(progress, candidates)
+    for _, event in ipairs(candidates) do
+        if event.familyPlanningEvent == true then return event end
+    end
     local total = 0
     for _, event in ipairs(candidates) do total = total + Weight(progress, event) end
     local roll = math.random(1, math.max(1, total))
@@ -244,6 +252,8 @@ function LifeStatusMajorEventService.ResolveEvent(state, event)
     if dimensionProgress then dimensionProgress.lastResolvedMonth = now end
 end
 
+local CompleteDueChildPlan
+
 function LifeStatusMajorEventService.CompleteSettledMonth(state, ledger)
     local progress = LifeStatusMajorEventService.Ensure(state)
     local key = string.format("%d-%02d", ledger.year or 1, ledger.month or 1)
@@ -255,6 +265,7 @@ function LifeStatusMajorEventService.CompleteSettledMonth(state, ledger)
             dimensionProgress.monthsInStatus = dimensionProgress.monthsInStatus + 1
         end
     end
+    CompleteDueChildPlan(state, ledger, progress)
     return true
 end
 
@@ -268,6 +279,43 @@ function LifeStatusMajorEventService.QueueFollowup(state, followupId)
     progress.pendingFollowups[followupId] = {
         queuedMonth = CurrentMonth(state),
     }
+end
+
+function LifeStatusMajorEventService.StartChildPlan(state, route, months)
+    if not state or not state.lifeBackground
+        or state.lifeBackground.relationship ~= "married"
+        or state.lifeBackground.care ~= "none" then return false end
+    local progress = LifeStatusMajorEventService.Ensure(state)
+    if progress.familyPlanning and progress.familyPlanning.status == "WAITING" then
+        return false
+    end
+    local now = CurrentMonth(state)
+    local delay = math.max(1, tonumber(months) or 12)
+    progress.familyPlanning = {
+        route = route or "birth",
+        status = "WAITING",
+        startedMonth = now,
+        dueMonth = now + delay,
+    }
+    return true
+end
+
+CompleteDueChildPlan = function(state, ledger, progress)
+    local plan = progress.familyPlanning
+    if not plan or plan.status ~= "WAITING"
+        or CurrentMonth(state) < (plan.dueMonth or math.huge) then return false end
+    plan.status = "COMPLETED"
+    plan.completedMonth = CurrentMonth(state)
+    LifeStatusMajorEventService.ChangeStatus(state, "care", "children")
+    progress.tags.child_arrived_after_family_plan = true
+    ledger.selectedResultText = ledger.selectedResultText or {}
+    table.insert(ledger.selectedResultText,
+        "家庭计划完成：孩子出生了，生活状态变为“有孩子”，照护责任从本月开始。")
+    ledger.familyPlanningOutcome = {
+        route = plan.route,
+        completedMonth = plan.completedMonth,
+    }
+    return true
 end
 
 function LifeStatusMajorEventService.ChangeStatus(state, dimension, value, options)

@@ -110,6 +110,17 @@ local function GiftFor(npcId, npcName)
     }
 end
 
+local function DivorceGiftFor(npcId, npcName)
+    local gift = GiftFor(npcId, npcName)
+    local lines = {}
+    for _, line in ipairs(gift.lines or {}) do
+        local adapted = line:gsub("分手", "离婚")
+            :gsub("男朋友权限", "配偶权限")
+        table.insert(lines, adapted)
+    end
+    return { speaker = gift.speaker, lines = lines }
+end
+
 local function IsOriginalRelationshipEventForNpc(event, npcId)
     if not event or not Contains(event.npcIds, npcId) then return false end
     if event.formerLoverEvent == true or event.postExitEvent == true then return false end
@@ -142,7 +153,7 @@ local function StopOriginalRelationshipEvents(state, npcId, npcState)
     end
 end
 
-local function StopRelationshipLifeEvent(state, now)
+local function StopRelationshipLifeEvent(state, now, relationshipValue)
     local progress = state.lifeMajorProgress
     local majorPending = state.majorEventScheduler and state.majorEventScheduler.pending
     if progress and progress.reservedEventId then
@@ -167,7 +178,7 @@ local function StopRelationshipLifeEvent(state, now)
     end
     if progress and progress.dimensions and progress.dimensions.relationship then
         local dimension = progress.dimensions.relationship
-        dimension.currentStatus = "single"
+        dimension.currentStatus = relationshipValue or "single"
         dimension.monthsInStatus = 0
         dimension.statusChangedMonth = now
     end
@@ -205,6 +216,36 @@ function NpcBreakupService.Begin(state, npcId)
         }
     end
     return event
+end
+
+function NpcBreakupService.CanDivorce(state)
+    return state ~= nil and state.lifeBackground ~= nil
+        and state.lifeBackground.relationship == "married"
+end
+
+function NpcBreakupService.BeginDivorce(state)
+    if not NpcBreakupService.CanDivorce(state) then return nil end
+    local background = state.lifeBackground
+    local npcId = background.partnerType == "npc" and background.partnerNpcId or nil
+    local npc = npcId and NpcData.Get(npcId) or nil
+    local name = npc and npc.name or background.partnerName or "配偶"
+    local gift = npcId and DivorceGiftFor(npcId, name) or {
+        speaker = name,
+        lines = {
+            "你提出结束这段婚姻。",
+            "有些共同生活留下的东西不会立刻消失，但关系本身到这里为止。",
+        },
+    }
+    return {
+        npcId = npcId,
+        npcName = name,
+        speaker = gift.speaker,
+        lines = gift.lines,
+        title = "《婚姻已经结束》",
+        separationKind = "DIVORCE",
+        hasNpcPartner = npcId ~= nil,
+        startedMonth = CurrentMonth(state),
+    }
 end
 
 function NpcBreakupService.ResolveAfterChoice(state, npcId, choiceId)
@@ -270,7 +311,7 @@ function NpcBreakupService.EndRelationship(state, npcId, options)
     if flag then npcState.revealedFlags[flag] = true end
     if options.clearLifeBackground == true then
         ClearLifeBackground(state, npcId, options.relationshipValue)
-        StopRelationshipLifeEvent(state, now)
+        StopRelationshipLifeEvent(state, now, options.relationshipValue)
     end
 
     local name = npc and npc.name or "这个人"
@@ -356,6 +397,38 @@ function NpcBreakupService.Complete(state, npcId)
         currentState = "已经成为前任。你们仍会使用同一部分生活路线。",
     })
     return npcState ~= nil
+end
+
+function NpcBreakupService.CompleteDivorce(state)
+    if not NpcBreakupService.CanDivorce(state) then return false end
+    local background = state.lifeBackground
+    local npcId = background.partnerType == "npc" and background.partnerNpcId or nil
+    local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId) or nil
+    local now = CurrentMonth(state)
+    if npcId and npcState and npcState.relationshipResult == "LOVER" then
+        local npc = NpcData.Get(npcId)
+        return NpcBreakupService.EndRelationship(state, npcId, {
+            reasonType = "manual_divorce",
+            isActive = true,
+            flag = "manual_divorce",
+            clearLifeBackground = true,
+            relationshipValue = "divorced",
+            experienceId = "manual_divorce_" .. tostring(now),
+            experienceText = "你主动结束了与" .. (npc and npc.name or "这个人")
+                .. "的婚姻。你们成为前任，之后仍可能在原地点遇见。",
+            currentState = "婚姻已经结束。你们成为前任，仍会使用同一部分生活路线。",
+        }) ~= nil
+    end
+
+    background.previousRelationship = background.relationship
+    background.relationship = "divorced"
+    background.partnerType = nil
+    background.partnerNpcId = nil
+    background.partnerName = nil
+    if background.residence == "with_partner" then background.residence = "alone" end
+    state.lifeTags = LifeBackgroundData.Tags(background)
+    StopRelationshipLifeEvent(state, now, "divorced")
+    return true
 end
 
 NpcBreakupService.stopOriginalRelationshipEvents = StopOriginalRelationshipEvents

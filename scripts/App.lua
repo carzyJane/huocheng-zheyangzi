@@ -21,6 +21,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TutorialUnlockService = require("simulation.TutorialUnlockService")
 local BodyAgentService = require("simulation.BodyAgentService")
 local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
@@ -205,6 +206,7 @@ local PERSISTENT_AUTO_EVENT_EFFECTS = {
     SET_NPC_STATE_BY_RELATIONSHIP = true,
     SET_NPC_TRUST = true,
     SET_RELATIONSHIP_RESULT = true,
+    START_CHILD_PLAN = true,
     UNLOCK_ARUO_VENDING = true,
     UNLOCK_TRAINING_LOCATION = true,
 }
@@ -535,6 +537,10 @@ local function DetectFirstUnlockGuides()
     state_.uiState = state_.uiState or {}
     local uiState = state_.uiState
     uiState.tutorialFlags = uiState.tutorialFlags or {}
+    local aruoDrugTargetId = TutorialUnlockService.ClaimAruoDrugGuide(state_)
+    if aruoDrugTargetId then
+        QueueResultCoachGuide("ARUO_DRUG", aruoDrugTargetId)
+    end
     local baseline = uiState.tutorialUnlockBaseline
     local currentNpcIds = {}
     local currentLocationIds = {}
@@ -587,7 +593,7 @@ local function DetectFirstUnlockGuides()
         uiState.tutorialFlags.firstSpecialLocationGuideShown = true
         QueueResultCoachGuide("LOCATION", newLocationIds[1])
     end
-    return #newNpcIds > 0 or #newLocationIds > 0
+    return #newNpcIds > 0 or #newLocationIds > 0 or aruoDrugTargetId ~= nil
 end
 
 local function EnsureSceneObservationProgress()
@@ -949,6 +955,8 @@ Render = function()
                     state_.currentPage = "PROFILE"
                     state_.profileTabId = "RELATIONS"
                     state_.profileNpcId = nil
+                elseif guide.kind == "ARUO_DRUG" then
+                    state_.currentPage = "MONTH"
                 else
                     state_.currentPage = "LOCATIONS"
                     uiState.locationPage = uiState.locationPage or {}
@@ -957,6 +965,15 @@ Render = function()
                 end
             elseif step == 2 and guide.kind == "NPC" then
                 guide.step = 3
+            elseif guide.kind == "ARUO_DRUG" and step < 5 then
+                guide.step = step + 1
+                if step == 2 then
+                    state_.currentPage = "LOCATIONS"
+                elseif step == 4 then
+                    state_.currentPage = "PROFILE"
+                    state_.profileTabId = "RECORDS"
+                    state_.profileNpcId = nil
+                end
             else
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
@@ -1161,6 +1178,20 @@ Render = function()
             if not NpcBreakupService.Complete(state_, npcId) then return false end
             breakupEvent.returnPhase = state_.phase
             state_.breakupEvent = breakupEvent
+            state_.phase = "NPC_BREAKUP_EVENT"
+            state_.currentPage = "PROFILE"
+            Save()
+            Render()
+            return true
+        end,
+        onStartNpcDivorce = function(npcId)
+            DismissAutoEventNotice()
+            local divorceEvent = NpcBreakupService.BeginDivorce(state_)
+            if not divorceEvent then return false end
+            if divorceEvent.npcId ~= npcId then return false end
+            if not NpcBreakupService.CompleteDivorce(state_) then return false end
+            divorceEvent.returnPhase = state_.phase
+            state_.breakupEvent = divorceEvent
             state_.phase = "NPC_BREAKUP_EVENT"
             state_.currentPage = "PROFILE"
             Save()

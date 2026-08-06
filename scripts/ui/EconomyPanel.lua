@@ -88,6 +88,7 @@ function EconomyPanel.Build(state, callbacks)
     local month = EconomySystem.EnsureMonth(state, ledger)
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local balanceLabels = {}
+    local spendingEntryRefs = {}
     local vendingModal = nil
     local storeModal = nil
     local modalHost = UI.Panel {
@@ -144,6 +145,10 @@ function EconomyPanel.Build(state, callbacks)
             vendingList:AddChild(ProductCard(item, price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseVendingItem(item.id)
                 vendingMessage:SetText(result and result.message or "机器没有响应。可能也在等活钱到账。")
+                if result and result.ok
+                    and spendingEntryRefs["tutorial-spending-vending"] then
+                    spendingEntryRefs["tutorial-spending-vending"]:SetEntryStatus("已购买")
+                end
                 RefreshBalance()
                 RefreshVending()
                 UI.MarkLayoutDirty()
@@ -219,7 +224,6 @@ function EconomyPanel.Build(state, callbacks)
             title = "自动贩卖机", size = "md", isOpen = false,
             closeOnOverlay = true, closeOnEscape = true, showCloseButton = true,
             borderRadius = 0, contentPadding = { 16, 18, 14, 18 }, contentGap = 9,
-            onClose = function() callbacks.onRefresh() end,
             children = {
                 UI.Panel {
                     width = "100%", flexDirection = "row", alignItems = "center",
@@ -263,7 +267,6 @@ function EconomyPanel.Build(state, callbacks)
             title = "身体自救商店", size = "md", isOpen = false,
             closeOnOverlay = true, closeOnEscape = true, showCloseButton = true,
             borderRadius = 0, contentPadding = { 16, 18, 14, 18 }, contentGap = 9,
-            onClose = function() callbacks.onRefresh() end,
             children = {
                 UI.Panel {
                     width = "100%", flexDirection = "row", alignItems = "center",
@@ -305,9 +308,10 @@ function EconomyPanel.Build(state, callbacks)
     local storeStatus = not storeAffordable and "活钱不足" or nil
     local spendingEntries = {
         {
+            id = "tutorial-spending-vending",
             icon = "▣",
             title = "自动贩卖机",
-            subtitle = "便宜、即时、本次生效",
+            subtitle = "每月限购 1 件 · 即时生效 · 藏有彩蛋",
             status = vendingStatus,
             statusColor = vendingStatus == "活钱不足" and Theme.disabled or nil,
             statusBackground = vendingStatus == "活钱不足" and Theme.surfaceMuted or nil,
@@ -324,9 +328,10 @@ function EconomyPanel.Build(state, callbacks)
             end,
         },
         {
+            id = "tutorial-spending-self-help",
             icon = "◇",
             title = "身体自救商店",
-            subtitle = "装备、恢复与长期增益",
+            subtitle = "可买多件 · 单品各有限制 · 藏有彩蛋",
             status = storeStatus,
             statusColor = storeStatus and Theme.disabled or nil,
             statusBackground = storeStatus and Theme.surfaceMuted or nil,
@@ -395,6 +400,7 @@ function EconomyPanel.Build(state, callbacks)
     local entryPanel = SpendingComponents.SpendingSection {
         balanceLabel = AddBalanceLabel({ fontSize = 10, fontColor = Theme.accentDark }),
         entries = spendingEntries,
+        entryRefs = spendingEntryRefs,
         extraChildren = extraChildren,
     }
     local overlay = modalHost

@@ -52,6 +52,14 @@ local function C(text, spec)
         table.insert(effects, { type = "QUEUE_LIFE_FOLLOWUP", value = spec.followup })
         table.insert(result, "一项后续生活事件已进入等待")
     end
+    if spec.childPlan then
+        table.insert(effects, {
+            type = "START_CHILD_PLAN",
+            route = spec.childPlan.route,
+            months = spec.childPlan.months,
+        })
+        table.insert(result, "家庭计划已开始：一年后将增加孩子照护责任")
+    end
     if spec.note then table.insert(result, spec.note) end
     if #result == 0 then table.insert(result, "这项选择被生活档案记住了。") end
     return {
@@ -62,7 +70,8 @@ local function C(text, spec)
     }
 end
 
-local function E(id, dimension, requiredStatus, minStatusMonths, title, body, choices)
+local function E(id, dimension, requiredStatus, minStatusMonths, title, body, choices, options)
+    options = options or {}
     for index, choice in ipairs(choices) do
         choice.id = id:lower():gsub("%-", "_") .. "_" .. index
     end
@@ -75,6 +84,9 @@ local function E(id, dimension, requiredStatus, minStatusMonths, title, body, ch
         isLifeStatusMajorEvent = true, occupiesMajorSlot = true,
         handlingPriority = "major", priority = 42,
         canDefer = true, cancelWhenIneligible = true,
+        requiredCareStatus = options.requiredCareStatus,
+        requiredNoChildPlan = options.requiredNoChildPlan == true,
+        familyPlanningEvent = options.familyPlanningEvent == true,
     }
 end
 
@@ -165,6 +177,31 @@ local Events = {
         C("改成深夜庆祝", { energy = -10, stress = -2, money = -30, tag = "midnight_anniversary" }),
         C("拒绝临时安排", { energy = 4, stress = 12, tag = "protected_marriage_date" }),
         C("把纪念日改为每年浮动日期", { stress = -5, tag = "floating_anniversary_system" }),
+    }),
+    E("MAR-CHILD-01", "relationship", "married", 12, "伴侣想和你认真讨论要不要孩子",
+        "伴侣把你叫到一边，说想认真谈谈你们的家庭以后要不要增加一个人。\n\n"
+            .. "生育、辅助生殖和领养都被摆上桌面。每条路都需要时间、金钱和长期照护。\n\n"
+            .. "伴侣没有替你作决定，只是在等一个明确答复。", {
+        C("同意，开始一项生育计划", {
+            energy = -5, stress = 8, money = -40,
+            tag = "agreed_to_childbirth_plan",
+            childPlan = { route = "birth", months = 12 },
+        }),
+        C("同意领养，让孩子加入家庭", {
+            energy = -8, stress = 6, money = -80,
+            tag = "child_joined_by_adoption",
+            changeDimension = "care", changeValue = "children",
+        }),
+        C("拒绝：现在没有长期照护余量", {
+            energy = 3, stress = 8, tag = "declined_children_for_current_capacity",
+        }),
+        C("明确拒绝：不打算成为父母", {
+            energy = 4, stress = 12, tag = "chose_childfree_marriage",
+        }),
+    }, {
+        requiredCareStatus = "none",
+        requiredNoChildPlan = true,
+        familyPlanningEvent = true,
     }),
     E("MAR-M03", "relationship", "married", 18, "双方家庭对你们的空余房间产生了计划",
         "家人发现你们家有一间暂时没有明确用途的房间。\n\n一方建议改成客房，另一方建议储物，还有人已经安排亲戚短住。\n\n你原本打算把那里变成训练区。\n\n房间尚未装修，产权已经进入多方讨论。", {

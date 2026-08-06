@@ -101,6 +101,8 @@ function EffectExecutor.Apply(effect, state, ledger, sourceId)
         LifeStatusMajorEventService.ChangeStatus(state, effect.dimension, effect.value, effect)
     elseif effect.type == "QUEUE_LIFE_FOLLOWUP" then
         LifeStatusMajorEventService.QueueFollowup(state, effect.value)
+    elseif effect.type == "START_CHILD_PLAN" then
+        LifeStatusMajorEventService.StartChildPlan(state, effect.route, effect.months)
     elseif effect.type == "ADD_JING_TAI_RECORD" then
         local record = effect.value or {}
         JingTaiService.AddRecord(state, record.id, record.text)
