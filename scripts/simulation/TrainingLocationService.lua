@@ -93,31 +93,6 @@ function TrainingLocationService.Ensure(state)
         state.trainingLocationProgress.outdoorActivities or 0
     state.trainingLocationProgress.lowImpactRecommended =
         state.trainingLocationProgress.lowImpactRecommended == true
-    state.trainingLocationProgress.locationStoryStages =
-        state.trainingLocationProgress.locationStoryStages or {}
-    local locationStoryStages = state.trainingLocationProgress.locationStoryStages
-    if (state.trainingLocationStateVersion or 0) < 2 then
-        local migratedBiYiStage = 0
-        if NpcCompleted(state, "bi_yi", "biyi_friend_no_slimming")
-            or NpcCompleted(state, "bi_yi", "biyi_lover_side_by_side") then
-            migratedBiYiStage = 4
-        elseif NpcCompleted(state, "bi_yi", "biyi_friend_no_leg_comments") then
-            migratedBiYiStage = 3
-        elseif NpcCompleted(state, "bi_yi", "biyi_relationship_route") then
-            migratedBiYiStage = 2
-        elseif NpcCompleted(state, "bi_yi", "biyi_unmapped_road") then
-            migratedBiYiStage = 1
-        end
-        -- Watermelon and cycling CROSS events are deliberately excluded: old saves
-        -- that saw them must not be mistaken for having completed Bi Yi's main route.
-        locationStoryStages.biyi_cycling = math.max(
-            locationStoryStages.biyi_cycling or 0,
-            state.trainingLocationProgress.biyiCyclingStage or 0,
-            migratedBiYiStage
-        )
-    end
-    state.trainingLocationProgress.biyiCyclingStage =
-        locationStoryStages.biyi_cycling or 0
     -- Deprecated compatibility mirrors are read only while migrating an old save.
     -- All current gameplay reads trainingLocationStates after this point.
     local legacyUnlocked = ToSet(state.unlockedTrainingLocations)

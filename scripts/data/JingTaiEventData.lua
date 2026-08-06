@@ -90,9 +90,6 @@ local function Event(id, title, body, choices, options)
         foreshadowOnly = options.foreshadowOnly == true,
         systemFlavour = options.systemFlavour == true,
         schedulerManagedPending = options.schedulerManagedPending,
-        locationMainStory = options.locationMainStory == true,
-        locationStoryKey = options.locationStoryKey,
-        locationStoryStage = options.locationStoryStage,
         choices = choices,
     }
 end

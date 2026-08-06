@@ -63,9 +63,7 @@ local function Event(id, title, body, locationId, participants, choices, options
         chancePercent = options.chancePercent,
         systemTriggered = false,
         ignoreLocationAvailability = true,
-        locationMainStory = options.locationMainStory == true,
-        locationStoryKey = options.locationStoryKey,
-        locationStoryStage = options.locationStoryStage,
+        venueFeaturedEvent = options.venueFeaturedEvent == true,
         conditions = MergeConditions(participants, options.conditions),
         choices = choices,
     }
@@ -91,8 +89,7 @@ local Events = {
             { "静态：“会。”", "静态：“但会先骂你。”", "静态的游泳馆事件已解锁。" }, {
                 Relation("jing_tai", 1), Flag("jing_tai", "swimming_story_unlocked"),
             }),
-    }, { priority = 100, locationMainStory = true,
-        locationStoryKey = "jingtai_swimming", locationStoryStage = 1 }),
+    }, { priority = 100, venueFeaturedEvent = true }),
 
     Event("swim_cross_fairies_water", "《仙女和水有私人恩怨》", [[浩天天在水里猛烈拍打。水花覆盖了半条泳道。
 
@@ -176,8 +173,7 @@ local Events = {
             "莱维立刻要求换真杠。教练立刻拒绝。", {
                 State("stress", -2),
             }),
-    }, { priority = 100, locationMainStory = true,
-        locationStoryKey = "levi_crossfit", locationStoryStage = 1 }),
+    }, { priority = 100, venueFeaturedEvent = true }),
 
     Event("crossfit_cross_voice", "《高翻不能靠嗓门》", [[莱维站在杠铃前大喊一声。杠铃没有离开地面。
 
@@ -245,7 +241,7 @@ local Events = {
 
 静态：“可以走。”]], "hyrox_point", { "jing_tai" }, {
         Choice("hyrox_eight_signup", "正式报名",
-            "Hyrox 剧情链已解锁。八公里没有因此缩短。", {
+            "Hyrox 限定事件已解锁。八公里没有因此缩短。", {
                 Relation("jing_tai", 2), Flag("jing_tai", "hyrox_story_joined"),
             }),
         Choice("hyrox_eight_sled", "申请只推雪橇",
@@ -254,8 +250,7 @@ local Events = {
             "静态：“你适合做领队。”", {
                 State("stress", -3),
             }),
-    }, { priority = 100, locationMainStory = true,
-        locationStoryKey = "jingtai_hyrox", locationStoryStage = 1,
+    }, { priority = 100, venueFeaturedEvent = true,
         conditions = { requiredGlobalEvents = { "jing_tai_unlock_hyrox" } } }),
 
     Event("hyrox_cross_sled_fairies", "《仙女推雪橇》", [[浩天天趴在雪橇把手上。
@@ -439,8 +434,7 @@ local Events = {
             { "林稳指向前面的坡。", "林稳：“再走一点就知道了。”" }, {
                 State("energy", -3),
             }),
-    }, { priority = 100, locationMainStory = true,
-        locationStoryKey = "linwen_hiking", locationStoryStage = 1,
+    }, { priority = 100, venueFeaturedEvent = true,
         conditions = { requiredGlobalEvents = { "linwen_breakfast" } } }),
 
     Event("hike_cross_no_mirror", "《上山以后没有镜子》", [[唐薄在半山腰寻找拍照角度。

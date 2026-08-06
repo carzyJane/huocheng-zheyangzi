@@ -64,9 +64,6 @@ local function Event(id, title, body, choices, options)
         relationshipNodeText = options.relationshipNodeText,
         openingCandidate = options.openingCandidate == true,
         repeatable = options.repeatable,
-        trigger = options.trigger,
-        locationId = options.locationId,
-        eventType = options.eventType,
         choices = choices,
     }
 end
@@ -218,8 +215,7 @@ local Events = {
         Choice("lusi_work_unask", "当我没问", "“来不及了。你已经把它召唤出来了。”", 5),
         Choice("lusi_work_play", "先打球，打完再骂", "“行。今天先骂球。”", 5, { stateDelta = { "stress", -6 } }),
         Choice("lusi_work_reason", "产品可能有自己的考虑", "“你今天不用上场了。”", -5),
-    }, { earliestMonth = 13, locationIds = { "tennis_court" },
-        locationId = "tennis_court", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
+    }, { earliestMonth = 13,
         conditions = { requiredEvents = { "lusi_less_angry" } } }),
 
     Event("lusi_gym_missing", "《健身房失踪人口》", [[你已经很久没有在健身房见到露斯。
@@ -259,8 +255,7 @@ local Events = {
         Choice("lusi_useless_counts", "接到了就算数", "“对。没有人明天开会说，昨天那一球要换个方向。”", 8),
         Choice("lusi_useless_miss", "没接到怎么办？", "“下一球。生活很少给这个选项。”", 6),
         Choice("lusi_useless_result", "还是得有点成果吧", "“你已经开始产品化我的业余生活了。”", -5),
-    }, { earliestMonth = 16, storyStage = 6, locationIds = { "tennis_court" },
-        locationId = "tennis_court", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
+    }, { earliestMonth = 16, storyStage = 6,
         conditions = { requiredEvents = { "lusi_gym_missing" } } }),
 
     Event("lusi_not_whole_evening", "《它不配拥有我整个晚上》", [[露斯今天的设计方案被推翻了第三次。
@@ -270,8 +265,7 @@ local Events = {
         Choice("lusi_evening_yours", "剩下的时间归你", "“目前归这筐球。”", 8),
         Choice("lusi_evening_tomorrow", "明天还是要处理", "“明天的我会处理。今天的我已经下班。”", 6),
         Choice("lusi_evening_put_down", "你真的放得下？", "“放不下。先放包里。”", 6),
-    }, { earliestMonth = 17, locationIds = { "tennis_court" },
-        locationId = "tennis_court", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
+    }, { earliestMonth = 17,
         revealedFlags = { life_boundary = true },
         conditions = { requiredEvents = { "lusi_useless_thing" } } }),
 
@@ -285,8 +279,6 @@ local Events = {
         Choice("lusi_body_resign", "你也可以辞职", "“辞职只是换一个地方被拉群。我需要的是别的生活，不是别的公司 Logo。”", 6),
         Choice("lusi_body_control", "你已经掌控身体了吗？", "“没有。但至少还在和它商量。”", 9),
     }, { type = "DEEP", earliestMonth = 18, priority = 110, storyStage = 7,
-        locationIds = { "tennis_court" }, locationId = "tennis_court",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         revealedFlags = { body_autonomy = true },
         conditions = { minTrust = 65, requiredEvents = { "lusi_not_whole_evening" } } }),
 
@@ -310,8 +302,6 @@ local Events = {
             extra = { { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 79 } },
         }),
     }, { type = "FINAL", earliestMonth = 19, priority = 130, storyStage = 8,
-        locationIds = { "tennis_court" }, locationId = "tennis_court",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         relationshipNode = true,
         relationshipNodeText = "这次不是验收。只是确认你们准备以什么权限继续访问彼此。",
         conditions = { minTrust = 75, requiredEvents = { "lusi_body_belongs" } } }),
@@ -332,8 +322,7 @@ local Events = {
         Choice("lusi_lover_repeat_cute", "拒绝撤回", "称号已获得：违规形容者。", 9, { affinity = { "romance", 2 }, extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "illegal_adjective_title", value = true },
         } }),
-    }, { earliestMonth = 21, locationIds = { "tennis_court" },
-        locationId = "tennis_court", trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
+    }, { earliestMonth = 21,
         conditions = { requiredRelationshipResult = "LOVER",
         requiredEvents = { "lusi_lover_normal_meal" } } }),
 
@@ -355,8 +344,6 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "lover_ending_completed", value = true },
         } }),
     }, { type = "DEEP", earliestMonth = 23, priority = 115,
-        locationIds = { "tennis_court" }, locationId = "tennis_court",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         conditions = { requiredRelationshipResult = "LOVER",
             requiredEvents = { "lusi_lover_friday_defense" } } }),
 
@@ -475,8 +462,6 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_ending_completed", value = true },
         } }),
     }, { type = "DEEP", earliestMonth = 23, priority = 115,
-        locationIds = { "tennis_court" }, locationId = "tennis_court",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY",
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "lusi_friend_no_gossip" } } }),
 }

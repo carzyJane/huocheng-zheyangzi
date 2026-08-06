@@ -73,9 +73,6 @@ local function Event(id, title, body, choices, options)
         locationId = options.locationId,
         eventType = options.eventType,
         ignoreLocationAvailability = options.ignoreLocationAvailability == true,
-        locationMainStory = options.locationMainStory == true,
-        locationStoryKey = options.locationStoryKey,
-        locationStoryStage = options.locationStoryStage,
         choices = choices,
     }
 end
@@ -207,8 +204,7 @@ local Events = {
 毕仪：“现在超时了。”她重新排队。]], {
         Choice("biyi_timeout_retry", "替她保留重试队列", "毕仪喜欢上了不会自动通过的东西。", 8),
         Choice("biyi_timeout_log", "建议先查看错误日志", "毕仪：“日志显示：人掉了。”", 7),
-    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 7,
+    }, { storyStage = 7,
         conditions = { minMonthsSinceIntroduction = 7,
             requiredEvents = { "biyi_unlock_climbing" } } }),
 
@@ -219,8 +215,7 @@ local Events = {
         Choice("biyi_route_update", "批准这次版本更新", "毕仪的生活模式出现了一点 P 倾向。", 9, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "life_p_tendency", value = true },
         } }),
-    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 8,
+    }, { storyStage = 8,
         conditions = { minMonthsSinceIntroduction = 8,
             requiredEvents = { "biyi_climbing_timeout" } } }),
 
@@ -235,8 +230,7 @@ local Events = {
                 value = { "gym", "commercial_gym" } },
         } }),
         Choice("biyi_sheet_more", "帮她增加一列实际感受", "这列暂时没有可用的数据类型。", 8),
-    }, { type = "DEEP", locationIds = { "climbing_gym" }, locationId = "climbing_gym",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 9, priority = 110,
+    }, { type = "DEEP", storyStage = 9, priority = 110,
         conditions = { minTrust = 35, minMonthsSinceIntroduction = 9,
             requiredEvents = { "biyi_route_not_decree" } } }),
 
@@ -290,8 +284,7 @@ local Events = {
                 value = { "gym", "commercial_gym", "climbing_gym", "cycling_route" } },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "cycling_started", value = true },
         } }),
-    }, { locationIds = { "climbing_gym" }, locationId = "climbing_gym",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 13, priority = 110,
+    }, { storyStage = 13, priority = 110,
         conditions = { minMonthsSinceIntroduction = 13,
             requiredEvents = { "biyi_no_rollback" },
             requiredTrainingLocationCondition = "cycling_route" } }),
@@ -307,7 +300,7 @@ local Events = {
     }, { type = "COMMON", locationIds = { "cycling_route" }, locationId = "cycling_route",
         trigger = "LOCATION_VISIT", eventType = "REPEAT", priority = 30,
         repeatable = true, cooldownMonths = 12, chancePercent = 25,
-        occupiesMajorSlot = false, storyStage = 14,
+        occupiesMajorSlot = false,
         conditions = { minMonthsSinceIntroduction = 14,
             requiredEvents = { "biyi_unlock_cycling" } } }),
 
@@ -357,11 +350,9 @@ local Events = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "growth_completed", value = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "工作模式保持 J，生活允许 P，并继续偏离预计路线。" },
         } }),
-    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", storyStage = 17,
-        priority = 100, once = true, locationMainStory = true,
-        locationStoryKey = "biyi_cycling", locationStoryStage = 1,
-        conditions = { minTrust = 60, requiredEvents = { "biyi_zero_kilometer" } } }),
+    }, { type = "DEEP", storyStage = 17, priority = 110,
+        conditions = { minTrust = 60, minMonthsSinceIntroduction = 17,
+            requiredEvents = { "biyi_unlock_cycling" } } }),
 
     Event("biyi_relationship_route", "《位置是真的》", [[毕仪向你共享实时位置。
 毕仪：“路线可能变化。位置是真的。”
@@ -390,10 +381,7 @@ local Events = {
             deferEventCompletion = true,
             extra = { { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 69 } },
         }),
-    }, { type = "FINAL", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
-        once = true, locationMainStory = true,
-        locationStoryKey = "biyi_cycling", locationStoryStage = 2,
+    }, { type = "FINAL", priority = 130,
         relationshipNode = true,
         relationshipNodeText = "路线可能变化，位置是真的。她允许你决定是否进入没有需求文档的生活。",
         conditions = { minTrust = 65, requiredEvents = { "biyi_unmapped_road" } } }),
@@ -415,10 +403,7 @@ local Events = {
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "no_leg_comment_rule", value = true },
             },
         }),
-    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
-        once = true, locationMainStory = true,
-        locationStoryKey = "biyi_cycling", locationStoryStage = 3,
+    }, { type = "DEEP", priority = 110,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_relationship_route" } } }),
 
@@ -433,10 +418,7 @@ local Events = {
         Choice("biyi_friend_buy_pants", "穿你想穿的", "毕仪：“这句话听起来简单，做起来很贵。”你们一起买下了骑行裤。", 1, {
             cost = 10,
         }),
-    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
-        once = true, locationMainStory = true,
-        locationStoryKey = "biyi_cycling", locationStoryStage = 4,
+    }, { type = "DEEP", priority = 110,
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_friend_no_leg_comments" } } }),
 
@@ -572,10 +554,7 @@ local Events = {
             { type = "SET_NPC_STATE", npcId = NPC_ID,
                 value = "与你并排骑行。落后和等待不再是同一件事。" },
         } }),
-    }, { type = "DEEP", locationIds = { "cycling_route" }, locationId = "cycling_route",
-        trigger = "LOCATION_VISIT", eventType = "NPC_STORY", priority = 100,
-        once = true, locationMainStory = true,
-        locationStoryKey = "biyi_cycling", locationStoryStage = 4,
+    }, { type = "DEEP", priority = 110,
         conditions = { requiredRelationshipResult = "LOVER",
             requiredEvents = { "biyi_lover_no_scale" } } }),
 

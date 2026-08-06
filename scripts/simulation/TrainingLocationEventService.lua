@@ -22,8 +22,8 @@ function TrainingLocationEventService.GetTrainingLocationEvent(locationId, state
     local focusedEvent = NpcEventService.SelectReservedInterestLocationEvent(state, locationId)
     if focusedEvent then return focusedEvent end
 
-    local mainStory = NpcEventService.SelectLocationVisitMainStory(state, locationId)
-    if mainStory then return mainStory end
+    local featuredEvent = NpcEventService.SelectLocationVisitFeatured(state, locationId)
+    if featuredEvent then return featuredEvent end
 
     local event = NpcEventService.SelectLocationVisitPersonal(state, locationId)
     if event then return event end

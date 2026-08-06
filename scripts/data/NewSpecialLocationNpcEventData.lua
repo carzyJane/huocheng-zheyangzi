@@ -29,7 +29,6 @@ local function Event(id, title, body, npcId, locationId, choices, options)
         relationshipNode = options.relationshipNode,
         relationshipNodeText = options.relationshipNodeText,
         ignoreLocationAvailability = options.ignoreLocationAvailability,
-        deferForLocationMainStory = options.deferForLocationMainStory,
         choices = choices,
         conditions = options.conditions or { introCompleted = true },
     }
@@ -58,7 +57,7 @@ Add(Event("qiaomian_intro_brain_flash", "《脑内首攀》", [[乔眠躺在保�
         { type = "ADD_NPC_FLAG", npcId = QIAO, key = "route_preview_unlocked", value = true },
     }),
 }, { type = "INTRO", eventType = "FIRST_MEET", priority = 190,
-    deferForLocationMainStory = true, conditions = {
+    conditions = {
         introCompleted = false, requiredUnintroducedNpcIds = { QIAO },
         requiredLocationHandledVisits = { locationId = CLIMB, count = 1 },
     } }))
@@ -152,7 +151,7 @@ Add(Event("daiquan_intro_third_racket", "《第三支拍》", [[戴全打丢一�
     Choice("dai_intro_skill", "提醒他可能不是球拍的问题", "他开始检查你的判断参数。", DAI, 2),
     Choice("dai_intro_bag", "夸他的球包很大", "戴全：“这是最低配置。”", DAI, 4),
 }, { type = "INTRO", eventType = "FIRST_MEET", priority = 190,
-    deferForLocationMainStory = true, conditions = {
+    conditions = {
         introCompleted = false, requiredUnintroducedNpcIds = { DAI },
         requiredLocationHandledVisits = { locationId = TENNIS, count = 1 },
     } }))
@@ -258,7 +257,7 @@ Add(Event("zhenziran_intro_close_computer", "《关闭码表》", [[甄自然按
         { type = "ADD_NPC_FLAG", npcId = ZHEN, key = "no_data_mode_unlocked", value = true },
     }),
 }, { type = "INTRO", eventType = "FIRST_MEET", priority = 190,
-    deferForLocationMainStory = true, conditions = {
+    conditions = {
         introCompleted = false, requiredUnintroducedNpcIds = { ZHEN },
         requiredLocationHandledVisits = { locationId = CYCLE, count = 1 },
     } }))

@@ -23,6 +23,10 @@ local IsCompleted = nil
 local IsPending = nil
 local StoryCandidates = nil
 
+-- Boundary: LOCATION_VISIT is reserved for random venue content and optional
+-- venue-limited NPC events. Core NPC progression and relationship nodes belong
+-- to the monthly major-event indexes above, even when their scene mentions a venue.
+
 local function AddIndexed(index, key, event)
     index[key] = index[key] or {}
     table.insert(index[key], event)
@@ -572,7 +576,7 @@ local function SelectIntroductionEvent(state, locationId)
     return available[1]
 end
 
-local function SelectLocationVisitFromIndex(state, locationId, index, predicate, preferStoryStage)
+local function SelectLocationVisitFromIndex(state, locationId, index, predicate)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
     local candidates = {}
     for _, event in ipairs(index[locationId] or {}) do
@@ -589,13 +593,6 @@ local function SelectLocationVisitFromIndex(state, locationId, index, predicate,
         end
     end
     table.sort(candidates, function(a, b)
-        if preferStoryStage then
-            local aLocationStage = a.locationStoryStage or math.huge
-            local bLocationStage = b.locationStoryStage or math.huge
-            if aLocationStage ~= bLocationStage then
-                return aLocationStage < bLocationStage
-            end
-        end
         local aPriority = math.floor(((a.priority or 0) * 20 + 24)
             * NpcInterestService.EventWeightMultiplier(state, a) + 0.5)
             + StableSelectionJitter(a.id, now, locationId)
@@ -611,11 +608,10 @@ local function SelectLocationVisitFromIndex(state, locationId, index, predicate,
     return candidates[1]
 end
 
-function NpcEventService.SelectLocationVisitMainStory(state, locationId)
+function NpcEventService.SelectLocationVisitFeatured(state, locationId)
     return SelectLocationVisitFromIndex(
         state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
-        function(event) return event.locationMainStory == true end,
-        true
+        function(event) return event.venueFeaturedEvent == true end
     )
 end
 
@@ -625,7 +621,7 @@ function NpcEventService.SelectLocationVisitCross(state, locationId)
     return SelectLocationVisitFromIndex(
         state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
         function(event)
-            return event.type == "CROSS" and event.locationMainStory ~= true
+            return event.type == "CROSS" and event.venueFeaturedEvent ~= true
         end
     )
 end
@@ -636,9 +632,8 @@ function NpcEventService.SelectLocationVisitPersonal(state, locationId)
         function(event)
             return event.type == "STORY" and event.storyStage ~= nil
                 and event.eventType ~= "NPC_RELATIONSHIP"
-                and event.locationMainStory ~= true
-        end,
-        true
+                and event.venueFeaturedEvent ~= true
+        end
     )
 end
 
@@ -664,7 +659,7 @@ function NpcEventService.SelectLocationVisitOneTime(state, locationId)
     return SelectLocationVisitFromIndex(
         state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
         function(event)
-            return event.type ~= "CROSS" and event.locationMainStory ~= true
+            return event.type ~= "CROSS" and event.venueFeaturedEvent ~= true
         end
     )
 end
@@ -696,8 +691,7 @@ local function FocusedLocationEvent(state, locationId, npcId)
     end
     return SelectLocationVisitFromIndex(
         state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
-        function(event) return IsFocused(event) and event.locationMainStory == true end,
-        true
+        function(event) return IsFocused(event) and event.venueFeaturedEvent == true end
     ), 4
 end
 
@@ -713,7 +707,7 @@ function NpcEventService.ReserveFocusedLocationEvent(state)
                     state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
                     function(item)
                         return EventContainsNpc(item, npcId)
-                            and item.type == "CROSS" and item.locationMainStory ~= true
+                            and item.type == "CROSS" and item.venueFeaturedEvent ~= true
                     end
                 )
                 rank = 3
@@ -723,7 +717,7 @@ function NpcEventService.ReserveFocusedLocationEvent(state)
                     state, locationId, LOCATION_VISIT_STORY_BY_LOCATION,
                     function(item)
                         return EventContainsNpc(item, npcId)
-                            and item.type ~= "CROSS" and item.locationMainStory ~= true
+                            and item.type ~= "CROSS" and item.venueFeaturedEvent ~= true
                     end
                 )
                 rank = 2
@@ -1090,19 +1084,6 @@ function NpcEventService.ResolveEvent(state, event, choice)
         schedule.eligibleMonths = 0
         schedule.lastEligibilityMonth = nil
         schedule.lastRoll = nil
-    end
-    if not deferCompletion and event.locationStoryKey and event.locationStoryStage then
-        state.trainingLocationProgress = state.trainingLocationProgress or {}
-        state.trainingLocationProgress.locationStoryStages =
-            state.trainingLocationProgress.locationStoryStages or {}
-        local stages = state.trainingLocationProgress.locationStoryStages
-        stages[event.locationStoryKey] = math.max(
-            stages[event.locationStoryKey] or 0,
-            event.locationStoryStage
-        )
-        if event.locationStoryKey == "biyi_cycling" then
-            state.trainingLocationProgress.biyiCyclingStage = stages[event.locationStoryKey]
-        end
     end
     TrainingLocationService.CheckConditions(state)
     NpcEventService.QueueDueEvents(state)

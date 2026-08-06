@@ -34,7 +34,6 @@ local function Event(id, title, body, npcId, locationId, choices, options)
         eventType = options.eventType or "NPC_STORY",
         priority = options.priority or 74,
         storyStage = options.storyStage,
-        deferForLocationMainStory = options.deferForLocationMainStory,
         ignoreLocationAvailability = options.ignoreLocationAvailability,
         repeatable = options.repeatable,
         cooldownMonths = options.cooldownMonths,
@@ -51,7 +50,6 @@ local function Intro(id, title, body, npcId, locationId, choices)
         type = "INTRO",
         eventType = "FIRST_MEET",
         priority = 185,
-        deferForLocationMainStory = true,
         conditions = {
             introCompleted = false,
             requiredUnintroducedNpcIds = { npcId },

@@ -443,15 +443,18 @@ function StateConsistency.Run()
         climbingStoryState, "bi_yi", "biyi_unlock_climbing", 6
     )
     TrainingLocationService.Unlock(climbingStoryState, "climbing_gym", "test")
-    local climbingStory = TrainingLocationEventService.GetTrainingLocationEvent(
+    local climbingVenueEvent = TrainingLocationEventService.GetTrainingLocationEvent(
         "climbing_gym", climbingStoryState
     )
-    assert(climbingStory and climbingStory.id == "biyi_climbing_timeout"
-        and climbingStory.trigger == "LOCATION_VISIT",
-        "an unfinished climbing storyline must take priority over the normal venue event")
+    assert(climbingVenueEvent and climbingVenueEvent.id ~= "biyi_climbing_timeout",
+        "Bi Yi's core climbing story must not be consumed by a venue visit")
+    local climbingMonthlyStory = NpcEventService.SelectStoryEvent(climbingStoryState, "gym")
+    assert(climbingMonthlyStory and climbingMonthlyStory.id == "biyi_climbing_timeout"
+        and climbingMonthlyStory.trigger ~= "LOCATION_VISIT",
+        "Bi Yi's core climbing story must return to the monthly NPC scheduler")
 
     local cyclingStoryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    cyclingStoryState.time = { absoluteMonth = 16, year = 2, month = 4 }
+    cyclingStoryState.time = { absoluteMonth = 18, year = 2, month = 6 }
     local cyclingBiYi = NpcRelationshipService.CompleteIntroduction(
         cyclingStoryState, "bi_yi"
     )
@@ -468,36 +471,28 @@ function StateConsistency.Run()
     )
     cyclingKun.currentLocationIds = { "gym", "commercial_gym" }
     TrainingLocationService.Unlock(cyclingStoryState, "cycling_route", "test")
-    local cyclingStory = TrainingLocationEventService.GetTrainingLocationEvent(
+    local cyclingVenueStory = TrainingLocationEventService.GetTrainingLocationEvent(
         "cycling_route", cyclingStoryState
     )
-    assert(cyclingStory and cyclingStory.id == "biyi_zero_kilometer"
-        and cyclingStory.trigger == "LOCATION_VISIT"
-        and cyclingStory.locationId == "cycling_route",
-        "the first cycling CROSS event must ignore venue assignment without blocking on fake absence")
-    NpcEventService.ResolveEvent(cyclingStoryState, cyclingStory, cyclingStory.choices[1])
-    assert(cyclingStoryState.trainingLocationProgress.biyiCyclingStage == 0,
-        "cycling CROSS events must never advance Bi Yi's dedicated main-story stage")
-    local cyclingMain = TrainingLocationEventService.GetTrainingLocationEvent(
-        "cycling_route", cyclingStoryState
-    )
-    assert(cyclingMain and cyclingMain.id == "biyi_unmapped_road"
-        and cyclingMain.locationMainStory == true,
-        "an eligible Bi Yi cycling main event must be injected ahead of ordinary venue content")
-    NpcEventService.ResolveEvent(cyclingStoryState, cyclingMain, cyclingMain.choices[1])
-    assert(cyclingStoryState.trainingLocationProgress.biyiCyclingStage == 1,
-        "Bi Yi's cycling stage must advance only after the player resolves a main-story choice")
+    assert(cyclingVenueStory and cyclingVenueStory.id == "biyi_zero_kilometer"
+        and cyclingVenueStory.trigger == "LOCATION_VISIT"
+        and cyclingVenueStory.locationId == "cycling_route",
+        "Bi Yi's optional zero-kilometer crossover must remain venue-limited")
+    local cyclingMonthlyStory = NpcEventService.SelectStoryEvent(cyclingStoryState, "gym")
+    assert(cyclingMonthlyStory and cyclingMonthlyStory.id == "biyi_unmapped_road"
+        and cyclingMonthlyStory.trigger ~= "LOCATION_VISIT"
+        and cyclingMonthlyStory.conditions.requiredEvents[1] == "biyi_unlock_cycling",
+        "Bi Yi's core ending must progress monthly without consuming a cycling event")
 
     local oldCyclingSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local oldCyclingBiYi = NpcRelationshipService.CompleteIntroduction(oldCyclingSave, "bi_yi")
     oldCyclingBiYi.completedEvents.biyi_plan_no_watermelon = true
     oldCyclingSave.npcCompletedEvents.biyi_plan_no_watermelon = true
     oldCyclingSave.trainingLocationStateVersion = 1
-    oldCyclingSave.trainingLocationProgress.biyiCyclingStage = nil
-    oldCyclingSave.trainingLocationProgress.locationStoryStages = nil
     TrainingLocationService.Ensure(oldCyclingSave)
-    assert(oldCyclingSave.trainingLocationProgress.biyiCyclingStage == 0,
-        "old saves that only saw the watermelon event must not skip Bi Yi's cycling main route")
+    assert(oldCyclingBiYi.completedEvents.biyi_unmapped_road ~= true
+        and oldCyclingBiYi.completedEvents.biyi_relationship_route ~= true,
+        "old venue-event saves must not fabricate Bi Yi core-story completion")
 
     local rehabState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     rehabState.activeAnomalies.waist = {
@@ -1739,17 +1734,18 @@ function StateConsistency.Run()
     assert(climbingUnlockFound and cyclingUnlockFound,
         "Bi Yi's story must unlock both the climbing gym and cycling route")
     assert(leviEvents.biyi_unlock_climbing.locationIds[1] == "gym"
-        and leviEvents.biyi_unlock_cycling.locationIds[1] == "climbing_gym",
-        "Bi Yi's location-unlock events must be scheduled from places already available")
+        and leviEvents.biyi_unlock_cycling.locationIds[1] == "gym"
+        and leviEvents.biyi_unlock_cycling.trigger ~= "LOCATION_VISIT",
+        "Bi Yi's location unlocks must be delivered by the monthly NPC scheduler")
     assert(leviEvents.biyi_casual_tutorial.body:find("需求评审", 1, true)
         and leviEvents.biyi_unlock_climbing.body:find("粗得暂时有一点用", 1, true)
         and leviEvents.biyi_losing_wanted_body.body:find("不能带我上墙了", 1, true)
         and leviEvents.biyi_unlock_cycling.body:find("粗。但是能骑", 1, true)
         and leviEvents.biyi_unmapped_road.body:find("也穿习惯了", 1, true),
         "Bi Yi's body-image thread must progress without replacing her existing story arc")
-    assert(leviEvents.biyi_unmapped_road.conditions.requiredEvents[1] == "biyi_zero_kilometer"
+    assert(leviEvents.biyi_unmapped_road.conditions.requiredEvents[1] == "biyi_unlock_cycling"
         and leviEvents.biyi_life_no_deploy.occupiesMajorSlot == false,
-        "Lu Si's optional crossover must not block Bi Yi's main ending")
+        "optional cycling events must not block Bi Yi's main ending")
     local biYiRoute = leviEvents.biyi_relationship_route
     assert(biYiRoute and biYiRoute.relationshipNode == true
         and biYiRoute.choices[1].relationshipRoute == "friend"
@@ -1772,8 +1768,8 @@ function StateConsistency.Run()
     assert(leviEvents.biyi_lover_not_smaller.conditions.requiredRelationshipResult == "LOVER"
         and leviEvents.biyi_lover_no_scale.conditions.requiredEvents[1]
             == "biyi_lover_not_smaller"
-        and leviEvents.biyi_lover_side_by_side.trigger == "LOCATION_VISIT",
-        "Bi Yi's lover route must end with the cycling-specific parallel effect")
+        and leviEvents.biyi_lover_side_by_side.trigger ~= "LOCATION_VISIT",
+        "Bi Yi's lover route must end monthly while preserving the cycling-specific effect")
     local parallelState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     local parallelBiYi = NpcRelationshipService.CompleteIntroduction(parallelState, "bi_yi")
     parallelBiYi.revealedFlags.parallel_cycling = true
@@ -2736,8 +2732,49 @@ function StateConsistency.Run()
     assert(tangRoute and tangRoute.relationshipNode == true
         and tangRoute.choices[1].relationshipRoute == "mutual"
         and tangRoute.choices[2].relationshipRoute == "friend"
-        and tangRoute.choices[3].relationshipRoute == "lover",
-        "Tang Bo's final relationship choice must directly expose all three routes")
+        and tangRoute.choices[3].relationshipRoute == "lover"
+        and tangRoute.earliestMonth == 1 and tangRoute.preferredMonth == 1,
+        "Tang Bo's relationship choice must expose all routes without a global month-23 gate")
+    assert(leviEvents.tang_today_trained.earliestMonth == 1
+        and leviEvents.tang_friend_old_photo.earliestMonth == 1
+        and leviEvents.tang_lover_ending.earliestMonth == 1,
+        "Tang Bo's whole authored route must be paced by prerequisites, not save age")
+    local coreVenueLeaks = {
+        "lusi_dont_mention_work", "lusi_useless_thing", "lusi_not_whole_evening",
+        "lusi_body_belongs", "lusi_relationship_route", "lusi_lover_cute",
+        "lusi_lover_ending", "lusi_friend_ending",
+        "biyi_climbing_timeout", "biyi_route_not_decree",
+        "biyi_spreadsheet_cannot_heal", "biyi_unlock_cycling",
+        "biyi_unmapped_road", "biyi_relationship_route",
+        "biyi_friend_no_leg_comments", "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side",
+    }
+    for _, eventId in ipairs(coreVenueLeaks) do
+        local event = leviEvents[eventId]
+        assert(event and event.trigger ~= "LOCATION_VISIT"
+            and event.venueFeaturedEvent ~= true
+            and event.locationIds[1] == "gym",
+            "core NPC story must stay out of venue scheduling: " .. eventId)
+    end
+    assert(leviEvents.biyi_plan_no_watermelon.trigger == "LOCATION_VISIT"
+        and leviEvents.biyi_plan_no_watermelon.repeatable == true
+        and leviEvents.biyi_zero_kilometer.trigger == "LOCATION_VISIT"
+        and leviEvents.biyi_zero_kilometer.type == "CROSS",
+        "venues may retain repeatable or optional venue-limited NPC events")
+
+    local femaleRouteState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    femaleRouteState.time = { absoluteMonth = 120, year = 10, month = 12 }
+    local femaleBiYi = NpcRelationshipService.CompleteIntroduction(femaleRouteState, "bi_yi")
+    femaleBiYi.trust = 65
+    femaleBiYi.introducedMonth = 100
+    NpcRelationshipService.MarkEventCompleted(
+        femaleRouteState, "bi_yi", "biyi_unmapped_road", 17
+    )
+    assert(not TrainingLocationService.IsUnlocked(femaleRouteState, "cycling_route"),
+        "the route regression must begin with cycling still locked")
+    local selectedFemaleRoute = NpcEventService.SelectStoryEvent(femaleRouteState, "gym")
+    assert(selectedFemaleRoute and selectedFemaleRoute.id == "biyi_relationship_route",
+        "a female NPC's friend/lover choice must be reachable without a venue visit")
     for _, event in ipairs(NpcEventData.Events) do
         for _, choice in ipairs(event.choices or {}) do
             for _, effect in ipairs(choice.effects or {}) do
@@ -3276,24 +3313,24 @@ function StateConsistency.Run()
     assert(jingTaiSystemEventCount == 10 and jingTaiCrossEventCount == 9,
         "Jing Tai must expose the opening foreshadow, staged content, and nine cross events")
     local requiredSpecialLocationContent = {
-        swimming_pool = { main = 1, cross = 2, repeatable = 1 },
-        crossfit_box = { main = 1, cross = 2, repeatable = 1 },
-        hyrox_point = { main = 1, cross = 2, repeatable = 1 },
-        rehab_room = { main = 0, cross = 4, repeatable = 1 },
-        hiking_route = { main = 1, cross = 3, repeatable = 1 },
+        swimming_pool = { featured = 1, cross = 2, repeatable = 1 },
+        crossfit_box = { featured = 1, cross = 2, repeatable = 1 },
+        hyrox_point = { featured = 1, cross = 2, repeatable = 1 },
+        rehab_room = { featured = 0, cross = 4, repeatable = 1 },
+        hiking_route = { featured = 1, cross = 3, repeatable = 1 },
     }
     for locationId, expected in pairs(requiredSpecialLocationContent) do
-        local actual = { main = 0, cross = 0, repeatable = 0 }
+        local actual = { featured = 0, cross = 0, repeatable = 0 }
         for _, event in ipairs(NpcEventData.Events) do
             if event.trigger == "LOCATION_VISIT" and event.locationId == locationId then
-                if event.locationMainStory then actual.main = actual.main + 1 end
+                if event.venueFeaturedEvent then actual.featured = actual.featured + 1 end
                 if event.type == "CROSS" then actual.cross = actual.cross + 1 end
                 if event.repeatable then actual.repeatable = actual.repeatable + 1 end
             end
         end
-        assert(actual.main >= expected.main and actual.cross >= expected.cross
+        assert(actual.featured >= expected.featured and actual.cross >= expected.cross
             and actual.repeatable >= expected.repeatable,
-            "every completed special location must contain its real main, CROSS, and repeat pools: "
+            "every special location must contain featured NPC, CROSS, and repeat pools: "
                 .. locationId)
     end
 
