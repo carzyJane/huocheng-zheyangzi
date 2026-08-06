@@ -306,7 +306,10 @@ local function BuildNewGameModal(options, callbacks)
         title = "开始另一段生活？",
         size = "sm",
         isOpen = false,
-        closeOnOverlay = true,
+        -- On some mobile aspect ratios the Modal footer's visual position and
+        -- hit-test subtree diverge. A tap on the action button can otherwise be
+        -- treated as an overlay tap and only dismiss the dialog.
+        closeOnOverlay = false,
         closeOnEscape = true,
         showCloseButton = true,
         borderRadius = 0,
@@ -361,10 +364,13 @@ local function BuildNewGameModal(options, callbacks)
             end
         end,
     }
-    modal:SetFooter(UI.Panel {
+    -- Keep destructive actions in the normal content subtree. Modal's special
+    -- footer hit-test path is unreliable on some high-DPI mobile layouts.
+    modal:AddContent(UI.Panel {
         width = "100%",
         flexDirection = "row",
         justifyContent = "flex-end",
+        paddingTop = 8,
         gap = 8,
         children = {
             UI.Button {

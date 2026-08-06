@@ -44,6 +44,10 @@ local DEBUG_ANNUAL_RANGE = { 2, 2 }
 ---@type table|nil
 local state_ = nil
 local pendingNewGame_ = nil
+---@type integer|nil
+local pendingNewGameSetupSlot_ = nil
+---@type integer|nil
+local newGameTargetSlot_ = nil
 local mainViewProbeStartedAt_ = nil
 local debugSnapshot_ = nil
 local mainAssetsReady_ = false
@@ -770,6 +774,13 @@ Render = function()
                     print("[App] new game rejected: invalid save slot " .. tostring(requestedSlot))
                     return false
                 end
+                if not SaveSystem.Reset(requestedSlot) then
+                    print(string.format(
+                        "[App] new game rejected: failed to clear slot %02d",
+                        SaveSystem.GetActiveSlot()
+                    ))
+                    return false
+                end
                 -- A new setup transaction must not inherit an entry latch or pending
                 -- request from the life that was showing before returning to title.
                 pendingNewGame_ = nil
@@ -777,11 +788,14 @@ Render = function()
                 entryRequestConsumed_ = false
                 showStartPage_ = false
                 state_ = nil
-                Render()
+                newGameTargetSlot_ = SaveSystem.GetActiveSlot()
                 print(string.format(
-                    "[App] new game setup opened for slot %02d",
+                    "[App] slot %02d cleared; new game setup queued",
                     SaveSystem.GetActiveSlot()
                 ))
+                -- Replace the root on the next update, after the current mobile
+                -- touch/click dispatch has finished using the pressed widget.
+                pendingNewGameSetupSlot_ = SaveSystem.GetActiveSlot()
                 return true
             end,
             onContinueGame = hasSave and function()
@@ -840,6 +854,8 @@ Render = function()
         Save()
         BackgroundMusic.Stop()
         pendingNewGame_ = nil
+        pendingNewGameSetupSlot_ = nil
+        newGameTargetSlot_ = nil
         entryLoading_ = nil
         entryRequestConsumed_ = false
         pendingInitialRender_ = false
@@ -922,9 +938,10 @@ Render = function()
             end
             print(string.format(
                 "[App] creating new game data for slot %02d",
-                SaveSystem.GetActiveSlot()
+                newGameTargetSlot_ or SaveSystem.GetActiveSlot()
             ))
             pendingNewGame_ = {
+                saveSlot = newGameTargetSlot_ or SaveSystem.GetActiveSlot(),
                 initialWish = initialWish,
                 commitment = commitment,
                 annualRange = annualRange,
@@ -1602,6 +1619,8 @@ Render = function()
                 state_ = nil
                 debugSnapshot_ = nil
                 pendingNewGame_ = nil
+                pendingNewGameSetupSlot_ = nil
+                newGameTargetSlot_ = nil
                 entryLoading_ = nil
                 entryRequestConsumed_ = false
                 pendingInitialRender_ = false
@@ -1692,6 +1711,8 @@ end
 
 local function ResetEntryRuntime()
     pendingNewGame_ = nil
+    pendingNewGameSetupSlot_ = nil
+    newGameTargetSlot_ = nil
     entryLoading_ = nil
     entryRequestConsumed_ = false
     pendingInitialRender_ = false
@@ -1763,6 +1784,16 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    if pendingNewGameSetupSlot_ then
+        local requestedSlot = pendingNewGameSetupSlot_
+        pendingNewGameSetupSlot_ = nil
+        print(string.format("[App] opening new game setup for slot %02d", requestedSlot))
+        local ok, failure = StateTransaction.Try(Render)
+        if not ok then
+            ShowRecoveryPage("新档案页面没有完成显示，请返回标题后重试。", failure)
+        end
+        return
+    end
     local currentRoot = UI.GetRoot()
     if currentRoot and currentRoot._resultCoachLayoutPending
         and currentRoot.PrepareResultCoachLayout then
@@ -1863,6 +1894,10 @@ function App.Update()
             local request = pendingNewGame_
             pendingNewGame_ = nil
             local startedAt = NowMs()
+            if not SaveSystem.SetActiveSlot(request.saveSlot) then
+                ShowRecoveryPage("目标存档槽位无效，请返回标题后重试。", "invalid new-game slot")
+                return
+            end
             state_ = GameState.CreateNew(
                 request.initialWish,
                 request.commitment,
@@ -1870,7 +1905,15 @@ function App.Update()
                 request.registration
             )
             PrepareMonth()
-            Save()
+            if not SaveSystem.Save(state_, request.saveSlot) then
+                ShowRecoveryPage("新存档写入失败，请返回标题后重试。", "new-game save failed")
+                return
+            end
+            newGameTargetSlot_ = nil
+            print(string.format(
+                "[App] new game committed to slot %02d",
+                request.saveSlot
+            ))
             print(string.format(
                 "[Performance] new game data ready %.1fms",
                 NowMs() - startedAt
@@ -1997,6 +2040,8 @@ function App.Stop()
     end
     state_ = nil
     pendingNewGame_ = nil
+    pendingNewGameSetupSlot_ = nil
+    newGameTargetSlot_ = nil
     entryLoading_ = nil
     fadeMainOnNextRender_ = false
     debugSnapshot_ = nil

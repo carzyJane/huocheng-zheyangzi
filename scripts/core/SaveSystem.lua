@@ -146,14 +146,20 @@ end
 function SaveSystem.Reset(slotId)
     local normalized = NormalizeSlot(slotId)
     if not normalized then return false end
-    local file = File(SlotFile(normalized), FILE_WRITE)
-    if not file:IsOpen() then
-        print("[SaveSystem] cannot reset save slot")
+    local path = SlotFile(normalized)
+    if fileSystem:FileExists(path) and not fileSystem:Delete(path) then
+        print(string.format("[SaveSystem] cannot delete slot %02d", normalized))
         return false
     end
-    file:WriteString(cjson.encode({ saveVersion = SAVE_VERSION }))
-    file:Close()
-    print(string.format("[SaveSystem] slot %02d reset", normalized))
+    -- Slot 01 may have originated from the legacy single-save file. Remove the
+    -- migrated source as well, otherwise EnsureLegacyMigrated would recreate
+    -- the just-deleted slot on the next title render.
+    if normalized == 1 and fileSystem:FileExists(LEGACY_SAVE_FILE)
+        and not fileSystem:Delete(LEGACY_SAVE_FILE) then
+        print("[SaveSystem] cannot delete legacy save while clearing slot 01")
+        return false
+    end
+    print(string.format("[SaveSystem] slot %02d deleted", normalized))
     return true
 end
 
