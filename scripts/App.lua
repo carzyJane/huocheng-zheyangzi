@@ -844,11 +844,17 @@ Render = function()
         return pending
     end
 
-    RestorePersistentFirstMonthNotice()
-    local guideStateChanged = DetectFirstUnlockGuides()
-    local activeResultGuide = state_.uiState and state_.uiState.resultCoachGuide or nil
-    if TutorialUnlockService.PrepareAruoDrugGuideStep(state_, activeResultGuide) then
-        guideStateChanged = true
+    -- A cleared/new slot intentionally has no state until SetupView submits the
+    -- profile and annual plan. Progress restoration belongs only to initialized
+    -- saves; touching state_.uiState here previously crashed every new-game entry.
+    local guideStateChanged = false
+    if state_ and state_.initialized then
+        RestorePersistentFirstMonthNotice()
+        guideStateChanged = DetectFirstUnlockGuides()
+        local activeResultGuide = state_.uiState and state_.uiState.resultCoachGuide or nil
+        if TutorialUnlockService.PrepareAruoDrugGuideStep(state_, activeResultGuide) then
+            guideStateChanged = true
+        end
     end
     local function ReturnToTitle(openLoadSave)
         Save()
