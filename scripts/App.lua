@@ -516,6 +516,7 @@ local function StartNextResultCoachGuide()
     uiState.resultCoachGuide.status = "active"
     uiState.resultCoachGuide.step = 1
     uiState.resultCoachQueue = queue
+    TutorialUnlockService.PrepareAruoDrugGuideStep(state_, uiState.resultCoachGuide)
 end
 
 local function QueueResultCoachGuide(kind, targetId)
@@ -814,6 +815,10 @@ Render = function()
 
     RestorePersistentFirstMonthNotice()
     local guideStateChanged = DetectFirstUnlockGuides()
+    local activeResultGuide = state_.uiState and state_.uiState.resultCoachGuide or nil
+    if TutorialUnlockService.PrepareAruoDrugGuideStep(state_, activeResultGuide) then
+        guideStateChanged = true
+    end
     local function ReturnToTitle(openLoadSave)
         Save()
         BackgroundMusic.Stop()
@@ -978,6 +983,9 @@ Render = function()
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
             end
+            TutorialUnlockService.PrepareAruoDrugGuideStep(
+                state_, uiState.resultCoachGuide
+            )
             Save()
             Render()
         end,
@@ -1726,7 +1734,18 @@ function App.Update()
     if currentRoot and currentRoot._resultCoachLayoutPending
         and currentRoot.PrepareResultCoachLayout then
         local stage = currentRoot._resultCoachLayoutStage or "show"
-        if stage == "scroll" then
+        if stage == "wait_page" then
+            if not currentRoot._resultCoachReadyAt then
+                -- Let the newly rendered location page complete at least one
+                -- ScrollView update before using its content height to clamp
+                -- the tutorial's programmatic scroll.
+                currentRoot._resultCoachReadyAt = updateAt + 220
+            elseif updateAt >= currentRoot._resultCoachReadyAt then
+                UI.Layout()
+                currentRoot._resultCoachLayoutStage = "scroll"
+                currentRoot._resultCoachReadyAt = nil
+            end
+        elseif stage == "scroll" then
             UI.Layout()
             local found = currentRoot:PrepareResultCoachLayout()
             currentRoot._resultCoachTargetAttempts =

@@ -1550,6 +1550,27 @@ function StateConsistency.Run()
             == "high_purity_mystery_drug"
         and TutorialUnlockService.ClaimAruoDrugGuide(legacyAruoGuideState) == nil,
         "legacy saves with the drug unlocked must receive the missing tutorial once")
+    legacyAruoGuideState.currentPage = "PROFILE"
+    assert(TutorialUnlockService.PrepareAruoDrugGuideStep(
+            legacyAruoGuideState, { kind = "ARUO_DRUG", step = 1 }
+        ) and legacyAruoGuideState.currentPage == "MONTH",
+        "the first mystery-drug guide step must open the current-month page")
+    legacyAruoGuideState.uiState.locationPage.specialLocationsExpanded = true
+    assert(TutorialUnlockService.PrepareAruoDrugGuideStep(
+            legacyAruoGuideState, { kind = "ARUO_DRUG", step = 3 }
+        ) and legacyAruoGuideState.currentPage == "LOCATIONS"
+        and legacyAruoGuideState.uiState.locationPage.specialLocationsExpanded == false,
+        "spending-entry guide steps must collapse special locations before measuring")
+    legacyAruoGuideState.uiState.locationPage.specialLocationsExpanded = true
+    assert(TutorialUnlockService.PrepareAruoDrugGuideStep(
+            legacyAruoGuideState, { kind = "ARUO_DRUG", step = 4 }
+        ) and legacyAruoGuideState.uiState.locationPage.specialLocationsExpanded == false,
+        "both spending-entry guide steps must keep special locations collapsed")
+    assert(TutorialUnlockService.PrepareAruoDrugGuideStep(
+            legacyAruoGuideState, { kind = "ARUO_DRUG", step = 5 }
+        ) and legacyAruoGuideState.currentPage == "PROFILE"
+        and legacyAruoGuideState.profileTabId == "RECORDS",
+        "the final mystery-drug guide step must open profile records")
     aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
     local firstDrugLedger = { year = 2, month = 8, facts = {}, statChanges = {}, stateHistory = {} }
     firstDrugLedger.month = 9

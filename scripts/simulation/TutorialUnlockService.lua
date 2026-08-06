@@ -20,4 +20,39 @@ function TutorialUnlockService.ClaimAruoDrugGuide(state)
     return TutorialUnlockService.AruoDrugItemId
 end
 
+-- Keeps every step on the page it is explaining. In particular, location-page
+-- targets must be measured with the large special-location grid collapsed;
+-- otherwise its changing height makes the spending-entry coach mark drift.
+function TutorialUnlockService.PrepareAruoDrugGuideStep(state, guide)
+    if not state or not guide or guide.kind ~= "ARUO_DRUG" then return false end
+
+    local changed = false
+    local step = math.max(1, math.min(tonumber(guide.step) or 1, 5))
+    local function SetField(container, key, value)
+        if container[key] == value then return end
+        container[key] = value
+        changed = true
+    end
+
+    if step <= 2 then
+        SetField(state, "currentPage", "MONTH")
+    elseif step <= 4 then
+        SetField(state, "currentPage", "LOCATIONS")
+        state.uiState = state.uiState or {}
+        state.uiState.locationPage = state.uiState.locationPage or {}
+        SetField(state.uiState.locationPage, "specialLocationsExpanded", false)
+    else
+        SetField(state, "currentPage", "PROFILE")
+        SetField(state, "profileTabId", "RECORDS")
+        SetField(state, "profileNpcId", nil)
+    end
+    if changed then
+        print(string.format(
+            "[Tutorial] mystery-drug step %d prepared on %s",
+            step, tostring(state.currentPage)
+        ))
+    end
+    return changed
+end
+
 return TutorialUnlockService

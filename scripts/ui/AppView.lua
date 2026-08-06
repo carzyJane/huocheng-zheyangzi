@@ -2833,9 +2833,12 @@ function AppView.Build(state, callbacks)
         end
     end
     if resultCoachOverlay then
+        local needsLocationPageSettle = resultCoachGuide.kind == "ARUO_DRUG"
+            and (resultCoachGuide.step == 3 or resultCoachGuide.step == 4)
         appRoot._resultCoachLayoutPending = true
         appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step > 1
-        appRoot._resultCoachLayoutStage = resultCoachGuide.step > 1 and "scroll" or "show"
+        appRoot._resultCoachLayoutStage = needsLocationPageSettle and "wait_page"
+            or (resultCoachGuide.step > 1 and "scroll" or "show")
         appRoot._resultCoachTargetAttempts = 0
         appRoot._resultCoachReadyAt = nil
         function appRoot:PrepareResultCoachLayout()
@@ -2861,12 +2864,25 @@ function AppView.Build(state, callbacks)
             end
             local target = self:FindById(targetId)
             if not target then return false end
+            -- SetScroll clamps against cached contentHeight_. Refresh it only
+            -- after the deferred page-layout wait, otherwise a freshly
+            -- collapsed special-location section can leave a stale clamp.
+            if mainScrollView.UpdateContentSize then
+                mainScrollView:UpdateContentSize()
+            end
             local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()
             local targetRect = target:GetAbsoluteLayoutForHitTest()
             local _, scrollY = mainScrollView:GetScroll()
             local desiredTop = guide.kind == "LOCATION"
                 and (scrollRect.y + 188) or (scrollRect.y + 18)
             mainScrollView:SetScroll(0, scrollY + targetRect.y - desiredTop)
+            local _, settledScrollY = mainScrollView:GetScroll()
+            print(string.format(
+                "[TutorialLayout] kind=%s step=%d target=%s contentH=%.1f scroll=%.1f->%.1f",
+                tostring(guide.kind), tonumber(guide.step) or 0, tostring(targetId),
+                select(2, mainScrollView:GetContentSize()) or 0,
+                scrollY or 0, settledScrollY or 0
+            ))
             return true
         end
         function appRoot:RefreshTutorialLayout()
