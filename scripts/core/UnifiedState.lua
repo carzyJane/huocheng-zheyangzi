@@ -362,6 +362,7 @@ function UnifiedState.DiagnoseAllAnomalies(state, ledger, sourceId)
         end
     end
     if changed then
+        state.bodyAnomalyDiagnosisRecorded = true
         state.diagnosisHistory = state.diagnosisHistory or {}
         local entry = {
             month = diagnosedMonth,
@@ -370,6 +371,7 @@ function UnifiedState.DiagnoseAllAnomalies(state, ledger, sourceId)
         table.insert(state.diagnosisHistory, entry)
         if ledger then
             ledger.diagnosisDecision = entry
+            ledger.bodyAnomalyDiagnosed = true
             ledger.facts = ledger.facts or {}
             ledger.facts.BODY_ANOMALY_DIAGNOSED = (ledger.facts.BODY_ANOMALY_DIAGNOSED or 0) + 1
         end

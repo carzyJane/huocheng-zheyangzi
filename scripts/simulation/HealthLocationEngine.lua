@@ -743,6 +743,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         UnifiedState.SyncLegacy(state)
     end
     TrainingLocationService.CheckConditions(state)
+    EnsureSpecialTrainingLocationEvents(state, ledger)
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
 
     MarkLocationHandled(ledger, location)

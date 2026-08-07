@@ -4,6 +4,8 @@ local TrainingLocationEventData = require("data.TrainingLocationEventData")
 
 local TrainingLocationService = {}
 
+local DIAGNOSIS_MIGRATION_VERSION = 1
+
 TrainingLocationService.LocationIds = {
     "climbing_gym",
     "tennis_court",
@@ -69,6 +71,39 @@ local function HasDiagnosedAnomaly(state, lowerBodyOnly)
         end
     end
     return false
+end
+
+local function LedgerHasDiagnosisRecord(ledger)
+    if type(ledger) ~= "table" then return false end
+    if ledger.bodyAnomalyDiagnosed == true or ledger.diagnosisDecision ~= nil then
+        return true
+    end
+    local diagnosisFact = ledger.facts and ledger.facts.BODY_ANOMALY_DIAGNOSED
+    return diagnosisFact == true or (tonumber(diagnosisFact) or 0) > 0
+end
+
+local function HasDiagnosisRecord(state)
+    if state.bodyAnomalyDiagnosisRecorded == true then return true end
+    if #(state.diagnosisHistory or {}) > 0 or HasDiagnosedAnomaly(state, false) then
+        state.bodyAnomalyDiagnosisRecorded = true
+        return true
+    end
+
+    local migrationVersion = tonumber(state.bodyAnomalyDiagnosisMigrationVersion) or 0
+    if migrationVersion >= DIAGNOSIS_MIGRATION_VERSION then return false end
+
+    local found = false
+    for _, ledger in ipairs(state.history or {}) do
+        if LedgerHasDiagnosisRecord(ledger) then
+            found = true
+            break
+        end
+    end
+    if not found then found = LedgerHasDiagnosisRecord(state.currentLedger) end
+
+    state.bodyAnomalyDiagnosisMigrationVersion = DIAGNOSIS_MIGRATION_VERSION
+    if found then state.bodyAnomalyDiagnosisRecorded = true end
+    return found
 end
 
 local function HasActiveAnomaly(state)
@@ -251,7 +286,7 @@ function TrainingLocationService.CheckConditions(state)
             state, "hyrox_point", "jing_tai_not_competing"
         ) then table.insert(changed, "hyrox_point") end
 
-    local hasDiagnosis = #(state.diagnosisHistory or {}) > 0 or HasDiagnosedAnomaly(state, false)
+    local hasDiagnosis = HasDiagnosisRecord(state)
     if hasDiagnosis and not TrainingLocationService.IsUnlocked(state, "rehab_room") then
         TrainingLocationService.MarkConditionMet(state, "rehab_room", "body_anomaly_diagnosed")
         if TrainingLocationService.Unlock(state, "rehab_room", "body_anomaly_diagnosed") then

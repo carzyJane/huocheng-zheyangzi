@@ -457,6 +457,7 @@ NpcData.Npcs = {
         defaultStateText = "她已经在垫子上完成了今天的全部训练。",
         unknownDescription = "保护垫上躺着一个指尖带着镁粉的人。她似乎已经在脑子里爬完了。",
         romanceAvailable = true, friendshipAvailable = true,
+        locationLimited = true,
         personalityTags = { "脑内首攀", "高天赋", "低启动", "长期缺觉" },
         catchphrases = { "已经在脑子里完攀了。", "所以结果还算开放。" },
         profileFields = {
@@ -492,6 +493,7 @@ NpcData.Npcs = {
         defaultStateText = "他正在更换第三支球拍，比分没有发生变化。",
         unknownDescription = "一个带着三支球拍的人正在检查线床，比赛似乎尚未开始。",
         romanceAvailable = true, friendshipAvailable = true,
+        locationLimited = true,
         personalityTags = { "装备齐全", "参数敏感", "球技普通", "拒绝裸装" },
         catchphrases = { "这支拍今天反馈不对。", "网球不能只有能打就行。" },
         profileFields = {

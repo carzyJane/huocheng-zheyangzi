@@ -101,6 +101,7 @@ function StateConsistency.Run()
             year = 1,
             month = 2,
             selectedChoiceId = "old_choice",
+            diagnosisDecision = { month = 2, sourceEventId = "hospital_diagnosis" },
             responseEvent = {
                 id = "old_event",
                 title = "旧事件",
@@ -149,6 +150,7 @@ function StateConsistency.Run()
             and persistent.history[1].context == nil
             and persistent.history[1].responseEvent.choices == nil
             and persistent.history[1].training.actualVisits == 5
+            and persistent.history[1].bodyAnomalyDiagnosed == true
             and persistent.history[2].stateHistory == nil
             and #persistent.stateHistory == HistoryArchive.GlobalSnapshotLimit,
             "persistence DTO must remove known duplicate state mirrors")
@@ -269,6 +271,8 @@ function StateConsistency.Run()
     assert(GameEntryLoadingPage.StatusLines[1] ~= "正在加载资源",
         "game-entry loading copy must stay in-world instead of using generic loading text")
     assert(NpcPresentationData.Get(nil, "chi_zhou").locationLimited == true
+        and NpcPresentationData.Get(nil, "qiao_mian").locationLimited == true
+        and NpcPresentationData.Get(nil, "dai_quan").locationLimited == true
         and NpcPresentationData.Get(nil, "levi").locationLimited == false,
         "NPC presentation must expose the location-limited marker for relationship cards")
     local standardizedUnlock = NpcUnlockResult.Normalize({
@@ -582,6 +586,23 @@ function StateConsistency.Run()
     TrainingLocationService.CheckConditions(conditionState)
     assert(TrainingLocationService.GetState(conditionState, "rehab_room").status
         == "UNLOCKED", "a diagnosed abnormal part must directly unlock rehabilitation")
+    local legacyDiagnosisState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyDiagnosisState.bodyAnomalyDiagnosisRecorded = nil
+    legacyDiagnosisState.bodyAnomalyDiagnosisMigrationVersion = nil
+    legacyDiagnosisState.diagnosisHistory = {}
+    legacyDiagnosisState.activeAnomalies = {}
+    legacyDiagnosisState.history = {
+        {
+            year = 1, month = 2,
+            diagnosisDecision = { month = 2, sourceEventId = "hospital_diagnosis" },
+        },
+    }
+    TrainingLocationService.CheckConditions(legacyDiagnosisState)
+    assert(legacyDiagnosisState.bodyAnomalyDiagnosisRecorded == true
+        and legacyDiagnosisState.bodyAnomalyDiagnosisMigrationVersion == 1
+        and TrainingLocationService.GetState(legacyDiagnosisState, "rehab_room").status
+            == "UNLOCKED",
+        "legacy diagnosis ledgers must migrate once and unlock rehabilitation")
     conditionState.playerStats.endurance = 45
     TrainingLocationService.CheckConditions(conditionState)
     assert(TrainingLocationService.GetState(conditionState, "hiking_route").status
@@ -3444,6 +3465,11 @@ function StateConsistency.Run()
     assert(HealthLocationEngine.Resolve(hospitalState, "HOSPITAL", "diagnose_anomalies"),
         "hospital diagnosis must refresh a stale monthly hospital event")
     assert(hospitalState.activeAnomalies.knee.diagnosed == true)
+    assert(hospitalState.bodyAnomalyDiagnosisRecorded == true
+        and TrainingLocationService.GetState(hospitalState, "rehab_room").status
+            == "UNLOCKED"
+        and hospitalState.currentLedger.trainingLocationEvents.rehab_room,
+        "hospital diagnosis must immediately unlock and initialize rehabilitation")
     assert(EconomySystem.Balance(hospitalState) == balanceBeforeDiagnosis - 200,
         "hospital treatment with an anomaly must cost 200")
     assert(hospitalLive.health == math.min(100, beforeDiagnosis.health + 35),
