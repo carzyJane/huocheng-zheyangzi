@@ -85,7 +85,14 @@ local function StatusTag(text, handled)
     }
 end
 
-function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
+function MonthlyHealthComponents.HeaderDescription(actionLimit)
+    if (actionLimit or 1) >= 2 then
+        return "因为失业的原因你很闲，所以可以去的地方又多了。"
+    end
+    return "生活会在所有地方继续。你只能主动处理其中一件。"
+end
+
+function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions, actionLimit)
     local remainingLabel = Label(string.format("可处理 %02d 次", remainingActions), {
         fontSize = 10,
         fontColor = Theme.accent,
@@ -137,7 +144,7 @@ function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
                     },
                 },
             },
-            Label("生活会在所有地方继续。你只能主动处理其中一件。", {
+            Label(MonthlyHealthComponents.HeaderDescription(actionLimit), {
                 fontSize = 11,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",

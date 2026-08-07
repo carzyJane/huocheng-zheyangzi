@@ -13,6 +13,7 @@ local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local TextLayout = require("ui.TextLayout")
 
 local LocationPage = {}
@@ -61,6 +62,16 @@ function LocationPage.Build(state, callbacks)
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
     local trainingContent = UI.Panel { width = "100%", gap = 9 }
+
+    local function RemainingActions()
+        return HealthLocationEngine.RemainingActions(state, ledger)
+    end
+
+    local function RefreshRemainingActionsLabel()
+        if remainingActionsLabel then
+            remainingActionsLabel:SetText(string.format("可处理 %02d 次", RemainingActions()))
+        end
+    end
 
     local function TrainingEventTitle(event, title)
         local npcId = event and (event.eventNpcId
@@ -247,14 +258,20 @@ function LocationPage.Build(state, callbacks)
             return
         end
         if location.locked then
-            ShowNotice("本月唯一一次主动处理已经有去处了。其他地方仍会继续运行。", "本月暂不可处理")
+            ShowNotice(ledger.pendingLocationEntry
+                and "先完成当前地点的处理，再去别处。"
+                or "本月可处理次数已经用完。其他地方仍会继续运行。",
+                "本月暂不可处理")
             return
         end
         local hasAvailableChoice = LocationHasAvailableChoice(location)
         if hasAvailableChoice then
             if callbacks.onCommitLocationEntry then
                 if not callbacks.onCommitLocationEntry(location.id, false) then
-                    ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+                    ShowNotice(ledger.pendingLocationEntry
+                        and "先完成当前地点的处理，再去别处。"
+                        or "本月可处理次数已经用完。",
+                        "本月暂不可处理")
                     return
                 end
                 -- The reservation is persisted before the choice is resolved. Rebuild the
@@ -262,7 +279,7 @@ function LocationPage.Build(state, callbacks)
                 -- while this pending location remains available for re-entry.
                 pageNeedsRefresh = true
             end
-            if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
+            RefreshRemainingActionsLabel()
         end
         -- Viewing an unaffordable/blocked service must never trap input or spend
         -- the monthly action. The close footer remains available in every state.
@@ -407,12 +424,15 @@ function LocationPage.Build(state, callbacks)
         end
         if callbacks.onCommitLocationEntry then
             if not callbacks.onCommitLocationEntry(location.id, true) then
-                ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+                ShowNotice(ledger.pendingLocationEntry
+                    and "先完成当前地点的处理，再去别处。"
+                    or "本月可处理次数已经用完。",
+                    "本月暂不可处理")
                 return
             end
             pageNeedsRefresh = true
         end
-        if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
+        RefreshRemainingActionsLabel()
         trainingModal:SetFooter(trainingFooter)
         trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
@@ -561,12 +581,12 @@ function LocationPage.Build(state, callbacks)
             trainingModal:SetTitle("特殊地点｜" .. location.title .. " · 已处理")
             if trainingFooter then trainingModal:SetFooter(trainingFooter) end
         end
-        local pendingHere = ledger.pendingLocationEntry
-            and ledger.pendingLocationEntry.isTrainingLocation == true
-            and ledger.pendingLocationEntry.locationId == location.id
-            and ledger.healthLocationHandledId == "TRAINING:" .. location.id
-        if (ledger.healthLocationHandledId and not pendingHere) or monthClosed then
-            trainingContent:AddChild(Label("本月已经进行过一次现场活动。", {
+        local pendingHere = HealthLocationEngine.IsPendingAction(
+            ledger, HealthLocationEngine.ActionId(location.id, true)
+        )
+        if (ledger.pendingLocationEntry and not pendingHere)
+            or (RemainingActions() <= 0 and not pendingHere) or monthClosed then
+            trainingContent:AddChild(Label("本月可处理次数已经用完。", {
                 fontSize = 13,
                 whiteSpace = "normal",
             }))
@@ -747,13 +767,10 @@ function LocationPage.Build(state, callbacks)
     local function InteractionState(location)
         local handled = location.handled == true
         local pendingHere = location.entryCommitted == true
-            and ledger.healthLocationHandledId == location.id
-        local isHealthScene = location.id == "LOAD"
-            or location.id == "RECOVERY" or location.id == "ACTIVITY"
+            and HealthLocationEngine.IsPendingAction(ledger, location.id)
         local locked = monthClosed and not handled
-        if isHealthScene and ledger.healthLocationHandledId
-            and not handled and not pendingHere then locked = true end
-        if ledger.healthLocationHandledId and not handled and not pendingHere then locked = true end
+        if ledger.pendingLocationEntry and not handled and not pendingHere then locked = true end
+        if RemainingActions() <= 0 and not handled and not pendingHere then locked = true end
         local actionText = handled and "本月已处理"
             or (pendingHere and "继续处理  →"
             or (locked and "本月未处理" or "进入处理  →"))
@@ -766,7 +783,10 @@ function LocationPage.Build(state, callbacks)
         local cardLocation = location
         local handled, locked, actionText = InteractionState(cardLocation)
         local onUnavailable = function()
-            ShowNotice("本月唯一一次主动处理已经用完。这个地点仍会在月底进行轻量结算。", "本月暂不可处理")
+            ShowNotice(ledger.pendingLocationEntry
+                and "先完成当前地点的处理，再去别处。"
+                or "本月可处理次数已经用完。这个地点仍会在月底进行轻量结算。",
+                "本月暂不可处理")
         end
         if cardLocation.id == "LOAD" or cardLocation.id == "ACTIVITY" or cardLocation.id == "RECOVERY" then
             table.insert(healthScenes, {
@@ -797,10 +817,11 @@ function LocationPage.Build(state, callbacks)
     local specialLocations = LocationPresentationData.ResolveTrainingLocations(state)
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
-    local remainingActions = (ledger.healthLocationHandledId or monthClosed) and 0 or 1
+    local remainingActions = RemainingActions()
+    local actionLimit = HealthLocationEngine.ActionLimit(state)
     local monthlyHealthHeader
     monthlyHealthHeader, remainingActionsLabel =
-        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions)
+        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions, actionLimit)
     local sectionChildren = {
         monthlyHealthHeader,
         MonthlyHealthComponents.HealthSceneSection {

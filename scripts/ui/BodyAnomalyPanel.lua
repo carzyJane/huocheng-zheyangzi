@@ -1,6 +1,7 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local BodyData = require("simulation.BodyData")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 
@@ -28,7 +29,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
         contentGap = 10,
         children = {
             Label("要不去医院看看？", { fontSize = 16 }),
-            Label("本次处理费用 200。会确认全部身体异常，随机让其中一项下降 1 级，健康 +35，并消耗本月唯一一次健康现场处理机会。", {
+            Label("本次处理费用 200。会确认全部身体异常，随机让其中一项下降 1 级，健康 +35，并消耗 1 次本月健康现场处理机会。", {
                 fontSize = 11,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
@@ -95,7 +96,8 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local ledger = state.currentLedger
     local locationActionAvailable = ledger ~= nil
         and ledger.settlement == nil
-        and ledger.healthLocationHandledId == nil
+        and ledger.pendingLocationEntry == nil
+        and HealthLocationEngine.RemainingActions(state, ledger) > 0
         and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds.HOSPITAL)
     local statusColor = summary.state == "CLEAR" and Theme.success
         or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)

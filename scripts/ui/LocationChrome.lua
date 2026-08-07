@@ -6,6 +6,7 @@ local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local GameState = require("core.GameState")
 local MainPageTutorial = require("ui.MainPageTutorial")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 
 local LocationChrome = {}
 
@@ -290,7 +291,8 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
     local ledger = state.currentLedger
     local hasPendingLocation = ledger
         and ledger.settlement == nil
-        and ledger.healthLocationHandledId == nil
+        and ledger.pendingLocationEntry == nil
+        and HealthLocationEngine.RemainingActions(state, ledger) > 0
         and ledger.healthLocationsAutoSettled ~= true
         and #(ledger.healthLocations or {}) > 0
     for _, page in ipairs(pages) do

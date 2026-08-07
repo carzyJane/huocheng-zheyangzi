@@ -457,11 +457,127 @@ local function HomeLocation(live)
     }
 end
 
+function HealthLocationEngine.ActionLimit(state)
+    return StudentCareerSystem.IsUnemployed(state) and 2 or 1
+end
+
+function HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+    return isTrainingLocation and ("TRAINING:" .. locationId) or locationId
+end
+
+local function PendingActionId(ledger)
+    local pending = ledger and ledger.pendingLocationEntry
+    if not pending then return nil end
+    return pending.actionId or HealthLocationEngine.ActionId(
+        pending.locationId, pending.isTrainingLocation == true
+    )
+end
+
+function HealthLocationEngine.IsPendingAction(ledger, actionId)
+    return PendingActionId(ledger) == actionId
+end
+
+local function InferredActionsUsed(ledger)
+    local actionIds = {}
+    for locationId, handled in pairs(ledger.healthLocationHandledIds or {}) do
+        if handled then actionIds[locationId] = true end
+    end
+    for locationId, handled in pairs(ledger.serviceLocationHandledIds or {}) do
+        if handled then actionIds[locationId] = true end
+    end
+    for locationId, handled in pairs(ledger.trainingLocationHandledIds or {}) do
+        if handled then actionIds["TRAINING:" .. locationId] = true end
+    end
+    local pendingActionId = PendingActionId(ledger)
+    if pendingActionId then actionIds[pendingActionId] = true end
+    if ledger.healthLocationHandledId then
+        actionIds[ledger.healthLocationHandledId] = true
+    end
+    local count = 0
+    for _ in pairs(actionIds) do count = count + 1 end
+    return count
+end
+
+function HealthLocationEngine.ActionsUsed(state, ledger)
+    ledger = ledger or (state and state.currentLedger)
+    if not ledger then return 0 end
+    local stored = math.max(0, math.floor(ledger.healthLocationActionsUsed or 0))
+    local used = math.max(stored, InferredActionsUsed(ledger))
+    ledger.healthLocationActionsUsed = used
+    return used
+end
+
+function HealthLocationEngine.RemainingActions(state, ledger)
+    ledger = ledger or (state and state.currentLedger)
+    if not ledger or ledger.settlement or ledger.healthLocationsAutoSettled == true then
+        return 0
+    end
+    return math.max(
+        0,
+        HealthLocationEngine.ActionLimit(state)
+            - HealthLocationEngine.ActionsUsed(state, ledger)
+    )
+end
+
+local function SyncLocationLocks(state, ledger)
+    local pendingActionId = PendingActionId(ledger)
+    local exhausted = HealthLocationEngine.RemainingActions(state, ledger) <= 0
+    for _, location in ipairs(ledger.healthLocations or {}) do
+        local pendingHere = pendingActionId == location.id
+        if location.handled then
+            location.locked = nil
+        else
+            location.locked = ((pendingActionId ~= nil and not pendingHere)
+                or (exhausted and not pendingHere)) and true or nil
+        end
+    end
+end
+
+local function RestoreHandledLocations(ledger)
+    ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
+    local lastHandledId = ledger.healthLocationHandledId
+    if type(lastHandledId) == "string" and not ledger.pendingLocationEntry
+        and lastHandledId:find("TRAINING:", 1, true) ~= 1 then
+        ledger.healthLocationHandledIds[lastHandledId] = true
+    end
+    for _, location in ipairs(ledger.healthLocations or {}) do
+        if ledger.healthLocationHandledIds[location.id]
+            or (ledger.serviceLocationHandledIds
+                and ledger.serviceLocationHandledIds[location.id]) then
+            location.handled = true
+        end
+    end
+end
+
+local function RestorePendingLocationEntry(ledger)
+    local pendingEntry = ledger.pendingLocationEntry
+    if not pendingEntry then return end
+    if pendingEntry.isTrainingLocation == true then
+        local pendingTraining = ledger.trainingLocationEvents
+            and ledger.trainingLocationEvents[pendingEntry.locationId]
+        if pendingTraining then pendingTraining.entryCommitted = true end
+        return
+    end
+    for _, pendingLocation in ipairs(ledger.healthLocations or {}) do
+        if pendingLocation.id == pendingEntry.locationId then
+            pendingLocation.entryCommitted = true
+            return
+        end
+    end
+end
+
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
     if ledger.healthLocations and (ledger.healthLocationsVersion == 8
         or ledger.settlement) then
+        ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
+        ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
+        ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
+        RestoreHandledLocations(ledger)
+        HealthLocationEngine.ActionsUsed(state, ledger)
         EnsureSpecialTrainingLocationEvents(state, ledger)
+        RestorePendingLocationEntry(ledger)
+        SyncLocationLocks(state, ledger)
         return ledger.healthLocations
     end
     local live = UnifiedState.Ensure(state)
@@ -476,32 +592,15 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     table.insert(healthLocations, StreetStallLocation())
     ledger.healthLocations = healthLocations
     ledger.healthLocationsVersion = 8
+    ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
-    local pendingEntry = ledger.pendingLocationEntry
-    if pendingEntry and pendingEntry.isTrainingLocation ~= true then
-        for _, pendingLocation in ipairs(ledger.healthLocations) do
-            if pendingLocation.id == pendingEntry.locationId then
-                pendingLocation.entryCommitted = true
-                break
-            end
-        end
-    end
-    if ledger.healthLocationHandledId then
-        for _, location in ipairs(ledger.healthLocations) do
-            local isHealthScene = location.id == "LOAD"
-                or location.id == "RECOVERY" or location.id == "ACTIVITY"
-            if isHealthScene then
-                if location.id == ledger.healthLocationHandledId then location.handled = true
-                else location.locked = true end
-            end
-        end
-    end
-    for _, location in ipairs(ledger.healthLocations) do
-        if ledger.serviceLocationHandledIds[location.id] then location.handled = true end
-    end
+    RestorePendingLocationEntry(ledger)
+    RestoreHandledLocations(ledger)
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
+    HealthLocationEngine.ActionsUsed(state, ledger)
+    SyncLocationLocks(state, ledger)
     return ledger.healthLocations
 end
 
@@ -530,32 +629,42 @@ local function IsMonthlyHealthScene(location)
         or location.id == "RECOVERY" or location.id == "ACTIVITY")
 end
 
-local function CanHandleLocation(ledger, location)
-    if ledger.healthLocationHandledId then
-        return location.entryCommitted == true
-            and ledger.healthLocationHandledId == location.id
+local function CanHandleAction(state, ledger, actionId, location)
+    local pendingActionId = PendingActionId(ledger)
+    if pendingActionId then
+        return pendingActionId == actionId
+            and location and location.entryCommitted == true
             and location.handled ~= true
     end
+    if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
+    return location and location.handled ~= true
+end
+
+local function CanHandleLocation(state, ledger, location)
+    if not CanHandleAction(state, ledger, location.id, location) then return false end
     if IsMonthlyHealthScene(location) then return true end
     return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[location.id])
 end
 
-local function ConsumeHealthSceneAction(ledger, selectedLocationId)
-    ledger.healthLocationHandledId = selectedLocationId
-    for _, other in ipairs(ledger.healthLocations or {}) do
-        if other.id ~= selectedLocationId then other.locked = true end
+local function ConsumeHealthSceneAction(state, ledger, selectedLocationId)
+    if not HealthLocationEngine.IsPendingAction(ledger, selectedLocationId) then
+        ledger.healthLocationActionsUsed = HealthLocationEngine.ActionsUsed(state, ledger) + 1
     end
+    ledger.healthLocationHandledId = selectedLocationId
 end
 
-local function MarkLocationHandled(ledger, location)
+local function MarkLocationHandled(state, ledger, location)
+    ConsumeHealthSceneAction(state, ledger, location.id)
     location.handled = true
     location.entryCommitted = nil
     ledger.pendingLocationEntry = nil
+    ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
+    ledger.healthLocationHandledIds[location.id] = true
     if not IsMonthlyHealthScene(location) then
         ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
         ledger.serviceLocationHandledIds[location.id] = true
     end
-    ConsumeHealthSceneAction(ledger, location.id)
+    SyncLocationLocks(state, ledger)
 end
 
 function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingLocation)
@@ -565,9 +674,9 @@ function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingL
     local location = isTrainingLocation
         and FindTrainingLocation(ledger, locationId) or FindLocation(ledger, locationId)
     if not location or location.handled then return false end
-    local actionId = isTrainingLocation and ("TRAINING:" .. locationId) or locationId
-    if ledger.healthLocationHandledId then
-        return ledger.healthLocationHandledId == actionId
+    local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+    if PendingActionId(ledger) then
+        return HealthLocationEngine.IsPendingAction(ledger, actionId)
             and location.entryCommitted == true
     end
     if isTrainingLocation then
@@ -576,16 +685,18 @@ function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingL
             or not TrainingLocationService.IsUnlocked(state, locationId) then
             return false
         end
-    elseif not CanHandleLocation(ledger, location) then
+    elseif not CanHandleLocation(state, ledger, location) then
         return false
     end
-    ConsumeHealthSceneAction(ledger, actionId)
+    if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
+    ConsumeHealthSceneAction(state, ledger, actionId)
     location.entryCommitted = true
     ledger.pendingLocationEntry = {
         locationId = locationId,
         isTrainingLocation = isTrainingLocation == true,
         actionId = actionId,
     }
+    SyncLocationLocks(state, ledger)
     return true
 end
 
@@ -629,7 +740,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     HealthLocationEngine.GenerateMonth(state, ledger)
     local location = FindLocation(ledger, locationId)
-    if not location or not CanHandleLocation(ledger, location) then return nil end
+    if not location or not CanHandleLocation(state, ledger, location) then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
     if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return nil end
@@ -753,7 +864,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     EnsureSpecialTrainingLocationEvents(state, ledger)
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
 
-    MarkLocationHandled(ledger, location)
+    MarkLocationHandled(state, ledger, location)
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
     local balanceAfter = EconomySystem.Balance(state)
@@ -815,12 +926,11 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     if not ledger or ledger.settlement then return nil end
     HealthLocationEngine.GenerateMonth(state, ledger)
     local reservedActionId = "TRAINING:" .. trainingLocationId
-    if ledger.healthLocationHandledId
-        and ledger.healthLocationHandledId ~= reservedActionId then return nil end
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
     if not TrainingLocationService.IsUnlocked(state, trainingLocationId) then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
+    if not CanHandleAction(state, ledger, reservedActionId, location) then return nil end
     if location and (location.npcLocationEvent or location.npcIntroEvent) then return nil end
     local choice = location and FindChoice(location, choiceId)
     if not choice then return nil end
@@ -877,11 +987,12 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     end
     UnifiedState.RecordStateSnapshot(state, ledger, sourceId, choiceId, before)
 
+    ConsumeHealthSceneAction(state, ledger, reservedActionId)
     ledger.trainingLocationHandledIds[trainingLocationId] = true
-    ConsumeHealthSceneAction(ledger, "TRAINING:" .. trainingLocationId)
     location.handled = true
     location.entryCommitted = nil
     ledger.pendingLocationEntry = nil
+    SyncLocationLocks(state, ledger)
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
     local balanceAfter = EconomySystem.Balance(state)
@@ -922,11 +1033,9 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     if isTrainingLocation then
         ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
         if ledger.trainingLocationHandledIds[locationId] then return nil end
-        if ledger.healthLocationHandledId
-            and ledger.healthLocationHandledId ~= "TRAINING:" .. locationId then return nil end
-    elseif ledger.healthLocationHandledId
-        and not (location and location.entryCommitted == true
-            and ledger.healthLocationHandledId == locationId) then
+    end
+    local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+    if not CanHandleAction(state, ledger, actionId, location) then
         return nil
     end
     local event = NpcEventService.Get(eventId)
@@ -1020,14 +1129,15 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         eventId = event.id,
     }
     if isTrainingLocation then
+        ConsumeHealthSceneAction(state, ledger, actionId)
         ledger.trainingLocationHandledIds[locationId] = true
-        ConsumeHealthSceneAction(ledger, "TRAINING:" .. locationId)
         location.handled = true
         location.entryCommitted = nil
     else
-        MarkLocationHandled(ledger, location)
+        MarkLocationHandled(state, ledger, location)
     end
     ledger.pendingLocationEntry = nil
+    SyncLocationLocks(state, ledger)
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
     local newlyIntroducedNpcIds = {}
@@ -1065,7 +1175,8 @@ HealthLocationEngine.ResolveNpcIntro = HealthLocationEngine.ResolveNpcLocationEv
 function HealthLocationEngine.IsServiceAvailable(state, locationId)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then return false end
-    return ledger.healthLocationHandledId == nil
+    return PendingActionId(ledger) == nil
+        and HealthLocationEngine.RemainingActions(state, ledger) > 0
         and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[locationId])
 end
 

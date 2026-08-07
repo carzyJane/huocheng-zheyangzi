@@ -526,6 +526,10 @@ function MonthEngine.PrepareMonth(state, options)
         events = {},
         responseEvent = nil,
         selectedChoiceId = nil,
+        healthLocationActionsUsed = 0,
+        healthLocationHandledIds = {},
+        trainingLocationHandledIds = {},
+        serviceLocationHandledIds = {},
         bodyAdviceDecisionRecord = {
             viewedBodyAdviceBeforeDecision = false,
             ignoredRelevantBodySignal = false,

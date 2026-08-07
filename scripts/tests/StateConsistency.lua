@@ -53,6 +53,7 @@ local HistoryArchive = require("core.HistoryArchive")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
 local ResultCoachMark = require("ui.ResultCoachMark")
 local LocationChrome = require("ui.LocationChrome")
+local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 
@@ -876,6 +877,85 @@ function StateConsistency.Run()
     assert(healthFirstState.currentLedger.healthLocationHandledId == "LOAD"
         and not healthFirstState.currentLedger.trainingLocationHandledIds.swimming_pool,
         "health scenes and special locations must share the single monthly handling slot")
+
+    local unemployedLocationState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+            bodyProfile = { health = 76, energy = 68, stress = 42 },
+        }
+    )
+    unemployedLocationState.employmentStatus = "unemployed"
+    unemployedLocationState.unemploymentState.isUnemployed = true
+    unemployedLocationState.identity.category = "unemployed"
+    unemployedLocationState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    TrainingLocationService.Unlock(unemployedLocationState, "rehab_room", "test")
+    TrainingLocationService.Unlock(unemployedLocationState, "swimming_pool", "test")
+    HealthLocationEngine.GenerateMonth(
+        unemployedLocationState, unemployedLocationState.currentLedger
+    )
+    assert(HealthLocationEngine.ActionLimit(unemployedLocationState) == 2
+        and HealthLocationEngine.RemainingActions(unemployedLocationState) == 2
+        and MonthlyHealthComponents.HeaderDescription(2)
+            == "因为失业的原因你很闲，所以可以去的地方又多了。",
+        "unemployment must grant two monthly location actions and explain the extra free time")
+    local legacyUnemployedActionState = {
+        employmentStatus = "unemployed",
+        currentLedger = { healthLocationHandledId = "LOAD" },
+    }
+    assert(HealthLocationEngine.RemainingActions(legacyUnemployedActionState) == 1,
+        "legacy unemployment saves must infer one remaining action from the old handled id")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        unemployedLocationState, "LOAD", false
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked == true,
+        "opening the first unemployed location must reserve one action until its choice resolves")
+    assert(HealthLocationEngine.Resolve(
+        unemployedLocationState, "LOAD", "leave_to_sleep"
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked ~= true,
+        "finishing the first unemployed location must leave every unhandled location available")
+    for _, location in ipairs(unemployedLocationState.currentLedger.healthLocations) do
+        assert(location.handled or location.locked ~= true,
+            "no unhandled location may be disabled after the first unemployed action")
+    end
+    local unemployedTrainingLocations = LocationPresentationData.ResolveTrainingLocations(
+        unemployedLocationState
+    )
+    ---@type table|nil
+    local unemployedRehab = nil
+    for _, location in ipairs(unemployedTrainingLocations) do
+        if location.id == "rehab_room" then unemployedRehab = location break end
+    end
+    assert(unemployedRehab and not unemployedRehab.actionSpent,
+        "the first unemployed location action must not disable special locations")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        unemployedLocationState, "MASSAGE", false
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 0
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked == true,
+        "clicking the second unemployed location must exhaust the allowance and reuse normal locking")
+    for _, location in ipairs(unemployedLocationState.currentLedger.healthLocations) do
+        assert(location.handled or location.entryCommitted or location.locked == true,
+            "every other unhandled location must disable after the final action is reserved")
+    end
+    assert(HealthLocationEngine.Resolve(
+        unemployedLocationState, "MASSAGE", "serious_massage"
+    ), "the final reserved unemployed location must remain resolvable")
+    local exhaustedTrainingLocations = LocationPresentationData.ResolveTrainingLocations(
+        unemployedLocationState
+    )
+    ---@type table|nil
+    local exhaustedRehab = nil
+    for _, location in ipairs(exhaustedTrainingLocations) do
+        if location.id == "rehab_room" then exhaustedRehab = location break end
+    end
+    assert(exhaustedRehab and exhaustedRehab.actionSpent,
+        "using the final unemployed action must disable unhandled special locations")
+    assert(HealthLocationEngine.Resolve(
+        unemployedLocationState, "HOSPITAL", "confirm_healthy"
+    ) == nil, "unemployment must not provide a third monthly location action")
 
     local committedEntryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     committedEntryState.currentLedger = {

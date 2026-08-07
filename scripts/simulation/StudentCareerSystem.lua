@@ -167,6 +167,13 @@ function StudentCareerSystem.InitializeSocialCareer(state)
     return unemployment
 end
 
+function StudentCareerSystem.IsUnemployed(state)
+    if not state then return false end
+    return state.employmentStatus == "unemployed"
+        or (state.unemploymentState and state.unemploymentState.isUnemployed == true)
+        or (state.identity and state.identity.category == "unemployed")
+end
+
 function StudentCareerSystem.StageYear(state)
     local career = StudentCareerSystem.Ensure(state)
     if not career then return nil end

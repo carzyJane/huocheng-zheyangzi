@@ -5,6 +5,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventData = require("data.TrainingLocationEventData")
+local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local PixelIconData = require("data.PixelIconData")
 
 local LocationPresentationData = {}
@@ -174,10 +175,12 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             status = "condition_met"
         end
         local entryCommitted = runtime and runtime.entryCommitted == true
+        local actionId = HealthLocationEngine.ActionId(definition.id, true)
         local pendingHere = entryCommitted
-            and ledger.healthLocationHandledId == "TRAINING:" .. definition.id
-        local actionSpent = (ledger.healthLocationHandledId ~= nil and not pendingHere)
-            or monthClosed
+            and HealthLocationEngine.IsPendingAction(ledger, actionId)
+        local hasPendingOther = ledger.pendingLocationEntry ~= nil and not pendingHere
+        local actionSpent = monthClosed or hasPendingOther
+            or (HealthLocationEngine.RemainingActions(state, ledger) <= 0 and not pendingHere)
         table.insert(resolved, {
             id = definition.id,
             title = definition.title,

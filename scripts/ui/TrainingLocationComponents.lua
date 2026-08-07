@@ -18,6 +18,7 @@ local function StatusLabel(location)
         return "条件已满足", Theme.accentDark, Theme.accentSoft
     end
     if location.status == "locked" then return "未解锁", Theme.disabled, Theme.surfaceMuted end
+    if location.handled then return "本月已处理", Theme.accentDark, Theme.accentSoft end
     if location.actionSpent then return "本月0次", Theme.disabled, Theme.surfaceMuted end
     if location.entryCommitted then return "处理中", Theme.accentDark, Theme.accentSoft end
     if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
@@ -36,8 +37,8 @@ local function BaseTrainingLocationCard(props)
     local location = props.location
     local locked = props.locked == true or location.status == "condition_met"
     local actionSpent = not locked and location.actionSpent == true
-    local inactive = locked or actionSpent
     local handled = location.handled == true
+    local inactive = locked or actionSpent or handled
     local statusText, statusColor, statusBackground = StatusLabel(location)
     local headerChildren = {
         UI.Panel {
@@ -123,8 +124,9 @@ local function BaseTrainingLocationCard(props)
         })
     end
     table.insert(cardChildren, Label(locked and ""
+        or (handled and "本月已处理"
         or (actionSpent and "本月次数已用完"
-            or (location.entryCommitted and "继续处理  →" or "进入  →")), {
+            or (location.entryCommitted and "继续处理  →" or "进入  →"))), {
         fontSize = 9,
         textAlign = "right",
         fontColor = inactive and Theme.disabled or Theme.lineStrong,
