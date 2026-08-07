@@ -918,9 +918,10 @@ function StateConsistency.Run()
         "legacy unemployment saves must infer one remaining action from the old handled id")
     assert(HealthLocationEngine.CommitLocationEntry(
         unemployedLocationState, "LOAD", false
-    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
-        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked == true,
-        "opening the first unemployed location must reserve one action until its choice resolves")
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 2
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked ~= true
+        and HealthLocationEngine.IsServiceAvailable(unemployedLocationState, "HOSPITAL"),
+        "opening the first unemployed location must not spend or visually disable an action")
     local actionsUsedAfterFirstEntry = HealthLocationEngine.ActionsUsed(
         unemployedLocationState
     )
@@ -928,14 +929,15 @@ function StateConsistency.Run()
         unemployedLocationState, "LOAD", false
     ) and HealthLocationEngine.ActionsUsed(unemployedLocationState)
             == actionsUsedAfterFirstEntry
-        and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and HealthLocationEngine.RemainingActions(unemployedLocationState) == 2
         and unemployedLocationState.currentLedger.pendingLocationEntry.locationId == "LOAD",
         "reopening the first pending location must show the same event without spending again")
     assert(not HealthLocationEngine.CommitLocationEntry(
         unemployedLocationState, "HOSPITAL", false
-    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 2
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked ~= true
         and unemployedLocationState.currentLedger.pendingLocationEntry.locationId == "LOAD",
-        "another location must wait until the first pending event is completed")
+        "another active-looking location must wait until the first pending event is completed")
     assert(HealthLocationEngine.Resolve(
         unemployedLocationState, "LOAD", "city_walk_wander"
     ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
@@ -957,16 +959,21 @@ function StateConsistency.Run()
         "the first unemployed location action must not disable special locations")
     assert(HealthLocationEngine.CommitLocationEntry(
         unemployedLocationState, "MASSAGE", false
-    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 0
-        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked == true,
-        "clicking the second unemployed location must exhaust the allowance and reuse normal locking")
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked ~= true,
+        "opening the second unemployed location must keep its action until a choice resolves")
     for _, location in ipairs(unemployedLocationState.currentLedger.healthLocations) do
-        assert(location.handled or location.entryCommitted or location.locked == true,
-            "every other unhandled location must disable after the final action is reserved")
+        assert(location.handled or location.locked ~= true,
+            "no location may visually disable while one action still remains")
     end
     assert(HealthLocationEngine.Resolve(
         unemployedLocationState, "MASSAGE", "serious_massage"
-    ), "the final reserved unemployed location must remain resolvable")
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 0,
+        "the final unemployed action must be charged only after its choice resolves")
+    for _, location in ipairs(unemployedLocationState.currentLedger.healthLocations) do
+        assert(location.handled or location.locked == true,
+            "every other unhandled location must disable only after no actions remain")
+    end
     local exhaustedTrainingLocations = LocationPresentationData.ResolveTrainingLocations(
         unemployedLocationState
     )
@@ -1041,13 +1048,14 @@ function StateConsistency.Run()
         "the first unemployed visit must show one handled visit without disabling the location")
     assert(HealthLocationEngine.CommitLocationEntry(
         repeatedUnemployedLocationState, "LOAD", false
-    ) and HealthLocationEngine.RemainingActions(repeatedUnemployedLocationState) == 0,
-        "the second unemployed action may be reserved at the same location")
+    ) and HealthLocationEngine.RemainingActions(repeatedUnemployedLocationState) == 1,
+        "opening the second visit at the same location must not charge it early")
     assert(HealthLocationEngine.Resolve(
         repeatedUnemployedLocationState, "LOAD", "city_walk_wander"
     ) and HealthLocationEngine.LocationHandledCount(
         repeatedUnemployedLocationState.currentLedger, "LOAD", false
-    ) == 2 and repeatedLoad.handled == true,
+    ) == 2 and repeatedLoad.handled == true
+        and HealthLocationEngine.RemainingActions(repeatedUnemployedLocationState) == 0,
         "the second visit to the same location must resolve and record two handled visits")
     local stressBeforeRepeatedSettlement = repeatedUnemployedLocationState.liveState.stress
     HealthLocationEngine.SettleUnprocessed(
@@ -1133,15 +1141,39 @@ function StateConsistency.Run()
     }
     HealthLocationEngine.GenerateMonth(committedEntryState, committedEntryState.currentLedger)
     assert(HealthLocationEngine.CommitLocationEntry(committedEntryState, "LOAD", false)
-        and committedEntryState.currentLedger.healthLocationHandledId == "LOAD"
-        and committedEntryState.currentLedger.pendingLocationEntry.locationId == "LOAD",
-        "opening a non-store location must immediately reserve the monthly handling slot")
+        and committedEntryState.currentLedger.healthLocationHandledId == nil
+        and committedEntryState.currentLedger.pendingLocationEntry.locationId == "LOAD"
+        and HealthLocationEngine.RemainingActions(committedEntryState) == 1
+        and FindHealthLocation(committedEntryState, "HOSPITAL").locked ~= true,
+        "opening a non-store location must persist its event without spending or disabling")
     assert(not HealthLocationEngine.CommitLocationEntry(
         committedEntryState, "HOSPITAL", false
-    ), "a committed location entry must block every other location")
+    ) and HealthLocationEngine.RemainingActions(committedEntryState) == 1,
+        "another location must show the pending-event prompt without consuming the action")
     assert(HealthLocationEngine.Resolve(committedEntryState, "LOAD", "leave_to_sleep")
-        and committedEntryState.currentLedger.pendingLocationEntry == nil,
-        "the reserved location must remain resolvable and clear its pending entry after a choice")
+        and committedEntryState.currentLedger.pendingLocationEntry == nil
+        and committedEntryState.currentLedger.healthLocationHandledId == "LOAD"
+        and HealthLocationEngine.RemainingActions(committedEntryState) == 0,
+        "a resolved choice must clear its pending entry and consume the action")
+
+    local legacyPendingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    legacyPendingState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        healthLocationActionsUsed = 1,
+        healthLocationHandledId = "LOAD",
+        pendingLocationEntry = {
+            locationId = "LOAD", isTrainingLocation = false, actionId = "LOAD",
+        },
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(legacyPendingState, legacyPendingState.currentLedger)
+    assert(HealthLocationEngine.ActionsUsed(legacyPendingState) == 0
+        and HealthLocationEngine.RemainingActions(legacyPendingState) == 1
+        and legacyPendingState.currentLedger.pendingLocationEntry.actionAccountingVersion == 2,
+        "old saves must refund an action that was charged only for opening a pending event")
+    assert(HealthLocationEngine.Resolve(legacyPendingState, "LOAD", "leave_to_sleep")
+        and HealthLocationEngine.RemainingActions(legacyPendingState) == 0,
+        "a migrated pending event must charge exactly once after its choice resolves")
 
     local committedTrainingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     committedTrainingState.currentLedger = {
@@ -1155,7 +1187,7 @@ function StateConsistency.Run()
     )
     assert(HealthLocationEngine.CommitLocationEntry(
         committedTrainingState, "rehab_room", true
-    ), "opening rehabilitation must reserve the monthly handling slot")
+    ), "opening rehabilitation must persist its pending event without spending")
     ---@type table|nil
     local pendingRehab = nil
     ---@type table|nil
@@ -1167,13 +1199,26 @@ function StateConsistency.Run()
         if location.id == "swimming_pool" then blockedSwimming = location end
     end
     assert(pendingRehab and pendingRehab.entryCommitted and not pendingRehab.actionSpent
-        and blockedSwimming and blockedSwimming.actionSpent,
-        "a pending training location must remain actionable while every other venue locks")
+        and blockedSwimming and not blockedSwimming.actionSpent
+        and HealthLocationEngine.RemainingActions(committedTrainingState) == 1,
+        "opening a training location must keep every venue visually active until a choice resolves")
     assert(HealthLocationEngine.CommitLocationEntry(
         committedTrainingState, "rehab_room", true
     ) and not HealthLocationEngine.CommitLocationEntry(
         committedTrainingState, "swimming_pool", true
     ), "only the pending training location may be reopened before choosing an action")
+    assert(HealthLocationEngine.ResolveTrainingLocation(
+        committedTrainingState, "rehab_room", "rehab_complete"
+    ) and HealthLocationEngine.RemainingActions(committedTrainingState) == 0,
+        "a training action must be charged only after its choice resolves")
+    for _, location in ipairs(
+        LocationPresentationData.ResolveTrainingLocations(committedTrainingState)
+    ) do
+        if location.id == "swimming_pool" then
+            assert(location.actionSpent,
+                "other training locations must disable after the final choice uses the action")
+        end
+    end
 
     local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",

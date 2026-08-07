@@ -17,6 +17,11 @@ end
 
 function BodyAnomalyPanel.BuildModal(callbacks)
     local canAffordCheck = not callbacks.getBalance or callbacks.getBalance() >= 200
+    local actionNotice = Label("", {
+        fontSize = 10,
+        fontColor = Theme.accentDark,
+        whiteSpace = "normal",
+    })
     local modal = UI.Modal {
         title = "医院确认",
         size = "sm",
@@ -27,6 +32,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
+        onOpen = function() actionNotice:SetText("") end,
         children = {
             Label("要不去医院看看？", { fontSize = 16 }),
             Label("本次处理费用 200。会确认全部身体异常，随机让其中一项下降 1 级，健康 +35，并消耗 1 次本月健康现场处理机会。", {
@@ -34,6 +40,7 @@ function BodyAnomalyPanel.BuildModal(callbacks)
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }),
+            actionNotice,
         },
     }
     modal:SetFooter(UI.Panel {
@@ -83,7 +90,11 @@ function BodyAnomalyPanel.BuildModal(callbacks)
                 },
                 onClick = canAffordCheck and function()
                     modal:Close()
-                    callbacks.onDiagnoseAnomalies()
+                    local ok, message = callbacks.onDiagnoseAnomalies()
+                    if ok == false then
+                        modal:Open()
+                        actionNotice:SetText(message or "当前无法处理，请稍后再试。")
+                    end
                 end or nil,
             },
         },

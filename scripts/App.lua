@@ -1212,8 +1212,14 @@ Render = function()
         end,
         onDiagnoseAnomalies = function()
             DismissAutoEventNotice()
-            if CareerActionBlocked() then return end
+            if CareerActionBlocked() then
+                return false, "请先完成当前必须处理的事件。"
+            end
             local ledger = state_.currentLedger
+            if ledger and ledger.pendingLocationEntry
+                and not HealthLocationEngine.IsPendingAction(ledger, "HOSPITAL") then
+                return false, "请先完成第一次事件。"
+            end
             if ledger and not ledger.settlement
                 and HealthLocationEngine.IsServiceAvailable(state_, "HOSPITAL") then
                 local result = HealthLocationEngine.Resolve(
@@ -1223,8 +1229,10 @@ Render = function()
                     SyncSceneObservationState()
                     Save()
                     Render()
+                    return true
                 end
             end
+            return false, "本月可处理次数已经用完。"
         end,
         onDeferDiagnosis = function()
             DismissAutoEventNotice()

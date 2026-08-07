@@ -14,6 +14,7 @@ local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 
 local HealthLocationEngine = {}
+local PENDING_ACTION_ACCOUNTING_VERSION = 2
 
 local LOCATION_INTRO_ACTIVITY_CHOICE = {
     swimming_pool = "swim_recovery",
@@ -575,6 +576,20 @@ function HealthLocationEngine.IsPendingAction(ledger, actionId)
     return PendingActionId(ledger) == actionId
 end
 
+local function MigratePendingActionAccounting(ledger)
+    local pending = ledger and ledger.pendingLocationEntry
+    if not pending or pending.actionAccountingVersion == PENDING_ACTION_ACCOUNTING_VERSION then
+        return
+    end
+    -- Older builds deducted one action as soon as the event modal opened.
+    -- Refund that reservation once; the action will now be charged only after a choice resolves.
+    ledger.healthLocationActionsUsed = math.max(
+        0,
+        math.floor(tonumber(ledger.healthLocationActionsUsed) or 0) - 1
+    )
+    pending.actionAccountingVersion = PENDING_ACTION_ACCOUNTING_VERSION
+end
+
 local function InferredActionsUsed(ledger)
     local completedCount = 0
     for _, count in pairs(EnsureLocationActionCounts(ledger)) do
@@ -590,18 +605,18 @@ local function InferredActionsUsed(ledger)
     for locationId, handled in pairs(ledger.trainingLocationHandledIds or {}) do
         if handled then actionIds["TRAINING:" .. locationId] = true end
     end
-    if ledger.healthLocationHandledId then
+    if ledger.healthLocationHandledId and not ledger.pendingLocationEntry then
         actionIds[ledger.healthLocationHandledId] = true
     end
     local legacyCount = 0
     for _ in pairs(actionIds) do legacyCount = legacyCount + 1 end
-    local pendingCount = PendingActionId(ledger) and 1 or 0
-    return math.max(legacyCount, completedCount + pendingCount)
+    return math.max(legacyCount, completedCount)
 end
 
 function HealthLocationEngine.ActionsUsed(state, ledger)
     ledger = ledger or (state and state.currentLedger)
     if not ledger then return 0 end
+    MigratePendingActionAccounting(ledger)
     local stored = math.max(0, math.floor(ledger.healthLocationActionsUsed or 0))
     local used = math.max(stored, InferredActionsUsed(ledger))
     ledger.healthLocationActionsUsed = used
@@ -621,15 +636,12 @@ function HealthLocationEngine.RemainingActions(state, ledger)
 end
 
 local function SyncLocationLocks(state, ledger)
-    local pendingActionId = PendingActionId(ledger)
     local exhausted = HealthLocationEngine.RemainingActions(state, ledger) <= 0
     for _, location in ipairs(ledger.healthLocations or {}) do
-        local pendingHere = pendingActionId == location.id
         if location.handled then
             location.locked = nil
         else
-            location.locked = ((pendingActionId ~= nil and not pendingHere)
-                or (exhausted and not pendingHere)) and true or nil
+            location.locked = exhausted and true or nil
         end
     end
 end
@@ -771,9 +783,7 @@ local function CanHandleLocation(state, ledger, location)
 end
 
 local function ConsumeHealthSceneAction(state, ledger, selectedLocationId)
-    if not HealthLocationEngine.IsPendingAction(ledger, selectedLocationId) then
-        ledger.healthLocationActionsUsed = HealthLocationEngine.ActionsUsed(state, ledger) + 1
-    end
+    ledger.healthLocationActionsUsed = HealthLocationEngine.ActionsUsed(state, ledger) + 1
     ledger.healthLocationHandledId = selectedLocationId
 end
 
@@ -829,12 +839,12 @@ function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingL
         return false
     end
     if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
-    ConsumeHealthSceneAction(state, ledger, actionId)
     location.entryCommitted = true
     ledger.pendingLocationEntry = {
         locationId = locationId,
         isTrainingLocation = isTrainingLocation == true,
         actionId = actionId,
+        actionAccountingVersion = PENDING_ACTION_ACCOUNTING_VERSION,
     }
     SyncLocationLocks(state, ledger)
     return true
@@ -1315,8 +1325,7 @@ HealthLocationEngine.ResolveNpcIntro = HealthLocationEngine.ResolveNpcLocationEv
 function HealthLocationEngine.IsServiceAvailable(state, locationId)
     local ledger = state.currentLedger
     if not ledger or ledger.settlement then return false end
-    return PendingActionId(ledger) == nil
-        and HealthLocationEngine.RemainingActions(state, ledger) > 0
+    return HealthLocationEngine.RemainingActions(state, ledger) > 0
         and HealthLocationEngine.LocationHandledCount(ledger, locationId, false)
             < HealthLocationEngine.ActionLimit(state)
 end

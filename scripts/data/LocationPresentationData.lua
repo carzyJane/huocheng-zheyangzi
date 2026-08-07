@@ -174,16 +174,12 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             status = "condition_met"
         end
         local entryCommitted = runtime and runtime.entryCommitted == true
-        local actionId = HealthLocationEngine.ActionId(definition.id, true)
         local handledCount = HealthLocationEngine.LocationHandledCount(
             ledger, definition.id, true
         )
         local handled = handledCount >= HealthLocationEngine.ActionLimit(state)
-        local pendingHere = entryCommitted
-            and HealthLocationEngine.IsPendingAction(ledger, actionId)
-        local hasPendingOther = ledger.pendingLocationEntry ~= nil and not pendingHere
-        local actionSpent = monthClosed or hasPendingOther
-            or (HealthLocationEngine.RemainingActions(state, ledger) <= 0 and not pendingHere)
+        local actionSpent = monthClosed
+            or HealthLocationEngine.RemainingActions(state, ledger) <= 0
         table.insert(resolved, {
             id = definition.id,
             title = definition.title,

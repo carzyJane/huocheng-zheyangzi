@@ -281,9 +281,8 @@ function LocationPage.Build(state, callbacks)
                         "本月暂不可处理")
                     return
                 end
-                -- The reservation is persisted before the choice is resolved. Rebuild the
-                -- page after closing so every other location immediately becomes inactive,
-                -- while this pending location remains available for re-entry.
+                -- Persist the pending event before it resolves, but do not spend an action yet.
+                -- Rebuilding keeps the same event available after the modal is closed.
                 pageNeedsRefresh = true
             end
             RefreshRemainingActionsLabel()
@@ -424,11 +423,6 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function OpenTrainingLocation(location)
-        if callbacks.onVisitTrainingLocation
-            and callbacks.onVisitTrainingLocation(location.id) then
-            location.status = "available"
-            pageNeedsRefresh = true
-        end
         if callbacks.onCommitLocationEntry then
             if not callbacks.onCommitLocationEntry(location.id, true) then
                 ShowNotice(ledger.pendingLocationEntry
@@ -437,6 +431,11 @@ function LocationPage.Build(state, callbacks)
                     "本月暂不可处理")
                 return
             end
+            pageNeedsRefresh = true
+        end
+        if callbacks.onVisitTrainingLocation
+            and callbacks.onVisitTrainingLocation(location.id) then
+            location.status = "available"
             pageNeedsRefresh = true
         end
         RefreshRemainingActionsLabel()
@@ -591,8 +590,13 @@ function LocationPage.Build(state, callbacks)
         local pendingHere = HealthLocationEngine.IsPendingAction(
             ledger, HealthLocationEngine.ActionId(location.id, true)
         )
-        if (ledger.pendingLocationEntry and not pendingHere)
-            or (RemainingActions() <= 0 and not pendingHere) or monthClosed then
+        if ledger.pendingLocationEntry and not pendingHere then
+            trainingContent:AddChild(Label(PENDING_EVENT_NOTICE, {
+                fontSize = 13,
+                whiteSpace = "normal",
+            }))
+            if trainingFooter then trainingModal:SetFooter(trainingFooter) end
+        elseif (RemainingActions() <= 0 and not pendingHere) or monthClosed then
             trainingContent:AddChild(Label("本月可处理次数已经用完。", {
                 fontSize = 13,
                 whiteSpace = "normal",
@@ -779,9 +783,7 @@ function LocationPage.Build(state, callbacks)
             or handledCount >= HealthLocationEngine.ActionLimit(state)
         local pendingHere = location.entryCommitted == true
             and HealthLocationEngine.IsPendingAction(ledger, location.id)
-        local locked = monthClosed and not handled
-        if ledger.pendingLocationEntry and not handled and not pendingHere then locked = true end
-        if RemainingActions() <= 0 and not handled and not pendingHere then locked = true end
+        local locked = (monthClosed or RemainingActions() <= 0) and not handled
         local actionText
         if pendingHere then
             actionText = "继续处理  →"
