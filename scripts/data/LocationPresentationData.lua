@@ -152,7 +152,6 @@ function LocationPresentationData.ResolveTrainingLocations(state)
     TrainingLocationService.Ensure(state)
     local ledger = state.currentLedger or {}
     local runtimeLocations = ledger.trainingLocationEvents or {}
-    local handledLocations = ledger.trainingLocationHandledIds or {}
     local monthClosed = ledger.settlement ~= nil
         or ledger.healthLocationsAutoSettled == true
     local resolved = {}
@@ -176,6 +175,10 @@ function LocationPresentationData.ResolveTrainingLocations(state)
         end
         local entryCommitted = runtime and runtime.entryCommitted == true
         local actionId = HealthLocationEngine.ActionId(definition.id, true)
+        local handledCount = HealthLocationEngine.LocationHandledCount(
+            ledger, definition.id, true
+        )
+        local handled = handledCount >= HealthLocationEngine.ActionLimit(state)
         local pendingHere = entryCommitted
             and HealthLocationEngine.IsPendingAction(ledger, actionId)
         local hasPendingOther = ledger.pendingLocationEntry ~= nil and not pendingHere
@@ -206,7 +209,8 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             npcLocationEvent = runtime and runtime.npcLocationEvent,
             npcLocationPrompt = runtime and runtime.npcLocationPrompt,
             result = runtime and runtime.result,
-            handled = handledLocations[definition.id] == true,
+            handled = handled,
+            handledCount = handledCount,
             entryCommitted = entryCommitted,
             actionSpent = actionSpent,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(

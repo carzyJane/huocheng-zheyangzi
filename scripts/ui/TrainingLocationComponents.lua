@@ -18,7 +18,10 @@ local function StatusLabel(location)
         return "条件已满足", Theme.accentDark, Theme.accentSoft
     end
     if location.status == "locked" then return "未解锁", Theme.disabled, Theme.surfaceMuted end
-    if location.handled then return "本月已处理", Theme.accentDark, Theme.accentSoft end
+    if (location.handledCount or 0) > 0 then
+        return string.format("本月已处理%d次", location.handledCount),
+            Theme.accentDark, Theme.accentSoft
+    end
     if location.actionSpent then return "本月0次", Theme.disabled, Theme.surfaceMuted end
     if location.entryCommitted then return "处理中", Theme.accentDark, Theme.accentSoft end
     if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
@@ -38,6 +41,8 @@ local function BaseTrainingLocationCard(props)
     local locked = props.locked == true or location.status == "condition_met"
     local actionSpent = not locked and location.actionSpent == true
     local handled = location.handled == true
+    local handledCount = location.handledCount or 0
+    local processed = handledCount > 0
     local inactive = locked or actionSpent or handled
     local statusText, statusColor, statusBackground = StatusLabel(location)
     local headerChildren = {
@@ -123,10 +128,20 @@ local function BaseTrainingLocationCard(props)
             disabled = inactive,
         })
     end
-    table.insert(cardChildren, Label(locked and ""
-        or (handled and "本月已处理"
-        or (actionSpent and "本月次数已用完"
-            or (location.entryCommitted and "继续处理  →" or "进入  →"))), {
+    local actionText = "进入  →"
+    if locked then
+        actionText = ""
+    elseif handled then
+        actionText = string.format("本月已处理%d次", handledCount)
+    elseif actionSpent then
+        actionText = processed and string.format("本月已处理%d次", handledCount)
+            or "本月次数已用完"
+    elseif location.entryCommitted then
+        actionText = "继续处理  →"
+    elseif processed then
+        actionText = "再次处理  →"
+    end
+    table.insert(cardChildren, Label(actionText, {
         fontSize = 9,
         textAlign = "right",
         fontColor = inactive and Theme.disabled or Theme.lineStrong,
@@ -143,7 +158,8 @@ local function BaseTrainingLocationCard(props)
         paddingVertical = 9,
         gap = 7,
         borderWidth = 1,
-        borderColor = inactive and Theme.line or Theme.lineStrong,
+        borderColor = inactive and Theme.line
+            or (processed and Theme.accentDark or Theme.lineStrong),
         borderRadius = 3,
         backgroundColor = locked and Theme.backgroundSecondary
             or (actionSpent and Theme.surfaceMuted or Theme.surface),

@@ -255,7 +255,13 @@ function LocationPage.Build(state, callbacks)
 
     local function OpenLocation(location)
         if location.handled then
-            ShowNotice("这个地点本月已经处理过一次。生活可以重复，按钮先不。", "本月已处理")
+            local handledCount = HealthLocationEngine.LocationHandledCount(
+                ledger, location.id, false
+            )
+            ShowNotice(string.format(
+                "这个地点本月已处理%d次，本月可处理次数已用完。",
+                handledCount
+            ), "本月已处理")
             return
         end
         if location.locked then
@@ -766,23 +772,36 @@ function LocationPage.Build(state, callbacks)
     }
 
     local function InteractionState(location)
+        local handledCount = HealthLocationEngine.LocationHandledCount(
+            ledger, location.id, false
+        )
         local handled = location.handled == true
+            or handledCount >= HealthLocationEngine.ActionLimit(state)
         local pendingHere = location.entryCommitted == true
             and HealthLocationEngine.IsPendingAction(ledger, location.id)
         local locked = monthClosed and not handled
         if ledger.pendingLocationEntry and not handled and not pendingHere then locked = true end
         if RemainingActions() <= 0 and not handled and not pendingHere then locked = true end
-        local actionText = handled and "本月已处理"
-            or (pendingHere and "继续处理  →"
-            or (locked and "本月未处理" or "进入处理  →"))
-        return handled, locked, actionText
+        local actionText
+        if pendingHere then
+            actionText = "继续处理  →"
+        elseif handledCount > 0 and not handled and not locked then
+            actionText = "再次处理  →"
+        elseif handledCount > 0 then
+            actionText = string.format("本月已处理%d次", handledCount)
+        elseif locked then
+            actionText = "本月未处理"
+        else
+            actionText = "进入处理  →"
+        end
+        return handled, locked, actionText, handledCount
     end
 
     local healthScenes = {}
     local serviceEntries = {}
     for _, location in ipairs(locations) do
         local cardLocation = location
-        local handled, locked, actionText = InteractionState(cardLocation)
+        local handled, locked, actionText, handledCount = InteractionState(cardLocation)
         local onUnavailable = function()
             ShowNotice(ledger.pendingLocationEntry
                 and PENDING_EVENT_NOTICE
@@ -793,6 +812,7 @@ function LocationPage.Build(state, callbacks)
             table.insert(healthScenes, {
                 location = HealthScenePresentation(cardLocation),
                 handled = handled,
+                handledCount = handledCount,
                 locked = locked,
                 actionText = actionText,
                 npcPreviews = LocationPresentationData.MonthlyNpcPreviews(state, cardLocation),
@@ -803,6 +823,7 @@ function LocationPage.Build(state, callbacks)
             table.insert(serviceEntries, {
                 location = cardLocation,
                 handled = handled,
+                handledCount = handledCount,
                 locked = locked,
                 actionText = actionText,
                 specialNpcPreviews = LocationPresentationData.ResolveNpcPreviews(

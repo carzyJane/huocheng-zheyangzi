@@ -119,7 +119,73 @@ local function RandomAnomaly(state)
     return id, state.activeAnomalies[id]
 end
 
+local function CityWalkLocation()
+    return {
+        id = "LOAD", category = "LOAD", name = "City Walk",
+        status = "时间很充裕",
+        description = "没有通勤和打卡以后，整座城市都成了可以慢慢经过的地方。",
+        signals = { "户外活动", "时间充裕" },
+        impacts = { "压力", "精力", "活钱" },
+        event = {
+            title = "今天没有必须抵达的地方",
+            body = "你出了门。没有通勤路线，也没有打卡时间。街道很长，空闲也变得很具体。",
+            choices = {
+                {
+                    id = "city_walk_wander", text = "闲逛",
+                    direction = "压力下降 / 健康小幅上升 / 精力小幅下降",
+                    conditionTags = { "OUTDOOR_ACTIVITY", "WALKING", "LOW_INTENSITY_RECOVERY" },
+                    conditionNature = "helpful",
+                    result = {
+                        "你沿着没有目的地的街道慢慢走了一圈。",
+                        "没有找到工作，也没有遇见转折，但脑子终于安静了一会儿。",
+                    },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = -2 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                    },
+                },
+                {
+                    id = "city_walk_scavenge", text = "捡垃圾",
+                    direction = "概率获得 0～10 活钱 / 健康小幅上升 / 精力下降",
+                    conditionTags = { "OUTDOOR_ACTIVITY", "WALKING" },
+                    conditionNature = "helpful",
+                    cityWalkScavenge = true,
+                    result = { "你沿街收集了一些可以送去回收的东西。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 1 },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
+                    },
+                },
+            },
+        },
+        auto = {
+            text = "你没有出门。今天没人记你旷工，城市也没有替你完成步数。",
+            effects = {},
+        },
+    }
+end
+
+local function RefreshUnemployedLoadLocation(state, ledger)
+    if not StudentCareerSystem.IsUnemployed(state) then return end
+    for index, location in ipairs(ledger.healthLocations or {}) do
+        if location.id == "LOAD" and location.name ~= "City Walk" then
+            local replacement = CityWalkLocation()
+            for _, field in ipairs({
+                "handled", "locked", "entryCommitted", "selectedChoiceId",
+                "selectedNpcEventId", "result",
+            }) do
+                replacement[field] = location[field]
+            end
+            ledger.healthLocations[index] = replacement
+            return
+        end
+    end
+end
+
 local function LoadLocation(state, live)
+    if StudentCareerSystem.IsUnemployed(state) then return CityWalkLocation() end
     local name = LoadName(state)
     local highStress = live.stress >= 65
     local lowEnergy = live.energy < 45
@@ -465,6 +531,38 @@ function HealthLocationEngine.ActionId(locationId, isTrainingLocation)
     return isTrainingLocation and ("TRAINING:" .. locationId) or locationId
 end
 
+local function NormalizedHandledCount(value)
+    return math.max(0, math.floor(tonumber(value) or 0))
+end
+
+local function EnsureLocationActionCounts(ledger)
+    ledger.locationActionCounts = ledger.locationActionCounts or {}
+    local counts = ledger.locationActionCounts
+    for locationId, handled in pairs(ledger.healthLocationHandledIds or {}) do
+        if handled then counts[locationId] = math.max(1, NormalizedHandledCount(counts[locationId])) end
+    end
+    for locationId, handled in pairs(ledger.serviceLocationHandledIds or {}) do
+        if handled then counts[locationId] = math.max(1, NormalizedHandledCount(counts[locationId])) end
+    end
+    for locationId, handled in pairs(ledger.trainingLocationHandledIds or {}) do
+        if handled then
+            local actionId = HealthLocationEngine.ActionId(locationId, true)
+            counts[actionId] = math.max(1, NormalizedHandledCount(counts[actionId]))
+        end
+    end
+    if ledger.healthLocationHandledId and not ledger.pendingLocationEntry then
+        local actionId = ledger.healthLocationHandledId
+        counts[actionId] = math.max(1, NormalizedHandledCount(counts[actionId]))
+    end
+    return counts
+end
+
+function HealthLocationEngine.LocationHandledCount(ledger, locationId, isTrainingLocation)
+    if not ledger or not locationId then return 0 end
+    local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+    return NormalizedHandledCount(EnsureLocationActionCounts(ledger)[actionId])
+end
+
 local function PendingActionId(ledger)
     local pending = ledger and ledger.pendingLocationEntry
     if not pending then return nil end
@@ -478,6 +576,10 @@ function HealthLocationEngine.IsPendingAction(ledger, actionId)
 end
 
 local function InferredActionsUsed(ledger)
+    local completedCount = 0
+    for _, count in pairs(EnsureLocationActionCounts(ledger)) do
+        completedCount = completedCount + NormalizedHandledCount(count)
+    end
     local actionIds = {}
     for locationId, handled in pairs(ledger.healthLocationHandledIds or {}) do
         if handled then actionIds[locationId] = true end
@@ -488,14 +590,13 @@ local function InferredActionsUsed(ledger)
     for locationId, handled in pairs(ledger.trainingLocationHandledIds or {}) do
         if handled then actionIds["TRAINING:" .. locationId] = true end
     end
-    local pendingActionId = PendingActionId(ledger)
-    if pendingActionId then actionIds[pendingActionId] = true end
     if ledger.healthLocationHandledId then
         actionIds[ledger.healthLocationHandledId] = true
     end
-    local count = 0
-    for _ in pairs(actionIds) do count = count + 1 end
-    return count
+    local legacyCount = 0
+    for _ in pairs(actionIds) do legacyCount = legacyCount + 1 end
+    local pendingCount = PendingActionId(ledger) and 1 or 0
+    return math.max(legacyCount, completedCount + pendingCount)
 end
 
 function HealthLocationEngine.ActionsUsed(state, ledger)
@@ -533,7 +634,19 @@ local function SyncLocationLocks(state, ledger)
     end
 end
 
-local function RestoreHandledLocations(ledger)
+local function PrepareTrainingLocationForRepeat(state, location, locationId)
+    local normalEvent = TrainingLocationService.GetNormalEvent(state, locationId)
+    if not normalEvent then return end
+    location.event = normalEvent
+    location.trainingPlan = normalEvent.trainingPlan
+    location.currentStatus = "本月可训练"
+    location.npcLocationEvent = nil
+    location.npcLocationPrompt = nil
+    location.npcIntroEvent = nil
+    location.npcIntroPrompt = nil
+end
+
+local function RestoreHandledLocations(state, ledger)
     ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
     local lastHandledId = ledger.healthLocationHandledId
     if type(lastHandledId) == "string" and not ledger.pendingLocationEntry
@@ -541,10 +654,18 @@ local function RestoreHandledLocations(ledger)
         ledger.healthLocationHandledIds[lastHandledId] = true
     end
     for _, location in ipairs(ledger.healthLocations or {}) do
-        if ledger.healthLocationHandledIds[location.id]
-            or (ledger.serviceLocationHandledIds
-                and ledger.serviceLocationHandledIds[location.id]) then
-            location.handled = true
+        local handledCount = HealthLocationEngine.LocationHandledCount(
+            ledger, location.id, false
+        )
+        location.handled = handledCount >= HealthLocationEngine.ActionLimit(state)
+    end
+    for locationId, location in pairs(ledger.trainingLocationEvents or {}) do
+        local handledCount = HealthLocationEngine.LocationHandledCount(
+            ledger, locationId, true
+        )
+        location.handled = handledCount >= HealthLocationEngine.ActionLimit(state)
+        if handledCount > 0 and not location.handled then
+            PrepareTrainingLocationForRepeat(state, location, locationId)
         end
     end
 end
@@ -573,9 +694,10 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
         ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
         ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
         ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
-        RestoreHandledLocations(ledger)
+        RefreshUnemployedLoadLocation(state, ledger)
         HealthLocationEngine.ActionsUsed(state, ledger)
         EnsureSpecialTrainingLocationEvents(state, ledger)
+        RestoreHandledLocations(state, ledger)
         RestorePendingLocationEntry(ledger)
         SyncLocationLocks(state, ledger)
         return ledger.healthLocations
@@ -596,7 +718,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
     RestorePendingLocationEntry(ledger)
-    RestoreHandledLocations(ledger)
+    RestoreHandledLocations(state, ledger)
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
     HealthLocationEngine.ActionsUsed(state, ledger)
@@ -630,20 +752,22 @@ local function IsMonthlyHealthScene(location)
 end
 
 local function CanHandleAction(state, ledger, actionId, location)
+    local handledCount = NormalizedHandledCount(
+        EnsureLocationActionCounts(ledger)[actionId]
+    )
+    if handledCount >= HealthLocationEngine.ActionLimit(state) then return false end
     local pendingActionId = PendingActionId(ledger)
     if pendingActionId then
         return pendingActionId == actionId
             and location and location.entryCommitted == true
-            and location.handled ~= true
     end
     if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
-    return location and location.handled ~= true
+    return location ~= nil
 end
 
 local function CanHandleLocation(state, ledger, location)
     if not CanHandleAction(state, ledger, location.id, location) then return false end
-    if IsMonthlyHealthScene(location) then return true end
-    return not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[location.id])
+    return true
 end
 
 local function ConsumeHealthSceneAction(state, ledger, selectedLocationId)
@@ -653,18 +777,36 @@ local function ConsumeHealthSceneAction(state, ledger, selectedLocationId)
     ledger.healthLocationHandledId = selectedLocationId
 end
 
-local function MarkLocationHandled(state, ledger, location)
-    ConsumeHealthSceneAction(state, ledger, location.id)
-    location.handled = true
+local function RecordLocationHandled(state, ledger, location, locationId, isTrainingLocation)
+    local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+    local counts = EnsureLocationActionCounts(ledger)
+    local previousHandledCount = NormalizedHandledCount(counts[actionId])
+    ConsumeHealthSceneAction(state, ledger, actionId)
+    local handledCount = previousHandledCount + 1
+    counts[actionId] = handledCount
+    location.handled = handledCount >= HealthLocationEngine.ActionLimit(state)
     location.entryCommitted = nil
     ledger.pendingLocationEntry = nil
-    ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
-    ledger.healthLocationHandledIds[location.id] = true
-    if not IsMonthlyHealthScene(location) then
+    if isTrainingLocation then
+        ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
+        ledger.trainingLocationHandledIds[locationId] = true
+        if not location.handled then
+            PrepareTrainingLocationForRepeat(state, location, locationId)
+        end
+    else
+        ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
+        ledger.healthLocationHandledIds[locationId] = true
+    end
+    if not isTrainingLocation and not IsMonthlyHealthScene(location) then
         ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
-        ledger.serviceLocationHandledIds[location.id] = true
+        ledger.serviceLocationHandledIds[locationId] = true
     end
     SyncLocationLocks(state, ledger)
+    return handledCount
+end
+
+local function MarkLocationHandled(state, ledger, location)
+    return RecordLocationHandled(state, ledger, location, location.id, false)
 end
 
 function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingLocation)
@@ -673,16 +815,14 @@ function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingL
     HealthLocationEngine.GenerateMonth(state, ledger)
     local location = isTrainingLocation
         and FindTrainingLocation(ledger, locationId) or FindLocation(ledger, locationId)
-    if not location or location.handled then return false end
+    if not location then return false end
     local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
     if PendingActionId(ledger) then
         return HealthLocationEngine.IsPendingAction(ledger, actionId)
             and location.entryCommitted == true
     end
     if isTrainingLocation then
-        ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
-        if ledger.trainingLocationHandledIds[locationId]
-            or not TrainingLocationService.IsUnlocked(state, locationId) then
+        if not TrainingLocationService.IsUnlocked(state, locationId) then
             return false
         end
     elseif not CanHandleLocation(state, ledger, location) then
@@ -778,6 +918,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local effectLocationId = location.name == "医院" and "hospital" or locationId
     local effects = choice.effects
     local officeIncome = nil
+    local cityWalkIncome = nil
     if choice.officeEarning then
         officeIncome = math.random(10, 20)
         effects = {
@@ -786,6 +927,11 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             { type = "ADD_FACT", value = "HEALTH_LOCATION_LOAD_HANDLED" },
         }
         EconomySystem.Earn(state, ledger, officeIncome, "office_earning")
+    elseif choice.cityWalkScavenge then
+        cityWalkIncome = math.random(0, 10)
+        if cityWalkIncome > 0 then
+            EconomySystem.Earn(state, ledger, cityWalkIncome, "city_walk_recycling")
+        end
     end
     effects = EconomySystem.ScaleRecoveryEffects(state, ledger, effects, locationId)
     EffectExecutor.ApplyAll(
@@ -909,7 +1055,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local resultText = choice.officeEarning and {
             "活钱还没到账，身体先预支了一点。",
             string.format("活钱 +%d。身体决定晚点再提交报销。", officeIncome),
-        } or CopyList(choice.result)
+        } or (choice.cityWalkScavenge and {
+            cityWalkIncome > 0
+                and "你把沿路捡到的纸箱和瓶罐送去了回收点。"
+                or "你捡了一路，最后只收获一袋分类明确的垃圾。",
+            cityWalkIncome > 0
+                and string.format(
+                    "活钱 +%d。金额不多，但今天至少有一件事当场结算。",
+                    cityWalkIncome
+                )
+                or "活钱 +0。城市干净了一点，钱包保持原判。",
+        } or CopyList(choice.result))
     if rehabReferralUnlockedNow then
         table.insert(resultText,
             "医生告诉你，有个特殊的地方可以给你松松筋骨，但是也走不了医保。")
@@ -926,8 +1082,6 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     if not ledger or ledger.settlement then return nil end
     HealthLocationEngine.GenerateMonth(state, ledger)
     local reservedActionId = "TRAINING:" .. trainingLocationId
-    ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
-    if ledger.trainingLocationHandledIds[trainingLocationId] then return nil end
     if not TrainingLocationService.IsUnlocked(state, trainingLocationId) then return nil end
     local location = FindTrainingLocation(ledger, trainingLocationId)
     if not CanHandleAction(state, ledger, reservedActionId, location) then return nil end
@@ -987,12 +1141,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     end
     UnifiedState.RecordStateSnapshot(state, ledger, sourceId, choiceId, before)
 
-    ConsumeHealthSceneAction(state, ledger, reservedActionId)
-    ledger.trainingLocationHandledIds[trainingLocationId] = true
-    location.handled = true
-    location.entryCommitted = nil
-    ledger.pendingLocationEntry = nil
-    SyncLocationLocks(state, ledger)
+    RecordLocationHandled(state, ledger, location, trainingLocationId, true)
     location.selectedChoiceId = choiceId
     local changes = CaptureChanges(ledger, beforeCount)
     local balanceAfter = EconomySystem.Balance(state)
@@ -1029,10 +1178,6 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     if not location then
         location = FindTrainingLocation(ledger, locationId)
         isTrainingLocation = location ~= nil
-    end
-    if isTrainingLocation then
-        ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
-        if ledger.trainingLocationHandledIds[locationId] then return nil end
     end
     local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
     if not CanHandleAction(state, ledger, actionId, location) then
@@ -1129,15 +1274,10 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         eventId = event.id,
     }
     if isTrainingLocation then
-        ConsumeHealthSceneAction(state, ledger, actionId)
-        ledger.trainingLocationHandledIds[locationId] = true
-        location.handled = true
-        location.entryCommitted = nil
+        RecordLocationHandled(state, ledger, location, locationId, true)
     else
         MarkLocationHandled(state, ledger, location)
     end
-    ledger.pendingLocationEntry = nil
-    SyncLocationLocks(state, ledger)
     location.selectedChoiceId = choiceId
     location.selectedNpcEventId = eventId
     local newlyIntroducedNpcIds = {}
@@ -1177,7 +1317,8 @@ function HealthLocationEngine.IsServiceAvailable(state, locationId)
     if not ledger or ledger.settlement then return false end
     return PendingActionId(ledger) == nil
         and HealthLocationEngine.RemainingActions(state, ledger) > 0
-        and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds[locationId])
+        and HealthLocationEngine.LocationHandledCount(ledger, locationId, false)
+            < HealthLocationEngine.ActionLimit(state)
 end
 
 function HealthLocationEngine.SettleUnprocessed(state, ledger)
@@ -1185,7 +1326,7 @@ function HealthLocationEngine.SettleUnprocessed(state, ledger)
     HealthLocationEngine.GenerateMonth(state, ledger)
     ledger.healthLocationAutoResults = {}
     for _, location in ipairs(ledger.healthLocations) do
-        if not location.handled then
+        if HealthLocationEngine.LocationHandledCount(ledger, location.id, false) == 0 then
             EffectExecutor.ApplyAll(location.auto.effects, state, ledger, "health_location_auto:" .. location.id)
             ledger.healthLocationAutoResults[location.id] = location.auto.text
         end

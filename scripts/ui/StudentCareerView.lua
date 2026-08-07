@@ -167,7 +167,7 @@ local function BuildTransition(state, callbacks)
     table.insert(options, {
         id = "start_working",
         title = workTitle,
-        description = "提前进入社会，获得一份尚未证明可靠的收入。从下一个完整月份开始，每月活钱将在 50～150 之间确定。",
+        description = "提前进入社会，获得一份尚未证明可靠的收入。从下个月开始，每月活钱将在 50～150 之间确定。",
         resultSummary = string.format("身份变化：%s → 社会人", currentStageName),
         confirmHint = "学生身份将在确认后结束。职业和身体会继续各自留下记录。",
         confirmText = "确认" .. workTitle,
@@ -298,7 +298,7 @@ local function BuildOccupationSelection(state, callbacks)
                 occupationDropdown,
             } },
             specializationPanel,
-            Label("确认职业时不会立刻发钱。下一完整月份才开始随机结算 50～150 活钱。", {
+            Label("确认职业时不会立刻发钱。从下个月开始，每月随机获得 50～150 活钱。", {
                 width = "100%", fontSize = 9, fontColor = Theme.muted,
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
@@ -335,9 +335,9 @@ local function BuildJobLoss(state, callbacks)
             options = {{
                 id = "accept_job_loss",
                 title = "领取离职祝福",
-                description = "职业记录保留，收入立即归零。失业状态持续 12 个完整月份。",
+                description = "当前工作结束。之后每月工资为 0。因为失业的原因你很闲，所以每月可以安排 2 次地点行动。",
                 resultSummary = "就业状态：在职 → 失业中",
-                confirmHint = "未来一年会轻微恢复健康，也会稳定失去工资。",
+                confirmHint = "已有职业记录和身体问题会保留。",
                 confirmText = "确认领取离职祝福",
                 icon = PixelIcon.Paths.brokenLink,
                 accent = "orange",
@@ -359,7 +359,7 @@ local function BuildFreelancerTransition(state, callbacks)
             options = {{
                 id = "accept_freelance_work",
                 title = "先接下来再说",
-                description = "转为自由职业者。下一个完整月份起固定获得 50 活钱。",
+                description = "转为自由职业者。从下个月起，每月固定获得 50 活钱。",
                 resultSummary = "就业状态：失业中 → 自由职业者",
                 confirmHint = "工作内容无法归类，收入至少开始重新出现。",
                 confirmText = "确认先活下来",

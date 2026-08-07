@@ -12,9 +12,37 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function ChangeRow(label, value, valueColor)
+    return UI.Panel {
+        width = "100%",
+        minHeight = 24,
+        flexDirection = "row",
+        alignItems = "flex-start",
+        gap = 8,
+        children = {
+            Label(label, {
+                width = 68,
+                flexShrink = 0,
+                fontSize = 9,
+                fontColor = Theme.muted,
+            }),
+            Label(value, {
+                flexGrow = 1,
+                minWidth = 0,
+                fontSize = 10,
+                fontWeight = "bold",
+                fontColor = valueColor or Theme.text,
+                textAlign = "right",
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+            }),
+        },
+    }
+end
+
 function ResignationModal.Build(onConfirm)
     local modal = UI.Modal {
-        title = "职业操作",
+        title = "辞职确认",
         size = "sm",
         isOpen = false,
         closeOnOverlay = false,
@@ -50,7 +78,7 @@ function ResignationModal.Build(onConfirm)
                             PixelIcon.Build(PixelIcon.Paths.brokenLink, 21),
                         },
                     },
-                    Label("真的要追求自由吗？", {
+                    Label("确定要辞职吗？", {
                         flexGrow = 1,
                         minWidth = 0,
                         fontSize = 16,
@@ -60,7 +88,7 @@ function ResignationModal.Build(onConfirm)
                     }),
                 },
             },
-            Label("确认后将立即结束当前工作，并进入与被裁员相同的失业流程。", {
+            Label("确认后，你会立即离开当前工作。现有活钱不会减少，但之后不再获得这份工作的工资。", {
                 width = "100%",
                 fontSize = 11,
                 fontColor = Theme.text,
@@ -80,22 +108,18 @@ function ResignationModal.Build(onConfirm)
                 borderLeftColor = Theme.danger,
                 borderRadius = 0,
                 children = {
-                    Label("辞职后", {
+                    Label("辞职后的变化", {
                         width = "100%",
                         fontSize = 9,
                         fontWeight = "bold",
                         fontColor = Theme.danger,
                     }),
-                    Label("收入立即归零 · 失业持续 12 个完整月份", {
-                        width = "100%",
-                        fontSize = 10,
-                        fontWeight = "bold",
-                        whiteSpace = "normal",
-                        wordBreak = "break-word",
-                    }),
+                    ChangeRow("工资收入", "每月 0", Theme.danger),
+                    ChangeRow("地点行动", "每月 2 次"),
+                    ChangeRow("常驻地点", "City Walk"),
                 },
             },
-            Label("职业记录和已有身体问题会保留。生活不会替你撤回辞呈。", {
+            Label("已有职业记录和身体问题会保留。确认后无法撤销。", {
                 width = "100%",
                 fontSize = 9,
                 fontColor = Theme.muted,
@@ -113,7 +137,7 @@ function ResignationModal.Build(onConfirm)
         gap = 8,
         children = {
             UI.Button {
-                text = "再忍一个月",
+                text = "暂时不辞",
                 width = 112,
                 height = 38,
                 fontSize = 10,

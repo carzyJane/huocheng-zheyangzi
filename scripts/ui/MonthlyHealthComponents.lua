@@ -25,6 +25,8 @@ local POSITIVE_SIGNALS = {
     ["训练稳定"] = true,
     ["恢复良好"] = true,
     ["饮食稳定"] = true,
+    ["户外活动"] = true,
+    ["时间充裕"] = true,
 }
 
 local SCENE_ICONS = {
@@ -65,18 +67,18 @@ local function SignalTag(signal)
     }
 end
 
-local function StatusTag(text, handled)
+local function StatusTag(text, processed)
     return UI.Panel {
         paddingHorizontal = 7,
         paddingVertical = 4,
         borderWidth = 1,
-        borderColor = handled and Theme.accentDark or Theme.lineStrong,
+        borderColor = processed and Theme.accentDark or Theme.lineStrong,
         borderRadius = 2,
-        backgroundColor = handled and Theme.accentSoft or Theme.backgroundSecondary,
+        backgroundColor = processed and Theme.accentSoft or Theme.backgroundSecondary,
         children = {
             Label(text, {
                 fontSize = 8,
-                fontColor = handled and Theme.accentDark or Theme.text,
+                fontColor = processed and Theme.accentDark or Theme.text,
                 textAlign = "right",
                 whiteSpace = "nowrap",
                 maxLines = 1,
@@ -157,7 +159,11 @@ end
 function MonthlyHealthComponents.HealthSceneCard(props)
     local location = props.location
     local handled = props.handled
+    local handledCount = props.handledCount or 0
+    local processed = handledCount > 0
     local locked = props.locked
+    local sceneIcon = location.name == "City Walk"
+        and PixelIcon.Paths.tree or (SCENE_ICONS[location.id] or PixelIcon.Paths.healthScene)
     local signals = {}
     for index, signal in ipairs(location.signals or {}) do
         if index > 3 then break end
@@ -192,7 +198,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
             children = signals,
         },
     }
-    if handled and location.result and location.result.text then
+    if processed and location.result and location.result.text then
         table.insert(infoChildren, UI.Panel {
             width = "100%",
             paddingTop = 5,
@@ -216,7 +222,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
         alignItems = "stretch",
         gap = 8,
         borderWidth = 1,
-        borderColor = handled and Theme.accentDark or Theme.line,
+        borderColor = processed and Theme.accentDark or Theme.line,
         borderRadius = 3,
         backgroundColor = locked and Theme.surfaceMuted or Theme.surface,
         hoverBackgroundColor = locked and Theme.surfaceMuted or Theme.surfaceRaised,
@@ -248,7 +254,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                         backgroundColor = Theme.backgroundSecondary,
                         borderRadius = 2,
                         children = {
-                            PixelIcon.Build(SCENE_ICONS[location.id] or PixelIcon.Paths.healthScene, 20),
+                            PixelIcon.Build(sceneIcon, 20),
                         },
                     },
                 },
@@ -267,7 +273,9 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                 justifyContent = "space-between",
                 gap = 10,
                 children = {
-                    StatusTag(handled and "本月已处理" or location.status, handled),
+                    StatusTag(processed
+                        and string.format("本月已处理%d次", handledCount)
+                        or location.status, processed),
                     Label(props.actionText, {
                         fontSize = 8,
                         fontColor = locked and Theme.disabled
@@ -289,6 +297,7 @@ function MonthlyHealthComponents.HealthSceneSection(props)
             location = scene.location,
             index = index,
             handled = scene.handled,
+            handledCount = scene.handledCount,
             locked = scene.locked,
             actionText = scene.actionText,
             npcPreviews = scene.npcPreviews,

@@ -6,6 +6,9 @@ local UnifiedState = require("core.UnifiedState")
 
 local StudentCareerSystem = {}
 
+local UNEMPLOYMENT_IMPACT_TEXT =
+    "失业期间，每月工资为 0。因为失业的原因你很闲，所以每月可以安排 2 次地点行动。"
+
 local JOB_LOSS_EXEMPT_OCCUPATIONS = {
     family_caregiver = true,
     freelancer = true,
@@ -392,7 +395,7 @@ function StudentCareerSystem.TransitionToOccupation(state, occupationId, special
         displayName = state.identity.displayName,
         text = {
             "身份变更：" .. Data.StageLabels[previousStage] .. " → " .. state.identity.displayName,
-            "学生身份结束。从下一个完整月份开始，每月活钱将在 50～150 之间重新结算。",
+            "学生身份结束。从下个月开始，每月活钱将在 50～150 之间重新结算。",
             "原有职业基础病继续保留。新的职业病将在工作满三年后结算。",
         },
     }
@@ -429,7 +432,7 @@ local function StartUnemployment(state, transitionType)
         previousOccupation = state.occupation,
         text = {
             Data.JobLossReasons[state.occupation] or "岗位仍在运行，只是不再需要本人参与。",
-            "未来 12 个月收入为 0。身体获得了一点没有工资的恢复时间。",
+            UNEMPLOYMENT_IMPACT_TEXT,
         },
     }
 end
@@ -450,7 +453,7 @@ function StudentCareerSystem.Resign(state)
     if not result then return nil end
     result.text = {
         "辞呈已经递交。你主动结束了当前工作。",
-        "未来 12 个月收入为 0。职业记录与已有身体问题继续保留。",
+        UNEMPLOYMENT_IMPACT_TEXT,
     }
     return result
 end
@@ -505,7 +508,7 @@ function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
             previousOccupation == "freelancer"
                 and "身份变更：自由职业者 → 更自由的自由职业者"
                 or "身份变更：自由职业者",
-            "从下一个完整月份开始，每月固定获得 50 活钱。",
+            "从下个月开始，每月固定获得 50 活钱。",
             "工作内容无法归类，稳定程度暂时还能活。",
         },
     }

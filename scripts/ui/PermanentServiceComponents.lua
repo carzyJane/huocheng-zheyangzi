@@ -21,6 +21,7 @@ end
 
 function PermanentServiceComponents.ServiceLocationCard(props)
     local location = props.location
+    local processed = (props.handledCount or 0) > 0
     local presentation = SERVICE_PRESENTATION[location.id] or {
         iconPath = location.iconPath,
         icon = location.icon or "◇",
@@ -92,7 +93,7 @@ function PermanentServiceComponents.ServiceLocationCard(props)
         paddingVertical = 9,
         gap = 6,
         borderWidth = 1,
-        borderColor = props.handled and Theme.accentDark or Theme.line,
+        borderColor = (props.handled or processed) and Theme.accentDark or Theme.line,
         borderRadius = 3,
         backgroundColor = props.locked and Theme.surfaceMuted or Theme.surface,
         hoverBackgroundColor = props.locked and Theme.surfaceMuted or Theme.surfaceRaised,
@@ -112,6 +113,7 @@ function PermanentServiceComponents.PermanentServiceSection(props)
         grid:AddChild(PermanentServiceComponents.ServiceLocationCard {
             location = card.location,
             handled = card.handled,
+            handledCount = card.handledCount,
             locked = card.locked,
             actionText = card.actionText,
             specialNpcPreviews = card.specialNpcPreviews,

@@ -897,6 +897,14 @@ function StateConsistency.Run()
     HealthLocationEngine.GenerateMonth(
         unemployedLocationState, unemployedLocationState.currentLedger
     )
+    local unemployedCityWalk = FindHealthLocation(unemployedLocationState, "LOAD")
+    assert(unemployedCityWalk and unemployedCityWalk.name == "City Walk"
+        and unemployedCityWalk.status == "时间很充裕"
+        and unemployedCityWalk.event.choices[1].id == "city_walk_wander"
+        and unemployedCityWalk.event.choices[1].text == "闲逛"
+        and unemployedCityWalk.event.choices[2].id == "city_walk_scavenge"
+        and unemployedCityWalk.event.choices[2].text == "捡垃圾",
+        "an unemployed player's permanent monthly location must become City Walk")
     assert(HealthLocationEngine.ActionLimit(unemployedLocationState) == 2
         and HealthLocationEngine.RemainingActions(unemployedLocationState) == 2
         and MonthlyHealthComponents.HeaderDescription(2)
@@ -929,7 +937,7 @@ function StateConsistency.Run()
         and unemployedLocationState.currentLedger.pendingLocationEntry.locationId == "LOAD",
         "another location must wait until the first pending event is completed")
     assert(HealthLocationEngine.Resolve(
-        unemployedLocationState, "LOAD", "leave_to_sleep"
+        unemployedLocationState, "LOAD", "city_walk_wander"
     ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
         and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked ~= true,
         "finishing the first unemployed location must leave every unhandled location available")
@@ -972,6 +980,151 @@ function StateConsistency.Run()
     assert(HealthLocationEngine.Resolve(
         unemployedLocationState, "HOSPITAL", "confirm_healthy"
     ) == nil, "unemployment must not provide a third monthly location action")
+
+    local cityWalkIncomeState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+        }
+    )
+    cityWalkIncomeState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(cityWalkIncomeState, cityWalkIncomeState.currentLedger)
+    assert(FindHealthLocation(cityWalkIncomeState, "LOAD").name == "公司工位",
+        "an employed player's load location must remain occupation-specific")
+    cityWalkIncomeState.employmentStatus = "unemployed"
+    cityWalkIncomeState.unemploymentState.isUnemployed = true
+    HealthLocationEngine.GenerateMonth(cityWalkIncomeState, cityWalkIncomeState.currentLedger)
+    local migratedCityWalk = FindHealthLocation(cityWalkIncomeState, "LOAD")
+    assert(migratedCityWalk.name == "City Walk"
+        and migratedCityWalk.event.choices[2].direction:find("0～10 活钱", 1, true),
+        "an active month must migrate its old workplace card to City Walk after unemployment")
+    local cityWalkBalanceBefore = EconomySystem.Balance(cityWalkIncomeState)
+    local cityWalkResult = HealthLocationEngine.Resolve(
+        cityWalkIncomeState, "LOAD", "city_walk_scavenge"
+    )
+    local cityWalkIncome = EconomySystem.Balance(cityWalkIncomeState) - cityWalkBalanceBefore
+    assert(cityWalkResult and cityWalkIncome >= 0 and cityWalkIncome <= 10
+        and table.concat(cityWalkResult.text or {}, " "):find(
+            "活钱 +" .. tostring(cityWalkIncome), 1, true
+        ), "picking up litter during City Walk must transparently award 0 to 10 cash")
+
+    local repeatedUnemployedLocationState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+            bodyProfile = { health = 76, energy = 68, stress = 42 },
+        }
+    )
+    repeatedUnemployedLocationState.employmentStatus = "unemployed"
+    repeatedUnemployedLocationState.unemploymentState.isUnemployed = true
+    repeatedUnemployedLocationState.identity.category = "unemployed"
+    repeatedUnemployedLocationState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(
+        repeatedUnemployedLocationState,
+        repeatedUnemployedLocationState.currentLedger
+    )
+    assert(HealthLocationEngine.CommitLocationEntry(
+        repeatedUnemployedLocationState, "LOAD", false
+    ) and HealthLocationEngine.Resolve(
+        repeatedUnemployedLocationState, "LOAD", "city_walk_wander"
+    ), "the first unemployed visit to a location must resolve normally")
+    local repeatedLoad = FindHealthLocation(repeatedUnemployedLocationState, "LOAD")
+    assert(HealthLocationEngine.LocationHandledCount(
+            repeatedUnemployedLocationState.currentLedger, "LOAD", false
+        ) == 1
+        and repeatedLoad.handled ~= true
+        and HealthLocationEngine.RemainingActions(repeatedUnemployedLocationState) == 1,
+        "the first unemployed visit must show one handled visit without disabling the location")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        repeatedUnemployedLocationState, "LOAD", false
+    ) and HealthLocationEngine.RemainingActions(repeatedUnemployedLocationState) == 0,
+        "the second unemployed action may be reserved at the same location")
+    assert(HealthLocationEngine.Resolve(
+        repeatedUnemployedLocationState, "LOAD", "city_walk_wander"
+    ) and HealthLocationEngine.LocationHandledCount(
+        repeatedUnemployedLocationState.currentLedger, "LOAD", false
+    ) == 2 and repeatedLoad.handled == true,
+        "the second visit to the same location must resolve and record two handled visits")
+    local stressBeforeRepeatedSettlement = repeatedUnemployedLocationState.liveState.stress
+    HealthLocationEngine.SettleUnprocessed(
+        repeatedUnemployedLocationState,
+        repeatedUnemployedLocationState.currentLedger
+    )
+    assert(repeatedUnemployedLocationState.liveState.stress == stressBeforeRepeatedSettlement,
+        "a location handled manually must not receive its automatic settlement again")
+
+    local legacyRepeatedLocationState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+        }
+    )
+    legacyRepeatedLocationState.employmentStatus = "unemployed"
+    legacyRepeatedLocationState.unemploymentState.isUnemployed = true
+    legacyRepeatedLocationState.identity.category = "unemployed"
+    legacyRepeatedLocationState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        healthLocationActionsUsed = 1,
+        healthLocationHandledId = "LOAD",
+        healthLocationHandledIds = { LOAD = true },
+        trainingLocationHandledIds = {},
+        serviceLocationHandledIds = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    HealthLocationEngine.GenerateMonth(
+        legacyRepeatedLocationState, legacyRepeatedLocationState.currentLedger
+    )
+    assert(HealthLocationEngine.LocationHandledCount(
+            legacyRepeatedLocationState.currentLedger, "LOAD", false
+        ) == 1
+        and FindHealthLocation(legacyRepeatedLocationState, "LOAD").handled ~= true
+        and HealthLocationEngine.CommitLocationEntry(
+            legacyRepeatedLocationState, "LOAD", false
+        ),
+        "old unemployed saves with one handled location must migrate to a reusable first visit")
+
+    local repeatedTrainingLocationState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+        }
+    )
+    repeatedTrainingLocationState.employmentStatus = "unemployed"
+    repeatedTrainingLocationState.unemploymentState.isUnemployed = true
+    repeatedTrainingLocationState.identity.category = "unemployed"
+    repeatedTrainingLocationState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    TrainingLocationService.Unlock(repeatedTrainingLocationState, "rehab_room", "test")
+    HealthLocationEngine.GenerateMonth(
+        repeatedTrainingLocationState, repeatedTrainingLocationState.currentLedger
+    )
+    assert(HealthLocationEngine.CommitLocationEntry(
+        repeatedTrainingLocationState, "rehab_room", true
+    ) and HealthLocationEngine.ResolveTrainingLocation(
+        repeatedTrainingLocationState, "rehab_room", "rehab_complete"
+    ), "the first special-location visit must resolve for an unemployed player")
+    local repeatedTrainingLocations = LocationPresentationData.ResolveTrainingLocations(
+        repeatedTrainingLocationState
+    )
+    ---@type table|nil
+    local repeatedRehab = nil
+    for _, location in ipairs(repeatedTrainingLocations) do
+        if location.id == "rehab_room" then repeatedRehab = location break end
+    end
+    assert(repeatedRehab and repeatedRehab.handledCount == 1
+        and repeatedRehab.handled ~= true and repeatedRehab.actionSpent ~= true,
+        "a special location must remain active after its first unemployed visit")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        repeatedTrainingLocationState, "rehab_room", true
+    ) and HealthLocationEngine.ResolveTrainingLocation(
+        repeatedTrainingLocationState, "rehab_room", "rehab_complete"
+    ) and HealthLocationEngine.LocationHandledCount(
+        repeatedTrainingLocationState.currentLedger, "rehab_room", true
+    ) == 2, "the second unemployed action may also reuse the same special location")
 
     local committedEntryState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     committedEntryState.currentLedger = {
@@ -3236,6 +3389,8 @@ function StateConsistency.Run()
     )
     venueFormerState.time.absoluteMonth = 20
     venueFormerState.time.month = 8
+    venueFormerState.employmentStatus = "unemployed"
+    venueFormerState.unemploymentState.isUnemployed = true
     TrainingLocationService.Unlock(venueFormerState, "tennis_court", "test")
     TrainingLocationService.MarkVisited(venueFormerState, "tennis_court")
     local venueLuSi = NpcRelationshipService.CompleteIntroduction(venueFormerState, "lu_si")
@@ -3277,6 +3432,21 @@ function StateConsistency.Run()
         and venueLuSi.lastSeenMonth == 20
         and venueFormerState.currentLedger.healthLocationHandledId == "TRAINING:tennis_court",
         "special-venue former-lover encounters must resolve through the shared location event flow")
+    assert(HealthLocationEngine.LocationHandledCount(
+            venueFormerState.currentLedger, "tennis_court", true
+        ) == 1
+        and venueRuntime.npcLocationEvent == nil
+        and venueRuntime.event and venueRuntime.event.id == "tennis_court_monthly_training"
+        and venueRuntime.handled ~= true,
+        "after a first NPC venue event, an unemployed player's reusable visit must switch to normal activity")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        venueFormerState, "tennis_court", true
+    ) and HealthLocationEngine.ResolveTrainingLocation(
+        venueFormerState, "tennis_court", "tennis_rally"
+    ) and HealthLocationEngine.LocationHandledCount(
+        venueFormerState.currentLedger, "tennis_court", true
+    ) == 2,
+        "the second visit after an NPC venue event must resolve the normal activity")
 
     local careerMajorState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },

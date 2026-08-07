@@ -2436,11 +2436,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         identityDisplay = identityDisplay .. string.format(
             "\n第 %d / 3 年", StudentCareerSystem.StageYear(state)
         )
-    elseif state.employmentStatus == "unemployed" and state.unemploymentState then
-        identityDisplay = string.format(
-            "失业中 · 第 %d / 12 月",
-            state.unemploymentState.monthsUnemployed or 0
-        )
+    elseif state.employmentStatus == "unemployed" then
+        identityDisplay = "失业中"
     end
     local profileContent = {
         ProfileComponents.ProfileHeroHeader(state.playerName),

@@ -527,6 +527,7 @@ function MonthEngine.PrepareMonth(state, options)
         responseEvent = nil,
         selectedChoiceId = nil,
         healthLocationActionsUsed = 0,
+        locationActionCounts = {},
         healthLocationHandledIds = {},
         trainingLocationHandledIds = {},
         serviceLocationHandledIds = {},
@@ -1177,10 +1178,7 @@ local function GenerateArchiveSummary(ledger)
     if trace then table.insert(summary, trace) end
     if ledger.unemploymentSummary then
         local unemployment = ledger.unemploymentSummary
-        table.insert(summary, string.format(
-            "失业第 %d / 12 个月｜收入 0｜压力 +1｜精力 -1｜健康 +1",
-            unemployment.month
-        ))
+        table.insert(summary, "本月没有工资收入｜压力 +1｜精力 -1｜健康 +1")
         table.insert(summary, unemployment.comment)
     end
     return summary

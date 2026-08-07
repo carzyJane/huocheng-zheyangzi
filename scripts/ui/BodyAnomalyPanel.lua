@@ -93,12 +93,9 @@ end
 
 function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local summary = BodyData.AnomalySummary(state)
-    local ledger = state.currentLedger
-    local locationActionAvailable = ledger ~= nil
-        and ledger.settlement == nil
-        and ledger.pendingLocationEntry == nil
-        and HealthLocationEngine.RemainingActions(state, ledger) > 0
-        and not (ledger.serviceLocationHandledIds and ledger.serviceLocationHandledIds.HOSPITAL)
+    local locationActionAvailable = HealthLocationEngine.IsServiceAvailable(
+        state, "HOSPITAL"
+    )
     local statusColor = summary.state == "CLEAR" and Theme.success
         or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)
     local children = {

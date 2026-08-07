@@ -176,7 +176,7 @@ function ProfileComponents.ResignationAction(onRequest)
                         fontWeight = "bold",
                         fontColor = Theme.text,
                     }),
-                    Label("工资尚未离开，你可以先离开。", {
+                    Label("辞职后每月工资为 0，请谨慎决定。", {
                         width = "100%",
                         fontSize = 8,
                         fontColor = Theme.muted,
