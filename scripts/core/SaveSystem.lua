@@ -44,7 +44,9 @@ local function DecodeSave(raw)
 
     local restoreOk, restored, restoreFailure = pcall(SaveCodec.Restore, data)
     if not restoreOk then return nil, tostring(restored) end
-    if not restored then return nil, restoreFailure or "persistence restore failed" end
+    if not restored then
+        return nil, tostring(restoreFailure or "persistence restore failed")
+    end
     return restored, nil
 end
 

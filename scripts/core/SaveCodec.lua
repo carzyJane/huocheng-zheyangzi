@@ -88,6 +88,10 @@ end
 -- Build a JSON-safe persistence DTO without mutating the live game state.
 -- Lua table identity is lost in JSON, so known mirrors are recorded as tiny
 -- references and re-linked by Restore after decoding.
+---@param state any
+---@param saveVersion number
+---@return table|nil dto
+---@return string|nil failure
 function SaveCodec.ToPersistence(state, saveVersion)
     if type(state) ~= "table" then return nil, "state must be a table" end
 
@@ -173,6 +177,9 @@ end
 
 -- Restore aliases removed by ToPersistence. Saves without codec metadata are
 -- legacy version-1 saves and remain valid without any conversion here.
+---@param state any
+---@return table|nil restored
+---@return string|nil failure
 function SaveCodec.Restore(state)
     if type(state) ~= "table" then return nil, "decoded save must be a table" end
     local metadata = state[CODEC_FIELD]
