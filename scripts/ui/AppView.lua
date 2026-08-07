@@ -1976,6 +1976,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             interestAdStatus:SetVisible(false)
             watchInterestAdButton:SetText("广告加载中…")
             watchInterestAdButton:SetDisabled(true)
+            interestUnlockModal:Close()
             callbacks.onUnlockNpcInterestWithAd(pendingInterestNpcId, function(success, message)
                 if success then return end
                 interestAdPending = false
@@ -1984,6 +1985,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 watchInterestAdButton:SetText("重新观看广告")
                 watchInterestAdButton:SetDisabled(false)
                 UI.MarkLayoutDirty()
+                interestUnlockModal:Open()
             end)
         end,
     }
@@ -2583,6 +2585,8 @@ function AppView.Build(state, callbacks)
     local breakupConfirmationModal = nil
     local npcEventReviewModal = nil
     local resignationConfirmationModal = nil
+    local cashRewardModal = nil
+    local cashAdPending = false
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -2608,6 +2612,70 @@ function AppView.Build(state, callbacks)
             UI.MarkLayoutDirty()
         end
         helpModal:Open()
+    end
+    local function ShowCashRewardModal(message, success)
+        if cashRewardModal then
+            cashRewardModal:Dispose()
+            cashRewardModal = nil
+        end
+        cashRewardModal = UI.Modal {
+            title = success and "天降横财" or "广告未完成",
+            size = "sm",
+            isOpen = false,
+            closeOnOverlay = false,
+            closeOnEscape = false,
+            showCloseButton = false,
+            borderRadius = 0,
+            contentPadding = { 20, 20, 18, 20 },
+            contentGap = 8,
+            children = {
+                Label(message, {
+                    width = "100%",
+                    fontSize = success and 16 or 11,
+                    fontWeight = success and "bold" or "normal",
+                    fontColor = success and Theme.accentDark or Theme.muted,
+                    textAlign = "center",
+                    whiteSpace = "normal",
+                }),
+            },
+        }
+        cashRewardModal:SetFooter(UI.Panel {
+            width = "100%",
+            children = {
+                UI.Button {
+                    text = success and "收下" or "知道了",
+                    width = "100%",
+                    minHeight = 36,
+                    fontSize = 10,
+                    backgroundColor = success and Theme.header or Theme.surface,
+                    textColor = success and Theme.textOnDark or Theme.text,
+                    borderWidth = 1,
+                    borderColor = success and Theme.accent or Theme.lineStrong,
+                    borderRadius = 0,
+                    onClick = function()
+                        cashRewardModal:Close()
+                        if success and callbacks.onCashAdRewardAcknowledged then
+                            callbacks.onCashAdRewardAcknowledged()
+                        end
+                    end,
+                },
+            },
+        })
+        lazyOverlayHost:AddChild(cashRewardModal)
+        UI.MarkLayoutDirty()
+        cashRewardModal:Open()
+    end
+    local function RequestCashAd()
+        if cashAdPending then return end
+        cashAdPending = true
+        callbacks.onWatchCashAd(function(success, message)
+            cashAdPending = false
+            if success then
+                ShowCashRewardModal("天降横财，活钱 +500！", true)
+            elseif message then
+                ShowCashRewardModal(message, false)
+            end
+        end)
     end
     local function OpenHospitalModal()
         if not hospitalModal then
@@ -2976,6 +3044,7 @@ function AppView.Build(state, callbacks)
                         borderRadius = 0,
                         children = {
                             LocationChrome.LocationTopBar(state, {
+                                onRequestCashAd = RequestCashAd,
                                 onOpenSettings = OpenSettingsModal,
                                 onOpenHelp = OpenHelpModal,
                             }),

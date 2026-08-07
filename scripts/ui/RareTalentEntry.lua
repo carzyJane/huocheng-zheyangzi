@@ -70,6 +70,7 @@ function RareTalentEntry.Build(onChange, requestRewardAd)
         adStatusLabel:SetText("")
         adPending = true
         RefreshButtons()
+        modal:Close()
 
         local resolved = false
         local function Complete(success, message)
@@ -84,6 +85,7 @@ function RareTalentEntry.Build(onChange, requestRewardAd)
                 RefreshButtons()
             end
             UI.MarkLayoutDirty()
+            modal:Open()
         end
 
         if requestRewardAd then

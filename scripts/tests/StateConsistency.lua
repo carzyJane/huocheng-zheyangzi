@@ -512,6 +512,10 @@ function StateConsistency.Run()
     locationState.time.year = 1
     locationState.time.month = 1
     assert(EconomySystem.Balance(locationState) == 80, "every new profile must start with balance 80")
+    local rewardedAdState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    EconomySystem.Earn(rewardedAdState, nil, 500, "rewarded_ad_cash")
+    assert(EconomySystem.Balance(rewardedAdState) == 580,
+        "a completed rewarded cash ad must credit exactly 500 live money")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
