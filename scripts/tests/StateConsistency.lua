@@ -46,6 +46,9 @@ local TrainingLocationEventData = require("data.TrainingLocationEventData")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
 local StateTransaction = require("core.StateTransaction")
+local SaveCodec = require("core.SaveCodec")
+local SaveSummary = require("core.SaveSummary")
+local HistoryArchive = require("core.HistoryArchive")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
@@ -79,6 +82,165 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    do
+        local npcStates = { levi = { trust = 31 } }
+        local condition = { id = "student_neck", level = 2 }
+        local decision = { resolved = true, plannedVisits = 8, finalVisits = 5 }
+        local snapshots = {}
+        for index = 1, 30 do
+            table.insert(snapshots, {
+                year = 1,
+                month = 3,
+                sourceEventId = "codec_test_" .. index,
+                before = { health = 70, energy = 50, stress = 30 },
+                after = { health = 69, energy = 46, stress = 34 },
+            })
+        end
+        local snapshot = snapshots[#snapshots]
+        local oldLedger = {
+            year = 1,
+            month = 2,
+            selectedChoiceId = "old_choice",
+            responseEvent = {
+                id = "old_event",
+                title = "旧事件",
+                category = "npc",
+                source = "npc",
+                npcIds = { "levi" },
+                choices = { { id = "unused_heavy_choice", effects = { { type = "STATE_DELTA" } } } },
+            },
+            events = { { id = "OFF-C-P01", category = "career", body = "不再需要的长正文" } },
+            training = { plannedSessions = 8, actualVisits = 5, effectiveSessions = 4 },
+            settlement = { headline = "旧月份", detail = "已经结算" },
+            archiveSummary = { "旧月份", "已经结算" },
+            context = { unusedLargeRuntimeField = string.rep("x", 200) },
+        }
+        local ledger = {
+            year = 1,
+            month = 3,
+            settlement = { headline = "测试月份已结算" },
+            monthTrainingDecision = decision,
+            stateHistory = { snapshot },
+        }
+        local liveState = {
+            initialized = true,
+            saveVersion = 77,
+            npcStates = npcStates,
+            npcRelations = npcStates,
+            occupationalConditions = { condition },
+            occupationalCondition = condition,
+            monthTrainingDecision = decision,
+            stateHistory = snapshots,
+            history = { oldLedger, ledger },
+            currentLedger = ledger,
+        }
+
+        local persistent, conversionFailure = SaveCodec.ToPersistence(liveState, 1)
+        assert(persistent, conversionFailure)
+        assert(#cjson.encode(persistent) < #cjson.encode(liveState),
+            "long-save persistence DTO must be smaller than the live state graph")
+        assert(liveState.saveVersion == 77 and liveState.npcRelations == liveState.npcStates,
+            "persistence conversion must not mutate live state")
+        assert(persistent.saveVersion == 1
+            and persistent.npcRelations == nil
+            and persistent.occupationalCondition == nil
+            and persistent.currentLedger == nil
+            and persistent.history[1].historyEntryVersion == HistoryArchive.EntryVersion
+            and persistent.history[1].context == nil
+            and persistent.history[1].responseEvent.choices == nil
+            and persistent.history[1].training.actualVisits == 5
+            and persistent.history[2].stateHistory == nil
+            and #persistent.stateHistory == HistoryArchive.GlobalSnapshotLimit,
+            "persistence DTO must remove known duplicate state mirrors")
+
+        local decoded = cjson.decode(cjson.encode(persistent))
+        local restored, restoreFailure = SaveCodec.Restore(decoded)
+        assert(restored, restoreFailure)
+        assert(restored.npcRelations == restored.npcStates
+            and restored.occupationalCondition == restored.occupationalConditions[1]
+            and restored.currentLedger == restored.history[2]
+            and restored.currentLedger.monthTrainingDecision == restored.monthTrainingDecision
+            and restored.currentLedger.stateHistory[1]
+                == restored.stateHistory[#restored.stateHistory]
+            and restored._saveCodec == nil,
+            "decoded persistence DTO must restore all runtime aliases")
+
+        local advancingLedger = {
+            year = 1,
+            month = 3,
+            context = { temporary = string.rep("x", 100) },
+            events = {},
+            training = { actualVisits = 4, effectiveSessions = 3 },
+            settlement = { headline = "已结算" },
+        }
+        local advancingState = {
+            time = { absoluteMonth = 3, year = 1, month = 3 },
+            history = { advancingLedger },
+            currentLedger = advancingLedger,
+            stateHistory = snapshots,
+        }
+        GameState.AdvanceMonth(advancingState)
+        assert(advancingState.currentLedger == nil
+            and advancingState.history[1].historyEntryVersion == HistoryArchive.EntryVersion
+            and advancingState.history[1].context == nil
+            and advancingState.historyArchiveCompactedThrough == 1
+            and #advancingState.stateHistory == HistoryArchive.GlobalSnapshotLimit,
+            "month advancement must compact appended live history and bound snapshots")
+
+        local npcHistoryState = {
+            history = {
+                {
+                    absoluteMonth = 7,
+                    selectedChoiceId = "first_choice",
+                    responseEvent = { id = "first_npc_event" },
+                },
+                {
+                    absoluteMonth = 11,
+                    selectedChoiceId = "second_choice",
+                    responseEvent = { id = "second_npc_event" },
+                },
+            },
+        }
+        local completedMonths = NpcEventService.EnsureHistoryIndex(npcHistoryState)
+        assert(completedMonths.first_npc_event == 7
+            and completedMonths.second_npc_event == 11
+            and npcHistoryState.npcEventHistoryIndexedThrough == 2,
+            "legacy NPC completion history must be indexed in one pass")
+        table.insert(npcHistoryState.history, {
+            absoluteMonth = 15,
+            selectedChoiceId = "repeat_choice",
+            responseEvent = { id = "first_npc_event" },
+        })
+        completedMonths = NpcEventService.EnsureHistoryIndex(npcHistoryState)
+        assert(completedMonths.first_npc_event == 15
+            and npcHistoryState.npcEventHistoryIndexedThrough == 3,
+            "NPC completion history indexing must process only appended months")
+
+        local careerHistoryState = {
+            history = {
+                { events = { { id = "history_career_event", category = "career" } } },
+            },
+        }
+        CareerEventEngine.MarkUsed(careerHistoryState, "current_career_event")
+        assert(careerHistoryState.careerEventUsedIds.history_career_event == true
+            and careerHistoryState.careerEventUsedIds.current_career_event == true
+            and careerHistoryState.careerEventHistoryIndexedThrough == 1,
+            "career history indexing must retain scanned and current event IDs")
+
+        local summary, summaryFailure = SaveSummary.Build(liveState, 12345, 1)
+        assert(summary, summaryFailure)
+        assert(SaveSummary.Validate(summary, 12345, 1)
+            and not SaveSummary.Validate(summary, 12346, 1)
+            and summary.time.year == 1 and summary.time.month == 3,
+            "save summaries must be lightweight and bound to the archive timestamp")
+
+        local invalid, invalidFailure = SaveCodec.Restore({
+            _saveCodec = { version = 999 },
+        })
+        assert(invalid == nil and invalidFailure,
+            "unknown persistence codec versions must be rejected")
+    end
+
     local diagnosticLines = ProgressDiagnostics.BuildLines({
         saveVersion = 1,
         playerName = "不得进入日志的姓名",

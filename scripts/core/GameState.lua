@@ -4,6 +4,7 @@ local OccupationalConditionSystem = require("simulation.OccupationalConditionSys
 local EconomyData = require("data.EconomyData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local HistoryArchive = require("core.HistoryArchive")
 
 local GameState = {}
 
@@ -101,6 +102,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             occupationalDiseaseEventResolved = false,
         },
         careerHistory = {},
+        careerEventUsedIds = {},
+        careerEventHistoryIndexedThrough = 0,
         careerProgressSettlementKeys = {},
         employmentStatus = "employed",
         totalSocialWorkMonths = 0,
@@ -218,6 +221,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         npcStates = {},
         npcCompletedEvents = {},
+        npcEventHistoryIndexedThrough = 0,
         npcStateMigrationVersion = 7,
         npcLifecycleLastAdvancedMonth = nil,
         npcInterest = {
@@ -230,6 +234,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         currentLedger = nil,
         history = {},
+        historyArchiveCompactedThrough = 0,
     }
     state.npcRelations = state.npcStates
     TrainingLocationService.Ensure(state)
@@ -288,6 +293,8 @@ function GameState.ReviseAnnualPlan(state, reason, newCommitment, annualRange)
 end
 
 function GameState.AdvanceMonth(state)
+    HistoryArchive.CompactCompletedHistory(state)
+    HistoryArchive.TrimGlobalSnapshots(state)
     state.time.absoluteMonth = state.time.absoluteMonth + 1
     state.time.month = state.time.month + 1
     if state.time.month > 12 then

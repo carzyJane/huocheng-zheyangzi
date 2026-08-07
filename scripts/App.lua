@@ -78,6 +78,8 @@ local entryRequestConsumed_ = false
 local tutorialHelpHintUntil_ = nil
 local stateTransactionActive_ = false
 local stateSaveDeferred_ = false
+---@type string|nil
+local pendingSaveFailure_ = nil
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -479,20 +481,31 @@ local function Save()
         stateSaveDeferred_ = true
         return true
     end
-    return SaveSystem.Save(state_)
+    local saved = SaveSystem.Save(state_)
+    if not saved and not pendingSaveFailure_ then
+        pendingSaveFailure_ = string.format(
+            "slot %02d write failed",
+            SaveSystem.GetActiveSlot()
+        )
+        print("[App] queued save recovery: " .. pendingSaveFailure_)
+    end
+    return saved
 end
 
 local function RestorePreDeathCheckpoint()
     if not state_ or state_.phase ~= "GAME_OVER"
         or type(state_.preDeathCheckpoint) ~= "table" then
-        return false
+        return true
     end
 
     state_ = DeepCopy(state_.preDeathCheckpoint)
     -- A restored life must not carry the rollback snapshot into later saves.
     -- The next fatal decision will create a fresh checkpoint of its own.
     state_.preDeathCheckpoint = nil
-    Save()
+    if not Save() then
+        print("[GameOver] checkpoint restored in memory but could not be persisted")
+        return false
+    end
     print("[GameOver] restored checkpoint before fatal choice")
     return true
 end
@@ -706,6 +719,8 @@ Render = function()
         }
         local saveSummaries = {}
         local hasSave = false
+        local mostRecentSlotId, latestSaveTime = nil, -1
+        local firstEmptySlotId = nil
         for _, slot in ipairs(SaveSystem.ListSlots()) do
             local slotState = slot.state
             local saveTimeText = FormatSaveTime(slot.modifiedAt)
@@ -716,6 +731,10 @@ Render = function()
             }
             if slotState then
                 hasSave = true
+                if (slot.modifiedAt or 0) > latestSaveTime then
+                    mostRecentSlotId = slot.id
+                    latestSaveTime = slot.modifiedAt or 0
+                end
                 summary.playerName = slotState.playerName or "本人"
                 summary.survivalText = GameState.GetSurvivalText(slotState)
                 summary.year = slotState.time and slotState.time.year or 1
@@ -723,13 +742,15 @@ Render = function()
                 summary.locationName = pageNames[slotState.currentPage] or "本月"
                 summary.updatedText = saveTimeText and ("保存时间：" .. saveTimeText)
                     or "保存时间：未记录"
+            elseif not firstEmptySlotId then
+                firstEmptySlotId = slot.id
             end
             table.insert(saveSummaries, summary)
         end
         local activeSlot = SaveSystem.GetActiveSlot()
         local saveSummary = saveSummaries[activeSlot]
         if not saveSummary or not saveSummary.occupied then
-            local recentSlot = SaveSystem.GetMostRecentSlot()
+            local recentSlot = mostRecentSlotId
             saveSummary = recentSlot and saveSummaries[recentSlot] or nil
             if recentSlot then
                 SaveSystem.SetActiveSlot(recentSlot)
@@ -763,7 +784,7 @@ Render = function()
             openLoadSave = openLoadSave,
         }, {
             onNewGame = function(slotId)
-                local requestedSlot = slotId or SaveSystem.GetFirstEmptySlot() or 1
+                local requestedSlot = slotId or firstEmptySlotId or 1
                 print(string.format(
                     "[App] preparing new game in slot %02d (occupied=%s)",
                     tonumber(requestedSlot) or -1,
@@ -799,9 +820,10 @@ Render = function()
                 return true
             end,
             onContinueGame = hasSave and function()
-                RestorePreDeathCheckpoint()
+                if not RestorePreDeathCheckpoint() then return false end
                 showStartPage_ = false
                 BeginEntryLoading("continue")
+                return true
             end or nil,
             onLoadSave = function(slotId)
                 local loaded = SaveSystem.Load(slotId)
@@ -1734,6 +1756,7 @@ ShowRecoveryPage = function(message, failure)
     ResetEntryRuntime()
     stateTransactionActive_ = false
     stateSaveDeferred_ = false
+    pendingSaveFailure_ = nil
 
     local function ReturnToTitle()
         LoadLastCommittedState()
@@ -1790,6 +1813,15 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    if pendingSaveFailure_ and not stateTransactionActive_ then
+        local failure = pendingSaveFailure_
+        pendingSaveFailure_ = nil
+        ShowRecoveryPage(
+            "本次进度未能安全写入。已有旧存档仍被保留，你可以重新读取或返回标题。",
+            failure
+        )
+        return
+    end
     if pendingNewGameSetupSlot_ then
         local requestedSlot = pendingNewGameSetupSlot_
         pendingNewGameSetupSlot_ = nil
@@ -1942,6 +1974,7 @@ function App.Start()
     BackgroundMusic.Stop()
     stateTransactionActive_ = false
     stateSaveDeferred_ = false
+    pendingSaveFailure_ = nil
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
@@ -2064,6 +2097,7 @@ function App.Stop()
     tutorialHelpHintUntil_ = nil
     stateTransactionActive_ = false
     stateSaveDeferred_ = false
+    pendingSaveFailure_ = nil
 end
 
 return App

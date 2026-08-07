@@ -41,6 +41,9 @@ local EventOriginService = require("simulation.EventOriginService")
 
 local AppView = {}
 
+local PURCHASE_RECORD_PAGE_SIZE = 8
+local MONTH_RECORD_PAGE_SIZE = 12
+
 local FORCED_CAREER_PHASES = {
     STUDENT_TRANSITION = true,
     STUDENT_OCCUPATION_SELECT = true,
@@ -57,6 +60,11 @@ local function Label(text, props)
     props.fontSize = props.fontSize or 14
     props.flexShrink = props.flexShrink == nil and 1 or props.flexShrink
     return UI.Label(props)
+end
+
+local function DestroyChildren(widget)
+    local children = widget:GetChildren()
+    while #children > 0 do children[#children]:Destroy() end
 end
 
 local NPC_LINK_ENTRIES = NpcPresentationData.LinkEntries()
@@ -308,7 +316,7 @@ local function NpcLinkedText(text, props, callbacks)
         gap = props.lineGap or 1,
     }
     local function SetContent(_, value)
-        panel:ClearChildren()
+        DestroyChildren(panel)
         local linked = value or ""
         if not disableNpcLink and not linked:find("<link", 1, true) then
             linked = FirstNpcLinkedContent(linked, props.linkedNpcId)
@@ -386,6 +394,62 @@ local function Divider(color)
         color = color or Theme.line,
         spacing = 0,
     }
+end
+
+-- Record pages live inside the main page ScrollView, so a nested VirtualList
+-- would need competing scroll gestures and a fixed viewport. A bounded page
+-- keeps the widget tree small while preserving the existing page scroll.
+local function AddPagedRows(children, totalItems, pageSize, buildRow, dividerColor)
+    if totalItems <= 0 then return end
+    local totalPages = math.max(1, math.ceil(totalItems / pageSize))
+    local rowsPanel = UI.Panel { width = "100%", gap = 0 }
+    local pageStatus = totalPages > 1 and Label("", {
+        flexGrow = 1,
+        fontSize = 9,
+        fontColor = Theme.muted,
+    }) or nil
+
+    local function RenderPage(page)
+        DestroyChildren(rowsPanel)
+        local firstOffset = (page - 1) * pageSize
+        local lastOffset = math.min(totalItems - 1, firstOffset + pageSize - 1)
+        for offset = firstOffset, lastOffset do
+            local dataIndex = totalItems - offset
+            rowsPanel:AddChild(buildRow(dataIndex))
+            if offset < lastOffset then rowsPanel:AddChild(Divider(dividerColor)) end
+        end
+        if pageStatus then
+            pageStatus:SetText(string.format(
+                "显示 %d–%d / %d",
+                firstOffset + 1,
+                lastOffset + 1,
+                totalItems
+            ))
+        end
+        UI.MarkLayoutDirty()
+    end
+
+    table.insert(children, rowsPanel)
+    if totalPages > 1 then
+        local pagination = UI.Pagination.Compact(totalPages, 1, {
+            size = "sm",
+            variant = "text",
+            shape = "square",
+            buttonSize = 24,
+            fontSize = 9,
+            gap = 2,
+            onChange = function(self, page) RenderPage(page) end,
+        })
+        table.insert(children, UI.Panel {
+            width = "100%",
+            minHeight = 30,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
+            children = { pageStatus, pagination },
+        })
+    end
+    RenderPage(1)
 end
 
 local function IconCaption(iconPath, text, props)
@@ -2212,7 +2276,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     }),
                 },
             })
-            for index = #purchaseHistory, 1, -1 do
+            AddPagedRows(children, #purchaseHistory, PURCHASE_RECORD_PAGE_SIZE, function(index)
                 local purchase = purchaseHistory[index]
                 local item = EconomyData.StoreById[purchase.itemId]
                 local absoluteMonth = purchase.absoluteMonth or 1
@@ -2241,7 +2305,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                         fontColor = Theme.accentDark,
                     }),
                 }
-                table.insert(children, UI.Panel {
+                return UI.Panel {
                     width = "100%",
                     paddingLeft = 10,
                     paddingVertical = 8,
@@ -2265,45 +2329,60 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                             wordBreak = "break-word",
                         }),
                     },
-                })
-            end
-            if #state.history > 0 then
-                table.insert(children, Divider(Theme.lineStrong))
-                table.insert(children, Label("月份记录", {
-                    fontSize = 11,
-                    fontWeight = "bold",
-                    fontColor = Theme.text,
-                }))
-            end
+                }
+            end, Theme.line)
         end
-        for index = #state.history, 1, -1 do
-            local ledger = state.history[index]
-            local archive = ledger.archiveSummary or {
-                ledger.settlement and ledger.settlement.headline or "月份已完成归档。",
-                ledger.settlement and ledger.settlement.detail or "系统没有追加说明。",
-            }
-            local archiveChildren = {
-                IconCaption(PixelIcon.Paths.clip, string.format("第 %d 年 %02d 月", ledger.year, ledger.month), {
-                    iconSize = 14,
-                }),
-                NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
-            }
-            if archive[2] then
-                table.insert(archiveChildren, NpcLinkedText(archive[2], {
-                    fontSize = 11,
-                    fontColor = Theme.muted,
-                }, callbacks))
-            end
+        if #state.history > 0 then
+            if #purchaseHistory > 0 then table.insert(children, Divider(Theme.lineStrong)) end
             table.insert(children, UI.Panel {
                 width = "100%",
-                paddingLeft = 12,
-                paddingVertical = 9,
-                gap = 5,
-                borderLeftWidth = 2,
-                borderLeftColor = Theme.success,
-                children = archiveChildren,
+                flexDirection = "row",
+                alignItems = "center",
+                children = {
+                    Label("月份记录", {
+                        flexGrow = 1,
+                        fontSize = 11,
+                        fontWeight = "bold",
+                        fontColor = Theme.text,
+                    }),
+                    Label(string.format("%d 个月", #state.history), {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                    }),
+                },
             })
-            if index > 1 then table.insert(children, Divider(Theme.line)) end
+            AddPagedRows(children, #state.history, MONTH_RECORD_PAGE_SIZE, function(index)
+                local ledger = state.history[index]
+                local archive = ledger.archiveSummary or {
+                    ledger.settlement and ledger.settlement.headline or "月份已完成归档。",
+                    ledger.settlement and ledger.settlement.detail or "系统没有追加说明。",
+                }
+                local archiveChildren = {
+                    IconCaption(PixelIcon.Paths.clip, string.format(
+                        "第 %d 年 %02d 月",
+                        ledger.year,
+                        ledger.month
+                    ), {
+                        iconSize = 14,
+                    }),
+                    NpcLinkedText(archive[1], { fontSize = 14 }, callbacks),
+                }
+                if archive[2] then
+                    table.insert(archiveChildren, NpcLinkedText(archive[2], {
+                        fontSize = 11,
+                        fontColor = Theme.muted,
+                    }, callbacks))
+                end
+                return UI.Panel {
+                    width = "100%",
+                    paddingLeft = 12,
+                    paddingVertical = 9,
+                    gap = 5,
+                    borderLeftWidth = 2,
+                    borderLeftColor = Theme.success,
+                    children = archiveChildren,
+                }
+            end, Theme.line)
         end
         return ProfileComponents.ModuleCard(
             "人生记录",
@@ -2320,7 +2399,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         RECORDS = BuildRecordsTab,
     }
 
-    local function SetActiveTab(tabId)
+    local function SetActiveTab(tabId, buildContent)
         for id, ref in pairs(tabRefs) do
             local active = id == tabId
             ref:SetStyle({
@@ -2334,8 +2413,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             local label = ref:FindById("profileTabLabel")
             if label then label:SetStyle({ fontColor = active and Theme.textOnDark or Theme.muted }) end
         end
-        contentPanel:ClearChildren()
-        contentPanel:AddChild(tabBuilders[tabId]())
+        DestroyChildren(contentPanel)
+        contentPanel:AddChild((buildContent or tabBuilders[tabId])())
     end
 
     local tabs = {
@@ -2375,9 +2454,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     if state.profileNpcId
         and NpcRelationshipService.IsIntroduced(state, state.profileNpcId)
         and NpcPresentationData.Get(state, state.profileNpcId) then
-        SetActiveTab("RELATIONS")
-        contentPanel:ClearChildren()
-        contentPanel:AddChild(BuildNpcDetail())
+        SetActiveTab("RELATIONS", BuildNpcDetail)
     elseif state.profileTabId == "RELATIONS" then
         SetActiveTab("RELATIONS")
     elseif state.profileTabId == "RECORDS" then

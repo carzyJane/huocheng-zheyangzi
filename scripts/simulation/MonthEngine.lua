@@ -242,6 +242,7 @@ local function ApplyCareerEvent(state, ledger)
     UnifiedState.RecordStateSnapshot(state, ledger, event.id, nil, before)
     ledger.careerEventPolarity = copied.polarity
     ledger.careerEventId = copied.id
+    CareerEventEngine.MarkUsed(state, copied.id)
     return copied
 end
 
@@ -795,8 +796,13 @@ end
 
 local function GenerateAnnualReport(state)
     local months = {}
-    for _, ledger in ipairs(state.history) do
-        if ledger.year == state.time.year then table.insert(months, ledger) end
+    for index = #state.history, 1, -1 do
+        local ledger = state.history[index]
+        if ledger.year == state.time.year then
+            table.insert(months, 1, ledger)
+        elseif (ledger.year or 0) < state.time.year then
+            break
+        end
     end
     local planned, visits, effective, excessive = 0, 0, 0, 0
     local disappearedMonths = 0

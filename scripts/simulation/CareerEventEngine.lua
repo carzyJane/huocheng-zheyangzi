@@ -4,13 +4,26 @@ local OccupationalConditionSystem = require("simulation.OccupationalConditionSys
 local CareerEventEngine = {}
 
 local function UsedCareerEventIds(state)
-    local used = {}
-    for _, ledger in ipairs(state.history or {}) do
+    local used = state.careerEventUsedIds or {}
+    local history = state.history or {}
+    local indexedThrough = math.max(0, math.min(
+        tonumber(state.careerEventHistoryIndexedThrough) or 0,
+        #history
+    ))
+    for index = indexedThrough + 1, #history do
+        local ledger = history[index]
         for _, event in ipairs(ledger.events or {}) do
             if event.category == "career" then used[event.id] = true end
         end
     end
+    state.careerEventUsedIds = used
+    state.careerEventHistoryIndexedThrough = #history
     return used
+end
+
+function CareerEventEngine.MarkUsed(state, eventId)
+    if not eventId then return end
+    UsedCareerEventIds(state)[eventId] = true
 end
 
 function CareerEventEngine.Select(state, polarityRoll, eventRoll)

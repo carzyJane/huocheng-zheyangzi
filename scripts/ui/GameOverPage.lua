@@ -38,6 +38,11 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function DestroyChildren(widget)
+    local children = widget:GetChildren()
+    while #children > 0 do children[#children]:Destroy() end
+end
+
 local function PixelMarker(color)
     color = color or Theme.lineStrong
     return UI.Panel {
@@ -716,45 +721,118 @@ local function BuildSystemNote(report)
 end
 
 local function BuildHistoryModal(report)
-    local rows = {
-        Label(string.format(
-            "人物 %d · 特殊场地 %d · 装备 %d · 身体异常 %d",
-            report.relatedNpcCount or 0,
-            report.unlockedLocationCount or 0,
-            report.ownedItemCount or 0,
-            report.injuryCount or 0
-        ), {
-            width = "100%", paddingVertical = 8,
-            fontSize = 10, fontColor = Theme.muted,
-            whiteSpace = "normal",
-        }),
+    local history = report.historyRecords or {}
+    local rowsPanel = UI.Panel { width = "100%", gap = 2 }
+    local pageSize = 6
+    local totalPages = math.max(1, math.ceil(#history / pageSize))
+    local pageStatus = totalPages > 1 and Label("", {
+        flexGrow = 1,
+        fontSize = 9,
+        fontColor = Theme.muted,
+    }) or nil
+
+    local function RenderPage(page)
+        DestroyChildren(rowsPanel)
+        if #history == 0 then
+            rowsPanel:AddChild(Label("本局没有留下可读取的月份记录。", {
+                fontSize = 12,
+            }))
+            if pageStatus then pageStatus:SetText("0 条记录") end
+            return
+        end
+        local firstOffset = (page - 1) * pageSize
+        local lastOffset = math.min(#history - 1, firstOffset + pageSize - 1)
+        for offset = firstOffset, lastOffset do
+            local month = history[#history - offset]
+            rowsPanel:AddChild(UI.Panel {
+                width = "100%",
+                paddingVertical = 8,
+                gap = 3,
+                borderBottomWidth = 1,
+                borderBottomColor = Theme.line,
+                children = {
+                    Label(string.format(
+                        "第 %02d 年 %02d 月",
+                        month.year or 1,
+                        month.month or 1
+                    ), {
+                        fontSize = 11,
+                        fontWeight = "bold",
+                    }),
+                    Label(string.format(
+                        "到店 %d 次 / 有效训练 %d 次",
+                        month.visits or 0,
+                        month.effective or 0
+                    ), {
+                        fontSize = 10,
+                        fontColor = Theme.muted,
+                    }),
+                    Label(month.eventTitle or "无重要事件", {
+                        fontSize = 10,
+                        fontColor = month.gameOver and GAME_OVER_GOLD or Theme.text,
+                    }),
+                },
+            })
+        end
+        if pageStatus then
+            pageStatus:SetText(string.format(
+                "显示 %d–%d / %d",
+                firstOffset + 1,
+                lastOffset + 1,
+                #history
+            ))
+        end
+        UI.MarkLayoutDirty()
+    end
+
+    local modalContent = UI.Panel {
+        width = "100%",
+        height = 420,
+        gap = 6,
+        children = {
+            Label(string.format(
+                "人物 %d · 特殊场地 %d · 装备 %d · 身体异常 %d",
+                report.relatedNpcCount or 0,
+                report.unlockedLocationCount or 0,
+                report.ownedItemCount or 0,
+                report.injuryCount or 0
+            ), {
+                width = "100%", paddingVertical = 8,
+                fontSize = 10, fontColor = Theme.muted,
+                whiteSpace = "normal",
+            }),
+            UI.ScrollView {
+                width = "100%",
+                flexGrow = 1,
+                flexBasis = 0,
+                scrollY = true,
+                showScrollbar = false,
+                children = { rowsPanel },
+            },
+        },
     }
-    for _, month in ipairs(report.historyRecords or {}) do
-        table.insert(rows, UI.Panel {
+    if totalPages > 1 then
+        modalContent:AddChild(UI.Panel {
             width = "100%",
-            paddingVertical = 8,
-            gap = 3,
-            borderBottomWidth = 1,
-            borderBottomColor = Theme.line,
+            minHeight = 30,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 8,
             children = {
-                Label(string.format("第 %02d 年 %02d 月", month.year or 1, month.month or 1), {
-                    fontSize = 11,
-                    fontWeight = "bold",
-                }),
-                Label(string.format("到店 %d 次 / 有效训练 %d 次", month.visits, month.effective), {
-                    fontSize = 10,
-                    fontColor = Theme.muted,
-                }),
-                Label(month.eventTitle, {
-                    fontSize = 10,
-                    fontColor = month.gameOver and GAME_OVER_GOLD or Theme.text,
+                pageStatus,
+                UI.Pagination.Compact(totalPages, 1, {
+                    size = "sm",
+                    variant = "text",
+                    shape = "square",
+                    buttonSize = 24,
+                    fontSize = 9,
+                    gap = 2,
+                    onChange = function(self, page) RenderPage(page) end,
                 }),
             },
         })
     end
-    if #rows == 0 then
-        table.insert(rows, Label("本局没有留下可读取的月份记录。", { fontSize = 12 }))
-    end
+    RenderPage(1)
     local modal = UI.Modal {
         title = "本局记录",
         size = "md",
@@ -763,17 +841,7 @@ local function BuildHistoryModal(report)
         closeOnEscape = true,
         showCloseButton = true,
         borderRadius = 0,
-        children = {
-            UI.ScrollView {
-                width = "100%",
-                height = 420,
-                scrollY = true,
-                showScrollbar = false,
-                children = {
-                    UI.Panel { width = "100%", gap = 2, children = rows },
-                },
-            },
-        },
+        children = { modalContent },
     }
     modal:SetFooter(UI.Panel {
         width = "100%",

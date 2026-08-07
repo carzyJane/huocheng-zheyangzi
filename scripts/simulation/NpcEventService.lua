@@ -106,18 +106,35 @@ local function StableSelectionJitter(eventId, month, contextId)
     return hash % 13
 end
 
-local function LastCompletedMonth(state, eventId)
-    local recorded = state.npcEventLastCompletedMonths
-        and state.npcEventLastCompletedMonths[eventId]
-    if recorded then return recorded end
-    for index = #(state.history or {}), 1, -1 do
-        local ledger = state.history[index]
-        if ledger.responseEvent and ledger.responseEvent.id == eventId
-            and ledger.selectedChoiceId then
-            return AbsoluteMonth(ledger)
+local function IndexCompletedHistory(state)
+    state.npcEventLastCompletedMonths = state.npcEventLastCompletedMonths or {}
+    local completedMonths = state.npcEventLastCompletedMonths
+    local history = state.history or {}
+    local indexedThrough = math.max(0, math.min(
+        tonumber(state.npcEventHistoryIndexedThrough) or 0,
+        #history
+    ))
+    for index = indexedThrough + 1, #history do
+        local ledger = history[index]
+        local eventId = ledger.responseEvent and ledger.responseEvent.id
+        if eventId and ledger.selectedChoiceId then
+            local completedMonth = AbsoluteMonth(ledger)
+            if not completedMonths[eventId]
+                or completedMonth > completedMonths[eventId] then
+                completedMonths[eventId] = completedMonth
+            end
         end
     end
-    return nil
+    state.npcEventHistoryIndexedThrough = #history
+    return completedMonths
+end
+
+function NpcEventService.EnsureHistoryIndex(state)
+    return IndexCompletedHistory(state)
+end
+
+local function LastCompletedMonth(state, eventId)
+    return IndexCompletedHistory(state)[eventId]
 end
 
 local function PassesStableChance(state, event, contextId)
@@ -171,14 +188,8 @@ end
 
 local function MonthsSinceGlobalEvent(state, eventId)
     local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
-    for index = #(state.history or {}), 1, -1 do
-        local ledger = state.history[index]
-        if ledger.responseEvent and ledger.responseEvent.id == eventId
-            and ledger.selectedChoiceId then
-            return math.max(0, now - AbsoluteMonth(ledger))
-        end
-    end
-    return nil
+    local completedMonth = LastCompletedMonth(state, eventId)
+    return completedMonth and math.max(0, now - completedMonth) or nil
 end
 
 local function FormerLoverAccessAllowed(state, event)

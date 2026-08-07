@@ -1,0 +1,120 @@
+local HistoryArchive = {}
+
+local ENTRY_VERSION = 1
+local GLOBAL_SNAPSHOT_LIMIT = 24
+
+local function CompactResponseEvent(event)
+    if type(event) ~= "table" then return nil end
+    return {
+        id = event.id,
+        title = event.title,
+        category = event.category,
+        source = event.source,
+        partId = event.partId,
+        npcIds = event.npcIds,
+    }
+end
+
+local function CompactEvents(events)
+    local compact = {}
+    for _, event in ipairs(events or {}) do
+        table.insert(compact, {
+            id = event.id,
+            title = event.title,
+            category = event.category,
+            source = event.source,
+            kind = event.kind,
+        })
+    end
+    return compact
+end
+
+local function CompactTraining(training)
+    training = training or {}
+    return {
+        plannedSessions = training.plannedSessions,
+        gymVisits = training.gymVisits,
+        actualVisits = training.actualVisits,
+        effectiveSessions = training.effectiveSessions,
+        excessiveSessions = training.excessiveSessions,
+    }
+end
+
+function HistoryArchive.CompactLedger(ledger)
+    if type(ledger) ~= "table" or ledger.historyEntryVersion == ENTRY_VERSION then
+        return ledger
+    end
+    return {
+        historyEntryVersion = ENTRY_VERSION,
+        absoluteMonth = ledger.absoluteMonth
+            or ((ledger.year or 1) - 1) * 12 + (ledger.month or 1),
+        year = ledger.year,
+        month = ledger.month,
+        selectedChoiceId = ledger.selectedChoiceId,
+        responseEvent = CompactResponseEvent(ledger.responseEvent),
+        events = CompactEvents(ledger.events),
+        training = CompactTraining(ledger.training),
+        settlement = ledger.settlement and {
+            headline = ledger.settlement.headline,
+            detail = ledger.settlement.detail,
+        } or nil,
+        archiveSummary = ledger.archiveSummary,
+        bodyAttributeSnapshot = ledger.bodyAttributeSnapshot,
+        careerEventId = ledger.careerEventId,
+        gameOver = ledger.gameOver,
+        gameOverReason = ledger.gameOverReason,
+    }
+end
+
+function HistoryArchive.CompactHistory(state, preservedIndex)
+    if type(state) ~= "table" or type(state.history) ~= "table" then return end
+    for index, ledger in ipairs(state.history) do
+        if index ~= preservedIndex then
+            state.history[index] = HistoryArchive.CompactLedger(ledger)
+        end
+    end
+end
+
+-- Archive only ledgers appended since the previous month transition. This
+-- keeps completed ledger payloads small during a live session instead of
+-- waiting for a later reload to benefit from the compact representation.
+function HistoryArchive.CompactCompletedHistory(state)
+    if type(state) ~= "table" or type(state.history) ~= "table" then return end
+    local history = state.history
+    local compactedThrough = math.max(0, math.min(
+        tonumber(state.historyArchiveCompactedThrough) or 0,
+        #history
+    ))
+    if compactedThrough > 0 then
+        local checkpoint = history[compactedThrough]
+        if type(checkpoint) ~= "table"
+            or checkpoint.historyEntryVersion ~= ENTRY_VERSION then
+            compactedThrough = 0
+        end
+    end
+    for index = compactedThrough + 1, #history do
+        history[index] = HistoryArchive.CompactLedger(history[index])
+    end
+    state.historyArchiveCompactedThrough = #history
+end
+
+function HistoryArchive.TrimGlobalSnapshots(state)
+    if type(state) ~= "table" or type(state.stateHistory) ~= "table"
+        or #state.stateHistory <= GLOBAL_SNAPSHOT_LIMIT then return end
+    local trimmed = {}
+    local first = #state.stateHistory - GLOBAL_SNAPSHOT_LIMIT + 1
+    for index = first, #state.stateHistory do
+        table.insert(trimmed, state.stateHistory[index])
+    end
+    state.stateHistory = trimmed
+end
+
+function HistoryArchive.CompactState(state, preservedIndex)
+    HistoryArchive.CompactHistory(state, preservedIndex)
+    HistoryArchive.TrimGlobalSnapshots(state)
+end
+
+HistoryArchive.EntryVersion = ENTRY_VERSION
+HistoryArchive.GlobalSnapshotLimit = GLOBAL_SNAPSHOT_LIMIT
+
+return HistoryArchive
