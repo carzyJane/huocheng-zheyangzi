@@ -267,7 +267,7 @@ Add(Event("zhouxu_relationship_repeat", "基础设施", "周序用深绿色保�
 
 local function Cross(id, title, body, npcIds, prerequisite)
     Add(Event(id, title, body, {
-        Choice(id .. "_observe", "留在现场", "这次交流被健身房记录下来。", 2),
+        Choice(id .. "_observe", "观察并记录这个场面", "这次交流被健身房记录下来。", 2),
     }, { type = "CROSS", npcIds = npcIds, occupiesMajorSlot = false, priority = 18,
         conditions = { requiredEvents = { prerequisite }, requiredIntroducedNpcIds = npcIds } }))
 end

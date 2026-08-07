@@ -1046,8 +1046,13 @@ Render = function()
                     uiState.locationPage.specialLocationsExpanded = true
                     HealthLocationEngine.EnsureMonth(state_)
                 end
-            elseif step == 2 and guide.kind == "NPC" then
-                guide.step = 3
+            elseif guide.kind == "NPC" and step < 4 then
+                guide.step = step + 1
+                if step == 3 then
+                    state_.currentPage = "PROFILE"
+                    state_.profileTabId = "RELATIONS"
+                    state_.profileNpcId = guide.targetId
+                end
             elseif guide.kind == "ARUO_DRUG" and step < 5 then
                 guide.step = step + 1
                 if step == 2 then

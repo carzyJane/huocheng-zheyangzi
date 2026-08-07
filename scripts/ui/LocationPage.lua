@@ -252,10 +252,15 @@ function LocationPage.Build(state, callbacks)
         end
         local hasAvailableChoice = LocationHasAvailableChoice(location)
         if hasAvailableChoice then
-            if callbacks.onCommitLocationEntry
-                and not callbacks.onCommitLocationEntry(location.id, false) then
-                ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
-                return
+            if callbacks.onCommitLocationEntry then
+                if not callbacks.onCommitLocationEntry(location.id, false) then
+                    ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+                    return
+                end
+                -- The reservation is persisted before the choice is resolved. Rebuild the
+                -- page after closing so every other location immediately becomes inactive,
+                -- while this pending location remains available for re-entry.
+                pageNeedsRefresh = true
             end
             if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
         end
@@ -400,10 +405,12 @@ function LocationPage.Build(state, callbacks)
             location.status = "available"
             pageNeedsRefresh = true
         end
-        if callbacks.onCommitLocationEntry
-            and not callbacks.onCommitLocationEntry(location.id, true) then
-            ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
-            return
+        if callbacks.onCommitLocationEntry then
+            if not callbacks.onCommitLocationEntry(location.id, true) then
+                ShowNotice("本月唯一一次主动处理已经有去处了。", "本月暂不可处理")
+                return
+            end
+            pageNeedsRefresh = true
         end
         if remainingActionsLabel then remainingActionsLabel:SetText("可处理 00 次") end
         trainingModal:SetFooter(trainingFooter)
@@ -787,14 +794,7 @@ function LocationPage.Build(state, callbacks)
         end
     end
 
-    local specialLocations = {}
-    for _, location in ipairs(LocationPresentationData.ResolveTrainingLocations(state)) do
-        local pendingHere = location.entryCommitted == true
-            and ledger.healthLocationHandledId == "TRAINING:" .. location.id
-        location.actionSpent = (ledger.healthLocationHandledId ~= nil and not pendingHere)
-            or monthClosed
-        table.insert(specialLocations, location)
-    end
+    local specialLocations = LocationPresentationData.ResolveTrainingLocations(state)
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
     local remainingActions = (ledger.healthLocationHandledId or monthClosed) and 0 or 1

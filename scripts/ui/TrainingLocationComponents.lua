@@ -19,6 +19,7 @@ local function StatusLabel(location)
     end
     if location.status == "locked" then return "未解锁", Theme.disabled, Theme.surfaceMuted end
     if location.actionSpent then return "本月0次", Theme.disabled, Theme.surfaceMuted end
+    if location.entryCommitted then return "处理中", Theme.accentDark, Theme.accentSoft end
     if location.status == "new" then return "新地点", Theme.accentDark, Theme.accentSoft end
     if location.currentStatus then
         local warning = location.currentStatus == "精力不足"
@@ -122,7 +123,8 @@ local function BaseTrainingLocationCard(props)
         })
     end
     table.insert(cardChildren, Label(locked and ""
-        or (actionSpent and "本月次数已用完" or "进入  →"), {
+        or (actionSpent and "本月次数已用完"
+            or (location.entryCommitted and "继续处理  →" or "进入  →")), {
         fontSize = 9,
         textAlign = "right",
         fontColor = inactive and Theme.disabled or Theme.lineStrong,

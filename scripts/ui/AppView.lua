@@ -2931,24 +2931,8 @@ function AppView.Build(state, callbacks)
         function appRoot:PrepareResultCoachLayout()
             local guide = state.uiState and state.uiState.resultCoachGuide or nil
             if not guide or guide.step <= 1 then return true end
-            local targetId
-            if guide.kind == "NPC" then
-                targetId = (guide.step == 3
-                    and "tutorial-npc-interest-" or "tutorial-npc-card-")
-                    .. tostring(guide.targetId or "")
-            elseif guide.kind == "ARUO_DRUG" then
-                if guide.step == 2 then
-                    targetId = "sceneHotspot-vending"
-                elseif guide.step == 3 then
-                    targetId = "tutorial-spending-vending"
-                elseif guide.step == 4 then
-                    targetId = "tutorial-spending-self-help"
-                else
-                    targetId = "tutorial-profile-tab-records"
-                end
-            else
-                targetId = "tutorial-special-locations-section"
-            end
+            local targetId = ResultCoachMark.TargetId(guide)
+            if not targetId then return false end
             local target = self:FindById(targetId)
             if not target then return false end
             -- SetScroll clamps against cached contentHeight_. Refresh it only

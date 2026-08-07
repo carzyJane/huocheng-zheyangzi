@@ -179,6 +179,23 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     local shortDescriptionFontSize = 10
     local shortDescriptionLineHeight = 1.5
     local infoTextWidth = math.max(180, (UI.GetWidth() - 72) * 0.6 - 20)
+    local function WrappedInfoLabel(text, props)
+        props = props or {}
+        local fontSize = props.fontSize or 10
+        local lineHeight = props.lineHeight or 1.4
+        props.width = props.width or "100%"
+        props.minHeight = props.minHeight or TextLayout.EstimateMinHeight(text, {
+            fontSize = fontSize,
+            lineHeight = lineHeight,
+            availableWidth = infoTextWidth,
+            fontWeight = props.fontWeight,
+        })
+        props.flexShrink = 0
+        props.lineHeight = lineHeight
+        props.whiteSpace = props.whiteSpace or "normal"
+        props.wordBreak = props.wordBreak or "break-word"
+        return Label(text, props)
+    end
     local children = {
         UI.Panel {
             width = "100%",
@@ -275,7 +292,7 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     table.insert(children, ValueRow("出现状态", availability))
 
     table.insert(children, SectionTitle(PixelIcon.Paths.clock, "最近观察"))
-    table.insert(children, Label(
+    table.insert(children, WrappedInfoLabel(
         npcRelation.formerLoverStatusText
             or npcRelation.currentState
             or "暂无新的观察记录。",
@@ -289,15 +306,13 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
 
     table.insert(children, SectionTitle(PixelIcon.Paths.clip, "共同记录"))
     if #sharedExperiences == 0 then
-        table.insert(children, Label("暂无需要单独归档的共同经历。", {
+        table.insert(children, WrappedInfoLabel("暂无需要单独归档的共同经历。", {
             width = "100%", fontSize = 9, fontColor = Theme.disabled,
-            whiteSpace = "normal", wordBreak = "break-word",
         }))
     else
         for _, experience in ipairs(sharedExperiences) do
-            table.insert(children, Label("· " .. experience.text, {
+            table.insert(children, WrappedInfoLabel("· " .. experience.text, {
                 width = "100%", fontSize = 9, fontColor = Theme.muted,
-                whiteSpace = "normal", wordBreak = "break-word",
             }))
         end
     end
@@ -308,21 +323,18 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
         table.insert(children, SectionTitle(PixelIcon.Paths.ribbon, "已解锁资料"))
     end
     if revealedFlags.jiahao_name_seen or revealedFlags.real_name_revealed then
-        table.insert(children, Label("· 已知姓名：" .. (config.realName or "嘉豪"), {
+        table.insert(children, WrappedInfoLabel("· 已知姓名：" .. (config.realName or "嘉豪"), {
             width = "100%", fontSize = 9, fontColor = Theme.muted,
-            whiteSpace = "normal", wordBreak = "break-word",
         }))
     end
     if revealedFlags.auxiliary_levi_title then
-        table.insert(children, Label("· 获得称号：编外莱维", {
+        table.insert(children, WrappedInfoLabel("· 获得称号：编外莱维", {
             width = "100%", fontSize = 9, fontColor = Theme.muted,
-            whiteSpace = "normal", wordBreak = "break-word",
         }))
     end
     if revealedFlags.levi_second_shout then
-        table.insert(children, Label("· 训练默契：能接上莱维的第二声", {
+        table.insert(children, WrappedInfoLabel("· 训练默契：能接上莱维的第二声", {
             width = "100%", fontSize = 9, fontColor = Theme.muted,
-            whiteSpace = "normal", wordBreak = "break-word",
         }))
     end
     if npcRelation.relationshipResult then
@@ -348,6 +360,7 @@ local function BuildEventReviewEntry(state, npcId, callbacks)
     local latest = records[#records]
     local latestRecord = latest and NpcEventReviewService.ResolveRecord(latest) or nil
     return UI.Panel {
+        id = "tutorial-npc-event-review-" .. tostring(npcId),
         width = "100%",
         minHeight = 66,
         paddingHorizontal = 12,
@@ -374,25 +387,11 @@ local function BuildEventReviewEntry(state, npcId, callbacks)
                 minWidth = 0,
                 gap = 4,
                 children = {
-                    UI.Panel {
+                    Label("重大事件回顾", {
                         width = "100%",
-                        flexDirection = "row",
-                        alignItems = "center",
-                        gap = 8,
-                        children = {
-                            Label("重大事件回顾", {
-                                flexGrow = 1,
-                                minWidth = 0,
-                                fontSize = 11,
-                                fontWeight = "bold",
-                            }),
-                            Label(string.format("已记录 %02d", #records), {
-                                flexShrink = 0,
-                                fontSize = 8,
-                                fontColor = Theme.info,
-                            }),
-                        },
-                    },
+                        fontSize = 11,
+                        fontWeight = "bold",
+                    }),
                     Label(latestRecord and ("最近：" .. latestRecord.title)
                         or "剧情事件发生后会自动归档。", {
                         width = "100%",
@@ -404,11 +403,28 @@ local function BuildEventReviewEntry(state, npcId, callbacks)
                     }),
                 },
             },
-            Label("查看全部  →", {
+            UI.Panel {
+                width = 68,
                 flexShrink = 0,
-                fontSize = 9,
-                fontColor = Theme.accentDark,
-            }),
+                alignItems = "flex-end",
+                gap = 6,
+                children = {
+                    Label(string.format("已记录 %02d", #records), {
+                        width = "100%",
+                        flexShrink = 0,
+                        fontSize = 8,
+                        fontColor = Theme.info,
+                        textAlign = "right",
+                    }),
+                    Label("查看全部  →", {
+                        width = "100%",
+                        flexShrink = 0,
+                        fontSize = 9,
+                        fontColor = Theme.accentDark,
+                        textAlign = "right",
+                    }),
+                },
+            },
         },
     }
 end

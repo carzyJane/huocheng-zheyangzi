@@ -51,6 +51,7 @@ local SaveCodec = require("core.SaveCodec")
 local SaveSummary = require("core.SaveSummary")
 local HistoryArchive = require("core.HistoryArchive")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
+local ResultCoachMark = require("ui.ResultCoachMark")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 
@@ -83,6 +84,10 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    assert(ResultCoachMark.StepCount("NPC") == 4
+        and ResultCoachMark.TargetId({ kind = "NPC", step = 4, targetId = "levi" })
+            == "tutorial-npc-event-review-levi",
+        "the NPC unlock guide must finish on the selected NPC's major-event review card")
     do
         local npcStates = { levi = { trust = 31 } }
         local condition = { id = "student_neck", level = 2 }
@@ -338,6 +343,7 @@ function StateConsistency.Run()
     assert(NpcPresentationData.Get(nil, "chi_zhou").locationLimited == true
         and NpcPresentationData.Get(nil, "qiao_mian").locationLimited == true
         and NpcPresentationData.Get(nil, "dai_quan").locationLimited == true
+        and NpcPresentationData.Get(nil, "zhen_ziran").locationLimited == true
         and NpcPresentationData.Get(nil, "levi").locationLimited == false,
         "NPC presentation must expose the location-limited marker for relationship cards")
     local standardizedUnlock = NpcUnlockResult.Normalize({
@@ -869,6 +875,38 @@ function StateConsistency.Run()
     assert(HealthLocationEngine.Resolve(committedEntryState, "LOAD", "leave_to_sleep")
         and committedEntryState.currentLedger.pendingLocationEntry == nil,
         "the reserved location must remain resolvable and clear its pending entry after a choice")
+
+    local committedTrainingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    committedTrainingState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    TrainingLocationService.Unlock(committedTrainingState, "rehab_room", "test")
+    TrainingLocationService.Unlock(committedTrainingState, "swimming_pool", "test")
+    HealthLocationEngine.GenerateMonth(
+        committedTrainingState, committedTrainingState.currentLedger
+    )
+    assert(HealthLocationEngine.CommitLocationEntry(
+        committedTrainingState, "rehab_room", true
+    ), "opening rehabilitation must reserve the monthly handling slot")
+    ---@type table|nil
+    local pendingRehab = nil
+    ---@type table|nil
+    local blockedSwimming = nil
+    for _, location in ipairs(
+        LocationPresentationData.ResolveTrainingLocations(committedTrainingState)
+    ) do
+        if location.id == "rehab_room" then pendingRehab = location end
+        if location.id == "swimming_pool" then blockedSwimming = location end
+    end
+    assert(pendingRehab and pendingRehab.entryCommitted and not pendingRehab.actionSpent
+        and blockedSwimming and blockedSwimming.actionSpent,
+        "a pending training location must remain actionable while every other venue locks")
+    assert(HealthLocationEngine.CommitLocationEntry(
+        committedTrainingState, "rehab_room", true
+    ) and not HealthLocationEngine.CommitLocationEntry(
+        committedTrainingState, "swimming_pool", true
+    ), "only the pending training location may be reopened before choosing an action")
 
     local economyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "graduate_student",

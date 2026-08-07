@@ -152,6 +152,8 @@ function LocationPresentationData.ResolveTrainingLocations(state)
     local ledger = state.currentLedger or {}
     local runtimeLocations = ledger.trainingLocationEvents or {}
     local handledLocations = ledger.trainingLocationHandledIds or {}
+    local monthClosed = ledger.settlement ~= nil
+        or ledger.healthLocationsAutoSettled == true
     local resolved = {}
     for _, definition in ipairs(LocationPresentationData.TrainingLocations) do
         local npcPoolIds = {}
@@ -171,6 +173,11 @@ function LocationPresentationData.ResolveTrainingLocations(state)
         elseif isConditionMet then
             status = "condition_met"
         end
+        local entryCommitted = runtime and runtime.entryCommitted == true
+        local pendingHere = entryCommitted
+            and ledger.healthLocationHandledId == "TRAINING:" .. definition.id
+        local actionSpent = (ledger.healthLocationHandledId ~= nil and not pendingHere)
+            or monthClosed
         table.insert(resolved, {
             id = definition.id,
             title = definition.title,
@@ -197,7 +204,8 @@ function LocationPresentationData.ResolveTrainingLocations(state)
             npcLocationPrompt = runtime and runtime.npcLocationPrompt,
             result = runtime and runtime.result,
             handled = handledLocations[definition.id] == true,
-            entryCommitted = runtime and runtime.entryCommitted == true,
+            entryCommitted = entryCommitted,
+            actionSpent = actionSpent,
             npcPreviews = LocationPresentationData.ResolveNpcPreviews(
                 state,
                 npcPoolIds

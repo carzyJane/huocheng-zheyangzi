@@ -8,6 +8,7 @@ local COPY = {
         navTargetId = "tutorial-nav-profile",
         pageTargetPrefix = "tutorial-npc-card-",
         interestTargetPrefix = "tutorial-npc-interest-",
+        fourthTargetPrefix = "tutorial-npc-event-review-",
         fallbackTargetId = "tutorial-page-content",
         firstTitle = "已解锁人物",
         firstBody = "你刚刚认识了一位新人物。\n\n在【本人】页面，可以查看你已经认识的人、当前关系，以及后续互动入口。",
@@ -15,6 +16,8 @@ local COPY = {
         secondBody = "这里会记录你认识的每个人。\n\n你可以查看人物信息、当前关系，以及你们后续可能发生的故事。",
         thirdTitle = "关注感兴趣的人",
         thirdBody = "点击【关注】后，下个月会优先寻找这名人物当前可以发生的事件；如果暂时没有合适内容，关注会继续保留，不会被一句重复的偶遇消耗。\n\n关系稳定后，关注还会定期提高这名人物的互动出现机会。每次只能关注一个人。",
+        fourthTitle = "重大事件回顾",
+        fourthBody = "人物的重要剧情会自动归档在这里，包括当时发生了什么、你的选择，以及由此留下的结果。\n\n点击【查看全部】可以翻阅完整记录；关系线索多起来以后，也可以随时回来确认你们共同经历过什么。",
     },
     LOCATION = {
         navTargetId = "tutorial-nav-locations",
@@ -53,21 +56,35 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function ResultCoachMark.Build(guide, callbacks)
-    callbacks = callbacks or {}
-    local copy = COPY[guide.kind]
+function ResultCoachMark.StepCount(kind)
+    return kind == "NPC" and 4 or (kind == "ARUO_DRUG" and 5 or 2)
+end
+
+function ResultCoachMark.TargetId(guide)
+    local copy = guide and COPY[guide.kind] or nil
     if not copy then return nil end
-    local stepCount = guide.kind == "NPC" and 3
-        or (guide.kind == "ARUO_DRUG" and 5 or 2)
-    local step = math.max(1, math.min(tonumber(guide.step) or 1, stepCount))
-    local targetId = step == 1 and copy.navTargetId
+    local step = math.max(1, math.min(
+        tonumber(guide.step) or 1, ResultCoachMark.StepCount(guide.kind)
+    ))
+    return step == 1 and copy.navTargetId
         or (step == 5 and copy.fifthTargetId)
+        or (step == 4 and copy.fourthTargetPrefix
+            and (copy.fourthTargetPrefix .. tostring(guide.targetId or "")))
         or (step == 4 and copy.fourthTargetId)
         or (step == 3 and copy.thirdTargetId)
         or (step == 3 and copy.interestTargetPrefix
             and (copy.interestTargetPrefix .. tostring(guide.targetId or "")))
         or copy.pageTargetId
         or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
+end
+
+function ResultCoachMark.Build(guide, callbacks)
+    callbacks = callbacks or {}
+    local copy = COPY[guide.kind]
+    if not copy then return nil end
+    local stepCount = ResultCoachMark.StepCount(guide.kind)
+    local step = math.max(1, math.min(tonumber(guide.step) or 1, stepCount))
+    local targetId = ResultCoachMark.TargetId(guide)
     local stepTitle = step == 1 and copy.firstTitle
         or (step == 2 and copy.secondTitle
             or (step == 3 and copy.thirdTitle
@@ -182,7 +199,7 @@ function ResultCoachMark.Build(guide, callbacks)
         dimBottom:SetStyle({ left = 0, top = y + h, width = viewportW, height = math.max(0, viewportH - y - h) })
         local cardWidth = math.max(240, viewportW - 32)
         local cardHeight = (step >= 3 and guide.kind == "ARUO_DRUG")
-            and 210 or (step == 3 and 190 or 164)
+            and 210 or ((step == 3 or (guide.kind == "NPC" and step == 4)) and 190 or 164)
         local below = y + h + 12
         local forceAbove = step == 2 and guide.kind == "LOCATION"
         local cardTop = forceAbove and math.max(12, y - cardHeight - 12)

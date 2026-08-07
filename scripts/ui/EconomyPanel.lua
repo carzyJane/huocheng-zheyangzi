@@ -190,16 +190,37 @@ function EconomyPanel.Build(state, callbacks)
                 state, item
             )
             local enabled = not monthClosed and affordable and not purchased and requirementMet
-            local buttonText = purchaseStatus.owned and "已拥有"
-                or (purchased and (item.holdCharges
-                    and string.format("已持有 %d/%d", purchaseStatus.charges, purchaseStatus.limit)
-                    or string.format("本月已购买 %d/%d", purchaseStatus.count, purchaseStatus.limit))
-                or (monthClosed and "本月已结束"
-                    or (not requirementMet and requirementText
-                        or (affordable and (item.buttonText or "购买") or "活钱不足"))))
+            local showsPurchaseProgress = item.repeatable == true
+                and item.holdCharges ~= true and purchaseStatus.limit > 1
+            local buttonText = ""
+            if purchaseStatus.owned then
+                buttonText = "已拥有"
+            elseif showsPurchaseProgress then
+                buttonText = string.format(
+                    "已购买 %d/%d 次", purchaseStatus.count, purchaseStatus.limit
+                )
+            elseif purchased and item.holdCharges then
+                buttonText = string.format(
+                    "已持有 %d/%d", purchaseStatus.charges, purchaseStatus.limit
+                )
+            elseif purchased then
+                buttonText = string.format(
+                    "本月已购买 %d/%d", purchaseStatus.count, purchaseStatus.limit
+                )
+            elseif monthClosed then
+                buttonText = "本月已结束"
+            elseif not requirementMet then
+                buttonText = requirementText
+            elseif affordable then
+                buttonText = item.buttonText or "购买"
+            else
+                buttonText = "活钱不足"
+            end
             local statusText = item.holdCharges and string.format(
                 "当前持有：%d / %d", purchaseStatus.charges, purchaseStatus.limit
-            ) or nil
+            ) or (showsPurchaseProgress and (monthClosed and "本月已结束"
+                or (not requirementMet and requirementText
+                    or (not affordable and "活钱不足" or nil))) or nil)
             storeList:AddChild(ProductCard(item, item.price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseStoreItem(item.id)
                 storeMessage:SetText(result and result.message or "商店没有响应。")

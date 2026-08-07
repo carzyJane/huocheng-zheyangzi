@@ -529,6 +529,7 @@ NpcData.Npcs = {
         defaultStateText = "ta 关掉了码表，然后准确报出了今天的均速。",
         unknownDescription = "一个刚关掉手机屏幕的人，又偷偷确认了一次路段成绩。",
         romanceAvailable = true, friendshipAvailable = true,
+        locationLimited = true,
         personalityTags = { "无数据骑行", "偷偷冲刺", "反指标", "数据分析师" },
         catchphrases = { "骑车应该听身体。", "这是身体自然选择的速度。" },
         profileFields = {

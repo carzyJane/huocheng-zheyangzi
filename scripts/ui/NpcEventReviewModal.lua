@@ -75,6 +75,7 @@ local function BuildRecordRow(record)
     }
     detailPanel:SetVisible(false)
     local expanded = false
+    local toggleInProgress = false
     local toggleButton = UI.Button {
         text = "查看当时记录  ↓",
         width = "100%",
@@ -88,10 +89,22 @@ local function BuildRecordRow(record)
         borderWidth = 0,
         borderRadius = 0,
         onClick = function(self)
+            if toggleInProgress then return end
+            toggleInProgress = true
             expanded = not expanded
             detailPanel:SetVisible(expanded)
-            self:SetText(expanded and "收起记录  ↑" or "查看当时记录  ↓")
-            UI.MarkLayoutDirty()
+            -- Button:SetText() recalculates width and replaces this button's
+            -- percentage width with a fixed pixel width. Inside Modal's
+            -- independent Yoga tree that destabilizes the second layout pass
+            -- when the detail panel collapses. Button rendering reads props.text
+            -- directly, so update the copy without touching layout dimensions;
+            -- SetVisible already marks the affected layout dirty.
+            self.props.text = expanded and "收起记录  ↑" or "查看当时记录  ↓"
+            print(string.format(
+                "[NpcEventReviewModal] detail toggled event=%s expanded=%s",
+                tostring(resolved.eventId), tostring(expanded)
+            ))
+            toggleInProgress = false
         end,
     }
     return UI.Panel {
