@@ -26,6 +26,7 @@ local LocationPresentationData = require("data.LocationPresentationData")
 local NpcPresentationData = require("data.NpcPresentationData")
 local NpcData = require("data.NpcData")
 local NpcEventService = require("simulation.NpcEventService")
+local NpcEventReviewService = require("simulation.NpcEventReviewService")
 local NpcEncounterService = require("simulation.NpcEncounterService")
 local NpcInterestService = require("simulation.NpcInterestService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
@@ -219,6 +220,68 @@ function StateConsistency.Run()
         assert(completedMonths.first_npc_event == 15
             and npcHistoryState.npcEventHistoryIndexedThrough == 3,
             "NPC completion history indexing must process only appended months")
+
+        local reviewState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        reviewState.time = { absoluteMonth = 5, year = 1, month = 5 }
+        local reviewEvent = FindEvent(NpcEventData.Events, "levi_vest")
+        local reviewChoice = reviewEvent and reviewEvent.choices[1]
+        reviewState.currentLedger = {
+            absoluteMonth = 5,
+            year = 1,
+            month = 5,
+            events = {},
+            responseEvent = reviewEvent,
+            selectedChoiceId = reviewChoice and reviewChoice.id,
+            selectedChoiceText = reviewChoice and reviewChoice.text,
+            selectedResultText = reviewChoice and reviewChoice.resultText,
+        }
+        NpcEventService.ResolveEvent(reviewState, reviewEvent, reviewChoice)
+        local reviewRecords = NpcEventReviewService.GetRecords(reviewState, "levi")
+        assert(#reviewRecords == 1
+            and reviewRecords[1].eventId == "levi_vest"
+            and reviewRecords[1].choiceId == "levi_vest_notice"
+            and reviewRecords[1].absoluteMonth == 5
+            and reviewRecords[1].title == reviewEvent.title
+            and reviewRecords[1].choiceText == reviewChoice.text,
+            "resolved authored NPC stories must create a compact event-review snapshot")
+        NpcEventService.ResolveEvent(reviewState, reviewEvent, reviewChoice)
+        assert(#NpcEventReviewService.GetRecords(reviewState, "levi") == 1,
+            "re-indexing or resolving the same NPC event must not duplicate its review")
+        local repeatEvent = FindEvent(NpcEventData.Events, "levi_gym_echo")
+        NpcEventService.ResolveEvent(reviewState, repeatEvent, repeatEvent.choices[1])
+        assert(#NpcEventReviewService.GetRecords(reviewState, "levi") == 1,
+            "repeatable NPC flavour dialogue must stay out of major event reviews")
+
+        local legacyReviewState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
+        )
+        legacyReviewState.history = {
+            {
+                absoluteMonth = 17,
+                year = 2,
+                month = 5,
+                responseEvent = { id = "levi_vest", title = "《他推过一百二》" },
+                selectedChoiceId = "levi_vest_notice",
+                selectedChoiceText = "你刚才不是一百吗？",
+                selectedResultText = { "“刚才是疲劳状态。”" },
+            },
+        }
+        legacyReviewState.npcEventReviews = nil
+        legacyReviewState.npcEventReviewHistoryIndexedThrough = nil
+        local legacyRecords = NpcEventReviewService.GetRecords(legacyReviewState, "levi")
+        assert(#legacyRecords == 1
+            and legacyRecords[1].eventId == "levi_vest"
+            and legacyRecords[1].absoluteMonth == 17
+            and legacyReviewState.npcEventReviewHistoryIndexedThrough == 1,
+            "legacy compact history must migrate to event reviews with an incremental cursor")
+        table.insert(legacyReviewState.history, {
+            absoluteMonth = 18,
+            responseEvent = { id = "levi_gym_echo" },
+            selectedChoiceId = "levi_echo_notice",
+        })
+        assert(#NpcEventReviewService.GetRecords(legacyReviewState, "levi") == 1
+            and legacyReviewState.npcEventReviewHistoryIndexedThrough == 2,
+            "appended legacy history must be scanned once without importing repeatable events")
 
         local careerHistoryState = {
             history = {

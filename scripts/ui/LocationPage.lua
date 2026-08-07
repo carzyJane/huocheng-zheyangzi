@@ -13,6 +13,7 @@ local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local TextLayout = require("ui.TextLayout")
 
 local LocationPage = {}
 
@@ -150,7 +151,24 @@ function LocationPage.Build(state, callbacks)
         eventContent:ClearChildren()
         eventContent:AddChild(Label("处理结果", { fontSize = 10, fontColor = Theme.info }))
         for _, line in ipairs(result.text or {}) do
-            eventContent:AddChild(Label(line, { fontSize = 13, whiteSpace = "normal" }))
+            local fontSize = 13
+            local lineHeight = 1.55
+            local contentWidth = math.max(180, math.min(480, UI.GetWidth()) - 40)
+            eventContent:AddChild(Label(line, {
+                width = "100%",
+                minHeight = TextLayout.EstimateMinHeight(line, {
+                    fontSize = fontSize,
+                    lineHeight = lineHeight,
+                    availableWidth = contentWidth,
+                }),
+                flexShrink = 0,
+                paddingBottom = 3,
+                fontSize = fontSize,
+                lineHeight = lineHeight,
+                verticalAlign = "top",
+                whiteSpace = "normal",
+                wordBreak = "break-word",
+            }))
         end
         if #(result.changes or {}) > 0 then
             local changes = UI.Panel {

@@ -5,6 +5,7 @@ local NpcInterestService = require("simulation.NpcInterestService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyAgentService = require("simulation.BodyAgentService")
 local BodyEchoService = require("simulation.BodyEchoService")
+local NpcEventReviewService = require("simulation.NpcEventReviewService")
 
 local NpcEventService = {}
 
@@ -1154,6 +1155,7 @@ function NpcEventService.ResolveEvent(state, event, choice)
         schedule.lastEligibilityMonth = nil
         schedule.lastRoll = nil
     end
+    NpcEventReviewService.Record(state, event, choice)
     TrainingLocationService.CheckConditions(state)
     NpcEventService.QueueDueEvents(state)
     NpcInterestService.MarkAuthoredEventFulfilled(

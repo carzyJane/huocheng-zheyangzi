@@ -226,6 +226,9 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         npcStates = {},
         npcCompletedEvents = {},
         npcEventHistoryIndexedThrough = 0,
+        npcEventReviews = {},
+        npcEventReviewHistoryIndexedThrough = 0,
+        npcEventReviewVersion = 1,
         npcStateMigrationVersion = 7,
         npcLifecycleLastAdvancedMonth = nil,
         npcInterest = {

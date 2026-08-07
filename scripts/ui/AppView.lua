@@ -30,6 +30,7 @@ local MoneyDisplay = require("ui.MoneyDisplay")
 local InGameInfoModals = require("ui.InGameInfoModals")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
+local NpcEventReviewModal = require("ui.NpcEventReviewModal")
 local NpcBreakupPage = require("ui.NpcBreakupPage")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
@@ -2484,6 +2485,7 @@ function AppView.Build(state, callbacks)
     local hospitalModal = nil
     local romanceConfirmationModal = nil
     local breakupConfirmationModal = nil
+    local npcEventReviewModal = nil
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -2520,6 +2522,14 @@ function AppView.Build(state, callbacks)
     end
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
+    end
+    pageCallbacks.onOpenNpcEventReview = function(npcId)
+        if not npcEventReviewModal then
+            npcEventReviewModal = NpcEventReviewModal.Build(state, npcId)
+            lazyOverlayHost:AddChild(npcEventReviewModal)
+            UI.MarkLayoutDirty()
+        end
+        npcEventReviewModal:Open()
     end
     pageCallbacks.onRequestNpcBreakup = function(npcId)
         if breakupConfirmationModal then

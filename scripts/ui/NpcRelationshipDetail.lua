@@ -6,6 +6,8 @@ local NpcPresentationData = require("data.NpcPresentationData")
 local NpcProfileService = require("simulation.NpcProfileService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
+local NpcEventReviewService = require("simulation.NpcEventReviewService")
+local TextLayout = require("ui.TextLayout")
 
 local NpcRelationshipDetail = {}
 
@@ -173,6 +175,10 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     local sharedExperiences = NpcRelationshipService.SortedExperiences(state, npcId)
     local availability = npcRelation.permanentlyGone and (npcRelation.departureLabel or "已永久离开")
         or (npcRelation.temporarilyUnavailable and "最近没有出现" or "仍可遇见")
+    local shortDescription = config.shortDescription or config.subtitle or config.description
+    local shortDescriptionFontSize = 10
+    local shortDescriptionLineHeight = 1.5
+    local infoTextWidth = math.max(180, (UI.GetWidth() - 72) * 0.6 - 20)
     local children = {
         UI.Panel {
             width = "100%",
@@ -220,13 +226,22 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
                 },
             },
         },
-        Label(config.shortDescription or config.subtitle or config.description, {
+        Label(shortDescription, {
             width = "100%",
-            fontSize = 10,
+            minHeight = TextLayout.EstimateMinHeight(shortDescription, {
+                fontSize = shortDescriptionFontSize,
+                lineHeight = shortDescriptionLineHeight,
+                availableWidth = infoTextWidth,
+                minLines = 2,
+            }),
+            flexShrink = 0,
+            paddingBottom = 3,
+            fontSize = shortDescriptionFontSize,
+            lineHeight = shortDescriptionLineHeight,
             fontColor = Theme.muted,
+            verticalAlign = "top",
             whiteSpace = "normal",
             wordBreak = "break-word",
-            maxLines = 2,
         }),
     }
 
@@ -328,6 +343,76 @@ local function BuildInfoColumn(state, npcId, config, npcRelation)
     }
 end
 
+local function BuildEventReviewEntry(state, npcId, callbacks)
+    local records = NpcEventReviewService.GetRecords(state, npcId)
+    local latest = records[#records]
+    local latestRecord = latest and NpcEventReviewService.ResolveRecord(latest) or nil
+    return UI.Panel {
+        width = "100%",
+        minHeight = 66,
+        paddingHorizontal = 12,
+        paddingVertical = 10,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 9,
+        backgroundColor = Theme.backgroundSecondary,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderLeftWidth = 3,
+        borderLeftColor = Theme.accentDark,
+        borderRadius = 0,
+        cursor = "pointer",
+        onClick = function()
+            if callbacks.onOpenNpcEventReview then
+                callbacks.onOpenNpcEventReview(npcId)
+            end
+        end,
+        children = {
+            PixelIcon.Build(PixelIcon.Paths.clip, 22),
+            UI.Panel {
+                flexGrow = 1,
+                minWidth = 0,
+                gap = 4,
+                children = {
+                    UI.Panel {
+                        width = "100%",
+                        flexDirection = "row",
+                        alignItems = "center",
+                        gap = 8,
+                        children = {
+                            Label("重大事件回顾", {
+                                flexGrow = 1,
+                                minWidth = 0,
+                                fontSize = 11,
+                                fontWeight = "bold",
+                            }),
+                            Label(string.format("已记录 %02d", #records), {
+                                flexShrink = 0,
+                                fontSize = 8,
+                                fontColor = Theme.info,
+                            }),
+                        },
+                    },
+                    Label(latestRecord and ("最近：" .. latestRecord.title)
+                        or "剧情事件发生后会自动归档。", {
+                        width = "100%",
+                        fontSize = 9,
+                        fontColor = latestRecord and Theme.muted or Theme.disabled,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                        maxLines = 2,
+                    }),
+                },
+            },
+            Label("查看全部  →", {
+                flexShrink = 0,
+                fontSize = 9,
+                fontColor = Theme.accentDark,
+            }),
+        },
+    }
+end
+
 function NpcRelationshipDetail.Build(state, npcId, callbacks)
     local config = NpcPresentationData.Get(state, npcId)
     local npcRelation = NpcRelationshipService.EnsureState(state, npcId)
@@ -364,6 +449,7 @@ function NpcRelationshipDetail.Build(state, npcId, callbacks)
                 onClick = function() callbacks.onCloseNpc() end,
             },
             body,
+            BuildEventReviewEntry(state, npcId, callbacks),
             Label("关系信息只展示已经发生、并被本人知道的部分。", {
                 width = "100%",
                 paddingTop = 8,
