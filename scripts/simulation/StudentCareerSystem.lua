@@ -434,6 +434,27 @@ local function StartUnemployment(state, transitionType)
     }
 end
 
+function StudentCareerSystem.CanResign(state)
+    if not state then return false end
+    StudentCareerSystem.Ensure(state)
+    local unemployment = state.unemploymentState
+    return CanTriggerJobLoss(state)
+        and state.employmentStatus == "employed"
+        and not unemployment.isUnemployed
+        and unemployment.pendingForcedEvent == nil
+end
+
+function StudentCareerSystem.Resign(state)
+    if not StudentCareerSystem.CanResign(state) then return nil end
+    local result = StartUnemployment(state, "voluntary_resignation")
+    if not result then return nil end
+    result.text = {
+        "辞呈已经递交。你主动结束了当前工作。",
+        "未来 12 个月收入为 0。职业记录与已有身体问题继续保留。",
+    }
+    return result
+end
+
 function StudentCareerSystem.EnterUnemployment(state)
     StudentCareerSystem.Ensure(state)
     local unemployment = state.unemploymentState

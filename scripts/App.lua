@@ -1575,6 +1575,13 @@ Render = function()
             Save()
             Render()
         end,
+        onConfirmResignation = function()
+            local result = StudentCareerSystem.Resign(state_)
+            if not result then return false end
+            Save()
+            Render()
+            return true
+        end,
         onConfirmJobLoss = function()
             local result = StudentCareerSystem.EnterUnemployment(state_)
             if not result then return end
@@ -1843,9 +1850,9 @@ function App.Update()
         local stage = currentRoot._resultCoachLayoutStage or "show"
         if stage == "wait_page" then
             if not currentRoot._resultCoachReadyAt then
-                -- Let the newly rendered location page complete at least one
-                -- ScrollView update before using its content height to clamp
-                -- the tutorial's programmatic scroll.
+                -- Let newly rendered location/NPC-detail content complete at
+                -- least one ScrollView update before using its content height
+                -- to clamp the tutorial's programmatic scroll.
                 currentRoot._resultCoachReadyAt = updateAt + 220
             elseif updateAt >= currentRoot._resultCoachReadyAt then
                 UI.Layout()

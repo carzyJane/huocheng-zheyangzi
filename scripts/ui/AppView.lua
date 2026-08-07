@@ -32,6 +32,7 @@ local NpcRelationshipPresentation = require("ui.NpcRelationshipPresentation")
 local NpcRelationshipDetail = require("ui.NpcRelationshipDetail")
 local NpcEventReviewModal = require("ui.NpcEventReviewModal")
 local NpcBreakupPage = require("ui.NpcBreakupPage")
+local ResignationModal = require("ui.ResignationModal")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local AutoEventNotice = require("ui.AutoEventNotice")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
@@ -2444,9 +2445,14 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local profileContent = {
         ProfileComponents.ProfileHeroHeader(state.playerName),
         ProfileComponents.IdentitySummary(identityDisplay, wish),
-        tabRow,
-        contentPanel,
     }
+    if StudentCareerSystem.CanResign(state) then
+        table.insert(profileContent, ProfileComponents.ResignationAction(function()
+            if callbacks.onRequestResignation then callbacks.onRequestResignation() end
+        end))
+    end
+    table.insert(profileContent, tabRow)
+    table.insert(profileContent, contentPanel)
     local root = UI.Panel {
         width = "100%",
         gap = 10,
@@ -2486,6 +2492,7 @@ function AppView.Build(state, callbacks)
     local romanceConfirmationModal = nil
     local breakupConfirmationModal = nil
     local npcEventReviewModal = nil
+    local resignationConfirmationModal = nil
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -2522,6 +2529,17 @@ function AppView.Build(state, callbacks)
     end
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
+    end
+    pageCallbacks.onRequestResignation = function()
+        if not StudentCareerSystem.CanResign(state) then return end
+        if not resignationConfirmationModal then
+            resignationConfirmationModal = ResignationModal.Build(function()
+                if callbacks.onConfirmResignation then callbacks.onConfirmResignation() end
+            end)
+            lazyOverlayHost:AddChild(resignationConfirmationModal)
+            UI.MarkLayoutDirty()
+        end
+        resignationConfirmationModal:Open()
     end
     pageCallbacks.onOpenNpcEventReview = function(npcId)
         if not npcEventReviewModal then
@@ -2920,11 +2938,12 @@ function AppView.Build(state, callbacks)
         end
     end
     if resultCoachOverlay then
-        local needsLocationPageSettle = resultCoachGuide.kind == "ARUO_DRUG"
-            and (resultCoachGuide.step == 3 or resultCoachGuide.step == 4)
+        local needsResultPageSettle = (resultCoachGuide.kind == "ARUO_DRUG"
+                and (resultCoachGuide.step == 3 or resultCoachGuide.step == 4))
+            or (resultCoachGuide.kind == "NPC" and resultCoachGuide.step == 4)
         appRoot._resultCoachLayoutPending = true
         appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step > 1
-        appRoot._resultCoachLayoutStage = needsLocationPageSettle and "wait_page"
+        appRoot._resultCoachLayoutStage = needsResultPageSettle and "wait_page"
             or (resultCoachGuide.step > 1 and "scroll" or "show")
         appRoot._resultCoachTargetAttempts = 0
         appRoot._resultCoachReadyAt = nil
@@ -2944,8 +2963,8 @@ function AppView.Build(state, callbacks)
             local scrollRect = mainScrollView:GetAbsoluteLayoutForHitTest()
             local targetRect = target:GetAbsoluteLayoutForHitTest()
             local _, scrollY = mainScrollView:GetScroll()
-            local desiredTop = guide.kind == "LOCATION"
-                and (scrollRect.y + 188) or (scrollRect.y + 18)
+            local desiredTop = scrollRect.y
+                + ResultCoachMark.TargetScrollInset(guide)
             mainScrollView:SetScroll(0, scrollY + targetRect.y - desiredTop)
             local _, settledScrollY = mainScrollView:GetScroll()
             print(string.format(

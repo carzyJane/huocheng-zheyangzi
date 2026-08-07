@@ -105,7 +105,8 @@ function StateConsistency.Run()
         "mandatory career transitions must continue to lock unrelated pages")
     assert(ResultCoachMark.StepCount("NPC") == 4
         and ResultCoachMark.TargetId({ kind = "NPC", step = 4, targetId = "levi" })
-            == "tutorial-npc-event-review-levi",
+            == "tutorial-npc-event-review-levi"
+        and ResultCoachMark.TargetScrollInset({ kind = "NPC", step = 4 }) == 56,
         "the NPC unlock guide must finish on the selected NPC's major-event review card")
     do
         local npcStates = { levi = { trust = 31 } }
@@ -912,6 +913,21 @@ function StateConsistency.Run()
     ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
         and FindHealthLocation(unemployedLocationState, "HOSPITAL").locked == true,
         "opening the first unemployed location must reserve one action until its choice resolves")
+    local actionsUsedAfterFirstEntry = HealthLocationEngine.ActionsUsed(
+        unemployedLocationState
+    )
+    assert(HealthLocationEngine.CommitLocationEntry(
+        unemployedLocationState, "LOAD", false
+    ) and HealthLocationEngine.ActionsUsed(unemployedLocationState)
+            == actionsUsedAfterFirstEntry
+        and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and unemployedLocationState.currentLedger.pendingLocationEntry.locationId == "LOAD",
+        "reopening the first pending location must show the same event without spending again")
+    assert(not HealthLocationEngine.CommitLocationEntry(
+        unemployedLocationState, "HOSPITAL", false
+    ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
+        and unemployedLocationState.currentLedger.pendingLocationEntry.locationId == "LOAD",
+        "another location must wait until the first pending event is completed")
     assert(HealthLocationEngine.Resolve(
         unemployedLocationState, "LOAD", "leave_to_sleep"
     ) and HealthLocationEngine.RemainingActions(unemployedLocationState) == 1
@@ -1189,6 +1205,64 @@ function StateConsistency.Run()
     assert(repeatedDisease.condition.level == 4
         and #phdCareerState.occupationalConditions == 2,
         "occupational condition upgrades must stop at level four")
+
+    local resignationState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+        }
+    )
+    assert(StudentCareerSystem.CanResign(resignationState),
+        "a normally employed character must be allowed to resign")
+    local resignationResult = StudentCareerSystem.Resign(resignationState)
+    local resignationHistory = resignationState.careerHistory[
+        #resignationState.careerHistory
+    ]
+    assert(resignationResult
+        and resignationState.employmentStatus == "unemployed"
+        and resignationState.incomeMode == "unemployed"
+        and resignationState.identity.displayName == "失业中"
+        and resignationState.lastMonthlyIncome == 0
+        and EconomySystem.MonthlyIncomeFor(resignationState) == 0
+        and resignationState.unemploymentState.previousOccupation == "office_worker"
+        and resignationState.unemploymentState.monthsUnemployed == 0,
+        "resigning must enter the same immediate unemployment state as a job loss")
+    assert(resignationHistory
+        and resignationHistory.type == "job_loss"
+        and resignationHistory.transitionType == "voluntary_resignation",
+        "voluntary resignation must remain distinguishable in career history")
+    assert(not StudentCareerSystem.CanResign(resignationState)
+        and StudentCareerSystem.Resign(resignationState) == nil,
+        "an unemployed character must not be able to resign repeatedly")
+    for month = 1, 12 do
+        local ledger = { year = 2, month = month, statChanges = {}, stateHistory = {} }
+        assert(StudentCareerSystem.SettleEmploymentMonth(resignationState, ledger))
+        StudentCareerSystem.CompleteSettledMonth(resignationState, ledger)
+    end
+    assert(resignationState.unemploymentState.monthsUnemployed == 12
+        and StudentCareerSystem.PendingType(resignationState)
+            == "UNEMPLOYMENT_TO_FREELANCER_EVENT"
+        and StudentCareerSystem.BecomeFreelancerAfterUnemployment(resignationState),
+        "resignation must reuse the twelve-month freelancer transition from job loss")
+
+    for _, registration in ipairs({
+        { identityId = "student", specializationId = "undergraduate_student" },
+        { identityId = "family_caregiver" },
+        { identityId = "freelancer" },
+    }) do
+        local stateWithoutResignation = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, registration
+        )
+        assert(not StudentCareerSystem.CanResign(stateWithoutResignation)
+            and StudentCareerSystem.Resign(stateWithoutResignation) == nil,
+            "students, caregivers, and freelancers must not receive a resignation action")
+    end
+    local pendingJobLossState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, { identityId = "office_worker" }
+    )
+    pendingJobLossState.unemploymentState.pendingForcedEvent = "job_loss"
+    assert(not StudentCareerSystem.CanResign(pendingJobLossState)
+        and StudentCareerSystem.Resign(pendingJobLossState) == nil,
+        "resignation must not bypass an already pending forced job-loss event")
 
     local unemploymentState = GameState.CreateNew(
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {

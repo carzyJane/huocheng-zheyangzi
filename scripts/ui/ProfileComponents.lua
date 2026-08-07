@@ -54,7 +54,7 @@ function ProfileComponents.ProfileHeroHeader(playerName)
                 wordBreak = "break-word",
                 maxLines = 2,
             }),
-            Label("VERSION 1.2", {
+            Label("VERSION 1.3", {
                 height = 31,
                 alignSelf = "center",
                 verticalAlign = "middle",
@@ -129,6 +129,82 @@ function ProfileComponents.IdentitySummary(identity, wish)
         children = {
             SummaryColumn("身份", identity, false, IdentityIcon(identity)),
             SummaryColumn("最初愿望", wish, true),
+        },
+    }
+end
+
+function ProfileComponents.ResignationAction(onRequest)
+    return UI.Panel {
+        width = "100%",
+        minHeight = 58,
+        paddingLeft = 11,
+        paddingRight = 9,
+        paddingVertical = 8,
+        flexDirection = "row",
+        alignItems = "center",
+        gap = 9,
+        backgroundColor = Theme.surface,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderLeftWidth = 3,
+        borderLeftColor = Theme.danger,
+        borderRadius = 0,
+        children = {
+            UI.Panel {
+                width = 28,
+                height = 28,
+                flexShrink = 0,
+                justifyContent = "center",
+                alignItems = "center",
+                backgroundColor = Theme.backgroundSecondary,
+                borderWidth = 1,
+                borderColor = { 121, 60, 56, 255 },
+                borderRadius = 0,
+                children = {
+                    PixelIcon.Build(PixelIcon.Paths.brokenLink, 18),
+                },
+            },
+            UI.Panel {
+                flexGrow = 1,
+                flexBasis = 0,
+                minWidth = 0,
+                gap = 3,
+                children = {
+                    Label("职业操作", {
+                        width = "100%",
+                        fontSize = 10,
+                        fontWeight = "bold",
+                        fontColor = Theme.text,
+                    }),
+                    Label("工资尚未离开，你可以先离开。", {
+                        width = "100%",
+                        fontSize = 8,
+                        fontColor = Theme.muted,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                        maxLines = 2,
+                        lineHeight = 1.25,
+                    }),
+                },
+            },
+            UI.Button {
+                text = "辞职",
+                width = 76,
+                height = 34,
+                flexShrink = 0,
+                fontSize = 10,
+                fontWeight = "bold",
+                backgroundColor = Theme.danger,
+                hoverBackgroundColor = { 179, 88, 78, 255 },
+                pressedBackgroundColor = { 121, 60, 56, 255 },
+                textColor = Theme.textOnDark,
+                borderWidth = 2,
+                borderColor = { 121, 60, 56, 255 },
+                borderRadius = 0,
+                ariaLabel = "辞职：主动结束当前工作",
+                accessibilityLabel = "辞职：主动结束当前工作",
+                onClick = onRequest,
+            },
         },
     }
 end

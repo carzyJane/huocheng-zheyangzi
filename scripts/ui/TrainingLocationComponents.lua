@@ -131,6 +131,10 @@ local function BaseTrainingLocationCard(props)
         textAlign = "right",
         fontColor = inactive and Theme.disabled or Theme.lineStrong,
     }))
+    local onClick = nil
+    if not handled and not locked then
+        onClick = actionSpent and props.onUnavailable or props.onOpen
+    end
     return UI.Button {
         id = "tutorial-location-card-" .. tostring(location.id),
         width = props.featured and "100%" or nil,
@@ -146,9 +150,9 @@ local function BaseTrainingLocationCard(props)
         hoverBackgroundColor = inactive and Theme.surfaceMuted or Theme.surfaceRaised,
         pressedBackgroundColor = inactive and Theme.surfaceMuted or Theme.backgroundSecondary,
         disabledBackgroundColor = locked and Theme.backgroundSecondary or Theme.surfaceMuted,
-        disabled = inactive,
+        disabled = locked or handled,
         opacity = locked and 0.62 or (actionSpent and 0.56 or (handled and 0.82 or 1)),
-        onClick = inactive and nil or props.onOpen,
+        onClick = onClick,
         children = cardChildren,
     }
 end
@@ -172,6 +176,7 @@ local function BuildGrid(locations, cardBuilder, props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
+            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
             featured = false,
@@ -213,6 +218,7 @@ function TrainingLocationComponents.TrainingLocationSection(props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
+            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
         })
@@ -245,6 +251,7 @@ function TrainingLocationComponents.LockedLocationSection(props)
             onOpen = function()
                 if props.onOpenLocation then props.onOpenLocation(cardLocation) end
             end,
+            onUnavailable = props.onUnavailable,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
             featured = false,

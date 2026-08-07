@@ -17,6 +17,7 @@ local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local TextLayout = require("ui.TextLayout")
 
 local LocationPage = {}
+local PENDING_EVENT_NOTICE = "请先完成第一次事件。"
 
 local function Label(text, props)
     props = props or {}
@@ -259,7 +260,7 @@ function LocationPage.Build(state, callbacks)
         end
         if location.locked then
             ShowNotice(ledger.pendingLocationEntry
-                and "先完成当前地点的处理，再去别处。"
+                and PENDING_EVENT_NOTICE
                 or "本月可处理次数已经用完。其他地方仍会继续运行。",
                 "本月暂不可处理")
             return
@@ -269,7 +270,7 @@ function LocationPage.Build(state, callbacks)
             if callbacks.onCommitLocationEntry then
                 if not callbacks.onCommitLocationEntry(location.id, false) then
                     ShowNotice(ledger.pendingLocationEntry
-                        and "先完成当前地点的处理，再去别处。"
+                        and PENDING_EVENT_NOTICE
                         or "本月可处理次数已经用完。",
                         "本月暂不可处理")
                     return
@@ -425,7 +426,7 @@ function LocationPage.Build(state, callbacks)
         if callbacks.onCommitLocationEntry then
             if not callbacks.onCommitLocationEntry(location.id, true) then
                 ShowNotice(ledger.pendingLocationEntry
-                    and "先完成当前地点的处理，再去别处。"
+                    and PENDING_EVENT_NOTICE
                     or "本月可处理次数已经用完。",
                     "本月暂不可处理")
                 return
@@ -784,7 +785,7 @@ function LocationPage.Build(state, callbacks)
         local handled, locked, actionText = InteractionState(cardLocation)
         local onUnavailable = function()
             ShowNotice(ledger.pendingLocationEntry
-                and "先完成当前地点的处理，再去别处。"
+                and PENDING_EVENT_NOTICE
                 or "本月可处理次数已经用完。这个地点仍会在月底进行轻量结算。",
                 "本月暂不可处理")
         end
@@ -840,6 +841,12 @@ function LocationPage.Build(state, callbacks)
             end
         end,
         onOpenLocation = OpenTrainingLocation,
+        onUnavailable = function()
+            ShowNotice(ledger.pendingLocationEntry
+                and PENDING_EVENT_NOTICE
+                or "本月可处理次数已经用完。",
+                "本月暂不可处理")
+        end,
         onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })

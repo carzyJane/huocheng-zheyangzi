@@ -440,7 +440,10 @@ function NpcRelationshipDetail.Build(state, npcId, callbacks)
         width = "100%",
         flexDirection = "row",
         flexWrap = "wrap",
-        alignItems = "stretch",
+        -- Let the taller column define the row height. Stretching both columns
+        -- to the portrait's minimum height made long relationship text overflow
+        -- into the following major-event review card.
+        alignItems = "flex-start",
         children = {
             BuildInfoColumn(state, npcId, config, npcRelation),
             BuildPortraitColumn(config, npcRelation),
@@ -464,8 +467,10 @@ function NpcRelationshipDetail.Build(state, npcId, callbacks)
                 },
                 onClick = function() callbacks.onCloseNpc() end,
             },
-            body,
+            -- Keep the primary archive action above the variable-height detail
+            -- columns so it remains visible and gives the tutorial a stable target.
             BuildEventReviewEntry(state, npcId, callbacks),
+            body,
             Label("关系信息只展示已经发生、并被本人知道的部分。", {
                 width = "100%",
                 paddingTop = 8,

@@ -78,6 +78,13 @@ function ResultCoachMark.TargetId(guide)
         or (copy.pageTargetPrefix .. tostring(guide.targetId or ""))
 end
 
+function ResultCoachMark.TargetScrollInset(guide)
+    if not guide then return 18 end
+    if guide.kind == "LOCATION" then return 188 end
+    if guide.kind == "NPC" and tonumber(guide.step) == 4 then return 56 end
+    return 18
+end
+
 function ResultCoachMark.Build(guide, callbacks)
     callbacks = callbacks or {}
     local copy = COPY[guide.kind]
