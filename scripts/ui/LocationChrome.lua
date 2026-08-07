@@ -22,6 +22,10 @@ local function IsForcedCareerPage(state)
     return FORCED_CAREER_PHASES[state.phase] == true
 end
 
+function LocationChrome.IsBottomNavigationDisabled(state, pageId)
+    return IsForcedCareerPage(state) and pageId ~= "MONTH"
+end
+
 local function Label(text, props)
     props = props or {}
     props.text = text
@@ -284,7 +288,6 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
     local children = {}
     local forcedCareerPage = IsForcedCareerPage(state)
     local ledger = state.currentLedger
-    local hasCommittedEntry = ledger and ledger.pendingLocationEntry ~= nil
     local hasPendingLocation = ledger
         and ledger.settlement == nil
         and ledger.healthLocationHandledId == nil
@@ -294,8 +297,7 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         local pageId = page.id
         local active = (forcedCareerPage and pageId == "MONTH")
             or (not forcedCareerPage and state.currentPage == pageId)
-        local forcedDisabled = (forcedCareerPage and pageId ~= "MONTH")
-            or (hasCommittedEntry and pageId ~= "LOCATIONS")
+        local forcedDisabled = LocationChrome.IsBottomNavigationDisabled(state, pageId)
         local tutorialStep = MainPageTutorial.IsActive(state)
             and MainPageTutorial.CurrentStep(state) or nil
         local tutorialHighlighted = (tutorialStep == 5 and pageId == "MONTH")

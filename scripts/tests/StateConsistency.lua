@@ -52,6 +52,7 @@ local SaveSummary = require("core.SaveSummary")
 local HistoryArchive = require("core.HistoryArchive")
 local ResultValueFormatter = require("ui.ResultValueFormatter")
 local ResultCoachMark = require("ui.ResultCoachMark")
+local LocationChrome = require("ui.LocationChrome")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 
@@ -84,6 +85,23 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    local pendingLocationNavigationState = {
+        phase = "MONTH_ACTIVE",
+        currentPage = "LOCATIONS",
+        currentLedger = {
+            pendingLocationEntry = { locationId = "LOAD", isTrainingLocation = false },
+        },
+    }
+    assert(not LocationChrome.IsBottomNavigationDisabled(
+            pendingLocationNavigationState, "MONTH"
+        ) and not LocationChrome.IsBottomNavigationDisabled(
+            pendingLocationNavigationState, "PROFILE"
+        ),
+        "a pending location choice must not lock the player out of month and profile pages")
+    assert(LocationChrome.IsBottomNavigationDisabled(
+            { phase = "SOCIAL_JOB_LOSS_EVENT" }, "PROFILE"
+        ),
+        "mandatory career transitions must continue to lock unrelated pages")
     assert(ResultCoachMark.StepCount("NPC") == 4
         and ResultCoachMark.TargetId({ kind = "NPC", step = 4, targetId = "levi" })
             == "tutorial-npc-event-review-levi",
