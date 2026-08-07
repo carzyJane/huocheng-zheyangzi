@@ -232,8 +232,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         npcStateMigrationVersion = 7,
         npcLifecycleLastAdvancedMonth = nil,
         npcInterest = {
-            version = 5,
-            adUnlocked = false,
+            version = 6,
             selectedNpcId = nil,
             selectedAtMonth = nil,
             guaranteeEligibleMonth = nil,

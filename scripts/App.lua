@@ -900,49 +900,8 @@ Render = function()
         Render()
     end
     local callbacks = {
-        onShowRareTalentAd = function(done)
-            print("[Ad] requesting rewarded video for rare talent")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    print("[Ad] rare talent rewarded video completed")
-                    done(true)
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] rare talent rewarded video closed before completion")
-                    done(false, "需要完整观看广告才能抽取天赋。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] rare talent rewarded video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
-        end,
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
-        end,
-        onWatchCashAd = function(done)
-            print("[Ad] requesting rewarded video for cash reward")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    EconomySystem.Earn(state_, state_.currentLedger, 500, "rewarded_ad_cash")
-                    Save()
-                    print("[Ad] cash reward granted: +500")
-                    done(true)
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] cash reward video closed before completion")
-                    done(false, "需要完整观看广告才能获得活钱。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] cash reward video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
-        end,
-        onCashAdRewardAcknowledged = function()
-            Render()
         end,
         getAutoEventNotice = function()
             return autoEventNotice_
@@ -1296,28 +1255,6 @@ Render = function()
             Save()
             Render()
             return true
-        end,
-        onUnlockNpcInterestWithAd = function(npcId, done)
-            print("[Ad] requesting rewarded video for NPC interest unlock")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    print("[Ad] NPC interest feature unlocked for current save")
-                    NpcInterestService.UnlockWithAd(state_)
-                    NpcInterestService.Toggle(state_, npcId)
-                    Save()
-                    done(true)
-                    Render()
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] NPC interest unlock video closed before completion")
-                    done(false, "需要完整观看广告才能解锁关注功能。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] NPC interest unlock video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
         end,
         onOpenNpc = function(npcId)
             DismissAutoEventNotice()

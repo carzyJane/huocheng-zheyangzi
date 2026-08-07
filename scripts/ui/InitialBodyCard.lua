@@ -42,7 +42,7 @@ local function ImpressionCell(labelText, iconPath, valueLabel)
     }
 end
 
-function InitialBodyCard.Build(onRareTalentChange, requestRewardAd)
+function InitialBodyCard.Build(onRareTalentChange)
     local healthValue = Label("--", { width = 24, fontSize = 10 })
     local energyValue = Label("--", { width = 24, fontSize = 10 })
     local stressValue = Label("--", { width = 24, fontSize = 10 })
@@ -125,10 +125,7 @@ function InitialBodyCard.Build(onRareTalentChange, requestRewardAd)
             RemarkTag(secondRemarkLabel),
         },
     }
-    local rareTalentButton, rareTalentModal = RareTalentEntry.Build(
-        onRareTalentChange,
-        requestRewardAd
-    )
+    local rareTalentButton, rareTalentModal = RareTalentEntry.Build(onRareTalentChange)
 
     local card = UI.Panel {
         width = "100%", padding = 14, gap = 12,
