@@ -742,6 +742,13 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         end
         UnifiedState.SyncLegacy(state)
     end
+    local rehabReferralUnlockedNow = false
+    if locationId == "HOSPITAL" and state.rehabRoomReferralRecorded ~= true then
+        state.rehabRoomReferralRecorded = true
+        state.rehabRoomReferralMigrationVersion = 1
+        ledger.rehabRoomReferralRecorded = true
+        rehabReferralUnlockedNow = true
+    end
     TrainingLocationService.CheckConditions(state)
     EnsureSpecialTrainingLocationEvents(state, ledger)
     UnifiedState.RecordStateSnapshot(state, ledger, "health_location:" .. locationId, choiceId, before)
@@ -781,15 +788,23 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     if treatedIllness and #changes < 3 then
         table.insert(changes, { label = "急性透支", text = "已处理" })
     end
+    if rehabReferralUnlockedNow and #changes < 3 then
+        table.insert(changes, { label = "康复训练室", text = "已解锁" })
+    end
     local updatedLive = UnifiedState.Ensure(state)
     ledger.context = ledger.context or {}
     ledger.context.sleepQuality = updatedLive.energy
     ledger.context.recoveryCondition = updatedLive.health
-    location.result = {
-        text = choice.officeEarning and {
+    local resultText = choice.officeEarning and {
             "活钱还没到账，身体先预支了一点。",
             string.format("活钱 +%d。身体决定晚点再提交报销。", officeIncome),
-        } or CopyList(choice.result),
+        } or CopyList(choice.result)
+    if rehabReferralUnlockedNow then
+        table.insert(resultText,
+            "医生告诉你，有个特殊的地方可以给你松松筋骨，但是也走不了医保。")
+    end
+    location.result = {
+        text = resultText,
         changes = changes,
     }
     return location.result

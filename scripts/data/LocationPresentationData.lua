@@ -50,7 +50,7 @@ LocationPresentationData.TrainingLocations = {
         id = "rehab_room", title = "康复训练室", icon = "＋", iconPath = PixelIconData.hospital,
         traits = { "恢复", "动作", "重新做人" },
         npcPoolIds = { "gu_huan", "tang_bo", "levi", "kun_kun", "zhou_kai_dan", "lin_wen" },
-        unlockCondition = "完成身体异常诊断",
+        unlockCondition = "第一次完成医院处理",
     },
     {
         id = "hiking_route", title = "徒步路线", icon = "⌃", iconPath = PixelIconData.tree,

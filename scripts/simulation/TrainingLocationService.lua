@@ -5,6 +5,7 @@ local TrainingLocationEventData = require("data.TrainingLocationEventData")
 local TrainingLocationService = {}
 
 local DIAGNOSIS_MIGRATION_VERSION = 1
+local REHAB_REFERRAL_MIGRATION_VERSION = 1
 
 TrainingLocationService.LocationIds = {
     "climbing_gym",
@@ -103,6 +104,49 @@ local function HasDiagnosisRecord(state)
 
     state.bodyAnomalyDiagnosisMigrationVersion = DIAGNOSIS_MIGRATION_VERSION
     if found then state.bodyAnomalyDiagnosisRecorded = true end
+    return found
+end
+
+local function LedgerHasCompletedHospitalVisit(ledger)
+    if type(ledger) ~= "table" then return false end
+    if ledger.rehabRoomReferralRecorded == true
+        or ledger.hospitalVisitCompleted == true then
+        return true
+    end
+    if ledger.serviceLocationHandledIds
+        and ledger.serviceLocationHandledIds.HOSPITAL == true then
+        return true
+    end
+    for _, location in ipairs(ledger.healthLocations or {}) do
+        if location.id == "HOSPITAL" and location.handled == true then return true end
+    end
+    return false
+end
+
+local function HasRehabRoomReferral(state)
+    if state.rehabRoomReferralRecorded == true then return true end
+    local migrationVersion = tonumber(state.rehabRoomReferralMigrationVersion) or 0
+    if migrationVersion >= REHAB_REFERRAL_MIGRATION_VERSION then return false end
+
+    local found = false
+    for _, ledger in ipairs(state.history or {}) do
+        if LedgerHasCompletedHospitalVisit(ledger) then
+            found = true
+            break
+        end
+    end
+    if not found then found = LedgerHasCompletedHospitalVisit(state.currentLedger) end
+    if not found then
+        for _, snapshot in ipairs(state.stateHistory or {}) do
+            if snapshot.sourceEventId == "health_location:HOSPITAL" then
+                found = true
+                break
+            end
+        end
+    end
+
+    state.rehabRoomReferralMigrationVersion = REHAB_REFERRAL_MIGRATION_VERSION
+    if found then state.rehabRoomReferralRecorded = true end
     return found
 end
 
@@ -286,10 +330,11 @@ function TrainingLocationService.CheckConditions(state)
             state, "hyrox_point", "jing_tai_not_competing"
         ) then table.insert(changed, "hyrox_point") end
 
-    local hasDiagnosis = HasDiagnosisRecord(state)
-    if hasDiagnosis and not TrainingLocationService.IsUnlocked(state, "rehab_room") then
-        TrainingLocationService.MarkConditionMet(state, "rehab_room", "body_anomaly_diagnosed")
-        if TrainingLocationService.Unlock(state, "rehab_room", "body_anomaly_diagnosed") then
+    local rehabSource = HasRehabRoomReferral(state) and "hospital_rehab_referral"
+        or (HasDiagnosisRecord(state) and "body_anomaly_diagnosed" or nil)
+    if rehabSource and not TrainingLocationService.IsUnlocked(state, "rehab_room") then
+        TrainingLocationService.MarkConditionMet(state, "rehab_room", rehabSource)
+        if TrainingLocationService.Unlock(state, "rehab_room", rehabSource) then
             table.insert(changed, "rehab_room")
         end
     end

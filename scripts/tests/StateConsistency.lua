@@ -102,6 +102,7 @@ function StateConsistency.Run()
             month = 2,
             selectedChoiceId = "old_choice",
             diagnosisDecision = { month = 2, sourceEventId = "hospital_diagnosis" },
+            serviceLocationHandledIds = { HOSPITAL = true },
             responseEvent = {
                 id = "old_event",
                 title = "旧事件",
@@ -151,6 +152,7 @@ function StateConsistency.Run()
             and persistent.history[1].responseEvent.choices == nil
             and persistent.history[1].training.actualVisits == 5
             and persistent.history[1].bodyAnomalyDiagnosed == true
+            and persistent.history[1].hospitalVisitCompleted == true
             and persistent.history[2].stateHistory == nil
             and #persistent.stateHistory == HistoryArchive.GlobalSnapshotLimit,
             "persistence DTO must remove known duplicate state mirrors")
@@ -603,6 +605,34 @@ function StateConsistency.Run()
         and TrainingLocationService.GetState(legacyDiagnosisState, "rehab_room").status
             == "UNLOCKED",
         "legacy diagnosis ledgers must migrate once and unlock rehabilitation")
+    local legacyHospitalVisitState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
+    )
+    legacyHospitalVisitState.rehabRoomReferralRecorded = nil
+    legacyHospitalVisitState.rehabRoomReferralMigrationVersion = nil
+    legacyHospitalVisitState.currentLedger = {
+        serviceLocationHandledIds = { HOSPITAL = true },
+    }
+    TrainingLocationService.CheckConditions(legacyHospitalVisitState)
+    assert(legacyHospitalVisitState.rehabRoomReferralRecorded == true
+        and legacyHospitalVisitState.rehabRoomReferralMigrationVersion == 1
+        and TrainingLocationService.GetState(
+            legacyHospitalVisitState, "rehab_room"
+        ).status == "UNLOCKED",
+        "a completed hospital visit in the current legacy ledger must unlock rehabilitation")
+    local archivedHospitalVisitState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
+    )
+    archivedHospitalVisitState.rehabRoomReferralRecorded = nil
+    archivedHospitalVisitState.rehabRoomReferralMigrationVersion = nil
+    archivedHospitalVisitState.stateHistory = {
+        { sourceEventId = "health_location:HOSPITAL" },
+    }
+    TrainingLocationService.CheckConditions(archivedHospitalVisitState)
+    assert(TrainingLocationService.GetState(
+        archivedHospitalVisitState, "rehab_room"
+    ).status == "UNLOCKED",
+        "a retained hospital snapshot must recover the rehabilitation referral")
     conditionState.playerStats.endurance = 45
     TrainingLocationService.CheckConditions(conditionState)
     assert(TrainingLocationService.GetState(conditionState, "hiking_route").status
@@ -3495,12 +3525,23 @@ function StateConsistency.Run()
         trainingPreview = { minimum = 4, maximum = 7 },
     }
     HealthLocationEngine.GenerateMonth(healthyHospitalState, healthyHospitalState.currentLedger)
-    assert(HealthLocationEngine.Resolve(healthyHospitalState, "HOSPITAL", "confirm_healthy"))
+    local healthyHospitalResult = HealthLocationEngine.Resolve(
+        healthyHospitalState, "HOSPITAL", "confirm_healthy"
+    )
+    assert(healthyHospitalResult)
     assert(EconomySystem.Balance(healthyHospitalState) == 400,
         "hospital recovery without an anomaly must cost 100")
     assert(healthyHospitalState.liveState.health == 75,
         "hospital recovery without an anomaly must restore 35 health")
     assert(healthyHospitalState.currentLedger.healthLocationHandledId == "HOSPITAL")
+    assert(healthyHospitalState.rehabRoomReferralRecorded == true
+        and TrainingLocationService.GetState(healthyHospitalState, "rehab_room").status
+            == "UNLOCKED"
+        and healthyHospitalState.currentLedger.trainingLocationEvents.rehab_room,
+        "the first completed hospital visit must unlock rehabilitation without a diagnosis")
+    assert(healthyHospitalResult.text[3]
+        == "医生告诉你，有个特殊的地方可以给你松松筋骨，但是也走不了医保。",
+        "the first hospital result must explain the rehabilitation referral")
 
     local multipleAnomalyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         bodyProfile = { health = 45, energy = 55, stress = 50 },

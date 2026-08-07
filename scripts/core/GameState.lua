@@ -161,6 +161,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         diagnosisHistory = {},
         bodyAnomalyDiagnosisRecorded = false,
         bodyAnomalyDiagnosisMigrationVersion = 1,
+        rehabRoomReferralRecorded = false,
+        rehabRoomReferralMigrationVersion = 1,
         stateHistory = {},
         monthTrainingDecision = nil,
         comboEventState = {

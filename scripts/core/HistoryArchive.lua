@@ -1,6 +1,6 @@
 local HistoryArchive = {}
 
-local ENTRY_VERSION = 2
+local ENTRY_VERSION = 3
 local GLOBAL_SNAPSHOT_LIMIT = 24
 
 local function CompactResponseEvent(event)
@@ -49,6 +49,10 @@ function HistoryArchive.CompactLedger(ledger)
         or ledger.diagnosisDecision ~= nil
         or diagnosisFact == true
         or (tonumber(diagnosisFact) or 0) > 0
+    local hospitalVisitCompleted = ledger.rehabRoomReferralRecorded == true
+        or ledger.hospitalVisitCompleted == true
+        or (ledger.serviceLocationHandledIds
+            and ledger.serviceLocationHandledIds.HOSPITAL == true)
     return {
         historyEntryVersion = ENTRY_VERSION,
         absoluteMonth = ledger.absoluteMonth
@@ -69,6 +73,7 @@ function HistoryArchive.CompactLedger(ledger)
         gameOver = ledger.gameOver,
         gameOverReason = ledger.gameOverReason,
         bodyAnomalyDiagnosed = bodyAnomalyDiagnosed or nil,
+        hospitalVisitCompleted = hospitalVisitCompleted or nil,
     }
 end
 
