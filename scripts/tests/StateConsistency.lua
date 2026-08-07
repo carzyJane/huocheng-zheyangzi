@@ -5247,6 +5247,11 @@ function StateConsistency.Run()
         and not NpcInterestService.CanSelect(state, "jing_tai")
         and not NpcInterestService.CanSelect(state, "chi_zhou"),
         "interest selection must allow ordinary NPCs but exclude system and location-limited NPCs")
+    assert(not NpcInterestService.IsAdUnlocked(state),
+        "a new save must require one rewarded ad before interest selection")
+    NpcInterestService.UnlockWithAd(state)
+    assert(NpcInterestService.IsAdUnlocked(state),
+        "rewarded ad completion must permanently unlock interest selection in this save")
 
     state.npcInterest.selectedNpcId = "chi_zhou"
     state.npcInterest.selectedAtMonth = 1

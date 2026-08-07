@@ -1929,6 +1929,89 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         )
     end
 
+    local pendingInterestNpcId = nil
+    local interestAdPending = false
+    local interestAdStatus = Label("", {
+        fontSize = 10,
+        fontColor = Theme.accentDark,
+        whiteSpace = "normal",
+        visible = false,
+    })
+    local watchInterestAdButton = nil
+    local interestUnlockModal = UI.Modal {
+        title = "解锁关注功能",
+        size = "sm",
+        isOpen = false,
+        closeOnOverlay = false,
+        closeOnEscape = true,
+        showCloseButton = true,
+        borderRadius = 0,
+        contentPadding = { 18, 20, 16, 20 },
+        contentGap = 10,
+        children = {
+            Label("要解锁关注功能吗？", { fontSize = 15, fontWeight = "bold" }),
+            Label("完整观看一次激励广告，即可在这个存档中永久使用关注功能。以后关注、取消关注或更换人物都不需要再看广告。", {
+                fontSize = 11,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
+                lineHeight = 1.35,
+            }),
+            interestAdStatus,
+        },
+    }
+    watchInterestAdButton = UI.Button {
+        text = "观看广告并解锁",
+        width = "100%",
+        minHeight = 38,
+        fontSize = 11,
+        backgroundColor = Theme.header,
+        hoverBackgroundColor = Theme.headerSecondary,
+        textColor = Theme.textOnDark,
+        borderWidth = 1,
+        borderColor = Theme.accent,
+        borderRadius = 0,
+        onClick = function()
+            if interestAdPending or not pendingInterestNpcId then return end
+            interestAdPending = true
+            interestAdStatus:SetVisible(false)
+            watchInterestAdButton:SetText("广告加载中…")
+            watchInterestAdButton:SetDisabled(true)
+            callbacks.onUnlockNpcInterestWithAd(pendingInterestNpcId, function(success, message)
+                if success then return end
+                interestAdPending = false
+                interestAdStatus:SetText(message or "广告暂时无法播放，请稍后重试。")
+                interestAdStatus:SetVisible(true)
+                watchInterestAdButton:SetText("重新观看广告")
+                watchInterestAdButton:SetDisabled(false)
+                UI.MarkLayoutDirty()
+            end)
+        end,
+    }
+    interestUnlockModal:SetFooter(UI.Panel {
+        width = "100%",
+        flexDirection = "column",
+        gap = 8,
+        children = {
+            watchInterestAdButton,
+            UI.Button {
+                text = "暂不解锁",
+                width = "100%",
+                minHeight = 34,
+                fontSize = 10,
+                backgroundColor = Theme.surface,
+                textColor = Theme.text,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                borderRadius = 0,
+                onClick = function()
+                    if interestAdPending then return end
+                    pendingInterestNpcId = nil
+                    interestUnlockModal:Close()
+                end,
+            },
+        },
+    })
+
     local function BuildNpcDetail()
         local detail = NpcRelationshipDetail.Build(state, state.profileNpcId, callbacks)
         if detail then return detail end
@@ -2042,7 +2125,17 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     borderRadius = 0,
                     onClick = function(self, event)
                         if event and event.StopPropagation then event:StopPropagation() end
-                        callbacks.onToggleNpcInterest(npcId)
+                        if interestSelected or NpcInterestService.IsAdUnlocked(state) then
+                            callbacks.onToggleNpcInterest(npcId)
+                            return
+                        end
+                        pendingInterestNpcId = npcId
+                        interestAdPending = false
+                        interestAdStatus:SetText("")
+                        interestAdStatus:SetVisible(false)
+                        watchInterestAdButton:SetText("观看广告并解锁")
+                        watchInterestAdButton:SetDisabled(false)
+                        interestUnlockModal:Open()
                     end,
                 }
             end
@@ -2466,7 +2559,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     else
         SetActiveTab("OVERVIEW")
     end
-    return { root }
+    return { root, interestUnlockModal }
 end
 
 function AppView.Build(state, callbacks)
