@@ -55,10 +55,13 @@ function SetupView.Build(callbacks)
     local setupScrollView = nil
     ---@type fun(value: string, subtype: string|nil)|nil
     local setLifeBackgroundIdentity = nil
-    local bodyCard, updateBodyCard, rareTalentModal = InitialBodyCard.Build(function(talent, remaining)
-        selectedRareTalent = talent
-        rareTalentDrawsRemaining = remaining
-    end)
+    local bodyCard, updateBodyCard, rareTalentModal = InitialBodyCard.Build(
+        function(talent, remaining)
+            selectedRareTalent = talent
+            rareTalentDrawsRemaining = remaining
+        end,
+        callbacks.onShowRareTalentAd
+    )
     local reasonPanel, setReasonContent = EntryReasonPanel.Build()
 
     local function UpdateValidation()

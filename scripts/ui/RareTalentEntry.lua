@@ -13,7 +13,7 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function RareTalentEntry.Build(onChange)
+function RareTalentEntry.Build(onChange, requestRewardAd)
     local current = nil
     local remaining = RareTalentData.MaxFreeDraws
     local modal = nil
@@ -24,9 +24,13 @@ function RareTalentEntry.Build(onChange)
     local descriptionLabel = Label("", { fontSize = 11, whiteSpace = "normal" })
     local effectLabel = Label("", { fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal" })
     local remainingLabel = Label("", { fontSize = 9, fontColor = Theme.info })
+    local adStatusLabel = Label("", {
+        fontSize = 10, fontColor = Theme.accentDark, whiteSpace = "normal", visible = false,
+    })
     local drawButton = nil
     local entryButton = nil
     local entryLabel = Label("获取稀有天赋", { fontSize = 9 })
+    local adPending = false
 
     local function RefreshButtons()
         local entryText = current and ("稀有天赋 · " .. current.name) or "获取稀有天赋"
@@ -35,16 +39,18 @@ function RareTalentEntry.Build(onChange)
         local exhausted = remaining <= 0
         if exhausted then
             drawButton:SetText("本档案抽取次数已用完")
+        elseif adPending then
+            drawButton:SetText("广告加载中…")
         else
-            drawButton:SetText(current and string.format("再抽一次（剩余 %d 次）", remaining)
-                or string.format("免费抽取（剩余 %d 次）", remaining))
+            drawButton:SetText(current and string.format("观看广告再抽一次（剩余 %d 次）", remaining)
+                or string.format("观看广告抽取（剩余 %d 次）", remaining))
         end
         drawButton:SetStyle({ width = "100%" })
-        drawButton:SetDisabled(exhausted)
+        drawButton:SetDisabled(exhausted or adPending)
         drawButton:SetOpacity(1)
     end
 
-    local function DrawTalent()
+    local function ApplyTalentDraw()
         if remaining <= 0 then return end
         remaining = remaining - 1
         current = RareTalentData.Copy(RareTalentData.Draw())
@@ -56,6 +62,37 @@ function RareTalentEntry.Build(onChange)
         resultArea:SetVisible(true)
         RefreshButtons()
         if onChange then onChange(RareTalentData.Copy(current), remaining) end
+    end
+
+    local function RequestAdDraw()
+        if remaining <= 0 or adPending then return end
+        adStatusLabel:SetVisible(false)
+        adStatusLabel:SetText("")
+        adPending = true
+        RefreshButtons()
+        modal:Close()
+
+        local resolved = false
+        local function Complete(success, message)
+            if resolved then return end
+            resolved = true
+            adPending = false
+            if success then
+                ApplyTalentDraw()
+            else
+                adStatusLabel:SetText(message or "广告暂时无法播放，请稍后重试。")
+                adStatusLabel:SetVisible(true)
+                RefreshButtons()
+            end
+            UI.MarkLayoutDirty()
+            modal:Open()
+        end
+
+        if requestRewardAd then
+            requestRewardAd(Complete)
+        else
+            Complete(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
+        end
     end
 
     entryButton = UI.Button {
@@ -85,6 +122,9 @@ function RareTalentEntry.Build(onChange)
         width = "100%", gap = 8,
         children = {
             Label("从 12 种稀有天赋中随机获得 1 种。", { fontSize = 12 }),
+            Label("每次抽取需要完整观看一次激励广告。", {
+                fontSize = 10, fontColor = Theme.info, whiteSpace = "normal",
+            }),
             Label("同时只能拥有一种。再次抽取会立即替换当前天赋。", {
                 fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal",
             }),
@@ -104,7 +144,7 @@ function RareTalentEntry.Build(onChange)
     }
 
     drawButton = UI.Button {
-        text = "免费抽取（剩余 10 次）",
+        text = "观看广告抽取（剩余 10 次）",
         width = "100%",
         minHeight = 38,
         fontSize = 11,
@@ -114,7 +154,7 @@ function RareTalentEntry.Build(onChange)
         borderWidth = 1,
         borderColor = Theme.accent,
         borderRadius = 0,
-        onClick = DrawTalent,
+        onClick = RequestAdDraw,
     }
 
     modal = UI.Modal {
@@ -127,7 +167,7 @@ function RareTalentEntry.Build(onChange)
         borderRadius = 0,
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 12,
-        children = { introArea, resultArea, remainingLabel, drawButton },
+        children = { introArea, resultArea, remainingLabel, adStatusLabel, drawButton },
     }
     modal:SetFooter(UI.Panel {
         width = "100%", alignItems = "flex-end",

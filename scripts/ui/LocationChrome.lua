@@ -36,22 +36,22 @@ local function Label(text, props)
 end
 
 local function CoverHeader(state, callbacks)
-    local function HeaderAction(text, onClick)
+    local function HeaderAction(text, onClick, danger)
         return UI.Panel {
             minHeight = 22,
             paddingHorizontal = 7,
             paddingVertical = 3,
             justifyContent = "center",
             borderWidth = 1,
-            borderColor = Theme.line,
+            borderColor = danger and { 220, 45, 45, 255 } or Theme.line,
             borderRadius = 0,
-            backgroundColor = Theme.backgroundSecondary,
+            backgroundColor = danger and { 220, 45, 45, 255 } or Theme.backgroundSecondary,
             cursor = onClick and "pointer" or "default",
             onClick = onClick,
             children = {
                 Label("[" .. text .. "]", {
                     fontSize = 9,
-                    fontColor = Theme.muted,
+                    fontColor = danger and { 255, 255, 255, 255 } or Theme.muted,
                     verticalAlign = "middle",
                 }),
             },
@@ -119,6 +119,7 @@ local function CoverHeader(state, callbacks)
                 flexDirection = "row",
                 gap = 5,
                 children = {
+                    HeaderAction("钱不够？", callbacks and callbacks.onRequestCashAd or nil, true),
                     HeaderAction("设置", callbacks and callbacks.onOpenSettings or nil),
                     HeaderAction("帮助", callbacks and callbacks.onOpenHelp or nil),
                 },
@@ -164,6 +165,25 @@ local function CompactHeader(state, callbacks)
                 fontSize = 10, iconSize = 14,
                 fontColor = Theme.accentDark,
             }),
+            UI.Panel {
+                height = 24,
+                marginLeft = 8,
+                paddingHorizontal = 8,
+                justifyContent = "center",
+                backgroundColor = { 220, 45, 45, 255 },
+                borderWidth = 1,
+                borderColor = { 170, 25, 25, 255 },
+                borderRadius = 0,
+                cursor = callbacks and callbacks.onRequestCashAd and "pointer" or "default",
+                onClick = callbacks and callbacks.onRequestCashAd or nil,
+                children = {
+                    Label("钱不够？", {
+                        fontSize = 9,
+                        fontWeight = "bold",
+                        fontColor = { 255, 255, 255, 255 },
+                    }),
+                },
+            },
             UI.Panel {
                 height = 28,
                 paddingLeft = 10,
