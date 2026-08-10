@@ -4,10 +4,19 @@ local DebtData = {}
 -- 放在数据层，后续调整平衡时不需要改事件 UI 或债务逻辑。
 DebtData.MonthlyIncomeRepaymentRatio = 0.25
 
+DebtData.FatherTreatmentCost = 10000
+
 DebtData.FatherMedicalLoan = {
-    principal = 100000,
+    principal = DebtData.FatherTreatmentCost,
+    interestRate = 0.02,
     type = "medical_emergency",
     title = "父亲医疗应急借款",
+}
+
+DebtData.CarAccidentMedicalLoan = {
+    interestRate = 0.02,
+    type = "medical_emergency",
+    title = "车祸医疗应急借款",
 }
 
 return DebtData

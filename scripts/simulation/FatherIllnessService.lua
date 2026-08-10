@@ -1,12 +1,16 @@
+local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local DebtData = require("data.DebtData")
 local DebtSystem = require("simulation.DebtSystem")
 local EconomySystem = require("simulation.EconomySystem")
+local FatherEventData = require("data.FatherEventData")
+local UnifiedState = require("core.UnifiedState")
 
 local FatherIllnessService = {}
 
 FatherIllnessService.TriggerMonthForTesting = 12
-FatherIllnessService.HospitalDelayMonths = 6
-FatherIllnessService.TreatmentCost = DebtData.FatherMedicalLoan.principal
+FatherIllnessService.DeathDelayMonths = 6
+FatherIllnessService.RecoveryDelayMonths = 12
+FatherIllnessService.TreatmentCost = DebtData.FatherTreatmentCost
 
 local function CurrentMonth(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
@@ -18,9 +22,28 @@ function FatherIllnessService.Ensure(state)
     illness.status = illness.status or "not_occurred"
     illness.hasOccurred = illness.hasOccurred == true
     illness.fatherIllnessUntreated = illness.fatherIllnessUntreated == true
-    illness.hospitalizationTriggered = illness.hospitalizationTriggered == true
-    illness.hospitalizationAcknowledged = illness.hospitalizationAcknowledged == true
+    illness.fatherDeathTriggered = illness.fatherDeathTriggered == true
+    illness.fatherDeceased = illness.fatherDeceased == true
+    illness.fatherDeathNoticeShown = illness.fatherDeathNoticeShown == true
+    illness.recoveryTriggered = illness.recoveryTriggered == true
+    illness.recoveryNoticePending = illness.recoveryNoticePending == true
+    illness.recoveryNoticeShown = illness.recoveryNoticeShown == true
     illness.loanEligibilityUnlocked = illness.loanEligibilityUnlocked == true
+    illness.fatherDeathDueMonth = illness.fatherDeathDueMonth
+        or illness.hospitalizationDueMonth
+    if illness.hospitalizationTriggered then illness.fatherDeathTriggered = true end
+    -- 旧版住院通知尚未处理的存档迁移到新的去世通知。
+    if illness.pendingForcedEvent == "father_hospitalized" then
+        illness.pendingForcedEvent = "father_death"
+        illness.fatherDeathTriggered = true
+        illness.status = "father_death_pending"
+    end
+    if illness.fatherIllnessUntreated and illness.hospitalizationAcknowledged
+        and not illness.fatherDeceased and not illness.pendingForcedEvent then
+        illness.pendingForcedEvent = "father_death"
+        illness.fatherDeathTriggered = true
+        illness.status = "father_death_pending"
+    end
     DebtSystem.Ensure(state)
     return illness
 end
@@ -28,9 +51,7 @@ end
 function FatherIllnessService.PendingType(state)
     local illness = FatherIllnessService.Ensure(state)
     if illness.pendingForcedEvent == "father_illness" then return "FATHER_ILLNESS_EVENT" end
-    if illness.pendingForcedEvent == "father_hospitalized" then
-        return "FATHER_HOSPITALIZATION_EVENT"
-    end
+    if illness.pendingForcedEvent == "father_death" then return "FATHER_DEATH_EVENT" end
     return nil
 end
 
@@ -55,14 +76,24 @@ function FatherIllnessService.CheckAfterSettlement(state)
         FatherIllnessService.ApplyPendingPhase(state)
         return true
     end
-    if illness.fatherIllnessUntreated
-        and not illness.hospitalizationTriggered
-        and now >= (illness.hospitalizationDueMonth or math.huge) then
-        illness.hospitalizationTriggered = true
-        illness.status = "hospitalized"
-        illness.pendingForcedEvent = "father_hospitalized"
+    if illness.fatherIllnessUntreated and not illness.fatherDeathTriggered
+        and now >= (illness.fatherDeathDueMonth or math.huge) then
+        illness.fatherDeathTriggered = true
+        illness.status = "father_death_pending"
+        illness.pendingForcedEvent = "father_death"
         illness.returnPhase = "MONTH_RESULT"
         FatherIllnessService.ApplyPendingPhase(state)
+        return true
+    end
+    if illness.treatmentPaidMonth and not illness.recoveryTriggered
+        and now >= (illness.recoveryDueMonth or math.huge)
+        and state.time and state.time.month == 12 then
+        illness.recoveryTriggered = true
+        illness.recoveryNoticePending = true
+        illness.status = "recovered"
+        if state.currentYearReport then
+            state.currentYearReport.fatherRecoveryNotice = true
+        end
         return true
     end
     return false
@@ -79,6 +110,15 @@ local function FinishInitialDecision(state, choice, status)
     return true
 end
 
+local function MarkTreated(state, choice, status)
+    local illness = FatherIllnessService.Ensure(state)
+    illness.fatherIllnessUntreated = false
+    illness.treatmentPaidMonth = CurrentMonth(state)
+    illness.recoveryDueMonth = illness.treatmentPaidMonth
+        + FatherIllnessService.RecoveryDelayMonths
+    return FinishInitialDecision(state, choice, status)
+end
+
 function FatherIllnessService.PayCashForTreatment(state)
     local illness = FatherIllnessService.Ensure(state)
     if illness.pendingForcedEvent ~= "father_illness"
@@ -86,54 +126,103 @@ function FatherIllnessService.PayCashForTreatment(state)
             state, state.currentLedger, FatherIllnessService.TreatmentCost,
             "father_medical_treatment"
         ) then return false end
-    illness.fatherIllnessUntreated = false
-    return FinishInitialDecision(state, "paid_cash", "treated")
+    return MarkTreated(state, "paid_cash", "treated")
 end
 
 function FatherIllnessService.UnlockMedicalLoan(state)
     local illness = FatherIllnessService.Ensure(state)
     if illness.pendingForcedEvent ~= "father_illness" then return false end
     illness.loanEligibilityUnlocked = true
-    illness.adMessage = "已获得医疗应急借款资格。借款只用于支付本次治疗费。"
+    illness.adMessage = "已获得低息医疗借款资格。借款只用于支付本次治疗费。"
     return true
 end
 
-function FatherIllnessService.UseMedicalLoanForTreatment(state)
+local function BorrowAndTreat(state)
     local illness = FatherIllnessService.Ensure(state)
-    if illness.pendingForcedEvent ~= "father_illness"
-        or not illness.loanEligibilityUnlocked then return false end
+    if illness.pendingForcedEvent ~= "father_illness" then return false end
+    if not illness.loanEligibilityUnlocked then return false end
+    local definition = DebtData.FatherMedicalLoan
     local debt = DebtSystem.Create(state, {
         sourceEventId = "father_illness_treatment",
-        type = DebtData.FatherMedicalLoan.type,
-        title = DebtData.FatherMedicalLoan.title,
-        principal = DebtData.FatherMedicalLoan.principal,
+        type = definition.type,
+        title = definition.title,
+        principal = definition.principal,
+        interestRate = definition.interestRate,
         createdMonth = CurrentMonth(state),
     })
     illness.medicalLoanDebtId = debt.id
-    illness.medicalLoanPrincipal = debt.originalPrincipal
+    illness.medicalLoanKind = "medical"
+    illness.medicalLoanPrincipal = debt.principal
+    illness.medicalLoanInterestRate = debt.interestRate
+    illness.medicalLoanInterestAmount = debt.interestAmount
+    illness.medicalLoanTotalPayable = debt.totalPayable
     illness.medicalLoanRemainingDebt = debt.remainingPrincipal
     illness.medicalLoanPaidOff = debt.isPaidOff
-    illness.fatherIllnessUntreated = false
-    return FinishInitialDecision(state, "medical_loan", "treated_with_debt")
+    return MarkTreated(state, "medical_loan", "treated_with_debt")
+end
+
+function FatherIllnessService.UseMedicalLoanForTreatment(state)
+    return BorrowAndTreat(state)
 end
 
 function FatherIllnessService.DeferTreatment(state)
     local illness = FatherIllnessService.Ensure(state)
     if illness.pendingForcedEvent ~= "father_illness" then return false end
     illness.fatherIllnessUntreated = true
-    illness.hospitalizationDueMonth = (illness.occurrenceMonth or CurrentMonth(state))
-        + FatherIllnessService.HospitalDelayMonths
-    return FinishInitialDecision(state, "untreated", "waiting_for_hospitalization")
+    illness.fatherDeathDueMonth = (illness.occurrenceMonth or CurrentMonth(state))
+        + FatherIllnessService.DeathDelayMonths
+    return FinishInitialDecision(state, "untreated", "waiting_for_death")
 end
 
-function FatherIllnessService.AcknowledgeHospitalization(state)
+function FatherIllnessService.AcknowledgeDeath(state)
     local illness = FatherIllnessService.Ensure(state)
-    if illness.pendingForcedEvent ~= "father_hospitalized" then return false end
-    illness.hospitalizationAcknowledged = true
-    illness.status = "hospitalization_notified"
+    if illness.pendingForcedEvent ~= "father_death" then return false end
+    illness.fatherDeceased = true
+    illness.fatherDeathNoticeShown = true
+    illness.fatherDeathMonth = CurrentMonth(state)
+    illness.status = "father_deceased"
     illness.pendingForcedEvent = nil
+    ActiveBuffSystem.Add(state, state.currentLedger, {
+        id = "father_mourning",
+        category = "mourning",
+        source = "father death",
+        name = "孝期",
+        description = "一些小时候的细节反复回来。",
+        remainingMonths = 12,
+        monthlyStressDelta = 10,
+        monthlyEnergyDelta = -10,
+    })
     state.phase = illness.returnPhase or "MONTH_RESULT"
     illness.returnPhase = nil
+    return true
+end
+
+function FatherIllnessService.ApplyMourningMonth(state, ledger)
+    if not ledger or ledger.fatherMourningApplied then return false end
+    local buff = ActiveBuffSystem.GetById(state, "father_mourning")
+    if not buff then return false end
+    ledger.fatherMourningApplied = true
+    local memoryIndex = math.max(1, math.min(#FatherEventData.MourningMemories,
+        #FatherEventData.MourningMemories - (buff.remainingMonths or 12) + 1))
+    ledger.fatherMemoryText = FatherEventData.MourningMemories[memoryIndex]
+    ledger.fatherMemoryIndex = memoryIndex
+    UnifiedState.ApplyDelta(state, ledger, "father_mourning:stress",
+        "liveState.stress", buff.monthlyStressDelta or 10)
+    UnifiedState.ApplyDelta(state, ledger, "father_mourning:energy",
+        "liveState.energy", buff.monthlyEnergyDelta or -10)
+    return true
+end
+
+function FatherIllnessService.IsRecoveryNoticePending(state)
+    return FatherIllnessService.Ensure(state).recoveryNoticePending == true
+end
+
+function FatherIllnessService.AcknowledgeRecovery(state)
+    local illness = FatherIllnessService.Ensure(state)
+    if not illness.recoveryNoticePending then return false end
+    illness.recoveryNoticePending = false
+    illness.recoveryNoticeShown = true
+    illness.recoveryNoticeShownMonth = CurrentMonth(state)
     return true
 end
 
@@ -142,7 +231,10 @@ function FatherIllnessService.SyncLoanSnapshot(state)
     if not illness.medicalLoanDebtId then return nil end
     local debt = DebtSystem.FindBySource(state, "father_illness_treatment")
     if debt then
-        illness.medicalLoanPrincipal = debt.originalPrincipal
+        illness.medicalLoanPrincipal = debt.principal
+        illness.medicalLoanInterestRate = debt.interestRate
+        illness.medicalLoanInterestAmount = debt.interestAmount
+        illness.medicalLoanTotalPayable = debt.totalPayable
         illness.medicalLoanRemainingDebt = debt.remainingPrincipal
         illness.medicalLoanPaidOff = debt.isPaidOff
     end

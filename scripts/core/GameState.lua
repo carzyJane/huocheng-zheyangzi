@@ -97,10 +97,21 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             status = "not_occurred",
             hasOccurred = false,
             fatherIllnessUntreated = false,
-            hospitalizationTriggered = false,
-            hospitalizationAcknowledged = false,
+            fatherDeathTriggered = false,
+            fatherDeceased = false,
+            fatherDeathNoticeShown = false,
+            recoveryTriggered = false,
+            recoveryNoticePending = false,
+            recoveryNoticeShown = false,
             loanEligibilityUnlocked = false,
             pendingForcedEvent = nil,
+        },
+        carAccidentState = {
+            status = "not_occurred",
+            triggered = false,
+            pendingForcedEvent = nil,
+            legInjuryType = "none",
+            permanentRecords = {},
         },
         shopMonthlyState = {},
         incomeMode = (registration.identityId or "student") == "student"
@@ -171,6 +182,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         liveState = {
             health = bodyProfile.health or 72,
+            maxHealth = 100,
             energy = bodyProfile.energy or 65,
             stress = bodyProfile.stress or 35,
         },

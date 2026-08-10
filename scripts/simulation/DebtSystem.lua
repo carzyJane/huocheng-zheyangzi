@@ -9,9 +9,14 @@ function DebtSystem.Ensure(state)
     debtState.debts = debtState.debts or {}
     debtState.nextDebtSequence = math.max(1, debtState.nextDebtSequence or 1)
     for _, debt in ipairs(debtState.debts) do
-        debt.originalPrincipal = math.max(0, debt.originalPrincipal or debt.principal or 0)
+        debt.principal = math.max(0, debt.principal or debt.originalPrincipal or 0)
+        debt.interestRate = math.max(0, debt.interestRate or 0)
+        debt.interestAmount = math.max(0, debt.interestAmount or 0)
+        debt.totalPayable = math.max(0,
+            debt.totalPayable or debt.originalPrincipal or debt.principal)
+        debt.originalPrincipal = debt.principal
         debt.remainingPrincipal = math.max(0,
-            debt.remainingPrincipal == nil and debt.originalPrincipal or debt.remainingPrincipal)
+            debt.remainingPrincipal == nil and debt.totalPayable or debt.remainingPrincipal)
         debt.isPaidOff = debt.remainingPrincipal <= 0
     end
     return debtState
@@ -30,13 +35,20 @@ function DebtSystem.Create(state, definition)
     if existing then return existing, false end
     local debtState = DebtSystem.Ensure(state)
     local principal = math.max(0, definition.principal or 0)
+    local interestRate = math.max(0, definition.interestRate or 0)
+    local interestAmount = math.floor(principal * interestRate + 0.5)
+    local totalPayable = principal + interestAmount
     local debt = {
         id = string.format("debt_%d", debtState.nextDebtSequence),
         type = definition.type or "general",
         title = definition.title or "未命名债务",
         sourceEventId = definition.sourceEventId,
+        principal = principal,
         originalPrincipal = principal,
-        remainingPrincipal = principal,
+        interestRate = interestRate,
+        interestAmount = interestAmount,
+        totalPayable = totalPayable,
+        remainingPrincipal = totalPayable,
         createdMonth = definition.createdMonth,
         isPaidOff = principal <= 0,
         paidOffMonth = principal <= 0 and definition.createdMonth or nil,

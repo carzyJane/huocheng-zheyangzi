@@ -4,6 +4,14 @@ EconomyData.CurrencyName = "活钱"
 EconomyData.CurrencyIcon = "image/ui/living-money-icon.png"
 EconomyData.InitialBalance = 80
 
+EconomyData.Housing = {
+    alone = 40,
+    shared = 20,
+    partnerDatingRent = 10,
+    partnerMarriedMortgage = 20,
+    partnerMortgageTotalMonths = 120,
+}
+
 EconomyData.MonthlyIncome = {
     student = 20,
     office_worker = 100,

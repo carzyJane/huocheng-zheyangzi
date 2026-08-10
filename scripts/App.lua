@@ -33,6 +33,7 @@ local ClickSound = require("audio.ClickSound")
 local StateTransaction = require("core.StateTransaction")
 local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
+local CarAccidentService = require("simulation.CarAccidentService")
 
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
@@ -86,6 +87,7 @@ local stateSaveDeferred_ = false
 ---@type string|nil
 local pendingSaveFailure_ = nil
 local fatherMedicalAdActive_ = false
+local carAccidentMedicalAdActive_ = false
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -864,6 +866,7 @@ Render = function()
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
             or FatherIllnessService.PendingType(state_) ~= nil
+            or CarAccidentService.PendingType(state_) ~= nil
             or state_.phase == "STUDENT_CAREER_RESULT"
     end
 
@@ -871,6 +874,9 @@ Render = function()
         local familyPending = FatherIllnessService.ApplyPendingPhase(state_)
         if familyPending then state_.currentPage = "MONTH" end
         if familyPending then return familyPending end
+        local accidentPending = CarAccidentService.ApplyPendingPhase(state_)
+        if accidentPending then state_.currentPage = "MONTH" end
+        if accidentPending then return accidentPending end
         local pending = StudentCareerSystem.ApplyPendingPhase(state_)
         if pending then state_.currentPage = "MONTH" end
         return pending
@@ -1008,7 +1014,8 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
-            if FatherIllnessService.PendingType(state_) and pageId ~= "MONTH" then
+            if (FatherIllnessService.PendingType(state_)
+                or CarAccidentService.PendingType(state_)) and pageId ~= "MONTH" then
                 return false
             end
             if not IsPersistentFirstMonthNotice(autoEventNotice_) then
@@ -1695,11 +1702,63 @@ Render = function()
             Render()
             return true
         end,
-        onAcknowledgeFatherHospitalization = function()
-            if not FatherIllnessService.AcknowledgeHospitalization(state_) then return false end
+        onAcknowledgeFatherDeath = function()
+            if not FatherIllnessService.AcknowledgeDeath(state_) then return false end
             Save()
             Render()
             return true
+        end,
+        onAcknowledgeFatherRecovery = function()
+            if not FatherIllnessService.AcknowledgeRecovery(state_) then return false end
+            Save()
+            Render()
+            return true
+        end,
+        onCarAccidentPayTreatment = function(treatmentId)
+            if not CarAccidentService.PayTreatment(state_, treatmentId) then return false end
+            Save(); Render(); return true
+        end,
+        onCarAccidentNoMoney = function()
+            if not CarAccidentService.ChooseNoMoney(state_) then return false end
+            Save(); Render(); return true
+        end,
+        onCarAccidentWatchLoanAd = function(purpose)
+            if carAccidentMedicalAdActive_ then return false end
+            local accident = CarAccidentService.Ensure(state_)
+            if not accident.pendingForcedEvent or accident.loanEligibility[purpose] then return false end
+            carAccidentMedicalAdActive_ = true
+            accident.adMessage = nil
+            sdk:ShowRewardVideoAd(function(result)
+                carAccidentMedicalAdActive_ = false
+                local current = CarAccidentService.Ensure(state_)
+                if result and result.success then
+                    CarAccidentService.UnlockLoan(state_, purpose)
+                else
+                    current.adMessage = result and result.msg == "embed manual close"
+                        and "需要完整观看广告，才能获得医疗应急借款资格。"
+                        or "广告播放失败，请稍后重试。"
+                    print("[CarAccident] rewarded ad failed: "
+                        .. tostring(result and result.msg or "unknown error"))
+                end
+                Save(); Render()
+            end)
+            return true
+        end,
+        onCarAccidentUseTreatmentLoan = function(treatmentId)
+            if not CarAccidentService.BorrowForTreatment(state_, treatmentId) then return false end
+            Save(); Render(); return true
+        end,
+        onCarAccidentInstallProsthesis = function(kind, useLoan)
+            if not CarAccidentService.InstallProsthesis(state_, kind, useLoan) then return false end
+            Save(); Render(); return true
+        end,
+        onCarAccidentPostponeProsthesis = function()
+            if not CarAccidentService.PostponeProsthesis(state_) then return false end
+            Save(); Render(); return true
+        end,
+        onCarAccidentResolveFollowup = function(choice)
+            if not CarAccidentService.ResolveFollowup(state_, choice) then return false end
+            Save(); Render(); return true
         end,
         onConfirmFreelancerTransition = function()
             local result = StudentCareerSystem.BecomeFreelancerAfterUnemployment(state_)
@@ -2095,6 +2154,7 @@ function App.Start()
     stateSaveDeferred_ = false
     pendingSaveFailure_ = nil
     fatherMedicalAdActive_ = false
+    carAccidentMedicalAdActive_ = false
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
@@ -2127,6 +2187,7 @@ function App.Start()
         LifeStatusMajorEventService.Ensure(state_)
         TwentyYearEndingService.Ensure(state_)
         FatherIllnessService.Ensure(state_)
+        CarAccidentService.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end
@@ -2160,11 +2221,16 @@ function App.Start()
     end
     if state_ and state_.initialized and not state_.currentLedger
         and not StudentCareerSystem.PendingType(state_)
-        and not FatherIllnessService.PendingType(state_) then
+        and not FatherIllnessService.PendingType(state_)
+        and not CarAccidentService.PendingType(state_) then
         PrepareMonth()
     end
     if state_ and state_.initialized and FatherIllnessService.PendingType(state_) then
         FatherIllnessService.ApplyPendingPhase(state_)
+    end
+    if state_ and state_.initialized and not FatherIllnessService.PendingType(state_)
+        and CarAccidentService.PendingType(state_) then
+        CarAccidentService.ApplyPendingPhase(state_)
     end
     if state_ and state_.initialized and StudentCareerSystem.PendingType(state_)
         and state_.phase ~= "MONTH_RESULT"

@@ -60,6 +60,8 @@ function UnifiedState.Ensure(state)
     end
     state.gender = state.gender or "female"
     state.liveState = state.liveState or { health = 72, energy = 65, stress = 35 }
+    state.liveState.maxHealth = math.max(40, math.min(100, state.liveState.maxHealth or 100))
+    state.liveState.health = math.min(state.liveState.health or 72, state.liveState.maxHealth)
     state.activeAnomalies = state.activeAnomalies or {}
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
@@ -201,7 +203,7 @@ function UnifiedState.BeginMonth(state)
         elseif current.health >= 85 then healthGain = healthGain * 0.25
         elseif current.health >= 70 then healthGain = healthGain * 0.5
         elseif current.health >= 50 then healthGain = healthGain * 0.8 end
-        current.health = Clamp(current.health + Round(healthGain, 1), 0, 100)
+        current.health = Clamp(current.health + Round(healthGain, 1), 0, current.maxHealth or 100)
     end
     state.lastMonthStartRecovery = {
         score = recovery.score,
@@ -296,7 +298,8 @@ function UnifiedState.ApplyDelta(state, ledger, sourceId, target, delta)
             delta = Round(delta * factor, 1)
         end
     end
-    local after = Clamp(before + delta, 0, 100)
+    local maximum = target == "liveState.health" and (current.maxHealth or 100) or 100
+    local after = Clamp(before + delta, 0, maximum)
     if key == "weight" then after = Clamp(before + delta, 35, 180) end
     if key == "bodyFat" then after = Clamp(before + delta, 5, 50) end
     if key == "muscleMass" then after = Clamp(before + delta, 10, 60) end

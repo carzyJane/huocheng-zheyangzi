@@ -43,6 +43,10 @@ local MainPageTutorial = require("ui.MainPageTutorial")
 local ResultCoachMark = require("ui.ResultCoachMark")
 local EventOriginService = require("simulation.EventOriginService")
 local FatherIllnessView = require("ui.FatherIllnessView")
+local FatherRecoveryModal = require("ui.FatherRecoveryModal")
+local FatherIllnessService = require("simulation.FatherIllnessService")
+local CarAccidentService = require("simulation.CarAccidentService")
+local CarAccidentView = require("ui.CarAccidentView")
 
 local AppView = {}
 
@@ -57,8 +61,14 @@ local FORCED_CAREER_PHASES = {
     UNEMPLOYMENT_TO_FREELANCER_EVENT = true,
     STUDENT_CAREER_RESULT = true,
     FATHER_ILLNESS_EVENT = true,
-    FATHER_HOSPITALIZATION_EVENT = true,
+    FATHER_DEATH_EVENT = true,
 }
+
+setmetatable(FORCED_CAREER_PHASES, {
+    __index = function(_, key)
+        return type(key) == "string" and key:sub(1, 13) == "CAR_ACCIDENT_" or nil
+    end,
+})
 
 local function Label(text, props)
     props = props or {}
@@ -990,7 +1000,8 @@ local function BuildLiveStatus(state)
     local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
     local rows = {
-        { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health, text = UnifiedState.HealthLabel(live.health), color = Theme.success },
+        { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health,
+            text = string.format("%s / 上限 %d", UnifiedState.HealthLabel(live.health), live.maxHealth or 100), color = Theme.success },
         { key = "energy", label = "精力", icon = PixelIcon.Paths.energy, value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
         { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
     }
@@ -1132,6 +1143,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
         if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
+        if CarAccidentService.BlockReasonForChoice(state, choice) then return end
         if JingTaiService.BlockReasonForChoice(state, choice) then return end
         if ZhouKaidanService.BlockReasonForChoice(state, choice) then return end
         selectedChoiceId = choice.id
@@ -1175,10 +1187,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 state.lifeBackground, event.npcIds and event.npcIds[1]
             )
         local buffBlockReason, activeBuff = ActiveBuffSystem.BlockReasonForChoice(state, choice)
+        local accidentBlockReason = CarAccidentService.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
         local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, choice)
         local affordable = not highSchoolRomanceBlocked and not exclusiveRomanceBlocked
             and not buffBlockReason
+            and not accidentBlockReason
             and not jingTaiBlockReason
             and not zhouKaidanBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
@@ -1248,6 +1262,12 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                     whiteSpace = "normal", wordBreak = "break-word",
                 }))
             end
+        end
+        if accidentBlockReason then
+            table.insert(choiceTextChildren, Label(accidentBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
         end
         if jingTaiBlockReason then
             table.insert(choiceTextChildren, Label(jingTaiBlockReason, {
@@ -1458,6 +1478,29 @@ local function BuildResponseResultSection(state, ledger, callbacks)
 
     if #result > 1 then
         table.insert(content, UI.Panel { width = "100%", height = 4, flexShrink = 0 })
+    end
+    if ledger.fatherMemoryText then
+        table.insert(content, UI.Panel {
+            width = "100%",
+            paddingHorizontal = 10,
+            paddingVertical = 9,
+            gap = 4,
+            borderLeftWidth = 3,
+            borderLeftColor = Theme.danger,
+            backgroundColor = Theme.backgroundSecondary,
+            children = {
+                Label("想起父亲", {
+                    fontSize = 10, fontWeight = "bold", fontColor = Theme.danger,
+                }),
+                Label(ledger.fatherMemoryText, {
+                    width = "100%", fontSize = 11, fontColor = Theme.text,
+                    whiteSpace = "normal", wordBreak = "break-word", lineHeight = 1.5,
+                }),
+                Label("压力 +10　精力 -10", {
+                    fontSize = 9, fontColor = Theme.muted,
+                }),
+            },
+        })
     end
 
     local function AppendStageChangeCards(changes)
@@ -1736,6 +1779,8 @@ end
 local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneActions)
     local familyPage = FatherIllnessView.Build(state, callbacks)
     if familyPage then return { familyPage } end
+    local accidentPage = CarAccidentView.Build(state, callbacks)
+    if accidentPage then return { accidentPage } end
     local careerPage = StudentCareerView.Build(state, callbacks)
     if careerPage then return { careerPage } end
     if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN")
@@ -2845,6 +2890,12 @@ function AppView.Build(state, callbacks)
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
     if twentyYearEndingModal then table.insert(overlayChildren, twentyYearEndingModal) end
+    if state.phase == "YEAR_REPORT"
+        and FatherIllnessService.IsRecoveryNoticePending(state) then
+        table.insert(overlayChildren, FatherRecoveryModal.Build(
+            callbacks.onAcknowledgeFatherRecovery
+        ))
+    end
 
     if callbacks.getTutorialHelpHint and callbacks.getTutorialHelpHint() then
         table.insert(overlayChildren, UI.Panel {

@@ -24,6 +24,7 @@ local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
+local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
@@ -1463,6 +1464,11 @@ function MonthEngine.ResolveMonth(state, choiceId)
             print("[MonthEngine] blocked overlapping active buff: " .. tostring(choiceId))
             return false
         end
+        local accidentBlockReason = CarAccidentService.BlockReasonForChoice(state, selected)
+        if accidentBlockReason then
+            print("[MonthEngine] blocked by car accident leg state: " .. tostring(choiceId))
+            return false
+        end
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, selected)
         if jingTaiBlockReason then
             print("[MonthEngine] blocked by Jing Tai recovery: " .. tostring(choiceId))
@@ -1666,6 +1672,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         StudentCareerSystem.SettleEmploymentMonth(state, ledger)
     end
     SettleMonth(state, ledger)
+    FatherIllnessService.ApplyMourningMonth(state, ledger)
     ActiveBuffSystem.AdvanceMonth(state, ledger)
     local monthlyIncome = EconomySystem.CreditMonthlyIncome(state, ledger)
     DebtSystem.RepayFromMonthlyIncome(state, ledger, monthlyIncome)
@@ -1678,6 +1685,9 @@ function MonthEngine.ResolveMonth(state, choiceId)
 
     ledger.aftermath = SelectAftermath(state, ledger)
     ledger.archiveSummary = GenerateArchiveSummary(ledger)
+    if ledger.fatherMemoryText then
+        table.insert(ledger.archiveSummary, "想起父亲：" .. ledger.fatherMemoryText)
+    end
     ledger.eventResultSnapshot = GenerateEventResultSnapshot(
         state,
         ledger,
@@ -1697,6 +1707,9 @@ function MonthEngine.ResolveMonth(state, choiceId)
     if state.time.month == 12 then state.currentYearReport = GenerateAnnualReport(state) end
     state.phase = "MONTH_RESULT"
     FatherIllnessService.CheckAfterSettlement(state)
+    if not FatherIllnessService.PendingType(state) then
+        CarAccidentService.CheckAfterSettlement(state)
+    end
     TwentyYearEndingService.CheckAfterSettlement(state)
 
     print(string.format("[MonthEngine] resolved month with %d visits", ledger.training.actualVisits))

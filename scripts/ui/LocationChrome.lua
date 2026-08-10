@@ -18,7 +18,7 @@ local FORCED_CAREER_PHASES = {
     UNEMPLOYMENT_TO_FREELANCER_EVENT = true,
     STUDENT_CAREER_RESULT = true,
     FATHER_ILLNESS_EVENT = true,
-    FATHER_HOSPITALIZATION_EVENT = true,
+    FATHER_DEATH_EVENT = true,
 }
 
 local function IsForcedCareerPage(state)

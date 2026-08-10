@@ -3,6 +3,7 @@ local Theme = require("ui.Theme")
 local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
+local CarAccidentData = require("data.CarAccidentData")
 
 local ProfileEffectsSection = {}
 
@@ -28,6 +29,12 @@ local function BuffEffectText(buff)
         FormatMultiplier("训练精力消耗", buff.trainingEnergyCostMultiplier),
     }
     if buff.preventDietFatGain then table.insert(effects, "饮食不再增加脂肪") end
+    if buff.monthlyStressDelta then
+        table.insert(effects, string.format("每月压力 %+.0f", buff.monthlyStressDelta))
+    end
+    if buff.monthlyEnergyDelta then
+        table.insert(effects, string.format("每月精力 %+.0f", buff.monthlyEnergyDelta))
+    end
     local visible = {}
     for _, effect in ipairs(effects) do
         if effect then table.insert(visible, effect) end
@@ -38,6 +45,8 @@ end
 local BUFF_SOURCE_LABELS = {
     ["kunkun event"] = "昆坤共同事件",
     store = "身体自救商店",
+    ["father death"] = "父亲去世",
+    ["car accident"] = "那辆车没有刹住",
     unknown = "来源未归档",
 }
 
@@ -106,8 +115,23 @@ function ProfileEffectsSection.Build(state)
         ))
     end
 
+    local accident = state.carAccidentState or {}
+    for recordId, enabled in pairs(accident.permanentRecords or {}) do
+        local record = enabled and CarAccidentData.PermanentRecords[recordId] or nil
+        if record then
+            table.insert(children, EffectRow(
+                PixelIcon.Paths.health,
+                "永久状态",
+                record.name,
+                "长期记录",
+                record.description .. "\n来源：那辆车没有刹住",
+                Theme.accentDark
+            ))
+        end
+    end
+
     if #children == 0 then return nil end
-    local count = #buffs + (talent and 1 or 0)
+    local count = #children
     return ProfileComponents.ModuleCard("天赋与效果", string.format("%d 项记录", count), children, {
         accentColor = Theme.accentDark,
     })

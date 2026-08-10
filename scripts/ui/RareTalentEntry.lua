@@ -70,6 +70,9 @@ function RareTalentEntry.Build(onChange, requestRewardAd)
         adStatusLabel:SetText("")
         adPending = true
         RefreshButtons()
+        -- 激励视频由宿主覆盖播放。先收起游戏弹窗，避免它继续压在
+        -- 视频画面上；广告回调后再打开以展示结果或错误提示。
+        modal:Close()
 
         local resolved = false
         local function Complete(success, message)
@@ -84,6 +87,7 @@ function RareTalentEntry.Build(onChange, requestRewardAd)
                 RefreshButtons()
             end
             UI.MarkLayoutDirty()
+            modal:Open()
         end
 
         if requestRewardAd then

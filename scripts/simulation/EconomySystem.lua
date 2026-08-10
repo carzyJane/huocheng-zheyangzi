@@ -74,6 +74,10 @@ function EconomySystem.Ensure(state)
     economy.purchaseHistory = economy.purchaseHistory or {}
     economy.incomeSettlements = economy.incomeSettlements or {}
     economy.housingSettlements = economy.housingSettlements or {}
+    economy.housingSettlementDetails = economy.housingSettlementDetails or {}
+    economy.partnerMortgageMonthsPaid = math.max(0,
+        math.min(EconomyData.Housing.partnerMortgageTotalMonths,
+            economy.partnerMortgageMonthsPaid or 0))
 
     -- Renamed catalogue ids retain every old-save ownership effect.
     if economy.ownedItems.lifting_belt then economy.ownedItems.training_belt = true end
@@ -226,18 +230,34 @@ function EconomySystem.CreditMonthlyIncome(state, ledger)
 end
 
 function EconomySystem.MonthlyHousingCostFor(state)
-    local residence = state.lifeBackground and state.lifeBackground.residence or nil
-    if residence == "alone" then return 40 end
-    if residence == "shared" then return 20 end
+    local background = state.lifeBackground or {}
+    local residence = background.residence
+    if residence == "alone" then return EconomyData.Housing.alone end
+    if residence == "shared" then return EconomyData.Housing.shared end
+    if residence == "with_partner" and background.relationship == "dating" then
+        return EconomyData.Housing.partnerDatingRent
+    end
+    if residence == "with_partner" and background.relationship == "married"
+        and EconomySystem.Ensure(state).partnerMortgageMonthsPaid
+            < EconomyData.Housing.partnerMortgageTotalMonths then
+        return EconomyData.Housing.partnerMarriedMortgage
+    end
     return 0
 end
 
 function EconomySystem.MonthlyHousingText(state, amount)
-    local residence = state.lifeBackground and state.lifeBackground.residence or nil
+    local background = state.lifeBackground or {}
+    local residence = background.residence
     if residence == "alone" then
         return string.format("本月独居住房支出，活钱 -%d", amount or 0)
     elseif residence == "shared" then
         return string.format("本月合租住房支出，活钱 -%d", amount or 0)
+    elseif residence == "with_partner" and background.relationship == "dating" then
+        return string.format("本月与伴侣同住房租，活钱 -%d", amount or 0)
+    elseif residence == "with_partner" and background.relationship == "married" then
+        local paid = EconomySystem.Ensure(state).partnerMortgageMonthsPaid
+        return string.format("本月与伴侣同住房贷，活钱 -%d（%d / %d 个月）",
+            amount or 0, paid, EconomyData.Housing.partnerMortgageTotalMonths)
     end
     return "本月没有住房支出"
 end
@@ -250,21 +270,50 @@ function EconomySystem.ChargeMonthlyHousing(state, ledger)
     local settlementKey = string.format("%d-%02d", year, month)
     local settledAmount = economy.housingSettlements[settlementKey]
     if settledAmount ~= nil then
+        local detail = economy.housingSettlementDetails[settlementKey] or {}
         ledger.monthlyHousingCharged = true
         ledger.monthlyHousingCost = settledAmount
+        ledger.monthlyHousingExpectedCost = detail.expectedCost or settledAmount
+        ledger.monthlyHousingKind = detail.kind
+        ledger.partnerMortgageMonthsPaid = detail.partnerMortgageMonthsPaid
         ledger.monthlyHousingSettlementKey = settlementKey
         return 0
     end
 
+    local background = state.lifeBackground or {}
     local expectedCost = EconomySystem.MonthlyHousingCostFor(state)
     local chargedAmount = math.min(expectedCost, economy.balance)
+    local kind = nil
+    if background.residence == "with_partner" and background.relationship == "married" then
+        kind = "partner_mortgage"
+    elseif background.residence == "with_partner" and background.relationship == "dating" then
+        kind = "partner_rent"
+    elseif background.residence == "alone" then
+        kind = "alone_housing"
+    elseif background.residence == "shared" then
+        kind = "shared_housing"
+    end
     if chargedAmount > 0 then
         Record(state, ledger, "monthly_housing", -chargedAmount)
     end
+    if kind == "partner_mortgage" and expectedCost > 0
+        and chargedAmount == expectedCost then
+        economy.partnerMortgageMonthsPaid = math.min(
+            EconomyData.Housing.partnerMortgageTotalMonths,
+            economy.partnerMortgageMonthsPaid + 1
+        )
+    end
     economy.housingSettlements[settlementKey] = chargedAmount
+    economy.housingSettlementDetails[settlementKey] = {
+        expectedCost = expectedCost,
+        kind = kind,
+        partnerMortgageMonthsPaid = economy.partnerMortgageMonthsPaid,
+    }
     ledger.monthlyHousingCharged = true
     ledger.monthlyHousingCost = chargedAmount
     ledger.monthlyHousingExpectedCost = expectedCost
+    ledger.monthlyHousingKind = kind
+    ledger.partnerMortgageMonthsPaid = economy.partnerMortgageMonthsPaid
     ledger.monthlyHousingSettlementKey = settlementKey
     return chargedAmount
 end
