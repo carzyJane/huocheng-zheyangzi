@@ -141,7 +141,7 @@ local function Followup(eventId, callbacks)
     local options = {}
     for index, label in ipairs(def.choices or { def.action }) do
         table.insert(options, { id = def.choices and ("answer_" .. index) or "confirm",
-            title = label, description = eventId == "insurance_followup" and "客服：\n“好的。” or "确认这条消息。",
+            title = label, description = eventId == "insurance_followup" and "客服：\n“好的。”" or "确认这条消息。",
             resultSummary = eventId == "insurance_followup" and "本次回访已完成。" or nil,
             confirmText = "确认", icon = PixelIcon.Paths.warning })
     end
