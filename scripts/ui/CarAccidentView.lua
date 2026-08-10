@@ -21,49 +21,52 @@ local function CostText(state, base)
         Money(base), Money(reduction), Money(actual)), actual
 end
 
-local function LoanOption(state, purpose, cost, title)
+local function FundingMode(state, purpose, cost, cashId)
     local a = CarAccidentService.Ensure(state)
-    if a.loanEligibility[purpose] then
-        local interest = math.floor(cost * DebtData.CarAccidentMedicalLoan.interestRate + 0.5)
-        return {
-            id = "loan_" .. purpose, title = "借款支付" .. title,
-            description = "借款直接支付医疗费用，不进入钱包。",
-            resultSummary = string.format("本金 %s　利息 %s　总债务 %s",
-                Money(cost), Money(interest), Money(cost + interest)),
-            confirmHint = "确认后完成治疗并生成债务。", confirmText = "确认借款支付",
-            icon = PixelIcon.Paths.hierarchy, accent = "orange",
-        }
+    local balance = EconomySystem.Balance(state)
+    if balance >= cost then
+        return cashId, "使用当前现金支付。", nil,
+            "确认后直接扣除现金。", nil
     end
-    return {
-        id = "ad_" .. purpose, title = "看广告解锁" .. title .. "借款",
-        description = "完整观看广告，仅解锁一次医疗应急借款资格。",
-        resultSummary = "广告不会向钱包发钱。", confirmHint = "看完后仍需确认借款。",
-        confirmText = "观看广告", icon = PixelIcon.Paths.hierarchy,
-    }
+    local interest = math.floor(cost * DebtData.CarAccidentMedicalLoan.interestRate + 0.5)
+    if a.loanEligibility[purpose] then
+        return "loan_" .. purpose,
+            "当前现金不足，已获得医疗应急借款资格。",
+            string.format("借款利率 2%%\n本金 %s　利息 %s　总债务 %s",
+                Money(cost), Money(interest), Money(cost + interest)),
+            "借款直接支付医疗费用，不会进入钱包。",
+            "确认借款支付"
+    end
+    return "ad_" .. purpose,
+        "当前现金不足，观看广告获取医疗应急借款资格。",
+        string.format("借款利率 2%%\n本金 %s　利息 %s　总债务 %s",
+            Money(cost), Money(interest), Money(cost + interest)),
+        "完整观看广告仅解锁借款资格；广告不会向钱包发钱。",
+        "观看广告"
 end
 
 local function Initial(state, callbacks)
-    local a, balance = CarAccidentService.Ensure(state), EconomySystem.Balance(state)
+    local a = CarAccidentService.Ensure(state)
     local options = {}
     for _, id in ipairs({ "surgery", "conservative" }) do
         local def = CarAccidentData.Treatments[id]
         local summary, actual = CostText(state, def.cost)
+        local optionId, fundingText, loanText, fundingHint, fundingConfirm = FundingMode(
+            state, "treatment_" .. id, actual, "pay_" .. id
+        )
+        local dialogue = id == "conservative"
+            and "医生：\n“也可以保守治疗。”\n玩家：\n“区别呢？”\n医生：\n“便宜。”\n玩家：\n“医学上的区别。”\n医生：\n“刚才那个也是医学区别。”\n\n"
+            or ""
         table.insert(options, {
-            id = "pay_" .. id, title = def.title,
-            description = id == "conservative"
-                and "医生：\n“也可以保守治疗。”\n玩家：\n“区别呢？”\n医生：\n“便宜。”\n玩家：\n“医学上的区别。”\n医生：\n“刚才那个也是医学区别。”"
-                or (balance >= actual and "使用现金支付。" or "当前现金不足，可使用医疗应急借款。"),
-            resultSummary = summary,
-            confirmHint = id == "surgery"
+            id = optionId, title = def.title,
+            description = dialogue .. fundingText,
+            resultSummary = summary .. (loanText and ("\n" .. loanText) or ""),
+            confirmHint = fundingHint .. "\n" .. (id == "surgery"
                 and "健康 -20，健康上限永久 -5，术后恢复 2 个月。"
-                or "健康 -25，健康上限永久 -15，获得永久旧伤。",
-            confirmText = "确认" .. def.title,
+                or "健康 -25，健康上限永久 -15，获得永久旧伤。"),
+            confirmText = fundingConfirm or ("确认" .. def.title),
             icon = PixelIcon.Paths.health, accent = id == "surgery" and "orange" or "default",
-            disabled = balance < actual,
         })
-        if balance < actual then
-            table.insert(options, LoanOption(state, "treatment_" .. id, actual, def.title))
-        end
     end
     table.insert(options, {
         id = "no_money", title = "我没钱", description = "不治疗，也不借款。",
@@ -94,19 +97,23 @@ local function Initial(state, callbacks)
 end
 
 local function Prosthesis(state, callbacks)
-    local balance, options = EconomySystem.Balance(state), {}
+    local options = {}
     for _, kind in ipairs({ "basic", "sport" }) do
         local def = CarAccidentData.Prostheses[kind]
+        local optionId, fundingText, loanText, fundingHint, fundingConfirm = FundingMode(
+            state, "prosthesis_" .. kind, def.cost, "buy_" .. kind
+        )
         table.insert(options, {
-            id = "buy_" .. kind, title = def.title .. "　" .. Money(def.cost),
-            description = kind == "basic" and "恢复部分健康上限；可以正常行走，仍不能跑步。"
-                or "恢复更多健康上限；解锁跑步和绝大多数腿部训练。",
-            resultSummary = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain),
-            confirmHint = "确认后安装。", confirmText = "确认购买", icon = PixelIcon.Paths.health,
-            disabled = balance < def.cost,
+            id = optionId, title = def.title .. "　" .. Money(def.cost),
+            description = (kind == "basic"
+                and "恢复部分健康上限；可以正常行走，仍不能跑步。"
+                or "恢复更多健康上限；解锁跑步和绝大多数腿部训练。")
+                .. "\n\n" .. fundingText,
+            resultSummary = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain)
+                .. (loanText and ("\n" .. loanText) or ""),
+            confirmHint = fundingHint .. "\n确认后安装。",
+            confirmText = fundingConfirm or "确认购买", icon = PixelIcon.Paths.health,
         })
-        if balance < def.cost then table.insert(options,
-            LoanOption(state, "prosthesis_" .. kind, def.cost, def.title)) end
     end
     table.insert(options, {
         id = "postpone", title = "暂时不装", description = "以后仍会再次提供购买入口。",
