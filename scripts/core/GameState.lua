@@ -89,6 +89,19 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             itemCharges = {},
             purchaseHistory = {},
         },
+        debtState = {
+            debts = {},
+            nextDebtSequence = 1,
+        },
+        fatherIllnessState = {
+            status = "not_occurred",
+            hasOccurred = false,
+            fatherIllnessUntreated = false,
+            hospitalizationTriggered = false,
+            hospitalizationAcknowledged = false,
+            loanEligibilityUnlocked = false,
+            pendingForcedEvent = nil,
+        },
         shopMonthlyState = {},
         incomeMode = (registration.identityId or "student") == "student"
             and "student_fixed" or "occupation_fixed",
@@ -128,6 +141,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             CreateAnnualPlan(1, annualCommitment, annualRange, 1),
         },
         currentYearReport = nil,
+        twentyYearEnding = {
+            status = "NOT_REACHED",
+            triggeredAtMonth = nil,
+            decidedAtMonth = nil,
+            choice = nil,
+        },
 
         sceneObservationProgress = {
             discoveredHotspots = {
@@ -232,8 +251,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         npcStateMigrationVersion = 7,
         npcLifecycleLastAdvancedMonth = nil,
         npcInterest = {
-            version = 5,
-            adUnlocked = false,
+            version = 6,
             selectedNpcId = nil,
             selectedAtMonth = nil,
             guaranteeEligibleMonth = nil,

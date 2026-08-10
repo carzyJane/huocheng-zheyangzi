@@ -49,7 +49,9 @@ local function OptionCard(option, onSelect)
         backgroundColor = option.accent == "orange" and Theme.accentSoft or Theme.surface,
         hoverBackgroundColor = option.accent == "orange" and Theme.accentSoft or Theme.surfaceRaised,
         pressedBackgroundColor = Theme.backgroundSecondary,
-        onClick = function() onSelect(option.id) end,
+        cursor = option.disabled and "default" or "pointer",
+        opacity = option.disabled and 0.48 or 1,
+        onClick = option.disabled and nil or function() onSelect(option.id) end,
         children = {
             UI.Panel {
                 width = "100%",
@@ -130,6 +132,7 @@ function ForcedDecisionPage.Build(props)
 
     local function SetSelected(optionId)
         if submitting then return end
+        if optionById[optionId] and optionById[optionId].disabled then return end
         selectedId = optionId
         for id, card in pairs(cardRefs) do
             local selected = id == optionId

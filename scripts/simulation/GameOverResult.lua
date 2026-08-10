@@ -13,6 +13,13 @@ GameOverResult.DeathReason = {
 }
 
 local VERDICTS = {
+    life_completed = {
+        title = "这一生已经完整发生过",
+        description = "没有盛大的终点。许多没发生什么的日子，慢慢组成了二十年。",
+        finalTitle = "故事可以停在这里",
+        finalReason = "{subject}主动把这一刻选作故事的结尾。",
+        systemNote = "这不是失败，也不是死亡。本人只是决定：这些日子已经足够成为完整的一生。",
+    },
     health_zero_continue_training = {
         title = "你把自己练成了一次性耗材",
         description = "系统曾提供停止训练的机会。本人拒绝了。",
@@ -364,6 +371,9 @@ local function BuildLegacyRecords(state, npcCount, locationCount, itemCount, inj
 end
 
 local function BodyFinalComment(endReason)
+    if endReason == "life_completed" then
+        return "身体仍在运行，而这份人生已经不再需要证明什么。"
+    end
     if endReason == "health_zero_continue_training" then
         return "身体没有偷懒。身体只是坏了。"
     elseif endReason == "energy_zero" then
@@ -377,6 +387,9 @@ local function BodyFinalComment(endReason)
 end
 
 local function LifeResultComment(state, endReason, effective, npcCount, locationCount)
+    if endReason == "life_completed" then
+        return "人生是在那些没发生什么的日子里，慢慢完成的。"
+    end
     if endReason == "stress_overload" then
         return "你处理了许多事情，唯独一直没有处理自己。"
     end
@@ -401,6 +414,9 @@ local function LifeResultComment(state, endReason, effective, npcCount, location
 end
 
 local function FinalRemark(endReason, effective, subject)
+    if endReason == "life_completed" then
+        return "后来你才发现，平常日子并不是故事之间的空白；它们就是故事本身。"
+    end
     if endReason == "energy_zero" then return "训练计划仍然有效，执行人已经失效。" end
     if endReason == "stress_overload" then
         return "身体从来没有背叛你。它只是比你更早承认撑不住了。"
@@ -419,6 +435,11 @@ local function BuildReplay(state, effectiveWorkoutCount, endReason)
     local subject = SubjectFor(state)
     local function Add(id, text, priority)
         table.insert(items, { id = id, text = text, priority = priority })
+    end
+    if endReason == "life_completed" then
+        Add("twenty_years", "二十年没有给出一个明确终点。", 110)
+        Add("ordinary_days", "训练、工作、吃饭和休息，重复到足以构成一生。", 105)
+        Add("chosen_ending", "本人主动把这一刻选作故事的结尾。", 100)
     end
     for index = #(state.history or {}), 1, -1 do
         local month = state.history[index]
@@ -545,6 +566,7 @@ function GameOverResult.Build(state, ledger, endReason)
     return {
         reportVersion = 2,
         isGameOver = true,
+        isVoluntaryCompletion = endReason == "life_completed",
         endReason = endReason,
         playerName = subject,
         verdictTitle = verdictTitle,

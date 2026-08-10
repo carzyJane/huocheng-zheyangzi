@@ -31,6 +31,8 @@ local UserSettings = require("core.UserSettings")
 local BackgroundMusic = require("audio.BackgroundMusic")
 local ClickSound = require("audio.ClickSound")
 local StateTransaction = require("core.StateTransaction")
+local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
+local FatherIllnessService = require("simulation.FatherIllnessService")
 
 local App = {}
 
@@ -80,6 +82,7 @@ local stateTransactionActive_ = false
 local stateSaveDeferred_ = false
 ---@type string|nil
 local pendingSaveFailure_ = nil
+local fatherMedicalAdActive_ = false
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -857,10 +860,14 @@ Render = function()
     end
     local function CareerActionBlocked()
         return StudentCareerSystem.PendingType(state_) ~= nil
+            or FatherIllnessService.PendingType(state_) ~= nil
             or state_.phase == "STUDENT_CAREER_RESULT"
     end
 
     local function OpenPendingCareerEvent()
+        local familyPending = FatherIllnessService.ApplyPendingPhase(state_)
+        if familyPending then state_.currentPage = "MONTH" end
+        if familyPending then return familyPending end
         local pending = StudentCareerSystem.ApplyPendingPhase(state_)
         if pending then state_.currentPage = "MONTH" end
         return pending
@@ -900,49 +907,8 @@ Render = function()
         Render()
     end
     local callbacks = {
-        onShowRareTalentAd = function(done)
-            print("[Ad] requesting rewarded video for rare talent")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    print("[Ad] rare talent rewarded video completed")
-                    done(true)
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] rare talent rewarded video closed before completion")
-                    done(false, "需要完整观看广告才能抽取天赋。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] rare talent rewarded video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
-        end,
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
-        end,
-        onWatchCashAd = function(done)
-            print("[Ad] requesting rewarded video for cash reward")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    EconomySystem.Earn(state_, state_.currentLedger, 500, "rewarded_ad_cash")
-                    Save()
-                    print("[Ad] cash reward granted: +500")
-                    done(true)
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] cash reward video closed before completion")
-                    done(false, "需要完整观看广告才能获得活钱。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] cash reward video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
-        end,
-        onCashAdRewardAcknowledged = function()
-            Render()
         end,
         getAutoEventNotice = function()
             return autoEventNotice_
@@ -1020,6 +986,9 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
+            if FatherIllnessService.PendingType(state_) and pageId ~= "MONTH" then
+                return false
+            end
             if not IsPersistentFirstMonthNotice(autoEventNotice_) then
                 DismissAutoEventNotice()
             end
@@ -1297,28 +1266,6 @@ Render = function()
             Render()
             return true
         end,
-        onUnlockNpcInterestWithAd = function(npcId, done)
-            print("[Ad] requesting rewarded video for NPC interest unlock")
-            sdk:ShowRewardVideoAd(function(result)
-                if result.success then
-                    print("[Ad] NPC interest feature unlocked for current save")
-                    NpcInterestService.UnlockWithAd(state_)
-                    NpcInterestService.Toggle(state_, npcId)
-                    Save()
-                    done(true)
-                    Render()
-                elseif result.msg == "embed manual close" then
-                    print("[Ad] NPC interest unlock video closed before completion")
-                    done(false, "需要完整观看广告才能解锁关注功能。")
-                elseif result.msg == "unsupported platform" then
-                    print("[Ad] rewarded video unsupported on current platform")
-                    done(false, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                else
-                    print("[Ad] NPC interest unlock video failed: " .. tostring(result.msg))
-                    done(false, "广告暂时无法播放，请稍后重试。")
-                end
-            end)
-        end,
         onOpenNpc = function(npcId)
             DismissAutoEventNotice()
             state_.currentPage = "PROFILE"
@@ -1576,6 +1523,25 @@ Render = function()
             Save()
             Render()
         end,
+        onContinueTwentyYearLife = function()
+            if not TwentyYearEndingService.ContinueLife(state_) then return false end
+            print("[TwentyYearEnding] player chose to continue")
+            Save()
+            Render()
+            return true
+        end,
+        onEndTwentyYearLife = function()
+            if not TwentyYearEndingService.EndLife(state_) then return false end
+            state_.currentYearReport = GameOverResult.Build(
+                state_, state_.currentLedger, "life_completed"
+            )
+            state_.phase = "GAME_OVER"
+            state_.currentPage = "MONTH"
+            print("[TwentyYearEnding] player completed life at twenty years")
+            Save()
+            Render()
+            return true
+        end,
         onContinueStudentStage = function()
             local result = StudentCareerSystem.ContinueStudy(state_)
             if not result then return end
@@ -1664,6 +1630,54 @@ Render = function()
             state_.phase = "STUDENT_CAREER_RESULT"
             Save()
             Render()
+        end,
+        onPayFatherTreatment = function()
+            if not FatherIllnessService.PayCashForTreatment(state_) then return false end
+            Save()
+            Render()
+            return true
+        end,
+        onWatchFatherMedicalLoanAd = function()
+            if fatherMedicalAdActive_ then return false end
+            local illness = FatherIllnessService.Ensure(state_)
+            if illness.pendingForcedEvent ~= "father_illness"
+                or illness.loanEligibilityUnlocked then return false end
+            fatherMedicalAdActive_ = true
+            illness.adMessage = nil
+            sdk:ShowRewardVideoAd(function(result)
+                fatherMedicalAdActive_ = false
+                local current = FatherIllnessService.Ensure(state_)
+                if result and result.success then
+                    FatherIllnessService.UnlockMedicalLoan(state_)
+                else
+                    local message = result and result.msg or "unknown error"
+                    print("[FatherIllness] rewarded ad failed: " .. tostring(message))
+                    current.adMessage = message == "embed manual close"
+                        and "需要完整观看广告，才能获得医疗应急借款资格。"
+                        or "广告播放失败，请稍后重试。"
+                end
+                Save()
+                Render()
+            end)
+            return true
+        end,
+        onUseFatherMedicalLoan = function()
+            if not FatherIllnessService.UseMedicalLoanForTreatment(state_) then return false end
+            Save()
+            Render()
+            return true
+        end,
+        onDeferFatherTreatment = function()
+            if not FatherIllnessService.DeferTreatment(state_) then return false end
+            Save()
+            Render()
+            return true
+        end,
+        onAcknowledgeFatherHospitalization = function()
+            if not FatherIllnessService.AcknowledgeHospitalization(state_) then return false end
+            Save()
+            Render()
+            return true
         end,
         onConfirmFreelancerTransition = function()
             local result = StudentCareerSystem.BecomeFreelancerAfterUnemployment(state_)
@@ -2058,6 +2072,7 @@ function App.Start()
     stateTransactionActive_ = false
     stateSaveDeferred_ = false
     pendingSaveFailure_ = nil
+    fatherMedicalAdActive_ = false
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
@@ -2088,6 +2103,8 @@ function App.Start()
         BodyAgentService.Ensure(state_)
         SyncNpcPartnerLifeBackground()
         LifeStatusMajorEventService.Ensure(state_)
+        TwentyYearEndingService.Ensure(state_)
+        FatherIllnessService.Ensure(state_)
         if needsUnifiedStateMigration then
             MonthEngine.ReconcileCurrentLedger(state_)
         end
@@ -2120,8 +2137,12 @@ function App.Start()
         }
     end
     if state_ and state_.initialized and not state_.currentLedger
-        and not StudentCareerSystem.PendingType(state_) then
+        and not StudentCareerSystem.PendingType(state_)
+        and not FatherIllnessService.PendingType(state_) then
         PrepareMonth()
+    end
+    if state_ and state_.initialized and FatherIllnessService.PendingType(state_) then
+        FatherIllnessService.ApplyPendingPhase(state_)
     end
     if state_ and state_.initialized and StudentCareerSystem.PendingType(state_)
         and state_.phase ~= "MONTH_RESULT"

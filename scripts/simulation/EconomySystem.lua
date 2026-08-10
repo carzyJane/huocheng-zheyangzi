@@ -73,6 +73,7 @@ function EconomySystem.Ensure(state)
     economy.itemCharges = economy.itemCharges or {}
     economy.purchaseHistory = economy.purchaseHistory or {}
     economy.incomeSettlements = economy.incomeSettlements or {}
+    economy.housingSettlements = economy.housingSettlements or {}
 
     -- Renamed catalogue ids retain every old-save ownership effect.
     if economy.ownedItems.lifting_belt then economy.ownedItems.training_belt = true end
@@ -222,6 +223,50 @@ function EconomySystem.CreditMonthlyIncome(state, ledger)
     ledger.monthlyIncomeSettlementKey = settlementKey
     state.lastMonthlyIncome = amount
     return amount
+end
+
+function EconomySystem.MonthlyHousingCostFor(state)
+    local residence = state.lifeBackground and state.lifeBackground.residence or nil
+    if residence == "alone" then return 40 end
+    if residence == "shared" then return 20 end
+    return 0
+end
+
+function EconomySystem.MonthlyHousingText(state, amount)
+    local residence = state.lifeBackground and state.lifeBackground.residence or nil
+    if residence == "alone" then
+        return string.format("本月独居住房支出，活钱 -%d", amount or 0)
+    elseif residence == "shared" then
+        return string.format("本月合租住房支出，活钱 -%d", amount or 0)
+    end
+    return "本月没有住房支出"
+end
+
+function EconomySystem.ChargeMonthlyHousing(state, ledger)
+    local economy = EconomySystem.Ensure(state)
+    if ledger.monthlyHousingCharged then return 0 end
+    local year = ledger.year or (state.time and state.time.year) or 1
+    local month = ledger.month or (state.time and state.time.month) or 1
+    local settlementKey = string.format("%d-%02d", year, month)
+    local settledAmount = economy.housingSettlements[settlementKey]
+    if settledAmount ~= nil then
+        ledger.monthlyHousingCharged = true
+        ledger.monthlyHousingCost = settledAmount
+        ledger.monthlyHousingSettlementKey = settlementKey
+        return 0
+    end
+
+    local expectedCost = EconomySystem.MonthlyHousingCostFor(state)
+    local chargedAmount = math.min(expectedCost, economy.balance)
+    if chargedAmount > 0 then
+        Record(state, ledger, "monthly_housing", -chargedAmount)
+    end
+    economy.housingSettlements[settlementKey] = chargedAmount
+    ledger.monthlyHousingCharged = true
+    ledger.monthlyHousingCost = chargedAmount
+    ledger.monthlyHousingExpectedCost = expectedCost
+    ledger.monthlyHousingSettlementKey = settlementKey
+    return chargedAmount
 end
 
 local function CurrentMonthKey(state, ledger)

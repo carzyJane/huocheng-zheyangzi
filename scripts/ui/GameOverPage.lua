@@ -141,7 +141,8 @@ local function Section(children, props)
     }
 end
 
-local function BuildHeader()
+local function BuildHeader(report)
+    local completed = report.isVoluntaryCompletion == true
     return UI.Panel {
         width = "100%",
         minHeight = 96,
@@ -156,7 +157,7 @@ local function BuildHeader()
         borderColor = Theme.lineStrong,
         borderRadius = 0,
         children = {
-            Label("人生运行终止报告", {
+            Label(completed and "人生完成报告" or "人生运行终止报告", {
                 minWidth = 0,
                 flexGrow = 1,
                 flexShrink = 1,
@@ -171,12 +172,12 @@ local function BuildHeader()
                 alignItems = "center",
                 gap = 4,
                 children = {
-                    Label("GAME OVER", {
+                    Label(completed and "LIFE COMPLETE" or "GAME OVER", {
                         fontSize = TYPE.helper,
                         lineHeight = 1.2,
                         fontColor = Theme.textOnDark,
                     }),
-                    Label("☠", {
+                    Label(completed and "◇" or "☠", {
                         fontSize = 18,
                         lineHeight = 1,
                         fontColor = GAME_OVER_GOLD,
@@ -188,6 +189,7 @@ local function BuildHeader()
 end
 
 local function BuildVerdict(report)
+    local completed = report.isVoluntaryCompletion == true
     return UI.Panel {
         width = "100%",
         minHeight = 112,
@@ -207,7 +209,7 @@ local function BuildVerdict(report)
                 alignItems = "center",
                 backgroundColor = Theme.header,
                 children = {
-                    Label("☠", {
+                    Label(completed and "◇" or "☠", {
                         fontSize = 27,
                         lineHeight = 1,
                         fontColor = GAME_OVER_GOLD,
@@ -223,7 +225,7 @@ local function BuildVerdict(report)
                 paddingVertical = 14,
                 gap = 7,
                 children = {
-                    Label("死亡结论：" .. report.verdictTitle, {
+                    Label((completed and "人生结论：" or "死亡结论：") .. report.verdictTitle, {
                         width = "100%",
                         flexShrink = 0,
                         fontSize = TYPE.verdictTitle,
@@ -580,7 +582,8 @@ local function BuildNpcComments(report)
             borderLeftWidth = 2,
             borderLeftColor = Theme.line,
             children = {
-                Label("本次终止没有收到人物评价。", {
+                Label(report.isVoluntaryCompletion and "这一刻没有收到人物评价。"
+                    or "本次终止没有收到人物评价。", {
                     fontSize = TYPE.body,
                     lineHeight = 1.5,
                     fontWeight = "bold",
@@ -834,7 +837,7 @@ local function BuildHistoryModal(report)
     end
     RenderPage(1)
     local modal = UI.Modal {
-        title = "本局记录",
+        title = report.isVoluntaryCompletion and "这一生的记录" or "本局记录",
         size = "md",
         isOpen = false,
         closeOnOverlay = true,
@@ -915,7 +918,7 @@ function GameOverPage.Build(report, callbacks)
         gap = LAYOUT.sectionGap,
         backgroundColor = Theme.background,
         children = {
-            BuildHeader(),
+            BuildHeader(report),
             BuildVerdict(report),
             BuildSummary(report),
             BuildReplay(report),
@@ -925,7 +928,9 @@ function GameOverPage.Build(report, callbacks)
             BuildFinalResult(report),
             BuildSystemNote(report),
             BuildActions(callbacks, historyModal),
-            Label("终止报告不会修改当前存档。", {
+            Label(report.isVoluntaryCompletion
+                and "这份人生已完整保存，你仍可以回到标题查看存档。"
+                or "终止报告不会修改当前存档。", {
                 width = "100%",
                 flexShrink = 0,
                 fontSize = TYPE.helper,

@@ -9,6 +9,8 @@ local UnifiedState = require("core.UnifiedState")
 local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
+local TwentyYearEndingModal = require("ui.TwentyYearEndingModal")
+local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
@@ -40,6 +42,7 @@ local ResultValueFormatter = require("ui.ResultValueFormatter")
 local MainPageTutorial = require("ui.MainPageTutorial")
 local ResultCoachMark = require("ui.ResultCoachMark")
 local EventOriginService = require("simulation.EventOriginService")
+local FatherIllnessView = require("ui.FatherIllnessView")
 
 local AppView = {}
 
@@ -53,6 +56,8 @@ local FORCED_CAREER_PHASES = {
     SOCIAL_JOB_LOSS_EVENT = true,
     UNEMPLOYMENT_TO_FREELANCER_EVENT = true,
     STUDENT_CAREER_RESULT = true,
+    FATHER_ILLNESS_EVENT = true,
+    FATHER_HOSPITALIZATION_EVENT = true,
 }
 
 local function Label(text, props)
@@ -1594,6 +1599,59 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             },
         })
     end
+    if ledger.debtRepayment and ledger.debtRepayment > 0 then
+        local remainingDebt = ledger.totalRemainingDebt or 0
+        table.insert(content, UI.Panel {
+            width = "100%",
+            minHeight = 34,
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.danger,
+            backgroundColor = Theme.surfaceRaised,
+            children = {
+                Label(string.format(
+                    "本月收入自动偿还债务，活钱 -%d；剩余债务 %d",
+                    ledger.debtRepayment, remainingDebt
+                ), {
+                    width = "100%",
+                    fontSize = 10,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                    wordBreak = "break-word",
+                }),
+            },
+        })
+    end
+    if ledger.monthlyHousingCost and ledger.monthlyHousingCost > 0 then
+        table.insert(content, UI.Panel {
+            width = "100%",
+            minHeight = 34,
+            paddingHorizontal = 8,
+            paddingVertical = 5,
+            flexDirection = "row",
+            alignItems = "center",
+            gap = 6,
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.danger,
+            backgroundColor = Theme.surfaceRaised,
+            children = {
+                Label(EconomySystem.MonthlyHousingText(state, ledger.monthlyHousingCost), {
+                    flexGrow = 1,
+                    minWidth = 0,
+                    alignSelf = "center",
+                    verticalAlign = "middle",
+                    lineHeight = 1.2,
+                    fontSize = 10,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                }),
+                MoneyDisplay.Balance(EconomySystem.Balance(state), {
+                    fontSize = 10, iconSize = 14, fontColor = Theme.text,
+                }),
+            },
+        })
+    end
     table.insert(content, UI.Panel {
         width = "100%",
         minHeight = 58,
@@ -1676,6 +1734,8 @@ local function BuildAnnualReportPage(state, callbacks)
 end
 
 local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneActions)
+    local familyPage = FatherIllnessView.Build(state, callbacks)
+    if familyPage then return { familyPage } end
     local careerPage = StudentCareerView.Build(state, callbacks)
     if careerPage then return { careerPage } end
     if (state.phase == "YEAR_REPORT" or state.phase == "ANNUAL_PLAN")
@@ -1929,91 +1989,6 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         )
     end
 
-    local pendingInterestNpcId = nil
-    local interestAdPending = false
-    local interestAdStatus = Label("", {
-        fontSize = 10,
-        fontColor = Theme.accentDark,
-        whiteSpace = "normal",
-        visible = false,
-    })
-    local watchInterestAdButton = nil
-    local interestUnlockModal = UI.Modal {
-        title = "解锁关注功能",
-        size = "sm",
-        isOpen = false,
-        closeOnOverlay = false,
-        closeOnEscape = true,
-        showCloseButton = true,
-        borderRadius = 0,
-        contentPadding = { 18, 20, 16, 20 },
-        contentGap = 10,
-        children = {
-            Label("要解锁关注功能吗？", { fontSize = 15, fontWeight = "bold" }),
-            Label("完整观看一次激励广告，即可在这个存档中永久使用关注功能。以后关注、取消关注或更换人物都不需要再看广告。", {
-                fontSize = 11,
-                fontColor = Theme.muted,
-                whiteSpace = "normal",
-                lineHeight = 1.35,
-            }),
-            interestAdStatus,
-        },
-    }
-    watchInterestAdButton = UI.Button {
-        text = "观看广告并解锁",
-        width = "100%",
-        minHeight = 38,
-        fontSize = 11,
-        backgroundColor = Theme.header,
-        hoverBackgroundColor = Theme.headerSecondary,
-        textColor = Theme.textOnDark,
-        borderWidth = 1,
-        borderColor = Theme.accent,
-        borderRadius = 0,
-        onClick = function()
-            if interestAdPending or not pendingInterestNpcId then return end
-            interestAdPending = true
-            interestAdStatus:SetVisible(false)
-            watchInterestAdButton:SetText("广告加载中…")
-            watchInterestAdButton:SetDisabled(true)
-            interestUnlockModal:Close()
-            callbacks.onUnlockNpcInterestWithAd(pendingInterestNpcId, function(success, message)
-                if success then return end
-                interestAdPending = false
-                interestAdStatus:SetText(message or "广告暂时无法播放，请稍后重试。")
-                interestAdStatus:SetVisible(true)
-                watchInterestAdButton:SetText("重新观看广告")
-                watchInterestAdButton:SetDisabled(false)
-                UI.MarkLayoutDirty()
-                interestUnlockModal:Open()
-            end)
-        end,
-    }
-    interestUnlockModal:SetFooter(UI.Panel {
-        width = "100%",
-        flexDirection = "column",
-        gap = 8,
-        children = {
-            watchInterestAdButton,
-            UI.Button {
-                text = "暂不解锁",
-                width = "100%",
-                minHeight = 34,
-                fontSize = 10,
-                backgroundColor = Theme.surface,
-                textColor = Theme.text,
-                borderWidth = 1,
-                borderColor = Theme.lineStrong,
-                borderRadius = 0,
-                onClick = function()
-                    if interestAdPending then return end
-                    pendingInterestNpcId = nil
-                    interestUnlockModal:Close()
-                end,
-            },
-        },
-    })
-
     local function BuildNpcDetail()
         local detail = NpcRelationshipDetail.Build(state, state.profileNpcId, callbacks)
         if detail then return detail end
@@ -2127,17 +2102,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                     borderRadius = 0,
                     onClick = function(self, event)
                         if event and event.StopPropagation then event:StopPropagation() end
-                        if interestSelected or NpcInterestService.IsAdUnlocked(state) then
-                            callbacks.onToggleNpcInterest(npcId)
-                            return
-                        end
-                        pendingInterestNpcId = npcId
-                        interestAdPending = false
-                        interestAdStatus:SetText("")
-                        interestAdStatus:SetVisible(false)
-                        watchInterestAdButton:SetText("观看广告并解锁")
-                        watchInterestAdButton:SetDisabled(false)
-                        interestUnlockModal:Open()
+                        callbacks.onToggleNpcInterest(npcId)
                     end,
                 }
             end
@@ -2561,7 +2526,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     else
         SetActiveTab("OVERVIEW")
     end
-    return { root, interestUnlockModal }
+    return { root }
 end
 
 function AppView.Build(state, callbacks)
@@ -2585,8 +2550,6 @@ function AppView.Build(state, callbacks)
     local breakupConfirmationModal = nil
     local npcEventReviewModal = nil
     local resignationConfirmationModal = nil
-    local cashRewardModal = nil
-    local cashAdPending = false
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -2612,70 +2575,6 @@ function AppView.Build(state, callbacks)
             UI.MarkLayoutDirty()
         end
         helpModal:Open()
-    end
-    local function ShowCashRewardModal(message, success)
-        if cashRewardModal then
-            cashRewardModal:Dispose()
-            cashRewardModal = nil
-        end
-        cashRewardModal = UI.Modal {
-            title = success and "天降横财" or "广告未完成",
-            size = "sm",
-            isOpen = false,
-            closeOnOverlay = false,
-            closeOnEscape = false,
-            showCloseButton = false,
-            borderRadius = 0,
-            contentPadding = { 20, 20, 18, 20 },
-            contentGap = 8,
-            children = {
-                Label(message, {
-                    width = "100%",
-                    fontSize = success and 16 or 11,
-                    fontWeight = success and "bold" or "normal",
-                    fontColor = success and Theme.accentDark or Theme.muted,
-                    textAlign = "center",
-                    whiteSpace = "normal",
-                }),
-            },
-        }
-        cashRewardModal:SetFooter(UI.Panel {
-            width = "100%",
-            children = {
-                UI.Button {
-                    text = success and "收下" or "知道了",
-                    width = "100%",
-                    minHeight = 36,
-                    fontSize = 10,
-                    backgroundColor = success and Theme.header or Theme.surface,
-                    textColor = success and Theme.textOnDark or Theme.text,
-                    borderWidth = 1,
-                    borderColor = success and Theme.accent or Theme.lineStrong,
-                    borderRadius = 0,
-                    onClick = function()
-                        cashRewardModal:Close()
-                        if success and callbacks.onCashAdRewardAcknowledged then
-                            callbacks.onCashAdRewardAcknowledged()
-                        end
-                    end,
-                },
-            },
-        })
-        lazyOverlayHost:AddChild(cashRewardModal)
-        UI.MarkLayoutDirty()
-        cashRewardModal:Open()
-    end
-    local function RequestCashAd()
-        if cashAdPending then return end
-        cashAdPending = true
-        callbacks.onWatchCashAd(function(success, message)
-            cashAdPending = false
-            if success then
-                ShowCashRewardModal("天降横财，活钱 +500！", true)
-            elseif message then
-                ShowCashRewardModal(message, false)
-            end
-        end)
     end
     local function OpenHospitalModal()
         if not hospitalModal then
@@ -2899,6 +2798,13 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
+    local twentyYearEndingModal = nil
+    if state.phase ~= "GAME_OVER" and TwentyYearEndingService.IsPending(state) then
+        twentyYearEndingModal = TwentyYearEndingModal.Build({
+            onContinue = callbacks.onContinueTwentyYearLife,
+            onEnd = callbacks.onEndTwentyYearLife,
+        })
+    end
     local autoEventNoticeHost = nil
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
@@ -2938,6 +2844,7 @@ function AppView.Build(state, callbacks)
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
+    if twentyYearEndingModal then table.insert(overlayChildren, twentyYearEndingModal) end
 
     if callbacks.getTutorialHelpHint and callbacks.getTutorialHelpHint() then
         table.insert(overlayChildren, UI.Panel {
@@ -3044,7 +2951,6 @@ function AppView.Build(state, callbacks)
                         borderRadius = 0,
                         children = {
                             LocationChrome.LocationTopBar(state, {
-                                onRequestCashAd = RequestCashAd,
                                 onOpenSettings = OpenSettingsModal,
                                 onOpenHelp = OpenHelpModal,
                             }),

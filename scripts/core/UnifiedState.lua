@@ -1,6 +1,7 @@
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcInterestService = require("simulation.NpcInterestService")
+local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 
 local UnifiedState = {}
 
@@ -66,6 +67,7 @@ function UnifiedState.Ensure(state)
     state.npcRelations = state.npcStates
     NpcRelationshipService.MigrateLegacyState(state)
     NpcInterestService.Ensure(state)
+    TwentyYearEndingService.Ensure(state)
     state.playerStats = state.playerStats or {
         weight = 62.4,
         bodyFat = 24.7,

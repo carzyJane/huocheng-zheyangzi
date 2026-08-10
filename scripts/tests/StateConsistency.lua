@@ -56,6 +56,10 @@ local LocationChrome = require("ui.LocationChrome")
 local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
+local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
+local FatherIllnessService = require("simulation.FatherIllnessService")
+local DebtSystem = require("simulation.DebtSystem")
+local DebtData = require("data.DebtData")
 
 local StateConsistency = {}
 
@@ -103,6 +107,12 @@ function StateConsistency.Run()
             { phase = "SOCIAL_JOB_LOSS_EVENT" }, "PROFILE"
         ),
         "mandatory career transitions must continue to lock unrelated pages")
+    assert(LocationChrome.IsBottomNavigationDisabled(
+            { phase = "FATHER_ILLNESS_EVENT" }, "LOCATIONS"
+        ) and LocationChrome.IsBottomNavigationDisabled(
+            { phase = "FATHER_HOSPITALIZATION_EVENT" }, "PROFILE"
+        ),
+        "father medical events must lock every route away from the forced month page")
     assert(ResultCoachMark.StepCount("NPC") == 4
         and ResultCoachMark.TargetId({ kind = "NPC", step = 4, targetId = "levi" })
             == "tutorial-npc-event-review-levi"
@@ -512,10 +522,37 @@ function StateConsistency.Run()
     locationState.time.year = 1
     locationState.time.month = 1
     assert(EconomySystem.Balance(locationState) == 80, "every new profile must start with balance 80")
-    local rewardedAdState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    EconomySystem.Earn(rewardedAdState, nil, 500, "rewarded_ad_cash")
-    assert(EconomySystem.Balance(rewardedAdState) == 580,
-        "a completed rewarded cash ad must credit exactly 500 live money")
+    local twentyYearState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    twentyYearState.time.absoluteMonth = 239
+    assert(not TwentyYearEndingService.CheckAfterSettlement(twentyYearState),
+        "the voluntary ending must not trigger before 240 completed months")
+    twentyYearState.time.absoluteMonth = 240
+    twentyYearState.time.year = 20
+    twentyYearState.time.month = 12
+    twentyYearState.currentLedger = { events = {}, archiveSummary = {} }
+    assert(TwentyYearEndingService.CheckAfterSettlement(twentyYearState)
+        and TwentyYearEndingService.IsPending(twentyYearState),
+        "the twenty-year ending must become pending at month 240")
+    assert(TwentyYearEndingService.ContinueLife(twentyYearState)
+        and not TwentyYearEndingService.IsPending(twentyYearState)
+        and twentyYearState.currentLedger.events[1].id == "twenty_year_life_continues"
+        and twentyYearState.currentLedger.archiveSummary[2]:find("后来你决定继续", 1, true),
+        "continuing must permanently resolve the prompt and archive the decision")
+    assert(not TwentyYearEndingService.CheckAfterSettlement(twentyYearState),
+        "the twenty-year prompt must never repeat after continuing")
+
+    local completedLifeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    completedLifeState.time.absoluteMonth = 240
+    completedLifeState.time.year = 20
+    completedLifeState.time.month = 12
+    TwentyYearEndingService.CheckAfterSettlement(completedLifeState)
+    assert(TwentyYearEndingService.EndLife(completedLifeState),
+        "the pending milestone must allow voluntary completion")
+    local completedLifeReport = GameOverResult.Build(completedLifeState, nil, "life_completed")
+    assert(completedLifeReport.isVoluntaryCompletion
+        and completedLifeReport.endReason == "life_completed"
+        and completedLifeReport.verdictTitle:find("完整", 1, true),
+        "voluntary completion must build a distinct non-death ending report")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },
@@ -1312,6 +1349,134 @@ function StateConsistency.Run()
     assert(EconomySystem.MonthlyIncomeFor(caregiverIncomeState) == 60)
     assert(EconomySystem.MonthlyIncomeText(freelanceIncomeState, 87)
         == "一笔拖了两个月的尾款到账，活钱 +87")
+
+    local function NewHousingState(residence, balance)
+        local housingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        housingState.lifeBackground = housingState.lifeBackground or {}
+        housingState.lifeBackground.residence = residence
+        housingState.economy.balance = balance
+        return housingState
+    end
+    local aloneHousingState = NewHousingState("alone", 100)
+    local aloneHousingLedger = { year = 1, month = 1 }
+    assert(EconomySystem.MonthlyHousingCostFor(aloneHousingState) == 40
+        and EconomySystem.ChargeMonthlyHousing(aloneHousingState, aloneHousingLedger) == 40
+        and EconomySystem.Balance(aloneHousingState) == 60,
+        "living alone must automatically cost forty each month")
+    assert(EconomySystem.ChargeMonthlyHousing(aloneHousingState, aloneHousingLedger) == 0
+        and EconomySystem.Balance(aloneHousingState) == 60,
+        "monthly housing cost must never be charged twice")
+    assert(EconomySystem.MonthlyHousingText(aloneHousingState, 40)
+        == "本月独居住房支出，活钱 -40")
+
+    local sharedHousingState = NewHousingState("shared", 100)
+    assert(EconomySystem.MonthlyHousingCostFor(sharedHousingState) == 20
+        and EconomySystem.ChargeMonthlyHousing(
+            sharedHousingState, { year = 1, month = 1 }
+        ) == 20
+        and EconomySystem.Balance(sharedHousingState) == 80,
+        "shared housing must automatically cost twenty each month")
+    assert(EconomySystem.MonthlyHousingText(sharedHousingState, 20)
+        == "本月合租住房支出，活钱 -20")
+
+    local freeHousingState = NewHousingState("with_parents", 100)
+    assert(EconomySystem.MonthlyHousingCostFor(freeHousingState) == 0
+        and EconomySystem.ChargeMonthlyHousing(
+            freeHousingState, { year = 1, month = 1 }
+        ) == 0
+        and EconomySystem.Balance(freeHousingState) == 100,
+        "living with parents must not add a housing cost")
+    freeHousingState.lifeBackground.residence = "with_partner"
+    assert(EconomySystem.MonthlyHousingCostFor(freeHousingState) == 0,
+        "living with a partner must not add a housing cost")
+
+    local lowBalanceHousingState = NewHousingState("alone", 15)
+    assert(EconomySystem.ChargeMonthlyHousing(
+        lowBalanceHousingState, { year = 1, month = 1 }
+    ) == 15 and EconomySystem.Balance(lowBalanceHousingState) == 0,
+        "housing cost must stop at zero when available money is insufficient")
+
+    local fatherCashState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    fatherCashState.time.absoluteMonth = 11
+    fatherCashState.currentLedger = { year = 1, month = 11, moneyChanges = {} }
+    assert(not FatherIllnessService.CheckAfterSettlement(fatherCashState),
+        "father illness must not trigger before the twelfth survived month")
+    fatherCashState.time.absoluteMonth = 12
+    fatherCashState.time.month = 12
+    fatherCashState.currentLedger.month = 12
+    assert(FatherIllnessService.CheckAfterSettlement(fatherCashState)
+        and fatherCashState.phase == "FATHER_ILLNESS_EVENT",
+        "father illness must force its saved decision state in month twelve")
+    fatherCashState.economy.balance = 100000
+    assert(FatherIllnessService.PayCashForTreatment(fatherCashState)
+        and EconomySystem.Balance(fatherCashState) == 0
+        and fatherCashState.fatherIllnessState.initialChoice == "paid_cash"
+        and not fatherCashState.fatherIllnessState.fatherIllnessUntreated,
+        "cash treatment must cost exactly one hundred thousand and finish the illness line")
+    assert(not FatherIllnessService.CheckAfterSettlement(fatherCashState),
+        "a treated father illness event must never trigger again")
+
+    local fatherLoanState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    fatherLoanState.time.absoluteMonth = 12
+    fatherLoanState.time.month = 12
+    fatherLoanState.currentLedger = { year = 1, month = 12, moneyChanges = {} }
+    FatherIllnessService.CheckAfterSettlement(fatherLoanState)
+    local balanceBeforeLoanAd = EconomySystem.Balance(fatherLoanState)
+    assert(not FatherIllnessService.PayCashForTreatment(fatherLoanState),
+        "insufficient cash must never be allowed to overdraw for treatment")
+    assert(FatherIllnessService.UnlockMedicalLoan(fatherLoanState)
+        and EconomySystem.Balance(fatherLoanState) == balanceBeforeLoanAd,
+        "the rewarded ad must unlock borrowing without crediting the wallet")
+    assert(FatherIllnessService.UseMedicalLoanForTreatment(fatherLoanState),
+        "an unlocked medical loan must pay for this treatment directly")
+    local medicalDebt = DebtSystem.FindBySource(fatherLoanState, "father_illness_treatment")
+    assert(medicalDebt and medicalDebt.originalPrincipal == 100000
+        and medicalDebt.remainingPrincipal == 100000
+        and not medicalDebt.isPaidOff
+        and EconomySystem.Balance(fatherLoanState) == balanceBeforeLoanAd,
+        "medical borrowing must create debt without passing money through the wallet")
+    fatherLoanState.economy.balance = 180
+    local repaymentLedger = { year = 2, month = 1, moneyChanges = {} }
+    assert(DebtSystem.RepayFromMonthlyIncome(fatherLoanState, repaymentLedger, 100)
+        == math.floor(100 * DebtData.MonthlyIncomeRepaymentRatio + 0.5)
+        and medicalDebt.remainingPrincipal
+            == 100000 - math.floor(100 * DebtData.MonthlyIncomeRepaymentRatio + 0.5),
+        "monthly debt repayment must use the configured share of actual income")
+    assert(DebtSystem.RepayFromMonthlyIncome(fatherLoanState, repaymentLedger, 100) == 0,
+        "debt repayment must never run twice for one monthly ledger")
+    FatherIllnessService.SyncLoanSnapshot(fatherLoanState)
+    local fatherLoanDto = SaveCodec.ToPersistence(fatherLoanState, 1)
+    local restoredFatherLoan = fatherLoanDto and SaveCodec.Restore(fatherLoanDto) or nil
+    assert(restoredFatherLoan
+        and restoredFatherLoan.fatherIllnessState.initialChoice == "medical_loan"
+        and restoredFatherLoan.fatherIllnessState.medicalLoanRemainingDebt
+            == medicalDebt.remainingPrincipal
+        and restoredFatherLoan.debtState.debts[1].remainingPrincipal
+            == medicalDebt.remainingPrincipal,
+        "medical debt and father illness resolution must survive save restoration")
+
+    local untreatedFatherState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    untreatedFatherState.time.absoluteMonth = 12
+    untreatedFatherState.time.month = 12
+    untreatedFatherState.currentLedger = { year = 1, month = 12, moneyChanges = {} }
+    FatherIllnessService.CheckAfterSettlement(untreatedFatherState)
+    assert(FatherIllnessService.DeferTreatment(untreatedFatherState)
+        and untreatedFatherState.fatherIllnessState.fatherIllnessUntreated
+        and untreatedFatherState.fatherIllnessState.hospitalizationDueMonth == 18,
+        "untreated father illness must persist a six-month hospitalization deadline")
+    untreatedFatherState.time.absoluteMonth = 17
+    assert(not FatherIllnessService.CheckAfterSettlement(untreatedFatherState))
+    untreatedFatherState.time.absoluteMonth = 18
+    untreatedFatherState.time.year = 2
+    untreatedFatherState.time.month = 6
+    assert(FatherIllnessService.CheckAfterSettlement(untreatedFatherState)
+        and untreatedFatherState.phase == "FATHER_HOSPITALIZATION_EVENT"
+        and untreatedFatherState.fatherIllnessState.hospitalizationTriggered,
+        "untreated father illness must force the hospitalization notice in month eighteen")
+    assert(FatherIllnessService.AcknowledgeHospitalization(untreatedFatherState)
+        and untreatedFatherState.fatherIllnessState.hospitalizationAcknowledged
+        and not FatherIllnessService.CheckAfterSettlement(untreatedFatherState),
+        "hospitalization notification must persist and never repeat")
 
     local studentCareerState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "student", specializationId = "high_school_student",
@@ -5251,11 +5416,6 @@ function StateConsistency.Run()
         and not NpcInterestService.CanSelect(state, "jing_tai")
         and not NpcInterestService.CanSelect(state, "chi_zhou"),
         "interest selection must allow ordinary NPCs but exclude system and location-limited NPCs")
-    assert(not NpcInterestService.IsAdUnlocked(state),
-        "a new save must require one rewarded ad before interest selection")
-    NpcInterestService.UnlockWithAd(state)
-    assert(NpcInterestService.IsAdUnlocked(state),
-        "rewarded ad completion must permanently unlock interest selection in this save")
 
     state.npcInterest.selectedNpcId = "chi_zhou"
     state.npcInterest.selectedAtMonth = 1

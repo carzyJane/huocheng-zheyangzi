@@ -3,7 +3,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local NpcInterestService = {}
 
-local STATE_VERSION = 5
+local STATE_VERSION = 6
 local PRIMARY_EVENT_BONUS = 18
 local CROSS_EVENT_BONUS = 10
 local GUARANTEED_EVENT_PRIORITY_BONUS = 1000
@@ -54,7 +54,6 @@ end
 function NpcInterestService.Ensure(state)
     state.npcInterest = state.npcInterest or {
         version = STATE_VERSION,
-        adUnlocked = false,
         selectedNpcId = nil,
         selectedAtMonth = nil,
         guaranteeEligibleMonth = nil,
@@ -64,13 +63,8 @@ function NpcInterestService.Ensure(state)
     local interest = state.npcInterest
     local previousVersion = interest.version or 1
     interest.version = STATE_VERSION
-    -- 已经在旧版本使用过关注功能的存档直接视为完成解锁，避免更新后
-    -- 突然要求正在关注人物的玩家补看广告。
-    if previousVersion < 5 and interest.selectedNpcId then
-        interest.adUnlocked = true
-    elseif interest.adUnlocked ~= true then
-        interest.adUnlocked = false
-    end
+    -- 清除曾用于广告解锁的旧存档字段；关注功能恢复为永久免费。
+    interest.adUnlocked = nil
     -- Version 4 keeps interest as a persistent preference and restores one
     -- authored-event guarantee. Old focused saves receive the same guarantee
     -- without consuming it on a synthetic cameo.
@@ -101,14 +95,6 @@ function NpcInterestService.Ensure(state)
         end
     end
     return interest
-end
-
-function NpcInterestService.IsAdUnlocked(state)
-    return NpcInterestService.Ensure(state).adUnlocked == true
-end
-
-function NpcInterestService.UnlockWithAd(state)
-    NpcInterestService.Ensure(state).adUnlocked = true
 end
 
 function NpcInterestService.CanSelect(state, npcId)
