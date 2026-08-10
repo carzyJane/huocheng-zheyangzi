@@ -34,6 +34,9 @@ local StateTransaction = require("core.StateTransaction")
 local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 
+-- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
+local sdk = rawget(_G, "sdk")
+
 local App = {}
 
 -- 本地调试期间跳过“新建本人档案”和“本年度安排”。
