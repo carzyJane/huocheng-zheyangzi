@@ -63,7 +63,7 @@ local function BuildInitialEvent(state, callbacks)
         id = "defer_treatment",
         title = "暂时不治疗",
         description = "本次不支付治疗费。",
-        resultSummary = "这件事会被记录；六个月后将收到父亲住院通知。",
+        resultSummary = "这项决定会被记录。",
         confirmHint = "确认后本次事件结束，并进入六个月等待状态。",
         confirmText = "确认暂时不治疗",
         icon = PixelIcon.Paths.warning,
