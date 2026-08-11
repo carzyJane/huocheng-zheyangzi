@@ -1,5 +1,6 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
+local PixelIcon = require("ui.PixelIcon")
 
 local GymPartTimeEntry = {}
 
@@ -33,6 +34,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 width = "100%", flexDirection = "row", alignItems = "center",
                 gap = 8,
                 children = {
+                    PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 30),
                     Label("健身房兼职", {
                         flexGrow = 1, minWidth = 0, fontSize = 18,
                         fontWeight = "bold", fontColor = Theme.textOnDark,
@@ -54,12 +56,25 @@ function GymPartTimeEntry.Build(status, onOpen)
                     },
                 },
             },
-            Label("打一班临时工，赚点活钱。", {
+            UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
+                children = {
+                    UI.Panel { width = 70, height = 70, flexShrink = 0,
+                        justifyContent = "center", alignItems = "center",
+                        backgroundColor = Theme.headerSecondary,
+                        children = { PixelIcon.Build(PixelIcon.Paths.gymFrontDesk, 58) } },
+                    UI.Panel { flexGrow = 1, minWidth = 0, gap = 5, children = {
+            Label("前台 · 整理器械 · 巡场", {
                 fontSize = 11, fontColor = Theme.textOnDark,
             }),
-            Label("观察现场 · 处理事件 · 班次结算", {
+            Label("打一班临时工，赚点活钱。", {
                 fontSize = 10, fontColor = Theme.textOnDark, opacity = 0.78,
             }),
+            Label("偶尔会碰见熟人。", {
+                fontSize = 9, fontColor = Theme.textOnDark, opacity = 0.72,
+            }),
+                    } },
+                },
+            },
             UI.Panel {
                 width = "100%",
                 paddingTop = 3,
@@ -67,13 +82,10 @@ function GymPartTimeEntry.Build(status, onOpen)
                 alignItems = "center",
                 gap = 8,
                 children = {
-                    Label(string.format("预计获得 15～30 活钱 · 精力 -%d", energyCost), {
+                    PixelIcon.Build(PixelIcon.Paths.gymMoney, 18),
+                    Label(string.format("预计 +15～30 活钱 · 精力 -%d", energyCost), {
                         flexGrow = 1, minWidth = 0,
                         fontSize = 10, fontColor = Theme.accent,
-                    }),
-                    Label("偶尔会碰见熟人", {
-                        flexShrink = 0, fontSize = 8,
-                        fontColor = Theme.textOnDark, opacity = 0.72,
                     }),
                 },
             },

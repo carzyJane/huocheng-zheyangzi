@@ -6381,9 +6381,11 @@ function StateConsistency.Run()
             hasLow = hasLow or definition.priority == 1
         end
         assert(interactionTypes.SELECT_ITEM and interactionTypes.MATCH
-            and interactionTypes.FIND_OBJECT and interactionTypes.TIMING
-            and hasHigh and hasLow and #GymPartTimeData.NpcEvents >= 2,
-            "the event pool must provide varied interactions, priorities, and NPC gameplay")
+            and interactionTypes.FIND_OBJECT and interactionTypes.HOLD
+            and interactionTypes.DRAG_CLEAN and interactionTypes.TIMING
+            and hasHigh and hasLow and #GymPartTimeData.NpcEvents >= 4
+            and #GymPartTimeData.NpcStickers >= 3,
+            "the event pool must provide five tactile interactions, priorities, and NPC gameplay")
 
         local legacyPartTimeState = GameState.CreateNew(
             "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
@@ -6400,7 +6402,7 @@ function StateConsistency.Run()
         local cancelled = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
         ))
-        assert(cancelled.version == 2 and #cancelled.events == 2
+        assert(cancelled.version == 3 and #cancelled.events == 2
             and cancelled.totalEventsTarget >= 5 and cancelled.totalEventsTarget <= 7,
             "a dynamic shift must begin with two events and target five to seven total events")
         assert(GymPartTimeService.ActivateEvent(partTimeState, cancelled.events[1].id))
@@ -6409,6 +6411,38 @@ function StateConsistency.Run()
         assert(status.used == 0 and status.remaining == 2
             and EconomySystem.Balance(partTimeState) == initialBalance,
             "leaving a partial shift must neither consume a chance nor pay wages")
+
+        -- Five deterministic shift simulations protect the core promise of the
+        -- minigame: changing queues, no duplicate event within one shift, and
+        -- several different interaction rhythms rather than a fixed route.
+        math.randomseed(20260811)
+        local combinations, seenTypes = {}, {}
+        for sample = 1, 5 do
+            local sampleState = GameState.CreateNew(
+                "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+            )
+            local sampleShift = assert(GymPartTimeService.StartShift(
+                sampleState, { npcRoll = 101, stickerRoll = 101 }
+            ))
+            GymPartTimeService.Tick(sampleState, 0)
+            for secondTick = 1, 70 do
+                GymPartTimeService.Tick(sampleState, secondTick * 1000)
+            end
+            local ids, unique = {}, {}
+            for _, event in ipairs(sampleShift.events or {}) do
+                assert(not unique[event.definitionId],
+                    "one shift must not repeat the same event definition")
+                unique[event.definitionId] = true
+                seenTypes[event.interactionType] = true
+                table.insert(ids, event.definitionId)
+            end
+            combinations[table.concat(ids, ">")] = true
+        end
+        local combinationCount, typeCount = 0, 0
+        for _ in pairs(combinations) do combinationCount = combinationCount + 1 end
+        for _ in pairs(seenTypes) do typeCount = typeCount + 1 end
+        assert(combinationCount >= 2 and typeCount >= 5,
+            "five simulated shifts must vary their event order and expose five interaction types")
 
         local first = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
