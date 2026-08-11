@@ -2750,12 +2750,12 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         for id, ref in pairs(tabRefs) do
             local active = id == tabId
             ref:SetStyle({
-                backgroundColor = active and Theme.header or Theme.surface,
+                backgroundColor = active and Theme.header or { 0, 0, 0, 0 },
                 hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
                 pressedBackgroundColor = active and Theme.headerSecondary or Theme.backgroundSecondary,
-                borderColor = active and Theme.header or Theme.line,
-                borderBottomWidth = active and 2 or 1,
-                borderBottomColor = active and Theme.accent or Theme.line,
+                borderWidth = 0,
+                borderBottomWidth = active and 2 or 0,
+                borderBottomColor = Theme.accent,
             })
             local label = ref:FindById("profileTabLabel")
             if label then label:SetStyle({ fontColor = active and Theme.textOnDark or Theme.muted }) end
@@ -2778,7 +2778,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     tabRefs = builtTabRefs
 
     local profileContent = {
-        ProfileComponents.ProfileHeroHeader("本人 · 角色档案"),
+        ProfileComponents.ProfileHeroHeader("本人 / 角色档案"),
     }
     table.insert(profileContent, tabRow)
     table.insert(profileContent, contentPanel)

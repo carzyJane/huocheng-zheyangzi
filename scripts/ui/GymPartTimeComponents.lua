@@ -21,12 +21,12 @@ local function StatusCell(icon, title, value, money)
         fontSize = 12, iconSize = 13, fontColor = Theme.accentDark,
     }) or Label(value, { fontSize = 12, fontWeight = "bold" })
     return UI.Panel {
-        flexGrow = 1, flexBasis = 0, minWidth = 0, minHeight = 54,
-        paddingHorizontal = 5, paddingVertical = 7,
-        alignItems = "center", justifyContent = "center", gap = 3,
+        flexGrow = 1, flexBasis = 0, minWidth = 0, minHeight = 50,
+        paddingHorizontal = 4, paddingVertical = 5,
+        alignItems = "center", justifyContent = "center", gap = 2,
         children = {
             UI.Panel { flexDirection = "row", alignItems = "center", gap = 4, children = {
-                PixelIcon.Build(icon, 13),
+                PixelIcon.Build(icon, 11),
                 Label(title, { fontSize = 8, fontColor = Theme.muted, whiteSpace = "nowrap" }),
             } },
             valueView,
@@ -36,10 +36,9 @@ end
 
 function Components.StatusBar(income, completed, total, used, maximum)
     return UI.Panel {
-        width = "100%", minHeight = 56,
+        width = "100%", minHeight = 52,
         flexDirection = "row", alignItems = "stretch",
-        borderWidth = 1, borderColor = Theme.line,
-        backgroundColor = Theme.surface,
+        borderBottomWidth = 1, borderBottomColor = Theme.line,
         children = {
             StatusCell(PixelIcon.Paths.liveStatus, "本班收入", income, true),
             UI.Divider { orientation = "vertical", thickness = 1, color = Theme.line, spacing = 0 },
@@ -58,16 +57,12 @@ function Components.Steps(tasks)
     for index, task in ipairs(tasks or {}) do
         local current = not task.completed and not currentFound
         if current then currentFound = true end
-        local border = task.completed and Theme.success
-            or (current and Theme.accentDark or Theme.line)
-        local background = task.completed and Theme.surfaceRaised
-            or (current and Theme.accentSoft or Theme.surface)
         table.insert(children, UI.Panel {
-            flexGrow = 1, flexBasis = 0, minWidth = 0, minHeight = 54,
-            paddingHorizontal = 5, paddingVertical = 6, gap = 2,
-            borderWidth = current and 2 or 1, borderColor = border,
-            borderTopWidth = current and 3 or 1,
-            backgroundColor = background,
+            flexGrow = 1, flexBasis = 0, minWidth = 0, minHeight = 43,
+            paddingHorizontal = 4, paddingVertical = 4, gap = 2,
+            borderBottomWidth = current and 2 or 0,
+            borderBottomColor = Theme.accentDark,
+            opacity = (not current and not task.completed) and 0.58 or 1,
             children = {
                 UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", children = {
                     Label(string.format("%02d", index), { flexGrow = 1, fontSize = 8,
@@ -75,12 +70,21 @@ function Components.Steps(tasks)
                     task.completed and Label("✓", { fontSize = 11, fontWeight = "bold",
                         fontColor = Theme.success }) or nil,
                 } },
-                Label(task.title, { width = "100%", fontSize = 9, fontWeight = current and "bold" or nil,
+                Label(task.title, { width = "100%", fontSize = 8, fontWeight = current and "bold" or nil,
                     textAlign = "center", whiteSpace = "normal", maxLines = 2 }),
+                Label(task.completed and "已完成" or (current and "当前" or "未开始"), {
+                    width = "100%", fontSize = 7, textAlign = "center",
+                    fontColor = current and Theme.accentDark
+                        or (task.completed and Theme.success or Theme.disabled),
+                }),
             },
         })
     end
-    return UI.Panel { width = "100%", flexDirection = "row", gap = 5, children = children }
+    return UI.Panel {
+        width = "100%", flexDirection = "row", gap = 4,
+        borderBottomWidth = 1, borderBottomColor = Theme.line,
+        children = children,
+    }
 end
 
 local TASK_PRESENTATION = {
@@ -108,14 +112,11 @@ function Components.TaskPanel(task, encounter)
     local promptItem = task.prompt and task.prompt.item or "馆务任务"
     local tag = hasNpc and "NPC"
         or (promptItem:find("失物", 1, true) and "失物" or presentation.tag)
-    local accent = tag == "异常" and Theme.accentDark or (tag == "NPC" and Theme.accent or Theme.lineStrong)
     local body = {
         UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
             children = {
                 UI.Panel { width = 42, height = 42, flexShrink = 0,
                     justifyContent = "center", alignItems = "center",
-                    borderWidth = 1, borderColor = Theme.line,
-                    backgroundColor = Theme.surfaceRaised,
                     children = { PixelIcon.Build(presentation.icon, 25) } },
                 UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
                     UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 7,
@@ -124,10 +125,9 @@ function Components.TaskPanel(task, encounter)
                                 flexGrow = 1, minWidth = 0, fontSize = 13, fontWeight = "bold",
                                 whiteSpace = "normal", maxLines = 2,
                             }),
-                            UI.Panel { paddingHorizontal = 6, paddingVertical = 2,
-                                borderWidth = 1, borderColor = accent,
-                                backgroundColor = tag == "异常" and Theme.accentSoft or Theme.backgroundSecondary,
-                                children = { Label(tag, { fontSize = 8, fontColor = accent }) } },
+                            Label(tag, { fontSize = 8,
+                                fontColor = tag == "异常" and Theme.accentDark
+                                    or (tag == "NPC" and Theme.accentDark or Theme.muted) }),
                         } },
                     Label(presentation.intro or task.intro, { width = "100%", fontSize = 9, fontColor = Theme.muted,
                         whiteSpace = "normal", maxLines = 2 }),
@@ -142,9 +142,8 @@ function Components.TaskPanel(task, encounter)
         }),
     }
     if hasNpc then
-        table.insert(body, UI.Panel { width = "100%", padding = 8, gap = 3,
+        table.insert(body, UI.Panel { width = "100%", paddingLeft = 8, paddingVertical = 4, gap = 3,
             borderLeftWidth = 3, borderLeftColor = Theme.accent,
-            backgroundColor = Theme.accentSoft,
             children = {
                 Label("兼职时遇见了一位熟人", { fontSize = 8, fontColor = Theme.accentDark,
                     fontWeight = "bold" }),
@@ -155,14 +154,12 @@ function Components.TaskPanel(task, encounter)
             } })
     end
     return UI.Panel {
-        width = "100%", padding = 11, gap = 9,
-        borderWidth = 2, borderColor = Theme.lineStrong,
-        borderTopWidth = 3, borderTopColor = Theme.header,
+        width = "100%", paddingHorizontal = 10, paddingVertical = 9, gap = 8,
+        borderWidth = 1, borderColor = Theme.line,
         backgroundColor = Theme.surface,
         children = {
-            Label("当前任务", { fontSize = 9, fontWeight = "bold", fontColor = Theme.textOnDark,
-                backgroundColor = Theme.header, paddingHorizontal = 8, paddingVertical = 4,
-                alignSelf = "flex-start" }),
+            Label("当前任务", { fontSize = 10, fontWeight = "bold",
+                fontColor = Theme.muted }),
             table.unpack(body),
         },
     }
@@ -180,9 +177,9 @@ local ACTION_STYLES = {
 function Components.ActionButton(text, role, onClick)
     local style = ACTION_STYLES[role] or ACTION_STYLES.light
     return UI.Button {
-        width = "100%", minHeight = 45,
-        paddingHorizontal = 10, paddingVertical = 6,
-        borderWidth = role == "primary" and 2 or 1, borderColor = style.border,
+        width = "100%", minHeight = role == "primary" and 48 or 44,
+        paddingHorizontal = 10, paddingVertical = 5,
+        borderWidth = 1, borderColor = style.border, borderRadius = 0,
         backgroundColor = style.bg, hoverBackgroundColor = style.hover,
         pressedBackgroundColor = Theme.surfaceMuted,
         textColor = style.text,
@@ -199,14 +196,14 @@ end
 
 function Components.ExitButton(onClick)
     return UI.Button {
-        width = "100%", minHeight = 36, paddingHorizontal = 8, paddingVertical = 5,
-        borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
-        hoverBackgroundColor = Theme.surfaceRaised,
+        width = "100%", minHeight = 32, paddingHorizontal = 8, paddingVertical = 4,
+        borderWidth = 0, borderRadius = 0,
+        backgroundColor = { 0, 0, 0, 0 },
+        hoverBackgroundColor = Theme.backgroundSecondary,
         children = {
             UI.Panel { width = "100%", flexDirection = "row", justifyContent = "center",
-                alignItems = "center", gap = 6, children = {
-                    PixelIcon.Build(PixelIcon.Paths.brokenLink, 14),
-                    Label("中途退出", { fontSize = 9, fontColor = Theme.muted }),
+                alignItems = "center", children = {
+                    Label("退出本班", { fontSize = 9, fontColor = Theme.muted }),
                 } },
             Label("不计入本月兼职，不获得本班工资", {
                 width = "100%", fontSize = 7, fontColor = Theme.disabled, textAlign = "center",

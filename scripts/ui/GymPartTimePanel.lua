@@ -56,7 +56,9 @@ end
 
 function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
+    local topContent = UI.Panel { width = "100%", gap = 3 }
     local content = UI.Panel { width = "100%", gap = 10 }
+    local footerContent = UI.Panel { width = "100%" }
     local message = nil
     local feedback = nil
     local exitConfirm = false
@@ -93,19 +95,17 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function AddTopState(shift, status)
-        content:AddChild(Components.StatusBar(
+        topContent:AddChild(Components.StatusBar(
             DisplayIncome(shift), CompletedTaskCount(shift), #(shift.tasks or {}),
             status.used or 0, status.maximum or 2
         ))
-        content:AddChild(Components.Steps(shift.tasks or {}))
+        topContent:AddChild(Components.Steps(shift.tasks or {}))
     end
 
     local function RenderExitConfirmation(shift)
         content:AddChild(UI.Panel {
             width = "100%", padding = 13, gap = 9,
-            borderWidth = 2, borderColor = Theme.lineStrong,
             borderLeftWidth = 4, borderLeftColor = Theme.accentDark,
-            backgroundColor = Theme.surface,
             children = {
                 UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
                     children = {
@@ -136,8 +136,6 @@ function GymPartTimePanel.Build(state, callbacks)
     local function RenderFeedback(shift)
         content:AddChild(UI.Panel {
             width = "100%", padding = 14, gap = 8, alignItems = "center",
-            borderWidth = 2, borderColor = Theme.success,
-            backgroundColor = Theme.surfaceRaised,
             children = {
                 Label("✓ 已处理", { fontSize = 16, fontWeight = "bold", fontColor = Theme.success }),
                 Label(feedback.taskTitle .. "已经完成。", { fontSize = 10 }),
@@ -188,7 +186,6 @@ function GymPartTimePanel.Build(state, callbacks)
             })
         end
         content:AddChild(UI.Panel { width = "100%", padding = 11, gap = 2,
-            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
             children = rowChildren })
         content:AddChild(UI.Panel { width = "100%", paddingVertical = 9,
             flexDirection = "row", alignItems = "center",
@@ -236,7 +233,9 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     Render = function()
+        topContent:ClearChildren()
         content:ClearChildren()
+        footerContent:ClearChildren()
         local status = Status()
         local shift = status.currentShift
         if not shift then
@@ -244,7 +243,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 width = "100%", paddingVertical = 20, textAlign = "center", fontColor = Theme.muted,
             }))
             content:AddChild(UI.Button { text = "关闭", width = "100%", height = 36,
-                borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+                borderWidth = 0, backgroundColor = Theme.backgroundSecondary,
                 onClick = LeaveNow })
             return
         end
@@ -258,9 +257,9 @@ function GymPartTimePanel.Build(state, callbacks)
         local task = FirstIncompleteTask(shift)
         if task then
             content:AddChild(Components.TaskPanel(task, shift.npcEncounter))
-            content:AddChild(Label("—  可选处理  —", {
-                width = "100%", fontSize = 10, fontWeight = "bold",
-                textAlign = "center", fontColor = Theme.lineStrong,
+            content:AddChild(Label("可选处理", {
+                width = "100%", fontSize = 9, fontWeight = "bold",
+                fontColor = Theme.muted,
             }))
             if message then
                 content:AddChild(Label(message, { width = "100%", padding = 7,
@@ -277,8 +276,7 @@ function GymPartTimePanel.Build(state, callbacks)
             end
         elseif shift.completed then
             content:AddChild(UI.Panel { width = "100%", padding = 12, gap = 7,
-                alignItems = "center", borderWidth = 2, borderColor = Theme.success,
-                backgroundColor = Theme.surfaceRaised, children = {
+                alignItems = "center", children = {
                     Label("三项馆务任务已经完成。", { fontSize = 12, fontWeight = "bold" }),
                     Label("工资会在确认结算后到账，本月兼职次数也将在此时计入。", {
                         width = "100%", fontSize = 8, fontColor = Theme.muted,
@@ -293,7 +291,7 @@ function GymPartTimePanel.Build(state, callbacks)
                         end },
                 } })
         end
-        content:AddChild(Components.ExitButton(RequestExit))
+        footerContent:AddChild(Components.ExitButton(RequestExit))
     end
 
     modal = UI.Modal {
@@ -310,11 +308,13 @@ function GymPartTimePanel.Build(state, callbacks)
         titleTextColor = Theme.textOnDark,
         contentPadding = { 12, 14, 12, 14 },
         children = {
+            topContent,
             UI.ScrollView {
-                width = "100%", maxHeight = 570,
-                scrollY = true, showScrollbar = true,
+                width = "100%", maxHeight = 390,
+                scrollY = true, showScrollbar = false,
                 children = { content },
             },
+            footerContent,
         },
     }
 
