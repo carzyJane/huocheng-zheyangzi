@@ -2765,10 +2765,10 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     local tabs = {
-        { id = "OVERVIEW", text = "总览" },
-        { id = "BODY", text = "身体" },
-        { id = "RELATIONS", text = "关系" },
-        { id = "RECORDS", text = "记录" },
+        { id = "OVERVIEW", text = "总览", icon = PixelIcon.Paths.profilePerson },
+        { id = "BODY", text = "身体", icon = PixelIcon.Paths.profileBody },
+        { id = "RELATIONS", text = "关系", icon = PixelIcon.Paths.profileRelationship },
+        { id = "RECORDS", text = "记录", icon = PixelIcon.Paths.profileRecords },
     }
     local initialTabId = state.profileTabId or "OVERVIEW"
     local tabRow, builtTabRefs = ProfileComponents.ProfileTabs(tabs, initialTabId, function(tabId)

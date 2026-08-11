@@ -127,8 +127,8 @@ function ProfileComponents.IdentitySummary(identity, wish)
         borderColor = Theme.line,
         borderRadius = 0,
         children = {
-            SummaryColumn("身份", identity, false, IdentityIcon(identity)),
-            SummaryColumn("最初愿望", wish, true),
+            SummaryColumn("身份", identity, false, PixelIcon.Paths.profileIdentity or IdentityIcon(identity)),
+            SummaryColumn("最初愿望", wish, true, PixelIcon.Paths.profileTalent),
         },
     }
 end
@@ -231,11 +231,21 @@ function ProfileComponents.ProfileTabs(tabs, activeId, onSelect)
             hoverBackgroundColor = active and Theme.headerSecondary or Theme.surfaceRaised,
             pressedBackgroundColor = active and Theme.headerSecondary or Theme.backgroundSecondary,
             children = {
-                Label(tab.text, {
-                    id = "profileTabLabel",
-                    fontSize = 10,
-                    fontColor = active and Theme.textOnDark or Theme.muted,
-                }),
+                UI.Panel {
+                    flexDirection = "row",
+                    alignItems = "center",
+                    justifyContent = "center",
+                    gap = 5,
+                    pointerEvents = "none",
+                    children = {
+                        tab.icon and PixelIcon.Build(tab.icon, 15) or nil,
+                        Label(tab.text, {
+                            id = "profileTabLabel",
+                            fontSize = 10,
+                            fontColor = active and Theme.textOnDark or Theme.muted,
+                        }),
+                    },
+                },
             },
             onClick = function() onSelect(tabId) end,
         }
@@ -335,8 +345,8 @@ function ProfileComponents.ModuleCard(title, rightText, children, props)
 end
 
 local IMPRESSION_ICONS = {
-    bodyType = PixelIcon.Paths.bodyType,
-    strength = PixelIcon.Paths.strength,
+    bodyType = PixelIcon.Paths.profileBodyShape,
+    strength = PixelIcon.Paths.profileStrength,
     endurance = PixelIcon.Paths.healthScene,
     recovery = PixelIcon.Paths.sleep,
 }

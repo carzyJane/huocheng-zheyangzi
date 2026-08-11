@@ -1,6 +1,7 @@
 local ROOT = "image/ui/pixel-icons/"
 local STREAMLINE = ROOT .. "streamline/"
 local GENERATED = ROOT .. "generated/"
+local PROFILE = "image/ui/profile-icons/"
 
 return {
     healthScene = STREAMLINE .. "Health-Monitor-Heart-Beat--Streamline-Pixel.png",
@@ -43,4 +44,16 @@ return {
     strength = GENERATED .. "strength.png",
     bodyType = GENERATED .. "body-type.png",
     age = GENERATED .. "age.png",
+    profilePerson = PROFILE .. "person.png",
+    profileHome = PROFILE .. "home.png",
+    profileBody = PROFILE .. "body.png",
+    profileRelationship = PROFILE .. "relationship.png",
+    profileRecords = PROFILE .. "records.png",
+    profileIdentity = PROFILE .. "identity-card.png",
+    profileBodyShape = PROFILE .. "body-shape.png",
+    profileStrength = PROFILE .. "strength.png",
+    profileHealth = PROFILE .. "health.png",
+    profileCalendar = PROFILE .. "calendar.png",
+    profileTalent = PROFILE .. "talent.png",
+    profileSettings = PROFILE .. "settings.png",
 }

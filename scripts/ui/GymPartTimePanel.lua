@@ -53,7 +53,6 @@ function GymPartTimePanel.Build(state, callbacks)
         if shift and shift.settled then
             if callbacks.onLeaveGymPartTimeSettlement then callbacks.onLeaveGymPartTimeSettlement() end
         elseif callbacks.onCancelGymPartTime then callbacks.onCancelGymPartTime() end
-        end
         StopTicking()
         modal:Close()
         if callbacks.onRefresh then callbacks.onRefresh() end

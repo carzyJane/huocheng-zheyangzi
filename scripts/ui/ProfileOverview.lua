@@ -46,13 +46,15 @@ local function TextAction(text, onClick, props)
     }
 end
 
-local function SectionTitle(title, rightText)
+local function SectionTitle(title, rightText, icon)
     return UI.Panel {
         width = "100%",
         minHeight = 24,
         flexDirection = "row",
         alignItems = "center",
+        gap = 7,
         children = {
+            icon and PixelIcon.Build(icon, 18) or nil,
             Label(title, { flexGrow = 1, fontSize = 13, fontWeight = "bold" }),
             rightText and Label(rightText, {
                 fontSize = 9, fontColor = Theme.muted, textAlign = "right",
@@ -108,7 +110,7 @@ local function CurrentCharacterPortrait(state)
             pointerEvents = "none",
         })
     else
-        table.insert(portraitChildren, PixelIcon.Build(PixelIcon.Paths.hierarchy, 48))
+        table.insert(portraitChildren, PixelIcon.Build(PixelIcon.Paths.profilePerson, 52))
     end
     return UI.Panel {
         width = 76,
@@ -229,12 +231,12 @@ local function CharacterPortrait(impressions)
         borderBottomWidth = 1,
         borderBottomColor = Theme.line,
         children = {
-            SectionTitle("角色画像"),
+            SectionTitle("角色画像", nil, PixelIcon.Paths.profilePerson),
             UI.Panel {
                 width = "100%", flexDirection = "row", gap = 13,
                 children = {
-                    PortraitItem("体型", impressions.bodyType, PixelIcon.Paths.bodyType, false),
-                    PortraitItem("力量", impressions.strength, PixelIcon.Paths.strength, true),
+                    PortraitItem("体型", impressions.bodyType, PixelIcon.Paths.profileBodyShape, false),
+                    PortraitItem("力量", impressions.strength, PixelIcon.Paths.profileStrength, true),
                 },
             },
         },
@@ -242,7 +244,7 @@ local function CharacterPortrait(impressions)
 end
 
 local function CurrentStatus(model, callbacks)
-    local rows = { SectionTitle("当前状态", tostring(model.activeCount) .. " 项") }
+    local rows = { SectionTitle("当前状态", tostring(model.activeCount) .. " 项", PixelIcon.Paths.profileHealth) }
     for index, item in ipairs(model.important) do
         local tagColor, tagBackground = KindStyle(item.kind)
         table.insert(rows, UI.Panel {
@@ -302,7 +304,7 @@ local function CurrentMonth(state, callbacks)
         paddingBottom = 5,
         gap = 5,
         children = {
-            SectionTitle("本月"),
+            SectionTitle("本月", nil, PixelIcon.Paths.profileCalendar),
             UI.Panel {
                 width = "100%", flexDirection = "row", alignItems = "center", gap = 10,
                 children = {
