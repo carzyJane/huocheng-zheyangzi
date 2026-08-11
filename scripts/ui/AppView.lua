@@ -2784,7 +2784,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     table.insert(profileContent, contentPanel)
     local root = UI.Panel {
         width = "100%",
-        gap = 10,
+        gap = 14,
         children = profileContent,
     }
     if state.profileNpcId

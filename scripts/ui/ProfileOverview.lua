@@ -31,10 +31,10 @@ local function TextAction(text, onClick, props)
     props = props or {}
     return UI.Button {
         text = text,
-        width = props.width or 116,
-        height = props.height or 28,
+        width = props.width or 148,
+        height = props.height or 38,
         flexShrink = 0,
-        fontSize = props.fontSize or 8,
+        fontSize = props.fontSize or 14,
         textColor = props.textColor or Theme.lineStrong,
         borderWidth = props.borderWidth or 0,
         borderColor = props.borderColor or Theme.line,
@@ -49,15 +49,15 @@ end
 local function SectionTitle(title, rightText, icon)
     return UI.Panel {
         width = "100%",
-        minHeight = 24,
+        minHeight = 34,
         flexDirection = "row",
         alignItems = "center",
-        gap = 7,
+        gap = 10,
         children = {
-            icon and PixelIcon.Build(icon, 18) or nil,
-            Label(title, { flexGrow = 1, fontSize = 13, fontWeight = "bold" }),
+            icon and PixelIcon.Build(icon, 23) or nil,
+            Label(title, { flexGrow = 1, fontSize = 22, fontWeight = "bold" }),
             rightText and Label(rightText, {
-                fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+                fontSize = 13, fontColor = Theme.muted, textAlign = "right",
             }) or nil,
         },
     }
@@ -68,22 +68,23 @@ local function PortraitItem(label, value, icon, withDivider)
         flexGrow = 1,
         flexBasis = 0,
         minWidth = 0,
-        minHeight = 54,
-        paddingLeft = withDivider and 13 or 0,
+        minHeight = 82,
+        paddingLeft = withDivider and 20 or 0,
         borderLeftWidth = withDivider and 1 or 0,
         borderLeftColor = Theme.line,
         flexDirection = "row",
         alignItems = "center",
-        gap = 9,
+        gap = 12,
         children = {
-            PixelIcon.Build(icon, 21),
+            PixelIcon.Build(icon, 28),
             UI.Panel {
-                flexGrow = 1, minWidth = 0, gap = 3,
+                flexGrow = 1, minWidth = 0, gap = 6,
                 children = {
-                    Label(label, { fontSize = 8, fontColor = Theme.muted }),
+                    Label(label, { fontSize = 14, fontColor = Theme.muted }),
                     Label(value, {
-                        width = "100%", fontSize = 12, fontWeight = "bold",
+                        width = "100%", fontSize = 20, fontWeight = "bold",
                         whiteSpace = "normal", maxLines = 2,
+                        lineHeight = 1.35,
                     }),
                 },
             },
@@ -101,10 +102,10 @@ local function CurrentCharacterPortrait(state)
         -- 保证档案与本月场景使用同一张状态贴图，而不是另维护头像映射。
         table.insert(portraitChildren, UI.Panel {
             position = "absolute",
-            left = -271,
-            top = -115,
-            width = 618,
-            height = 266,
+            left = -340,
+            top = -135,
+            width = 780,
+            height = 336,
             backgroundImage = "image/ui/scene/" .. asset,
             backgroundFit = "fill",
             pointerEvents = "none",
@@ -113,8 +114,8 @@ local function CurrentCharacterPortrait(state)
         table.insert(portraitChildren, PixelIcon.Build(PixelIcon.Paths.profilePerson, 52))
     end
     return UI.Panel {
-        width = 76,
-        minHeight = 102,
+        width = 100,
+        minHeight = 136,
         flexShrink = 0,
         justifyContent = "center",
         alignItems = "center",
@@ -128,30 +129,32 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
     local careerDetail = Label(identityDisplay .. " · " .. careerStatus, {
         width = "100%", visible = false,
-        paddingTop = 5, fontSize = 8, fontColor = Theme.muted,
-        textAlign = "right", whiteSpace = "normal",
+        paddingTop = 8, fontSize = 12, fontColor = Theme.muted,
+        textAlign = "right", whiteSpace = "normal", lineHeight = 1.45,
     })
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
-        paddingTop = 8,
+        paddingTop = 12,
         flexDirection = "row",
         justifyContent = "flex-end",
         alignItems = "center",
-        gap = 7,
+        gap = 10,
     }
     careerActions:AddChild(Label("职业状态 · " .. careerStatus, {
-        flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.muted,
+        flexGrow = 1, minWidth = 0, fontSize = 11, fontColor = Theme.muted,
     }))
     careerActions:AddChild(TextAction("职业详情", function()
         careerDetail:SetVisible(not careerDetail:IsVisible())
         UI.MarkLayoutDirty()
     end, {
-        width = 70, borderWidth = 1, backgroundColor = Theme.surface,
+        width = 84, height = 34, fontSize = 11,
+        borderWidth = 1, backgroundColor = Theme.surface,
     }))
     if callbacks.canResign then
         careerActions:AddChild(TextAction("辞职", callbacks.onRequestResignation, {
-            width = 48, borderWidth = 1, borderColor = Theme.danger,
+            width = 58, height = 34, fontSize = 11,
+            borderWidth = 1, borderColor = Theme.danger,
             textColor = Theme.danger,
         }))
     end
@@ -162,11 +165,11 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         careerActions:SetVisible(menuOpen)
         menuButton:SetText(menuOpen and "×" or "…")
         UI.MarkLayoutDirty()
-    end, { width = 30, height = 28, fontSize = 13 })
+    end, { width = 36, height = 34, fontSize = 15 })
 
     return UI.Panel {
         width = "100%",
-        paddingVertical = 13,
+        paddingVertical = 22,
         borderBottomWidth = 1,
         borderBottomColor = Theme.lineStrong,
         children = {
@@ -174,43 +177,46 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
                 width = "100%",
                 flexDirection = "row",
                 alignItems = "stretch",
-                gap = 13,
+                gap = 21,
                 children = {
                     CurrentCharacterPortrait(state),
                     UI.Panel {
                         flexGrow = 1,
                         minWidth = 0,
-                        gap = 6,
+                        gap = 9,
                         children = {
                             UI.Panel {
                                 width = "100%", flexDirection = "row", alignItems = "flex-start",
                                 children = {
                                     Label(state.playerName or "本人", {
                                         flexGrow = 1, minWidth = 0,
-                                        fontSize = 21, fontWeight = "bold",
+                                        fontSize = 28, fontWeight = "bold",
                                         whiteSpace = "normal", maxLines = 2,
+                                        lineHeight = 1.2,
                                     }),
                                     menuButton,
                                 },
                             },
                             Label(identityDisplay, {
-                                width = "100%", fontSize = 11, fontWeight = "bold",
+                                width = "100%", fontSize = 17, fontWeight = "bold",
                                 fontColor = Theme.lineStrong, whiteSpace = "normal", maxLines = 2,
+                                lineHeight = 1.4,
                             }),
                             UI.Panel {
-                                width = "100%", paddingTop = 4, gap = 2,
+                                width = "100%", paddingTop = 7, gap = 6,
                                 children = {
-                                    Label("最初愿望", { fontSize = 8, fontColor = Theme.muted }),
+                                    Label("最初愿望", { fontSize = 14, fontColor = Theme.muted }),
                                     Label(wish, {
-                                        width = "100%", fontSize = 10,
-                                        whiteSpace = "normal", maxLines = 2,
+                                        width = "100%", fontSize = 16,
+                                        whiteSpace = "normal", maxLines = 3,
+                                        lineHeight = 1.5,
                                     }),
                                 },
                             },
                             Label(careerStatus, {
                                 alignSelf = "flex-start",
-                                paddingHorizontal = 6, paddingVertical = 2,
-                                fontSize = 8, fontColor = Theme.accentDark,
+                                paddingHorizontal = 9, paddingVertical = 4,
+                                fontSize = 13, fontColor = Theme.accentDark,
                                 backgroundColor = Theme.accentSoft,
                             }),
                         },
@@ -226,14 +232,14 @@ end
 local function CharacterPortrait(impressions)
     return UI.Panel {
         width = "100%",
-        paddingVertical = 12,
-        gap = 7,
+        paddingVertical = 18,
+        gap = 12,
         borderBottomWidth = 1,
         borderBottomColor = Theme.line,
         children = {
             SectionTitle("角色画像", nil, PixelIcon.Paths.profilePerson),
             UI.Panel {
-                width = "100%", flexDirection = "row", gap = 13,
+                width = "100%", flexDirection = "row", gap = 20,
                 children = {
                     PortraitItem("体型", impressions.bodyType, PixelIcon.Paths.profileBodyShape, false),
                     PortraitItem("力量", impressions.strength, PixelIcon.Paths.profileStrength, true),
@@ -249,36 +255,38 @@ local function CurrentStatus(model, callbacks)
         local tagColor, tagBackground = KindStyle(item.kind)
         table.insert(rows, UI.Panel {
             width = "100%",
-            paddingVertical = 8,
+            paddingVertical = 16,
             borderTopWidth = index > 1 and 1 or 0,
             borderTopColor = Theme.line,
-            gap = 4,
+            gap = 7,
             children = {
                 UI.Panel {
-                    width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
+                    width = "100%", flexDirection = "row", alignItems = "center", gap = 10,
                     children = {
                         Label(item.name, {
-                            flexGrow = 1, minWidth = 0, fontSize = 11,
+                            flexGrow = 1, minWidth = 0, fontSize = 18,
                             fontWeight = "bold", whiteSpace = "normal", maxLines = 2,
+                            lineHeight = 1.35,
                         }),
                         Label(item.kind, {
                             flexShrink = 0,
-                            paddingHorizontal = 5, paddingVertical = 2,
-                            fontSize = 7, fontColor = tagColor,
+                            paddingHorizontal = 8, paddingVertical = 3,
+                            fontSize = 12, fontColor = tagColor,
                             backgroundColor = tagBackground,
                         }),
                     },
                 },
                 Label(item.impact, {
-                    width = "100%", fontSize = 9, fontColor = Theme.muted,
-                    whiteSpace = "normal", maxLines = 2,
+                    width = "100%", fontSize = 15, fontColor = Theme.muted,
+                    whiteSpace = "normal", maxLines = 3, lineHeight = 1.5,
                 }),
             },
         })
     end
     if #model.important == 0 then
         table.insert(rows, Label("当前没有需要优先留意的身体状态。", {
-            width = "100%", paddingVertical = 9, fontSize = 9, fontColor = Theme.muted,
+            width = "100%", paddingVertical = 16, fontSize = 15,
+            fontColor = Theme.muted, lineHeight = 1.5,
         }))
     end
     table.insert(rows, UI.Panel {
@@ -287,8 +295,8 @@ local function CurrentStatus(model, callbacks)
     })
     return UI.Panel {
         width = "100%",
-        paddingVertical = 12,
-        gap = 3,
+        paddingVertical = 18,
+        gap = 7,
         borderBottomWidth = 1,
         borderBottomColor = Theme.line,
         children = rows,
@@ -300,21 +308,25 @@ local function CurrentMonth(state, callbacks)
     local summary = archive and archive[1] or "训练与生活仍在继续。"
     return UI.Panel {
         width = "100%",
-        paddingTop = 12,
-        paddingBottom = 5,
-        gap = 5,
+        paddingTop = 18,
+        paddingBottom = 24,
+        gap = 12,
         children = {
             SectionTitle("本月", nil, PixelIcon.Paths.profileCalendar),
             UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center", gap = 10,
+                width = "100%", gap = 10,
                 children = {
                     Label(summary, {
-                        flexGrow = 1, minWidth = 0, fontSize = 9,
-                        fontColor = Theme.muted, whiteSpace = "normal", maxLines = 2,
+                        width = "100%", fontSize = 16,
+                        fontColor = Theme.muted, whiteSpace = "normal", maxLines = 3,
+                        lineHeight = 1.5,
                     }),
-                    TextAction("查看经过  →", function() callbacks.onNavigate("MONTH") end, {
-                        width = 90,
-                    }),
+                    UI.Panel {
+                        width = "100%", alignItems = "flex-end",
+                        children = {
+                            TextAction("查看经过  →", function() callbacks.onNavigate("MONTH") end),
+                        },
+                    },
                 },
             },
         },
@@ -325,7 +337,10 @@ function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
     local model = ProfileArchiveModel.Collect(state)
     return UI.Panel {
         width = "100%",
-        paddingHorizontal = 5,
+        paddingHorizontal = 14,
+        paddingTop = 4,
+        paddingBottom = 30,
+        gap = 18,
         children = {
             IdentityHeader(state, identityDisplay, wish, callbacks),
             CharacterPortrait(model.evaluations),
