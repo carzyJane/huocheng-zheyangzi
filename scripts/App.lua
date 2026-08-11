@@ -31,7 +31,6 @@ local UserSettings = require("core.UserSettings")
 local BackgroundMusic = require("audio.BackgroundMusic")
 local ClickSound = require("audio.ClickSound")
 local StateTransaction = require("core.StateTransaction")
-local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 
@@ -1557,25 +1556,6 @@ Render = function()
             Save()
             Render()
         end,
-        onContinueTwentyYearLife = function()
-            if not TwentyYearEndingService.ContinueLife(state_) then return false end
-            print("[TwentyYearEnding] player chose to continue")
-            Save()
-            Render()
-            return true
-        end,
-        onEndTwentyYearLife = function()
-            if not TwentyYearEndingService.EndLife(state_) then return false end
-            state_.currentYearReport = GameOverResult.Build(
-                state_, state_.currentLedger, "life_completed"
-            )
-            state_.phase = "GAME_OVER"
-            state_.currentPage = "MONTH"
-            print("[TwentyYearEnding] player completed life at twenty years")
-            Save()
-            Render()
-            return true
-        end,
         onContinueStudentStage = function()
             local result = StudentCareerSystem.ContinueStudy(state_)
             if not result then return end
@@ -2215,7 +2195,6 @@ function App.Start()
         BodyAgentService.Ensure(state_)
         SyncNpcPartnerLifeBackground()
         LifeStatusMajorEventService.Ensure(state_)
-        TwentyYearEndingService.Ensure(state_)
         FatherIllnessService.Ensure(state_)
         CarAccidentService.Ensure(state_)
         if needsUnifiedStateMigration then

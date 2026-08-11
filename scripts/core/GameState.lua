@@ -152,13 +152,6 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             CreateAnnualPlan(1, annualCommitment, annualRange, 1),
         },
         currentYearReport = nil,
-        twentyYearEnding = {
-            status = "NOT_REACHED",
-            triggeredAtMonth = nil,
-            decidedAtMonth = nil,
-            choice = nil,
-        },
-
         sceneObservationProgress = {
             discoveredHotspots = {
                 character = false,

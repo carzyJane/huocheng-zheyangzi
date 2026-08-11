@@ -56,7 +56,6 @@ local LocationChrome = require("ui.LocationChrome")
 local MonthlyHealthComponents = require("ui.MonthlyHealthComponents")
 local ProgressDiagnostics = require("core.ProgressDiagnostics")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
-local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
@@ -523,37 +522,15 @@ function StateConsistency.Run()
     locationState.time.year = 1
     locationState.time.month = 1
     assert(EconomySystem.Balance(locationState) == 80, "every new profile must start with balance 80")
-    local twentyYearState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    twentyYearState.time.absoluteMonth = 239
-    assert(not TwentyYearEndingService.CheckAfterSettlement(twentyYearState),
-        "the voluntary ending must not trigger before 240 completed months")
-    twentyYearState.time.absoluteMonth = 240
-    twentyYearState.time.year = 20
-    twentyYearState.time.month = 12
-    twentyYearState.currentLedger = { events = {}, archiveSummary = {} }
-    assert(TwentyYearEndingService.CheckAfterSettlement(twentyYearState)
-        and TwentyYearEndingService.IsPending(twentyYearState),
-        "the twenty-year ending must become pending at month 240")
-    assert(TwentyYearEndingService.ContinueLife(twentyYearState)
-        and not TwentyYearEndingService.IsPending(twentyYearState)
-        and twentyYearState.currentLedger.events[1].id == "twenty_year_life_continues"
-        and twentyYearState.currentLedger.archiveSummary[2]:find("后来你决定继续", 1, true),
-        "continuing must permanently resolve the prompt and archive the decision")
-    assert(not TwentyYearEndingService.CheckAfterSettlement(twentyYearState),
-        "the twenty-year prompt must never repeat after continuing")
-
-    local completedLifeState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    completedLifeState.time.absoluteMonth = 240
-    completedLifeState.time.year = 20
-    completedLifeState.time.month = 12
-    TwentyYearEndingService.CheckAfterSettlement(completedLifeState)
-    assert(TwentyYearEndingService.EndLife(completedLifeState),
-        "the pending milestone must allow voluntary completion")
-    local completedLifeReport = GameOverResult.Build(completedLifeState, nil, "life_completed")
-    assert(completedLifeReport.isVoluntaryCompletion
-        and completedLifeReport.endReason == "life_completed"
-        and completedLifeReport.verdictTitle:find("完整", 1, true),
-        "voluntary completion must build a distinct non-death ending report")
+    local removedEndingState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    removedEndingState.twentyYearEnding = { status = "PENDING" }
+    removedEndingState.phase = "GAME_OVER"
+    removedEndingState.currentYearReport = { endReason = "life_completed" }
+    UnifiedState.Ensure(removedEndingState)
+    assert(removedEndingState.twentyYearEnding == nil
+        and removedEndingState.phase == "MONTH_RESULT"
+        and removedEndingState.currentYearReport == nil,
+        "legacy twenty-year ending saves must resume normal monthly play")
     locationState.currentLedger = {
         year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
         trainingPreview = { minimum = 6, maximum = 9 },

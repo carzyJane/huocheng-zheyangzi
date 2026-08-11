@@ -22,7 +22,6 @@ local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
-local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
@@ -1710,8 +1709,6 @@ function MonthEngine.ResolveMonth(state, choiceId)
     if not FatherIllnessService.PendingType(state) then
         CarAccidentService.CheckAfterSettlement(state)
     end
-    TwentyYearEndingService.CheckAfterSettlement(state)
-
     print(string.format("[MonthEngine] resolved month with %d visits", ledger.training.actualVisits))
     return true
 end

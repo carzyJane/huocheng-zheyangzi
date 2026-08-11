@@ -1,7 +1,6 @@
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcInterestService = require("simulation.NpcInterestService")
-local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 
 local UnifiedState = {}
 
@@ -25,6 +24,14 @@ function UnifiedState.Ensure(state)
     -- Player age was removed from the game model. Clear the legacy field while
     -- loading old saves so it cannot leak back into UI or result generation.
     state.initialAge = nil
+    -- Removed legacy voluntary twenty-year ending state. Old saves continue normally.
+    state.twentyYearEnding = nil
+    if state.phase == "GAME_OVER" and state.currentYearReport
+        and state.currentYearReport.endReason == "life_completed" then
+        state.currentYearReport = nil
+        state.phase = "MONTH_RESULT"
+        state.currentPage = "MONTH"
+    end
     OccupationalConditionSystem.Ensure(state)
     if state.unifiedStateVersion ~= STATE_SCHEMA_VERSION then
         state.gender = state.gender or state.playerGender or (state.identity and state.identity.gender) or "female"
@@ -69,7 +76,6 @@ function UnifiedState.Ensure(state)
     state.npcRelations = state.npcStates
     NpcRelationshipService.MigrateLegacyState(state)
     NpcInterestService.Ensure(state)
-    TwentyYearEndingService.Ensure(state)
     state.playerStats = state.playerStats or {
         weight = 62.4,
         bodyFat = 24.7,

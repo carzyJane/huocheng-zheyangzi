@@ -9,8 +9,6 @@ local UnifiedState = require("core.UnifiedState")
 local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
-local TwentyYearEndingModal = require("ui.TwentyYearEndingModal")
-local TwentyYearEndingService = require("simulation.TwentyYearEndingService")
 local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
@@ -2870,13 +2868,6 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
-    local twentyYearEndingModal = nil
-    if state.phase ~= "GAME_OVER" and TwentyYearEndingService.IsPending(state) then
-        twentyYearEndingModal = TwentyYearEndingModal.Build({
-            onContinue = callbacks.onContinueTwentyYearLife,
-            onEnd = callbacks.onEndTwentyYearLife,
-        })
-    end
     local autoEventNoticeHost = nil
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
@@ -2916,7 +2907,6 @@ function AppView.Build(state, callbacks)
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     table.insert(overlayChildren, lazyOverlayHost)
-    if twentyYearEndingModal then table.insert(overlayChildren, twentyYearEndingModal) end
     if state.phase == "YEAR_REPORT"
         and FatherIllnessService.IsRecoveryNoticePending(state) then
         table.insert(overlayChildren, FatherRecoveryModal.Build(
