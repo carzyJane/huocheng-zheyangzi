@@ -7,6 +7,7 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local CarAccidentService = require("simulation.CarAccidentService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
@@ -378,6 +379,27 @@ local function HospitalLocation(state, anomaly)
     }
 end
 
+local function AddProsthesisHospitalEntry(state, location)
+    if not location or not CarAccidentService.CanInstallAtHospital(state) then return location end
+    location.status = "可安装义肢"
+    location.description = "医生保留了义肢方案。你可以在本月有处理次数时回来安装。"
+    location.signals = location.signals or {}
+    location.impacts = location.impacts or {}
+    table.insert(location.signals, "义肢方案")
+    table.insert(location.impacts, "行动能力")
+    location.event = location.event or { choices = {} }
+    location.event.choices = location.event.choices or {}
+    table.insert(location.event.choices, 1, {
+        id = "install_prosthesis",
+        text = "装义肢",
+        direction = "进入义肢安装方案 / 安装成功后占用本月处理次数",
+        result = {},
+        effects = {},
+        opensProsthesisEvent = true,
+    })
+    return location
+end
+
 local function MassageLocation()
     return {
         id = "MASSAGE", category = "RECOVERY", name = "按摩店", status = "肩颈已失去信仰",
@@ -701,7 +723,7 @@ end
 
 function HealthLocationEngine.GenerateMonth(state, ledger)
     if not ledger then return nil end
-    if ledger.healthLocations and (ledger.healthLocationsVersion == 8
+    if ledger.healthLocations and (ledger.healthLocationsVersion == 9
         or ledger.settlement) then
         ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
         ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
@@ -721,11 +743,13 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     EnsureSpecialTrainingLocationEvents(state, ledger)
     local healthLocations = { LoadLocation(state, live) }
     if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
-    table.insert(healthLocations, HospitalLocation(state, anomaly))
+    table.insert(healthLocations, AddProsthesisHospitalEntry(
+        state, HospitalLocation(state, anomaly)
+    ))
     table.insert(healthLocations, MassageLocation())
     table.insert(healthLocations, StreetStallLocation())
     ledger.healthLocations = healthLocations
-    ledger.healthLocationsVersion = 8
+    ledger.healthLocationsVersion = 9
     ledger.healthLocationHandledIds = ledger.healthLocationHandledIds or {}
     ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
     ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
@@ -817,6 +841,33 @@ end
 
 local function MarkLocationHandled(state, ledger, location)
     return RecordLocationHandled(state, ledger, location, location.id, false)
+end
+
+function HealthLocationEngine.CompletePendingAction(state, locationId)
+    local ledger = state and state.currentLedger or nil
+    if not ledger or ledger.settlement then return false end
+    HealthLocationEngine.GenerateMonth(state, ledger)
+    local location = FindLocation(ledger, locationId)
+    if not location or not HealthLocationEngine.IsPendingAction(ledger, locationId)
+        or location.entryCommitted ~= true then return false end
+    MarkLocationHandled(state, ledger, location)
+    -- Rebuild the location after the external flow changes its availability,
+    -- so unemployed players with a second action never see a stale install entry.
+    ledger.healthLocations = nil
+    HealthLocationEngine.GenerateMonth(state, ledger)
+    return true
+end
+
+function HealthLocationEngine.CancelPendingAction(state, locationId)
+    local ledger = state and state.currentLedger or nil
+    if not ledger or not HealthLocationEngine.IsPendingAction(ledger, locationId) then
+        return false
+    end
+    local location = FindLocation(ledger, locationId)
+    if location then location.entryCommitted = nil end
+    ledger.pendingLocationEntry = nil
+    SyncLocationLocks(state, ledger)
+    return true
 end
 
 function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingLocation)

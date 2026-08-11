@@ -5817,6 +5817,7 @@ function StateConsistency.Run()
         insured.economy.balance = 10000
         assert(CarAccidentService.CheckAfterSettlement(insured)
             and insured.carAccidentState.hadInsurance
+            and insured.carAccidentState.insuranceReason == "employee"
             and CarAccidentService.ActualCost(insured, 8000) == 3200,
             "a formal job accident must snapshot the 60% medical insurance reduction")
         local oldHealth = insured.liveState.health
@@ -5834,6 +5835,7 @@ function StateConsistency.Run()
         uninsured.currentLedger = { events = {}, statChanges = {} }
         assert(CarAccidentService.CheckAfterSettlement(uninsured)
             and not uninsured.carAccidentState.hadInsurance
+            and uninsured.carAccidentState.insuranceReason == "freelancer"
             and CarAccidentService.ActualCost(uninsured, 8000) == 8000,
             "freelancers must remain uninsured for the snapshotted accident")
         assert(CarAccidentService.ChooseNoMoney(uninsured)
@@ -5850,6 +5852,41 @@ function StateConsistency.Run()
             and uninsured.carAccidentState.legInjuryType == "basic_prosthesis"
             and DebtSystem.FindBySource(uninsured, "car_accident_prosthesis_basic"),
             "a prosthesis loan must pay the provider directly and create persistent debt")
+
+        local postponed = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        postponed.time.absoluteMonth, postponed.time.month = 3, 3
+        postponed.currentLedger = { events = {}, statChanges = {} }
+        postponed.economy.balance = 20000
+        CarAccidentService.CheckAfterSettlement(postponed)
+        CarAccidentService.ChooseNoMoney(postponed)
+        postponed.time.absoluteMonth, postponed.time.month = 5, 5
+        CarAccidentService.CheckAfterSettlement(postponed)
+        assert(CarAccidentService.PostponeProsthesis(postponed)
+            and CarAccidentService.CanInstallAtHospital(postponed)
+            and not CarAccidentService.CheckAfterSettlement(postponed),
+            "postponing the prosthesis must dismiss the forced reminder permanently")
+        postponed.time.absoluteMonth, postponed.time.month = 6, 6
+        assert(not CarAccidentService.CheckAfterSettlement(postponed),
+            "a dismissed prosthesis offer must not return in a later month")
+        postponed.currentLedger = {
+            year = 1, month = 6, facts = {}, statChanges = {}, stateHistory = {},
+            trainingPreview = { minimum = 4, maximum = 7 },
+        }
+        HealthLocationEngine.GenerateMonth(postponed, postponed.currentLedger)
+        local hospital = FindHealthLocation(postponed, "HOSPITAL")
+        local hasProsthesisEntry = false
+        for _, choice in ipairs(hospital.event.choices or {}) do
+            if choice.id == "install_prosthesis" then hasProsthesisEntry = true end
+        end
+        assert(hasProsthesisEntry
+            and HealthLocationEngine.CommitLocationEntry(postponed, "HOSPITAL", false)
+            and CarAccidentService.OpenProsthesisAtHospital(postponed)
+            and HealthLocationEngine.ActionsUsed(postponed, postponed.currentLedger) == 0,
+            "opening the hospital prosthesis flow must not consume the monthly action")
+        assert(CarAccidentService.InstallProsthesis(postponed, "basic", false)
+            and HealthLocationEngine.CompletePendingAction(postponed, "HOSPITAL")
+            and HealthLocationEngine.ActionsUsed(postponed, postponed.currentLedger) == 1,
+            "installing a prosthesis at hospital must consume exactly one monthly action")
 
         local accidentDto = SaveCodec.ToPersistence(uninsured, 1)
         local restored = accidentDto and SaveCodec.Restore(accidentDto) or nil

@@ -73,22 +73,22 @@ local function OptionCard(option, onSelect)
             Label(option.description, {
                 width = "100%",
                 minHeight = descriptionLines * 18,
+                flexShrink = 0,
                 fontSize = 11,
                 fontColor = Theme.text,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
                 lineHeight = 1.5,
-                maxLines = descriptionLines + 2,
             }),
             Label(option.resultSummary or "此选择会改变后续人生流程。", {
                 width = "100%",
                 minHeight = resultLines * 17,
+                flexShrink = 0,
                 fontSize = 9,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
                 wordBreak = "break-word",
                 lineHeight = 1.45,
-                maxLines = resultLines + 1,
             }),
             UI.Panel {
                 position = "absolute",
@@ -251,7 +251,7 @@ function ForcedDecisionPage.Build(props)
             UI.Panel {
                 width = "100%",
                 flexDirection = "row",
-                alignItems = "center",
+                alignItems = "flex-start",
                 gap = 14,
                 children = {
                     UI.Panel {
@@ -270,6 +270,7 @@ function ForcedDecisionPage.Build(props)
                     },
                     Label(event.description, {
                         flexGrow = 1,
+                        flexShrink = 0,
                         minWidth = 0,
                         minHeight = descriptionLines * 21,
                         fontSize = 12,
@@ -277,7 +278,6 @@ function ForcedDecisionPage.Build(props)
                         whiteSpace = "normal",
                         wordBreak = "break-word",
                         lineHeight = 1.6,
-                        maxLines = descriptionLines + 2,
                     }),
                 },
             },

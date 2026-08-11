@@ -24,44 +24,38 @@ local function BuildInitialEvent(state, callbacks)
     local balance = EconomySystem.Balance(state)
     local canPayCash = balance >= cost
     local medicalInterest, medicalTotal = LoanAmounts(DebtData.FatherMedicalLoan)
+    local paymentId = canPayCash and "pay_cash"
+        or illness.loanEligibilityUnlocked and "use_medical_loan"
+        or "watch_loan_ad"
+    local paymentDescription = canPayCash
+        and "使用当前现金支付本次治疗费。"
+        or illness.loanEligibilityUnlocked
+            and "当前现金不足，已获得低息医疗借款资格。"
+            or "钱不够，观看广告解锁低息借贷。"
+    local paymentSummary = canPayCash
+        and string.format("治疗费 %s　当前现金 %s",
+            FormatMoney(cost), FormatMoney(balance))
+        or string.format(
+            "借款利率 2%%　本金 %s　利息 %s　总债务 %s\n借款直接支付治疗费，不会进入钱包。",
+            FormatMoney(cost), FormatMoney(medicalInterest), FormatMoney(medicalTotal))
+    local paymentHint = canPayCash
+        and "确认后现金直接扣除，父亲本次疾病得到治疗。"
+        or illness.loanEligibilityUnlocked
+            and "确认后借款直接用于治疗，并记录一笔低息医疗债务。"
+            or "完整观看广告仅解锁借款资格；之后仍需确认借款治疗。"
+    local paymentConfirm = canPayCash and "确认支付治疗费"
+        or illness.loanEligibilityUnlocked and "确认借款治疗"
+        or "观看广告"
     local options = {{
-        id = "pay_cash",
+        id = paymentId,
         title = "支付治疗费",
-        description = canPayCash and "使用当前现金支付本次治疗费。"
-            or "当前现金不足，不能透支支付。",
-        resultSummary = string.format("治疗费 %s　当前现金 %s",
-            FormatMoney(cost), FormatMoney(balance)),
-        confirmHint = "确认后现金直接扣除，父亲本次疾病得到治疗。",
-        confirmText = "确认支付治疗费",
+        description = paymentDescription,
+        resultSummary = paymentSummary,
+        confirmHint = paymentHint,
+        confirmText = paymentConfirm,
         icon = PixelIcon.Paths.liveStatus,
-        accent = canPayCash and "orange" or "default",
-        disabled = not canPayCash,
+        accent = "orange",
     }}
-    if illness.loanEligibilityUnlocked then
-        table.insert(options, {
-            id = "use_medical_loan",
-            title = "使用低息医疗借款支付",
-            description = "借款将直接用于本次治疗，不会进入钱包。",
-            resultSummary = string.format(
-                "利率 2%%；本金 %s　利息 %s　总债务 %s。",
-                FormatMoney(cost), FormatMoney(medicalInterest), FormatMoney(medicalTotal)),
-            confirmHint = "确认后父亲得到治疗，同时记录一笔低息医疗债务。",
-            confirmText = "确认借款治疗",
-            icon = PixelIcon.Paths.hierarchy,
-            accent = "orange",
-        })
-    else
-        table.insert(options, {
-            id = "watch_loan_ad",
-            title = "看广告解锁低息借贷",
-            description = "完整观看一次广告，获得本次低息医疗借款资格。",
-            resultSummary = string.format(
-                "利率 2%%；总债务 %s。广告不会向钱包发钱。", FormatMoney(medicalTotal)),
-            confirmHint = "广告完成后仍需再次确认是否借款治疗。",
-            confirmText = "观看广告",
-            icon = PixelIcon.Paths.hierarchy,
-        })
-    end
     table.insert(options, {
         id = "defer_treatment",
         title = "暂时不治疗",

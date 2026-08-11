@@ -1001,7 +1001,9 @@ local function BuildLiveStatus(state)
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
     local rows = {
         { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health,
-            text = string.format("%s / 上限 %d", UnifiedState.HealthLabel(live.health), live.maxHealth or 100), color = Theme.success },
+            text = (live.maxHealth or 100) < 100
+                and string.format("上限 %d", live.maxHealth or 100)
+                or UnifiedState.HealthLabel(live.health), color = Theme.success },
         { key = "energy", label = "精力", icon = PixelIcon.Paths.energy, value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
         { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
     }
@@ -1013,10 +1015,34 @@ local function BuildLiveStatus(state)
             value = row.value,
             max = 100,
             height = 8,
-            flexGrow = 1,
+            flexGrow = row.key == "health" and 0 or 1,
+            width = row.key == "health" and "100%" or nil,
             borderRadius = 0,
             fillColor = row.color,
         }
+        local healthCapMask = nil
+        local progressDisplay = progressBar
+        if row.key == "health" then
+            local maxHealth = math.max(40, math.min(100, live.maxHealth or 100))
+            healthCapMask = UI.Panel {
+                position = "absolute",
+                right = 0,
+                top = 0,
+                bottom = 0,
+                width = string.format("%d%%", 100 - maxHealth),
+                backgroundColor = { 145, 151, 147, 255 },
+                borderLeftWidth = maxHealth < 100 and 1 or 0,
+                borderLeftColor = Theme.lineStrong,
+                pointerEvents = "none",
+            }
+            progressDisplay = UI.Panel {
+                height = 8,
+                flexGrow = 1,
+                overflow = "hidden",
+                borderRadius = 0,
+                children = { progressBar, healthCapMask },
+            }
+        end
         local valueLabel = Label(rowChanged and string.format(
             "%.0f→%.0f %+.0f",
             latest.before[row.key],
@@ -1028,10 +1054,12 @@ local function BuildLiveStatus(state)
             textAlign = "right",
         })
         local stateLabel = Label(row.text, {
-            width = 34, fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+            width = row.key == "health" and (live.maxHealth or 100) < 100 and 48 or 34,
+            fontSize = 9, fontColor = Theme.muted, textAlign = "right",
         })
         rowRefs[row.key] = {
             progressBar = progressBar,
+            healthCapMask = healthCapMask,
             valueLabel = valueLabel,
             stateLabel = stateLabel,
         }
@@ -1044,7 +1072,7 @@ local function BuildLiveStatus(state)
             children = {
                 PixelIcon.Build(row.icon, 16),
                 Label(row.label, { width = 28, fontSize = 10, fontColor = Theme.muted }),
-                progressBar,
+                progressDisplay,
                 valueLabel,
                 stateLabel,
             },
@@ -1070,15 +1098,29 @@ local function BuildLiveStatus(state)
             stress = current.stress,
         }
         local labels = {
-            health = UnifiedState.HealthLabel(current.health),
+            health = (current.maxHealth or 100) < 100
+                and string.format("上限 %d", current.maxHealth or 100)
+                or UnifiedState.HealthLabel(current.health),
             energy = UnifiedState.EnergyLabel(current.energy),
             stress = UnifiedState.StressLabel(current.stress),
         }
         for key, refs in pairs(rowRefs) do
             local value = values[key] or 0
             refs.progressBar:SetValue(value)
+            if refs.healthCapMask then
+                local maxHealth = math.max(40, math.min(100, current.maxHealth or 100))
+                refs.healthCapMask:SetStyle({
+                    width = string.format("%d%%", 100 - maxHealth),
+                    borderLeftWidth = maxHealth < 100 and 1 or 0,
+                })
+            end
             refs.valueLabel:SetText(tostring(math.floor(value + 0.5)))
             refs.stateLabel:SetText(labels[key] or "")
+            if key == "health" then
+                refs.stateLabel:SetStyle({
+                    width = (current.maxHealth or 100) < 100 and 48 or 34,
+                })
+            end
         end
     end
     return panel

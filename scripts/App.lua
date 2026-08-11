@@ -1141,6 +1141,12 @@ Render = function()
         onResolveHealthLocation = function(locationId, choiceId)
             DismissAutoEventNotice()
             if CareerActionBlocked() then return nil end
+            if locationId == "HOSPITAL" and choiceId == "install_prosthesis" then
+                if not CarAccidentService.OpenProsthesisAtHospital(state_) then return nil end
+                Save()
+                Render()
+                return true
+            end
             local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)
             if result then
                 SyncSceneObservationState()
@@ -1749,11 +1755,24 @@ Render = function()
             Save(); Render(); return true
         end,
         onCarAccidentInstallProsthesis = function(kind, useLoan)
+            local fromHospital = CarAccidentService.Ensure(state_).prosthesisOfferSource
+                == "hospital"
+            if fromHospital and not HealthLocationEngine.IsPendingAction(
+                state_.currentLedger, "HOSPITAL"
+            ) then return false end
             if not CarAccidentService.InstallProsthesis(state_, kind, useLoan) then return false end
+            if fromHospital then
+                HealthLocationEngine.CompletePendingAction(state_, "HOSPITAL")
+            end
             Save(); Render(); return true
         end,
         onCarAccidentPostponeProsthesis = function()
+            local fromHospital = CarAccidentService.Ensure(state_).prosthesisOfferSource
+                == "hospital"
             if not CarAccidentService.PostponeProsthesis(state_) then return false end
+            if fromHospital then
+                HealthLocationEngine.CancelPendingAction(state_, "HOSPITAL")
+            end
             Save(); Render(); return true
         end,
         onCarAccidentResolveFollowup = function(choice)

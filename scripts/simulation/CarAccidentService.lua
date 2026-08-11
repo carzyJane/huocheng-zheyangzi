@@ -11,11 +11,15 @@ local function Month(state)
     return state.time and (state.time.absoluteMonth or state.time.month) or 1
 end
 
-local function IsUninsured(state)
+local function InsuranceSnapshot(state)
     local occupation = state.occupation or (state.identity and state.identity.category)
-    return occupation == "freelancer" or occupation == "family_caregiver"
-        or state.employmentStatus == "unemployed"
-        or (state.unemploymentState and state.unemploymentState.isUnemployed)
+    if state.employmentStatus == "unemployed"
+        or (state.unemploymentState and state.unemploymentState.isUnemployed) then
+        return false, "unemployed"
+    end
+    if occupation == "family_caregiver" then return false, "family_caregiver" end
+    if occupation == "freelancer" then return false, "freelancer" end
+    return true, "employee"
 end
 
 function Service.Ensure(state)
@@ -26,6 +30,23 @@ function Service.Ensure(state)
     accident.legInjuryType = accident.legInjuryType or "none"
     accident.permanentRecords = accident.permanentRecords or {}
     accident.loanEligibility = accident.loanEligibility or {}
+    if accident.pendingForcedEvent == "prosthesis_offer"
+        or accident.prosthesisInstalledMonth
+        or accident.prosthesisOfferDismissed
+        or accident.prosthesisHospitalAvailable then
+        accident.prosthesisOfferTriggered = true
+    end
+    if accident.triggered and not accident.insuranceReason then
+        if accident.hadInsurance then
+            accident.insuranceReason = "employee"
+        elseif accident.careerTypeAtAccident == "family_caregiver" then
+            accident.insuranceReason = "family_caregiver"
+        elseif accident.careerTypeAtAccident == "freelancer" then
+            accident.insuranceReason = "freelancer"
+        else
+            accident.insuranceReason = "unemployed"
+        end
+    end
     UnifiedState.Ensure(state)
     DebtSystem.Ensure(state)
     return accident
@@ -54,7 +75,7 @@ function Service.CheckAfterSettlement(state)
         a.status = "pending_treatment"
         a.accidentMonth = now
         a.careerTypeAtAccident = state.occupation or (state.identity and state.identity.category)
-        a.hadInsurance = not IsUninsured(state)
+        a.hadInsurance, a.insuranceReason = InsuranceSnapshot(state)
         a.preAccidentMaxHealth = state.liveState.maxHealth or 100
         a.returnPhase = "MONTH_RESULT"
         Queue(a, "initial", now)
@@ -63,7 +84,7 @@ function Service.CheckAfterSettlement(state)
     local due = {
         { "metal_plate", a.treatment == "surgery" and (a.accidentMonth + 6), a.metalPlateEventTriggered },
         { "weather_forecast", a.treatment == "conservative" and (a.accidentMonth + 3), a.weatherForecastEventTriggered },
-        { "prosthesis_offer", a.treatment == "no_money" and (a.nextProsthesisOfferMonth or a.accidentMonth + 2), a.prosthesisInstalledMonth ~= nil },
+        { "prosthesis_offer", a.treatment == "no_money" and (a.accidentMonth + 2), a.prosthesisOfferTriggered },
         { "firmware", a.prosthesisInstalledMonth and (a.prosthesisInstalledMonth + 6), a.firmwareEventTriggered },
         { "natural_walk_pro", a.legInjuryType == "sport_prosthesis" and a.prosthesisInstalledMonth and (a.prosthesisInstalledMonth + 12), a.naturalWalkProEventTriggered },
         { "insurance_followup", a.hadInsurance and (a.accidentMonth + 4), a.insuranceFollowupTriggered },
@@ -71,6 +92,10 @@ function Service.CheckAfterSettlement(state)
     if not a.pendingForcedEvent then
         for _, item in ipairs(due) do
             if item[2] and now >= item[2] and not item[3] then
+                if item[1] == "prosthesis_offer" then
+                    a.prosthesisOfferTriggered = true
+                    a.prosthesisOfferSource = "forced_notice"
+                end
                 a.returnPhase = "MONTH_RESULT"
                 Queue(a, item[1], now)
                 return Service.ApplyPendingPhase(state)
@@ -188,6 +213,7 @@ function Service.InstallProsthesis(state, kind, useLoan)
     a.legInjuryType = def.injuryType
     Record(a, def.injuryType)
     a.prosthesisInstalledMonth = Month(state)
+    a.prosthesisHospitalAvailable = false
     SetCap(state, math.min(a.preAccidentMaxHealth or 100,
         (state.liveState.maxHealth or 100) + def.capGain))
     a.status = "prosthesis_installed"
@@ -198,8 +224,26 @@ end
 function Service.PostponeProsthesis(state)
     local a = Service.Ensure(state)
     if a.pendingForcedEvent ~= "prosthesis_offer" then return false end
-    a.nextProsthesisOfferMonth = Month(state) + 1
+    a.prosthesisOfferDismissed = true
+    a.prosthesisHospitalAvailable = true
     Finish(state)
+    return true
+end
+
+function Service.CanInstallAtHospital(state)
+    local a = Service.Ensure(state)
+    return a.prosthesisHospitalAvailable == true
+        and a.prosthesisInstalledMonth == nil
+        and a.legInjuryType == "severe_injury"
+end
+
+function Service.OpenProsthesisAtHospital(state)
+    local a = Service.Ensure(state)
+    if not Service.CanInstallAtHospital(state) or a.pendingForcedEvent then return false end
+    a.pendingForcedEvent = "prosthesis_offer"
+    a.prosthesisOfferSource = "hospital"
+    a.returnPhase = state.phase or "MONTH_ACTIVE"
+    Service.ApplyPendingPhase(state)
     return true
 end
 

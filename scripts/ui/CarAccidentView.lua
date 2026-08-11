@@ -74,14 +74,20 @@ local function Initial(state, callbacks)
         confirmHint = "医生：\n“你确定不治疗？”\n\n玩家：\n“余额比较确定。”",
         confirmText = "确认不治疗", icon = PixelIcon.Paths.warning, accent = "orange",
     })
-    local insurance = a.hadInsurance and "有医保：本次费用减免 60%。"
-        or "无医保：本次费用不减免。\n\n医生：\n“系统里显示你是灵活的。”\n玩家：\n“哪里灵活？”\n医生：\n“付款方式。”"
+    local uninsuredReason = ({
+        unemployed = "【因为失业，没有员工医保理赔】",
+        family_caregiver = "【因为是全职照护者，没有员工医保理赔】",
+        freelancer = "【因为是自由职业者，没有员工医保理赔】",
+    })[a.insuranceReason] or "【没有员工医保理赔】"
+    local insurance = a.hadInsurance and "【员工在职医保】\n本次治疗费用减免 60%。"
+        or (uninsuredReason
+            .. "\n本次治疗费用不减免。\n\n医生：\n“系统里显示你是灵活的。”\n玩家：\n“哪里灵活？”\n医生：\n“付款方式。”")
     local status = a.adMessage and ("\n\n" .. a.adMessage) or ""
     return ForcedDecisionPage.Build {
         event = {
             id = "CAR_ACCIDENT_INITIAL", category = "MAJOR_LIFE_EVENT",
             title = "那辆车没有刹住",
-            description = "旁白：\n“那辆车没有刹住。”\n\n司机：\n“我也没想到它真不刹。”\n\n医生：\n“腿伤得比较重。”\n\n" .. insurance .. status,
+            description = "司机：\n“我也没想到它真不刹。”\n医生：\n“腿伤得比较重。”\n" .. insurance .. status,
             image = PixelIcon.Paths.warning,
             warningText = "这是一项必须处理的重大人生事件。",
             options = options,
@@ -97,6 +103,7 @@ local function Initial(state, callbacks)
 end
 
 local function Prosthesis(state, callbacks)
+    local accident = CarAccidentService.Ensure(state)
     local options = {}
     for _, kind in ipairs({ "basic", "sport" }) do
         local def = CarAccidentData.Prostheses[kind]
@@ -108,22 +115,31 @@ local function Prosthesis(state, callbacks)
             description = (kind == "basic"
                 and "恢复部分健康上限；可以正常行走，仍不能跑步。"
                 or "恢复更多健康上限；解锁跑步和绝大多数腿部训练。")
-                .. "\n\n" .. fundingText,
+                .. "\n" .. fundingText,
             resultSummary = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain)
                 .. (loanText and ("\n" .. loanText) or ""),
             confirmHint = fundingHint .. "\n确认后安装。",
             confirmText = fundingConfirm or "确认购买", icon = PixelIcon.Paths.health,
         })
     end
+    local openedFromHospital = accident.prosthesisOfferSource == "hospital"
     table.insert(options, {
-        id = "postpone", title = "暂时不装", description = "以后仍会再次提供购买入口。",
-        resultSummary = "不会永久失去义肢购买资格。", confirmHint = "下个月可再次处理。",
-        confirmText = "暂时放弃", icon = PixelIcon.Paths.warning,
+        id = "postpone",
+        title = openedFromHospital and "暂时离开"
+            or "可以在【地点-医院】处安装义肢",
+        description = openedFromHospital
+            and "本次不安装。之后仍可返回医院处理。"
+            or "结束本次提醒。以后可以前往【地点-医院】选择义肢。",
+        resultSummary = "不会永久失去义肢购买资格，也不会产生费用。",
+        confirmHint = openedFromHospital and "离开不会消耗本月地点处理次数。"
+            or "确认后，这条事件提醒不会再次自动弹出。",
+        confirmText = openedFromHospital and "暂时离开" or "以后去医院安装",
+        icon = PixelIcon.Paths.warning,
     })
     return ForcedDecisionPage.Build {
         event = { id = "CAR_ACCIDENT_PROSTHESIS", category = "MAJOR_LIFE_EVENT",
             title = "你这个还能换",
-            description = "医生：\n“你这个情况，现在有新方案。”\n\n玩家：\n“能治？”\n\n医生：\n“能换。”\n\n玩家：\n“？”\n\n医生：\n“义肢。”",
+            description = "医生：“你这个情况，现在有新方案。”\n玩家：“能治？”\n医生：“能换。”\n玩家：“？”\n医生：“义肢。”",
             image = PixelIcon.Paths.warning, warningText = "请选择处理方式。", options = options },
         onConfirm = function(id)
             if id == "buy_basic" then callbacks.onCarAccidentInstallProsthesis("basic", false)
