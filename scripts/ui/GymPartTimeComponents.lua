@@ -39,6 +39,48 @@ function Components.DecorativeSticker(sticker, height)
     }
 end
 
+function Components.FloorHeading(shift, sticker)
+    local pendingCount = 0
+    for _, event in ipairs(shift.events or {}) do
+        if event.state == "pending" then pendingCount = pendingCount + 1 end
+    end
+    local stickerView = nil
+    if sticker and sticker.asset then
+        stickerView = UI.Panel {
+            flexGrow = 1, minWidth = 0, height = 92,
+            pointerEvents = "none",
+            backgroundImage = sticker.asset,
+            backgroundFit = "contain",
+        }
+    end
+    return UI.Panel {
+        width = "100%", minHeight = 96,
+        flexDirection = "row", alignItems = "center", gap = 12,
+        children = {
+            UI.Panel {
+                width = 148, height = 58, flexShrink = 0,
+                paddingHorizontal = 10,
+                flexDirection = "row", justifyContent = "center", alignItems = "center",
+                backgroundColor = Theme.header,
+                borderWidth = 2, borderColor = Theme.lineStrong,
+                children = {
+                    Label("现在有", { fontSize = 13, fontWeight = "bold",
+                        fontColor = Theme.textOnDark, flexShrink = 0,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                    Label(tostring(pendingCount), { width = 34, flexShrink = 0,
+                        textAlign = "center", fontSize = 22, fontWeight = "bold",
+                        fontColor = Theme.accent,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                    Label("件事", { fontSize = 13, fontWeight = "bold",
+                        fontColor = Theme.textOnDark, flexShrink = 0,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                },
+            },
+            stickerView,
+        },
+    }
+end
+
 function Components.StatusBar(shift, dynamicRefs)
     dynamicRefs = dynamicRefs or {}
     local income = shift.completed and (shift.pendingReward or shift.currentIncome or 0)
@@ -112,19 +154,7 @@ end
 
 function Components.EventQueue(shift, onOpen)
     local pending = PendingEvents(shift)
-    local children = {
-        UI.Panel { width = "100%", height = 30,
-            flexDirection = "row", alignItems = "center", children = {
-            Label("待办", { fontSize = 12, fontWeight = "bold", flexShrink = 0 }),
-            Label(" " .. tostring(#pending), {
-                width = 34, flexShrink = 0, textAlign = "center",
-                fontSize = 14, fontWeight = "bold", fontColor = Theme.accentDark }),
-            Label("已处理 " .. tostring(shift.resolvedCount or 0), {
-                flexGrow = 1, minWidth = 0, textAlign = "right",
-                fontSize = 8, fontColor = Theme.muted,
-                whiteSpace = "nowrap", wordBreak = "normal" }),
-        } },
-    }
+    local children = {}
     if #pending == 0 then
         table.insert(children, UI.Panel {
             width = "100%", minHeight = 116,
@@ -144,9 +174,8 @@ function Components.EventQueue(shift, onOpen)
             backgroundColor = Theme.surface,
             hoverBackgroundColor = Theme.surfaceRaised,
             pressedBackgroundColor = Theme.backgroundSecondary,
-            borderWidth = 1, borderColor = event.priority == 3 and Theme.accent or Theme.line,
-            borderLeftWidth = event.priority == 3 and 4 or 1,
-            borderLeftColor = event.priority == 3 and Theme.accentDark or Theme.line,
+            borderWidth = 2,
+            borderColor = event.priority == 3 and Theme.accentDark or Theme.lineStrong,
             onClick = function() onOpen(event.id) end,
             children = {
                 UI.Panel { width = "100%", height = "100%",
@@ -244,10 +273,17 @@ function Components.NpcSticker(sticker)
 end
 
 function Components.ExitButton(onClick)
-    return UI.Button { text = "中途退出", width = "100%", height = 26,
-        borderWidth = 0, backgroundColor = { 0, 0, 0, 0 },
-        hoverBackgroundColor = Theme.backgroundSecondary, textColor = Theme.muted,
-        fontSize = 8, onClick = onClick }
+    return UI.Panel {
+        width = "100%", paddingTop = 8, gap = 7,
+        children = {
+            UI.Divider { orientation = "horizontal", variant = "dashed",
+                thickness = 1, color = Theme.surfaceMuted },
+            UI.Button { text = "中途退出", width = "100%", height = 42,
+                borderWidth = 0, backgroundColor = { 0, 0, 0, 0 },
+                hoverBackgroundColor = Theme.backgroundSecondary, textColor = Theme.muted,
+                fontSize = 13, fontWeight = "bold", onClick = onClick },
+        },
+    }
 end
 
 return Components
