@@ -311,7 +311,7 @@ function GymPartTimePanel.Build(state, callbacks)
                             whiteSpace = "nowrap", wordBreak = "normal",
                             fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
                     } },
-                } },
+                },
             })
         settlementFrame:AddChild(UI.Panel { width = "100%", height = 64,
             flexDirection = "row", alignItems = "center",
