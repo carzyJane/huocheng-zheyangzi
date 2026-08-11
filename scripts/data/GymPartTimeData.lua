@@ -12,7 +12,38 @@ GymPartTimeData.BaseReward = { 18, 20 }
 GymPartTimeData.MaxPerformanceBonus = 7
 GymPartTimeData.NpcEncounterChance = 38
 GymPartTimeData.NpcStickerChance = 45
-GymPartTimeData.FeedbackSeconds = 0.85
+
+-- One decorative sticker is selected per shift and reused on both the floor
+-- and settlement pages. Cycling by shift keeps all supplied artwork visible
+-- over time without crowding three characters into one mobile screen.
+GymPartTimeData.DecorativeStickers = {
+    {
+        id = "staff_cheer",
+        asset = "image/ui/gym-part-time/staff-cheer-sticker.png",
+    },
+    {
+        id = "tangbo_npc",
+        asset = "image/ui/gym-part-time/tangbo-sticker.png",
+    },
+    {
+        id = "staff_money",
+        asset = "image/ui/gym-part-time/staff-money-sticker.png",
+    },
+}
+
+function GymPartTimeData.DecorativeStickerAt(sequence)
+    local stickers = GymPartTimeData.DecorativeStickers
+    if #stickers == 0 then return nil end
+    local index = ((math.max(1, tonumber(sequence) or 1) - 1) % #stickers) + 1
+    return stickers[index]
+end
+
+function GymPartTimeData.GetDecorativeSticker(id)
+    for _, sticker in ipairs(GymPartTimeData.DecorativeStickers) do
+        if sticker.id == id then return sticker end
+    end
+    return GymPartTimeData.DecorativeStickers[1]
+end
 
 GymPartTimeData.Areas = {
     { id = "front_desk", name = "前台", icon = "clip" },

@@ -5,6 +5,7 @@ local PixelIcon = require("ui.PixelIcon")
 local Components = require("ui.GymPartTimeComponents")
 local Games = require("ui.GymPartTimeGames")
 local NpcData = require("data.NpcData")
+local GymPartTimeData = require("data.GymPartTimeData")
 
 local GymPartTimePanel = {}
 local Label = Components.Label
@@ -39,6 +40,9 @@ function GymPartTimePanel.Build(state, callbacks)
     local exitConfirm = false
     local opened = false
     local uiState = { selectedMatchItemId = nil }
+    local dynamicRefs = {}
+    local dynamicCache = {}
+    local lastPageKind = nil
 
     local function Status()
         return callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus()
@@ -46,6 +50,49 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local Render = nil
+
+    local function FindActiveShiftEvent(shift)
+        return FindActiveEvent(shift)
+    end
+
+    local function PageKind(shift)
+        if not shift then return "empty" end
+        if shift.completed then return "settlement" end
+        if exitConfirm then return "exit-confirm" end
+        if FindActiveEvent(shift) then return "event" end
+        return "floor"
+    end
+
+    local function RefreshDynamic(shift)
+        if not shift then return end
+        local timeText = Components.FormatTime(shift.remainingTime)
+        if dynamicRefs.timeLabel and dynamicCache.timeText ~= timeText then
+            dynamicCache.timeText = timeText
+            dynamicRefs.timeLabel:SetText(timeText)
+        end
+        local income = shift.completed and (shift.pendingReward or shift.currentIncome or 0)
+            or (shift.currentIncome or shift.baseReward or 0)
+        if dynamicRefs.incomeView and dynamicCache.income ~= income then
+            dynamicCache.income = income
+            MoneyDisplay.SetValue(dynamicRefs.incomeView, income)
+        end
+        if dynamicRefs.timingIndicator and dynamicRefs.timingTrack then
+            local event = FindActiveShiftEvent(shift)
+            local position = event and event.interactionType == "TIMING"
+                and math.max(0, math.min(1, event.timingPosition or 0)) or nil
+            local layout = dynamicRefs.timingTrack:GetLayout()
+            local trackWidth = layout and layout.w or 0
+            local translateX = position and trackWidth > 7
+                and position * (trackWidth - 7) or nil
+            if translateX and (not dynamicCache.timingX
+                or math.abs(dynamicCache.timingX - translateX) >= 0.5) then
+                dynamicCache.timingX = translateX
+                -- Transform updates rendering only. It does not change Yoga geometry,
+                -- so the moving marker cannot shake the surrounding modal.
+                dynamicRefs.timingIndicator:SetStyle({ translateX = translateX })
+            end
+        end
+    end
 
     local function StopTicking()
         opened = false
@@ -118,13 +165,21 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderFloor(shift)
-        content:AddChild(Components.EventQueue(shift, Activate))
+        local sticker = GymPartTimeData.GetDecorativeSticker(shift.decorativeStickerId)
+        local floorFrame = UI.Panel {
+            width = "100%", padding = 8, gap = 8,
+            borderWidth = 2, borderColor = Theme.lineStrong,
+        }
+        local stickerView = Components.DecorativeSticker(sticker, 104)
+        if stickerView then floorFrame:AddChild(stickerView) end
+        floorFrame:AddChild(Components.EventQueue(shift, Activate))
         if shift.timeExpired then
-            content:AddChild(Label("本班时间已到，处理完手上的事情就可以下班。", {
+            floorFrame:AddChild(Label("本班时间已到，处理完手上的事情就可以下班。", {
                 width = "100%", padding = 8, fontSize = 8,
                 textAlign = "center", fontColor = Theme.accentDark,
                 backgroundColor = Theme.accentSoft }))
         end
+        content:AddChild(floorFrame)
         footer:AddChild(Components.ExitButton(RequestExit))
     end
 
@@ -167,6 +222,7 @@ function GymPartTimePanel.Build(state, callbacks)
         content:AddChild(Games.Build(event, {
             submit = function(payload) Submit(event, payload) end,
             rerender = Render,
+            dynamicRefs = dynamicRefs,
         }, uiState))
         if message then
             content:AddChild(Label(message, {
@@ -183,17 +239,36 @@ function GymPartTimePanel.Build(state, callbacks)
 
     local function SettlementRow(icon, label, value, emphasized)
         return UI.Panel {
-            width = "100%", minHeight = 34,
-            flexDirection = "row", alignItems = "center", gap = 8,
+            width = "100%", height = emphasized and 38 or 30,
+            paddingHorizontal = 4,
+            flexDirection = "row", alignItems = "center", gap = 7,
             borderBottomWidth = 1, borderBottomColor = Theme.line,
             children = {
-                PixelIcon.Build(icon, 20),
-                Label(label, { flexGrow = 1, fontSize = 9,
+                UI.Panel { width = 24, height = 24, flexShrink = 0,
+                    justifyContent = "center", alignItems = "center",
+                    children = { PixelIcon.Build(icon, emphasized and 20 or 18) } },
+                Label(label, { flexGrow = 1, minWidth = 0, fontSize = 9,
+                    maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal",
                     fontWeight = emphasized and "bold" or nil }),
-                Label(tostring(value), { fontSize = emphasized and 13 or 10,
-                    fontWeight = "bold", fontColor = emphasized and Theme.accentDark or Theme.text }),
+                Label(tostring(value), { width = 72, flexShrink = 0,
+                    textAlign = "right", whiteSpace = "nowrap", wordBreak = "normal",
+                    fontSize = emphasized and 12 or 10, fontWeight = "bold",
+                    fontColor = emphasized and Theme.accentDark or Theme.text }),
             },
         }
+    end
+
+    local function SettlementStat(icon, label, value, accent)
+        return UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
+            height = 62, justifyContent = "center", alignItems = "center", gap = 2,
+            children = {
+                PixelIcon.Build(icon, 18),
+                Label(tostring(value), { fontSize = 13, fontWeight = "bold",
+                    fontColor = accent or Theme.text,
+                    whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                Label(label, { fontSize = 8, fontColor = Theme.muted,
+                    whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+            } }
     end
 
     local function FinishAndLeave()
@@ -203,36 +278,63 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderSettlement(shift, status)
-        content:AddChild(UI.Panel { width = "100%", alignItems = "center", gap = 5, children = {
-            PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 54),
-            Label("兼职结束", { fontSize = 19, fontWeight = "bold" }),
-            Label("今天这班辛苦了。", { fontSize = 9, fontColor = Theme.muted }),
-            Label(shift.evaluation or "正常下班", {
-                paddingHorizontal = 8, paddingVertical = 3,
-                fontSize = 10, fontWeight = "bold",
-                fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
-        } })
-        content:AddChild(UI.Panel { width = "100%", paddingHorizontal = 6, children = {
-            SettlementRow(PixelIcon.Paths.clip, "处理事件", (shift.resolvedCount or 0) .. " 件"),
-            SettlementRow(PixelIcon.Paths.clock, "及时处理", (shift.timelyCount or 0) .. " 件"),
-            SettlementRow(PixelIcon.Paths.warning, "遗漏", (shift.expiredCount or 0) .. " 件"),
-        } })
-        content:AddChild(UI.Panel { width = "100%", padding = 10, gap = 4,
+        local sticker = GymPartTimeData.GetDecorativeSticker(shift.decorativeStickerId)
+        local settlementFrame = UI.Panel {
+            width = "100%", padding = 8, gap = 8,
+            borderWidth = 2, borderColor = Theme.lineStrong,
+        }
+        local stickerView = Components.DecorativeSticker(sticker, 104)
+        if stickerView then settlementFrame:AddChild(stickerView) end
+        settlementFrame:AddChild(UI.Panel { width = "100%", minHeight = 62,
+            paddingHorizontal = 8, paddingVertical = 5,
+            flexDirection = "row", alignItems = "center", gap = 10,
+            children = {
+                UI.Panel { width = 48, height = 48, flexShrink = 0,
+                    justifyContent = "center", alignItems = "center",
+                    backgroundColor = Theme.backgroundSecondary,
+                    children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 38) } },
+                UI.Panel { flexGrow = 1, minWidth = 0, gap = 2, children = {
+                    Label("兼职结束", { fontSize = 16, fontWeight = "bold",
+                        whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                    Label("今天这班辛苦了。", {
+                        fontSize = 8, fontColor = Theme.muted,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                } },
+                Label(shift.evaluation or "正常下班", {
+                    width = 74, flexShrink = 0, textAlign = "center",
+                    paddingHorizontal = 5, paddingVertical = 4,
+                    fontSize = 9, fontWeight = "bold",
+                    whiteSpace = "nowrap", wordBreak = "normal",
+                    fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
+            } })
+        settlementFrame:AddChild(UI.Panel { width = "100%", height = 64,
+            flexDirection = "row", alignItems = "center",
+            borderTopWidth = 1, borderTopColor = Theme.line,
+            borderBottomWidth = 1, borderBottomColor = Theme.line,
+            children = {
+                SettlementStat(PixelIcon.Paths.clip, "处理", shift.resolvedCount or 0),
+                UI.Divider { orientation = "vertical", thickness = 1,
+                    color = Theme.line, spacing = 5 },
+                SettlementStat(PixelIcon.Paths.clock, "及时", shift.timelyCount or 0,
+                    Theme.accentDark),
+                UI.Divider { orientation = "vertical", thickness = 1,
+                    color = Theme.line, spacing = 5 },
+                SettlementStat(PixelIcon.Paths.warning, "遗漏", shift.expiredCount or 0,
+                    (shift.expiredCount or 0) > 0 and Theme.danger or Theme.text),
+            } })
+        settlementFrame:AddChild(UI.Panel { width = "100%", paddingHorizontal = 8,
+            paddingVertical = 5, gap = 0,
             backgroundColor = Theme.surfaceRaised, children = {
                 SettlementRow(PixelIcon.Paths.gymMoney, "基础工资", "+" .. tostring(shift.baseReward or 0)),
                 SettlementRow(PixelIcon.Paths.ribbon, "表现奖励", "+" .. tostring(shift.performanceBonus or 0)),
                 (shift.npcBonusEarned or 0) > 0 and SettlementRow(
                     PixelIcon.Paths.relationship, "熟人委托", "+" .. tostring(shift.npcBonusEarned)) or nil,
-                UI.Panel { width = "100%", paddingTop = 8,
-                    flexDirection = "row", alignItems = "center", children = {
-                        Label("本班收入", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
-                        MoneyDisplay.Amount(shift.totalReward or shift.pendingReward or 0, {
-                            label = "+", fontSize = 17, iconSize = 16,
-                            fontColor = Theme.accentDark }),
-                    } },
+                SettlementRow(PixelIcon.Paths.gymMoney, "本班收入",
+                    "+" .. tostring(shift.totalReward or shift.pendingReward or 0), true),
             } })
-        content:AddChild(SettlementRow(PixelIcon.Paths.calendar, "本月兼职",
+        settlementFrame:AddChild(SettlementRow(PixelIcon.Paths.calendar, "本月兼职",
             string.format("%d / %d", (status.used or 0) + (shift.settled and 0 or 1), status.maximum or 2), true))
+        content:AddChild(settlementFrame)
         if message then content:AddChild(Label(message, {
             width = "100%", padding = 7, fontSize = 9,
             fontColor = Theme.danger, backgroundColor = Theme.accentSoft })) end
@@ -247,19 +349,30 @@ function GymPartTimePanel.Build(state, callbacks)
 
     Render = function()
         if not opened then return end
+        dynamicRefs = {}
+        dynamicCache = {}
         topContent:ClearChildren()
         content:ClearChildren()
         footer:ClearChildren()
         overlay:ClearChildren()
         local status = Status()
         local shift = status.currentShift
+        local pageKind = PageKind(shift)
+        local pageChanged = pageKind ~= lastPageKind
+        if pageChanged and pageKind == "settlement" then
+            -- An interaction can finish on the same tick as the timer. Do not carry
+            -- that stale "shift ended" failure into the settlement summary.
+            message = nil
+        end
         if not shift then
             content:AddChild(Label(message or "当前没有正在进行的临时班。", {
                 width = "100%", padding = 20,
                 textAlign = "center", fontColor = Theme.muted }))
+            lastPageKind = pageKind
+            if pageChanged then bodyScroll:ScrollToTop() end
             return
         end
-        topContent:AddChild(Components.StatusBar(shift))
+        topContent:AddChild(Components.StatusBar(shift, dynamicRefs))
         if shift.completed then
             RenderSettlement(shift, status)
         elseif exitConfirm then
@@ -268,11 +381,12 @@ function GymPartTimePanel.Build(state, callbacks)
             local active = FindActiveEvent(shift)
             if active then RenderActiveEvent(active) else RenderFloor(shift) end
         end
-        local toast = Components.FeedbackToast(shift.activeFeedback)
-        if toast then overlay:AddChild(toast) end
         local sticker = Components.NpcSticker(shift.activeSticker)
         if sticker then overlay:AddChild(sticker) end
+        lastPageKind = pageKind
+        RefreshDynamic(shift)
         UI.MarkLayoutDirty()
+        if pageChanged then bodyScroll:ScrollToTop() end
     end
 
     modal = UI.Modal {
@@ -295,8 +409,14 @@ function GymPartTimePanel.Build(state, callbacks)
         if not shift then message = failure or "暂时没有可接的临时班。" end
         opened = true
         if callbacks.onSetGymPartTimeTickListener then
-            callbacks.onSetGymPartTimeTickListener(function()
-                if opened then Render() end
+            callbacks.onSetGymPartTimeTickListener(function(structureChanged)
+                if not opened then return end
+                local shift = Status().currentShift
+                if structureChanged then
+                    Render()
+                else
+                    RefreshDynamic(shift)
+                end
             end)
         end
         Render()

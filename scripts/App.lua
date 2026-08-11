@@ -120,6 +120,9 @@ local MAIN_VIEW_ASSETS = {
     "image/ui/scene/character-empty.png",
     "image/ui/scene/cat-fat-black.png",
     "image/ui/observation-icons/message.png",
+    "image/ui/gym-part-time/staff-cheer-sticker.png",
+    "image/ui/gym-part-time/tangbo-sticker.png",
+    "image/ui/gym-part-time/staff-money-sticker.png",
     "image/levi_avatar_20260729070114.png",
     "image/levi_portrait_smile_20260729070230.png",
     "image/levi_portrait_explain_20260729070143.png",
@@ -2090,12 +2093,13 @@ function App.Update()
     end
     lastUpdateAt_ = updateAt
     if state_ then
-        local partTimeChanged, partTimeNeedsSave = GymPartTimeService.Tick(state_, updateAt)
+        local partTimeChanged, partTimeNeedsSave, partTimeStructureChanged =
+            GymPartTimeService.Tick(state_, updateAt)
         if partTimeNeedsSave then Save() end
         if partTimeChanged and gymPartTimeTickListener_
             and updateAt - gymPartTimeLastUiTickAt_ >= 90 then
             gymPartTimeLastUiTickAt_ = updateAt
-            gymPartTimeTickListener_()
+            gymPartTimeTickListener_(partTimeStructureChanged == true)
         end
     end
     if pendingSaveFailure_ and not stateTransactionActive_ then

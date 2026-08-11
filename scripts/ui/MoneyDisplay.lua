@@ -50,7 +50,11 @@ function MoneyDisplay.Amount(value, props)
             flexShrink = 0,
         }))
     end
-    table.insert(children, MoneyDisplay.Icon(props.iconSize or 15))
+    local showIcon = props.showIcon ~= false
+        and (props.iconSize == nil or tonumber(props.iconSize) > 0)
+    if showIcon then
+        table.insert(children, MoneyDisplay.Icon(props.iconSize or 15))
+    end
     table.insert(children, valueLabel)
     local view = UI.Panel {
         flexDirection = "row",

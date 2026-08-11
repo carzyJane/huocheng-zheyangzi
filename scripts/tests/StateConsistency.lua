@@ -6384,7 +6384,8 @@ function StateConsistency.Run()
             and interactionTypes.FIND_OBJECT and interactionTypes.HOLD
             and interactionTypes.DRAG_CLEAN and interactionTypes.TIMING
             and hasHigh and hasLow and #GymPartTimeData.NpcEvents >= 4
-            and #GymPartTimeData.NpcStickers >= 3,
+            and #GymPartTimeData.NpcStickers >= 3
+            and #GymPartTimeData.DecorativeStickers == 3,
             "the event pool must provide five tactile interactions, priorities, and NPC gameplay")
 
         local legacyPartTimeState = GameState.CreateNew(
@@ -6399,11 +6400,26 @@ function StateConsistency.Run()
             and legacyPartTimeState.gymPartTimeState.legacyShiftMigrated == true,
             "an unfinished legacy three-task shift must migrate without charging a chance")
 
+        local tickProbeState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        assert(GymPartTimeService.StartShift(
+            tickProbeState, { npcRoll = 101, stickerRoll = 101 }
+        ))
+        local tickChanged, _, structureChanged = GymPartTimeService.Tick(tickProbeState, 0)
+        local secondChanged, _, secondStructureChanged =
+            GymPartTimeService.Tick(tickProbeState, 1000)
+        assert(tickChanged and structureChanged == false
+            and secondChanged and secondStructureChanged == false,
+            "ordinary countdown ticks must update labels without rebuilding the shift page")
+        GymPartTimeService.CancelShift(tickProbeState)
+
         local cancelled = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
         ))
         assert(cancelled.version == 3 and #cancelled.events == 2
-            and cancelled.totalEventsTarget >= 5 and cancelled.totalEventsTarget <= 7,
+            and cancelled.totalEventsTarget >= 5 and cancelled.totalEventsTarget <= 7
+            and cancelled.decorativeStickerId ~= nil,
             "a dynamic shift must begin with two events and target five to seven total events")
         assert(GymPartTimeService.ActivateEvent(partTimeState, cancelled.events[1].id))
         GymPartTimeService.CancelShift(partTimeState)

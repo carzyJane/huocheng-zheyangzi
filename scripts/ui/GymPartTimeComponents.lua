@@ -29,38 +29,59 @@ local function EventIcon(event, size)
 end
 Components.EventIcon = EventIcon
 
-function Components.StatusBar(shift)
+function Components.DecorativeSticker(sticker, height)
+    if not sticker or not sticker.asset then return nil end
+    return UI.Panel {
+        width = "100%", height = height or 104, flexShrink = 0,
+        pointerEvents = "none",
+        backgroundImage = sticker.asset,
+        backgroundFit = "contain",
+    }
+end
+
+function Components.StatusBar(shift, dynamicRefs)
+    dynamicRefs = dynamicRefs or {}
     local income = shift.completed and (shift.pendingReward or shift.currentIncome or 0)
         or (shift.currentIncome or shift.baseReward or 0)
+    local timeLabel = Label(Components.FormatTime(shift.remainingTime), {
+        width = 72, flexShrink = 0,
+        fontSize = 17, fontWeight = "bold", whiteSpace = "nowrap",
+        wordBreak = "normal",
+    })
+    local incomeView = MoneyDisplay.Amount(income, {
+        fontSize = 17, showIcon = false, fontColor = Theme.accentDark,
+    })
+    dynamicRefs.timeLabel = timeLabel
+    dynamicRefs.incomeView = incomeView
     return UI.Panel {
-        width = "100%", minHeight = 64,
-        paddingHorizontal = 10, paddingVertical = 8,
-        flexDirection = "row", alignItems = "stretch",
+        width = "100%", height = 64,
+        paddingHorizontal = 12, paddingVertical = 7,
+        flexDirection = "row", alignItems = "center",
         backgroundColor = Theme.surfaceRaised,
         borderWidth = 1, borderColor = Theme.line,
         children = {
             UI.Panel {
                 flexGrow = 1, flexBasis = 0, minWidth = 0,
-                flexDirection = "row", alignItems = "center", gap = 8,
+                flexDirection = "row", alignItems = "center", gap = 9,
                 children = {
                     PixelIcon.Build(PixelIcon.Paths.clock, 25),
-                    UI.Panel { gap = 2, children = {
-                        Label("剩余时间", { fontSize = 8, fontColor = Theme.muted }),
-                        Label(Components.FormatTime(shift.remainingTime), {
-                            fontSize = 17, fontWeight = "bold", whiteSpace = "nowrap" }),
+                    UI.Panel { width = 86, flexShrink = 0, gap = 1, children = {
+                        Label("剩余时间", { fontSize = 8, fontColor = Theme.muted,
+                            whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                        timeLabel,
                     } },
                 },
             },
             UI.Divider { orientation = "vertical", thickness = 1, color = Theme.line, spacing = 8 },
             UI.Panel {
                 flexGrow = 1, flexBasis = 0, minWidth = 0,
-                flexDirection = "row", alignItems = "center", gap = 8,
+                flexDirection = "row", alignItems = "center", gap = 9,
                 children = {
                     PixelIcon.Build(PixelIcon.Paths.gymMoney, 25),
-                    UI.Panel { gap = 2, children = {
-                        Label("本班收入", { fontSize = 8, fontColor = Theme.muted }),
-                        MoneyDisplay.Amount(income, {
-                            fontSize = 17, iconSize = 0, fontColor = Theme.accentDark }),
+                    UI.Panel { width = 74, flexShrink = 0, gap = 1, children = {
+                        Label("本班收入", { fontSize = 8, fontColor = Theme.muted,
+                            whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                        incomeView,
                     } },
                 },
             },
@@ -92,13 +113,16 @@ end
 function Components.EventQueue(shift, onOpen)
     local pending = PendingEvents(shift)
     local children = {
-        UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", children = {
-            Label("现在有", { fontSize = 12, fontWeight = "bold" }),
-            Label(" " .. tostring(#pending) .. " ", {
-                fontSize = 15, fontWeight = "bold", fontColor = Theme.accentDark }),
-            Label("件事", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
+        UI.Panel { width = "100%", height = 30,
+            flexDirection = "row", alignItems = "center", children = {
+            Label("待办", { fontSize = 12, fontWeight = "bold", flexShrink = 0 }),
+            Label(" " .. tostring(#pending), {
+                width = 34, flexShrink = 0, textAlign = "center",
+                fontSize = 14, fontWeight = "bold", fontColor = Theme.accentDark }),
             Label("已处理 " .. tostring(shift.resolvedCount or 0), {
-                fontSize = 8, fontColor = Theme.muted }),
+                flexGrow = 1, minWidth = 0, textAlign = "right",
+                fontSize = 8, fontColor = Theme.muted,
+                whiteSpace = "nowrap", wordBreak = "normal" }),
         } },
     }
     if #pending == 0 then
@@ -115,8 +139,8 @@ function Components.EventQueue(shift, onOpen)
     for _, event in ipairs(pending) do
         local priorityText, priorityColor, priorityBg = PriorityInfo(event.priority)
         table.insert(children, UI.Button {
-            width = "100%", minHeight = 78,
-            paddingHorizontal = 10, paddingVertical = 9,
+            width = "100%", height = 76,
+            paddingHorizontal = 10, paddingVertical = 8,
             backgroundColor = Theme.surface,
             hoverBackgroundColor = Theme.surfaceRaised,
             pressedBackgroundColor = Theme.backgroundSecondary,
@@ -125,70 +149,75 @@ function Components.EventQueue(shift, onOpen)
             borderLeftColor = event.priority == 3 and Theme.accentDark or Theme.line,
             onClick = function() onOpen(event.id) end,
             children = {
-                UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 10,
+                UI.Panel { width = "100%", height = "100%",
+                    flexDirection = "row", alignItems = "center", gap = 10,
                     children = {
-                        UI.Panel { width = 50, height = 50, flexShrink = 0,
+                        UI.Panel { width = 48, height = 48, flexShrink = 0,
                             justifyContent = "center", alignItems = "center",
                             backgroundColor = Theme.backgroundSecondary,
-                            children = { EventIcon(event, 38) } },
+                            children = { EventIcon(event, 36) } },
                         UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
-                            UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 5,
+                            UI.Panel { width = "100%", height = 21,
+                                flexDirection = "row", alignItems = "center", gap = 6,
                                 children = {
                                     Label(event.title, { flexGrow = 1, minWidth = 0,
-                                        fontSize = 11, fontWeight = "bold", maxLines = 2 }),
-                                    Label(priorityText, { flexShrink = 0, paddingHorizontal = 5,
-                                        paddingVertical = 2, fontSize = 7,
+                                        fontSize = 11, fontWeight = "bold", maxLines = 1,
+                                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                                    Label(priorityText, { width = 36, flexShrink = 0,
+                                        paddingHorizontal = 4, paddingVertical = 2,
+                                        textAlign = "center", fontSize = 7,
+                                        whiteSpace = "nowrap", wordBreak = "normal",
                                         fontColor = priorityColor, backgroundColor = priorityBg }),
                                 } },
                             Label(event.summary or "需要处理。", {
-                                width = "100%", fontSize = 8, fontColor = Theme.muted, maxLines = 1 }),
-                            Label("⌖ " .. (event.areaLabel or event.area or "健身房"), {
-                                fontSize = 8, fontColor = Theme.accentDark }),
+                                width = "100%", fontSize = 8, fontColor = Theme.muted,
+                                maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal" }),
+                            Label(event.areaLabel or event.area or "健身房", {
+                                width = "100%", fontSize = 8, fontColor = Theme.accentDark,
+                                maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal" }),
                         } },
-                        UI.Panel { flexShrink = 0, alignItems = "center", gap = 3, children = {
-                            Label("处理", { fontSize = 9, fontWeight = "bold" }),
-                            PixelIcon.Chevron("right", 13),
-                        } },
+                        UI.Panel { width = 22, height = 48, flexShrink = 0,
+                            justifyContent = "center", alignItems = "center",
+                            children = { PixelIcon.Chevron("right", 14) } },
                     } },
             },
         })
     end
     table.insert(children, Label("新的情况随时会出现……", {
-        width = "100%", paddingTop = 3, textAlign = "center",
-        fontSize = 8, fontColor = Theme.muted }))
+        width = "100%", paddingTop = 5, textAlign = "center",
+        fontSize = 8, fontColor = Theme.muted,
+        whiteSpace = "nowrap", wordBreak = "normal" }))
     return UI.Panel { width = "100%", gap = 7, children = children }
 end
 
 function Components.EventHeader(event)
     local priority, color, background = PriorityInfo(event.priority)
-    return UI.Panel { width = "100%", gap = 7, alignItems = "center", children = {
-        EventIcon(event, 46),
-        UI.Panel { flexDirection = "row", alignItems = "center", gap = 6, children = {
-            Label(event.title, { fontSize = 15, fontWeight = "bold", textAlign = "center" }),
-            Label(priority, { paddingHorizontal = 5, paddingVertical = 2,
-                fontSize = 7, fontColor = color, backgroundColor = background }),
-        } },
-        Label(event.prompt or event.sceneHint or "把眼前的事情处理好。", {
-            width = "100%", fontSize = 9, fontColor = Theme.muted, textAlign = "center" }),
-    } }
-end
-
-function Components.FeedbackToast(feedback)
-    if not feedback then return nil end
-    return UI.Panel {
-        position = "absolute", left = 12, right = 12, top = 5,
-        minHeight = 42, zIndex = 30, pointerEvents = "none",
-        paddingHorizontal = 10, paddingVertical = 7,
-        flexDirection = "row", alignItems = "center", gap = 7,
-        backgroundColor = Theme.header, borderWidth = 1, borderColor = Theme.accent,
+    return UI.Panel { width = "100%", minHeight = 70,
+        paddingHorizontal = 6, paddingVertical = 5,
+        flexDirection = "row", alignItems = "center", gap = 10,
+        borderBottomWidth = 1, borderBottomColor = Theme.line,
         children = {
-            Label("✓", { fontSize = 13, fontWeight = "bold", fontColor = Theme.accent }),
-            Label(feedback.text or "处理好了。", {
-                flexGrow = 1, minWidth = 0, fontSize = 9, fontColor = Theme.textOnDark, maxLines = 2 }),
-            (feedback.reward or 0) > 0 and Label("+" .. tostring(feedback.reward), {
-                flexShrink = 0, fontSize = 11, fontWeight = "bold", fontColor = Theme.accent }) or nil,
-        },
-    }
+            UI.Panel { width = 54, height = 54, flexShrink = 0,
+                justifyContent = "center", alignItems = "center",
+                backgroundColor = Theme.backgroundSecondary,
+                children = { EventIcon(event, 42) } },
+            UI.Panel { flexGrow = 1, minWidth = 0, gap = 4, children = {
+                UI.Panel { width = "100%", flexDirection = "row",
+                    alignItems = "center", gap = 6, children = {
+                        Label(event.title, { flexGrow = 1, minWidth = 0,
+                            fontSize = 13, fontWeight = "bold", maxLines = 1,
+                            whiteSpace = "nowrap", wordBreak = "normal" }),
+                        Label(priority, { width = 36, flexShrink = 0,
+                            paddingHorizontal = 4, paddingVertical = 2,
+                            textAlign = "center", fontSize = 7,
+                            whiteSpace = "nowrap", wordBreak = "normal",
+                            fontColor = color, backgroundColor = background }),
+                    } },
+                Label(event.prompt or event.sceneHint or "把眼前的事情处理好。", {
+                    width = "100%", fontSize = 9, fontColor = Theme.muted,
+                    maxLines = 2 }),
+            } },
+        } }
 end
 
 function Components.NpcSticker(sticker)

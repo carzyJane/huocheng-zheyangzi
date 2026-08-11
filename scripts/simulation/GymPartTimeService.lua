@@ -233,6 +233,10 @@ function GymPartTimeService.Ensure(state)
         partTime.currentShift = nil
         partTime.legacyShiftMigrated = true
     end
+    if partTime.currentShift and not partTime.currentShift.decorativeStickerId then
+        local sticker = GymPartTimeData.DecorativeStickerAt(partTime.shiftSequence)
+        partTime.currentShift.decorativeStickerId = sticker and sticker.id or nil
+    end
     return partTime
 end
 
@@ -273,6 +277,8 @@ function GymPartTimeService.StartShift(state, options)
         npcStickerShown = false, activeSticker = nil,
         npcBonusEarned = 0, completed = false, settled = false,
     }
+    local decorativeSticker = GymPartTimeData.DecorativeStickerAt(partTime.shiftSequence)
+    shift.decorativeStickerId = decorativeSticker and decorativeSticker.id or nil
     shift.currentIncome = shift.baseReward
     for _ = 1, GymPartTimeData.InitialEventCount do SpawnEvent(shift) end
     partTime.currentShift = shift
@@ -284,37 +290,36 @@ end
 
 function GymPartTimeService.Tick(state, nowMs)
     local shift = GymPartTimeService.Ensure(state).currentShift
-    if not shift or shift.completed or shift.settled then return false, false end
+    if not shift or shift.completed or shift.settled then return false, false, false end
     nowMs = tonumber(nowMs) or 0
     if not shift.lastTickMs or nowMs < shift.lastTickMs then
         shift.lastTickMs = nowMs
-        return true, false
+        return true, false, false
     end
     local delta = math.min(1, math.max(0, (nowMs - shift.lastTickMs) / 1000))
     shift.lastTickMs = nowMs
-    if delta <= 0 then return false, false end
+    if delta <= 0 then return false, false, false end
     local previousSecond = math.ceil(shift.remainingTime or 0)
-    if shift.activeFeedback then
-        shift.activeFeedback.remaining = math.max(0,
-            (shift.activeFeedback.remaining or GymPartTimeData.FeedbackSeconds) - delta)
-        if shift.activeFeedback.remaining <= 0 then shift.activeFeedback = nil end
-    end
     if shift.activeSticker then
         shift.activeSticker.remaining = math.max(0, (shift.activeSticker.remaining or 2.5) - delta)
-        if shift.activeSticker.remaining <= 0 then shift.activeSticker = nil end
-        return true, false
+        if shift.activeSticker.remaining <= 0 then
+            shift.activeSticker = nil
+            return true, false, true
+        end
+        return false, false, false
     end
     if shift.npcSticker and not shift.npcStickerShown and not shift.activeEventId
         and (shift.resolvedCount or 0) >= (shift.stickerAfter or 2) then
         shift.npcStickerShown = true
         shift.activeSticker = Copy(shift.npcSticker)
         shift.activeSticker.remaining = 2.5
-        return true, true
+        return true, true, true
     end
     local activeEvent = FindEvent(shift, shift.activeEventId)
     if activeEvent and (activeEvent.npcIntroRemaining or 0) > 0 then
         activeEvent.npcIntroRemaining = math.max(0, activeEvent.npcIntroRemaining - delta)
-        return true, false
+        local introFinished = activeEvent.npcIntroRemaining <= 0
+        return introFinished, false, introFinished
     end
     shift.remainingTime = math.max(0, (shift.remainingTime or 0) - delta)
     shift.elapsedTime = (shift.elapsedTime or 0) + delta
@@ -346,8 +351,9 @@ function GymPartTimeService.Tick(state, nowMs)
         shift.timeExpired = true
         if not shift.activeEventId then persist = FinishShift(shift) or persist end
     end
+    local structureChanged = persist
     return previousSecond ~= math.ceil(shift.remainingTime or 0)
-        or persist or timingChanged, persist
+        or structureChanged or timingChanged, persist, structureChanged
 end
 
 FindEvent = function(shift, eventId)
@@ -392,11 +398,6 @@ local function ResolveEvent(state, shift, event, timely)
     end
     shift.currentIncome = CurrentIncome(shift)
     event.feedbackReward = math.max(0, shift.currentIncome - incomeBefore)
-    shift.activeFeedback = {
-        text = event.resolvedText or "这件事处理完了。",
-        reward = event.feedbackReward,
-        remaining = GymPartTimeData.FeedbackSeconds,
-    }
     print(string.format("[GymPartTime] event resolved id=%s timely=%s mistakes=%d",
         tostring(event.definitionId), tostring(timely == true), event.mistakes or 0))
     if shift.timeExpired then FinishShift(shift) end

@@ -12,8 +12,8 @@ local function ItemGrid(items, onChoose)
     for _, item in ipairs(items or {}) do
         local itemId = item.id
         table.insert(children, UI.Button {
-            width = "47%", flexGrow = 1, minHeight = 92,
-            paddingHorizontal = 6, paddingVertical = 8,
+            width = "47%", flexGrow = 1, height = 86,
+            paddingHorizontal = 6, paddingVertical = 7,
             backgroundColor = Theme.surface,
             hoverBackgroundColor = Theme.surfaceRaised,
             pressedBackgroundColor = Theme.accentSoft,
@@ -21,9 +21,14 @@ local function ItemGrid(items, onChoose)
             onClick = function() onChoose(itemId) end,
             children = {
                 UI.Panel { width = "100%", alignItems = "center", gap = 5, children = {
-                    PixelIcon.Build(PixelIcon.Paths[item.icon] or PixelIcon.Paths.gymRecovery, 48),
+                    UI.Panel { width = 48, height = 48, flexShrink = 0,
+                        justifyContent = "center", alignItems = "center",
+                        children = { PixelIcon.Build(
+                            PixelIcon.Paths[item.icon] or PixelIcon.Paths.gymRecovery, 44
+                        ) } },
                     Label(item.text, { width = "100%", fontSize = 10,
-                        fontWeight = "bold", textAlign = "center", maxLines = 1 }),
+                        fontWeight = "bold", textAlign = "center", maxLines = 1,
+                        whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
                 } },
             },
         })
@@ -209,26 +214,33 @@ local function BuildClean(event, submit)
             width = "100%", textAlign = "center", fontSize = 8, fontColor = Theme.muted }) } }
 end
 
-local function BuildTiming(event, submit)
-    local position = math.max(0, math.min(1, event.timingPosition or 0))
+local function BuildTiming(event, submit, dynamicRefs)
     local window = event.timingWindow or { 0.4, 0.65 }
     local npc = event.npcId and NpcData.Get(event.npcId) or nil
     local portrait = npc and (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait) or nil
+    local timingIndicator = UI.Panel {
+        position = "absolute", left = 0, translateX = 0,
+        top = -5, width = 7, height = 38, backgroundColor = Theme.accent,
+        pointerEvents = "none",
+    }
+    local timingTrack = UI.Panel { width = "92%", height = 30, position = "relative",
+        backgroundColor = Theme.header, borderWidth = 2, borderColor = Theme.lineStrong,
+        children = {
+            UI.Panel { position = "absolute", left = tostring(window[1] * 100) .. "%",
+                width = tostring((window[2] - window[1]) * 100) .. "%", height = "100%",
+                backgroundColor = Theme.success, pointerEvents = "none" },
+            timingIndicator,
+        } }
+    if dynamicRefs then
+        dynamicRefs.timingIndicator = timingIndicator
+        dynamicRefs.timingTrack = timingTrack
+    end
     return UI.Panel { width = "100%", gap = 11, alignItems = "center", children = {
         portrait and UI.Panel { width = 82, height = 92,
             backgroundImage = portrait, backgroundFit = "contain" }
             or PixelIcon.Build(PixelIcon.Paths.gymTraining, 72),
         Label("在安全区点击", { fontSize = 12, fontWeight = "bold" }),
-        UI.Panel { width = "92%", height = 30, position = "relative",
-            backgroundColor = Theme.header, borderWidth = 2, borderColor = Theme.lineStrong,
-            children = {
-                UI.Panel { position = "absolute", left = tostring(window[1] * 100) .. "%",
-                    width = tostring((window[2] - window[1]) * 100) .. "%", height = "100%",
-                    backgroundColor = Theme.success, pointerEvents = "none" },
-                UI.Panel { position = "absolute", left = tostring(position * 94) .. "%",
-                    top = -5, width = 7, height = 38, backgroundColor = Theme.accent,
-                    pointerEvents = "none" },
-            } },
+        timingTrack,
         UI.Panel { width = "92%", flexDirection = "row", children = {
             Label("太早", { flexGrow = 1, fontSize = 8, fontColor = Theme.muted }),
             Label("安全区", { flexGrow = 1, fontSize = 8,
@@ -256,7 +268,9 @@ function Games.Build(event, callbacks, uiState)
     end
     if event.interactionType == "HOLD" then return BuildHold(event, submit) end
     if event.interactionType == "DRAG_CLEAN" then return BuildClean(event, submit) end
-    if event.interactionType == "TIMING" then return BuildTiming(event, submit) end
+    if event.interactionType == "TIMING" then
+        return BuildTiming(event, submit, callbacks.dynamicRefs)
+    end
     return Label("这件事暂时无法处理。", {
         width = "100%", textAlign = "center", fontColor = Theme.muted })
 end
