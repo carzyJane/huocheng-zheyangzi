@@ -4,7 +4,7 @@
   "author": {
     "id": "1427832885"
   },
-  "entry": "tests/GymPartTimeSmoke.lua",
+  "entry": "main.lua",
   "version": "1.0.47",
   "taptap_publish": {
     "title": "活成这样子",
