@@ -34,6 +34,7 @@ local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local ColdConditionService = require("simulation.ColdConditionService")
+local GymPartTimeService = require("simulation.GymPartTimeService")
 
 local MonthEngine = {}
 
@@ -515,6 +516,7 @@ end
 
 function MonthEngine.PrepareMonth(state, options)
     options = options or {}
+    GymPartTimeService.Ensure(state)
     BodyEchoService.Expire(state)
     if StudentCareerSystem.PendingType(state) then
         print("[MonthEngine] skipped month preparation: mandatory career event pending")

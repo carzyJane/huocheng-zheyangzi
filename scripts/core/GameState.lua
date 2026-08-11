@@ -89,6 +89,15 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             itemCharges = {},
             purchaseHistory = {},
         },
+        gymPartTimeState = {
+            monthKey = nil,
+            usedThisMonth = 0,
+            shiftSequence = 0,
+            currentShift = nil,
+            history = {},
+            unlocked = true,
+            firstPromptShown = false,
+        },
         debtState = {
             debts = {},
             nextDebtSequence = 1,

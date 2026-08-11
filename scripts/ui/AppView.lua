@@ -47,6 +47,7 @@ local CarAccidentService = require("simulation.CarAccidentService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
+local GymPartTimePanel = require("ui.GymPartTimePanel")
 
 local AppView = {}
 
@@ -915,6 +916,55 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         return panel
     end
 
+    local function PartTimeHotspot()
+        local status = sceneActions and sceneActions.getGymPartTimeStatus
+            and sceneActions.getGymPartTimeStatus()
+            or { remaining = 0, maximum = 2 }
+        local available = (status.remaining or 0) > 0
+        local hint = available
+            and string.format("健身房兼职，本月剩余 %d 次", status.remaining or 0)
+            or "本月的临时班已经接满了"
+        local panel = UI.Panel {
+            position = "absolute",
+            left = "31%", top = "45%",
+            width = 58, height = 31,
+            paddingHorizontal = 5, paddingVertical = 3,
+            justifyContent = "center", alignItems = "center",
+            backgroundColor = available and Theme.accent or Theme.surfaceMuted,
+            borderWidth = 1,
+            borderColor = available and Theme.accentDark or Theme.disabled,
+            opacity = available and 1 or 0.62,
+            accessibilityLabel = hint,
+            children = {
+                Label("兼职", {
+                    fontSize = 9,
+                    fontWeight = "bold",
+                    fontColor = available and Theme.header or Theme.disabled,
+                    pointerEvents = "none",
+                }),
+                Label(string.format("剩余%d次", status.remaining or 0), {
+                    fontSize = 7,
+                    fontColor = available and Theme.accentDark or Theme.disabled,
+                    pointerEvents = "none",
+                }),
+            },
+            onClick = function()
+                if sceneActions and sceneActions.openGymPartTime then
+                    sceneActions.openGymPartTime()
+                end
+            end,
+        }
+        panel.focusable = true
+        function panel:OnKeyDown(key)
+            if key == KEY_RETURN or key == KEY_SPACE then
+                if sceneActions and sceneActions.openGymPartTime then
+                    sceneActions.openGymPartTime()
+                end
+            end
+        end
+        return panel
+    end
+
     local windowLayer = SceneLayer(scene.assets.window)
     local baseLayer = SceneLayer(scene.assets.base)
     local equipmentLayer = SceneLayer(scene.assets.equipment)
@@ -963,6 +1013,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
         Hotspot("cat", "逗一下肥黑猫", "60.5%", "58%", "21%", "29%"),
         VendingHotspot(),
+        PartTimeHotspot(),
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
@@ -2777,6 +2828,7 @@ function AppView.Build(state, callbacks)
     local breakupConfirmationModal = nil
     local npcEventReviewModal = nil
     local resignationConfirmationModal = nil
+    local gymPartTimeModal = nil
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -2814,6 +2866,15 @@ function AppView.Build(state, callbacks)
     local function BuildAnomalySummary()
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
     end
+    local function OpenGymPartTime()
+        if not gymPartTimeModal then
+            gymPartTimeModal = GymPartTimePanel.Build(state, pageCallbacks)
+            lazyOverlayHost:AddChild(gymPartTimeModal)
+            UI.MarkLayoutDirty()
+        end
+        gymPartTimeModal:OpenPartTime()
+    end
+    pageCallbacks.onOpenGymPartTime = OpenGymPartTime
     pageCallbacks.onRequestResignation = function()
         if not StudentCareerSystem.CanResign(state) then return end
         if not resignationConfirmationModal then
@@ -2993,6 +3054,8 @@ function AppView.Build(state, callbacks)
         pageChildren = BuildProfilePage(state, pageCallbacks, BuildAnomalySummary)
     else
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
+        economyActions.openGymPartTime = OpenGymPartTime
+        economyActions.getGymPartTimeStatus = callbacks.getGymPartTimeStatus
         pageChildren = BuildMonthPage(state, pageCallbacks, BuildAnomalySummary, economyActions)
         pageOverlay = UI.Panel {
             position = "absolute",

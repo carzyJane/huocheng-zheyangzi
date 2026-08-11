@@ -66,6 +66,7 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
 local ColdConditionService = require("simulation.ColdConditionService")
+local GymPartTimeService = require("simulation.GymPartTimeService")
 
 local StateConsistency = {}
 
@@ -6316,6 +6317,76 @@ function StateConsistency.Run()
         assert(restoredCold and restoredCold.coldCondition
             and restoredCold.coldCondition.stage == "myocarditis",
             "cold and myocarditis state must survive save restoration")
+    end)()
+
+    (function()
+        local partTimeState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        partTimeState.currentLedger = {
+            year = 1, month = 1, statChanges = {},
+            healthLocationActionsUsed = 99,
+        }
+        local ledger = partTimeState.currentLedger
+        local initialBalance = EconomySystem.Balance(partTimeState)
+        local healthActionsBefore = ledger.healthLocationActionsUsed
+        local status = GymPartTimeService.Status(partTimeState)
+        assert(status.used == 0 and status.remaining == 2 and status.canStart,
+            "gym part-time work must begin each month with two independent shifts")
+
+        local cancelled = assert(GymPartTimeService.StartShift(
+            partTimeState, { npcRoll = 101 }
+        ))
+        local firstCancelledTask = cancelled.tasks[1]
+        GymPartTimeService.SubmitTask(
+            partTimeState, firstCancelledTask.id, firstCancelledTask.prompt.correct
+        )
+        GymPartTimeService.CancelShift(partTimeState)
+        status = GymPartTimeService.Status(partTimeState)
+        assert(status.used == 0 and status.remaining == 2
+            and EconomySystem.Balance(partTimeState) == initialBalance,
+            "leaving a partial shift must neither consume a chance nor pay wages")
+
+        local first = assert(GymPartTimeService.StartShift(
+            partTimeState, { npcRoll = 101 }
+        ))
+        for _, task in ipairs(first.tasks) do
+            GymPartTimeService.SubmitTask(partTimeState, task.id, task.prompt.correct)
+        end
+        local settled = assert(GymPartTimeService.SettleShift(partTimeState, ledger))
+        local paidBalance = EconomySystem.Balance(partTimeState)
+        assert(paidBalance == initialBalance + settled.totalReward
+            and GymPartTimeService.Status(partTimeState).used == 1,
+            "a completed shift must pay exactly once and consume one part-time chance")
+        GymPartTimeService.SettleShift(partTimeState, ledger)
+        assert(EconomySystem.Balance(partTimeState) == paidBalance,
+            "settling the same shift twice must not duplicate wages")
+        GymPartTimeService.LeaveSettlement(partTimeState)
+
+        local second = assert(GymPartTimeService.StartShift(
+            partTimeState, { npcRoll = 101 }
+        ))
+        for _, task in ipairs(second.tasks) do
+            GymPartTimeService.SubmitTask(partTimeState, task.id, task.prompt.correct)
+        end
+        assert(GymPartTimeService.SettleShift(partTimeState, ledger))
+        GymPartTimeService.LeaveSettlement(partTimeState)
+        status = GymPartTimeService.Status(partTimeState)
+        assert(status.used == 2 and status.remaining == 0 and not status.canStart
+            and GymPartTimeService.StartShift(partTimeState) == nil,
+            "the third gym part-time shift in one month must be unavailable")
+        assert(ledger.healthLocationActionsUsed == healthActionsBefore,
+            "gym part-time work must never touch health-location action usage")
+
+        local partTimeDto = SaveCodec.ToPersistence(partTimeState, 1)
+        local restoredPartTime = partTimeDto and SaveCodec.Restore(partTimeDto) or nil
+        assert(restoredPartTime
+            and GymPartTimeService.Status(restoredPartTime).used == 2,
+            "gym part-time monthly usage must survive save restoration")
+        GameState.AdvanceMonth(restoredPartTime)
+        status = GymPartTimeService.Status(restoredPartTime)
+        assert(status.used == 0 and status.remaining == 2,
+            "advancing the month must independently restore two part-time shifts")
     end)()
 
     print("[StateConsistency] all tests passed")

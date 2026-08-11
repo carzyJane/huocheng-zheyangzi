@@ -34,6 +34,7 @@ local StateTransaction = require("core.StateTransaction")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local MonthlyRecordService = require("simulation.MonthlyRecordService")
+local GymPartTimeService = require("simulation.GymPartTimeService")
 
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
@@ -971,6 +972,34 @@ Render = function()
         end,
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
+        end,
+        getGymPartTimeStatus = function()
+            return GymPartTimeService.Status(state_)
+        end,
+        onStartGymPartTime = function()
+            local shift, failure = GymPartTimeService.StartShift(state_)
+            if shift then Save() end
+            return shift, failure
+        end,
+        onSubmitGymPartTimeTask = function(taskId, optionId)
+            local shift, failure = GymPartTimeService.SubmitTask(state_, taskId, optionId)
+            if shift then Save() end
+            return shift, failure
+        end,
+        onSettleGymPartTime = function()
+            local shift, failure = GymPartTimeService.SettleShift(state_, state_.currentLedger)
+            if shift then Save() end
+            return shift, failure
+        end,
+        onCancelGymPartTime = function()
+            local result = GymPartTimeService.CancelShift(state_)
+            Save()
+            return result
+        end,
+        onLeaveGymPartTimeSettlement = function()
+            local result = GymPartTimeService.LeaveSettlement(state_)
+            Save()
+            return result
         end,
         getAutoEventNotice = function()
             return autoEventNotice_
