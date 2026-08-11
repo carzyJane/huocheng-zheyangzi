@@ -997,6 +997,71 @@ local function BuildLiveStatus(state)
     local live = UnifiedState.Ensure(state)
     local latest = state.stateHistory and state.stateHistory[#state.stateHistory]
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
+
+    local function ClampPercent(value)
+        return math.max(0, math.min(100, tonumber(value) or 0))
+    end
+
+    local function PercentWidth(value)
+        return string.format("%.1f%%", ClampPercent(value))
+    end
+
+    local function StatusColors(key, value)
+        value = ClampPercent(value)
+        if key == "stress" then
+            if value >= 80 then return Theme.danger, { 235, 207, 202, 255 } end
+            if value >= 60 then return Theme.accentDark, Theme.accentSoft end
+            if value >= 40 then return Theme.accent, { 235, 224, 191, 255 } end
+            return Theme.success, { 211, 226, 215, 255 }
+        end
+        if key == "energy" and value < 25 then
+            return Theme.danger, { 235, 207, 202, 255 }
+        end
+        return key == "health" and Theme.success or Theme.lineStrong, Theme.surfaceRaised
+    end
+
+    local function BuildTrack(row)
+        local value = ClampPercent(row.value)
+        local fillColor = StatusColors(row.key, value)
+        local fill = UI.Panel {
+            position = "absolute", left = 0, top = 0, bottom = 0,
+            width = PercentWidth(value),
+            backgroundColor = fillColor,
+            pointerEvents = "none",
+        }
+        local recoverable = nil
+        local locked = nil
+        if row.key == "health" then
+            local maxHealth = ClampPercent(live.maxHealth or 100)
+            value = math.min(value, maxHealth)
+            fill:SetStyle({ width = PercentWidth(value) })
+            recoverable = UI.Panel {
+                position = "absolute", left = PercentWidth(value), top = 0, bottom = 0,
+                width = PercentWidth(maxHealth - value),
+                backgroundColor = { 154, 184, 161, 255 },
+                pointerEvents = "none",
+            }
+            locked = UI.Panel {
+                position = "absolute", right = 0, top = 0, bottom = 0,
+                width = PercentWidth(100 - maxHealth),
+                backgroundColor = { 139, 148, 143, 255 },
+                borderLeftWidth = maxHealth < 100 and 1 or 0,
+                borderLeftColor = Theme.lineStrong,
+                pointerEvents = "none",
+            }
+        end
+        return UI.Panel {
+            height = 9,
+            flexGrow = 1,
+            overflow = "hidden",
+            backgroundColor = Theme.surfaceMuted,
+            borderWidth = 1,
+            borderColor = Theme.line,
+            borderRadius = 0,
+            children = recoverable and { fill, recoverable, locked } or { fill },
+        }, fill, recoverable, locked
+    end
+
     local rows = {
         { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health,
             text = UnifiedState.HealthLabel(live.health), color = Theme.success },
@@ -1007,38 +1072,7 @@ local function BuildLiveStatus(state)
     local rowRefs = {}
     for _, row in ipairs(rows) do
         local rowChanged = showChanges and latest.before[row.key] ~= row.value
-        local progressBar = UI.ProgressBar {
-            value = row.value,
-            max = 100,
-            height = 8,
-            flexGrow = row.key == "health" and 0 or 1,
-            width = row.key == "health" and "100%" or nil,
-            borderRadius = 0,
-            fillColor = row.color,
-        }
-        local healthCapMask = nil
-        local progressDisplay = progressBar
-        if row.key == "health" then
-            local maxHealth = math.max(40, math.min(100, live.maxHealth or 100))
-            healthCapMask = UI.Panel {
-                position = "absolute",
-                right = 0,
-                top = 0,
-                bottom = 0,
-                width = string.format("%d%%", 100 - maxHealth),
-                backgroundColor = { 145, 151, 147, 255 },
-                borderLeftWidth = maxHealth < 100 and 1 or 0,
-                borderLeftColor = Theme.lineStrong,
-                pointerEvents = "none",
-            }
-            progressDisplay = UI.Panel {
-                height = 8,
-                flexGrow = 1,
-                overflow = "hidden",
-                borderRadius = 0,
-                children = { progressBar, healthCapMask },
-            }
-        end
+        local progressDisplay, progressFill, healthRecoverable, healthCapMask = BuildTrack(row)
         local valueLabel = Label(rowChanged and string.format(
             "%.0f→%.0f %+.0f",
             latest.before[row.key],
@@ -1049,15 +1083,28 @@ local function BuildLiveStatus(state)
             fontSize = rowChanged and 8 or 10,
             textAlign = "right",
         })
+        local statusColor, statusBackground = StatusColors(row.key, row.value)
         local stateLabel = Label(row.text, {
-            width = row.key == "health" and (live.maxHealth or 100) < 100 and 48 or 34,
-            fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+            width = "100%", fontSize = 8, fontColor = statusColor,
+            fontWeight = "bold", textAlign = "center", maxLines = 1,
         })
+        local statusBadge = UI.Panel {
+            width = 46, height = 19,
+            alignItems = "center", justifyContent = "center",
+            paddingHorizontal = 2,
+            backgroundColor = statusBackground,
+            borderWidth = 1, borderColor = statusColor,
+            borderRadius = 1,
+            overflow = "hidden",
+            children = { stateLabel },
+        }
         rowRefs[row.key] = {
-            progressBar = progressBar,
+            progressFill = progressFill,
+            healthRecoverable = healthRecoverable,
             healthCapMask = healthCapMask,
             valueLabel = valueLabel,
             stateLabel = stateLabel,
+            statusBadge = statusBadge,
         }
         table.insert(children, UI.Panel {
             width = "100%",
@@ -1070,7 +1117,7 @@ local function BuildLiveStatus(state)
                 Label(row.label, { width = 28, fontSize = 10, fontColor = Theme.muted }),
                 progressDisplay,
                 valueLabel,
-                stateLabel,
+                statusBadge,
             },
         })
     end
@@ -1100,21 +1147,32 @@ local function BuildLiveStatus(state)
         }
         for key, refs in pairs(rowRefs) do
             local value = values[key] or 0
-            refs.progressBar:SetValue(value)
+            local maxHealth = key == "health" and ClampPercent(current.maxHealth or 100) or 100
+            local displayedValue = math.min(ClampPercent(value), maxHealth)
+            local statusColor, statusBackground = StatusColors(key, value)
+            refs.progressFill:SetStyle({
+                width = PercentWidth(displayedValue),
+                backgroundColor = statusColor,
+            })
+            if refs.healthRecoverable then
+                refs.healthRecoverable:SetStyle({
+                    left = PercentWidth(displayedValue),
+                    width = PercentWidth(maxHealth - displayedValue),
+                })
+            end
             if refs.healthCapMask then
-                local maxHealth = math.max(40, math.min(100, current.maxHealth or 100))
                 refs.healthCapMask:SetStyle({
-                    width = string.format("%d%%", 100 - maxHealth),
+                    width = PercentWidth(100 - maxHealth),
                     borderLeftWidth = maxHealth < 100 and 1 or 0,
                 })
             end
             refs.valueLabel:SetText(tostring(math.floor(value + 0.5)))
             refs.stateLabel:SetText(labels[key] or "")
-            if key == "health" then
-                refs.stateLabel:SetStyle({
-                    width = (current.maxHealth or 100) < 100 and 48 or 34,
-                })
-            end
+            refs.stateLabel:SetStyle({ fontColor = statusColor })
+            refs.statusBadge:SetStyle({
+                backgroundColor = statusBackground,
+                borderColor = statusColor,
+            })
         end
     end
     return panel
