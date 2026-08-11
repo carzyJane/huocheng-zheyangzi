@@ -71,7 +71,7 @@ Add(Event("zhouxu_c01_venue_approval", "场地审批", [[健身房的猫趴在�
 
 周序没有赶猫，只站着等待。
 
-玩家：“你不把它抱走？”
+你：“你不把它抱走？”
 周序：“它还没完成场地验收。”]], {
     Choice("zhouxu_c01_help", "我帮你抱走？", "周序：“强制干预可能影响审批。”", 4),
     Choice("zhouxu_c01_cup", "你的杯子挺旧", "周序：“猫还剩一半。”", 4, { abstract = 1 }),
@@ -82,7 +82,7 @@ Add(Event("zhouxu_c01_venue_approval", "场地审批", [[健身房的猫趴在�
 
 Chain("zhouxu_c02_not_in_plan", "计划里没有", [[周序严格计时，记录重量、次数和主观疲劳。
 
-玩家：“今天状态不错，不加点重量？”
+你：“今天状态不错，不加点重量？”
 周序：“计划里没有。”]], "zhouxu_c01_venue_approval", {
     Choice("zhouxu_c02_push", "趁状态好突破一下", "博士期间偶尔改计划，通常会延期。", 0),
     Choice("zhouxu_c02_table", "你每次都这么按表练？", "计划是为了保护状态差的一天。", 5, { affinity = { "friend", 1 } }),
@@ -97,13 +97,13 @@ Chain("zhouxu_c03_two_sets", "还有两组", [[昆坤：“还有几组？”
     Choice("zhouxu_c03_relation", "你们关系不好？", "没有关系。", 3, { abstract = 1 }),
     Choice("zhouxu_c03_style", "你们训练方式差很多", "但都能把杠铃片放回去。", 5, { affinity = { "friend", 1 } }),
 }, { type = "COMMON", occupiesMajorSlot = false, priority = 24 })
-Chain("zhouxu_c04_cup_contents", "杯中内容", "周序每做完一组，都会从保温杯里喝一口。\n\n玩家：“今天里面是什么？”", "zhouxu_c03_two_sets", {
+Chain("zhouxu_c04_cup_contents", "杯中内容", "周序每做完一组，都会从保温杯里喝一口。\n\n你：“今天里面是什么？”", "zhouxu_c03_two_sets", {
     Choice("zhouxu_c04_coffee", "咖啡？", "错误。", 0),
     Choice("zhouxu_c04_electrolyte", "电解质水？", "错误。", 0),
     Choice("zhouxu_c04_liquid", "液体？", "回答正确。", 4, { abstract = 1 }),
     Choice("zhouxu_c04_drink", "给我喝一口", "高关系时，他倒出一点温水：“基础设施。”", 5, { affinity = { "friend", 1 } }),
 }, { type = "COMMON", occupiesMajorSlot = false, priority = 22 })
-Chain("zhouxu_c05_change_one", "只改一个", "周序征得一名新手同意后，只纠正了一个动作问题。\n\n玩家：“你明明还看出了其他问题。”", "zhouxu_c02_not_in_plan", {
+Chain("zhouxu_c05_change_one", "只改一个", "周序征得一名新手同意后，只纠正了一个动作问题。\n\n你：“你明明还看出了其他问题。”", "zhouxu_c02_not_in_plan", {
     Choice("zhouxu_c05_why", "为什么不全说？", "一次改太多，会全部忘掉。", 5),
     Choice("zhouxu_c05_plan", "你可以直接给他安排计划", "不知道睡眠、伤病和目标，不具备立项条件。", 4),
     Choice("zhouxu_c05_like", "你很喜欢指导别人？", "没有。但不想看见他受伤。", 6, { affinity = { "friend", 1 } }),
@@ -176,7 +176,7 @@ local function Branch(id, title, body, previous, relationship, choices, options)
     Chain(id, title, body, previous, choices, options)
 end
 
-Branch("zhouxu_f01_protocol", "共同训练协议", "周序：“不互相改计划，不临时比赛，不拍失败视频。”\n玩家：“那一起练什么？”\n周序：“各练各的。”", "zhouxu_c14_after_close", "BEST_FRIEND", {
+Branch("zhouxu_f01_protocol", "共同训练协议", "周序：“不互相改计划，不临时比赛，不拍失败视频。”\n你：“那一起练什么？”\n周序：“各练各的。”", "zhouxu_c14_after_close", "BEST_FRIEND", {
     Choice("zhouxu_f01_deal", "成交", "共同训练协议生效。", 7),
     Choice("zhouxu_f01_invite", "你很不会邀请人", "但邀请成功了。", 4),
     Choice("zhouxu_f01_push", "搭子就该互相刺激", "那取消合作。", -4),
@@ -227,7 +227,7 @@ for index, item in ipairs(romance) do
 end
 
 local r06Wait = Choice("zhouxu_r06_wait", "让我考虑", "保留恋人候选状态。", 0, { deferEventCompletion = true })
-Branch("zhouxu_r06_no_abstract", "不写摘要", "闭馆前，周序试图分析关系风险。\n\n玩家：“别写摘要，直接说。”\n周序：“我喜欢你。”", previousRomance, nil, {
+Branch("zhouxu_r06_no_abstract", "不写摘要", "闭馆前，周序试图分析关系风险。\n\n你：“别写摘要，直接说。”\n周序：“我喜欢你。”", previousRomance, nil, {
     Choice("zhouxu_r06_yes", "我也喜欢你", "【解锁关系：恋人】", 10, { relationshipRoute = "lover", disallowPartnerReplacement = true,
         extra = { { type = "SET_RELATIONSHIP_RESULT", npcId = NPC_ID, value = "LOVER" } } }),
     Choice("zhouxu_r06_sample", "目前结论就这些？", "样本量有限，可以继续采集。", 10, { relationshipRoute = "lover", disallowPartnerReplacement = true,
@@ -278,7 +278,7 @@ Cross("zhouxu_s03_filter_loss", "偶像滤镜损耗", "静态：“你在想新�
 Cross("zhouxu_s04_forgot_lyrics", "忘词的人", "静态比周序更熟悉他自己的歌词。\n周序：“已经发表的数据不需要长期背诵。”", { NPC_ID, "jing_tai" }, "zhouxu_s03_filter_loss")
 Cross("zhouxu_s05_not_material", "不是宣传素材", "静态：“我只是听歌。他来这里是训练的。”\n周序：“粉丝行为通过审核。”", { NPC_ID, "jing_tai" }, "zhouxu_s04_forgot_lyrics")
 
-Cross("zhouxu_k01_two_systems", "双系统运行", "昆坤：“还有几组？”\n周序：“两组。”\n玩家：“交流一下训练方法？”\n昆坤：“不用。”\n周序：“同意。”", { NPC_ID, "kun_kun" }, "zhouxu_c03_two_sets")
+Cross("zhouxu_k01_two_systems", "双系统运行", "昆坤：“还有几组？”\n周序：“两组。”\n你：“交流一下训练方法？”\n昆坤：“不用。”\n周序：“同意。”", { NPC_ID, "kun_kun" }, "zhouxu_c03_two_sets")
 Cross("zhouxu_k02_no_push", "今天不冲", "周序正在减载。昆坤确认下一次训练恢复原重量后，只问：“回来了？”\n周序：“回来了。”", { NPC_ID, "kun_kun" }, "zhouxu_k01_two_systems")
 Cross("zhouxu_k03_spot", "保护", "周序需要深蹲保护，昆坤主动站到身后。\n周序：“谢谢。”\n昆坤：“嗯。”\n周序：“器械安全合作。”", { NPC_ID, "kun_kun" }, "zhouxu_k02_no_push")
 Cross("zhouxu_k04_highest_review", "最高评价", "昆坤：“腿练得可以。”\n周序：“谢谢昆老师。”\n昆坤：“别这么叫。”\n周序：“好的，昆老师。”", { NPC_ID, "kun_kun" }, "zhouxu_k03_spot")
@@ -287,7 +287,7 @@ Cross("zhouxu_k05_sing", "能唱就唱", "有人质疑博士为什么做嘻哈�
 Cross("zhouxu_t01_conditional_handsome", "条件性小帅", "唐薄：“安静的时候有一点帅，说话以后需要重新判断。”\n周序：“感谢评审。”", { NPC_ID, "tang_bo" }, "zhouxu_c06_return_loading")
 Cross("zhouxu_t02_limited_skin", "限时皮肤", "唐薄：“你在台上居然有点帅，但一下台就没了。”\n周序：“系统自动恢复默认设置。”", { NPC_ID, "tang_bo" }, "zhouxu_c11_static_reveal")
 Cross("zhouxu_t03_degree_bias", "学历误区", "唐薄提起地下说唱学历刻板印象。\n周序：“不是中专也可以做嘻哈啊。学历和唱歌没有关系。”", { NPC_ID, "tang_bo" }, "zhouxu_t02_limited_skin")
-Cross("zhouxu_t04_attraction_zero", "性缩力完成", "周序抱着猫汇报训练完成度。唐薄：“我之前为什么会觉得他有点帅？”\n玩家：“光线问题。”", { NPC_ID, "tang_bo" }, "zhouxu_t03_degree_bias")
+Cross("zhouxu_t04_attraction_zero", "性缩力完成", "周序抱着猫汇报训练完成度。唐薄：“我之前为什么会觉得他有点帅？”\n你：“光线问题。”", { NPC_ID, "tang_bo" }, "zhouxu_t03_degree_bias")
 
 Cross("zhouxu_l01_legs", "腿练得可以", "莱维：“腿练得不错。”\n周序：“谢谢。上肢项目经费不足。”\n莱维：“我只是在夸腿。”", { NPC_ID, "levi" }, "zhouxu_c05_change_one")
 Cross("zhouxu_l02_form_review", "动作修正", "莱维提醒周序右脚靠前。周序调整后问：“现在呢？”\n莱维：“可以。”\n周序：“谢谢外部审查。”", { NPC_ID, "levi" }, "zhouxu_l01_legs")

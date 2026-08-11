@@ -43,7 +43,7 @@ Add(Event("qiaomian_intro_brain_flash", "《脑内首攀》", [[乔眠躺在保�
 
 乔眠：“第三个点换手，第六个点要动态。”
 
-玩家：“你不上去？”
+你：“你不上去？”
 
 乔眠：“已经在脑子里完攀了。”]], QIAO, CLIMB, {
     Choice("qiao_intro_follow", "按她说的路线爬", "路线真的成立。乔眠仍然没有起来。", QIAO, 5, {
@@ -65,7 +65,7 @@ Add(Event("qiaomian_skin_state", "《皮肤状态》", [[乔眠捏了捏自己�
 
 乔眠：“今天皮太嫩，不适合爬。”
 
-玩家：“你昨天说皮太干。”
+你：“你昨天说皮太干。”
 
 乔眠：“说明我的判断一直很稳定。”]], QIAO, CLIMB, {
     Choice("qiao_skin_accept", "接受她的医学判断", "乔眠继续保持稳定。", QIAO, 2),
@@ -76,7 +76,7 @@ Add(Event("qiaomian_only_not_start", "《只要不上》", [[玩家问乔眠为�
 
 乔眠：“只要不上去，就不会在最后一个点掉下来。”
 
-玩家：“也不会爬完。”
+你：“也不会爬完。”
 
 乔眠：“所以结果还算开放。”]], QIAO, CLIMB, {
     Choice("qiao_open_end", "尊重开放式结局", "结果继续开放。", QIAO, 2),
@@ -96,7 +96,7 @@ Add(Event("qiaomian_start_before_think", "《先上再想》", [[你还没来得
 
 乔眠：“这条不算。”
 
-玩家：“你下来了才开始找借口。”
+你：“你下来了才开始找借口。”
 
 她安静地笑了一下。]], QIAO, CLIMB, {
     Choice("qiao_praise", "立刻夸她", "她把镁粉袋盖在脸上。", QIAO, 5),
@@ -121,7 +121,7 @@ Add(Event("qiaomian_friend_final", "《还剩一把》", [[乔眠躺了十分钟
 
 乔眠：“再爬一把就回去。”
 
-玩家：“你终于会主动开始了。”
+你：“你终于会主动开始了。”
 
 乔眠：“不是主动。是你还没走。”]], QIAO, CLIMB, {
     Choice("qiao_friend_one_more", "陪她再爬一把", "强化版路线预读已经解锁。", QIAO, 6, {
@@ -133,7 +133,7 @@ Add(Event("qiaomian_lover_final", "《不要躺着告白》", [[乔眠躺在垫�
 
 乔眠：“这件事我本来准备再想一段时间。”
 
-玩家：“先答应，再慢慢想。”
+你：“先答应，再慢慢想。”
 
 乔眠：“可以。但你先躺下来。”]], QIAO, CLIMB, {
     Choice("qiao_lover_lie_down", "躺到她身边", "你们没有立刻起来，但关系已经开始。", QIAO, 6),
@@ -159,7 +159,7 @@ Add(Event("daiquan_string_feedback", "《线床反馈》", [[戴全按了按你�
 
 戴全：“你这个磅数太随缘了。”
 
-玩家：“能打就行。”
+你：“能打就行。”
 
 戴全：“网球不能只有能打就行。”]], DAI, TENNIS, {
     Choice("dai_tune_racket", "让他帮忙调拍", "网球场前台开放了器材租赁。", DAI, 6, {
@@ -176,7 +176,7 @@ Add(Event("daiquan_new_shoes", "《新鞋适应期》", [[戴全今天状态很�
 
 戴全：“新鞋还没适应场地。”
 
-玩家：“上周不是刚买了一双？”
+你：“上周不是刚买了一双？”
 
 戴全：“那双已经不适合我现在的打法。”]], DAI, TENNIS, {
     Choice("dai_fourth_shoes", "推荐第四双鞋", "戴全认真记下型号。", DAI, 3),
@@ -196,7 +196,7 @@ Add(Event("daiquan_first_racket", "《第一支拍》", [[戴全小时候一直�
 
 戴全：“当时我一直觉得，等我有自己的拍就会打得很好。”
 
-玩家：“后来呢？”
+你：“后来呢？”
 
 戴全：“后来我有了很多支。”]], DAI, TENNIS, {
     Choice("dai_already_good", "这已经很不错了", "戴全看着自己的球包。", DAI, 4),
@@ -219,7 +219,7 @@ Add(Event("daiquan_relationship_route", "《球包只留一个位置》", [[戴�
     conditions = { minTrust = 25, requiredEvents = { "daiquan_first_racket" } } }))
 Add(Event("daiquan_friend_final", "《只带一支》", [[戴全今天只背了一个很小的球包。
 
-玩家：“其他装备呢？”
+你：“其他装备呢？”
 
 戴全：“今天打球。不做产品测试。”]], DAI, TENNIS, {
     Choice("dai_friend_play", "开始打球", "高级器材免费试用已经解锁。", DAI, 6, {
@@ -231,7 +231,7 @@ Add(Event("daiquan_lover_final", "《双打配置》", [[戴全递给你一只�
 
 戴全：“不是情侣款。”
 
-玩家：“那是什么？”
+你：“那是什么？”
 
 戴全：“避免双打时认错队友。”]], DAI, TENNIS, {
     Choice("dai_lover_wristband", "接受双打配置", "他今天穿了另一只同款护腕。", DAI, 6),
@@ -263,7 +263,7 @@ Add(Event("zhenziran_intro_close_computer", "《关闭码表》", [[甄自然按
     } }))
 Add(Event("zhenziran_casual_ride", "《随便骑》", [[甄自然邀请你轻松骑一圈。十分钟后，速度越来越快。
 
-玩家：“不是随便骑吗？”
+你：“不是随便骑吗？”
 
 甄自然：“这是身体自然选择的速度。”]], ZHEN, CYCLE, {
     Choice("zhen_follow", "继续跟", "你的身体没有参与选择。", ZHEN, 4),
@@ -283,7 +283,7 @@ Add(Event("zhenziran_screenshot_evidence", "《截图证据》", [[甄自然的�
 
 甄自然：“这是研究城市道路结构。”
 
-玩家：“为什么每张都有你的名次？”
+你：“为什么每张都有你的名次？”
 
 甄自然：“方便定位。”]], ZHEN, CYCLE, {
     Choice("zhen_academic", "接受学术解释", "研究材料得到保留。", ZHEN, 4),
@@ -315,7 +315,7 @@ Add(Event("zhenziran_friend_final", "《没有记录》", [[你们骑了一条�
 
 甄自然：“今天什么都没留下。”
 
-玩家：“留下了这条路。”]], ZHEN, CYCLE, {
+你：“留下了这条路。”]], ZHEN, CYCLE, {
     Choice("zhen_friend_keep_route", "继续沿陌生路线骑", "风景路线与临时改道已经解锁。", ZHEN, 6, {
         { type = "ADD_NPC_FLAG", npcId = ZHEN, key = "scenic_detour_unlocked", value = true },
     }),
@@ -323,7 +323,7 @@ Add(Event("zhenziran_friend_final", "《没有记录》", [[你们骑了一条�
     conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "zhenziran_relationship_route" } } }))
 Add(Event("zhenziran_lover_final", "《不报终点》", [[甄自然没有告诉你今天骑去哪里。
 
-玩家：“到底还有多远？”
+你：“到底还有多远？”
 
 甄自然：“知道。但你还跟着，所以不重要。”]], ZHEN, CYCLE, {
     Choice("zhen_lover_follow", "继续跟着", "ta 不再报终点，但总会确认你还在身后。", ZHEN, 6),

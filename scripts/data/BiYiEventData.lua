@@ -501,7 +501,7 @@ local Events = {
         Choice("biyi_lover_not_smaller_answer", "可能是。但你不需要缩小以后再见我", "毕仪沉默很久。她没有继续换衣服。", 3, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "not_after_shrinking", value = true },
         } }),
-        Choice("biyi_lover_looks_good", "你今天很好看", "毕仪：“不要转移问题。”玩家：“没有转移。”", 2, {
+        Choice("biyi_lover_looks_good", "你今天很好看", "毕仪：“不要转移问题。”你：“没有转移。”", 2, {
             stateDelta = { "stress", -5 }, extra = {
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "not_after_shrinking", value = true },
             },

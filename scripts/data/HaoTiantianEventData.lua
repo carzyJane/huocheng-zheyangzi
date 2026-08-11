@@ -451,7 +451,7 @@ local Events = {
 
     Event("hao_best_friend_route", "《仙女内部群》", [[浩天天：“仙女，你现在是内部人员了。”
 
-玩家：“什么内部？”
+你：“什么内部？”
 
 浩天天：“可以听我自言自语，还要继续给我拍照的内部。”]], {
         Choice("hao_group_confirm", "批准，我申请当群管理员。", "浩天天：“天啊仙女，你的权限好大。”", 10, {
@@ -468,7 +468,7 @@ local Events = {
         }),
         Choice("hao_group_pin", "我不想进群，我想单独置顶。", [[浩天天：“天啊仙女。”
 浩天天：“你这是在跟我告白吗？”
-玩家：“你可以理解快一点。”
+你：“你可以理解快一点。”
 浩天天：“我现在脑子里的四肢也很多。”]], 10, {
             affinity = { "romance", 3 }, relationshipRoute = "lover",
             disallowPartnerReplacement = true,
@@ -540,7 +540,7 @@ local Events = {
     Event("hao_last_epic_leg_day", "《最后一次史诗级练腿》", [[出发前，浩天天完成最后一次训练。
 仍然只有三组腿举和两组腿屈伸。
 结束后，浩天天：“史诗完结。”
-玩家：“以后不练了？”
+你：“以后不练了？”
 浩天天：“国外也有腿。应该还能续集。”]], {
         Choice("hao_last_sequel", "等待海外续集", "史诗暂时进入跨国制作阶段。", 8),
     }, { locationIds = { "gym" }, conditions = { minMonthsSinceIntroduction = 23,
@@ -663,11 +663,11 @@ local Events = {
 
     Event("hao_lover_epic_photo", "《史诗级拍照》", [[浩天天：“男朋友拍照是不是不用收费？”
 
-玩家：“你以前也没付过。”
+你：“你以前也没付过。”
 
 浩天天：“那我把本人抵在这里。”
 
-玩家：“暂时不收。”]], {
+你：“暂时不收。”]], {
         Choice("hao_lover_photo_accept", "暂时不收", "浩天天认为本人继续具有抵押价值。", 3),
     }, { type = "DEEP", locationIds = { "gym" }, priority = 129,
         conditions = { requiredRelationshipResult = "LOVER",
@@ -675,11 +675,11 @@ local Events = {
 
     Event("hao_lover_afraid_abroad", "《其实有一点害怕》", [[浩天天：“我其实有一点害怕。”
 
-玩家：“怕出国？”
+你：“怕出国？”
 
 浩天天：“怕出去以后，我们就变成以前认识的人。”
 
-玩家：“你每天发视频就不会。”
+你：“你每天发视频就不会。”
 
 浩天天：“那你不要嫌我烦。”]], {
         Choice("hao_lover_afraid_promise", "消息可以晚回，但不会不看", "海外男朋友产量获得继续上传许可。", 5),
@@ -689,7 +689,7 @@ local Events = {
 
     Event("hao_lover_last_leg_day", "《最后一次史诗级练腿》", [[浩天天：“这是出国前最后一次史诗级练腿。”
 
-玩家：“只是最后一次练腿？”
+你：“只是最后一次练腿？”
 
 浩天天：“都不许说最后一次。”]], {
         Choice("hao_lover_last_continue", "那就等下一次", "这次训练照常完成。最后一次被改名为出国前的一次。", 8),
@@ -699,11 +699,11 @@ local Events = {
 
     Event("hao_lover_departure", "《本月没有浩天天》", [[浩天天：“天啊仙女，我真的要走了。”
 
-玩家：“到了给我发消息。”
+你：“到了给我发消息。”
 
 浩天天：“我会从机场开始发。”
 
-玩家：“不用发那么多。”
+你：“不用发那么多。”
 
 浩天天：“异地男朋友不能突然降低产量。”]], {
         Choice("hao_lover_depart_message", "到了给我发消息", "浩天天从机场开始恢复海外男朋友产量。人物状态：国外留学。", 5, { extra = {
@@ -718,11 +718,11 @@ local Events = {
 
     Event("hao_lover_jing_tai_reveal", "《国外仙女视频》", [[浩天天：“天啊仙女，海外男朋友试播。”
 
-玩家：“画面很糊。”
+你：“画面很糊。”
 
 浩天天：“感情清楚就行。”
 
-玩家：“镜头转一下。”
+你：“镜头转一下。”
 
 浩天天：“你先夸我今天好看。”]], {
         Choice("hao_lover_reveal_static", "今天好看。镜头转一下", "浩天天接受跨国夸奖，并提起留在本地的静态。", 3, { extra = {
@@ -734,10 +734,10 @@ local Events = {
             requiredEvents = { "hao_lover_departure" }, requiredFlags = { studying_abroad = true } } }),
 
     Event("hao_lover_timezones", "《时差不是下线》", [[浩天天：“仙女，我们最近像两个不同时区的软件。”
-玩家：“你也很久没回。”
+你：“你也很久没回。”
 浩天天：“我不知道你什么时候方便。”
 
-玩家：“消息可以晚回，但不能不发。”
+你：“消息可以晚回，但不能不发。”
 浩天天：“收到，恢复海外男朋友产量。”]], {
         Choice("hao_timezones_restore", "消息可以晚回，但不能不发", "海外男朋友恢复产量。", 5),
     }, { type = "DEEP", locationIds = { "gym" }, priority = 150,
@@ -745,7 +745,7 @@ local Events = {
             minMonthsSinceLastSeen = 2, requiredEvents = { "hao_lover_jing_tai_reveal" } } }),
 
     Event("hao_lover_foreign_gym", "《国外健身房》", [[浩天天：“这里的人都很壮。”
-玩家：“你也不小。”
+你：“你也不小。”
 浩天天：“天啊，跨国夸奖。”
 
 浩天天：“你再说一次，我录下来。”]], {
@@ -754,19 +754,19 @@ local Events = {
         conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_jing_tai_reveal" } } }),
 
     Event("hao_lover_photo_direction", "《跨国摄影指导》", [[浩天天发来十二张自拍。
-玩家：“第五张最好。”
+你：“第五张最好。”
 浩天天：“为什么？”
-玩家：“看起来最像你。”
+你：“看起来最像你。”
 
 浩天天：“其他十一张是谁？”
-玩家：“完全名媛。”]], {
+你：“完全名媛。”]], {
         Choice("hao_lover_photo_fifth", "第五张最好", "其他十一张继续保留完全名媛身份。", 4),
     }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
         conditions = { minTrust = 82, requiredRelationshipResult = "LOVER",
             requiredEvents = { "hao_lover_foreign_gym" } } }),
 
     Event("hao_lover_first_snow", "《第一次下雪》", [[浩天天：“仙女，下雪了。”
-玩家：“拍给我看。”
+你：“拍给我看。”
 浩天天：“正在拍。”
 
 浩天天：“但是你不在，怎么看都像背景图。”]], {
@@ -775,17 +775,17 @@ local Events = {
         conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_foreign_gym" } } }),
 
     Event("hao_lover_cooking", "《我做饭了》", [[浩天天：“我做饭了。”
-玩家：“能吃吗？”
+你：“能吃吗？”
 浩天天：“能吃。”
 
-玩家：“那你进步了。”
+你：“那你进步了。”
 浩天天：“但不能因为这个催婚。”]], {
         Choice("hao_lover_food_progress", "先确认真的能吃", "催婚议题暂未进入本次厨房验收。", 2),
     }, { locationIds = { "gym" }, ignoreLocationAvailability = true,
         conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_first_snow" } } }),
 
     Event("hao_lover_friends", "《我好像交到朋友了》", [[浩天天：“我好像交到朋友了。”
-玩家：“那我失宠了？”
+你：“那我失宠了？”
 浩天天：“他们是国外朋友。”
 
 浩天天：“你是仙女总部。”]], {
@@ -794,7 +794,7 @@ local Events = {
         conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_cooking" } } }),
 
     Event("hao_lover_leg_day", "《国外史诗级练腿》", [[浩天天：“今天练腿了。”
-玩家：“史诗级吗？”
+你：“史诗级吗？”
 浩天天：“重量是。”
 
 浩天天：“但是没有免费摄影师，史诗感少了一半。”]], {
@@ -803,10 +803,10 @@ local Events = {
         conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "hao_lover_friends" } } }),
 
     Event("hao_lover_miss_home", "《有一点想家》", [[浩天天：“我有一点想家。”
-玩家：“只想家？”
+你：“只想家？”
 浩天天：“你不要逼一个名媛说两次。”
 
-玩家：“我也想你。”
+你：“我也想你。”
 浩天天：“天啊仙女，你早说。”]], {
         Choice("hao_lover_miss_you", "我也想你", "不用再逼名媛说第二次。", 5, { stateDelta = { "stress", -3 } }),
     }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
@@ -814,10 +814,10 @@ local Events = {
             requiredEvents = { "hao_lover_leg_day" } } }),
 
     Event("hao_lover_not_disappeared", "《没有突然消失》", [[浩天天：“我以前以为出国以后，很多关系会自然消失。”
-玩家：“我们没有。”
+你：“我们没有。”
 浩天天：“因为我每天都在发视频？”
 
-玩家：“因为我每天都在看。”
+你：“因为我每天都在看。”
 浩天天：“天啊仙女。”]], {
         Choice("hao_lover_watch_daily", "因为我每天都在看", "这段关系没有被时差自动清理。", 6),
     }, { type = "DEEP", locationIds = { "gym" }, ignoreLocationAvailability = true,
@@ -825,7 +825,7 @@ local Events = {
             requiredEvents = { "hao_lover_miss_home" } } }),
 
     Event("hao_lover_live_first", "《你先活一阵子》", [[浩天天：“仙女，你先活一阵子。”
-玩家：“这是什么鼓励？”
+你：“这是什么鼓励？”
 浩天天：“就是不要急着把自己耗完。”
 
 浩天天：“我还没有回来。”]], {
@@ -835,10 +835,10 @@ local Events = {
             requiredEvents = { "hao_lover_miss_home" } } }),
 
     Event("hao_lover_next_photo", "《下一张不是你一个人》", [[浩天天：“我回来以后，你还给我拍照吗？”
-玩家：“拍。”
+你：“拍。”
 浩天天：“这次不能只拍我。”
 
-玩家：“那拍谁？”
+你：“那拍谁？”
 浩天天：“拍我们。”]], {
         Choice("hao_lover_next_us", "拍我们", "恋爱结局《下一张不是你一个人》已解锁。", 6, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "overseas_pinned", value = true },
@@ -893,7 +893,7 @@ local Events = {
 
     Event("hao_lover_sister_knows", "《姐姐已经知道了》", [[露斯：“你最近怎么一直看手机？”
 浩天天：“处理国际事务。”
-玩家：“他还没出国。”
+你：“他还没出国。”
 
 露斯：“那就是恋爱了。”
 浩天天：“姐姐，你不要处理得这么快。”]], {

@@ -78,14 +78,14 @@ Intro("chizhou_intro_water_feel", "第一次下水", [[你第一次来游泳馆�
 池舟坐在池边，脚尖离水只有几厘米。
 
 池舟：“先不下水。我要保持最纯的水感。”
-玩家：“水感不是从水里来的吗？”
+你：“水感不是从水里来的吗？”
 池舟：“那是第二阶段。”]], CHI, SWIM, {
     Choice("chizhou_intro_wait", "陪她继续建立水感", "水感继续保持理论纯度。", CHI, 4, { FeatureFlag(CHI, "water_adjustment_unlocked") }),
     Choice("chizhou_intro_board", "把浮板递给她", "她终于让浮板先接触了水。", CHI, 5, { FeatureFlag(CHI, "water_adjustment_unlocked") }),
 })
 Story("chizhou_cap_direction", "泳帽方向", [[池舟戴好泳帽，看起来非常满意。
 
-玩家：“是不是反了？”
+你：“是不是反了？”
 
 池舟：“阻力会告诉我答案。”
 
@@ -117,7 +117,7 @@ Intro("hezu_intro_twenty_eighth", "第一次体验课", [[你第一次参加 Cro
 教练要求所有人完成二十五次深蹲。贺组在你旁边大声计数。
 
 贺组：“二十三、二十四、二十五、二十八。”
-玩家：“二十六和二十七呢？”
+你：“二十六和二十七呢？”
 贺组：“竞技状态跳数。正式训练里很常见。”]], HE, CROSSFIT, {
     Choice("hezu_intro_recount", "从二十五重新数", "贺组拒绝回滚竞技状态。", HE, 4, { FeatureFlag(HE, "leaderboard_challenge_unlocked") }),
     Choice("hezu_intro_accept", "接受动态计数", "排行榜新增了一项弹性指标。", HE, 5, { FeatureFlag(HE, "leaderboard_challenge_unlocked") }),
@@ -140,7 +140,7 @@ Story("hezu_last_two", "最后两次", [[贺组宣布只剩最后两次。
 })
 Story("hezu_board_maintenance", "排行榜维护", [[贺组站在白板前擦掉自己的旧成绩。
 
-玩家：“不是刷新了吗？”
+你：“不是刷新了吗？”
 
 贺组：“旧版本数据不再兼容。”]], HE, CROSSFIT, "hezu_last_two", 4, {
     Choice("hezu_board_restore", "恢复旧数据", "两个版本开始互相提出申诉。", HE, 4),
@@ -153,11 +153,11 @@ Intro("changxie_intro_low_speed", "低速推进", [[你第一次来到 Hyrox 训
 
 常歇坐在器械旁喝水。
 
-玩家：“你还练吗？”
+你：“你还练吗？”
 
 常歇：“一直在练。”
 
-玩家：“现在呢？”
+你：“现在呢？”
 
 常歇：“低速推进阶段。”]], CHANG, HYROX, {
     Choice("changxie_intro_join", "加入低速推进", "训练进度进入肉眼不可见阶段。", CHANG, 5, { FeatureFlag(CHANG, "conservative_pacing_unlocked") }),
@@ -165,7 +165,7 @@ Intro("changxie_intro_low_speed", "低速推进", [[你第一次来到 Hyrox 训
 })
 Story("changxie_shoelace_cycle", "鞋带周期", [[常歇重新系了第三次鞋带。
 
-玩家：“它松了吗？”
+你：“它松了吗？”
 
 常歇：“没有。”
 
@@ -200,7 +200,7 @@ Intro("guhuan_intro_yesterday", "昨天练了什么", [[你第一次来到康复
 
 顾缓：“昨天硬拉了？”
 
-玩家：“你怎么知道？”
+你：“你怎么知道？”
 
 顾缓：“你坐下的时候先和椅子谈判了。”]], GU, REHAB, {
     Choice("guhuan_intro_truth", "承认训练记录", "她把重量安静地写低了一档。", GU, 5, { FeatureFlag(GU, "rehab_protection_unlocked") }),
@@ -208,17 +208,17 @@ Intro("guhuan_intro_yesterday", "昨天练了什么", [[你第一次来到康复
 })
 Story("guhuan_no_feeling", "没有感觉", [[顾缓让你做一个非常小的动作。
 
-玩家：“没感觉。”
+你：“没感觉。”
 
 顾缓：“很好。”
 
-玩家：“那练什么？”
+你：“那练什么？”
 
 顾缓：“练你不要乱发力。”]], GU, REHAB, "guhuan_intro_yesterday", 2, {
     Choice("guhuan_small_action", "继续做小动作", "身体终于停止抢答。", GU, 6),
     Choice("guhuan_add_weight", "申请加一点重量", "申请被当场驳回。", GU, 3),
 })
-Story("guhuan_already_better", "已经好了", [[玩家：“我感觉已经好了。”
+Story("guhuan_already_better", "已经好了", [[你：“我感觉已经好了。”
 
 顾缓：“所以你准备去测试？”
 
@@ -230,11 +230,11 @@ Story("guhuan_already_better", "已经好了", [[玩家：“我感觉已经好�
 })
 Story("guhuan_pain_scale", "疼痛等级", [[顾缓：“疼痛一到十，多少？”
 
-玩家：“三。”
+你：“三。”
 
 顾缓：“训练时呢？”
 
-玩家：“七。”
+你：“七。”
 
 顾缓把笔放下了。]], GU, REHAB, "guhuan_already_better", 4, {
     Choice("guhuan_restate", "重新诚实作答", "疼痛终于获得了正确数字。", GU, 6),
@@ -247,11 +247,11 @@ Intro("yuezhen_intro_lost_contact", "失联准备", [[你第一次来到徒步�
 
 岳真检查完头灯，又检查应急毯。
 
-玩家：“今天走多远？”
+你：“今天走多远？”
 
 岳真：“四公里。”
 
-玩家：“几点回来？”
+你：“几点回来？”
 
 岳真：“晚饭前。”]], YUE, HIKE, {
     Choice("yuezhen_intro_check", "帮他检查卫星通讯", "公交站保持清晰可见。", YUE, 5, { FeatureFlag(YUE, "trail_discovery_unlocked") }),
@@ -259,7 +259,7 @@ Intro("yuezhen_intro_lost_contact", "失联准备", [[你第一次来到徒步�
 })
 Story("yuezhen_three_day_food", "第三天口粮", [[岳真正在分装压缩饼干。
 
-玩家：“不是当天回来吗？”
+你：“不是当天回来吗？”
 
 岳真：“户外不能相信计划。”
 
@@ -455,7 +455,7 @@ AddRelationshipLine({
     relationBody = "池舟提前占好一条泳道。\n\n池舟：“我不想再教你动作了。但我希望你还来。”",
     relationChoices = { "以后一起游，谁也不负责教谁", "我想一直游在你旁边", "暂时保持现在这样" },
     friendId = "chizhou_friend_bad_form", friendTitle = "允许动作不好看",
-    friendBody = "你们安静游完一整组。\n\n池舟：“刚才动作不太标准。”\n玩家：“要重来吗？”\n池舟：“不用。我们又不是来交作业的。”",
+    friendBody = "你们安静游完一整组。\n\n池舟：“刚才动作不太标准。”\n你：“要重来吗？”\n池舟：“不用。我们又不是来交作业的。”",
     romance = {
         { id = "chizhou_romance_wait_wall", title = "在池壁等你", body = "池舟先游到终点，却扶着池壁等你。\n\n池舟：“这一段叫等人。”" },
         { id = "chizhou_romance_goggles", title = "泳镜起雾", body = "池舟的泳镜起了雾。\n\n池舟：“看不清也没关系。我知道你在哪条泳道。”" },
@@ -495,7 +495,7 @@ AddRelationshipLine({
     friendId = "changxie_friend_rest_first", friendTitle = "先坐五分钟", friendBody = "你们刚到，常歇先展开两张折叠凳。\n\n常歇：“所以现在休息的质量最高。”",
     romance = {
         { id = "changxie_romance_not_training", title = "今天不训练也见面", body = "常歇发来消息：今天状态一般。训练取消。见面不取消。" },
-        { id = "changxie_romance_finish_together", title = "不需要同时到达", body = "你坐在终点旁边等她。\n\n玩家：“今天没提交成绩。”" },
+        { id = "changxie_romance_finish_together", title = "不需要同时到达", body = "你坐在终点旁边等她。\n\n你：“今天没提交成绩。”" },
         { id = "changxie_romance_end_remaining_energy", title = "剩下的力气", body = "常歇：“原来喜欢一个人，不需要每次都把自己用完。”" },
     }, repeatId = "changxie_relationship_repeat", repeatTitle = "合法停顿", repeatBody = "今天的停顿无需证明合法。",
     repeatFriendText = "制定休息协议", repeatFriendResult = "协议比训练更完整。", repeatFriendEffects = { { type = "STATE_DELTA", target = "liveState.stress", delta = -5 } },
@@ -508,10 +508,10 @@ AddRelationshipLine({
     deepChoices = { "今天不谈身体哪里有问题", "那就谈谈你最近怎么样" }, deepResults = { "今天不是评估。", "问题第一次换成了她最近怎么样。" },
     relationId = "guhuan_relation_change_file", relationTitle = "换一份关系", relationBody = "顾缓把你的康复记录交给另一名工作人员。\n\n顾缓：“以后需要处理身体问题，找他。来找我，需要换一个理由。”",
     relationChoices = { "以后作为朋友来找你", "我想用约会作为理由", "暂时维持专业关系" },
-    friendId = "guhuan_friend_no_solution", friendTitle = "今天不用解决", friendBody = "顾缓说自己最近很累。你们只是坐了一会儿。\n\n玩家：“今天不用解决。”",
+    friendId = "guhuan_friend_no_solution", friendTitle = "今天不用解决", friendBody = "顾缓说自己最近很累。你们只是坐了一会儿。\n\n你：“今天不用解决。”",
     romance = {
         { id = "guhuan_romance_first_date", title = "不记录的见面", body = "顾缓第一次没有记录见面的时间、状态和效果。\n\n顾缓：“这不是疗程。”" },
-        { id = "guhuan_romance_read_her", title = "她也会说没事", body = "顾缓揉了一下手腕。\n\n顾缓：“三分。”\n玩家：“平时制还是勇气制？”" },
+        { id = "guhuan_romance_read_her", title = "她也会说没事", body = "顾缓揉了一下手腕。\n\n顾缓：“三分。”\n你：“平时制还是勇气制？”" },
         { id = "guhuan_romance_end_slow_enough", title = "来得及", body = "顾缓：“慢一点，本来就来得及。”\n\n这次她说的是两个人。" },
     }, repeatId = "guhuan_relationship_repeat", repeatTitle = "今天不检查", repeatBody = "今天不检查动作，也不讨论疗程。",
     repeatFriendText = "听顾缓谈自己的状态", repeatFriendResult = "今天不用解决。", repeatFriendEffects = { { type = "STATE_DELTA", target = "liveState.stress", delta = -5 } },

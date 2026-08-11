@@ -55,7 +55,7 @@ local function Initial(state, callbacks)
             state, "treatment_" .. id, actual, "pay_" .. id
         )
         local dialogue = id == "conservative"
-            and "医生：\n“也可以保守治疗。”\n玩家：\n“区别呢？”\n医生：\n“便宜。”\n玩家：\n“医学上的区别。”\n医生：\n“刚才那个也是医学区别。”\n\n"
+            and "医生：“也可以保守治疗。”\n你：“区别呢？”\n医生：“便宜。”\n你：“医学上的区别。”\n医生：“刚才那个也是医学区别。”\n\n"
             or ""
         table.insert(options, {
             id = optionId, title = def.title,
@@ -71,7 +71,7 @@ local function Initial(state, callbacks)
     table.insert(options, {
         id = "no_money", title = "我没钱", description = "不治疗，也不借款。",
         resultSummary = "不扣钱；健康上限永久 -30；获得【严重腿伤】。",
-        confirmHint = "医生：\n“你确定不治疗？”\n\n玩家：\n“余额比较确定。”",
+        confirmHint = "医生：“你确定不治疗？”\n你：“余额比较确定。”",
         confirmText = "确认不治疗", icon = PixelIcon.Paths.warning, accent = "orange",
     })
     local uninsuredReason = ({
@@ -81,13 +81,13 @@ local function Initial(state, callbacks)
     })[a.insuranceReason] or "【没有员工医保理赔】"
     local insurance = a.hadInsurance and "【员工在职医保】\n本次治疗费用减免 60%。"
         or (uninsuredReason
-            .. "\n本次治疗费用不减免。\n\n医生：\n“系统里显示你是灵活的。”\n玩家：\n“哪里灵活？”\n医生：\n“付款方式。”")
+            .. "\n本次治疗费用不减免。\n医生：“系统里显示你是灵活的。”\n你：“哪里灵活？”\n医生：“付款方式。”")
     local status = a.adMessage and ("\n\n" .. a.adMessage) or ""
     return ForcedDecisionPage.Build {
         event = {
             id = "CAR_ACCIDENT_INITIAL", category = "MAJOR_LIFE_EVENT",
             title = "那辆车没有刹住",
-            description = "司机：\n“我也没想到它真不刹。”\n医生：\n“腿伤得比较重。”\n" .. insurance .. status,
+            description = "司机：“我也没想到它真不刹。”\n医生：“腿伤得比较重。”\n" .. insurance .. status,
             image = PixelIcon.Paths.warning,
             warningText = "这是一项必须处理的重大人生事件。",
             options = options,
@@ -139,7 +139,7 @@ local function Prosthesis(state, callbacks)
     return ForcedDecisionPage.Build {
         event = { id = "CAR_ACCIDENT_PROSTHESIS", category = "MAJOR_LIFE_EVENT",
             title = "你这个还能换",
-            description = "医生：“你这个情况，现在有新方案。”\n玩家：“能治？”\n医生：“能换。”\n玩家：“？”\n医生：“义肢。”",
+            description = "医生：“你这个情况，现在有新方案。”\n你：“能治？”\n医生：“能换。”\n你：“？”\n医生：“义肢。”",
             image = PixelIcon.Paths.warning, warningText = "请选择处理方式。", options = options },
         onConfirm = function(id)
             if id == "buy_basic" then callbacks.onCarAccidentInstallProsthesis("basic", false)
@@ -153,9 +153,9 @@ local function Prosthesis(state, callbacks)
 end
 
 local FOLLOWUPS = {
-    metal_plate = { title = "拆钢板", text = "医生：\n“恢复得不错。”\n\n玩家：\n“那我可以走了？”\n\n医生：\n“可以。”\n\n……\n\n医生：\n“钢板以后也可以拆。”\n\n玩家：\n“多少钱？”\n\n医生：\n“你突然走得很快。”", action = "知道了" },
-    weather_forecast = { title = "天气预报", text = "玩家：\n“腿有点疼。”\n\n手机：\n“明日有雨。”\n\n玩家：\n“……”", action = "收下人体气象台" },
-    firmware = { title = "您的腿需要更新", text = "手机通知：\n“您的义肢存在重要固件更新。”\n\n玩家：\n“腿为什么有固件？”\n\n客服：\n“为了改善您的行走体验。”\n\n更新中……\n99%\n\n玩家：\n“……”\n\n客服：\n“请勿在更新过程中移动。”\n\n第二天：\n“更新完成，修复了一些已知问题。”\n\n玩家：\n“什么问题？”\n\n客服：\n“已知问题。”", action = "立即更新" },
+    metal_plate = { title = "拆钢板", text = "医生：“恢复得不错。”\n你：“那我可以走了？”\n医生：“可以。”\n……\n医生：“钢板以后也可以拆。”\n你：“多少钱？”\n医生：“你突然走得很快。”", action = "知道了" },
+    weather_forecast = { title = "天气预报", text = "你：“腿有点疼。”\n手机：“明日有雨。”\n你：“……”", action = "收下人体气象台" },
+    firmware = { title = "您的腿需要更新", text = "手机通知：“您的义肢存在重要固件更新。”\n你：“腿为什么有固件？”\n客服：“为了改善您的行走体验。”\n更新中……\n99%\n你：“……”\n客服：“请勿在更新过程中移动。”\n第二天：“更新完成，修复了一些已知问题。”\n你：“什么问题？”\n客服：“已知问题。”", action = "立即更新" },
     insurance_followup = { title = "理赔回访", text = "客服：\n“请问此次事故是否影响了您的正常生活？”", choices = { "影响很大", "有一点", "完全没有" } },
 }
 
@@ -177,7 +177,7 @@ end
 local function NaturalWalk(state, callbacks)
     return ForcedDecisionPage.Build { event = { id = "CAR_ACCIDENT_NATURAL_WALK_PRO",
         category = "MAJOR_LIFE_EVENT", title = "自然步态 Pro",
-        description = "手机通知：\n“您的「自然步态 Pro」将在3天后到期。”\n\n玩家：\n“走路还有会员？”\n\n客服：\n“基础行走永久免费。”\n\n玩家：\n“那 Pro 是什么？”\n\n客服：\n“走得自然。”",
+        description = "手机通知：“您的「自然步态 Pro」将在3天后到期。”\n你：“走路还有会员？”\n客服：“基础行走永久免费。”\n你：“那 Pro 是什么？”\n客服：“走得自然。”",
         image = PixelIcon.Paths.warning, warningText = "不续费不会损失任何行动能力。",
         options = {
             { id = "renew", title = "续费　¥199 / 年", description = "获得纪念状态【自然步态 Pro】。", resultSummary = "走路和昨天基本一样。", confirmText = "续费", icon = PixelIcon.Paths.liveStatus, disabled = EconomySystem.Balance(state) < 199 },

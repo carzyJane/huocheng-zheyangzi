@@ -91,7 +91,7 @@ local Events = {
 
 周开单：“你是想减脂还是塑形？”
 
-玩家：“只是想随便练练。”
+你：“只是想随便练练。”
 周开单：“健身最怕随便练。”
 他让你站直、收腹、转身，随后围着你走了一圈。
 
@@ -112,7 +112,7 @@ local Events = {
 周开单：“十二节是完整方案。”
 周开单：“第一节免费，后面十一节负责证明第一节没有白上。”
 
-玩家：“这也叫十二节体验券？”
+你：“这也叫十二节体验券？”
 周开单：“你可以完整体验一次购买决定。”]], {
         Choice("zhou_coupon_take_first_class", "上完免费的第一节", "周开单：“我不是一定要你买。我只是觉得你真的很有潜力。”", 4, {
             affinity = { "romance", 1 },
@@ -130,7 +130,7 @@ local Events = {
 
 周开单：“那是以前比赛状态。”
 
-玩家：“你参加过什么比赛？”
+你：“你参加过什么比赛？”
 
 周开单：“没上台。但是状态已经到了。”
 
@@ -159,7 +159,7 @@ local Events = {
     }, { storyStage = 2, conditions = { minMonthsSinceIntroduction = 2,
         requiredEvents = { "zhou_old_abs" } } }),
 
-    Event("zhou_class_is_training", "《带课就是训练》", [[玩家：“你今天练什么？”
+    Event("zhou_class_is_training", "《带课就是训练》", [[你：“你今天练什么？”
 
 周开单：“已经练过了。上午两节臀腿，中午陪会员走坡度，下午拉伸，晚上三节体验课。”
 
@@ -190,7 +190,7 @@ local Events = {
             cost = 25, affinity = { "romance", 2 },
         }),
         Choice("zhou_angle_case", "免费成为宣传案例", "周开单：“我会替你选最好看的。你放心。”", 6, { affinity = { "romance", 1 } }),
-        Choice("zhou_angle_refuse", "不拍", "玩家：“今天不拍。”周开单把手机还给你，没有继续调整角度。", 7, { affinity = { "friend", 1 } }),
+        Choice("zhou_angle_refuse", "不拍", "你：“今天不拍。”周开单把手机还给你，没有继续调整角度。", 7, { affinity = { "friend", 1 } }),
     }, { storyStage = 4, conditions = { minMonthsSinceIntroduction = 4,
         requiredEvents = { "zhou_class_is_training" } } }),
 
@@ -210,7 +210,7 @@ local Events = {
         Choice("zhou_persist_coaching", "购买减脂陪跑", "周开单：“这不是催你。我会每天确认你有没有照顾好自己。”", 14, {
             cost = 50, affinity = { "romance", 2 }, stateDelta = { "energy", -2 },
         }),
-        Choice("zhou_persist_self", "自己调整饮食", "玩家：“我先把睡眠补回来。”周开单：“也行。”他第一次没有把暂停解释成放弃。", 9, {
+        Choice("zhou_persist_self", "自己调整饮食", "你：“我先把睡眠补回来。”周开单：“也行。”他第一次没有把暂停解释成放弃。", 9, {
             stateDelta = { "energy", 3 }, affinity = { "friend", 1 },
         }),
     }, { storyStage = 5, conditions = { minMonthsSinceIntroduction = 5,
@@ -239,7 +239,7 @@ local Events = {
     Event("zhou_stopped_training", "《教练，你怎么不练了》", [[快闭店时，周开单一个人坐在器械区。
 今天没有客户，也没有人需要拍照。
 
-玩家：“你为什么不趁现在训练？”
+你：“你为什么不趁现在训练？”
 
 周开单：“有点累。上次认真练……上个月吧。”
 
@@ -253,14 +253,14 @@ local Events = {
         Choice("zhou_stopped_annual", "购买年度课程", "周开单：“以后你的训练我都记得。不是只为了课时。”", 22, {
             cost = 120, hasAnnualPackage = true, affinity = { "romance", 4 },
         }),
-        Choice("zhou_stopped_rest", "暂时不续，今天先休息", "玩家：“今天累就别证明什么。”周开单第一次把没练记成休息。", 9, { affinity = { "friend", 1 } }),
+        Choice("zhou_stopped_rest", "暂时不续，今天先休息", "你：“今天累就别证明什么。”周开单第一次把没练记成休息。", 9, { affinity = { "friend", 1 } }),
     }, { storyStage = 7, priority = 94, conditions = { minTrust = 35,
         minMonthsSinceIntroduction = 7, requiredEvents = { "zhou_success_case" } } }),
 
     Event("zhou_old_weight", "《旧重量》", [[你在储物柜底部发现一条写着周开单名字的旧腰带。
 
 周开单说自己以前深蹲过一百六十公斤。
-玩家：“现在还能蹲多少？”
+你：“现在还能蹲多少？”
 
 热身到八十时，他已经开始喘。一百公斤下去以后，他在底部停了很久，最后把杠铃放回保护杆。
 
@@ -280,11 +280,11 @@ local Events = {
 
 周开单：“我一开始确实只是想让你续课。”
 
-玩家：“然后呢？”
+你：“然后呢？”
 
 周开单：“但现在不一样。”
 
-玩家：“哪里不一样？”
+你：“哪里不一样？”
 
 周开单：“我想和你在一起。”
 
@@ -302,7 +302,7 @@ local Events = {
                 { type = "SET_NPC_STATE", npcId = NPC_ID, value = "刚刚成为恋人。下一张合同正在等待被看见。" },
             },
         }),
-        Choice("zhou_route_friend", "拒绝，但愿意继续做朋友", "玩家：“不谈恋爱。但可以继续认识你。”周开单：“这个不算业绩，是吧？”", 12, {
+        Choice("zhou_route_friend", "拒绝，但愿意继续做朋友", "你：“不谈恋爱。但可以继续认识你。”周开单：“这个不算业绩，是吧？”", 12, {
             affinity = { "friend", 3 }, relationshipRoute = "friend",
             consequenceHint = "将进入挚友关系确认事件",
             resultExtra = { "【挚友确认事件已加入】" },
@@ -312,7 +312,7 @@ local Events = {
                     value = "告白被拒绝以后，他仍在判断一段不成交的关系该怎么继续。" },
             },
         }),
-        Choice("zhou_route_question", "质问他是不是又在销售", "玩家：“这是不是另一种成交话术？”周开单没有立刻回答。", 2, {
+        Choice("zhou_route_question", "质问他是不是又在销售", "你：“这是不是另一种成交话术？”周开单没有立刻回答。", 2, {
             deferEventCompletion = true,
             extra = { { type = "SET_NPC_TRUST", npcId = NPC_ID, value = 57 } },
         }),
@@ -366,7 +366,7 @@ local Events = {
 
 没有新客，就没有体验课；没有体验课，就没有业绩。没有业绩，所有人会突然发现，他只是一个普通人。
 
-玩家：“普通人也可以被喜欢。”
+你：“普通人也可以被喜欢。”
 
 周开单：“那得先认识很久吧。成年人哪有那么多时间认识一个没价值的人。”
 
@@ -453,7 +453,7 @@ local Events = {
 
 周开单：“这个标签我一直没删。”
 
-玩家：“因为我没钱？”
+你：“因为我没钱？”
 
 周开单：“因为你不是客户。”
 
@@ -823,21 +823,21 @@ local Events = {
 
 其他教练：“这笔单他跟了很久。”
 
-玩家：“你是不是为了业绩骗我？”
+你：“你是不是为了业绩骗我？”
 
 周开单：“一开始是。”
 
-玩家：“那后来呢？”
+你：“那后来呢？”
 
 周开单：“我不知道。”
 
 最开始的接近是为了开单。告白也参与了成交。哪一部分后来变成真的，已经无法确认。]], {
-        Choice("zhou_last_sale_expel", "让他滚", "玩家：“滚。”周开单没有替自己解释。", 0, {
+        Choice("zhou_last_sale_expel", "让他滚", "你：“滚。”周开单没有替自己解释。", 0, {
             stateDelta = { "stress", 8 },
             resultExtra = { "关系：已解除", "状态：永久离场" },
             extra = { { type = "ZHOU_CLOSE_ROMANCE", mode = "expel" } },
         }),
-        Choice("zhou_last_sale_refund", "要求退款", "玩家：“把最近那笔大额课程退给我。”周开单：“好。”", 0, {
+        Choice("zhou_last_sale_refund", "要求退款", "你：“把最近那笔大额课程退给我。”周开单：“好。”", 0, {
             stateDelta = { "stress", 4 },
             resultExtra = { "关系：已解除", "状态：永久离场" },
             extra = { { type = "ZHOU_CLOSE_ROMANCE", mode = "refund" } },
@@ -863,7 +863,7 @@ local Events = {
 无论谁来到这里，答案似乎都是减脂。
 
 因为减脂最容易被看见，也最容易被拍成两张照片。]], {
-        Choice("zhou_cuts_question", "有没有人不需要减脂？", "玩家：“有没有人不需要减脂？”周开单第一次没有马上生成销售方案。", 10),
+        Choice("zhou_cuts_question", "有没有人不需要减脂？", "你：“有没有人不需要减脂？”周开单第一次没有马上生成销售方案。", 10),
         Choice("zhou_cuts_leave", "把传单放回桌上", "减脂塑形仍在营业，但这个答案开始显得不够万能。", 8),
     }, { storyStage = 16, priority = 98, conditions = {
         requiredRelationshipResult = "BEST_FRIEND",
@@ -882,7 +882,7 @@ local Events = {
 他也相信，只要身体不够好，就必须继续修改。
 
 他把这种信念卖给所有人，包括自己。]], {
-        Choice("zhou_body_breathe", "让他先正常呼吸", "玩家：“先正常呼吸。”周开单慢慢松开腹部。镜子没有因此报警。", 12, { affinity = { "friend", 1 } }),
+        Choice("zhou_body_breathe", "让他先正常呼吸", "你：“先正常呼吸。”周开单慢慢松开腹部。镜子没有因此报警。", 12, { affinity = { "friend", 1 } }),
         Choice("zhou_body_uniform", "制服不合适就换一件", "这个解决方案简单得不符合他的职业习惯。", 9),
     }, { type = "DEEP", storyStage = 17, priority = 105,
         conditions = { minTrust = 65, requiredEvents = { "zhou_everyone_cuts" } } }),
