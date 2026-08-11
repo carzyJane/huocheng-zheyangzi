@@ -14,45 +14,79 @@ end
 function GymPartTimeEntry.Build(status, onOpen)
     status = status or { used = 0, remaining = 2, maximum = 2, canStart = true }
     local available = status.canStart == true
+    local used = math.max(0, math.floor(tonumber(status.used) or 0))
+    local maximum = math.max(1, math.floor(tonumber(status.maximum) or 2))
     return UI.Panel {
         width = "100%",
-        padding = 12,
-        gap = 7,
-        backgroundColor = Theme.surface,
+        paddingHorizontal = 14,
+        paddingVertical = 13,
+        gap = 8,
+        backgroundColor = Theme.header,
         borderWidth = 1,
-        borderColor = available and Theme.accentDark or Theme.line,
-        borderLeftWidth = 3,
-        borderLeftColor = available and Theme.accent or Theme.disabled,
+        borderColor = Theme.lineStrong,
+        borderTopWidth = 3,
+        borderTopColor = available and Theme.accent or Theme.disabled,
+        borderRadius = 2,
         children = {
             UI.Panel {
                 width = "100%", flexDirection = "row", alignItems = "center",
+                gap = 8,
                 children = {
-                    Label("活钱来源", {
-                        flexGrow = 1, fontSize = 9, fontColor = Theme.accentDark,
+                    Label("健身房兼职", {
+                        flexGrow = 1, minWidth = 0, fontSize = 18,
+                        fontWeight = "bold", fontColor = Theme.textOnDark,
                     }),
-                    Label(string.format("本月可兼职：%d / %d",
-                        status.remaining or 0, status.maximum or 2), {
-                        fontSize = 9,
-                        fontColor = available and Theme.accentDark or Theme.disabled,
+                    UI.Panel {
+                        flexShrink = 0,
+                        paddingHorizontal = 8,
+                        paddingVertical = 4,
+                        borderWidth = 1,
+                        borderColor = available and Theme.accent or Theme.disabled,
+                        borderRadius = 2,
+                        children = {
+                            Label(string.format("本月 %d / %d", used, maximum), {
+                                fontSize = 9,
+                                fontColor = available and Theme.accent or Theme.disabled,
+                                whiteSpace = "nowrap",
+                            }),
+                        },
+                    },
+                },
+            },
+            Label("打一班临时工，赚点活钱。", {
+                fontSize = 11, fontColor = Theme.textOnDark,
+            }),
+            Label("前台 · 整理器械 · 巡场", {
+                fontSize = 10, fontColor = Theme.textOnDark, opacity = 0.78,
+            }),
+            UI.Panel {
+                width = "100%",
+                paddingTop = 3,
+                flexDirection = "row",
+                alignItems = "center",
+                gap = 8,
+                children = {
+                    Label("预计获得 15～30 活钱", {
+                        flexGrow = 1, minWidth = 0,
+                        fontSize = 10, fontColor = Theme.accent,
+                    }),
+                    Label("偶尔会碰见熟人", {
+                        flexShrink = 0, fontSize = 8,
+                        fontColor = Theme.textOnDark, opacity = 0.72,
                     }),
                 },
             },
-            Label("健身房兼职", { fontSize = 15, fontWeight = "bold" }),
-            Label("前台 · 巡场 · 整理器械", {
-                fontSize = 10, fontColor = Theme.muted,
-            }),
-            Label("预计获得：15～30 活钱", {
-                fontSize = 9, fontColor = Theme.muted,
-            }),
             UI.Button {
                 text = available and "进入兼职  →" or "本月临时班已接满",
                 width = "100%", height = 34,
                 fontSize = 10,
                 disabled = not available,
-                backgroundColor = available and Theme.header or Theme.surfaceMuted,
-                textColor = available and Theme.textOnDark or Theme.disabled,
+                backgroundColor = available and Theme.accent or Theme.surfaceMuted,
+                hoverBackgroundColor = available and Theme.accentDark or Theme.surfaceMuted,
+                pressedBackgroundColor = available and Theme.accentDark or Theme.surfaceMuted,
+                textColor = available and Theme.header or Theme.disabled,
                 borderWidth = 1,
-                borderColor = available and Theme.accent or Theme.line,
+                borderColor = available and Theme.accentDark or Theme.line,
                 borderRadius = 0,
                 onClick = available and onOpen or nil,
             },

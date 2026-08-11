@@ -87,73 +87,52 @@ local function StatusTag(text, processed)
     }
 end
 
-function MonthlyHealthComponents.HeaderDescription(actionLimit)
-    if (actionLimit or 1) >= 2 then
-        return "因为失业的原因你很闲，所以可以去的地方又多了。"
-    end
-    return "生活会在所有地方继续。你只能主动处理其中一件。"
-end
-
-function MonthlyHealthComponents.MonthlyHealthHeader(remainingActions, actionLimit)
-    local remainingLabel = Label(string.format("可处理 %02d 次", remainingActions), {
-        fontSize = 10,
-        fontColor = Theme.accent,
+function MonthlyHealthComponents.MonthlySceneHeader(actionsUsed, actionLimit)
+    local usedLabel = Label(string.format(
+        "已处理 %d / %d", actionsUsed or 0, actionLimit or 1
+    ), {
+        fontSize = 9,
+        fontColor = Theme.accentDark,
+        whiteSpace = "nowrap",
     })
-    local root = UI.Panel {
+    local description = (actionLimit or 1) >= 2
+        and "因为失业的原因你很闲，所以本月可以主动处理两个现场。"
+        or "本月可主动处理一个健康现场。"
+    return UI.Panel {
         width = "100%",
-        gap = 8,
+        gap = 4,
         children = {
             UI.Panel {
                 width = "100%",
-                minHeight = 58,
-                paddingHorizontal = 14,
-                paddingVertical = 12,
                 flexDirection = "row",
                 alignItems = "center",
-                gap = 9,
-                backgroundColor = Theme.header,
-                borderWidth = 1,
-                borderColor = Theme.lineStrong,
-                borderRadius = 2,
+                gap = 8,
                 children = {
-                    UI.Panel {
-                        width = 30,
-                        height = 30,
-                        flexShrink = 0,
-                        justifyContent = "center",
-                        alignItems = "center",
-                        backgroundColor = Theme.accentSoft,
-                        borderWidth = 1,
-                        borderColor = Theme.accent,
-                        borderRadius = 2,
-                        children = { PixelIcon.Build(PixelIcon.Paths.healthScene, 24) },
-                    },
-                    Label("本月健康现场", {
+                    Label("本月现场", {
                         flexGrow = 1,
-                        fontSize = 19,
+                        minWidth = 0,
+                        fontSize = 17,
                         fontWeight = "bold",
-                        fontColor = Theme.textOnDark,
                     }),
                     UI.Panel {
-                        paddingHorizontal = 8,
-                        paddingVertical = 5,
+                        flexShrink = 0,
+                        paddingHorizontal = 7,
+                        paddingVertical = 3,
                         borderWidth = 1,
-                        borderColor = Theme.accent,
+                        borderColor = Theme.accentDark,
                         borderRadius = 2,
-                        children = {
-                            remainingLabel,
-                        },
+                        backgroundColor = Theme.accentSoft,
+                        children = { usedLabel },
                     },
                 },
             },
-            Label(MonthlyHealthComponents.HeaderDescription(actionLimit), {
-                fontSize = 11,
+            Label(description, {
+                fontSize = 9,
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }),
         },
-    }
-    return root, remainingLabel
+    }, usedLabel
 end
 
 function MonthlyHealthComponents.HealthSceneCard(props)

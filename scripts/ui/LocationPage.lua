@@ -68,7 +68,7 @@ function LocationPage.Build(state, callbacks)
     local eventFooter = nil
     local trainingFooter = nil
     local trainingScrollView = nil
-    local remainingActionsLabel = nil
+    local actionsUsedLabel = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
     local hospitalProsthesisOpen = false
@@ -82,9 +82,23 @@ function LocationPage.Build(state, callbacks)
         return HealthLocationEngine.RemainingActions(state, ledger)
     end
 
+    local function MonthlySceneActionsUsed()
+        local used = 0
+        for _, locationId in ipairs({ "LOAD", "ACTIVITY", "RECOVERY" }) do
+            used = used + HealthLocationEngine.LocationHandledCount(
+                ledger, locationId, false
+            )
+        end
+        return math.min(HealthLocationEngine.ActionLimit(state), used)
+    end
+
     local function RefreshRemainingActionsLabel()
-        if remainingActionsLabel then
-            remainingActionsLabel:SetText(string.format("可处理 %02d 次", RemainingActions()))
+        if actionsUsedLabel then
+            actionsUsedLabel:SetText(string.format(
+                "已处理 %d / %d",
+                MonthlySceneActionsUsed(),
+                HealthLocationEngine.ActionLimit(state)
+            ))
         end
     end
 
@@ -1008,20 +1022,20 @@ function LocationPage.Build(state, callbacks)
     local specialLocations = LocationPresentationData.ResolveTrainingLocations(state)
 
     local economyPanel, economyOverlay = EconomyPanel.Build(state, callbacks)
-    local remainingActions = RemainingActions()
     local actionLimit = HealthLocationEngine.ActionLimit(state)
-    local monthlyHealthHeader
-    monthlyHealthHeader, remainingActionsLabel =
-        MonthlyHealthComponents.MonthlyHealthHeader(remainingActions, actionLimit)
-    local sectionChildren = {
-        monthlyHealthHeader,
+    local monthlySceneHeader
+    monthlySceneHeader, actionsUsedLabel = MonthlyHealthComponents.MonthlySceneHeader(
+        MonthlySceneActionsUsed(), actionLimit
+    )
+    local monthlySceneChildren = {
+        monthlySceneHeader,
         MonthlyHealthComponents.HealthSceneSection {
             scenes = healthScenes,
             onOpenNpc = OpenNpcFromLocation,
             onUnknownNpc = OnUnknownNpc,
         },
     }
-    table.insert(sectionChildren, TrainingLocationComponents.LockedLocationSection {
+    table.insert(monthlySceneChildren, TrainingLocationComponents.LockedLocationSection {
         locations = specialLocations,
         expanded = locationPageState.specialLocationsExpanded == true,
         onExpandedChange = function(expanded)
@@ -1040,15 +1054,38 @@ function LocationPage.Build(state, callbacks)
         onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })
+    local sectionChildren = {
+        UI.Panel {
+            width = "100%",
+            gap = 4,
+            children = {
+                Label("地点", {
+                    fontSize = 22,
+                    fontWeight = "bold",
+                }),
+                Label("在这里，你可以处理事件、使用服务或消费。", {
+                    fontSize = 10,
+                    fontColor = Theme.muted,
+                    whiteSpace = "normal",
+                }),
+            },
+        },
+        GymPartTimeEntry.Build(
+            callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus() or nil,
+            callbacks.onOpenGymPartTime
+        ),
+        UI.Panel {
+            width = "100%",
+            gap = 10,
+            paddingHorizontal = 1,
+            children = monthlySceneChildren,
+        },
+    }
     table.insert(sectionChildren, PermanentServiceComponents.PermanentServiceSection {
         services = serviceEntries,
         onOpenNpc = OpenNpcFromLocation,
         onUnknownNpc = OnUnknownNpc,
     })
-    table.insert(sectionChildren, GymPartTimeEntry.Build(
-        callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus() or nil,
-        callbacks.onOpenGymPartTime
-    ))
     table.insert(sectionChildren, economyPanel)
     table.insert(sectionChildren, Label("本页面根据身份、身体状态与本月事件自动生成。", {
         fontSize = 8,
