@@ -1002,7 +1002,6 @@ local function BuildLiveStatus(state)
     local rows = {
         { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health,
             text = (live.maxHealth or 100) < 100
-                and string.format("上限 %d", live.maxHealth or 100)
                 or UnifiedState.HealthLabel(live.health), color = Theme.success },
         { key = "energy", label = "精力", icon = PixelIcon.Paths.energy, value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
         { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
@@ -1099,7 +1098,6 @@ local function BuildLiveStatus(state)
         }
         local labels = {
             health = (current.maxHealth or 100) < 100
-                and string.format("上限 %d", current.maxHealth or 100)
                 or UnifiedState.HealthLabel(current.health),
             energy = UnifiedState.EnergyLabel(current.energy),
             stress = UnifiedState.StressLabel(current.stress),

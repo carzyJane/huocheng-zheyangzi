@@ -160,7 +160,9 @@ end
 
 function Service.UnlockLoan(state, purpose)
     local a = Service.Ensure(state)
-    if not a.pendingForcedEvent then return false end
+    local hospitalProsthesis = a.prosthesisOfferSource == "hospital"
+        and Service.CanInstallAtHospital(state)
+    if not a.pendingForcedEvent and not hospitalProsthesis then return false end
     a.loanEligibility[purpose] = true
     a.adMessage = "已获得医疗应急借款资格。借款只用于本次医疗支付。"
     return true
@@ -203,7 +205,11 @@ end
 
 function Service.InstallProsthesis(state, kind, useLoan)
     local a, def = Service.Ensure(state), CarAccidentData.Prostheses[kind]
-    if a.pendingForcedEvent ~= "prosthesis_offer" or not def then return false end
+    local fromHospital = a.prosthesisOfferSource == "hospital"
+        and Service.CanInstallAtHospital(state)
+    if (a.pendingForcedEvent ~= "prosthesis_offer" and not fromHospital) or not def then
+        return false
+    end
     if useLoan then
         if not Borrow(state, "prosthesis_" .. kind, def.cost, def.title .. "医疗借款") then return false end
     elseif not EconomySystem.Spend(state, state.currentLedger, def.cost, "prosthesis_purchase") then
@@ -217,12 +223,22 @@ function Service.InstallProsthesis(state, kind, useLoan)
     SetCap(state, math.min(a.preAccidentMaxHealth or 100,
         (state.liveState.maxHealth or 100) + def.capGain))
     a.status = "prosthesis_installed"
-    Finish(state)
+    if fromHospital then
+        a.prosthesisOfferSource = nil
+        a.adMessage = nil
+    else
+        Finish(state)
+    end
     return true
 end
 
 function Service.PostponeProsthesis(state)
     local a = Service.Ensure(state)
+    if a.prosthesisOfferSource == "hospital" and Service.CanInstallAtHospital(state) then
+        a.prosthesisOfferSource = nil
+        a.adMessage = nil
+        return true
+    end
     if a.pendingForcedEvent ~= "prosthesis_offer" then return false end
     a.prosthesisOfferDismissed = true
     a.prosthesisHospitalAvailable = true
@@ -240,10 +256,7 @@ end
 function Service.OpenProsthesisAtHospital(state)
     local a = Service.Ensure(state)
     if not Service.CanInstallAtHospital(state) or a.pendingForcedEvent then return false end
-    a.pendingForcedEvent = "prosthesis_offer"
     a.prosthesisOfferSource = "hospital"
-    a.returnPhase = state.phase or "MONTH_ACTIVE"
-    Service.ApplyPendingPhase(state)
     return true
 end
 

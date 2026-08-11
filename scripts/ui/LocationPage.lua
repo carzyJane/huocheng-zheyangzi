@@ -14,10 +14,20 @@ local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
+local CarAccidentService = require("simulation.CarAccidentService")
+local CarAccidentData = require("data.CarAccidentData")
+local DebtData = require("data.DebtData")
 local TextLayout = require("ui.TextLayout")
 
 local LocationPage = {}
 local PENDING_EVENT_NOTICE = "请先完成第一次事件。"
+
+local function Money(value)
+    local s = tostring(math.max(0, math.floor(value or 0))):reverse()
+        :gsub("(%d%d%d)", "%1,"):reverse()
+    if s:sub(1, 1) == "," then s = s:sub(2) end
+    return "¥" .. s
+end
 
 local function Label(text, props)
     props = props or {}
@@ -59,6 +69,8 @@ function LocationPage.Build(state, callbacks)
     local remainingActionsLabel = nil
     local navigatingToNpc = false
     local pageNeedsRefresh = false
+    local hospitalProsthesisOpen = false
+    local prosthesisAdPlaying = false
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
@@ -253,6 +265,123 @@ function LocationPage.Build(state, callbacks)
         return false
     end
 
+    local function ShowHospitalProsthesis()
+        hospitalProsthesisOpen = true
+        eventModal:SetTitle("医院 / 安装义肢")
+        eventContent:ClearChildren()
+        eventContent:AddChild(Label("选择义肢方案", {
+            fontSize = 16,
+            fontWeight = "bold",
+        }))
+        eventContent:AddChild(Label(
+            "安装成功后消耗本月 1 次地点处理次数；查看方案、观看广告或暂时离开均不消耗次数。",
+            { fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal" }
+        ))
+
+        local accident = CarAccidentService.Ensure(state)
+        local balance = EconomySystem.Balance(state)
+        for _, kind in ipairs({ "basic", "sport" }) do
+            local def = CarAccidentData.Prostheses[kind]
+            local purpose = "prosthesis_" .. kind
+            local canPay = balance >= def.cost
+            local eligible = accident.loanEligibility[purpose] == true
+            local interest = math.floor(
+                def.cost * DebtData.CarAccidentMedicalLoan.interestRate + 0.5
+            )
+            local effectText = kind == "basic"
+                and "健康上限 +10（不超过事故前上限）；恢复正常行走和部分腿部训练，仍不能跑步。"
+                or "健康上限 +20（不超过事故前上限）；解锁跑步和绝大多数腿部训练。"
+            local fundingText
+            local actionText
+            if canPay then
+                fundingText = "当前现金 " .. Money(balance) .. "\n支付金额 " .. Money(def.cost)
+                actionText = "支付并安装  " .. Money(def.cost)
+            elseif eligible then
+                fundingText = string.format(
+                    "当前现金 %s\n借款利率 2%%　本金 %s　利息 %s　总债务 %s",
+                    Money(balance), Money(def.cost), Money(interest), Money(def.cost + interest)
+                )
+                actionText = "使用医疗借款安装"
+            else
+                fundingText = string.format(
+                    "当前现金 %s，钱不够。\n观看广告可解锁医疗应急借款资格。\n借款利率 2%%　本金 %s　利息 %s　总债务 %s",
+                    Money(balance), Money(def.cost), Money(interest), Money(def.cost + interest)
+                )
+                actionText = "观看广告解锁借贷资格"
+            end
+
+            eventContent:AddChild(UI.Panel {
+                width = "100%",
+                padding = 12,
+                gap = 7,
+                borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                backgroundColor = Theme.surface,
+                children = {
+                    Label(def.title, { fontSize = 14, fontWeight = "bold" }),
+                    Label(effectText, {
+                        fontSize = 11,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                    }),
+                    Label(fundingText, {
+                        fontSize = 9,
+                        fontColor = Theme.muted,
+                        whiteSpace = "normal",
+                        wordBreak = "break-word",
+                    }),
+                    UI.Button {
+                        width = "100%",
+                        height = 38,
+                        text = actionText .. "  →",
+                        fontSize = 10,
+                        borderRadius = 0,
+                        borderWidth = 1,
+                        borderColor = Theme.accentDark,
+                        backgroundColor = Theme.header,
+                        textColor = Theme.textOnDark,
+                        onClick = function()
+                            if canPay or eligible then
+                                local installed = callbacks.onCarAccidentInstallProsthesis(
+                                    kind, not canPay, { suppressRender = true }
+                                )
+                                if installed then
+                                    hospitalProsthesisOpen = false
+                                    pageNeedsRefresh = true
+                                    eventModal:Close()
+                                end
+                                return
+                            end
+                            prosthesisAdPlaying = true
+                            eventModal:Close()
+                            local started = callbacks.onCarAccidentWatchLoanAd(purpose, {
+                                onComplete = function()
+                                    prosthesisAdPlaying = false
+                                    ShowHospitalProsthesis()
+                                    eventModal:Open()
+                                end,
+                            })
+                            if not started then
+                                prosthesisAdPlaying = false
+                                ShowHospitalProsthesis()
+                                eventModal:Open()
+                            end
+                        end,
+                    },
+                },
+            })
+        end
+        if accident.adMessage then
+            eventContent:AddChild(Label(accident.adMessage, {
+                fontSize = 10,
+                fontColor = Theme.accentDark,
+                whiteSpace = "normal",
+            }))
+        end
+        eventModal:SetFooter(eventFooter)
+        UI.MarkLayoutDirty()
+    end
+
     local function OpenLocation(location)
         if location.handled then
             local handledCount = HealthLocationEngine.LocationHandledCount(
@@ -380,7 +509,12 @@ function LocationPage.Build(state, callbacks)
         }))
         for _, choice in ipairs(location.event.choices or {}) do
             AddChoiceButton(choice, function(choiceId)
-                return callbacks.onResolveHealthLocation(location.id, choiceId)
+                local result = callbacks.onResolveHealthLocation(location.id, choiceId)
+                if type(result) == "table" and result.openHospitalProsthesis then
+                    ShowHospitalProsthesis()
+                    return nil
+                end
+                return result
             end)
         end
         local npcLocationEvent = location.npcLocationEvent or location.npcIntroEvent
@@ -692,6 +826,16 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
+            -- 激励视频必须先让弹窗退场，但此时不能刷新整棵 UI；
+            -- 广告回调仍需要复用当前地点弹窗实例来恢复安装方案。
+            if prosthesisAdPlaying then return end
+            if hospitalProsthesisOpen and not prosthesisAdPlaying then
+                hospitalProsthesisOpen = false
+                if callbacks.onCarAccidentPostponeProsthesis then
+                    callbacks.onCarAccidentPostponeProsthesis({ suppressRender = true })
+                end
+                pageNeedsRefresh = true
+            end
             if not navigatingToNpc and pageNeedsRefresh then
                 pageNeedsRefresh = false
                 callbacks.onRefresh()

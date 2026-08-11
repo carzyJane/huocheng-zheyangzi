@@ -57,13 +57,17 @@ local function Initial(state, callbacks)
         local dialogue = id == "conservative"
             and "医生：“也可以保守治疗。”\n你：“区别呢？”\n医生：“便宜。”\n你：“医学上的区别。”\n医生：“刚才那个也是医学区别。”\n\n"
             or ""
+        local healthResult = id == "surgery"
+            and "健康 -20，健康上限永久 -5，术后恢复 2 个月。"
+            or "健康 -25，健康上限永久 -15，获得永久旧伤。"
+        local paymentHint = fundingText .. "\n" .. summary
+        if loanText then paymentHint = paymentHint .. "\n" .. loanText end
+        paymentHint = paymentHint .. "\n" .. fundingHint
         table.insert(options, {
             id = optionId, title = def.title,
-            description = dialogue .. fundingText,
-            resultSummary = summary .. (loanText and ("\n" .. loanText) or ""),
-            confirmHint = fundingHint .. "\n" .. (id == "surgery"
-                and "健康 -20，健康上限永久 -5，术后恢复 2 个月。"
-                or "健康 -25，健康上限永久 -15，获得永久旧伤。"),
+            description = dialogue ~= "" and dialogue or "接受手术治疗，之后进入术后恢复。",
+            resultSummary = healthResult,
+            confirmHint = paymentHint,
             confirmText = fundingConfirm or ("确认" .. def.title),
             icon = PixelIcon.Paths.health, accent = id == "surgery" and "orange" or "default",
         })
@@ -110,15 +114,17 @@ local function Prosthesis(state, callbacks)
         local optionId, fundingText, loanText, fundingHint, fundingConfirm = FundingMode(
             state, "prosthesis_" .. kind, def.cost, "buy_" .. kind
         )
+        local healthResult = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain)
+        local paymentHint = fundingText .. "\n购买费用 " .. Money(def.cost)
+        if loanText then paymentHint = paymentHint .. "\n" .. loanText end
+        paymentHint = paymentHint .. "\n" .. fundingHint
         table.insert(options, {
-            id = optionId, title = def.title .. "　" .. Money(def.cost),
+            id = optionId, title = def.title,
             description = (kind == "basic"
                 and "恢复部分健康上限；可以正常行走，仍不能跑步。"
-                or "恢复更多健康上限；解锁跑步和绝大多数腿部训练。")
-                .. "\n" .. fundingText,
-            resultSummary = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain)
-                .. (loanText and ("\n" .. loanText) or ""),
-            confirmHint = fundingHint .. "\n确认后安装。",
+                or "恢复更多健康上限；解锁跑步和绝大多数腿部训练。"),
+            resultSummary = healthResult,
+            confirmHint = paymentHint,
             confirmText = fundingConfirm or "确认购买", icon = PixelIcon.Paths.health,
         })
     end

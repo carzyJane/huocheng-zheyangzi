@@ -1144,8 +1144,7 @@ Render = function()
             if locationId == "HOSPITAL" and choiceId == "install_prosthesis" then
                 if not CarAccidentService.OpenProsthesisAtHospital(state_) then return nil end
                 Save()
-                Render()
-                return true
+                return { openHospitalProsthesis = true }
             end
             local result = HealthLocationEngine.Resolve(state_, locationId, choiceId)
             if result then
@@ -1728,10 +1727,13 @@ Render = function()
             if not CarAccidentService.ChooseNoMoney(state_) then return false end
             Save(); Render(); return true
         end,
-        onCarAccidentWatchLoanAd = function(purpose)
+        onCarAccidentWatchLoanAd = function(purpose, options)
             if carAccidentMedicalAdActive_ then return false end
             local accident = CarAccidentService.Ensure(state_)
-            if not accident.pendingForcedEvent or accident.loanEligibility[purpose] then return false end
+            local hospitalProsthesis = accident.prosthesisOfferSource == "hospital"
+                and CarAccidentService.CanInstallAtHospital(state_)
+            if (not accident.pendingForcedEvent and not hospitalProsthesis)
+                or accident.loanEligibility[purpose] then return false end
             carAccidentMedicalAdActive_ = true
             accident.adMessage = nil
             sdk:ShowRewardVideoAd(function(result)
@@ -1746,7 +1748,12 @@ Render = function()
                     print("[CarAccident] rewarded ad failed: "
                         .. tostring(result and result.msg or "unknown error"))
                 end
-                Save(); Render()
+                Save()
+                if options and options.onComplete then
+                    options.onComplete(result)
+                else
+                    Render()
+                end
             end)
             return true
         end,
@@ -1754,7 +1761,7 @@ Render = function()
             if not CarAccidentService.BorrowForTreatment(state_, treatmentId) then return false end
             Save(); Render(); return true
         end,
-        onCarAccidentInstallProsthesis = function(kind, useLoan)
+        onCarAccidentInstallProsthesis = function(kind, useLoan, options)
             local fromHospital = CarAccidentService.Ensure(state_).prosthesisOfferSource
                 == "hospital"
             if fromHospital and not HealthLocationEngine.IsPendingAction(
@@ -1764,16 +1771,20 @@ Render = function()
             if fromHospital then
                 HealthLocationEngine.CompletePendingAction(state_, "HOSPITAL")
             end
-            Save(); Render(); return true
+            Save()
+            if not (options and options.suppressRender) then Render() end
+            return true
         end,
-        onCarAccidentPostponeProsthesis = function()
+        onCarAccidentPostponeProsthesis = function(options)
             local fromHospital = CarAccidentService.Ensure(state_).prosthesisOfferSource
                 == "hospital"
             if not CarAccidentService.PostponeProsthesis(state_) then return false end
             if fromHospital then
                 HealthLocationEngine.CancelPendingAction(state_, "HOSPITAL")
             end
-            Save(); Render(); return true
+            Save()
+            if not (options and options.suppressRender) then Render() end
+            return true
         end,
         onCarAccidentResolveFollowup = function(choice)
             if not CarAccidentService.ResolveFollowup(state_, choice) then return false end

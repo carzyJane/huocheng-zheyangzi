@@ -5881,8 +5881,10 @@ function StateConsistency.Run()
         assert(hasProsthesisEntry
             and HealthLocationEngine.CommitLocationEntry(postponed, "HOSPITAL", false)
             and CarAccidentService.OpenProsthesisAtHospital(postponed)
+            and postponed.carAccidentState.pendingForcedEvent == nil
+            and postponed.phase ~= "CAR_ACCIDENT_PROSTHESIS_OFFER"
             and HealthLocationEngine.ActionsUsed(postponed, postponed.currentLedger) == 0,
-            "opening the hospital prosthesis flow must not consume the monthly action")
+            "hospital prosthesis must stay in its location modal without entering a forced phase")
         assert(CarAccidentService.InstallProsthesis(postponed, "basic", false)
             and HealthLocationEngine.CompletePendingAction(postponed, "HOSPITAL")
             and HealthLocationEngine.ActionsUsed(postponed, postponed.currentLedger) == 1,
