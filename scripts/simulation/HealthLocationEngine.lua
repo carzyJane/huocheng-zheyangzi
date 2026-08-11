@@ -143,6 +143,32 @@ local function RandomAnomaly(state)
     return id, state.activeAnomalies[id]
 end
 
+local function KnownAnomalyEntries(state)
+    local entries = {}
+    for id, anomaly in pairs(state.activeAnomalies or {}) do
+        if anomaly.diagnosed == true then
+            table.insert(entries, {
+                id = tostring(id),
+                label = string.format("【%s异常 Lv.%d】",
+                    anomaly.part or tostring(id), anomaly.level or 1),
+            })
+        end
+    end
+    table.sort(entries, function(a, b) return a.id < b.id end)
+    return entries
+end
+
+local function KnownAnomalyLabels(state)
+    local labels = {}
+    for _, entry in ipairs(KnownAnomalyEntries(state)) do table.insert(labels, entry.label) end
+    return labels
+end
+
+local function KnownAnomalyText(state)
+    local labels = KnownAnomalyLabels(state)
+    return #labels > 0 and table.concat(labels, "、") or nil
+end
+
 local function CityWalkLocation()
     return {
         id = "LOAD", category = "LOAD", name = "City Walk",
@@ -285,6 +311,8 @@ local function HospitalLocation(state, anomaly)
     local function Cost(base)
         return math.floor(base * hospitalCostMultiplier + 0.5)
     end
+    local knownAnomalies = KnownAnomalyText(state)
+    local hasUndiagnosedAnomaly = HasUndiagnosedAnomaly(state)
     local seriousEvent = SeriousInjuryService.HospitalEvent(state)
     if seriousEvent then
         return {
@@ -365,24 +393,39 @@ local function HospitalLocation(state, anomaly)
             },
         }
         if anomaly then
-            table.insert(dentalChoices, {
-                id = "treat_body_while_dental", text = "处理普通身体异常",
-                direction = "随机一项普通异常 -1级 / 牙齿不适继续保留 / 健康 +35",
-                result = { "医院处理了一项普通身体异常。", "牙齿没有代领这次治疗，也没有因此离开。" },
-                effects = {
-                    { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
-                    { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
-                },
-                diagnoseAnomalies = HasUndiagnosedAnomaly(state),
-                reduceRandomAnomaly = true,
-                consumeHealthSceneAction = true,
-                cost = Cost(200),
-            })
+            if hasUndiagnosedAnomaly then
+                table.insert(dentalChoices, {
+                    id = "treat_body_while_dental", text = "检查并处理身体异常",
+                    direction = "确认身体异常 / 其中一项下降1级 / 牙齿不适继续保留 / 健康 +35",
+                    result = { "医院处理了一项普通身体异常。", "牙齿没有代领这次治疗，也没有因此离开。" },
+                    effects = {
+                        { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                        { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                    },
+                    diagnoseAnomalies = true, reduceRandomAnomaly = true,
+                    consumeHealthSceneAction = true, cost = Cost(200),
+                })
+            else
+                for _, entry in ipairs(KnownAnomalyEntries(state)) do
+                    table.insert(dentalChoices, {
+                        id = "treat_body_while_dental_" .. entry.id,
+                        text = "处理" .. entry.label,
+                        direction = entry.label .. "下降1级 / 牙齿不适继续保留 / 健康 +35",
+                        result = { "医院处理了" .. entry.label .. "。", "牙齿没有代领这次治疗，也没有因此离开。" },
+                        effects = {
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                            { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                        },
+                        targetAnomalyId = entry.id, reduceAnomaly = true,
+                        consumeHealthSceneAction = true, cost = Cost(200),
+                    })
+                end
+            end
         end
         if state.activeIllness then
             table.insert(dentalChoices, {
-                id = "treat_illness_while_dental", text = "处理急性透支",
-                direction = "解除急性透支 / 牙齿不适继续保留 / 健康 +35",
+                id = "treat_illness_while_dental", text = "处理【急性透支】",
+                direction = "解除【急性透支】 / 牙齿不适继续保留 / 健康 +35",
                 result = { "急性透支得到处理。", "牙齿继续等待自己的治疗选项。" },
                 effects = {
                     { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
@@ -420,9 +463,13 @@ local function HospitalLocation(state, anomaly)
                 body = "医生看完记录，建议你先把活着处理好，再讨论今天练什么。",
                 choices = {
                     {
-                        id = "treat_acute_illness", text = "接受处理",
-                        direction = anomaly and "解除急性透支 / 随机伤病 -1级 / 健康 +35"
-                            or "解除急性透支 / 健康 +35",
+                        id = "treat_acute_illness", text = "处理【急性透支】",
+                        direction = anomaly
+                            and (hasUndiagnosedAnomaly
+                                and "解除【急性透支】 / 检查身体异常并使其中一项下降1级 / 健康 +35"
+                                or ("解除【急性透支】 / 同时可能处理：" .. knownAnomalies
+                                    .. " / 其中一项下降1级 / 健康 +35"))
+                            or "解除【急性透支】 / 健康 +35",
                         result = { "急性透支得到处理。", "医院收费很具体，活着的感觉也具体了一点。" },
                         effects = {
                             { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
@@ -450,8 +497,8 @@ local function HospitalLocation(state, anomaly)
                 body = "疼痛不会因为没有挂号就失去法律效力。医生准备把“应该没事”翻译成一些需要认真对待的词。",
                 choices = {
                     {
-                        id = "diagnose_anomalies", text = "去医院处理",
-                        direction = "确认全部异常 / 随机一项伤病 -1级 / 健康 +35",
+                        id = "diagnose_anomalies", text = "检查并处理身体异常",
+                        direction = "确认全部异常 / 其中一项下降1级 / 健康 +35",
                         result = { "检查和处理完成了。", "身体的问题从都市传说变成记录，又被往回按了一级。" },
                         effects = {
                             { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
@@ -473,6 +520,21 @@ local function HospitalLocation(state, anomaly)
         }
     end
     if anomaly then
+        local treatmentChoices = {}
+        for _, entry in ipairs(KnownAnomalyEntries(state)) do
+            table.insert(treatmentChoices, {
+                id = "treat_anomaly_" .. entry.id,
+                text = "处理" .. entry.label,
+                direction = entry.label .. "下降1级 / 健康 +35",
+                result = { "医院处理了" .. entry.label .. "。", "收费单和恢复效果都拒绝含蓄。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                    { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                },
+                targetAnomalyId = entry.id, reduceAnomaly = true,
+                consumeHealthSceneAction = true, cost = Cost(200),
+            })
+        end
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院", status = "建议本人出现",
             consumesHealthSceneAction = true,
@@ -481,20 +543,7 @@ local function HospitalLocation(state, anomaly)
             event = {
                 id = "hospital_treatment", title = "身体希望获得一个正式说法",
                 body = "疼痛不会因为已经确诊就自动失去法律效力。医生准备处理它，你则需要暂时放下英雄主义。",
-                choices = {
-                    {
-                        id = "treat_random_anomaly", text = "处理一项伤病",
-                        direction = "随机一项伤病 -1级 / 健康 +35",
-                        result = { "医院处理了一项身体异常。", "收费单和恢复效果都拒绝含蓄。" },
-                        effects = {
-                            { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
-                            { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
-                        },
-                        reduceRandomAnomaly = true,
-                        consumeHealthSceneAction = true,
-                        cost = Cost(200),
-                    },
-                },
+                choices = treatmentChoices,
             },
             auto = { text = "医院没有被使用。故障报告继续保持有效。", effects = {} },
         }
@@ -1096,7 +1145,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             hospital_cold_relief = true,
             hospital_cardiac_check = true,
         }
-        if hospitalActionIds[choiceId] then
+        local isTargetedAnomalyTreatment = type(choiceId) == "string"
+            and (choiceId:find("^treat_anomaly_") ~= nil
+                or choiceId:find("^treat_body_while_dental_") ~= nil)
+        if hospitalActionIds[choiceId] or isTargetedAnomalyTreatment then
+            local knownEntries = KnownAnomalyEntries(state)
+            if choiceId == "treat_random_anomaly" and knownEntries[1] then
+                choiceId = "treat_anomaly_" .. knownEntries[1].id
+            elseif choiceId == "treat_body_while_dental"
+                and not HasUndiagnosedAnomaly(state) and knownEntries[1] then
+                choiceId = "treat_body_while_dental_" .. knownEntries[1].id
+            end
             local desiredChoiceId = "confirm_healthy"
             local coldStage = ColdConditionService.Stage(state)
             if coldStage == "cold" or coldStage == "lingering" then
@@ -1104,14 +1163,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             elseif coldStage == "suspected_cardiac" then
                 desiredChoiceId = "hospital_cardiac_check"
             elseif DentalConditionService.IsActive(state)
-                and choiceId ~= "treat_body_while_dental"
-                and choiceId ~= "treat_illness_while_dental" then
+                and (choiceId == "treat_body_while_dental"
+                    or choiceId:find("^treat_body_while_dental_")
+                    or choiceId == "treat_illness_while_dental") then
+                desiredChoiceId = choiceId
+            elseif DentalConditionService.IsActive(state) then
                 desiredChoiceId = "treat_dental_discomfort"
             elseif state.activeIllness then
                 desiredChoiceId = "treat_acute_illness"
             elseif next(state.activeAnomalies or {}) then
                 desiredChoiceId = HasUndiagnosedAnomaly(state)
-                    and "diagnose_anomalies" or "treat_random_anomaly"
+                    and "diagnose_anomalies" or choiceId
             end
             if choiceId ~= desiredChoiceId then choiceId = desiredChoiceId end
             ledger.healthLocations = nil

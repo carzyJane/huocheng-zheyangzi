@@ -67,6 +67,7 @@ local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
 local ColdConditionService = require("simulation.ColdConditionService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
+local GymPartTimeData = require("data.GymPartTimeData")
 local ProfileArchiveModel = require("ui.ProfileArchiveModel")
 
 local StateConsistency = {}
@@ -4353,6 +4354,12 @@ function StateConsistency.Run()
     UnifiedState.ApplyAbnormalPart(hospitalState, hospitalState.currentLedger, "test_anomaly", {
         partId = "knee", label = "膝部", level = 2, duration = 2,
     })
+    hospitalState.currentLedger.healthLocations = nil
+    HealthLocationEngine.GenerateMonth(hospitalState, hospitalState.currentLedger)
+    local unknownHospitalChoice = FindHealthLocation(hospitalState, "HOSPITAL").event.choices[1]
+    assert(unknownHospitalChoice.text == "检查并处理身体异常"
+        and not unknownHospitalChoice.direction:find("膝部", 1, true),
+        "hospital must not reveal an undiagnosed body part")
     local hospitalLive = UnifiedState.Ensure(hospitalState)
     local beforeDiagnosis = {
         health = hospitalLive.health, energy = hospitalLive.energy, stress = hospitalLive.stress,
@@ -4422,11 +4429,24 @@ function StateConsistency.Run()
         trainingPreview = { minimum = 4, maximum = 7 },
     }
     HealthLocationEngine.GenerateMonth(multipleAnomalyState, multipleAnomalyState.currentLedger)
+    local multipleAnomalyHospital = FindHealthLocation(multipleAnomalyState, "HOSPITAL")
+    local namedTreatmentChoices = {}
+    for _, choice in ipairs(multipleAnomalyHospital.event.choices) do
+        namedTreatmentChoices[choice.id] = choice
+    end
+    assert(namedTreatmentChoices.treat_anomaly_knee
+        and namedTreatmentChoices.treat_anomaly_knee.text == "处理【膝部异常 Lv.2】"
+        and namedTreatmentChoices.treat_anomaly_shoulder
+        and namedTreatmentChoices.treat_anomaly_shoulder.text == "处理【肩部异常 Lv.3】",
+        "hospital must provide one explicit option for each known treatable anomaly")
     local totalLevelsBefore = multipleAnomalyState.activeAnomalies.knee.level
         + multipleAnomalyState.activeAnomalies.shoulder.level
     assert(HealthLocationEngine.Resolve(
-        multipleAnomalyState, "HOSPITAL", "treat_random_anomaly"
+        multipleAnomalyState, "HOSPITAL", "treat_anomaly_knee"
     ))
+    assert(multipleAnomalyState.activeAnomalies.knee.level == 1
+        and multipleAnomalyState.activeAnomalies.shoulder.level == 3,
+        "the selected known anomaly, rather than a random one, must be treated")
     local totalLevelsAfter = 0
     for _, activeAnomaly in pairs(multipleAnomalyState.activeAnomalies) do
         totalLevelsAfter = totalLevelsAfter + activeAnomaly.level
@@ -4478,6 +4498,9 @@ function StateConsistency.Run()
     )
     assert(FindHealthLocation(illnessHospitalState, "HOSPITAL").event.id
         == "hospital_illness_treatment")
+    assert(FindHealthLocation(illnessHospitalState, "HOSPITAL").event.choices[1].text
+        == "处理【急性透支】",
+        "hospital treatment must name the known acute illness")
     local illnessHealthBefore = illnessHospitalState.liveState.health
     assert(HealthLocationEngine.Resolve(
         illnessHospitalState, "HOSPITAL", "treat_acute_illness"
@@ -6289,8 +6312,18 @@ function StateConsistency.Run()
         local riskyChoice = { id = "test_training", highIntensity = true }
         ColdConditionService.DecorateChoice(coldState, riskyChoice, coldLedger)
         ColdConditionService.RecordAction(coldState, coldLedger, riskyChoice)
-        assert(coldLedger.coldHighestRisk == riskyChoice.coldRiskSnapshot,
-            "the actual cold roll must reuse the exact risk snapshot displayed by the UI")
+        assert(coldLedger.coldHighestRisk == riskyChoice.coldRiskSnapshot
+            and riskyChoice.coldRiskHint == nil,
+            "ordinary choices must retain one risk snapshot without exposing verbose risk copy")
+        local exhaustionEvent = { id = "energy_zero_warning", choices = {
+            { id = "energy_zero_rest", coldRest = true },
+            { id = "energy_zero_keep_training", highIntensity = true, gameOver = true },
+        } }
+        ColdConditionService.DecorateEvent(coldState, exhaustionEvent, coldLedger)
+        assert(exhaustionEvent.choices[1].coldRiskHint == nil
+            and exhaustionEvent.choices[2].coldRiskHint
+            and exhaustionEvent.choices[2].coldRiskHint:find("游戏模拟猝死概率", 1, true),
+            "only the continue-training option in an exhaustion event may show cold risk copy")
         local hospitalHealth = coldState.liveState.health
         assert(ColdConditionService.ApplyHospitalRelief(coldState, coldLedger)
             and ColdConditionService.Stage(coldState) == "cold"
@@ -6336,18 +6369,41 @@ function StateConsistency.Run()
         }
         local ledger = partTimeState.currentLedger
         local initialBalance = EconomySystem.Balance(partTimeState)
+        local initialEnergy = partTimeState.liveState.energy
         local healthActionsBefore = ledger.healthLocationActionsUsed
         local status = GymPartTimeService.Status(partTimeState)
         assert(status.used == 0 and status.remaining == 2 and status.canStart,
             "gym part-time work must begin each month with two independent shifts")
+        local interactionTypes, hasHigh, hasLow = {}, false, false
+        for _, definition in pairs(GymPartTimeData.Events) do
+            interactionTypes[definition.interactionType] = true
+            hasHigh = hasHigh or definition.priority == 3
+            hasLow = hasLow or definition.priority == 1
+        end
+        assert(interactionTypes.SELECT_ITEM and interactionTypes.MATCH
+            and interactionTypes.FIND_OBJECT and interactionTypes.TIMING
+            and hasHigh and hasLow and #GymPartTimeData.NpcEvents >= 2,
+            "the event pool must provide varied interactions, priorities, and NPC gameplay")
+
+        local legacyPartTimeState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        legacyPartTimeState.gymPartTimeState.monthKey = "1-01"
+        legacyPartTimeState.gymPartTimeState.currentShift = {
+            tasks = { { id = "front_desk", completed = false } }, settled = false,
+        }
+        local legacyStatus = GymPartTimeService.Status(legacyPartTimeState)
+        assert(legacyStatus.currentShift == nil and legacyStatus.used == 0
+            and legacyPartTimeState.gymPartTimeState.legacyShiftMigrated == true,
+            "an unfinished legacy three-task shift must migrate without charging a chance")
 
         local cancelled = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
         ))
-        local firstCancelledTask = cancelled.tasks[1]
-        GymPartTimeService.SubmitTask(
-            partTimeState, firstCancelledTask.id, firstCancelledTask.prompt.correct
-        )
+        assert(cancelled.version == 2 and #cancelled.events == 2
+            and cancelled.totalEventsTarget >= 5 and cancelled.totalEventsTarget <= 7,
+            "a dynamic shift must begin with two events and target five to seven total events")
+        assert(GymPartTimeService.ActivateEvent(partTimeState, cancelled.events[1].id))
         GymPartTimeService.CancelShift(partTimeState)
         status = GymPartTimeService.Status(partTimeState)
         assert(status.used == 0 and status.remaining == 2
@@ -6357,24 +6413,37 @@ function StateConsistency.Run()
         local first = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
         ))
-        for _, task in ipairs(first.tasks) do
-            GymPartTimeService.SubmitTask(partTimeState, task.id, task.prompt.correct)
+        GymPartTimeService.Tick(partTimeState, 0)
+        for second = 1, 12 do GymPartTimeService.Tick(partTimeState, second * 1000) end
+        assert(first.generatedCount >= 3,
+            "new events must appear while a dynamic shift is running")
+        local pendingCount = 0
+        for _, event in ipairs(first.events) do
+            if event.state == "pending" then pendingCount = pendingCount + 1 end
         end
+        assert(pendingCount <= 3, "a shift must never expose more than three pending events")
+        for second = 13, 70 do GymPartTimeService.Tick(partTimeState, second * 1000) end
+        assert(first.completed and first.expiredCount > 0,
+            "a shift must end normally even when some events are omitted")
         local settled = assert(GymPartTimeService.SettleShift(partTimeState, ledger))
         local paidBalance = EconomySystem.Balance(partTimeState)
         assert(paidBalance == initialBalance + settled.totalReward
-            and GymPartTimeService.Status(partTimeState).used == 1,
-            "a completed shift must pay exactly once and consume one part-time chance")
+            and GymPartTimeService.Status(partTimeState).used == 1
+            and partTimeState.liveState.energy == initialEnergy - 5,
+            "a completed shift must pay once, consume one chance, and cost energy")
         GymPartTimeService.SettleShift(partTimeState, ledger)
         assert(EconomySystem.Balance(partTimeState) == paidBalance,
             "settling the same shift twice must not duplicate wages")
+        assert(partTimeState.liveState.energy == initialEnergy - 5,
+            "settling the same shift twice must not duplicate the energy cost")
         GymPartTimeService.LeaveSettlement(partTimeState)
 
         local second = assert(GymPartTimeService.StartShift(
             partTimeState, { npcRoll = 101 }
         ))
-        for _, task in ipairs(second.tasks) do
-            GymPartTimeService.SubmitTask(partTimeState, task.id, task.prompt.correct)
+        GymPartTimeService.Tick(partTimeState, 0)
+        for secondTick = 1, 70 do
+            GymPartTimeService.Tick(partTimeState, secondTick * 1000)
         end
         assert(GymPartTimeService.SettleShift(partTimeState, ledger))
         GymPartTimeService.LeaveSettlement(partTimeState)
@@ -6382,6 +6451,8 @@ function StateConsistency.Run()
         assert(status.used == 2 and status.remaining == 0 and not status.canStart
             and GymPartTimeService.StartShift(partTimeState) == nil,
             "the third gym part-time shift in one month must be unavailable")
+        assert(partTimeState.liveState.energy == initialEnergy - 10,
+            "two completed gym part-time shifts must consume energy twice")
         assert(ledger.healthLocationActionsUsed == healthActionsBefore,
             "gym part-time work must never touch health-location action usage")
 

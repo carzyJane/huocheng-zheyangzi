@@ -89,6 +89,9 @@ local stateSaveDeferred_ = false
 local pendingSaveFailure_ = nil
 local fatherMedicalAdActive_ = false
 local carAccidentMedicalAdActive_ = false
+---@type fun()|nil
+local gymPartTimeTickListener_ = nil
+local gymPartTimeLastUiTickAt_ = 0
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -752,6 +755,7 @@ end
 
 Render = function()
     autoEventNoticeWidget_ = nil
+    gymPartTimeTickListener_ = nil
     if showStartPage_ then
         local openLoadSave = startPageOpenLoadSave_
         startPageOpenLoadSave_ = false
@@ -985,6 +989,25 @@ Render = function()
             local shift, failure = GymPartTimeService.SubmitTask(state_, taskId, optionId)
             if shift then Save() end
             return shift, failure
+        end,
+        onActivateGymPartTimeEvent = function(eventId)
+            local event, failure = GymPartTimeService.ActivateEvent(state_, eventId)
+            if event then Save() end
+            return event, failure
+        end,
+        onSubmitGymPartTimeInteraction = function(eventId, payload)
+            local shift, failure = GymPartTimeService.SubmitInteraction(state_, eventId, payload)
+            if shift then Save() end
+            return shift, failure
+        end,
+        onReturnGymPartTimeFloor = function()
+            local shift = GymPartTimeService.ReturnToFloor(state_)
+            if shift then Save() end
+            return shift
+        end,
+        onSetGymPartTimeTickListener = function(listener)
+            gymPartTimeTickListener_ = listener
+            gymPartTimeLastUiTickAt_ = 0
         end,
         onSettleGymPartTime = function()
             local shift, failure = GymPartTimeService.SettleShift(state_, state_.currentLedger)
@@ -2066,6 +2089,15 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    if state_ then
+        local partTimeChanged, partTimeNeedsSave = GymPartTimeService.Tick(state_, updateAt)
+        if partTimeNeedsSave then Save() end
+        if partTimeChanged and gymPartTimeTickListener_
+            and updateAt - gymPartTimeLastUiTickAt_ >= 90 then
+            gymPartTimeLastUiTickAt_ = updateAt
+            gymPartTimeTickListener_()
+        end
+    end
     if pendingSaveFailure_ and not stateTransactionActive_ then
         local failure = pendingSaveFailure_
         pendingSaveFailure_ = nil
@@ -2364,6 +2396,8 @@ function App.Stop()
     stateTransactionActive_ = false
     stateSaveDeferred_ = false
     pendingSaveFailure_ = nil
+    gymPartTimeTickListener_ = nil
+    gymPartTimeLastUiTickAt_ = 0
 end
 
 return App

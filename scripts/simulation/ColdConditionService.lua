@@ -192,7 +192,7 @@ function ColdConditionService.FormatChance(chance)
     return string.format("%.1f%%", chance)
 end
 
-function ColdConditionService.DecorateChoice(state, choice, ledger)
+function ColdConditionService.DecorateChoice(state, choice, ledger, showRiskHint)
     if not choice or not ColdConditionService.IsActive(state) then return choice end
     choice.coldActionBlocked = nil
     choice.coldRiskHint = nil
@@ -202,22 +202,26 @@ function ColdConditionService.DecorateChoice(state, choice, ledger)
     local action = ColdConditionService.ClassifyAction(choice, ledger)
     if stage == "myocarditis" and action == "high_intensity" then
         choice.coldActionBlocked = true
-        choice.coldRiskHint = "⛔ 【心肌炎】期间禁止高强度训练。"
+        if showRiskHint then
+            choice.coldRiskHint = "⛔ 【心肌炎】期间禁止高强度训练。"
+        end
         return choice
     end
     local risk = ColdConditionService.GetRisk(state, action)
     choice.coldActionType = action
     choice.coldRiskSnapshot = risk
-    local reasonText = #risk.reasons > 0
-        and "｜风险因素：" .. table.concat(risk.reasons, "、") or ""
-    choice.coldRiskHint = string.format(
-        "%s【%s】｜恶化概率 %s｜游戏模拟猝死概率 %s%s",
-        stage == "suspected_cardiac" and "‼ 严重身体风险　" or "⚠ ",
-        ColdConditionData.Stages[stage].label,
-        ColdConditionService.FormatChance(risk.worsenChance),
-        ColdConditionService.FormatChance(risk.suddenDeathChance),
-        reasonText
-    )
+    if showRiskHint then
+        local reasonText = #risk.reasons > 0
+            and "｜风险因素：" .. table.concat(risk.reasons, "、") or ""
+        choice.coldRiskHint = string.format(
+            "%s【%s】｜恶化概率 %s｜游戏模拟猝死概率 %s%s",
+            stage == "suspected_cardiac" and "‼ 严重身体风险　" or "⚠ ",
+            ColdConditionData.Stages[stage].label,
+            ColdConditionService.FormatChance(risk.worsenChance),
+            ColdConditionService.FormatChance(risk.suddenDeathChance),
+            reasonText
+        )
+    end
     return choice
 end
 
@@ -232,8 +236,15 @@ function ColdConditionService.DecorateEvent(state, event, ledger)
         end
         return event
     end
+    local exhaustionEvents = {
+        health_zero_warning = true,
+        energy_zero_warning = true,
+        stress_overload_warning = true,
+    }
     for _, choice in ipairs(event.choices or {}) do
-        ColdConditionService.DecorateChoice(state, choice, ledger)
+        local showRiskHint = exhaustionEvents[event.id] == true
+            and choice.gameOver == true
+        ColdConditionService.DecorateChoice(state, choice, ledger, showRiskHint)
     end
     return event
 end

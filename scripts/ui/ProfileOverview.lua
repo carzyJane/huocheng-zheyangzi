@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local ProfileArchiveModel = require("ui.ProfileArchiveModel")
 local PixelIcon = require("ui.PixelIcon")
+local MonthlyScene = require("ui.MonthlyScene")
 
 local ProfileOverview = {}
 
@@ -88,6 +89,39 @@ local function PortraitItem(label, value, icon, withDivider)
     }
 end
 
+local function CurrentCharacterPortrait(state)
+    local variant, asset = MonthlyScene.ResolveCharacterState(state)
+    local hasCurrentImage = variant ~= nil and variant ~= "empty"
+        and type(asset) == "string" and asset ~= ""
+    local portraitChildren = {}
+    if hasCurrentImage then
+        -- 场景人物贴图是 780×300 的透明整层；这里放大并裁切人物所在区域，
+        -- 保证档案与本月场景使用同一张状态贴图，而不是另维护头像映射。
+        table.insert(portraitChildren, UI.Panel {
+            position = "absolute",
+            left = -271,
+            top = -115,
+            width = 618,
+            height = 266,
+            backgroundImage = "image/ui/scene/" .. asset,
+            backgroundFit = "fill",
+            pointerEvents = "none",
+        })
+    else
+        table.insert(portraitChildren, PixelIcon.Build(PixelIcon.Paths.hierarchy, 48))
+    end
+    return UI.Panel {
+        width = 76,
+        minHeight = 102,
+        flexShrink = 0,
+        justifyContent = "center",
+        alignItems = "center",
+        overflow = "hidden",
+        backgroundColor = Theme.surfaceRaised,
+        children = portraitChildren,
+    }
+end
+
 local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
     local careerDetail = Label(identityDisplay .. " · " .. careerStatus, {
@@ -140,17 +174,7 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
                 alignItems = "stretch",
                 gap = 13,
                 children = {
-                    UI.Panel {
-                        width = 76,
-                        minHeight = 102,
-                        flexShrink = 0,
-                        justifyContent = "center",
-                        alignItems = "center",
-                        backgroundColor = Theme.surfaceRaised,
-                        children = {
-                            PixelIcon.Build(PixelIcon.Paths.hierarchy, 48),
-                        },
-                    },
+                    CurrentCharacterPortrait(state),
                     UI.Panel {
                         flexGrow = 1,
                         minWidth = 0,

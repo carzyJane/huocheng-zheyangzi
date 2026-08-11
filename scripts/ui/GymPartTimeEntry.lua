@@ -16,6 +16,7 @@ function GymPartTimeEntry.Build(status, onOpen)
     local available = status.canStart == true
     local used = math.max(0, math.floor(tonumber(status.used) or 0))
     local maximum = math.max(1, math.floor(tonumber(status.maximum) or 2))
+    local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 5))
     return UI.Panel {
         width = "100%",
         paddingHorizontal = 14,
@@ -56,7 +57,7 @@ function GymPartTimeEntry.Build(status, onOpen)
             Label("打一班临时工，赚点活钱。", {
                 fontSize = 11, fontColor = Theme.textOnDark,
             }),
-            Label("前台 · 整理器械 · 巡场", {
+            Label("观察现场 · 处理事件 · 班次结算", {
                 fontSize = 10, fontColor = Theme.textOnDark, opacity = 0.78,
             }),
             UI.Panel {
@@ -66,7 +67,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 alignItems = "center",
                 gap = 8,
                 children = {
-                    Label("预计获得 15～30 活钱", {
+                    Label(string.format("预计获得 15～30 活钱 · 精力 -%d", energyCost), {
                         flexGrow = 1, minWidth = 0,
                         fontSize = 10, fontColor = Theme.accent,
                     }),

@@ -1,6 +1,7 @@
 local GymPartTimeData = require("data.GymPartTimeData")
 local EconomySystem = require("simulation.EconomySystem")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local UnifiedState = require("core.UnifiedState")
 
 local GymPartTimeService = {}
 
@@ -16,11 +17,12 @@ local function Copy(value)
     return copied
 end
 
-local function FindTask(shift, taskId)
-    for _, task in ipairs(shift and shift.tasks or {}) do
-        if task.id == taskId then return task end
+local function Shuffle(items)
+    for index = #items, 2, -1 do
+        local other = math.random(1, index)
+        items[index], items[other] = items[other], items[index]
     end
-    return nil
+    return items
 end
 
 local function EligibleNpcEvents(state)
@@ -41,11 +43,124 @@ local function SelectNpcEvent(state, roll)
     if #candidates == 0 then return nil end
     local selected = Copy(candidates[math.random(1, #candidates)])
     local relation = NpcRelationshipService.GetState(state, selected.npcId)
-    local trust = relation and relation.trust or 0
-    if selected.highRelationLine and trust >= 35 then
-        table.insert(selected.lines, selected.highRelationLine)
+    if selected.highRelationLine and relation and (relation.trust or 0) >= 35 then
+        selected.relationLine = selected.highRelationLine
     end
     return selected
+end
+
+local function Performance(shift)
+    local resolved = shift.resolvedCount or 0
+    local expired = shift.expiredCount or 0
+    local timely = shift.timelyCount or 0
+    local mistakes = shift.mistakes or 0
+    local score = resolved * 2 + timely - expired * 2 - math.floor(mistakes / 2)
+    local label = "手忙脚乱"
+    if score >= 12 then label = "馆务高手"
+    elseif score >= 8 then label = "熟练员工"
+    elseif score >= 4 then label = "正常下班" end
+    local bonus = math.max(0, math.min(GymPartTimeData.MaxPerformanceBonus,
+        math.floor(math.max(0, score) / 2)))
+    return label, bonus, score
+end
+
+local function PrepareMatch(event)
+    local weights = Copy(event.weights or {})
+    Shuffle(weights)
+    local range = event.itemCount or { 2, 3 }
+    local count = math.min(#weights, math.random(range[1], range[2]))
+    event.matchItems = {}
+    event.rackSlots = Copy(event.weights or {})
+    for index = 1, count do
+        local weight = weights[index]
+        table.insert(event.matchItems, {
+            id = string.format("item_%d_%s", index, weight:gsub("%.", "_")),
+            label = weight .. "kg " .. (event.equipmentKind or "器械"),
+            slotId = "slot_" .. weight:gsub("%.", "_"), matched = false,
+        })
+    end
+    Shuffle(event.matchItems)
+    Shuffle(event.rackSlots)
+end
+
+local function BuildEvent(shift, definition, npcEvent)
+    shift.eventSequence = (shift.eventSequence or 0) + 1
+    local event = Copy(definition)
+    event.definitionId = definition.id
+    event.id = string.format("%s-event-%02d", shift.id, shift.eventSequence)
+    event.state = "pending"
+    event.waited = 0
+    event.mistakes = 0
+    event.npcId = npcEvent and npcEvent.npcId or event.npcId
+    event.npcEventId = npcEvent and npcEvent.id or nil
+    event.npcBonus = npcEvent and npcEvent.bonus or 0
+    event.trustDelta = npcEvent and npcEvent.trustDelta or 0
+    if event.interactionType == "MATCH" then PrepareMatch(event) end
+    if event.interactionType == "TIMING" then
+        event.timingPosition = 0
+        event.timingDirection = 1
+    end
+    return event
+end
+
+local function PendingCount(shift)
+    local count = 0
+    for _, event in ipairs(shift.events or {}) do
+        if event.state == "pending" then count = count + 1 end
+    end
+    return count
+end
+
+local function SelectDefinition(shift)
+    local candidates = {}
+    for _, id in ipairs(GymPartTimeData.EventOrder) do
+        if not shift.generatedDefinitions[id] then table.insert(candidates, id) end
+    end
+    if #candidates == 0 then candidates = Copy(GymPartTimeData.EventOrder) end
+    local id = candidates[math.random(1, #candidates)]
+    shift.generatedDefinitions[id] = true
+    return GymPartTimeData.Events[id]
+end
+
+local function SpawnEvent(shift)
+    if shift.generatedCount >= shift.totalEventsTarget
+        or PendingCount(shift) >= GymPartTimeData.MaxPendingEvents then return false end
+    local definition = nil
+    local npc = nil
+    if shift.npcEncounter and not shift.npcSpawned and shift.generatedCount >= 2 then
+        npc = shift.npcEncounter
+        definition = npc
+        shift.npcSpawned = true
+    else
+        definition = SelectDefinition(shift)
+    end
+    local event = BuildEvent(shift, definition, npc)
+    table.insert(shift.events, event)
+    shift.generatedCount = shift.generatedCount + 1
+    print(string.format("[GymPartTime] spawned event=%s area=%s priority=%d npc=%s",
+        tostring(event.definitionId), tostring(event.area), event.priority or 1,
+        tostring(event.npcId or "none")))
+    return true
+end
+
+local function FinishShift(shift)
+    if shift.completed then return false end
+    for _, event in ipairs(shift.events or {}) do
+        if event.state == "pending" or event.state == "active" then
+            event.state = "expired"
+            shift.expiredCount = (shift.expiredCount or 0) + 1
+        end
+    end
+    shift.activeEventId = nil
+    shift.remainingTime = 0
+    shift.completed = true
+    shift.evaluation, shift.performanceBonus, shift.performanceScore = Performance(shift)
+    shift.pendingReward = (shift.baseReward or 0) + (shift.performanceBonus or 0)
+        + (shift.npcBonusEarned or 0)
+    print(string.format("[GymPartTime] shift finished id=%s resolved=%d expired=%d reward=%d",
+        tostring(shift.id), shift.resolvedCount or 0, shift.expiredCount or 0,
+        shift.pendingReward or 0))
+    return true
 end
 
 function GymPartTimeService.Ensure(state)
@@ -64,6 +179,10 @@ function GymPartTimeService.Ensure(state)
     partTime.history = partTime.history or {}
     partTime.unlocked = partTime.unlocked ~= false
     partTime.firstPromptShown = partTime.firstPromptShown == true
+    if partTime.currentShift and (partTime.currentShift.version or 1) < GymPartTimeData.Version then
+        partTime.currentShift = nil
+        partTime.legacyShiftMigrated = true
+    end
     return partTime
 end
 
@@ -73,32 +192,10 @@ function GymPartTimeService.Status(state)
         used = partTime.usedThisMonth,
         remaining = math.max(0, GymPartTimeData.MaxPerMonth - partTime.usedThisMonth),
         maximum = GymPartTimeData.MaxPerMonth,
+        energyCost = GymPartTimeData.EnergyCostPerShift,
         currentShift = partTime.currentShift,
         canStart = partTime.usedThisMonth < GymPartTimeData.MaxPerMonth,
     }
-end
-
-local function BuildTasks()
-    local ids = Copy(GymPartTimeData.TaskOrder)
-    for index = #ids, 2, -1 do
-        local other = math.random(1, index)
-        ids[index], ids[other] = ids[other], ids[index]
-    end
-    local tasks = {}
-    for _, taskId in ipairs(ids) do
-        local definition = GymPartTimeData.Tasks[taskId]
-        local prompt = Copy(definition.prompts[math.random(1, #definition.prompts)])
-        table.insert(tasks, {
-            id = definition.id,
-            type = definition.type,
-            title = definition.title,
-            intro = definition.intro,
-            prompt = prompt,
-            completed = false,
-            mistakes = 0,
-        })
-    end
-    return tasks
 end
 
 function GymPartTimeService.StartShift(state, options)
@@ -110,56 +207,165 @@ function GymPartTimeService.StartShift(state, options)
     end
     partTime.shiftSequence = partTime.shiftSequence + 1
     local shift = {
+        version = GymPartTimeData.Version,
         id = string.format("%s-%03d", partTime.monthKey, partTime.shiftSequence),
         monthKey = partTime.monthKey,
-        tasks = BuildTasks(),
-        completedTasks = 0,
-        mistakes = 0,
-        baseReward = math.random(
-            GymPartTimeData.BaseReward[1], GymPartTimeData.BaseReward[2]
-        ),
-        performanceBonus = 0,
-        npcBonus = 0,
-        npcEncounter = SelectNpcEvent(state, options.npcRoll),
-        completed = false,
-        settled = false,
+        duration = GymPartTimeData.ShiftDurationSeconds,
+        remainingTime = GymPartTimeData.ShiftDurationSeconds,
+        elapsedTime = 0,
+        totalEventsTarget = math.random(GymPartTimeData.EventCount[1], GymPartTimeData.EventCount[2]),
+        generatedCount = 0, eventSequence = 0, generatedDefinitions = {}, events = {},
+        nextSpawnIn = math.random(GymPartTimeData.SpawnInterval[1], GymPartTimeData.SpawnInterval[2]),
+        resolvedCount = 0, expiredCount = 0, timelyCount = 0, mistakes = 0,
+        baseReward = math.random(GymPartTimeData.BaseReward[1], GymPartTimeData.BaseReward[2]),
+        npcEncounter = SelectNpcEvent(state, options.npcRoll), npcSpawned = false,
+        npcBonusEarned = 0, completed = false, settled = false,
     }
-    if shift.npcEncounter then shift.npcBonus = shift.npcEncounter.bonus or 0 end
+    for _ = 1, GymPartTimeData.InitialEventCount do SpawnEvent(shift) end
     partTime.currentShift = shift
+    print(string.format("[GymPartTime] shift started id=%s duration=%ds target=%d npc=%s",
+        shift.id, shift.duration, shift.totalEventsTarget,
+        tostring(shift.npcEncounter and shift.npcEncounter.id or "none")))
     return shift, nil
 end
 
-function GymPartTimeService.SubmitTask(state, taskId, optionId)
-    local partTime = GymPartTimeService.Ensure(state)
-    local shift = partTime.currentShift
-    if not shift or shift.settled then return nil, "当前没有需要处理的兼职任务。" end
-    local task = FindTask(shift, taskId)
-    if not task or task.completed then return shift, "这项任务已经处理过了。" end
-    if optionId ~= task.prompt.correct then
-        task.mistakes = task.mistakes + 1
-        shift.mistakes = shift.mistakes + 1
-        return shift, "位置不太对。没有扣钱，再试一次。"
+function GymPartTimeService.Tick(state, nowMs)
+    local shift = GymPartTimeService.Ensure(state).currentShift
+    if not shift or shift.completed or shift.settled then return false, false end
+    nowMs = tonumber(nowMs) or 0
+    if not shift.lastTickMs or nowMs < shift.lastTickMs then
+        shift.lastTickMs = nowMs
+        return true, false
     end
-    task.completed = true
-    shift.completedTasks = shift.completedTasks + 1
-    if shift.completedTasks >= #shift.tasks then
-        shift.completed = true
-        shift.performanceBonus = math.max(
-            0, GymPartTimeData.MaxPerformanceBonus - shift.mistakes
-        )
-        shift.pendingReward = shift.baseReward + shift.performanceBonus + shift.npcBonus
+    local delta = math.min(1, math.max(0, (nowMs - shift.lastTickMs) / 1000))
+    shift.lastTickMs = nowMs
+    if delta <= 0 then return false, false end
+    local previousSecond = math.ceil(shift.remainingTime or 0)
+    shift.remainingTime = math.max(0, (shift.remainingTime or 0) - delta)
+    shift.elapsedTime = (shift.elapsedTime or 0) + delta
+    shift.nextSpawnIn = (shift.nextSpawnIn or 0) - delta
+    local persist = false
+    local timingChanged = false
+    for _, event in ipairs(shift.events or {}) do
+        if event.state == "pending" then
+            event.waited = (event.waited or 0) + delta
+            if event.waited >= (event.expireTime or 30) then
+                event.state = "expired"
+                shift.expiredCount = shift.expiredCount + 1
+                print(string.format("[GymPartTime] event expired id=%s", tostring(event.definitionId)))
+                persist = true
+            end
+        elseif event.state == "active" and event.interactionType == "TIMING" then
+            local position = (event.timingPosition or 0) + (event.timingDirection or 1) * delta * 0.75
+            if position >= 1 then position = 1; event.timingDirection = -1
+            elseif position <= 0 then position = 0; event.timingDirection = 1 end
+            event.timingPosition = position
+            timingChanged = true
+        end
+    end
+    if shift.nextSpawnIn <= 0 and SpawnEvent(shift) then
+        shift.nextSpawnIn = math.random(GymPartTimeData.SpawnInterval[1], GymPartTimeData.SpawnInterval[2])
+        persist = true
+    end
+    if shift.remainingTime <= 0 then persist = FinishShift(shift) or persist end
+    return previousSecond ~= math.ceil(shift.remainingTime or 0)
+        or persist or timingChanged, persist
+end
+
+local function FindEvent(shift, eventId)
+    for _, event in ipairs(shift and shift.events or {}) do
+        if event.id == eventId then return event end
+    end
+    return nil
+end
+
+function GymPartTimeService.ActivateEvent(state, eventId)
+    local shift = GymPartTimeService.Ensure(state).currentShift
+    if not shift or shift.completed then return nil, "本班已经结束。" end
+    local event = FindEvent(shift, eventId)
+    if not event or event.state ~= "pending" then return nil, "这件事已经不在等待处理。" end
+    if shift.activeEventId then return nil, "先处理当前已经打开的事情。" end
+    event.state = "active"
+    shift.activeEventId = event.id
+    return event, nil
+end
+
+function GymPartTimeService.ReturnToFloor(state)
+    local shift = GymPartTimeService.Ensure(state).currentShift
+    local event = FindEvent(shift, shift and shift.activeEventId)
+    if event and event.state == "active" then event.state = "pending" end
+    if shift then shift.activeEventId = nil end
+    return shift
+end
+
+local function ResolveEvent(state, shift, event, timely)
+    event.state = "resolved"
+    event.timely = timely == true
+    shift.activeEventId = nil
+    shift.resolvedCount = shift.resolvedCount + 1
+    if timely then shift.timelyCount = shift.timelyCount + 1 end
+    if event.npcEventId then
+        shift.npcBonusEarned = shift.npcBonusEarned + (event.npcBonus or 0)
+        if (event.trustDelta or 0) ~= 0 then
+            NpcRelationshipService.ChangeTrust(state, event.npcId, event.trustDelta)
+            NpcRelationshipService.RecordInteraction(state, event.npcId, { count = 1 })
+        end
+    end
+    print(string.format("[GymPartTime] event resolved id=%s timely=%s mistakes=%d",
+        tostring(event.definitionId), tostring(timely == true), event.mistakes or 0))
+end
+
+function GymPartTimeService.SubmitInteraction(state, eventId, payload)
+    payload = payload or {}
+    local shift = GymPartTimeService.Ensure(state).currentShift
+    local event = FindEvent(shift, eventId)
+    if not shift or not event or event.state ~= "active" then
+        return nil, "当前操作已经结束。"
+    end
+    if event.interactionType == "SELECT_ITEM" or event.interactionType == "FIND_OBJECT" then
+        if payload.id ~= event.correct then
+            event.mistakes = event.mistakes + 1; shift.mistakes = shift.mistakes + 1
+            return shift, "不是这个。再看一眼。"
+        end
+        ResolveEvent(state, shift, event, (event.waited or 0) <= (event.expireTime or 30) * 0.55)
+    elseif event.interactionType == "MATCH" then
+        local item = nil
+        for _, candidate in ipairs(event.matchItems or {}) do
+            if candidate.id == payload.itemId then item = candidate; break end
+        end
+        if not item or item.matched then return shift, "先选择一件还没归位的器械。" end
+        if payload.slotId ~= item.slotId then
+            event.mistakes = event.mistakes + 1; shift.mistakes = shift.mistakes + 1
+            return shift, "重量对不上。没有扣钱，再放一次。"
+        end
+        item.matched = true
+        local complete = true
+        for _, candidate in ipairs(event.matchItems or {}) do
+            if not candidate.matched then complete = false; break end
+        end
+        if complete then ResolveEvent(state, shift, event,
+            (event.waited or 0) <= (event.expireTime or 30) * 0.65) end
+    elseif event.interactionType == "TIMING" then
+        local window = event.timingWindow or { 0.4, 0.65 }
+        local position = event.timingPosition or 0
+        local accurate = position >= window[1] and position <= window[2]
+        if not accurate then event.mistakes = event.mistakes + 1; shift.mistakes = shift.mistakes + 1 end
+        event.timingAccurate = accurate
+        ResolveEvent(state, shift, event, accurate)
     end
     return shift, nil
+end
+
+-- Compatibility for callers holding an old three-task action. Old active
+-- shifts are migrated away by Ensure; new UI uses SubmitInteraction.
+function GymPartTimeService.SubmitTask(state, taskId, optionId)
+    return nil, "兼职玩法已经更新，请重新进入本班现场。"
 end
 
 function GymPartTimeService.CancelShift(state)
     local partTime = GymPartTimeService.Ensure(state)
-    local shift = partTime.currentShift
-    if not shift then return true end
-    if shift.settled then
-        partTime.currentShift = nil
-        return true
-    end
+    if not partTime.currentShift then return true end
+    if partTime.currentShift.settled then partTime.currentShift = nil; return true end
     partTime.currentShift = nil
     return true
 end
@@ -169,31 +375,27 @@ function GymPartTimeService.SettleShift(state, ledger)
     local shift = partTime.currentShift
     if not shift then return nil, "当前没有可以结算的兼职。" end
     if shift.settled then return shift, nil end
-    if not shift.completed or shift.completedTasks < #shift.tasks then
-        return nil, "先完成本班的三项馆务任务。"
-    end
+    if not shift.completed then return nil, "本班还没有结束。" end
     if partTime.usedThisMonth >= GymPartTimeData.MaxPerMonth then
         return nil, "本月兼职次数已经用完。"
     end
-    shift.totalReward = math.max(0, shift.pendingReward or 0)
+    shift.totalReward = math.max(0, shift.pendingReward or shift.baseReward or 0)
     EconomySystem.Earn(state, ledger, shift.totalReward, "gym_part_time:" .. shift.id)
+    UnifiedState.ApplyDelta(state, ledger, "gym_part_time:" .. shift.id,
+        "liveState.energy", -GymPartTimeData.EnergyCostPerShift)
+    shift.energyCost = GymPartTimeData.EnergyCostPerShift
     shift.settled = true
     shift.settledMonthKey = partTime.monthKey
     partTime.usedThisMonth = partTime.usedThisMonth + 1
-    if shift.npcEncounter and (shift.npcEncounter.trustDelta or 0) ~= 0 then
-        NpcRelationshipService.ChangeTrust(
-            state, shift.npcEncounter.npcId, shift.npcEncounter.trustDelta
-        )
-        NpcRelationshipService.RecordInteraction(state, shift.npcEncounter.npcId, { count = 1 })
-    end
     table.insert(partTime.history, Copy({
-        id = shift.id,
-        monthKey = shift.monthKey,
-        totalReward = shift.totalReward,
-        mistakes = shift.mistakes,
-        npcEventId = shift.npcEncounter and shift.npcEncounter.id or nil,
+        id = shift.id, monthKey = shift.monthKey, totalReward = shift.totalReward,
+        energyCost = shift.energyCost, resolvedCount = shift.resolvedCount,
+        expiredCount = shift.expiredCount, mistakes = shift.mistakes,
+        evaluation = shift.evaluation, npcEventId = shift.npcEncounter and shift.npcEncounter.id,
         settled = true,
     }))
+    print(string.format("[GymPartTime] shift settled id=%s reward=%d used=%d",
+        shift.id, shift.totalReward, partTime.usedThisMonth))
     return shift, nil
 end
 
