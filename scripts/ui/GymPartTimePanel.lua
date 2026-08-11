@@ -107,11 +107,13 @@ function GymPartTimePanel.Build(state, callbacks)
                     width = "100%", fontSize = 10, textAlign = "center" }),
                 feedback.timingAccurate == false and Label("慢了一点，但没有造成事故。", {
                     fontSize = 9, fontColor = Theme.muted }) or nil,
-                UI.Button { text = "返回健身房现场  →", width = "100%", height = 38,
-                    backgroundColor = Theme.header, textColor = Theme.textOnDark,
-                    borderWidth = 2, borderColor = Theme.accent,
-                    onClick = function() feedback = nil; message = nil; Render() end },
             } })
+        -- 操作按钮必须留在滚动区域之外。小屏设备上状态栏与反馈内容会占满
+        -- ScrollView 的可见高度，按钮放在 content 尾部会被裁掉，造成无法继续。
+        footer:AddChild(UI.Button { text = "返回健身房现场  →", width = "100%", height = 38,
+            backgroundColor = Theme.header, textColor = Theme.textOnDark,
+            borderWidth = 2, borderColor = Theme.accent,
+            onClick = function() feedback = nil; message = nil; Render() end })
     end
 
     local function RenderMatch(event)
