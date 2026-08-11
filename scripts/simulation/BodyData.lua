@@ -11,6 +11,12 @@ function BodyData.Current(state)
             currentBodyComment = state.activeIllness.description,
         }
     end
+    for _, injury in pairs(state.seriousBodyInjuries or {}) do
+        return {
+            currentPainAreas = (injury.part or "身体") .. "：严重伤病",
+            currentBodyComment = UnifiedState.BodySummary(state),
+        }
+    end
     local painLabel = "暂无公开异常"
     local strongest = nil
     local hasUndiagnosed = false
@@ -33,6 +39,8 @@ end
 function BodyData.AnomalySummary(state)
     UnifiedState.Ensure(state)
     local anomalies = {}
+    local recoveryPhases = {}
+    local seriousInjuries = {}
     local hasUndiagnosed = false
     for id, anomaly in pairs(state.activeAnomalies or {}) do
         if not anomaly.diagnosed then hasUndiagnosed = true end
@@ -45,8 +53,38 @@ function BodyData.AnomalySummary(state)
             sourceEventId = anomaly.sourceEventId,
             diagnosed = anomaly.diagnosed == true,
             diagnosedMonth = anomaly.diagnosedMonth,
+            trainingGrowthModifier = ({ [1] = 1, [2] = 0.85, [3] = 0.6, [4] = 0.3 })[
+                math.max(1, math.min(4, anomaly.level or 1))
+            ],
         })
     end
+    for id, phase in pairs(state.bodyRecoveryPhases or {}) do
+        table.insert(recoveryPhases, {
+            id = id,
+            part = phase.part or id,
+            remainingMonths = phase.remainingMonths or 1,
+            sourceLevel = phase.sourceLevel or 1,
+            sourceEventId = phase.sourceEventId,
+        })
+    end
+    table.sort(recoveryPhases, function(a, b) return a.part < b.part end)
+    for id, injury in pairs(state.seriousBodyInjuries or {}) do
+        local labels = {
+            pending_treatment = "等待处理",
+            untreated = "尚未治疗",
+            recovering_conservative = "保守治疗恢复中",
+            recovering_surgery = "术后恢复中",
+        }
+        table.insert(seriousInjuries, {
+            id = id,
+            part = injury.part or id,
+            status = injury.status,
+            statusLabel = labels[injury.status] or "严重伤病",
+            treatment = injury.treatment,
+            remainingMonths = injury.remainingMonths,
+        })
+    end
+    table.sort(seriousInjuries, function(a, b) return a.part < b.part end)
     if state.activeIllness then
         table.insert(anomalies, {
             id = state.activeIllness.id,
@@ -62,8 +100,28 @@ function BodyData.AnomalySummary(state)
         if a.level == b.level then return a.part < b.part end
         return a.level > b.level
     end)
+    if #seriousInjuries > 0 then
+        return {
+            state = "SERIOUS", title = "严重伤病",
+            anomalies = anomalies,
+            recoveryPhases = recoveryPhases,
+            seriousInjuries = seriousInjuries,
+        }
+    end
     if #anomalies == 0 then
-        return { state = "CLEAR", title = "身体无碍", anomalies = {} }
+        if #recoveryPhases > 0 then
+            return {
+                state = "RECOVERY",
+                title = "恢复期",
+                anomalies = {},
+                recoveryPhases = recoveryPhases,
+                seriousInjuries = seriousInjuries,
+            }
+        end
+        return {
+            state = "CLEAR", title = "身体无碍", anomalies = {}, recoveryPhases = {},
+            seriousInjuries = {},
+        }
     end
     if hasUndiagnosed then
         return {
@@ -72,12 +130,16 @@ function BodyData.AnomalySummary(state)
             action = UnifiedState.HospitalPromptAvailable(state) and "要不去医院看看？" or nil,
             hospitalAvailable = UnifiedState.HospitalPromptAvailable(state),
             anomalies = anomalies,
+            recoveryPhases = recoveryPhases,
+            seriousInjuries = seriousInjuries,
         }
     end
     return {
         state = "DIAGNOSED",
         title = state.activeIllness and "生病了" or "",
         anomalies = anomalies,
+        recoveryPhases = recoveryPhases,
+        seriousInjuries = seriousInjuries,
     }
 end
 

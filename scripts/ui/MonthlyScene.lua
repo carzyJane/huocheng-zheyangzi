@@ -75,6 +75,9 @@ local function ResolveCharacter(state)
     if state.activeIllness then
         return "sick", "character-waist-pain.png"
     end
+    if next(state.seriousBodyInjuries or {}) then
+        return "unwell", "character-unwell.png"
+    end
     if next(state.activeAnomalies or {}) then
         return "unwell", "character-unwell.png"
     end
@@ -248,7 +251,7 @@ function MonthlyScene.Resolve(state)
         local lines = { "[ 本人观察 ]" }
         for _, anomaly in ipairs(diagnosedAnomalies) do
             table.insert(lines, string.format(
-                "%s：Lv.%d %s。来源：%s。剩余约 %d 个月。",
+                "%s：Lv.%d %s。来源：%s。当前阶段预计还需 %d 个月。",
                 anomaly.part,
                 anomaly.level,
                 UnifiedState.AbnormalPartLabel(anomaly.level),
@@ -257,6 +260,58 @@ function MonthlyScene.Resolve(state)
             ))
         end
         characterObservation = table.concat(lines, "<br>")
+    end
+    local seriousLines = {}
+    for _, injury in pairs(state.seriousBodyInjuries or {}) do
+        local status = injury.status == "untreated" and "尚未治疗"
+            or (injury.status == "pending_treatment" and "等待处理" or "仍在恢复")
+        table.insert(seriousLines, string.format(
+            "%s：严重伤病，%s%s。",
+            injury.part or "相关部位",
+            status,
+            injury.remainingMonths and string.format("，预计还需%d个月", injury.remainingMonths) or ""
+        ))
+    end
+    table.sort(seriousLines)
+    if #seriousLines > 0 then
+        characterObservation = "[ 本人观察 ]<br>" .. table.concat(seriousLines, "<br>")
+    end
+    local recoveryLines = {}
+    for _, phase in pairs(state.bodyRecoveryPhases or {}) do
+        table.insert(recoveryLines, string.format(
+            "%s：已经不太疼了，仍在恢复期，剩余 %d 个月。",
+            phase.part or "相关部位", phase.remainingMonths or 1
+        ))
+    end
+    table.sort(recoveryLines)
+    if #recoveryLines > 0 then
+        characterObservation = characterObservation .. "<br>" .. table.concat(recoveryLines, "<br>")
+    end
+    if state.lastSeriousInjuryRecovery then
+        characterObservation = characterObservation .. string.format(
+            "<br>身体：%s的严重伤病治疗已经结束，接下来仍有一段恢复期。",
+            state.lastSeriousInjuryRecovery.part or "相关部位"
+        )
+    end
+    local frozenParts = state.lastBodyRecovery and state.lastBodyRecovery.frozenParts or {}
+    if #frozenParts > 0 then
+        characterObservation = characterObservation
+            .. "<br>身体：这个月压力太高，伤势没有明显恢复。"
+    end
+    for _, change in ipairs(
+        state.lastBodyRecovery and state.lastBodyRecovery.levelChanges or {}
+    ) do
+        if change.kind == "LEVEL_RECOVERED" then
+            characterObservation = characterObservation .. string.format(
+                "<br>身体：%s比上个月轻松了一些，目前为 Lv.%d。",
+                change.part or "相关部位", change.level or 1
+            )
+        elseif change.kind == "RECOVERY_PHASE_STARTED" then
+            characterObservation = characterObservation .. string.format(
+                "<br>身体：%s已经不再明显疼痛，开始进入恢复期。",
+                change.part or "相关部位"
+            )
+        end
     end
     if characterExpression == "BLACK_FACE" then
         characterObservation = characterObservation

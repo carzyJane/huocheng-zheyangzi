@@ -26,6 +26,7 @@ local function Choice(id, text, health, energy, stress, visits, options)
         gameOverReason = options.gameOverReason,
         cost = options.cost,
         resultText = options.resultText,
+        createsSeriousInjury = options.createsSeriousInjury == true,
     }
 end
 
@@ -108,9 +109,13 @@ BodyComboEventData.Events = {
                 cost = 100,
                 resultText = { "你去了医院。", "训练计划暂时失去了发言权。活钱 -100。" },
             }),
-            Choice("serious_injury_continue", "带伤继续训练（这次真会死）", 0, 0, 0, "planned", {
-                gameOver = true, gameOverReason = "serious_injury",
-                resultText = { "你决定带伤继续。", "身体多个部门停止处理后续请求。" },
+            Choice("serious_injury_continue", "带伤继续训练", -6, -8, 6, 0, {
+                absenceReason = "serious_injury_created",
+                createsSeriousInjury = true,
+                resultText = {
+                    "你还是试着继续了。动作没有完整做完。",
+                    "普通异常升级成了严重伤病。下个月必须决定怎么处理。",
+                },
             }),
         }),
     Event("body_shutdown", 100, "身体已经不准备配合了",

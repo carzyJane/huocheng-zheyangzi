@@ -162,7 +162,7 @@ local FOLLOWUPS = {
     metal_plate = { title = "拆钢板", text = "医生：“恢复得不错。”\n你：“那我可以走了？”\n医生：“可以。”\n……\n医生：“钢板以后也可以拆。”\n你：“多少钱？”\n医生：“你突然走得很快。”", action = "知道了" },
     weather_forecast = { title = "天气预报", text = "你：“腿有点疼。”\n手机：“明日有雨。”\n你：“……”", action = "收下人体气象台" },
     firmware = { title = "您的腿需要更新", text = "手机通知：“您的义肢存在重要固件更新。”\n你：“腿为什么有固件？”\n客服：“为了改善您的行走体验。”\n更新中……\n99%\n你：“……”\n客服：“请勿在更新过程中移动。”\n第二天：“更新完成，修复了一些已知问题。”\n你：“什么问题？”\n客服：“已知问题。”", action = "立即更新" },
-    insurance_followup = { title = "理赔回访", text = "客服：\n“请问此次事故是否影响了您的正常生活？”", choices = { "影响很大", "有一点", "完全没有" } },
+    insurance_followup = { title = "理赔回访", text = "客服：“请问此次事故是否影响了您的正常生活？”", choices = { "影响很大", "有一点", "完全没有" } },
 }
 
 local function Followup(eventId, callbacks)
@@ -170,7 +170,7 @@ local function Followup(eventId, callbacks)
     local options = {}
     for index, label in ipairs(def.choices or { def.action }) do
         table.insert(options, { id = def.choices and ("answer_" .. index) or "confirm",
-            title = label, description = eventId == "insurance_followup" and "客服：\n“好的。”" or "确认这条消息。",
+            title = label, description = eventId == "insurance_followup" and "客服：“好的。”" or "确认这条消息。",
             resultSummary = eventId == "insurance_followup" and "本次回访已完成。" or nil,
             confirmText = "确认", icon = PixelIcon.Paths.warning })
     end

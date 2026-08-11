@@ -29,6 +29,8 @@ local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local BodyInjurySystem = require("simulation.BodyInjurySystem")
+local SeriousInjuryService = require("simulation.SeriousInjuryService")
 
 local MonthEngine = {}
 
@@ -346,7 +348,8 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         end
     end
     for _, event in ipairs(Definitions.BodyEvents or {}) do
-        local weight = event.baseWeight or 10
+        local baseWeight = event.baseWeight or 10
+        local weight = baseWeight
         local boost = event.boost
         if boost and ((boost.energyBelow and live.energy < boost.energyBelow)
             or (boost.healthBelow and live.health < boost.healthBelow)
@@ -356,6 +359,7 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         weight = weight + OccupationalConditionSystem.RelatedEventWeightBonus(
             state, event.partId
         )
+        weight = weight * BodyInjurySystem.EventWeightMultiplier(state, event.partId)
         if event.partId == "knee" then
             if EconomySystem.Owns(state, "basic_knee_sleeves") then weight = weight * 0.92 end
             if EconomySystem.Owns(state, "overpadded_knee_sleeves") then weight = weight * 0.95 end
@@ -368,6 +372,7 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         elseif event.partId == "ankle" then
             if EconomySystem.Owns(state, "unbranded_ankle_brace") then weight = weight * 0.95 end
         end
+        weight = math.min(baseWeight * 3, weight)
         weight = math.max(1, math.floor(weight + 0.5))
         AddCandidate(event, weight)
     end
@@ -431,6 +436,7 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
         if #availableParts == 0 then return nil end
         event.compensationPart = availableParts[math.random(1, #availableParts)]
     end
+    BodyInjurySystem.DecorateEvent(state, event)
     EffectExecutor.AddFact(ledger, "BODY_EVENT")
     return event
 end
@@ -518,6 +524,7 @@ function MonthEngine.PrepareMonth(state, options)
         and not hasExtremeRiskAtMonthStart then
         UnifiedState.BeginMonth(state)
     end
+    SeriousInjuryService.AdvanceMonth(state)
     TrainingLocationService.CheckConditions(state)
     local _, statsAtMonthStart = UnifiedState.Ensure(state)
     local ledger = {
@@ -585,10 +592,13 @@ function MonthEngine.PrepareMonth(state, options)
     CareerMajorEventService.ApplyModifiers(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
-    local forcedEvent = nil
+    local forcedEvent = SeriousInjuryService.BuildPendingEvent(state)
     local comboEvent = nil
     local scheduledMajorEvent = nil
-    if hasExtremeRisk then
+    if forcedEvent then
+        -- A newly created serious injury must be handled before ordinary body
+        -- warnings, NPC stories, or career events.
+    elseif hasExtremeRisk then
         local selectedCombo = BodyComboEventEngine.Select(state)
         if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
     else
@@ -647,6 +657,9 @@ function MonthEngine.PrepareMonth(state, options)
     end
     if not options.debugPreview then BodyComboEventEngine.AdvanceChanceBonusMonth(state) end
     ledger.responseEvent = forcedEvent or comboEvent or scheduledMajorEvent
+    if ledger.responseEvent then
+        BodyInjurySystem.DecorateEvent(state, ledger.responseEvent)
+    end
     EventOriginService.Capture(state, ledger.responseEvent)
     local selectedCareerMajor = ledger.responseEvent
         and ledger.responseEvent.isCareerMajorEvent == true
@@ -959,6 +972,11 @@ local function SettleMonth(state, ledger)
     if (ledger.training.actualVisits or 0) > 0 and economyMonth.flags.energyGel then
         trainingEnergyCost = trainingEnergyCost + 2
     end
+    local injuryTrainingEffects = BodyInjurySystem.TrainingEffects(state)
+    if sessions > 0 then
+        trainingEnergyCost = trainingEnergyCost + injuryTrainingEffects.extraEnergyCost
+        ledger.bodyInjuryTrainingEffects = injuryTrainingEffects
+    end
     trainingEnergyCost = math.max(0, trainingEnergyCost)
     UnifiedState.ApplyDelta(state, ledger, "month_training", "liveState.energy", -trainingEnergyCost)
 
@@ -1013,6 +1031,7 @@ local function SettleMonth(state, ledger)
     }
     local recoveryModifier = (ledger.trainingGrowthModifier or 1.0)
         * (ledger.occupationalTrainingEfficiencyMultiplier or 1.0)
+        * injuryTrainingEffects.growthMultiplier
     if EconomySystem.Owns(state, "training_logbook") then
         recoveryModifier = recoveryModifier * 1.02
     end
@@ -1107,6 +1126,15 @@ local function SettleMonth(state, ledger)
             and "其中有效训练记录与到店记录基本一致。"
             or "到店记录与有效训练记录存在差异。",
     }
+    if sessions > 0 and injuryTrainingEffects.level >= 2 then
+        ledger.settlement.detail = ledger.settlement.detail .. string.format(
+            " %s异常 Lv.%d：本月训练成长 -%d%%，训练额外消耗 %d 精力。",
+            injuryTrainingEffects.part or "身体",
+            injuryTrainingEffects.level,
+            math.floor((1 - injuryTrainingEffects.growthMultiplier) * 100 + 0.5),
+            injuryTrainingEffects.extraEnergyCost
+        )
+    end
     if (ledger.training.actualVisits or 0) > 0
         and EconomySystem.Owns(state, "npc_laiwei_accounting_wraps")
         and math.random(1, 100) <= 35 then
@@ -1558,6 +1586,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         local liveBefore = UnifiedState.Ensure(state)
         liveBefore = { health = liveBefore.health, energy = liveBefore.energy, stress = liveBefore.stress }
+        local bodyConditionChangeStart = #(ledger.bodyConditionChanges or {})
         if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
         CareerMajorEventService.ApplyModifiers(state, ledger)
@@ -1584,6 +1613,23 @@ function MonthEngine.ResolveMonth(state, choiceId)
         LifeStatusMajorEventService.ResolveEvent(state, ledger.responseEvent)
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
+        if selected.createsSeriousInjury then
+            SeriousInjuryService.CreateFromLevelFour(
+                state, ledger, "choice:" .. selected.id
+            )
+        end
+        if selected.seriousInjuryTreatment then
+            SeriousInjuryService.ResolveTreatment(
+                state,
+                ledger,
+                selected.seriousInjuryPartId,
+                selected.seriousInjuryTreatment,
+                "choice:" .. selected.id
+            )
+        end
+        BodyInjurySystem.AppendChoiceFeedback(
+            state, ledger, ledger.responseEvent, selected, bodyConditionChangeStart
+        )
         local conditionTags = {}
         for _, tag in ipairs(selected.conditionTags or {}) do table.insert(conditionTags, tag) end
         if selected.highConsumption and liveBefore.energy < 30 then

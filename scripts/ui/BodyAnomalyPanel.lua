@@ -107,8 +107,9 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local locationActionAvailable = HealthLocationEngine.IsServiceAvailable(
         state, "HOSPITAL"
     )
-    local statusColor = summary.state == "CLEAR" and Theme.success
-        or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)
+    local statusColor = (summary.state == "CLEAR" or summary.state == "RECOVERY") and Theme.success
+        or (summary.state == "SERIOUS" and Theme.danger
+            or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text))
     local children = {
         UI.Panel {
             width = "100%",
@@ -116,7 +117,7 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
             alignItems = "center",
             gap = 6,
             children = {
-                PixelIcon.Build(summary.state == "CLEAR" and PixelIcon.Paths.health
+                PixelIcon.Build((summary.state == "CLEAR" or summary.state == "RECOVERY") and PixelIcon.Paths.health
                     or PixelIcon.Paths.hospital, 20),
                 Label("身体异常", { flexGrow = 1, fontSize = 13, fontWeight = "bold" }),
                 UI.Panel {
@@ -125,7 +126,8 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
                     borderWidth = 1,
                     borderColor = statusColor,
                     borderRadius = 2,
-                    backgroundColor = summary.state == "CLEAR" and Theme.backgroundSecondary or Theme.accentSoft,
+                    backgroundColor = (summary.state == "CLEAR" or summary.state == "RECOVERY")
+                        and Theme.backgroundSecondary or Theme.accentSoft,
                     children = {
                         Label(summary.title, { fontSize = 8, fontColor = statusColor }),
                     },
@@ -150,6 +152,68 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
                 Label("身体无碍", { fontSize = 11, fontColor = Theme.success }),
             },
         })
+    end
+
+    if #(summary.recoveryPhases or {}) > 0 then
+        for _, phase in ipairs(summary.recoveryPhases or {}) do
+            table.insert(children, UI.Panel {
+                width = "100%",
+                minHeight = 48,
+                paddingHorizontal = 8,
+                paddingVertical = 7,
+                gap = 3,
+                borderWidth = 1,
+                borderColor = Theme.line,
+                borderRadius = 2,
+                backgroundColor = Theme.backgroundSecondary,
+                children = {
+                    Label("恢复期：" .. phase.part, {
+                        fontSize = 11, fontWeight = "bold", fontColor = Theme.success,
+                    }),
+                    Label(string.format(
+                        "剩余 %d 个月。已经不算伤病，但同部位复发最低为 Lv.2。",
+                        phase.remainingMonths
+                    ), {
+                        fontSize = 9, fontColor = Theme.muted, whiteSpace = "normal",
+                    }),
+                },
+            })
+        end
+    end
+
+    if summary.state == "SERIOUS" then
+        for _, injury in ipairs(summary.seriousInjuries or {}) do
+            local progress = injury.remainingMonths
+                and string.format("，预计还需 %d 个月", injury.remainingMonths) or ""
+            table.insert(children, UI.Panel {
+                width = "100%",
+                minHeight = 58,
+                paddingHorizontal = 8,
+                paddingVertical = 8,
+                gap = 4,
+                borderWidth = 1,
+                borderLeftWidth = 3,
+                borderColor = Theme.danger,
+                borderLeftColor = Theme.danger,
+                borderRadius = 2,
+                backgroundColor = Theme.surfaceMuted,
+                children = {
+                    Label("严重" .. injury.part .. "损伤", {
+                        fontSize = 11, fontWeight = "bold", fontColor = Theme.danger,
+                    }),
+                    Label(injury.statusLabel .. progress, {
+                        fontSize = 9, fontColor = Theme.muted, whiteSpace = "normal",
+                    }),
+                    Label(injury.status == "pending_treatment"
+                        and "下个月将优先要求选择治疗方式。"
+                        or (injury.status == "untreated"
+                            and "可前往【地点－医院】重新选择治疗。"
+                            or "恢复期间训练成长和精力消耗仍会受到影响。"), {
+                        fontSize = 9, fontColor = Theme.accentDark, whiteSpace = "normal",
+                    }),
+                },
+            })
+        end
     end
 
     if summary.state == "UNDIAGNOSED" then
@@ -208,6 +272,19 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
                     Label(anomaly.levelLabel, { fontSize = 10, fontColor = Theme.muted }),
                 },
             })
+            table.insert(children, Label(string.format(
+                "当前阶段预计还需 %d 个月。", anomaly.remainingMonths or 1
+            ), { fontSize = 9, fontColor = Theme.disabled }))
+            if (anomaly.level or 1) >= 2 then
+                table.insert(children, Label(string.format(
+                    "影响：训练成长 -%d%%。高负荷处理会增加恶化风险。",
+                    math.floor((1 - (anomaly.trainingGrowthModifier or 1)) * 100 + 0.5)
+                ), {
+                    fontSize = 9,
+                    fontColor = (anomaly.level or 1) >= 3 and Theme.danger or Theme.accentDark,
+                    whiteSpace = "normal",
+                }))
+            end
         end
         if #summary.anomalies > 2 then
             table.insert(children, Label(string.format("另有 %d 项，详情请点击场景人物查看。", #summary.anomalies - 2), {
@@ -224,7 +301,9 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
         gap = 8,
         backgroundColor = Theme.surface,
         borderWidth = 1,
-        borderColor = summary.state == "CLEAR" and Theme.line or Theme.accentDark,
+        borderColor = summary.state == "SERIOUS" and Theme.danger
+            or ((summary.state == "CLEAR" or summary.state == "RECOVERY")
+                and Theme.line or Theme.accentDark),
         borderRadius = 3,
         children = children,
     }

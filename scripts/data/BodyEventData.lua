@@ -30,6 +30,7 @@ local function Choice(id, text, health, energy, stress, anomaly, options)
         text = text,
         effects = Effects(health, energy, stress, anomaly),
         tags = options.highConsumption and { "high_consumption" } or nil,
+        highConsumption = options.highConsumption == true,
         resultText = options.resultText or {
             anomaly and "身体留下了一点不舒服。" or "你在身体把话说完以前调整了安排。",
         },
@@ -193,7 +194,7 @@ BodyEventData.Events = {
 BodyEventData.FollowupEvents = {
     Event("existing_anomaly_warning", nil, "它还没有消失", "那处不舒服最近又出现了。它没有严重到阻止你行动，但也没有真的离开。", {
         Choice("anomaly_accept_rehab", "接受康复处理", 5, 0, 0, nil, {
-            anomalyAdjustment = { target = "highest", levelDelta = -1, monthsDelta = -1 },
+            anomalyAdjustment = { target = "highest", monthsDelta = -1 },
         }),
         Choice("anomaly_reduce_training", "减少相关训练", 0, 2, -2, nil, { trainingGrowthModifier = 0.75 }),
         Choice("anomaly_continue_normally", "照常进行", -3, -4, 0, nil, {

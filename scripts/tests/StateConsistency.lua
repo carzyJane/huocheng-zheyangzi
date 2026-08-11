@@ -60,6 +60,8 @@ local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
 local DebtData = require("data.DebtData")
+local BodyInjurySystem = require("simulation.BodyInjurySystem")
+local SeriousInjuryService = require("simulation.SeriousInjuryService")
 
 local StateConsistency = {}
 
@@ -107,6 +109,11 @@ function StateConsistency.Run()
             { phase = "SOCIAL_JOB_LOSS_EVENT" }, "PROFILE"
         ),
         "mandatory career transitions must continue to lock unrelated pages")
+    assert(LocationChrome.IsBottomNavigationDisabled({
+            phase = "MONTH_ACTIVE",
+            currentLedger = { responseEvent = { handling = "forced" } },
+        }, "LOCATIONS"),
+        "forced monthly body decisions must lock navigation away from the month page")
     assert(LocationChrome.IsBottomNavigationDisabled(
             { phase = "FATHER_ILLNESS_EVENT" }, "LOCATIONS"
         ) and LocationChrome.IsBottomNavigationDisabled(
@@ -4976,10 +4983,16 @@ function StateConsistency.Run()
     assert(injuryDeathState.currentLedger.responseEvent.id == "serious_injury_warning",
         "a level-four anomaly must preempt ordinary and waist-block events")
     assert(MonthEngine.ResolveMonth(injuryDeathState, "serious_injury_continue")
-        and injuryDeathState.phase == "GAME_OVER"
-        and injuryDeathState.currentYearReport.endReason == "serious_injury"
-        and injuryDeathState.currentYearReport.verdictTitle == "腰部异常持续恶化",
-        "training through a level-four anomaly must produce a part-specific death conclusion")
+        and injuryDeathState.phase == "MONTH_RESULT"
+        and injuryDeathState.seriousBodyInjuries.waist
+        and injuryDeathState.seriousBodyInjuries.waist.status == "pending_treatment"
+        and not injuryDeathState.activeAnomalies.waist,
+        "training through a level-four anomaly must create a persistent serious injury")
+    local pendingInjuryEvent = SeriousInjuryService.BuildPendingEvent(injuryDeathState)
+    assert(pendingInjuryEvent
+        and pendingInjuryEvent.id == "serious_injury_treatment_waist"
+        and #pendingInjuryEvent.choices == 2,
+        "waist injuries must offer conservative care and deferral without routine surgery")
 
     local overlappingRiskState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         bodyProfile = { health = 0, energy = 0, stress = 100 },
@@ -5873,6 +5886,194 @@ function StateConsistency.Run()
             and restored.carAccidentState.hadInsurance == false
             and DebtSystem.FindBySource(restored, "car_accident_prosthesis_basic"),
             "car accident insurance, injury route and debt must survive save/load")
+    end)()
+
+    (function()
+        local staged = NewState()
+        staged.time = { absoluteMonth = 10, month = 10, year = 1 }
+        staged.activeAnomalies.waist = {
+            part = "腰部", level = 3, remainingMonths = 2,
+            createdMonth = 10, diagnosed = true,
+        }
+        staged.bodyImpressions = { scores = { recoveryScore = 50 } }
+
+        UnifiedState.BeginMonth(staged)
+        assert(staged.activeAnomalies.waist.level == 3
+            and staged.activeAnomalies.waist.remainingMonths == 2,
+            "an anomaly must not recover in the month in which it appears")
+
+        staged.time.absoluteMonth, staged.time.month = 11, 11
+        UnifiedState.BeginMonth(staged)
+        assert(staged.activeAnomalies.waist.level == 3
+            and staged.activeAnomalies.waist.remainingMonths == 1,
+            "natural recovery must only reduce the current stage countdown")
+
+        staged.time.absoluteMonth, staged.time.month = 12, 12
+        UnifiedState.BeginMonth(staged)
+        assert(staged.activeAnomalies.waist.level == 2
+            and staged.activeAnomalies.waist.remainingMonths == 2,
+            "an anomaly must drop one level only after its stage countdown ends")
+
+        staged.activeAnomalies.waist.level = 1
+        staged.activeAnomalies.waist.remainingMonths = 1
+        staged.activeAnomalies.waist.createdMonth = 12
+        staged.time.absoluteMonth, staged.time.month = 13, 1
+        UnifiedState.BeginMonth(staged)
+        assert(not staged.activeAnomalies.waist
+            and staged.bodyRecoveryPhases.waist
+            and staged.bodyRecoveryPhases.waist.remainingMonths == 2,
+            "a cleared level-one anomaly must enter a two-month recovery phase")
+
+        local recoverySave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        recoverySave.bodyRecoveryPhases.waist = {
+            part = "腰部", remainingMonths = 2, sourceLevel = 1, createdMonth = 13,
+        }
+        local recoveryDto = SaveCodec.ToPersistence(recoverySave, 1)
+        local restoredRecovery = recoveryDto and SaveCodec.Restore(recoveryDto) or nil
+        assert(restoredRecovery
+            and restoredRecovery.bodyRecoveryPhases.waist
+            and restoredRecovery.bodyRecoveryPhases.waist.remainingMonths == 2,
+            "body recovery phases must survive save and load")
+
+        UnifiedState.ApplyAbnormalPart(staged, staged.currentLedger, "reinjury", {
+            partId = "waist", label = "腰部", level = 1, duration = 1,
+        })
+        assert(staged.activeAnomalies.waist.level == 2
+            and not staged.bodyRecoveryPhases.waist,
+            "an injury recurring during recovery must restart at no lower than level two")
+
+        local frozen = NewState()
+        frozen.time = { absoluteMonth = 2, month = 2, year = 1 }
+        frozen.activeAnomalies.knee = {
+            part = "膝部", level = 2, remainingMonths = 2,
+            createdMonth = 1, diagnosed = true,
+        }
+        frozen.liveState.stress = 85
+        frozen.bodyImpressions = { scores = { recoveryScore = 10 } }
+        UnifiedState.BeginMonth(frozen)
+        assert(frozen.liveState.stress >= 80
+            and frozen.activeAnomalies.knee.remainingMonths == 2
+            and frozen.lastBodyRecovery.frozenParts[1] == "knee",
+            "stress at or above eighty must freeze staged anomaly recovery")
+
+        local treated = NewState()
+        treated.time = { absoluteMonth = 4, month = 4, year = 1 }
+        treated.activeAnomalies.shoulder = {
+            part = "肩部", level = 3, remainingMonths = 1,
+            createdMonth = 3, diagnosed = true,
+        }
+        UnifiedState.AdjustAnomaly(
+            treated, treated.currentLedger, "hospital_test", "shoulder", { levelDelta = -1 }
+        )
+        assert(treated.activeAnomalies.shoulder.level == 2
+            and treated.activeAnomalies.shoulder.remainingMonths == 2,
+            "hospital treatment must reduce one level and reset the new stage countdown")
+
+        local felt = NewState()
+        felt.bodyRecoveryPhases = {}
+        felt.activeAnomalies.knee = {
+            part = "膝部", level = 3, remainingMonths = 2, diagnosed = true,
+        }
+        local trainingEffects = BodyInjurySystem.TrainingEffects(felt)
+        assert(trainingEffects.partId == "knee"
+            and trainingEffects.growthMultiplier == 0.6
+            and trainingEffects.extraEnergyCost == 4,
+            "level-three injuries must materially reduce growth and increase training energy cost")
+        felt.bodyRecoveryPhases.waist = {
+            part = "腰部", remainingMonths = 2,
+        }
+        assert(BodyInjurySystem.EventWeightMultiplier(felt, "waist") == 1.6,
+            "a recovering body part must receive the configured recurrence weight")
+        local warningEvent = {
+            category = "body", partId = "knee",
+            choices = { { id = "push", text = "继续", highConsumption = true } },
+        }
+        BodyInjurySystem.DecorateEvent(felt, warningEvent)
+        assert(warningEvent.choices[1].injuryWarning
+            and warningEvent.choices[1].injuryWarning:find("膝部异常 Lv.3", 1, true),
+            "dangerous choices must expose the active injury warning to the UI")
+        local feedbackLedger = {
+            selectedResultText = { "训练完成。" },
+            bodyConditionChanges = {
+                { kind = "LEVEL_WORSENED", partId = "knee", part = "膝部", level = 3 },
+            },
+        }
+        BodyInjurySystem.AppendChoiceFeedback(
+            felt, feedbackLedger, warningEvent, warningEvent.choices[1], 0
+        )
+        assert(#feedbackLedger.selectedResultText == 3
+            and feedbackLedger.selectedResultText[2]:find("膝部", 1, true)
+            and feedbackLedger.selectedResultText[3] == "【膝部异常升至 Lv.3】",
+            "body-event results must include both physical feedback and level-change feedback")
+
+        local serious = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        serious.time.absoluteMonth, serious.time.month = 10, 10
+        serious.activeAnomalies.shoulder = {
+            part = "肩部", level = 4, remainingMonths = 2, diagnosed = true,
+        }
+        local seriousLedger = { year = 1, month = 10, statChanges = {} }
+        assert(SeriousInjuryService.CreateFromLevelFour(
+            serious, seriousLedger, "test:serious_injury"
+        ) and serious.seriousBodyInjuries.shoulder
+            and not serious.activeAnomalies.shoulder,
+            "a level-four anomaly must convert into a separately persisted serious injury")
+        local treatmentEvent = SeriousInjuryService.BuildPendingEvent(serious)
+        assert(treatmentEvent and #treatmentEvent.choices == 3
+            and treatmentEvent.choices[1].cost == 450
+            and treatmentEvent.choices[2].cost == 1100,
+            "shoulder treatment must expose the configured conservative and surgery costs")
+
+        local economicTreatment = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
+        )
+        economicTreatment.time.absoluteMonth, economicTreatment.time.month = 2, 2
+        economicTreatment.economy.balance = 2000
+        economicTreatment.activeAnomalies.shoulder = {
+            part = "肩部", level = 4, remainingMonths = 2, diagnosed = true,
+        }
+        assert(SeriousInjuryService.CreateFromLevelFour(
+            economicTreatment, nil, "test:economic_treatment"
+        ) and MonthEngine.PrepareMonth(economicTreatment)
+            and economicTreatment.currentLedger.responseEvent.id
+                == "serious_injury_treatment_shoulder"
+            and MonthEngine.ResolveMonth(
+                economicTreatment, "serious_conservative_shoulder"
+            ) and economicTreatment.economy.totalSpent >= 450
+            and economicTreatment.seriousBodyInjuries.shoulder.status
+                == "recovering_conservative",
+            "forced serious-injury treatment must charge the configured amount and start recovery")
+        local healthBeforeSurgery = serious.liveState.health
+        assert(SeriousInjuryService.ResolveTreatment(
+            serious, seriousLedger, "shoulder", "surgery", "test:surgery"
+        ) and serious.seriousBodyInjuries.shoulder.status == "recovering_surgery"
+            and serious.seriousBodyInjuries.shoulder.remainingMonths == 3
+            and serious.liveState.health == healthBeforeSurgery - 8,
+            "surgery must start its configured recovery and apply the short-term health cost")
+        local seriousDto = SaveCodec.ToPersistence(serious, 1)
+        local restoredSerious = seriousDto and SaveCodec.Restore(seriousDto) or nil
+        assert(restoredSerious
+            and restoredSerious.seriousBodyInjuries.shoulder
+            and restoredSerious.seriousBodyInjuries.shoulder.remainingMonths == 3,
+            "serious injury treatment state must survive save and load")
+        for month = 11, 13 do
+            serious.time.absoluteMonth, serious.time.month = month, ((month - 1) % 12) + 1
+            SeriousInjuryService.AdvanceMonth(serious)
+        end
+        assert(not serious.seriousBodyInjuries.shoulder
+            and serious.bodyRecoveryPhases.shoulder
+            and serious.bodyRecoveryPhases.shoulder.remainingMonths == 2,
+            "completed serious-injury treatment must transition into ordinary recovery phase")
+
+        local deferred = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        deferred.activeAnomalies.wrist = {
+            part = "手腕", level = 4, remainingMonths = 2, diagnosed = true,
+        }
+        assert(SeriousInjuryService.CreateFromLevelFour(deferred, nil, "test:defer")
+            and SeriousInjuryService.ResolveTreatment(
+                deferred, nil, "wrist", "defer", "test:defer"
+            ) and not SeriousInjuryService.BuildPendingEvent(deferred)
+            and SeriousInjuryService.HospitalEvent(deferred),
+            "deferral must dismiss the forced prompt while retaining hospital treatment access")
     end)()
 
     print("[StateConsistency] all tests passed")

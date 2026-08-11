@@ -3,8 +3,18 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcInterestService = require("simulation.NpcInterestService")
 
 local UnifiedState = {}
+local RecordChange
 
-local STATE_SCHEMA_VERSION = 2
+local STATE_SCHEMA_VERSION = 3
+
+local ANOMALY_STAGE_MONTHS = {
+    [1] = 1,
+    [2] = 2,
+    [3] = 2,
+    [4] = 2,
+}
+
+local RECOVERY_PHASE_MONTHS = 2
 
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
@@ -70,6 +80,8 @@ function UnifiedState.Ensure(state)
     state.liveState.maxHealth = math.max(40, math.min(100, state.liveState.maxHealth or 100))
     state.liveState.health = math.min(state.liveState.health or 72, state.liveState.maxHealth)
     state.activeAnomalies = state.activeAnomalies or {}
+    state.bodyRecoveryPhases = state.bodyRecoveryPhases or {}
+    state.seriousBodyInjuries = state.seriousBodyInjuries or {}
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
     state.npcStates = state.npcStates or state.npcRelations or {}
@@ -85,6 +97,61 @@ function UnifiedState.Ensure(state)
     }
     UnifiedState.SyncLegacy(state)
     return state.liveState, state.playerStats
+end
+
+function UnifiedState.AnomalyStageMonths(level)
+    return ANOMALY_STAGE_MONTHS[Clamp(level or 1, 1, 4)] or 1
+end
+
+local function CurrentMonth(state)
+    return state.time and (state.time.absoluteMonth or state.time.month) or 0
+end
+
+local function EnterRecoveryPhase(state, partId, anomaly)
+    state.bodyRecoveryPhases = state.bodyRecoveryPhases or {}
+    state.bodyRecoveryPhases[partId] = {
+        part = anomaly.part or partId,
+        remainingMonths = RECOVERY_PHASE_MONTHS,
+        sourceLevel = anomaly.level or 1,
+        sourceEventId = anomaly.sourceEventId,
+        createdMonth = CurrentMonth(state),
+    }
+end
+
+-- remainingMonths only describes the current injury stage.  Reaching zero
+-- advances exactly one stage; it never shortens time and level together.
+function UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
+    UnifiedState.Ensure(state)
+    local anomaly = state.activeAnomalies[partId]
+    if not anomaly then return false end
+    local before = anomaly.level or 1
+    if before <= 1 then
+        EnterRecoveryPhase(state, partId, anomaly)
+        state.activeAnomalies[partId] = nil
+        if ledger then
+            ledger.bodyConditionChanges = ledger.bodyConditionChanges or {}
+            table.insert(ledger.bodyConditionChanges, {
+                partId = partId, part = anomaly.part or partId,
+                kind = "RECOVERY_PHASE_STARTED", beforeLevel = before,
+                recoveryMonths = RECOVERY_PHASE_MONTHS, sourceId = sourceId,
+            })
+        end
+        return true
+    end
+    anomaly.level = before - 1
+    anomaly.remainingMonths = UnifiedState.AnomalyStageMonths(anomaly.level)
+    anomaly.createdMonth = CurrentMonth(state)
+    RecordChange(ledger, sourceId, "activeAnomalies." .. partId, before, -1, anomaly.level)
+    if ledger then
+        ledger.bodyConditionChanges = ledger.bodyConditionChanges or {}
+        table.insert(ledger.bodyConditionChanges, {
+            partId = partId, part = anomaly.part or partId,
+            kind = "LEVEL_RECOVERED", beforeLevel = before,
+            level = anomaly.level, remainingMonths = anomaly.remainingMonths,
+            sourceId = sourceId,
+        })
+    end
+    return true
 end
 
 function UnifiedState.SyncLegacy(state)
@@ -151,6 +218,9 @@ end
 
 function UnifiedState.BodySummary(state)
     local current = UnifiedState.Ensure(state)
+    if next(state.seriousBodyInjuries or {}) then
+        return "身体已经出现严重伤病，需要治疗或继续承担明确限制。"
+    end
     if next(state.activeAnomalies) then
         return "身体基本配合，但部分区域已经提出异议。"
     end
@@ -223,19 +293,46 @@ function UnifiedState.BeginMonth(state)
         },
     }
     local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    state.lastBodyRecovery = {
+        month = currentMonth,
+        frozenParts = {},
+        progressedParts = {},
+        levelChanges = {},
+    }
     if state.activeIllness then
         state.activeIllness.remainingMonths = (state.activeIllness.remainingMonths or 1) - 1
         if state.activeIllness.remainingMonths <= 0 then state.activeIllness = nil end
     end
     for key, part in pairs(state.activeAnomalies) do
-        local mayProgress = not part.createdMonth or currentMonth > part.createdMonth + 1
+        -- The injury does not recover in the month it appears. From the next
+        -- month onward, only the current stage countdown advances.
+        local mayProgress = not part.createdMonth or currentMonth > part.createdMonth
         if mayProgress and part.remainingMonths and current.stress < 80 then
             part.remainingMonths = part.remainingMonths - 1
+            table.insert(state.lastBodyRecovery.progressedParts, key)
+        elseif mayProgress and part.remainingMonths and current.stress >= 80 then
+            table.insert(state.lastBodyRecovery.frozenParts, key)
         end
         if part.remainingMonths and part.remainingMonths <= 0 then
-            state.activeAnomalies[key] = nil
-        elseif mayProgress and current.stress < 60 then
-            part.level = math.max(1, (part.level or 1) - 1)
+            local beforeLevel = part.level or 1
+            UnifiedState.AdvanceAnomalyStage(
+                state, nil, "natural_recovery", key
+            )
+            local after = state.activeAnomalies[key]
+            table.insert(state.lastBodyRecovery.levelChanges, {
+                partId = key,
+                part = part.part or key,
+                beforeLevel = beforeLevel,
+                level = after and after.level or 0,
+                kind = after and "LEVEL_RECOVERED" or "RECOVERY_PHASE_STARTED",
+            })
+        end
+    end
+    for key, phase in pairs(state.bodyRecoveryPhases) do
+        local mayProgress = not phase.createdMonth or currentMonth > phase.createdMonth
+        if mayProgress then
+            phase.remainingMonths = (phase.remainingMonths or RECOVERY_PHASE_MONTHS) - 1
+            if phase.remainingMonths <= 0 then state.bodyRecoveryPhases[key] = nil end
         end
     end
     UnifiedState.SyncLegacy(state)
@@ -261,7 +358,8 @@ function UnifiedState.ApplyIllness(state, ledger, sourceId)
     return not alreadyTriggeredThisMonth
 end
 
-local function RecordChange(ledger, sourceId, target, before, delta, after)
+RecordChange = function(ledger, sourceId, target, before, delta, after)
+    if not ledger then return end
     ledger.statChanges = ledger.statChanges or {}
     local entry = {
         year = ledger.year,
@@ -325,9 +423,10 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
     local beforePart = state.activeAnomalies[key]
     local before = beforePart and beforePart.level or 0
     local requestedLevel = effect.level or 1
+    local recoveryPhase = state.bodyRecoveryPhases and state.bodyRecoveryPhases[key]
     local icePackCharges = state.economy and state.economy.itemCharges
         and math.max(0, state.economy.itemCharges.ice_pack or 0) or 0
-    local icePackUsed = icePackCharges > 0 and requestedLevel > before
+    local icePackUsed = not recoveryPhase and icePackCharges > 0 and requestedLevel > before
     if icePackUsed then
         requestedLevel = math.max(0, requestedLevel - 1)
         state.economy.itemCharges.ice_pack = icePackCharges - 1
@@ -337,6 +436,7 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
             table.insert(ledger.economy.itemEffectNotes, "冰敷袋把本次急性伤病等级降低了 1。")
         end
     end
+    if recoveryPhase then requestedLevel = math.max(2, requestedLevel) end
     local after = Clamp(math.max(before, requestedLevel), 0, 4)
     if after <= 0 and before <= 0 then
         return false
@@ -344,15 +444,35 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
     local wasDiagnosed = beforePart and beforePart.diagnosed == true
     local storedSourceId = effect.sourceEventId or sourceId
     local createdMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+    local stageMonths = UnifiedState.AnomalyStageMonths(after)
+    local requestedMonths = effect.duration or effect.remainingMonths or stageMonths
     state.activeAnomalies[key] = {
         part = effect.label or effect.part or key,
         level = after,
         sourceEventId = storedSourceId,
-        remainingMonths = effect.duration or effect.remainingMonths or 1,
+        remainingMonths = math.max(requestedMonths, stageMonths),
         diagnosed = wasDiagnosed,
         diagnosedMonth = wasDiagnosed and beforePart.diagnosedMonth or nil,
         createdMonth = createdMonth,
     }
+    if recoveryPhase then
+        state.bodyRecoveryPhases[key] = nil
+        if ledger then
+            ledger.bodyConditionChanges = ledger.bodyConditionChanges or {}
+            table.insert(ledger.bodyConditionChanges, {
+                partId = key, part = effect.label or effect.part or key,
+                kind = "RECURRENCE", level = after, sourceId = sourceId,
+            })
+        end
+    end
+    if not recoveryPhase and after > before and ledger then
+        ledger.bodyConditionChanges = ledger.bodyConditionChanges or {}
+        table.insert(ledger.bodyConditionChanges, {
+            partId = key, part = effect.label or effect.part or key,
+            kind = before > 0 and "LEVEL_WORSENED" or "NEW_ANOMALY",
+            beforeLevel = before, level = after, sourceId = sourceId,
+        })
+    end
     OccupationalConditionSystem.ApplyRelatedAnomaly(
         state, ledger, sourceId, key
     )
@@ -407,10 +527,14 @@ function UnifiedState.AdjustAnomaly(state, ledger, sourceId, partId, options)
     options = options or {}
     local before = anomaly.level or 1
     local beforeMonths = anomaly.remainingMonths or 1
-    anomaly.level = Clamp(before + (options.levelDelta or 0), 0, 4)
-    if options.resetMonths then
+    local levelDelta = options.levelDelta or 0
+    anomaly.level = Clamp(before + levelDelta, 0, 4)
+    if levelDelta < 0 and anomaly.level > 0 then
+        anomaly.remainingMonths = UnifiedState.AnomalyStageMonths(anomaly.level)
+        anomaly.createdMonth = CurrentMonth(state)
+    elseif options.resetMonths then
         anomaly.remainingMonths = options.resetMonths
-        anomaly.createdMonth = state.time and (state.time.absoluteMonth or state.time.month) or 0
+        anomaly.createdMonth = CurrentMonth(state)
     else
         anomaly.remainingMonths = (anomaly.remainingMonths or 1) + (options.monthsDelta or 0)
     end
@@ -426,8 +550,11 @@ function UnifiedState.AdjustAnomaly(state, ledger, sourceId, partId, options)
             beforeMonths, anomaly.remainingMonths - beforeMonths, anomaly.remainingMonths
         )
     end
-    if anomaly.level <= 0 or anomaly.remainingMonths <= 0 then
-        state.activeAnomalies[partId] = nil
+    if anomaly.level <= 0 then
+        anomaly.level = 1
+        UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
+    elseif anomaly.remainingMonths <= 0 then
+        UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
     end
     return true
 end
@@ -457,6 +584,14 @@ function UnifiedState.ApplyGlobalRules(state, ledger, sourceId, tags)
                         anomaly.level - before,
                         anomaly.level
                     )
+                    if ledger then
+                        ledger.bodyConditionChanges = ledger.bodyConditionChanges or {}
+                        table.insert(ledger.bodyConditionChanges, {
+                            partId = key, part = anomaly.part or key,
+                            kind = "LEVEL_WORSENED", beforeLevel = before,
+                            level = anomaly.level, sourceId = sourceId .. ":low_energy",
+                        })
+                    end
                 end
             end
         elseif live.energy < 40 then

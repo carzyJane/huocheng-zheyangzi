@@ -26,7 +26,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
     )
     local state = {
         saveVersion = 1,
-        unifiedStateVersion = 2,
+        unifiedStateVersion = 3,
         initialized = true,
         playerName = registration.playerName or "本人",
         gender = registration.gender or "female",
@@ -181,6 +181,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
 
         activeAnomalies = {},
+        bodyRecoveryPhases = {},
+        seriousBodyInjuries = {},
         activeIllness = nil,
         diagnosisHistory = {},
         bodyAnomalyDiagnosisRecorded = false,

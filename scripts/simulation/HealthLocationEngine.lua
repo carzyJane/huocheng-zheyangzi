@@ -13,6 +13,7 @@ local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
+local SeriousInjuryService = require("simulation.SeriousInjuryService")
 
 local HealthLocationEngine = {}
 local PENDING_ACTION_ACCOUNTING_VERSION = 2
@@ -262,6 +263,19 @@ local function HospitalLocation(state, anomaly)
     local hospitalCostMultiplier = enhancement.bodyStartsAccounting and 1.5 or 1
     local function Cost(base)
         return math.floor(base * hospitalCostMultiplier + 0.5)
+    end
+    local seriousEvent = SeriousInjuryService.HospitalEvent(state)
+    if seriousEvent then
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院",
+            status = "严重伤病待处理",
+            consumesHealthSceneAction = true,
+            description = "普通不适已经被一路拖成了需要单独结算的伤病。",
+            signals = { "严重伤病", "训练受限" },
+            impacts = { "活钱", "恢复时间", "训练安排" },
+            event = seriousEvent,
+            auto = { text = "医院没有被使用。严重伤病继续保留原状态。", effects = {} },
+        }
     end
     if state.activeIllness then
         return {
@@ -1001,6 +1015,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
+    local seriousTreatmentResolved = false
+    if choice.seriousInjuryTreatment then
+        seriousTreatmentResolved = SeriousInjuryService.ResolveTreatment(
+            state,
+            ledger,
+            choice.seriousInjuryPartId,
+            choice.seriousInjuryTreatment,
+            "health_location:hospital:" .. choiceId
+        )
+    end
     for npcId in pairs(interactionNpcIds) do
         NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
         ledger.npcEncounterResult = ledger.npcEncounterResult or {
@@ -1105,6 +1129,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     if treatedIllness and #changes < 3 then
         table.insert(changes, { label = "急性透支", text = "已处理" })
+    end
+    if seriousTreatmentResolved and #changes < 3 then
+        local treatmentLabels = {
+            conservative = "已开始保守治疗",
+            surgery = "已完成手术",
+            defer = "继续拖着",
+        }
+        table.insert(changes, {
+            label = "严重伤病",
+            text = treatmentLabels[choice.seriousInjuryTreatment] or "已处理",
+        })
     end
     if rehabReferralUnlockedNow and #changes < 3 then
         table.insert(changes, { label = "康复训练室", text = "已解锁" })

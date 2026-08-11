@@ -18,6 +18,7 @@ local CarAccidentService = require("simulation.CarAccidentService")
 local CarAccidentData = require("data.CarAccidentData")
 local DebtData = require("data.DebtData")
 local TextLayout = require("ui.TextLayout")
+local BodyInjurySystem = require("simulation.BodyInjurySystem")
 
 local LocationPage = {}
 local PENDING_EVENT_NOTICE = "请先完成第一次事件。"
@@ -589,6 +590,7 @@ function LocationPage.Build(state, callbacks)
                 or ZhouKaidanService.BlockReasonForChoice(state, choice)
             local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
             local enabled = blockedReason == nil and affordable
+            local injuryWarning = BodyInjurySystem.WarningForChoice(state, choice)
             local titleChildren = {
                 Label("□  " .. choice.text, { flexGrow = 1, fontSize = 13 }),
             }
@@ -627,6 +629,11 @@ function LocationPage.Build(state, callbacks)
                         fontSize = 9,
                         fontColor = Theme.muted,
                     }),
+                    injuryWarning and Label(injuryWarning, {
+                        fontSize = 9,
+                        fontColor = Theme.danger,
+                        whiteSpace = "normal",
+                    }) or nil,
                     blockedReason and Label(blockedReason, {
                         fontSize = 9,
                         fontColor = Theme.disabled,

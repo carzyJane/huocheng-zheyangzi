@@ -94,7 +94,7 @@ local function BuildDeathEvent(callbacks)
             id = "FATHER_DEATH_EVENT",
             category = "MAJOR_LIFE_EVENT",
             title = "父亲去世",
-            description = "母亲：\n“你爸走了。”",
+            description = "母亲：“你爸走了。”",
             image = PixelIcon.Paths.warning,
             warningText = "这项通知必须确认后才能继续。",
             options = {{

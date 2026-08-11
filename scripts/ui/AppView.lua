@@ -1272,6 +1272,17 @@ local function BuildResponseSection(state, ledger, event, callbacks)
                 fontColor = affordable and (routeStyle and routeStyle.text or Theme.muted) or Theme.disabled,
             }))
         end
+        if choice.injuryWarning then
+            table.insert(choiceTextChildren, Label(choice.injuryWarning, {
+                width = "100%", fontSize = 9, fontColor = Theme.danger,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        elseif choice.injuryStatusHint then
+            table.insert(choiceTextChildren, Label(choice.injuryStatusHint, {
+                width = "100%", fontSize = 9, fontColor = Theme.accentDark,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        end
         if highSchoolRomanceBlocked then
             table.insert(choiceTextChildren, Label("高中阶段暂不开放恋人分流", {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
