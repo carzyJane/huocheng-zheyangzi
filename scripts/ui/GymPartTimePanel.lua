@@ -1,38 +1,11 @@
 local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local PixelIcon = require("ui.PixelIcon")
+local Components = require("ui.GymPartTimeComponents")
 
 local GymPartTimePanel = {}
-
-local function Label(text, props)
-    props = props or {}
-    props.text = text
-    props.fontColor = props.fontColor or Theme.text
-    props.fontSize = props.fontSize or 10
-    props.whiteSpace = props.whiteSpace or "normal"
-    props.wordBreak = props.wordBreak or "break-word"
-    return UI.Label(props)
-end
-
-local function ActionButton(text, onClick, disabled, primary)
-    return UI.Button {
-        text = text,
-        width = "100%",
-        minHeight = 36,
-        paddingHorizontal = 10,
-        paddingVertical = 7,
-        fontSize = 10,
-        disabled = disabled == true,
-        backgroundColor = primary and Theme.header or Theme.surface,
-        hoverBackgroundColor = primary and Theme.headerSecondary or Theme.surfaceRaised,
-        pressedBackgroundColor = Theme.backgroundSecondary,
-        textColor = primary and Theme.textOnDark or Theme.text,
-        borderWidth = 1,
-        borderColor = primary and Theme.accent or Theme.lineStrong,
-        borderRadius = 0,
-        onClick = disabled and nil or onClick,
-    }
-end
+local Label = Components.Label
 
 local function CompletedTaskCount(shift)
     return shift and shift.completedTasks or 0
@@ -53,10 +26,40 @@ local function Evaluation(shift)
     return "手忙脚乱"
 end
 
+-- The progress value is presentation-only. Actual wages still come exclusively
+-- from GymPartTimeService.SettleShift after all three tasks are complete.
+local function DisplayIncome(shift)
+    if not shift then return 0 end
+    if shift.pendingReward then return shift.pendingReward end
+    local totalTasks = math.max(1, #(shift.tasks or {}))
+    local accrued = math.floor((shift.baseReward or 0) * CompletedTaskCount(shift) / totalTasks)
+    local encounter = shift.npcEncounter
+    if encounter then
+        for _, task in ipairs(shift.tasks or {}) do
+            if task.id == encounter.taskId and task.completed then
+                accrued = accrued + (shift.npcBonus or 0)
+                break
+            end
+        end
+    end
+    return accrued
+end
+
+local function SortOptions(task)
+    local ordered = {}
+    for _, option in ipairs(task.prompt and task.prompt.options or {}) do
+        if option.id == task.prompt.correct then table.insert(ordered, 1, option)
+        else table.insert(ordered, option) end
+    end
+    return ordered
+end
+
 function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
-    local content = UI.Panel { width = "100%", gap = 9 }
+    local content = UI.Panel { width = "100%", gap = 10 }
     local message = nil
+    local feedback = nil
+    local exitConfirm = false
     local modal = nil
 
     local function Status()
@@ -65,7 +68,7 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local Render = nil
-    local function CloseAndCancel()
+    local function LeaveNow()
         local status = Status()
         local shift = status.currentShift
         if shift and shift.settled then
@@ -79,74 +82,157 @@ function GymPartTimePanel.Build(state, callbacks)
         if callbacks.onRefresh then callbacks.onRefresh() end
     end
 
-    local function AddNpcEncounter(shift, task)
-        local encounter = shift.npcEncounter
-        if not encounter or encounter.taskId ~= task.id or not task.completed then return end
+    local function RequestExit()
+        local shift = Status().currentShift
+        if shift and CompletedTaskCount(shift) > 0 and not shift.settled then
+            exitConfirm = true
+            Render()
+        else
+            LeaveNow()
+        end
+    end
+
+    local function AddTopState(shift, status)
+        content:AddChild(Components.StatusBar(
+            DisplayIncome(shift), CompletedTaskCount(shift), #(shift.tasks or {}),
+            status.used or 0, status.maximum or 2
+        ))
+        content:AddChild(Components.Steps(shift.tasks or {}))
+    end
+
+    local function RenderExitConfirmation(shift)
         content:AddChild(UI.Panel {
-            width = "100%",
-            padding = 9,
-            gap = 3,
-            backgroundColor = Theme.accentSoft,
-            borderLeftWidth = 3,
-            borderLeftColor = Theme.accentDark,
+            width = "100%", padding = 13, gap = 9,
+            borderWidth = 2, borderColor = Theme.lineStrong,
+            borderLeftWidth = 4, borderLeftColor = Theme.accentDark,
+            backgroundColor = Theme.surface,
             children = {
-                Label("兼职时遇见了一位熟人", {
-                    fontSize = 9, fontColor = Theme.accentDark, fontWeight = "bold",
+                UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
+                    children = {
+                        PixelIcon.Build(PixelIcon.Paths.warning, 22),
+                        Label("确定退出本次兼职？", { fontSize = 14, fontWeight = "bold" }),
+                    } },
+                Label(string.format("已经完成 %d / %d 项任务。退出后本次进度不会保留。",
+                    CompletedTaskCount(shift), #(shift.tasks or {})), {
+                    width = "100%", fontSize = 10, whiteSpace = "normal",
                 }),
-                Label(table.concat(encounter.lines or {}, "\n"), {
-                    fontSize = 10, lineHeight = 1.3,
+                Label("不会扣除兼职次数，也不会获得本班工资。", {
+                    width = "100%", fontSize = 9, fontColor = Theme.muted,
                 }),
-                encounter.bonus and Label(string.format("特殊委托奖励 +%d 活钱", encounter.bonus), {
-                    fontSize = 9, fontColor = Theme.accentDark,
-                }) or nil,
+                UI.Panel { width = "100%", flexDirection = "row", gap = 8, children = {
+                    UI.Button { text = "继续兼职", flexGrow = 1, height = 36, fontSize = 9,
+                        borderWidth = 2, borderColor = Theme.accent,
+                        backgroundColor = Theme.header, textColor = Theme.textOnDark,
+                        onClick = function() exitConfirm = false; Render() end },
+                    UI.Button { text = "确认退出", flexGrow = 1, height = 36, fontSize = 9,
+                        borderWidth = 1, borderColor = Theme.line,
+                        backgroundColor = Theme.surfaceRaised, textColor = Theme.muted,
+                        onClick = LeaveNow },
+                } },
+            },
+        })
+    end
+
+    local function RenderFeedback(shift)
+        content:AddChild(UI.Panel {
+            width = "100%", padding = 14, gap = 8, alignItems = "center",
+            borderWidth = 2, borderColor = Theme.success,
+            backgroundColor = Theme.surfaceRaised,
+            children = {
+                Label("✓ 已处理", { fontSize = 16, fontWeight = "bold", fontColor = Theme.success }),
+                Label(feedback.taskTitle .. "已经完成。", { fontSize = 10 }),
+                UI.Panel { flexDirection = "row", alignItems = "center", gap = 7, children = {
+                    Label("本班收入", { fontSize = 9, fontColor = Theme.muted }),
+                    MoneyDisplay.Amount(feedback.incomeAfter, {
+                        fontSize = 13, iconSize = 14, fontColor = Theme.accentDark,
+                    }),
+                    feedback.earned > 0 and Label("+" .. tostring(feedback.earned), {
+                        fontSize = 9, fontColor = Theme.accentDark,
+                    }) or nil,
+                } },
+                Label(string.format("任务完成 %d / %d", feedback.completed, #(shift.tasks or {})), {
+                    fontSize = 9, fontColor = Theme.muted,
+                }),
+                UI.Button { text = shift.completed and "查看本班结算  →" or "进入下一任务  →",
+                    width = "100%", height = 38, fontSize = 10, fontWeight = "bold",
+                    borderWidth = 2, borderColor = Theme.accent,
+                    backgroundColor = Theme.header, textColor = Theme.textOnDark,
+                    onClick = function() feedback = nil; message = nil; Render() end },
             },
         })
     end
 
     local function RenderSettlement(shift, status)
-        content:AddChild(Label(">> 兼职结束 <<", {
-            width = "100%", fontSize = 16, fontWeight = "bold", textAlign = "center",
+        content:AddChild(Label("兼职结束", {
+            width = "100%", fontSize = 17, fontWeight = "bold", textAlign = "center",
         }))
-        content:AddChild(Label(string.format("完成任务：%d / 3　评价：%s",
-            CompletedTaskCount(shift), Evaluation(shift)), {
-            width = "100%", fontSize = 10, fontColor = Theme.muted, textAlign = "center",
+        content:AddChild(Label(string.format("完成任务 %d / %d　·　%s",
+            CompletedTaskCount(shift), #(shift.tasks or {}), Evaluation(shift)), {
+            width = "100%", fontSize = 9, fontColor = Theme.muted, textAlign = "center",
         }))
         local rows = {
             { "基础工资", shift.baseReward or 0 },
             { "工作表现", shift.performanceBonus or 0 },
             { "NPC委托", shift.npcBonus or 0 },
         }
-        for _, row in ipairs(rows) do
-            content:AddChild(UI.Panel {
-                width = "100%", flexDirection = "row", alignItems = "center",
+        local rowChildren = {}
+        for index, row in ipairs(rows) do
+            table.insert(rowChildren, UI.Panel {
+                width = "100%", minHeight = 30, flexDirection = "row", alignItems = "center",
+                borderTopWidth = index > 1 and 1 or 0, borderTopColor = Theme.line,
                 children = {
-                    Label(row[1], { flexGrow = 1, fontSize = 10, fontColor = Theme.muted }),
-                    MoneyDisplay.Amount(row[2], { fontSize = 10, iconSize = 13, fontColor = Theme.accentDark }),
+                    Label(row[1], { flexGrow = 1, fontSize = 9, fontColor = Theme.muted }),
+                    MoneyDisplay.Amount(row[2], { label = "+", fontSize = 10, iconSize = 12,
+                        fontColor = Theme.accentDark, labelColor = Theme.accentDark }),
                 },
             })
         end
-        content:AddChild(UI.Panel {
-            width = "100%", paddingVertical = 8,
-            borderTopWidth = 1, borderTopColor = Theme.lineStrong,
+        content:AddChild(UI.Panel { width = "100%", padding = 11, gap = 2,
+            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+            children = rowChildren })
+        content:AddChild(UI.Panel { width = "100%", paddingVertical = 9,
             flexDirection = "row", alignItems = "center",
+            borderTopWidth = 2, borderTopColor = Theme.lineStrong,
             children = {
-                Label("本次获得", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
+                Label("本班获得", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
                 MoneyDisplay.Amount(shift.totalReward or shift.pendingReward or 0, {
-                    fontSize = 14, iconSize = 16, fontColor = Theme.accentDark,
+                    label = "+", fontSize = 14, iconSize = 16, fontColor = Theme.accentDark,
+                    labelColor = Theme.accentDark,
                 }),
-            },
-        })
-        content:AddChild(Label(string.format("本月兼职：%d / %d",
-            status.used or 0, status.maximum or 2), {
-            width = "100%", fontSize = 10, textAlign = "center",
-            fontColor = status.remaining == 0 and Theme.disabled or Theme.muted,
-        }))
+            } })
+        content:AddChild(Label(string.format("本月兼职 %d / %d", status.used or 0,
+            status.maximum or 2), { width = "100%", fontSize = 10, textAlign = "center" }))
         if status.remaining == 0 then
             content:AddChild(Label("本月已经没有可接的临时班了。", {
                 width = "100%", fontSize = 9, textAlign = "center", fontColor = Theme.disabled,
             }))
         end
-        content:AddChild(ActionButton("离开", CloseAndCancel, false, true))
+        content:AddChild(UI.Button { text = "结束兼职", width = "100%", height = 40,
+            fontSize = 10, fontWeight = "bold", borderWidth = 2, borderColor = Theme.accent,
+            backgroundColor = Theme.header, textColor = Theme.textOnDark, onClick = LeaveNow })
+    end
+
+    local function Submit(task, option)
+        local shift = Status().currentShift
+        local incomeBefore = DisplayIncome(shift)
+        local completedBefore = CompletedTaskCount(shift)
+        local resolved, failure = callbacks.onSubmitGymPartTimeTask(task.id, option.id)
+        if failure then
+            message = failure
+            Render()
+            return
+        end
+        if resolved and CompletedTaskCount(resolved) > completedBefore then
+            local incomeAfter = DisplayIncome(resolved)
+            feedback = {
+                taskTitle = task.title,
+                earned = math.max(0, incomeAfter - incomeBefore),
+                incomeAfter = incomeAfter,
+                completed = CompletedTaskCount(resolved),
+            }
+        end
+        message = nil
+        Render()
     end
 
     Render = function()
@@ -154,88 +240,60 @@ function GymPartTimePanel.Build(state, callbacks)
         local status = Status()
         local shift = status.currentShift
         if not shift then
-            content:AddChild(Label("当前没有正在进行的临时班。", {
-                width = "100%", textAlign = "center", fontColor = Theme.muted,
+            content:AddChild(Label(message or "当前没有正在进行的临时班。", {
+                width = "100%", paddingVertical = 20, textAlign = "center", fontColor = Theme.muted,
             }))
-            content:AddChild(ActionButton("关闭", CloseAndCancel, false, false))
+            content:AddChild(UI.Button { text = "关闭", width = "100%", height = 36,
+                borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+                onClick = LeaveNow })
             return
         end
         if shift.settled then
             RenderSettlement(shift, status)
             return
         end
-        content:AddChild(UI.Panel {
-            width = "100%", flexDirection = "row", alignItems = "center",
-            children = {
-                Label("本次兼职", { flexGrow = 1, fontSize = 15, fontWeight = "bold" }),
-                Label(string.format("完成 %d / 3", CompletedTaskCount(shift)), {
-                    fontSize = 10, fontColor = Theme.accentDark, fontWeight = "bold",
-                }),
-            },
-        })
-        content:AddChild(Label(string.format("本班收入：%d　　本月剩余：%d 次",
-            shift.pendingReward or 0, status.remaining or 0), {
-            width = "100%", fontSize = 9, fontColor = Theme.muted,
-        }))
-        for index, task in ipairs(shift.tasks or {}) do
-            content:AddChild(UI.Panel {
-                width = "100%", minHeight = 28,
-                paddingHorizontal = 8, paddingVertical = 5,
-                flexDirection = "row", alignItems = "center",
-                backgroundColor = task.completed and Theme.surfaceRaised or Theme.surface,
-                borderWidth = 1,
-                borderColor = task.completed and Theme.success or Theme.line,
-                children = {
-                    Label(string.format("%02d", index), {
-                        width = 28, fontSize = 9,
-                        fontColor = task.completed and Theme.success or Theme.disabled,
-                    }),
-                    Label(task.title, { flexGrow = 1, fontSize = 10 }),
-                    Label(task.completed and "已完成" or "待处理", {
-                        fontSize = 8,
-                        fontColor = task.completed and Theme.success or Theme.accentDark,
-                    }),
-                },
-            })
-            AddNpcEncounter(shift, task)
-        end
-        if message then
-            content:AddChild(Label(message, {
-                width = "100%", padding = 7, fontSize = 9,
-                fontColor = Theme.accentDark,
-                backgroundColor = Theme.accentSoft,
-                borderLeftWidth = 2, borderLeftColor = Theme.accentDark,
-            }))
-        end
+        AddTopState(shift, status)
+        if exitConfirm then RenderExitConfirmation(shift); return end
+        if feedback then RenderFeedback(shift); return end
         local task = FirstIncompleteTask(shift)
         if task then
-            content:AddChild(UI.Panel {
-                width = "100%", padding = 10, gap = 6,
-                backgroundColor = Theme.backgroundSecondary,
-                borderWidth = 1, borderColor = Theme.lineStrong,
-                children = {
-                    Label(task.title .. "｜" .. (task.prompt.item or "馆务任务"), {
-                        fontSize = 11, fontWeight = "bold",
-                    }),
-                    Label(task.intro, { fontSize = 9, fontColor = Theme.muted }),
-                    Label(task.prompt.question, { fontSize = 10 }),
-                },
-            })
-            for _, option in ipairs(task.prompt.options or {}) do
-                content:AddChild(ActionButton(option.text, function()
-                    local _, failure = callbacks.onSubmitGymPartTimeTask(task.id, option.id)
-                    message = failure
-                    Render()
-                end, false, false))
+            content:AddChild(Components.TaskPanel(task, shift.npcEncounter))
+            content:AddChild(Label("—  可选处理  —", {
+                width = "100%", fontSize = 10, fontWeight = "bold",
+                textAlign = "center", fontColor = Theme.lineStrong,
+            }))
+            if message then
+                content:AddChild(Label(message, { width = "100%", padding = 7,
+                    fontSize = 9, fontColor = Theme.accentDark,
+                    backgroundColor = Theme.accentSoft,
+                    borderLeftWidth = 3, borderLeftColor = Theme.accentDark }))
+            end
+            for index, option in ipairs(SortOptions(task)) do
+                local role = option.id == task.prompt.correct and "primary"
+                    or (index == 2 and "secondary" or "light")
+                content:AddChild(Components.ActionButton(option.text, role, function()
+                    Submit(task, option)
+                end))
             end
         elseif shift.completed then
-            content:AddChild(ActionButton("结算本班工资", function()
-                local _, failure = callbacks.onSettleGymPartTime()
-                message = failure
-                Render()
-            end, false, true))
+            content:AddChild(UI.Panel { width = "100%", padding = 12, gap = 7,
+                alignItems = "center", borderWidth = 2, borderColor = Theme.success,
+                backgroundColor = Theme.surfaceRaised, children = {
+                    Label("三项馆务任务已经完成。", { fontSize = 12, fontWeight = "bold" }),
+                    Label("工资会在确认结算后到账，本月兼职次数也将在此时计入。", {
+                        width = "100%", fontSize = 8, fontColor = Theme.muted,
+                        textAlign = "center", whiteSpace = "normal" }),
+                    UI.Button { text = "结算本班工资  →", width = "100%", height = 40,
+                        fontSize = 10, fontWeight = "bold", borderWidth = 2,
+                        borderColor = Theme.accent, backgroundColor = Theme.header,
+                        textColor = Theme.textOnDark, onClick = function()
+                            local _, failure = callbacks.onSettleGymPartTime()
+                            message = failure
+                            Render()
+                        end },
+                } })
         end
-        content:AddChild(ActionButton("中途退出（不扣次数、不发工资）", CloseAndCancel, false, false))
+        content:AddChild(Components.ExitButton(RequestExit))
     end
 
     modal = UI.Modal {
@@ -246,10 +304,14 @@ function GymPartTimePanel.Build(state, callbacks)
         closeOnEscape = false,
         showCloseButton = false,
         borderRadius = 0,
-        contentPadding = { 16, 18, 14, 18 },
+        borderWidth = 2,
+        borderColor = Theme.lineStrong,
+        headerBgColor = Theme.header,
+        titleTextColor = Theme.textOnDark,
+        contentPadding = { 12, 14, 12, 14 },
         children = {
             UI.ScrollView {
-                width = "100%", maxHeight = 540,
+                width = "100%", maxHeight = 570,
                 scrollY = true, showScrollbar = true,
                 children = { content },
             },
@@ -258,10 +320,10 @@ function GymPartTimePanel.Build(state, callbacks)
 
     function modal:OpenPartTime()
         message = nil
+        feedback = nil
+        exitConfirm = false
         local shift, failure = callbacks.onStartGymPartTime()
-        if not shift then
-            message = failure or "暂时没有可接的临时班。"
-        end
+        if not shift then message = failure or "暂时没有可接的临时班。" end
         Render()
         self:Open()
     end

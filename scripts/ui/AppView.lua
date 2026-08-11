@@ -4,12 +4,10 @@ local Theme = require("ui.Theme")
 local MonthlyScene = require("ui.MonthlyScene")
 local AnnualPlanModal = require("ui.AnnualPlanModal")
 local SetupView = require("ui.SetupView")
-local BodyData = require("simulation.BodyData")
 local UnifiedState = require("core.UnifiedState")
 local LocationPage = require("ui.LocationPage")
 local BodyAnomalyPanel = require("ui.BodyAnomalyPanel")
 local GameOverPage = require("ui.GameOverPage")
-local OccupationalConditionTags = require("ui.OccupationalConditionTags")
 local StudentCareerView = require("ui.StudentCareerView")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
@@ -23,7 +21,6 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcInterestService = require("simulation.NpcInterestService")
 local NpcProfileService = require("simulation.NpcProfileService")
 local ProfileComponents = require("ui.ProfileComponents")
-local ProfileEffectsSection = require("ui.ProfileEffectsSection")
 local ProfileTitlesSection = require("ui.ProfileTitlesSection")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
@@ -48,6 +45,9 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
 local GymPartTimePanel = require("ui.GymPartTimePanel")
+local ProfileOverview = require("ui.ProfileOverview")
+local ProfileBody = require("ui.ProfileBody")
+local ProfileHistory = require("ui.ProfileHistory")
 
 local AppView = {}
 
@@ -2065,33 +2065,32 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     local contentPanel = UI.Panel { width = "100%", gap = 10 }
     local tabRefs = {}
     local BuildRelationsTab = nil
+    local SetActiveTab = nil
+
+    local identityDisplay = state.identity and state.identity.displayName
+        or tostring(state.occupation or "身份未登记")
+    if state.occupation == "student" and state.studentCareer then
+        identityDisplay = identityDisplay .. string.format(
+            " / 第 %d 年", StudentCareerSystem.StageYear(state)
+        )
+    elseif state.employmentStatus == "unemployed" then
+        identityDisplay = "失业中"
+    end
 
     local function BuildOverviewTab()
-        local impressions = BodyData.Impressions(state)
-        local impressionHint = Label("点击身体评价，查看系统拒绝委婉的部分。", {
-            width = "100%",
-            paddingTop = 7,
-            fontSize = 9,
-            fontColor = Theme.disabled,
-            whiteSpace = "normal",
-        })
-        local impressionItems = {
-            { id = "bodyType", label = "体型", value = impressions.bodyType },
-            { id = "strength", label = "力量", value = impressions.strength },
-            { id = "endurance", label = "耐力", value = impressions.endurance },
-            { id = "recovery", label = "恢复", value = impressions.recovery },
-        }
-        local children = {
-            ProfileComponents.MonthlyStatusHint(function() callbacks.onNavigate("MONTH") end),
-            OccupationalConditionTags.Build(state),
-            buildAnomalySummary(),
-        }
-        local effectsSection = ProfileEffectsSection.Build(state)
-        if effectsSection then table.insert(children, effectsSection) end
-        table.insert(children, ProfileComponents.BodyImpressionSection(impressionItems, function(value)
-            impressionHint:SetText(BodyData.ImpressionDescription(value))
-        end, impressionHint))
-        return UI.Panel { width = "100%", gap = 10, children = children }
+        return ProfileOverview.Build(state, {
+            onNavigate = callbacks.onNavigate,
+            canResign = StudentCareerSystem.CanResign(state),
+            onRequestResignation = callbacks.onRequestResignation,
+            onOpenProfileBody = function()
+                callbacks.onProfileTabChange("BODY")
+                SetActiveTab("BODY")
+            end,
+        }, identityDisplay, wish)
+    end
+
+    local function BuildBodyTab()
+        return ProfileBody.Build(state)
     end
 
     local function BuildNpcDetailLegacy()
@@ -2515,7 +2514,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         )
     end
 
-    local function BuildRecordsTab()
+    local function BuildRecordsTabLegacy()
         local economy = EconomySystem.Ensure(state)
         local purchaseHistory = economy.purchaseHistory or {}
         local titlesSection = ProfileTitlesSection.Build(state)
@@ -2733,13 +2732,18 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         )
     end
 
+    local function BuildRecordsTab()
+        return ProfileHistory.Build(state)
+    end
+
     local tabBuilders = {
         OVERVIEW = BuildOverviewTab,
+        BODY = BuildBodyTab,
         RELATIONS = BuildRelationsTab,
         RECORDS = BuildRecordsTab,
     }
 
-    local function SetActiveTab(tabId, buildContent)
+    SetActiveTab = function(tabId, buildContent)
         for id, ref in pairs(tabRefs) do
             local active = id == tabId
             ref:SetStyle({
@@ -2758,7 +2762,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     local tabs = {
-        { id = "OVERVIEW", text = "概况" },
+        { id = "OVERVIEW", text = "总览" },
+        { id = "BODY", text = "身体" },
         { id = "RELATIONS", text = "关系" },
         { id = "RECORDS", text = "记录" },
     }
@@ -2769,23 +2774,9 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end)
     tabRefs = builtTabRefs
 
-    local identityDisplay = state.identity.displayName
-    if state.occupation == "student" and state.studentCareer then
-        identityDisplay = identityDisplay .. string.format(
-            "\n第 %d / 3 年", StudentCareerSystem.StageYear(state)
-        )
-    elseif state.employmentStatus == "unemployed" then
-        identityDisplay = "失业中"
-    end
     local profileContent = {
-        ProfileComponents.ProfileHeroHeader(state.playerName),
-        ProfileComponents.IdentitySummary(identityDisplay, wish),
+        ProfileComponents.ProfileHeroHeader("本人 · 角色档案"),
     }
-    if StudentCareerSystem.CanResign(state) then
-        table.insert(profileContent, ProfileComponents.ResignationAction(function()
-            if callbacks.onRequestResignation then callbacks.onRequestResignation() end
-        end))
-    end
     table.insert(profileContent, tabRow)
     table.insert(profileContent, contentPanel)
     local root = UI.Panel {
@@ -2799,6 +2790,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
         SetActiveTab("RELATIONS", BuildNpcDetail)
     elseif state.profileTabId == "RELATIONS" then
         SetActiveTab("RELATIONS")
+    elseif state.profileTabId == "BODY" then
+        SetActiveTab("BODY")
     elseif state.profileTabId == "RECORDS" then
         SetActiveTab("RECORDS")
     else

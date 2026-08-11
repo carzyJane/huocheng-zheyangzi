@@ -26,7 +26,7 @@ function ProfileComponents.ProfileHeroHeader(playerName)
         backgroundColor = Theme.header,
         borderWidth = 1,
         borderColor = Theme.lineStrong,
-        borderRadius = 2,
+        borderRadius = 0,
         children = {
             UI.Panel {
                 width = 31,
@@ -35,7 +35,7 @@ function ProfileComponents.ProfileHeroHeader(playerName)
                 alignItems = "center",
                 borderWidth = 1,
                 borderColor = Theme.accent,
-                borderRadius = 2,
+                borderRadius = 0,
                 children = {
                     Label("▣", { fontSize = 15, fontColor = Theme.accent }),
                 },
@@ -125,7 +125,7 @@ function ProfileComponents.IdentitySummary(identity, wish)
         backgroundColor = Theme.surface,
         borderWidth = 1,
         borderColor = Theme.line,
-        borderRadius = 3,
+        borderRadius = 0,
         children = {
             SummaryColumn("身份", identity, false, IdentityIcon(identity)),
             SummaryColumn("最初愿望", wish, true),
@@ -266,7 +266,7 @@ function ProfileComponents.MonthlyStatusHint(onClick)
         borderColor = Theme.line,
         borderLeftWidth = 3,
         borderLeftColor = Theme.accentDark,
-        borderRadius = 3,
+        borderRadius = 0,
         backgroundColor = Theme.surfaceRaised,
         hoverBackgroundColor = Theme.backgroundSecondary,
         pressedBackgroundColor = Theme.surfaceMuted,
@@ -330,7 +330,7 @@ function ProfileComponents.ModuleCard(title, rightText, children, props)
         borderColor = props.borderColor or Theme.line,
         borderLeftWidth = props.accentColor and 3 or 1,
         borderLeftColor = props.accentColor or props.borderColor or Theme.line,
-        borderRadius = 3,
+        borderRadius = 0,
         children = body,
     }
 end
@@ -374,7 +374,7 @@ function ProfileComponents.BodyImpressionSection(items, onSelect, hintLabel)
                     backgroundColor = Theme.backgroundSecondary,
                     borderWidth = 1,
                     borderColor = Theme.line,
-                    borderRadius = 2,
+                        borderRadius = 0,
                     children = {
                         PixelIcon.Build(IMPRESSION_ICONS[item.id] or PixelIcon.Paths.health, 20),
                     },

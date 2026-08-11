@@ -1,6 +1,6 @@
 local HistoryArchive = {}
 
-local ENTRY_VERSION = 4
+local ENTRY_VERSION = 5
 local GLOBAL_SNAPSHOT_LIMIT = 24
 
 local function CompactResponseEvent(event)
@@ -41,6 +41,26 @@ local function CompactTraining(training)
     }
 end
 
+local function CompactImportantMoneyChanges(changes)
+    local compact = {}
+    for _, change in ipairs(changes or {}) do
+        local sourceId = tostring(change.sourceId or ""):lower()
+        if sourceId:find("health_location_cost:", 1, true)
+            or sourceId:find("hospital", 1, true)
+            or sourceId:find("rehab", 1, true)
+            or sourceId:find("massage", 1, true)
+            or sourceId:find("treatment", 1, true)
+            or sourceId:find("dental", 1, true)
+            or sourceId:find("prosthesis", 1, true) then
+            table.insert(compact, {
+                sourceId = change.sourceId,
+                delta = change.delta,
+            })
+        end
+    end
+    return #compact > 0 and compact or nil
+end
+
 function HistoryArchive.CompactLedger(ledger)
     if type(ledger) ~= "table" or ledger.historyEntryVersion == ENTRY_VERSION then
         return ledger
@@ -75,6 +95,7 @@ function HistoryArchive.CompactLedger(ledger)
         gameOverReason = ledger.gameOverReason,
         bodyAnomalyDiagnosed = bodyAnomalyDiagnosed or nil,
         hospitalVisitCompleted = hospitalVisitCompleted or nil,
+        importantMoneyChanges = CompactImportantMoneyChanges(ledger.moneyChanges),
     }
 end
 

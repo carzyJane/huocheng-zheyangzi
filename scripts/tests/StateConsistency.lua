@@ -67,6 +67,7 @@ local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
 local ColdConditionService = require("simulation.ColdConditionService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
+local ProfileArchiveModel = require("ui.ProfileArchiveModel")
 
 local StateConsistency = {}
 
@@ -163,6 +164,10 @@ function StateConsistency.Run()
             training = { plannedSessions = 8, actualVisits = 5, effectiveSessions = 4 },
             settlement = { headline = "旧月份", detail = "已经结算" },
             archiveSummary = { "旧月份", "已经结算" },
+            moneyChanges = {
+                { sourceId = "health_location_cost:HOSPITAL:treat", delta = -300 },
+                { sourceId = "vending:water", delta = -4 },
+            },
             context = { unusedLargeRuntimeField = string.rep("x", 200) },
         }
         local ledger = {
@@ -201,6 +206,8 @@ function StateConsistency.Run()
             and persistent.history[1].training.actualVisits == 5
             and persistent.history[1].bodyAnomalyDiagnosed == true
             and persistent.history[1].hospitalVisitCompleted == true
+            and #persistent.history[1].importantMoneyChanges == 1
+            and persistent.history[1].importantMoneyChanges[1].delta == -300
             and persistent.history[2].stateHistory == nil
             and #persistent.stateHistory == HistoryArchive.GlobalSnapshotLimit,
             "persistence DTO must remove known duplicate state mirrors")
@@ -6387,6 +6394,23 @@ function StateConsistency.Run()
         status = GymPartTimeService.Status(restoredPartTime)
         assert(status.used == 0 and status.remaining == 2,
             "advancing the month must independently restore two part-time shifts")
+    end)()
+
+    (function()
+        local profileState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        profileState.economy.ownedItems.training_belt = true
+        profileState.carAccidentState.permanentRecords.old_injury = true
+        profileState.activeBuffs = {
+            { id = "profile_temp", name = "测试恢复效果", category = "other",
+                source = "test", remainingMonths = 2, monthlyEnergyDelta = 1 },
+        }
+        local profile = ProfileArchiveModel.Collect(profileState)
+        assert(#profile.temporary >= 1 and #profile.longTerm >= 1
+            and #profile.permanent == 1 and #profile.maintenance == 1
+            and #profile.important <= 3,
+            "profile archive model must separate current temporary, long-term, permanent, and maintenance data")
     end)()
 
     print("[StateConsistency] all tests passed")
