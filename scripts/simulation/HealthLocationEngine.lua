@@ -14,6 +14,8 @@ local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
+local DentalConditionService = require("simulation.DentalConditionService")
+local DentalConditionData = require("data.DentalConditionData")
 
 local HealthLocationEngine = {}
 local PENDING_ACTION_ACCOUNTING_VERSION = 2
@@ -275,6 +277,62 @@ local function HospitalLocation(state, anomaly)
             impacts = { "活钱", "恢复时间", "训练安排" },
             event = seriousEvent,
             auto = { text = "医院没有被使用。严重伤病继续保留原状态。", effects = {} },
+        }
+    end
+    if DentalConditionService.IsActive(state) then
+        local dentalChoices = {
+            {
+                id = "treat_dental_discomfort", text = "治疗牙齿",
+                direction = "移除【牙齿不适】 / 恢复健康可用空间 / 停止每月压力",
+                result = { "牙齿处理完成。", "你终于不用先决定从哪一边开始嚼。" },
+                effects = {},
+                treatDentalDiscomfort = true,
+                consumeHealthSceneAction = true,
+                cost = Cost(DentalConditionData.Discomfort.hospitalTreatmentCost),
+            },
+        }
+        if anomaly then
+            table.insert(dentalChoices, {
+                id = "treat_body_while_dental", text = "处理普通身体异常",
+                direction = "随机一项普通异常 -1级 / 牙齿不适继续保留 / 健康 +35",
+                result = { "医院处理了一项普通身体异常。", "牙齿没有代领这次治疗，也没有因此离开。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                    { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                },
+                diagnoseAnomalies = HasUndiagnosedAnomaly(state),
+                reduceRandomAnomaly = true,
+                consumeHealthSceneAction = true,
+                cost = Cost(200),
+            })
+        end
+        if state.activeIllness then
+            table.insert(dentalChoices, {
+                id = "treat_illness_while_dental", text = "处理急性透支",
+                direction = "解除急性透支 / 牙齿不适继续保留 / 健康 +35",
+                result = { "急性透支得到处理。", "牙齿继续等待自己的治疗选项。" },
+                effects = {
+                    { type = "STATE_DELTA", target = "liveState.health", delta = 35 },
+                    { type = "ADD_FACT", value = "LOCATION_TRAINING_WINDOW_SPENT" },
+                },
+                treatIllness = true,
+                consumeHealthSceneAction = true,
+                cost = Cost(200),
+            })
+        end
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院",
+            status = "牙齿需要处理",
+            consumesHealthSceneAction = true,
+            description = "它不会因为换一边咀嚼就完成治疗。",
+            signals = { "牙齿不适", "不会自然恢复" },
+            impacts = { "健康上限", "每月压力" },
+            event = {
+                id = "hospital_dental_treatment", title = "治疗牙齿",
+                body = "这次治疗只处理牙齿。肩、膝、腕、腰的恢复进度不会被它代领。",
+                choices = dentalChoices,
+            },
+            auto = { text = "医院没有被使用。牙齿继续保持未治疗状态。", effects = {} },
         }
     end
     if state.activeIllness then
@@ -940,10 +998,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             treat_random_anomaly = true,
             treat_acute_illness = true,
             confirm_healthy = true,
+            treat_dental_discomfort = true,
+            treat_body_while_dental = true,
+            treat_illness_while_dental = true,
         }
         if hospitalActionIds[choiceId] then
             local desiredChoiceId = "confirm_healthy"
-            if state.activeIllness then
+            if DentalConditionService.IsActive(state)
+                and choiceId ~= "treat_body_while_dental"
+                and choiceId ~= "treat_illness_while_dental" then
+                desiredChoiceId = "treat_dental_discomfort"
+            elseif state.activeIllness then
                 desiredChoiceId = "treat_acute_illness"
             elseif next(state.activeAnomalies or {}) then
                 desiredChoiceId = HasUndiagnosedAnomaly(state)
@@ -1070,6 +1135,12 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         state.activeIllness = nil
         treatedIllness = true
     end
+    local treatedDental = false
+    if choice.treatDentalDiscomfort and DentalConditionService.IsActive(state) then
+        treatedDental = DentalConditionService.Treat(
+            state, ledger, "health_location:hospital:dental"
+        )
+    end
     if choice.reduceAnomaly or choice.reduceRandomAnomaly then
         local anomalyId = selectedAnomalyId or (anomalyBefore and anomalyBefore.id)
         local anomaly = anomalyId and state.activeAnomalies[anomalyId] or nil
@@ -1129,6 +1200,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     if treatedIllness and #changes < 3 then
         table.insert(changes, { label = "急性透支", text = "已处理" })
+    end
+    if treatedDental and #changes < 3 then
+        table.insert(changes, { label = "牙齿不适", text = "已治疗" })
     end
     if seriousTreatmentResolved and #changes < 3 then
         local treatmentLabels = {

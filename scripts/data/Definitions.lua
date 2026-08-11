@@ -1,4 +1,5 @@
 local BodyEventData = require("data.BodyEventData")
+local SmallBodyAccidentData = require("data.SmallBodyAccidentData")
 
 local Definitions = {}
 
@@ -45,6 +46,7 @@ end
 
 Definitions.BodyEvents = BodyEventData.Events
 Definitions.BodyFollowupEvents = BodyEventData.FollowupEvents
+Definitions.SmallBodyAccidentEvents = SmallBodyAccidentData.Events
 Definitions.WaistBlockEvent = BodyEventData.WaistBlockEvent
 
 Definitions.ResponseEvents = {}

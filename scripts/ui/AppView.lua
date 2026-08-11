@@ -44,6 +44,8 @@ local FatherIllnessView = require("ui.FatherIllnessView")
 local FatherRecoveryModal = require("ui.FatherRecoveryModal")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
+local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
+local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
 
 local AppView = {}
@@ -1030,9 +1032,13 @@ local function BuildLiveStatus(state)
             pointerEvents = "none",
         }
         local recoverable = nil
+        local temporaryLocked = nil
         local locked = nil
         if row.key == "health" then
             local maxHealth = ClampPercent(live.maxHealth or 100)
+            local permanentMaxHealth = ClampPercent(
+                live.permanentMaxHealth or maxHealth
+            )
             value = math.min(value, maxHealth)
             fill:SetStyle({ width = PercentWidth(value) })
             recoverable = UI.Panel {
@@ -1041,11 +1047,17 @@ local function BuildLiveStatus(state)
                 backgroundColor = { 154, 184, 161, 255 },
                 pointerEvents = "none",
             }
+            temporaryLocked = UI.Panel {
+                position = "absolute", left = PercentWidth(maxHealth), top = 0, bottom = 0,
+                width = PercentWidth(permanentMaxHealth - maxHealth),
+                backgroundColor = { 183, 174, 151, 255 },
+                pointerEvents = "none",
+            }
             locked = UI.Panel {
                 position = "absolute", right = 0, top = 0, bottom = 0,
-                width = PercentWidth(100 - maxHealth),
+                width = PercentWidth(100 - permanentMaxHealth),
                 backgroundColor = { 139, 148, 143, 255 },
-                borderLeftWidth = maxHealth < 100 and 1 or 0,
+                borderLeftWidth = permanentMaxHealth < 100 and 1 or 0,
                 borderLeftColor = Theme.lineStrong,
                 pointerEvents = "none",
             }
@@ -1058,8 +1070,8 @@ local function BuildLiveStatus(state)
             borderWidth = 1,
             borderColor = Theme.line,
             borderRadius = 0,
-            children = recoverable and { fill, recoverable, locked } or { fill },
-        }, fill, recoverable, locked
+            children = recoverable and { fill, recoverable, temporaryLocked, locked } or { fill },
+        }, fill, recoverable, temporaryLocked, locked
     end
 
     local rows = {
@@ -1072,14 +1084,20 @@ local function BuildLiveStatus(state)
     local rowRefs = {}
     for _, row in ipairs(rows) do
         local rowChanged = showChanges and latest.before[row.key] ~= row.value
-        local progressDisplay, progressFill, healthRecoverable, healthCapMask = BuildTrack(row)
+        local progressDisplay, progressFill, healthRecoverable,
+            healthTemporaryCapMask, healthCapMask = BuildTrack(row)
+        local normalValueText = row.key == "health" and string.format(
+            "%d/%d",
+            math.floor(row.value + 0.5),
+            math.floor((live.maxHealth or 100) + 0.5)
+        ) or tostring(math.floor(row.value + 0.5))
         local valueLabel = Label(rowChanged and string.format(
             "%.0f→%.0f %+.0f",
             latest.before[row.key],
             row.value,
             row.value - latest.before[row.key]
-        ) or tostring(math.floor(row.value + 0.5)), {
-            width = rowChanged and 64 or 25,
+        ) or normalValueText, {
+            width = rowChanged and 64 or (row.key == "health" and 43 or 25),
             fontSize = rowChanged and 8 or 10,
             textAlign = "right",
         })
@@ -1101,6 +1119,7 @@ local function BuildLiveStatus(state)
         rowRefs[row.key] = {
             progressFill = progressFill,
             healthRecoverable = healthRecoverable,
+            healthTemporaryCapMask = healthTemporaryCapMask,
             healthCapMask = healthCapMask,
             valueLabel = valueLabel,
             stateLabel = stateLabel,
@@ -1148,6 +1167,9 @@ local function BuildLiveStatus(state)
         for key, refs in pairs(rowRefs) do
             local value = values[key] or 0
             local maxHealth = key == "health" and ClampPercent(current.maxHealth or 100) or 100
+            local permanentMaxHealth = key == "health" and ClampPercent(
+                current.permanentMaxHealth or maxHealth
+            ) or 100
             local displayedValue = math.min(ClampPercent(value), maxHealth)
             local statusColor, statusBackground = StatusColors(key, value)
             refs.progressFill:SetStyle({
@@ -1162,11 +1184,21 @@ local function BuildLiveStatus(state)
             end
             if refs.healthCapMask then
                 refs.healthCapMask:SetStyle({
-                    width = PercentWidth(100 - maxHealth),
-                    borderLeftWidth = maxHealth < 100 and 1 or 0,
+                    width = PercentWidth(100 - permanentMaxHealth),
+                    borderLeftWidth = permanentMaxHealth < 100 and 1 or 0,
                 })
             end
-            refs.valueLabel:SetText(tostring(math.floor(value + 0.5)))
+            if refs.healthTemporaryCapMask then
+                refs.healthTemporaryCapMask:SetStyle({
+                    left = PercentWidth(maxHealth),
+                    width = PercentWidth(permanentMaxHealth - maxHealth),
+                })
+            end
+            refs.valueLabel:SetText(key == "health" and string.format(
+                "%d/%d",
+                math.floor(value + 0.5),
+                math.floor(maxHealth + 0.5)
+            ) or tostring(math.floor(value + 0.5)))
             refs.stateLabel:SetText(labels[key] or "")
             refs.stateLabel:SetStyle({ fontColor = statusColor })
             refs.statusBadge:SetStyle({
@@ -1236,6 +1268,8 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             callbacks.onDismissAutoEventNotice()
         end
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
+        if SmallBodyAccidentService.BlockReasonForChoice(state, choice) then return end
+        if DentalConditionService.BlockReasonForChoice(state, choice) then return end
         if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
         if CarAccidentService.BlockReasonForChoice(state, choice) then return end
         if JingTaiService.BlockReasonForChoice(state, choice) then return end
@@ -1284,11 +1318,15 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         local accidentBlockReason = CarAccidentService.BlockReasonForChoice(state, choice)
         local jingTaiBlockReason = JingTaiService.BlockReasonForChoice(state, choice)
         local zhouKaidanBlockReason = ZhouKaidanService.BlockReasonForChoice(state, choice)
+        local smallAccidentBlockReason = SmallBodyAccidentService.BlockReasonForChoice(state, choice)
+        local dentalBlockReason = DentalConditionService.BlockReasonForChoice(state, choice)
         local affordable = not highSchoolRomanceBlocked and not exclusiveRomanceBlocked
             and not buffBlockReason
             and not accidentBlockReason
             and not jingTaiBlockReason
             and not zhouKaidanBlockReason
+            and not smallAccidentBlockReason
+            and not dentalBlockReason
             and (not choice.cost or EconomySystem.CanAfford(state, choice.cost))
         local routeStyle = NpcRelationshipPresentation.RouteStyle(choice.relationshipRoute)
         local marker = Label("□ " .. string.format("%02d", index), {
@@ -1370,6 +1408,18 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         end
         if accidentBlockReason then
             table.insert(choiceTextChildren, Label(accidentBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        end
+        if smallAccidentBlockReason then
+            table.insert(choiceTextChildren, Label(smallAccidentBlockReason, {
+                width = "100%", fontSize = 9, fontColor = Theme.disabled,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        end
+        if dentalBlockReason then
+            table.insert(choiceTextChildren, Label(dentalBlockReason, {
                 width = "100%", fontSize = 9, fontColor = Theme.disabled,
                 whiteSpace = "normal", wordBreak = "break-word",
             }))

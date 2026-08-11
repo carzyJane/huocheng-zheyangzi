@@ -1,6 +1,6 @@
 local HistoryArchive = {}
 
-local ENTRY_VERSION = 3
+local ENTRY_VERSION = 4
 local GLOBAL_SNAPSHOT_LIMIT = 24
 
 local function CompactResponseEvent(event)
@@ -11,6 +11,7 @@ local function CompactResponseEvent(event)
         category = event.category,
         source = event.source,
         partId = event.partId,
+        bodyEventType = event.bodyEventType,
         npcIds = event.npcIds,
     }
 end

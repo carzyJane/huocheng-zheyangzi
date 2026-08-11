@@ -113,6 +113,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             legInjuryType = "none",
             permanentRecords = {},
         },
+        dentalCondition = {
+            active = false,
+            untreatedMonths = 0,
+            rootCanalTriggered = false,
+            pendingForcedEvent = nil,
+        },
         shopMonthlyState = {},
         incomeMode = (registration.identityId or "student") == "student"
             and "student_fixed" or "occupation_fixed",
@@ -175,6 +181,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
 
         liveState = {
             health = bodyProfile.health or 72,
+            permanentMaxHealth = 100,
             maxHealth = 100,
             energy = bodyProfile.energy or 65,
             stress = bodyProfile.stress or 35,

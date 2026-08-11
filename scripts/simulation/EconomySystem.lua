@@ -140,6 +140,15 @@ function EconomySystem.ItemChargeCount(state, itemId)
     return math.max(0, EconomySystem.Ensure(state).itemCharges[itemId] or 0)
 end
 
+function EconomySystem.ConsumeItemCharge(state, itemId, amount)
+    amount = math.max(1, math.floor(amount or 1))
+    local economy = EconomySystem.Ensure(state)
+    local current = EconomySystem.ItemChargeCount(state, itemId)
+    if current < amount then return false end
+    economy.itemCharges[itemId] = current - amount
+    return true
+end
+
 function EconomySystem.CanAfford(state, amount)
     return EconomySystem.Balance(state) >= (amount or 0)
 end

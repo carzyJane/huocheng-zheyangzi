@@ -19,4 +19,11 @@ DebtData.CarAccidentMedicalLoan = {
     title = "车祸医疗应急借款",
 }
 
+DebtData.DentalRootCanalLoan = {
+    principal = 1000,
+    interestRate = 0.02,
+    type = "medical_emergency",
+    title = "牙齿急诊医疗债务",
+}
+
 return DebtData

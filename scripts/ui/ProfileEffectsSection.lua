@@ -4,6 +4,8 @@ local ProfileComponents = require("ui.ProfileComponents")
 local PixelIcon = require("ui.PixelIcon")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CarAccidentData = require("data.CarAccidentData")
+local DentalConditionService = require("simulation.DentalConditionService")
+local DentalConditionData = require("data.DentalConditionData")
 
 local ProfileEffectsSection = {}
 
@@ -112,6 +114,22 @@ function ProfileEffectsSection.Build(state)
             string.format("剩余 %d 个月", buff.remainingMonths or 0),
             BuffEffectText(buff) .. "\n来源：" .. BuffSourceText(buff.source),
             Theme.success
+        ))
+    end
+
+    if DentalConditionService.IsActive(state) then
+        local dental = DentalConditionService.Ensure(state)
+        table.insert(children, EffectRow(
+            PixelIcon.Paths.warning,
+            "待治疗状态",
+            "牙齿不适",
+            string.format("未治疗 %d 个月", dental.untreatedMonths or 0),
+            string.format(
+                "健康可恢复空间 -%d｜每月压力 +%d｜不会自然恢复\n来源：咬到了",
+                DentalConditionData.Discomfort.healthCapPenalty,
+                DentalConditionData.Discomfort.monthlyStress
+            ),
+            Theme.danger
         ))
     end
 

@@ -4,6 +4,7 @@ local BodyAgentService = require("simulation.BodyAgentService")
 local NpcData = require("data.NpcData")
 local GymObservationData = require("data.GymObservationData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local DentalConditionService = require("simulation.DentalConditionService")
 
 local MonthlyScene = {}
 
@@ -303,15 +304,19 @@ function MonthlyScene.Resolve(state)
     ) do
         if change.kind == "LEVEL_RECOVERED" then
             characterObservation = characterObservation .. string.format(
-                "<br>身体：%s比上个月轻松了一些，目前为 Lv.%d。",
+                "<br>身体：%s比上个月轻松了一些，目前为 Lv.%d。健康可恢复空间也重新打开了一部分。",
                 change.part or "相关部位", change.level or 1
             )
         elseif change.kind == "RECOVERY_PHASE_STARTED" then
             characterObservation = characterObservation .. string.format(
-                "<br>身体：%s已经不再明显疼痛，开始进入恢复期。",
+                "<br>身体：%s已经不再明显疼痛，开始进入恢复期。健康可恢复空间不再受这处异常限制。",
                 change.part or "相关部位"
             )
         end
+    end
+    local dentalEcho = DentalConditionService.MonthlyEcho(state)
+    if dentalEcho then
+        characterObservation = characterObservation .. "<br>" .. dentalEcho
     end
     if characterExpression == "BLACK_FACE" then
         characterObservation = characterObservation

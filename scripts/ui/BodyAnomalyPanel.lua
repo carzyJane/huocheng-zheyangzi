@@ -4,6 +4,8 @@ local BodyData = require("simulation.BodyData")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local PixelIcon = require("ui.PixelIcon")
 local MoneyDisplay = require("ui.MoneyDisplay")
+local UnifiedState = require("core.UnifiedState")
+local DentalConditionService = require("simulation.DentalConditionService")
 
 local BodyAnomalyPanel = {}
 
@@ -104,12 +106,14 @@ end
 
 function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
     local summary = BodyData.AnomalySummary(state)
+    local dentalActive = DentalConditionService.IsActive(state)
     local locationActionAvailable = HealthLocationEngine.IsServiceAvailable(
         state, "HOSPITAL"
     )
-    local statusColor = (summary.state == "CLEAR" or summary.state == "RECOVERY") and Theme.success
+    local statusColor = dentalActive and Theme.danger
+        or ((summary.state == "CLEAR" or summary.state == "RECOVERY") and Theme.success
         or (summary.state == "SERIOUS" and Theme.danger
-            or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text))
+            or (summary.state == "UNDIAGNOSED" and Theme.accentDark or Theme.text)))
     local children = {
         UI.Panel {
             width = "100%",
@@ -129,14 +133,36 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
                     backgroundColor = (summary.state == "CLEAR" or summary.state == "RECOVERY")
                         and Theme.backgroundSecondary or Theme.accentSoft,
                     children = {
-                        Label(summary.title, { fontSize = 8, fontColor = statusColor }),
+                        Label(dentalActive and summary.state == "CLEAR"
+                            and "牙齿待治疗" or summary.title, {
+                            fontSize = 8, fontColor = statusColor,
+                        }),
                     },
                 },
             },
         },
     }
+    local cap = UnifiedState.CalculateHealthCap(state)
+    if cap.effective < cap.permanent then
+        table.insert(children, UI.Panel {
+            width = "100%",
+            paddingHorizontal = 8,
+            paddingVertical = 6,
+            backgroundColor = Theme.accentSoft,
+            borderLeftWidth = 2,
+            borderLeftColor = Theme.accentDark,
+            children = {
+                Label(dentalActive and cap.highestAnomalyLevel == 0
+                    and "牙齿不适暂时封住了部分健康可恢复空间。治疗后会重新开放，但不会自动补回当前健康。"
+                    or "当前伤势暂时压缩了健康可恢复空间。伤势下降或得到治疗后会重新开放，但不会自动补回当前健康。", {
+                    width = "100%", fontSize = 9, fontColor = Theme.accentDark,
+                    whiteSpace = "normal", wordBreak = "break-word",
+                }),
+            },
+        })
+    end
 
-    if summary.state == "CLEAR" then
+    if summary.state == "CLEAR" and not dentalActive then
         table.insert(children, UI.Panel {
             width = "100%",
             minHeight = 48,
@@ -150,6 +176,32 @@ function BodyAnomalyPanel.BuildSummary(state, onOpenHospital)
             children = {
                 Label("无", { fontSize = 11, fontWeight = "bold", fontColor = Theme.success }),
                 Label("身体无碍", { fontSize = 11, fontColor = Theme.success }),
+            },
+        })
+    end
+
+    if dentalActive then
+        local dental = DentalConditionService.Ensure(state)
+        table.insert(children, UI.Panel {
+            width = "100%",
+            minHeight = 48,
+            paddingHorizontal = 8,
+            paddingVertical = 7,
+            gap = 3,
+            borderWidth = 1,
+            borderColor = Theme.danger,
+            borderRadius = 2,
+            backgroundColor = Theme.surfaceMuted,
+            children = {
+                Label("牙齿不适", {
+                    fontSize = 11, fontWeight = "bold", fontColor = Theme.danger,
+                }),
+                Label(string.format(
+                    "未治疗 %d 个月。不会自然恢复，可前往【地点－医院】治疗。",
+                    dental.untreatedMonths or 0
+                ), {
+                    fontSize = 9, fontColor = Theme.muted, whiteSpace = "normal",
+                }),
             },
         })
     end

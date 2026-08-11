@@ -62,6 +62,9 @@ local DebtSystem = require("simulation.DebtSystem")
 local DebtData = require("data.DebtData")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
+local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
+local DentalConditionService = require("simulation.DentalConditionService")
+local DentalConditionData = require("data.DentalConditionData")
 
 local StateConsistency = {}
 
@@ -4040,6 +4043,10 @@ function StateConsistency.Run()
         "obsolete three-location definitions must not coexist with HealthLocationEngine")
     assert(#Definitions.BodyEvents == 16, "random body event pool must contain sixteen new-anomaly events")
     assert(#Definitions.BodyFollowupEvents == 3, "body event pool must contain three anomaly follow-ups")
+    assert(#Definitions.SmallBodyAccidentEvents == 6,
+        "small body accident pool must contain the five physical accidents and the dental event")
+    assert(FindEvent(Definitions.SmallBodyAccidentEvents, "small_accident_bite"),
+        "the bite accident must enter the small-accident pool")
     local expectedBodyEventIds = {
         shoulder_repetition_warning = true, shoulder_sleep_stiffness = true,
         shoulder_single_bag_load = true, shoulder_overhead_reach = true,
@@ -4065,6 +4072,122 @@ function StateConsistency.Run()
         expectedFollowups[event.id] = nil
     end
     assert(next(expectedFollowups) == nil)
+    local accidentState = NewState()
+    accidentState.time = { absoluteMonth = 5, month = 5, year = 1 }
+    accidentState.liveState.energy = 18
+    accidentState.activeAnomalies.waist = {
+        part = "腰部", level = 2, remainingMonths = 2, diagnosed = true,
+    }
+    accidentState.economy = {
+        balance = 500, totalEarned = 0, totalSpent = 0,
+        ownedItems = {}, itemCharges = { ice_pack = 1 }, purchaseHistory = {},
+        incomeSettlements = {},
+    }
+    local fiveKg = FindEvent(Definitions.SmallBodyAccidentEvents, "small_accident_five_kg")
+    assert(SmallBodyAccidentService.IsEligible(accidentState, fiveKg, true))
+    local preparedFiveKg = SmallBodyAccidentService.Prepare(accidentState, fiveKg)
+    assert(preparedFiveKg.targetAnomalyId == "waist"
+        and preparedFiveKg.choices[3].anomalyAdjustment.levelDelta == 2,
+        "low energy must lock the accident target and increase worsening to two levels")
+    preparedFiveKg.choices[3].anomalyAdjustment = {
+        target = "highest", levelDelta = 1, resetMonths = 2,
+    }
+    local accidentLedger = NewLedger()
+    assert(SmallBodyAccidentService.ResolveChoice(
+        accidentState, accidentLedger, preparedFiveKg, preparedFiveKg.choices[2]
+    ))
+    assert(EconomySystem.ItemChargeCount(accidentState, "ice_pack") == 0,
+        "the explicit ice-pack choice must consume exactly one charge")
+    assert(SmallBodyAccidentService.BlockReasonForChoice(
+        accidentState, preparedFiveKg.choices[2]
+    ), "the ice-pack choice must be blocked after its last charge is consumed")
+    local lookingDown = SmallBodyAccidentService.Prepare(
+        accidentState,
+        FindEvent(Definitions.SmallBodyAccidentEvents, "small_accident_looking_down")
+    )
+    assert(SmallBodyAccidentService.ResolveChoice(
+        accidentState, accidentLedger, lookingDown, lookingDown.choices[2]
+    ) and accidentLedger.bodyHighConsumptionRestrictions.waist,
+        "resting after a small accident must record the target-part restriction for this month")
+    preparedFiveKg.targetAnomalyId = nil
+    preparedFiveKg.partId = nil
+    preparedFiveKg.accidentTargetLabel = nil
+    lookingDown.targetAnomalyId = nil
+    lookingDown.partId = nil
+    lookingDown.accidentTargetLabel = nil
+
+    local biteState = NewState()
+    biteState.time = { absoluteMonth = 4, month = 4, year = 1 }
+    biteState.liveState.stress = 70
+    biteState.economy = {
+        balance = 500, totalEarned = 0, totalSpent = 0,
+        ownedItems = {}, itemCharges = {}, purchaseHistory = {}, incomeSettlements = {},
+    }
+    local biteEvent = FindEvent(Definitions.SmallBodyAccidentEvents, "small_accident_bite")
+    assert(SmallBodyAccidentService.IsEligible(biteState, biteEvent, true)
+        and SmallBodyAccidentService.Prepare(biteState, biteEvent) == biteEvent,
+        "high stress must allow the bite event even without an ordinary anomaly target")
+    local biteLedger = NewLedger()
+    assert(DentalConditionService.ResolveChoice(biteState, biteLedger, biteEvent.choices[2])
+        and DentalConditionService.IsActive(biteState)
+        and biteState.liveState.maxHealth == 95,
+        "declining immediate dental care must create one persistent five-point cap penalty")
+    biteState.time.absoluteMonth, biteState.time.month = 5, 5
+    local stressBeforeDental = biteState.liveState.stress
+    assert(DentalConditionService.AdvanceMonth(biteState, biteLedger)
+        and biteState.dentalCondition.untreatedMonths == 1
+        and biteState.liveState.stress == stressBeforeDental + 5,
+        "untreated dental discomfort must add five stress and one untreated month exactly once")
+    assert(not DentalConditionService.AdvanceMonth(biteState, biteLedger)
+        and biteState.dentalCondition.untreatedMonths == 1,
+        "dental monthly pressure must not settle twice in the same month")
+
+    local originalDentalChance = DentalConditionData.Discomfort.dangerChancePercent
+    DentalConditionData.Discomfort.dangerChancePercent = 0
+    for month = 6, 9 do
+        biteState.time.absoluteMonth, biteState.time.month = month, month
+        DentalConditionService.AdvanceMonth(biteState, biteLedger)
+    end
+    DentalConditionData.Discomfort.dangerChancePercent = originalDentalChance
+    assert(biteState.dentalCondition.untreatedMonths == 5
+        and DentalConditionService.BuildPendingEvent(biteState).id == "dental_root_canal_forced",
+        "untreated dental discomfort must force root-canal treatment no later than month five")
+    biteState.economy.balance = 0
+    local rootEvent = DentalConditionService.BuildPendingEvent(biteState)
+    assert(DentalConditionService.ResolveChoice(biteState, biteLedger, rootEvent.choices[2])
+        and not DentalConditionService.IsActive(biteState)
+        and biteState.liveState.maxHealth == 100
+        and DebtSystem.FindBySource(biteState, "dental_root_canal").totalPayable == 1020,
+        "insufficient root-canal payment must create provider-paid medical debt and remove the condition")
+
+    local dentalHospital = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    dentalHospital.time.absoluteMonth, dentalHospital.time.month = 4, 4
+    dentalHospital.economy.balance = 500
+    dentalHospital.currentLedger = {
+        year = 1, month = 4, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 4, maximum = 7 },
+    }
+    DentalConditionService.Start(dentalHospital, dentalHospital.currentLedger, "test:bite")
+    HealthLocationEngine.GenerateMonth(dentalHospital, dentalHospital.currentLedger)
+    local dentalLocation = FindHealthLocation(dentalHospital, "HOSPITAL")
+    assert(dentalLocation.event.id == "hospital_dental_treatment"
+        and HealthLocationEngine.Resolve(
+            dentalHospital, "HOSPITAL", "treat_dental_discomfort"
+        ) and not DentalConditionService.IsActive(dentalHospital)
+        and dentalHospital.economy.balance == 300
+        and dentalHospital.liveState.maxHealth == 100,
+        "hospital dental treatment must cost two hundred, remove only dental discomfort, and restore capacity")
+
+    local dentalSave = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    dentalSave.time.absoluteMonth, dentalSave.time.month = 8, 8
+    DentalConditionService.Start(dentalSave, nil, "test:dental_save")
+    dentalSave.dentalCondition.untreatedMonths = 3
+    local dentalDto = SaveCodec.ToPersistence(dentalSave, 1)
+    local restoredDental = dentalDto and SaveCodec.Restore(dentalDto) or nil
+    assert(restoredDental and DentalConditionService.IsActive(restoredDental)
+        and restoredDental.dentalCondition.untreatedMonths == 3
+        and restoredDental.liveState.maxHealth == 95,
+        "dental discomfort, untreated months, and its fixed cap penalty must survive save/load")
     assert(#BodyComboEventData.Events == 10,
         "body combo system must expose seven state events and three additional fatal-risk events")
     local comboState = NewState()
@@ -5889,6 +6012,65 @@ function StateConsistency.Run()
     end)()
 
     (function()
+        local capState = NewState()
+        local clearCap = UnifiedState.CalculateHealthCap(capState)
+        assert(clearCap.effective == 100 and clearCap.highestAnomalyLevel == 0,
+            "a body without ordinary anomalies must keep a full temporary health cap")
+        capState.activeAnomalies.waist = {
+            part = "腰部", level = 2, remainingMonths = 2, diagnosed = true,
+        }
+        UnifiedState.RecalculateHealthCap(capState)
+        assert(capState.liveState.maxHealth == 85,
+            "a level-two ordinary anomaly must set the temporary health cap to eighty-five")
+        capState.activeAnomalies.wrist = {
+            part = "手腕", level = 1, remainingMonths = 1, diagnosed = true,
+        }
+        UnifiedState.RecalculateHealthCap(capState)
+        assert(capState.liveState.maxHealth == 80,
+            "one additional anomalous part must reduce the temporary cap by five")
+        capState.activeAnomalies.shoulder = {
+            part = "肩部", level = 1, remainingMonths = 1, diagnosed = true,
+        }
+        capState.activeAnomalies.knee = {
+            part = "膝部", level = 1, remainingMonths = 1, diagnosed = true,
+        }
+        UnifiedState.RecalculateHealthCap(capState)
+        assert(capState.liveState.maxHealth == 75,
+            "additional-part health-cap loss must stop after ten points")
+
+        local layeredCap = NewState()
+        layeredCap.liveState = {
+            health = 82, energy = 41, stress = 63,
+            permanentMaxHealth = 85, maxHealth = 85,
+        }
+        layeredCap.activeAnomalies.knee = {
+            part = "膝部", level = 2, remainingMonths = 2, diagnosed = true,
+        }
+        UnifiedState.RecalculateHealthCap(layeredCap)
+        assert(layeredCap.liveState.maxHealth == 85 and layeredCap.liveState.health == 82,
+            "an equal temporary cap must not bypass or damage the permanent cap")
+        layeredCap.activeAnomalies.knee.level = 3
+        UnifiedState.RecalculateHealthCap(layeredCap)
+        assert(layeredCap.liveState.maxHealth == 70 and layeredCap.liveState.health == 70,
+            "a lower temporary cap must clamp current health without changing permanent capacity")
+        UnifiedState.AdjustAnomaly(
+            layeredCap, nil, "cap_recovery_test", "knee", { levelDelta = -1 }
+        )
+        assert(layeredCap.liveState.maxHealth == 85
+            and layeredCap.liveState.health == 70
+            and layeredCap.liveState.permanentMaxHealth == 85,
+            "injury recovery must reopen capacity without automatically restoring current health")
+        layeredCap.specialHealthCapPenalties.dental = 5
+        UnifiedState.RecalculateHealthCap(layeredCap)
+        assert(layeredCap.liveState.maxHealth == 80,
+            "special temporary conditions must apply after permanent and ordinary injury caps")
+
+        local legacyCap = NewState()
+        legacyCap.liveState = { health = 68, energy = 41, stress = 63, maxHealth = 85 }
+        UnifiedState.Ensure(legacyCap)
+        assert(legacyCap.liveState.permanentMaxHealth == 85,
+            "legacy saves must migrate their old maxHealth into the permanent cap")
+
         local staged = NewState()
         staged.time = { absoluteMonth = 10, month = 10, year = 1 }
         staged.activeAnomalies.waist = {

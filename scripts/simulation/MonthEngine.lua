@@ -31,6 +31,8 @@ local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
+local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
+local DentalConditionService = require("simulation.DentalConditionService")
 
 local MonthEngine = {}
 
@@ -99,6 +101,8 @@ local function CopyEvent(event)
         againstBodyAdviceChoiceIds = event.againstBodyAdviceChoiceIds,
         effects = event.effects,
         bodyEventType = event.bodyEventType,
+        smallAccidentConditions = event.smallAccidentConditions,
+        accidentPoolCooldownMonths = event.accidentPoolCooldownMonths,
         partId = event.partId,
         cooldownMonths = event.cooldownMonths,
         partCooldownMonths = event.partCooldownMonths,
@@ -289,7 +293,7 @@ local function SelectForcedTrainingEvent(state, ledger)
     return forcedEvent
 end
 
-local function SelectBodyEvent(state, ledger, roll, eventIndex)
+local function SelectBodyEvent(state, ledger, roll, eventIndex, hasGymOpportunity)
     if ledger.bodyEventChecked then return nil end
     ledger.bodyEventChecked = true
     local chance = MonthEngine.BodyEventChance(state)
@@ -321,6 +325,11 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
             local response = previous.responseEvent
             local elapsed = now - AbsoluteMonth(previous)
             if response and response.id == event.id and elapsed <= (event.cooldownMonths or 3) then
+                return true
+            end
+            if event.bodyEventType == "SMALL_ACCIDENT"
+                and response and response.bodyEventType == "SMALL_ACCIDENT"
+                and elapsed <= (event.accidentPoolCooldownMonths or 2) then
                 return true
             end
             if event.partId and response and response.partId == event.partId
@@ -389,6 +398,14 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
             levelOneId, levelOne = id, anomaly
         end
     end
+    for _, event in ipairs(Definitions.SmallBodyAccidentEvents or {}) do
+        if SmallBodyAccidentService.IsEligible(state, event, hasGymOpportunity ~= false) then
+            local weight = event.baseWeight or 8
+            if live.energy < 30 then weight = weight + 5 end
+            if highest and (highest.level or 1) >= 3 then weight = weight + 4 end
+            AddCandidate(event, weight)
+        end
+    end
     if highest then
         for _, event in ipairs(Definitions.BodyFollowupEvents or {}) do
             if event.id == "existing_anomaly_warning" and (highest.level or 1) >= 2 then
@@ -418,7 +435,10 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex)
     if not selected then return nil end
     local event = CopyEvent(selected)
     event.facts = { "BODY_EVENT" }
-    if event.id == "existing_anomaly_warning" and highest then
+    if event.bodyEventType == "SMALL_ACCIDENT" then
+        event = SmallBodyAccidentService.Prepare(state, event)
+        if not event then return nil end
+    elseif event.id == "existing_anomaly_warning" and highest then
         event.targetAnomalyId = highestId
         if highest.diagnosed then
             event.body = string.format("%s的不适最近又出现了。它没有严重到阻止你行动，但也没有真的离开。", highest.part)
@@ -579,7 +599,11 @@ function MonthEngine.PrepareMonth(state, options)
     state.healthZeroAtMonthStart = healthZeroAtMonthStart
 
     ledger.events = {}
+    if not options.skipMonthStart then
+        DentalConditionService.AdvanceMonth(state, ledger)
+    end
     local risks = state.extremeRisksAtMonthStart or {}
+    risks.stress = risks.stress or UnifiedState.Ensure(state).stress >= 100
     local hasExtremeRisk = risks.health or risks.energy or risks.stress or risks.seriousInjury
     local careerMajorCandidate = (options.debugPreview or hasExtremeRisk)
         and nil or CareerMajorEventService.SelectCandidate(state)
@@ -593,6 +617,7 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = SeriousInjuryService.BuildPendingEvent(state)
+        or DentalConditionService.BuildPendingEvent(state)
     local comboEvent = nil
     local scheduledMajorEvent = nil
     if forcedEvent then
@@ -645,7 +670,7 @@ function MonthEngine.PrepareMonth(state, options)
         elseif not options.debugPreview then
             NpcEventService.QueueDueEvents(state)
         end
-        local bodyEvent = SelectBodyEvent(state, ledger)
+        local bodyEvent = SelectBodyEvent(state, ledger, nil, nil, hasGymVisitOpportunity)
         if bodyEvent then
             bodyEvent.schedulerManagedPending = false
             table.insert(candidates, bodyEvent)
@@ -1506,6 +1531,18 @@ function MonthEngine.ResolveMonth(state, choiceId)
             print("[MonthEngine] blocked Zhou Kaidan romance prerequisite: " .. tostring(choiceId))
             return false
         end
+        local smallAccidentBlockReason = SmallBodyAccidentService.BlockReasonForChoice(
+            state, selected
+        )
+        if smallAccidentBlockReason then
+            print("[MonthEngine] blocked small accident choice: " .. tostring(choiceId))
+            return false
+        end
+        local dentalBlockReason = DentalConditionService.BlockReasonForChoice(state, selected)
+        if dentalBlockReason then
+            print("[MonthEngine] blocked dental choice: " .. tostring(choiceId))
+            return false
+        end
         if selected.cost and selected.cost > 0 then
             local costSource
             if ledger.responseEvent.source == "career" then
@@ -1611,6 +1648,14 @@ function MonthEngine.ResolveMonth(state, choiceId)
         MajorEventScheduler.MarkResolved(state, ledger.responseEvent)
         CareerMajorEventService.ResolveEvent(state, ledger.responseEvent)
         LifeStatusMajorEventService.ResolveEvent(state, ledger.responseEvent)
+        if not SmallBodyAccidentService.ResolveChoice(
+            state, ledger, ledger.responseEvent, selected
+        ) then
+            return false
+        end
+        if not DentalConditionService.ResolveChoice(state, ledger, selected) then
+            return false
+        end
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         if selected.createsSeriousInjury then

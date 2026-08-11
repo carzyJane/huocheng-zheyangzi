@@ -76,7 +76,8 @@ function Service.CheckAfterSettlement(state)
         a.accidentMonth = now
         a.careerTypeAtAccident = state.occupation or (state.identity and state.identity.category)
         a.hadInsurance, a.insuranceReason = InsuranceSnapshot(state)
-        a.preAccidentMaxHealth = state.liveState.maxHealth or 100
+        a.preAccidentMaxHealth = state.liveState.permanentMaxHealth
+            or state.liveState.maxHealth or 100
         a.returnPhase = "MONTH_RESULT"
         Queue(a, "initial", now)
         return Service.ApplyPendingPhase(state)
@@ -110,8 +111,13 @@ function Service.ActualCost(state, baseCost)
 end
 
 local function SetCap(state, newCap)
-    state.liveState.maxHealth = math.max(CarAccidentData.MinimumHealthCap, math.min(100, newCap))
-    state.liveState.health = math.min(state.liveState.health, state.liveState.maxHealth)
+    state.liveState.permanentMaxHealth = math.max(
+        CarAccidentData.MinimumHealthCap,
+        math.min(100, newCap)
+    )
+    UnifiedState.RecalculateHealthCap(
+        state, state.currentLedger, "car_accident_permanent_cap"
+    )
 end
 
 local function Record(a, id)
@@ -132,7 +138,7 @@ local function ApplyTreatment(state, treatmentId)
     local live = UnifiedState.Ensure(state)
     UnifiedState.ApplyDelta(state, state.currentLedger, "car_accident:" .. treatmentId,
         "liveState.health", -def.healthLoss)
-    SetCap(state, (live.maxHealth or 100) - def.capLoss)
+    SetCap(state, (live.permanentMaxHealth or live.maxHealth or 100) - def.capLoss)
     a.treatment = treatmentId
     a.legInjuryType = treatmentId == "surgery" and "surgery" or "old_injury"
     if treatmentId == "surgery" then
@@ -195,7 +201,8 @@ function Service.ChooseNoMoney(state)
     if a.pendingForcedEvent ~= "initial" then return false end
     UnifiedState.ApplyDelta(state, state.currentLedger, "car_accident:no_treatment",
         "liveState.health", -30)
-    SetCap(state, (state.liveState.maxHealth or 100) - 30)
+    SetCap(state, (state.liveState.permanentMaxHealth
+        or state.liveState.maxHealth or 100) - 30)
     a.treatment, a.legInjuryType = "no_money", "severe_injury"
     Record(a, "severe_injury")
     a.status = "awaiting_prosthesis_offer"
@@ -221,7 +228,8 @@ function Service.InstallProsthesis(state, kind, useLoan)
     a.prosthesisInstalledMonth = Month(state)
     a.prosthesisHospitalAvailable = false
     SetCap(state, math.min(a.preAccidentMaxHealth or 100,
-        (state.liveState.maxHealth or 100) + def.capGain))
+        (state.liveState.permanentMaxHealth
+            or state.liveState.maxHealth or 100) + def.capGain))
     a.status = "prosthesis_installed"
     if fromHospital then
         a.prosthesisOfferSource = nil

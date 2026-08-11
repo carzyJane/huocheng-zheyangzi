@@ -58,8 +58,16 @@ end
 
 function BodyInjurySystem.Highest(state)
     local selectedId, selected = nil, nil
+    local partOrder = { shoulder = 1, knee = 2, wrist = 3, waist = 4 }
     for partId, anomaly in pairs(state.activeAnomalies or {}) do
-        if not selected or (anomaly.level or 1) > (selected.level or 1) then
+        local level = anomaly.level or 1
+        local selectedLevel = selected and (selected.level or 1) or -1
+        local months = anomaly.remainingMonths or 0
+        local selectedMonths = selected and (selected.remainingMonths or 0) or -1
+        if not selected or level > selectedLevel
+            or (level == selectedLevel and months > selectedMonths)
+            or (level == selectedLevel and months == selectedMonths
+                and (partOrder[partId] or 99) < (partOrder[selectedId] or 99)) then
             selectedId, selected = partId, anomaly
         end
     end

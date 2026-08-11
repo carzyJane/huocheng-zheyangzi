@@ -16,6 +16,13 @@ local ANOMALY_STAGE_MONTHS = {
 
 local RECOVERY_PHASE_MONTHS = 2
 
+local ANOMALY_HEALTH_CAPS = {
+    [1] = 95,
+    [2] = 85,
+    [3] = 70,
+    [4] = 50,
+}
+
 local function Clamp(value, minimum, maximum)
     return math.max(minimum, math.min(maximum, value))
 end
@@ -28,6 +35,79 @@ end
 local function Round(value, digits)
     local factor = 10 ^ (digits or 0)
     return math.floor(value * factor + 0.5) / factor
+end
+
+local function SpecialHealthCapPenalty(state)
+    local total = 0
+    for _, penalty in pairs(state.specialHealthCapPenalties or {}) do
+        if type(penalty) == "number" then
+            total = total + math.max(0, penalty)
+        elseif type(penalty) == "table" and penalty.active ~= false then
+            total = total + math.max(0, tonumber(penalty.amount) or 0)
+        end
+    end
+    return total
+end
+
+function UnifiedState.CalculateHealthCap(state)
+    local permanentCap = Clamp(
+        state.liveState and (state.liveState.permanentMaxHealth
+            or state.liveState.maxHealth) or 100,
+        40,
+        100
+    )
+    local highestLevel = 0
+    local affectedParts = 0
+    for _, anomaly in pairs(state.activeAnomalies or {}) do
+        local level = Clamp(anomaly.level or 1, 1, 4)
+        highestLevel = math.max(highestLevel, level)
+        affectedParts = affectedParts + 1
+    end
+    for _ in pairs(state.seriousBodyInjuries or {}) do
+        highestLevel = 4
+        affectedParts = affectedParts + 1
+    end
+    local anomalyCap = highestLevel > 0 and ANOMALY_HEALTH_CAPS[highestLevel] or 100
+    anomalyCap = anomalyCap - math.min(10, math.max(0, affectedParts - 1) * 5)
+    local specialPenalty = SpecialHealthCapPenalty(state)
+    return {
+        permanent = permanentCap,
+        anomaly = anomalyCap,
+        specialPenalty = specialPenalty,
+        highestAnomalyLevel = highestLevel,
+        affectedPartCount = affectedParts,
+        effective = Clamp(math.min(permanentCap, anomalyCap) - specialPenalty, 40, 100),
+    }
+end
+
+function UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
+    state.liveState = state.liveState or {}
+    local beforeCap = state.liveState.maxHealth or state.liveState.permanentMaxHealth or 100
+    local beforeHealth = state.liveState.health or 72
+    local cap = UnifiedState.CalculateHealthCap(state)
+    state.liveState.permanentMaxHealth = cap.permanent
+    state.liveState.maxHealth = cap.effective
+    state.liveState.health = math.min(beforeHealth, cap.effective)
+    state.healthCapState = cap
+    if ledger and beforeCap ~= cap.effective then
+        ledger.healthCapChanges = ledger.healthCapChanges or {}
+        table.insert(ledger.healthCapChanges, {
+            sourceId = sourceId or "health_cap_recalculation",
+            before = beforeCap,
+            after = cap.effective,
+            permanent = cap.permanent,
+            anomaly = cap.anomaly,
+            highestAnomalyLevel = cap.highestAnomalyLevel,
+            affectedPartCount = cap.affectedPartCount,
+        })
+        RecordChange(ledger, sourceId, "liveState.maxHealth",
+            beforeCap, cap.effective - beforeCap, cap.effective)
+    end
+    if ledger and state.liveState.health ~= beforeHealth then
+        RecordChange(ledger, sourceId, "liveState.health",
+            beforeHealth, state.liveState.health - beforeHealth, state.liveState.health)
+    end
+    return cap
 end
 
 function UnifiedState.Ensure(state)
@@ -77,11 +157,15 @@ function UnifiedState.Ensure(state)
     end
     state.gender = state.gender or "female"
     state.liveState = state.liveState or { health = 72, energy = 65, stress = 35 }
-    state.liveState.maxHealth = math.max(40, math.min(100, state.liveState.maxHealth or 100))
-    state.liveState.health = math.min(state.liveState.health or 72, state.liveState.maxHealth)
+    state.liveState.permanentMaxHealth = math.max(40, math.min(100,
+        state.liveState.permanentMaxHealth or state.liveState.maxHealth or 100
+    ))
+    state.liveState.health = state.liveState.health or 72
     state.activeAnomalies = state.activeAnomalies or {}
     state.bodyRecoveryPhases = state.bodyRecoveryPhases or {}
     state.seriousBodyInjuries = state.seriousBodyInjuries or {}
+    state.specialHealthCapPenalties = state.specialHealthCapPenalties or {}
+    UnifiedState.RecalculateHealthCap(state)
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
     state.npcStates = state.npcStates or state.npcRelations or {}
@@ -136,6 +220,7 @@ function UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
                 recoveryMonths = RECOVERY_PHASE_MONTHS, sourceId = sourceId,
             })
         end
+        UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
         return true
     end
     anomaly.level = before - 1
@@ -151,6 +236,7 @@ function UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
             sourceId = sourceId,
         })
     end
+    UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
     return true
 end
 
@@ -477,6 +563,7 @@ function UnifiedState.ApplyAbnormalPart(state, ledger, sourceId, effect)
         state, ledger, sourceId, key
     )
     RecordChange(ledger, sourceId, "activeAnomalies." .. key, before, after - before, after)
+    UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
     UnifiedState.SyncLegacy(state)
     return true
 end
@@ -556,6 +643,7 @@ function UnifiedState.AdjustAnomaly(state, ledger, sourceId, partId, options)
     elseif anomaly.remainingMonths <= 0 then
         UnifiedState.AdvanceAnomalyStage(state, ledger, sourceId, partId)
     end
+    UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
     return true
 end
 
@@ -600,6 +688,7 @@ function UnifiedState.ApplyGlobalRules(state, ledger, sourceId, tags)
         if live.health < 60 then
             UnifiedState.ApplyDelta(state, ledger, sourceId .. ":low_health", "liveState.energy", -3)
         end
+        UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
     end
 end
 

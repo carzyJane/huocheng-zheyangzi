@@ -81,6 +81,7 @@ function SeriousInjuryService.CreateFromLevelFour(state, ledger, sourceId)
             sourceId = sourceId,
         })
     end
+    UnifiedState.RecalculateHealthCap(state, ledger, sourceId)
     return true
 end
 
@@ -233,6 +234,9 @@ function SeriousInjuryService.AdvanceMonth(state)
                     treatment = injury.treatment,
                 }
                 state.seriousBodyInjuries[partId] = nil
+                UnifiedState.RecalculateHealthCap(
+                    state, nil, "serious_injury_recovered"
+                )
             end
         end
     end
