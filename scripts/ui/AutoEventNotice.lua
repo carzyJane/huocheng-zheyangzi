@@ -24,10 +24,19 @@ end
 function AutoEventNotice.Build(notice, callbacks)
     callbacks = callbacks or {}
     local item = CurrentItem(notice)
+    local total = #(notice.items or {})
+    local current = math.max(1, math.min(notice.currentIndex or 1, math.max(1, total)))
+    local severity = item.severity or "normal"
+    local icon = severity == "critical" and "‼"
+        or severity == "warning" and "⚠" or "◇"
+    local iconColor = severity == "critical" and Theme.danger
+        or severity == "warning" and Theme.accentDark
+        or severity == "recovery" and Theme.success
+        or Theme.accentDark
 
     local root = UI.Panel {
         width = "100%",
-        height = 56,
+        height = 64,
         opacity = 0,
         translateX = -28,
         paddingHorizontal = 11,
@@ -68,11 +77,11 @@ function AutoEventNotice.Build(notice, callbacks)
             if callbacks.onResume then callbacks.onResume("press") end
         end,
         children = {
-            Label("◇", {
+            Label(icon, {
                 width = 13,
                 flexShrink = 0,
                 fontSize = 11,
-                fontColor = Theme.accentDark,
+                fontColor = iconColor,
                 textAlign = "center",
             }),
             UI.Panel {
@@ -108,6 +117,12 @@ function AutoEventNotice.Build(notice, callbacks)
                                 fontColor = Theme.text,
                                 maxLines = 1,
                             }),
+                            total > 1 and Label(string.format("%d/%d", current, total), {
+                                flexShrink = 0,
+                                fontSize = 8,
+                                fontColor = Theme.disabled,
+                                maxLines = 1,
+                            }) or nil,
                         },
                     },
                     Label(item.summary or "生活完成了一次自动操作。", {
@@ -115,7 +130,7 @@ function AutoEventNotice.Build(notice, callbacks)
                         minWidth = 0,
                         fontSize = 9,
                         fontColor = Theme.muted,
-                        maxLines = 1,
+                        maxLines = 2,
                     }),
                 },
             },

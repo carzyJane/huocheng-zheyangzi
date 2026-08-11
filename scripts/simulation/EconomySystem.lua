@@ -228,7 +228,8 @@ function EconomySystem.CreditMonthlyIncome(state, ledger)
         state.lastMonthlyIncome = settledAmount
         return 0
     end
-    local amount = EconomySystem.MonthlyIncomeFor(state)
+    local amount = math.floor(EconomySystem.MonthlyIncomeFor(state)
+        * (ledger.monthlyIncomeMultiplier or 1) + 0.5)
     EconomySystem.Earn(state, ledger, amount, "monthly_income")
     economy.incomeSettlements[settlementKey] = amount
     ledger.monthlyIncomeCredited = true

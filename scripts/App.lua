@@ -33,6 +33,7 @@ local ClickSound = require("audio.ClickSound")
 local StateTransaction = require("core.StateTransaction")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
+local MonthlyRecordService = require("simulation.MonthlyRecordService")
 
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
@@ -322,12 +323,46 @@ local function QueueAutoEventNotice()
             end
             if #chars < (utf8.len(summary) or #chars) then table.insert(chars, "…") end
             table.insert(items, {
+                id = "life:" .. tostring(eventKey),
                 eventId = event.id,
+                type = "life",
+                severity = "normal",
+                priority = 50,
                 title = event.title or "一件普通事情发生了",
                 summary = table.concat(chars),
             })
         end
     end
+    for _, record in ipairs(MonthlyRecordService.BodyRecords(state_, ledger)) do
+        local recordKey = record.id
+        if not seen[recordKey] and not monthSeen[recordKey] then
+            seen[recordKey] = true
+            monthSeen[recordKey] = true
+            table.insert(items, record)
+        end
+    end
+    for _, record in ipairs(MonthlyRecordService.SpecialHealthRecords(ledger)) do
+        local recordKey = record.id
+        if not seen[recordKey] and not monthSeen[recordKey] then
+            seen[recordKey] = true
+            monthSeen[recordKey] = true
+            table.insert(items, record)
+        end
+    end
+    for _, record in ipairs(MonthlyRecordService.DiseaseRecords(ledger)) do
+        local recordKey = record.id
+        if not seen[recordKey] and not monthSeen[recordKey] then
+            seen[recordKey] = true
+            monthSeen[recordKey] = true
+            table.insert(items, record)
+        end
+    end
+    table.sort(items, function(a, b)
+        if (a.priority or 0) == (b.priority or 0) then
+            return tostring(a.id or a.title) < tostring(b.id or b.title)
+        end
+        return (a.priority or 0) > (b.priority or 0)
+    end)
     if #items == 0 then return end
     autoEventNotice_ = {
         dateText = string.format("%02d.%02d", ledger.month or 1, 7),
@@ -1448,6 +1483,7 @@ Render = function()
                         end
                     end
                     SyncSceneObservationState()
+                    QueueAutoEventNotice()
                 end,
                 render = Render,
                 -- Bypass Save() while the transaction gate is active. This is

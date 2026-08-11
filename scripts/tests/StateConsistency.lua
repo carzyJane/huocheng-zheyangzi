@@ -65,6 +65,7 @@ local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
+local ColdConditionService = require("simulation.ColdConditionService")
 
 local StateConsistency = {}
 
@@ -6256,6 +6257,65 @@ function StateConsistency.Run()
             ) and not SeriousInjuryService.BuildPendingEvent(deferred)
             and SeriousInjuryService.HospitalEvent(deferred),
             "deferral must dismiss the forced prompt while retaining hospital treatment access")
+
+        local coldState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        coldState.time.absoluteMonth, coldState.time.month = 5, 5
+        local coldLedger = { year = 1, month = 5, statChanges = {} }
+        assert(ColdConditionService.SetStage(
+            coldState, coldLedger, "cold", "test:cold"
+        ) and coldState.liveState.maxHealth == 90
+            and coldState.liveState.health <= 90,
+            "a cold must cap health at 90 without restoring current health")
+        coldState.activeAnomalies.knee = {
+            part = "膝部", level = 2, remainingMonths = 2, diagnosed = true,
+        }
+        UnifiedState.RecalculateHealthCap(coldState, coldLedger, "test:combined_cap")
+        assert(coldState.liveState.maxHealth == 85,
+            "disease and ordinary injury caps must use the stricter shared health cap")
+        coldState.activeAnomalies = {}
+        UnifiedState.RecalculateHealthCap(coldState, coldLedger, "test:cold_cap")
+        local highRisk = ColdConditionService.GetRisk(coldState, "high_intensity")
+        assert(highRisk.suddenDeathChance < 0.01
+            and ColdConditionService.FormatChance(highRisk.suddenDeathChance) == "<0.01%",
+            "ordinary cold sudden-death risk must remain near zero and display transparently")
+        local riskyChoice = { id = "test_training", highIntensity = true }
+        ColdConditionService.DecorateChoice(coldState, riskyChoice, coldLedger)
+        ColdConditionService.RecordAction(coldState, coldLedger, riskyChoice)
+        assert(coldLedger.coldHighestRisk == riskyChoice.coldRiskSnapshot,
+            "the actual cold roll must reuse the exact risk snapshot displayed by the UI")
+        local hospitalHealth = coldState.liveState.health
+        assert(ColdConditionService.ApplyHospitalRelief(coldState, coldLedger)
+            and ColdConditionService.Stage(coldState) == "cold"
+            and coldState.liveState.health == hospitalHealth,
+            "hospital symptom relief must not directly cure the cold or secretly alter health")
+        local restLedger = { year = 1, month = 5, statChanges = {} }
+        local restChoice = { id = "cold_rest_at_home", coldRest = true }
+        local restOutcome = ColdConditionService.ResolveMonth(
+            coldState, restLedger, restChoice,
+            { death = 101, cardiac = 101, recover = 0, worsen = 101 }
+        )
+        assert(restOutcome and ColdConditionService.Stage(coldState) == "post_infection"
+            and coldState.liveState.maxHealth == 95,
+            "sufficient rest must be able to move a cold into post-infection recovery")
+        ColdConditionService.SetStage(
+            coldState, coldLedger, "suspected_cardiac", "test:cardiac"
+        )
+        assert(coldState.liveState.maxHealth == 60
+            and ColdConditionService.ResolveCardiacCheck(coldState, coldLedger, 100)
+            and ColdConditionService.Stage(coldState) == "post_infection",
+            "cardiac examination must support ruling out myocarditis into recovery")
+        ColdConditionService.SetStage(
+            coldState, coldLedger, "myocarditis", "test:myocarditis"
+        )
+        local lockedChoice = { id = "test_heavy", highIntensity = true }
+        ColdConditionService.DecorateChoice(coldState, lockedChoice, coldLedger)
+        assert(coldState.liveState.maxHealth == 40 and lockedChoice.coldActionBlocked,
+            "confirmed myocarditis must cap health at 40 and lock high-intensity training")
+        local coldDto = SaveCodec.ToPersistence(coldState, 1)
+        local restoredCold = coldDto and SaveCodec.Restore(coldDto) or nil
+        assert(restoredCold and restoredCold.coldCondition
+            and restoredCold.coldCondition.stage == "myocarditis",
+            "cold and myocarditis state must survive save restoration")
     end)()
 
     print("[StateConsistency] all tests passed")

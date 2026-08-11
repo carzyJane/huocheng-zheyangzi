@@ -1050,7 +1050,9 @@ local function BuildLiveStatus(state)
             temporaryLocked = UI.Panel {
                 position = "absolute", left = PercentWidth(maxHealth), top = 0, bottom = 0,
                 width = PercentWidth(permanentMaxHealth - maxHealth),
-                backgroundColor = { 183, 174, 151, 255 },
+                backgroundColor = { 196, 202, 198, 255 },
+                borderLeftWidth = maxHealth < permanentMaxHealth and 1 or 0,
+                borderLeftColor = Theme.lineStrong,
                 pointerEvents = "none",
             }
             locked = UI.Panel {
@@ -1065,6 +1067,9 @@ local function BuildLiveStatus(state)
         return UI.Panel {
             height = 9,
             flexGrow = 1,
+            flexShrink = 1,
+            flexBasis = 0,
+            minWidth = 0,
             overflow = "hidden",
             backgroundColor = Theme.surfaceMuted,
             borderWidth = 1,
@@ -1086,20 +1091,27 @@ local function BuildLiveStatus(state)
         local rowChanged = showChanges and latest.before[row.key] ~= row.value
         local progressDisplay, progressFill, healthRecoverable,
             healthTemporaryCapMask, healthCapMask = BuildTrack(row)
-        local normalValueText = row.key == "health" and string.format(
+        local valueMax = row.key == "health" and (live.maxHealth or 100) or 100
+        local valueDelta = rowChanged and row.value - latest.before[row.key] or 0
+        local normalValueText = string.format(
             "%d/%d",
             math.floor(row.value + 0.5),
-            math.floor((live.maxHealth or 100) + 0.5)
-        ) or tostring(math.floor(row.value + 0.5))
-        local valueLabel = Label(rowChanged and string.format(
-            "%.0f→%.0f %+.0f",
-            latest.before[row.key],
-            row.value,
-            row.value - latest.before[row.key]
-        ) or normalValueText, {
-            width = rowChanged and 64 or (row.key == "health" and 43 or 25),
-            fontSize = rowChanged and 8 or 10,
+            math.floor(valueMax + 0.5)
+        )
+        local changedValueText = string.format(
+            "%d/%d %s%d",
+            math.floor(row.value + 0.5),
+            math.floor(valueMax + 0.5),
+            valueDelta >= 0 and "↑" or "↓",
+            math.floor(math.abs(valueDelta) + 0.5)
+        )
+        local valueLabel = Label(rowChanged and changedValueText or normalValueText, {
+            width = 76,
+            flexShrink = 0,
+            fontSize = rowChanged and 8 or 9,
             textAlign = "right",
+            whiteSpace = "nowrap",
+            maxLines = 1,
         })
         local statusColor, statusBackground = StatusColors(row.key, row.value)
         local stateLabel = Label(row.text, {
@@ -1107,7 +1119,8 @@ local function BuildLiveStatus(state)
             fontWeight = "bold", textAlign = "center", maxLines = 1,
         })
         local statusBadge = UI.Panel {
-            width = 46, height = 19,
+            width = 48, height = 19,
+            flexShrink = 0,
             alignItems = "center", justifyContent = "center",
             paddingHorizontal = 2,
             backgroundColor = statusBackground,
@@ -1130,10 +1143,24 @@ local function BuildLiveStatus(state)
             minHeight = 27,
             flexDirection = "row",
             alignItems = "center",
-            gap = 7,
+            gap = 6,
             children = {
-                PixelIcon.Build(row.icon, 16),
-                Label(row.label, { width = 28, fontSize = 10, fontColor = Theme.muted }),
+                UI.Panel {
+                    width = 22,
+                    height = 20,
+                    flexShrink = 0,
+                    alignItems = "center",
+                    justifyContent = "center",
+                    children = { PixelIcon.Build(row.icon, 16) },
+                },
+                Label(row.label, {
+                    width = 34,
+                    flexShrink = 0,
+                    fontSize = 10,
+                    fontColor = Theme.muted,
+                    whiteSpace = "nowrap",
+                    maxLines = 1,
+                }),
                 progressDisplay,
                 valueLabel,
                 statusBadge,
@@ -1192,13 +1219,14 @@ local function BuildLiveStatus(state)
                 refs.healthTemporaryCapMask:SetStyle({
                     left = PercentWidth(maxHealth),
                     width = PercentWidth(permanentMaxHealth - maxHealth),
+                    borderLeftWidth = maxHealth < permanentMaxHealth and 1 or 0,
                 })
             end
-            refs.valueLabel:SetText(key == "health" and string.format(
+            refs.valueLabel:SetText(string.format(
                 "%d/%d",
                 math.floor(value + 0.5),
-                math.floor(maxHealth + 0.5)
-            ) or tostring(math.floor(value + 0.5)))
+                math.floor((key == "health" and maxHealth or 100) + 0.5)
+            ))
             refs.stateLabel:SetText(labels[key] or "")
             refs.stateLabel:SetStyle({ fontColor = statusColor })
             refs.statusBadge:SetStyle({
@@ -1268,6 +1296,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             callbacks.onDismissAutoEventNotice()
         end
         if choice.cost and not EconomySystem.CanAfford(state, choice.cost) then return end
+        if choice.coldActionBlocked then return end
         if SmallBodyAccidentService.BlockReasonForChoice(state, choice) then return end
         if DentalConditionService.BlockReasonForChoice(state, choice) then return end
         if ActiveBuffSystem.BlockReasonForChoice(state, choice) then return end
@@ -1321,6 +1350,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         local smallAccidentBlockReason = SmallBodyAccidentService.BlockReasonForChoice(state, choice)
         local dentalBlockReason = DentalConditionService.BlockReasonForChoice(state, choice)
         local affordable = not highSchoolRomanceBlocked and not exclusiveRomanceBlocked
+            and not choice.coldActionBlocked
             and not buffBlockReason
             and not accidentBlockReason
             and not jingTaiBlockReason
@@ -1376,6 +1406,14 @@ local function BuildResponseSection(state, ledger, event, callbacks)
         elseif choice.injuryStatusHint then
             table.insert(choiceTextChildren, Label(choice.injuryStatusHint, {
                 width = "100%", fontSize = 9, fontColor = Theme.accentDark,
+                whiteSpace = "normal", wordBreak = "break-word",
+            }))
+        end
+        if choice.coldRiskHint then
+            table.insert(choiceTextChildren, Label(choice.coldRiskHint, {
+                width = "100%", fontSize = 9,
+                fontColor = choice.coldActionBlocked and Theme.disabled
+                    or (choice.coldRiskHint:find("‼", 1, true) and Theme.danger or Theme.accentDark),
                 whiteSpace = "normal", wordBreak = "break-word",
             }))
         end
@@ -2991,7 +3029,9 @@ function AppView.Build(state, callbacks)
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
         and callbacks.getAutoEventNotice() or nil
-    if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE" and autoEventNotice then
+    if state.currentPage == "MONTH"
+        and (state.phase == "MONTH_ACTIVE" or state.phase == "MONTH_RESULT")
+        and autoEventNotice then
         local noticeWidget = AutoEventNotice.Build(autoEventNotice, {
             onDismiss = callbacks.onDismissAutoEventNotice,
             onPause = callbacks.onPauseAutoEventNotice,

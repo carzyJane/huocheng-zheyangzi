@@ -70,13 +70,21 @@ function UnifiedState.CalculateHealthCap(state)
     local anomalyCap = highestLevel > 0 and ANOMALY_HEALTH_CAPS[highestLevel] or 100
     anomalyCap = anomalyCap - math.min(10, math.max(0, affectedParts - 1) * 5)
     local specialPenalty = SpecialHealthCapPenalty(state)
+    local coldStage = state.coldCondition and state.coldCondition.stage
+    local diseaseCaps = {
+        cold = 90, lingering = 80, post_infection = 95,
+        suspected_cardiac = 60, myocarditis = 40,
+        myocarditis_recovery = 70,
+    }
+    local diseaseCap = diseaseCaps[coldStage] or 100
     return {
         permanent = permanentCap,
         anomaly = anomalyCap,
         specialPenalty = specialPenalty,
+        disease = diseaseCap,
         highestAnomalyLevel = highestLevel,
         affectedPartCount = affectedParts,
-        effective = Clamp(math.min(permanentCap, anomalyCap) - specialPenalty, 40, 100),
+        effective = Clamp(math.min(permanentCap, anomalyCap, diseaseCap) - specialPenalty, 40, 100),
     }
 end
 
@@ -165,6 +173,10 @@ function UnifiedState.Ensure(state)
     state.bodyRecoveryPhases = state.bodyRecoveryPhases or {}
     state.seriousBodyInjuries = state.seriousBodyInjuries or {}
     state.specialHealthCapPenalties = state.specialHealthCapPenalties or {}
+    state.coldCondition = state.coldCondition or {
+        stage = nil, untreatedMonths = 0, cooldownUntilMonth = 0,
+        medicationRemainingMonths = 0,
+    }
     UnifiedState.RecalculateHealthCap(state)
     state.diagnosisHistory = state.diagnosisHistory or {}
     state.stateHistory = state.stateHistory or {}
@@ -355,6 +367,9 @@ function UnifiedState.BeginMonth(state)
     local hasAnomaly = next(state.activeAnomalies) ~= nil
     local missingEnergy = 100 - current.energy
     local recoveredEnergy = math.min(recovery.energy, math.ceil(missingEnergy * 0.5))
+    local coldStage = state.coldCondition and state.coldCondition.stage
+    local coldEnergyMultipliers = { cold = 0.75, lingering = 0.5 }
+    recoveredEnergy = math.floor(recoveredEnergy * (coldEnergyMultipliers[coldStage] or 1) + 0.5)
     local relievedStress = math.min(recovery.stress, math.ceil(current.stress * 0.35))
     current.energy = Clamp(current.energy + recoveredEnergy, 0, 100)
     current.stress = Clamp(current.stress - relievedStress, 0, 100)

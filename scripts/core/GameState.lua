@@ -191,6 +191,12 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         bodyRecoveryPhases = {},
         seriousBodyInjuries = {},
         activeIllness = nil,
+        coldCondition = {
+            stage = nil,
+            untreatedMonths = 0,
+            cooldownUntilMonth = 0,
+            medicationRemainingMonths = 0,
+        },
         diagnosisHistory = {},
         bodyAnomalyDiagnosisRecorded = false,
         bodyAnomalyDiagnosisMigrationVersion = 1,

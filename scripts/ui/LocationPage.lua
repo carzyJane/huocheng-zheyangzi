@@ -248,6 +248,7 @@ function LocationPage.Build(state, callbacks)
             or ActiveBuffSystem.BlockReasonForChoice(state, choice)
             or JingTaiService.BlockReasonForChoice(state, choice)
             or ZhouKaidanService.BlockReasonForChoice(state, choice)
+            or (choice.coldActionBlocked and "【心肌炎】期间禁止高强度训练。" or nil)
     end
 
     local function ChoiceIsAvailable(choice)
@@ -466,6 +467,12 @@ function LocationPage.Build(state, callbacks)
                     Label("可能方向：" .. (choice.direction or "关系变化"), {
                         fontSize = 9, fontColor = Theme.muted,
                     }),
+                    choice.coldRiskHint and Label(choice.coldRiskHint, {
+                        fontSize = 9,
+                        fontColor = choice.coldRiskHint:find("‼", 1, true)
+                            and Theme.danger or Theme.accentDark,
+                        whiteSpace = "normal",
+                    }) or nil,
                     not affordable and Label(blockedReason or insufficientText, {
                         fontSize = 9,
                         fontColor = Theme.accentDark,
@@ -588,6 +595,7 @@ function LocationPage.Build(state, callbacks)
                 or ActiveBuffSystem.BlockReasonForChoice(state, choice)
                 or JingTaiService.BlockReasonForChoice(state, choice)
                 or ZhouKaidanService.BlockReasonForChoice(state, choice)
+                or (choice.coldActionBlocked and "【心肌炎】期间禁止高强度训练。" or nil)
             local affordable = not choice.cost or EconomySystem.CanAfford(state, choice.cost)
             local enabled = blockedReason == nil and affordable
             local injuryWarning = BodyInjurySystem.WarningForChoice(state, choice)
@@ -632,6 +640,13 @@ function LocationPage.Build(state, callbacks)
                     injuryWarning and Label(injuryWarning, {
                         fontSize = 9,
                         fontColor = Theme.danger,
+                        whiteSpace = "normal",
+                    }) or nil,
+                    choice.coldRiskHint and Label(choice.coldRiskHint, {
+                        fontSize = 9,
+                        fontColor = choice.coldActionBlocked and Theme.disabled
+                            or (choice.coldRiskHint:find("‼", 1, true)
+                                and Theme.danger or Theme.accentDark),
                         whiteSpace = "normal",
                     }) or nil,
                     blockedReason and Label(blockedReason, {

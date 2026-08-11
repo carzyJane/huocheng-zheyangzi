@@ -33,6 +33,7 @@ local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
+local ColdConditionService = require("simulation.ColdConditionService")
 
 local MonthEngine = {}
 
@@ -601,6 +602,7 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.events = {}
     if not options.skipMonthStart then
         DentalConditionService.AdvanceMonth(state, ledger)
+        ColdConditionService.TryStartMonth(state, ledger)
     end
     local risks = state.extremeRisksAtMonthStart or {}
     risks.stress = risks.stress or UnifiedState.Ensure(state).stress >= 100
@@ -684,6 +686,7 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.responseEvent = forcedEvent or comboEvent or scheduledMajorEvent
     if ledger.responseEvent then
         BodyInjurySystem.DecorateEvent(state, ledger.responseEvent)
+        ColdConditionService.DecorateEvent(state, ledger.responseEvent, ledger)
     end
     EventOriginService.Capture(state, ledger.responseEvent)
     local selectedCareerMajor = ledger.responseEvent
@@ -1486,6 +1489,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
 
     local visibleBefore = CaptureVisibleState(state)
     local visibleAfterChoice = visibleBefore
+    local resolvedChoice = nil
 
     if ledger.responseEvent then
         local selected = nil
@@ -1498,6 +1502,8 @@ function MonthEngine.ResolveMonth(state, choiceId)
         if not selected then
             return false
         end
+        resolvedChoice = selected
+        if selected.coldActionBlocked then return false end
         if selected.relationshipRoute == "lover"
             and StudentCareerSystem.IsHighSchoolStudent(state) then
             print("[MonthEngine] blocked high-school romance route: " .. tostring(choiceId))
@@ -1757,6 +1763,24 @@ function MonthEngine.ResolveMonth(state, choiceId)
     if (ledger.training.actualVisits or 0) > 0
         and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then
         UnifiedState.ApplyIllness(state, ledger, "month_training:zero_energy")
+    end
+    local coldOutcome = ColdConditionService.ResolveMonth(
+        state, ledger, resolvedChoice
+    )
+    if coldOutcome and coldOutcome.suddenDeath then
+        ledger.directResult = { "身体风险按选择前显示的概率完成了判定。" }
+        ledger.gameOver = true
+        ledger.gameOverReason = "cardiac_complication"
+        ledger.settlement = {
+            headline = "这一次没有缓过来。",
+            detail = "感染后的心脏风险已经在选择前明确显示。",
+        }
+        state.currentYearReport = GameOverResult.Build(
+            state, ledger, "cardiac_complication"
+        )
+        table.insert(state.history, ledger)
+        state.phase = "GAME_OVER"
+        return true
     end
     if not ledger.jingTaiRescue then
         StudentCareerSystem.SettleEmploymentMonth(state, ledger)

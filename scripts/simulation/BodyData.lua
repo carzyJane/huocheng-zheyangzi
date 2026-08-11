@@ -5,6 +5,20 @@ local BodyData = {}
 
 function BodyData.Current(state)
     UnifiedState.Ensure(state)
+    if state.coldCondition and state.coldCondition.stage then
+        local labels = {
+            cold = "感冒", lingering = "感冒未愈", post_infection = "感染后恢复期",
+            suspected_cardiac = "疑似心脏异常", myocarditis = "心肌炎",
+            myocarditis_recovery = "心肌炎恢复期",
+        }
+        local label = labels[state.coldCondition.stage] or "疾病状态"
+        return {
+            currentPainAreas = label,
+            currentBodyComment = state.coldCondition.stage == "suspected_cardiac"
+                and "活动后的心跳很久没有完全缓下来，建议去医院检查。"
+                or "当前恢复效率受到感染状态影响。",
+        }
+    end
     if state.activeIllness then
         return {
             currentPainAreas = state.activeIllness.label .. "：身体已经请病假",

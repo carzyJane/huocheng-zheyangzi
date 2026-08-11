@@ -10,6 +10,7 @@ GameOverResult.DeathReason = {
     STRESS_OVERLOAD = "stress_overload",
     ENERGY_EXHAUSTED = "energy_zero",
     SEVERE_INJURY = "serious_injury",
+    CARDIAC_COMPLICATION = "cardiac_complication",
 }
 
 local VERDICTS = {
@@ -40,6 +41,13 @@ local VERDICTS = {
         finalTitle = "这次真练不了了",
         finalReason = "{subject}因身体异常失控而结束本局。",
         systemNote = "身体异常不会因为忽略而自动关闭。",
+    },
+    cardiac_complication = {
+        title = "风险已经写在了选项下面",
+        description = "身体连续发出警告后，本人仍选择继续高负荷运行。",
+        finalTitle = "这一次没有缓过来",
+        finalReason = "{subject}因感染后的心脏并发症结束本局。",
+        systemNote = "本次结果使用选择前明示的游戏模拟风险完成判定。",
     },
 }
 
@@ -77,6 +85,7 @@ local DEATH_REASON_ALIASES = {
     STRESS_OVERLOAD = "stress_overload",
     ENERGY_EXHAUSTED = "energy_zero",
     SEVERE_INJURY = "serious_injury",
+    CARDIAC_COMPLICATION = "cardiac_complication",
 }
 
 local function CountTable(items)

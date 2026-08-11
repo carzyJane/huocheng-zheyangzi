@@ -16,6 +16,8 @@ local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
+local ColdConditionService = require("simulation.ColdConditionService")
+local ColdConditionData = require("data.ColdConditionData")
 
 local HealthLocationEngine = {}
 local PENDING_ACTION_ACCOUNTING_VERSION = 2
@@ -82,6 +84,23 @@ local function EnsureSpecialTrainingLocationEvents(state, ledger)
                 npcLocationEvent = isNpcEvent and selectedEvent or nil,
                 npcLocationPrompt = isNpcEvent and selectedEvent.title or nil,
             }
+        end
+    end
+end
+
+local function DecorateColdLocationChoices(state, ledger)
+    if not ColdConditionService.IsActive(state) then return end
+    for _, location in ipairs(ledger.healthLocations or {}) do
+        for _, choice in ipairs(location.event and location.event.choices or {}) do
+            ColdConditionService.DecorateChoice(state, choice, ledger)
+        end
+    end
+    for _, location in pairs(ledger.trainingLocationEvents or {}) do
+        for _, choice in ipairs(location.event and location.event.choices or {}) do
+            ColdConditionService.DecorateChoice(state, choice, ledger)
+        end
+        for _, choice in ipairs(location.npcLocationEvent and location.npcLocationEvent.choices or {}) do
+            ColdConditionService.DecorateChoice(state, choice, ledger)
         end
     end
 end
@@ -277,6 +296,60 @@ local function HospitalLocation(state, anomaly)
             impacts = { "活钱", "恢复时间", "训练安排" },
             event = seriousEvent,
             auto = { text = "医院没有被使用。严重伤病继续保留原状态。", effects = {} },
+        }
+    end
+    local coldStage = ColdConditionService.Stage(state)
+    if coldStage == "cold" or coldStage == "lingering" then
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院",
+            status = "可以缓解症状",
+            consumesHealthSceneAction = true,
+            description = "医生可以让这个月舒服一点，但不能替你完成休息。",
+            signals = { ColdConditionData.Stages[coldStage].label, "需要休息" },
+            impacts = { "健康", "压力", "本月恶化风险" },
+            event = {
+                id = "hospital_cold_relief", title = "去医院看看",
+                body = "医生：“药可以缓解一点。真正需要执行的是休息。”",
+                choices = {
+                    {
+                        id = "hospital_cold_relief", text = "接受对症处理",
+                        direction = "活钱 -50 / 健康 +5 / 压力 -5 / 获得【药物缓解】1个月 / 感冒仍存在",
+                        result = { "症状轻了一些。", "感冒没有因此从状态栏里消失。" },
+                        effects = {
+                            { type = "STATE_DELTA", target = "liveState.health", delta = 5 },
+                            { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                        },
+                        treatColdSymptoms = true,
+                        consumeHealthSceneAction = true,
+                        cost = Cost(ColdConditionData.Hospital.cost),
+                    },
+                },
+            },
+            auto = { text = "你没有去医院。感冒继续按本月行为决定恢复情况。", effects = {} },
+        }
+    elseif coldStage == "suspected_cardiac" then
+        return {
+            id = "HOSPITAL", category = "MEDICAL", name = "医院",
+            status = "建议尽快检查",
+            consumesHealthSceneAction = true,
+            description = "这已经不是普通感冒的处理入口。",
+            signals = { "疑似心脏异常", "严重身体警告" },
+            impacts = { "检查结果", "后续恢复" },
+            event = {
+                id = "hospital_cardiac_check", title = "检查心脏异常",
+                body = "医生：“先检查。不要拿训练表现替代检查结果。”",
+                choices = {
+                    {
+                        id = "hospital_cardiac_check", text = "接受检查",
+                        direction = "活钱 -200 / 可能排除严重问题，也可能确诊【心肌炎】",
+                        result = { "检查完成了。", "结果终于不再由本人猜测。" },
+                        effects = {}, cardiacCheck = true,
+                        consumeHealthSceneAction = true,
+                        cost = Cost(ColdConditionData.CardiacCheck.cost),
+                    },
+                },
+            },
+            auto = { text = "你没有接受检查。疑似心脏异常继续保留。", effects = {} },
         }
     end
     if DentalConditionService.IsActive(state) then
@@ -570,9 +643,9 @@ local function StreetStallLocation()
     }
 end
 
-local function HomeLocation(live)
+local function HomeLocation(state, live)
     local poorRecovery = live.energy < 50 or live.stress >= 60
-    return {
+    local location = {
         id = "RECOVERY", category = "RECOVERY", name = "住处",
         status = poorRecovery and "恢复不足" or "睡眠良好",
         description = poorRecovery and "床仍然存在，只是近期使用率可疑。" or "最近的休息基本能够完成身体交接。",
@@ -616,6 +689,21 @@ local function HomeLocation(live)
         },
         auto = { text = "你依然在这里睡觉，只是没有认真处理恢复问题。", effects = {} },
     }
+    if ColdConditionService.IsActive(state) then
+        table.insert(location.event.choices, 1, {
+            id = "cold_rest_at_home", text = "在家静养",
+            direction = "本月工作收入降低 / 训练停止 / 压力 -5 / 精力 +10 / 提高恢复概率",
+            coldRest = true,
+            conditionTags = { "SLEEP_REGULARITY", "LOW_INTENSITY_RECOVERY" },
+            conditionNature = "helpful",
+            result = { "你把这个月的一部分安排交给了被子。", "休息不能报销时间，但能提高恢复概率。" },
+            effects = {
+                { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
+                { type = "STATE_DELTA", target = "liveState.energy", delta = 10 },
+            },
+        })
+    end
+    return location
 end
 
 function HealthLocationEngine.ActionLimit(state)
@@ -803,6 +891,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
         RefreshUnemployedLoadLocation(state, ledger)
         HealthLocationEngine.ActionsUsed(state, ledger)
         EnsureSpecialTrainingLocationEvents(state, ledger)
+        DecorateColdLocationChoices(state, ledger)
         RestoreHandledLocations(state, ledger)
         RestorePendingLocationEntry(ledger)
         SyncLocationLocks(state, ledger)
@@ -810,11 +899,13 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     end
     local live = UnifiedState.Ensure(state)
     local anomaly = FirstAnomaly(state)
-    local homeLocation = HomeLocation(live)
+    local homeLocation = HomeLocation(state, live)
     ledger.trainingLocationEvents = {}
     EnsureSpecialTrainingLocationEvents(state, ledger)
     local healthLocations = { LoadLocation(state, live) }
-    if homeLocation.status ~= "睡眠良好" then table.insert(healthLocations, homeLocation) end
+    if homeLocation.status ~= "睡眠良好" or ColdConditionService.IsActive(state) then
+        table.insert(healthLocations, homeLocation)
+    end
     table.insert(healthLocations, AddProsthesisHospitalEntry(
         state, HospitalLocation(state, anomaly)
     ))
@@ -830,6 +921,7 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
     ledger.healthLocationsAutoSettled = false
     ledger.healthLocationsEasterEgg = ((state.time.absoluteMonth or 1) % 7 == 0)
     HealthLocationEngine.ActionsUsed(state, ledger)
+    DecorateColdLocationChoices(state, ledger)
     SyncLocationLocks(state, ledger)
     return ledger.healthLocations
 end
@@ -1001,10 +1093,17 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             treat_dental_discomfort = true,
             treat_body_while_dental = true,
             treat_illness_while_dental = true,
+            hospital_cold_relief = true,
+            hospital_cardiac_check = true,
         }
         if hospitalActionIds[choiceId] then
             local desiredChoiceId = "confirm_healthy"
-            if DentalConditionService.IsActive(state)
+            local coldStage = ColdConditionService.Stage(state)
+            if coldStage == "cold" or coldStage == "lingering" then
+                desiredChoiceId = "hospital_cold_relief"
+            elseif coldStage == "suspected_cardiac" then
+                desiredChoiceId = "hospital_cardiac_check"
+            elseif DentalConditionService.IsActive(state)
                 and choiceId ~= "treat_body_while_dental"
                 and choiceId ~= "treat_illness_while_dental" then
                 desiredChoiceId = "treat_dental_discomfort"
@@ -1080,6 +1179,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         ledger,
         "health_location:" .. effectLocationId .. ":" .. choiceId
     )
+    ColdConditionService.RecordAction(state, ledger, choice)
+    if choice.coldRest then
+        ledger.trainingBlocked = true
+        ledger.absenceReason = "cold_rest"
+        ledger.monthTrainingDecision = ledger.monthTrainingDecision or state.monthTrainingDecision or {}
+        ledger.monthTrainingDecision.resolved = true
+        ledger.monthTrainingDecision.finalVisits = 0
+        ledger.monthTrainingDecision.absenceReason = "cold_rest"
+        state.monthTrainingDecision = ledger.monthTrainingDecision
+    end
     local seriousTreatmentResolved = false
     if choice.seriousInjuryTreatment then
         seriousTreatmentResolved = SeriousInjuryService.ResolveTreatment(
@@ -1140,6 +1249,14 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         treatedDental = DentalConditionService.Treat(
             state, ledger, "health_location:hospital:dental"
         )
+    end
+    local coldRelieved = false
+    if choice.treatColdSymptoms then
+        coldRelieved = ColdConditionService.ApplyHospitalRelief(state, ledger)
+    end
+    local cardiacChecked = false
+    if choice.cardiacCheck then
+        cardiacChecked = ColdConditionService.ResolveCardiacCheck(state, ledger)
     end
     if choice.reduceAnomaly or choice.reduceRandomAnomaly then
         local anomalyId = selectedAnomalyId or (anomalyBefore and anomalyBefore.id)
@@ -1204,6 +1321,14 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     if treatedDental and #changes < 3 then
         table.insert(changes, { label = "牙齿不适", text = "已治疗" })
     end
+    if coldRelieved and #changes < 3 then
+        table.insert(changes, { label = "药物缓解", text = "持续1个月，感冒仍存在" })
+    end
+    if cardiacChecked and #changes < 3 then
+        local definition = ColdConditionService.Definition(state)
+        table.insert(changes, { label = "检查结果", text = definition and definition.label or "已排除" })
+    end
+    ColdConditionService.DecorateEvent(state, ledger.responseEvent, ledger)
     if seriousTreatmentResolved and #changes < 3 then
         local treatmentLabels = {
             conservative = "已开始保守治疗",
@@ -1283,6 +1408,7 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
     local before = { health = live.health, energy = live.energy, stress = live.stress }
     local sourceId = "training_location:" .. trainingLocationId .. ":" .. choiceId
     if not EffectExecutor.ApplyAll(choice.effects, state, ledger, sourceId) then return nil end
+    ColdConditionService.RecordAction(state, ledger, choice)
     for npcId in pairs(interactionNpcIds) do
         NpcRelationshipService.RecordInteraction(state, npcId, { count = 1 })
         ledger.npcEncounterResult = ledger.npcEncounterResult or {
@@ -1366,6 +1492,8 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
         if choice.id == choiceId then selected = choice break end
     end
     if not selected then return nil end
+    ColdConditionService.DecorateChoice(state, selected, ledger)
+    if selected.coldActionBlocked then return nil end
     if selected.requiredRelationshipResult then
         local primary = event.npcIds and event.npcIds[1]
         local relation = primary and NpcRelationshipService.EnsureState(state, primary)
@@ -1432,9 +1560,12 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
             resolvedChoice.shortenAnomalyRecovery = activity.shortenAnomalyRecovery
         end
     end
+    ColdConditionService.DecorateChoice(state, resolvedChoice, ledger)
+    if resolvedChoice.coldActionBlocked then return nil end
     if not EffectExecutor.ApplyAll(
         resolvedChoice.effects, state, ledger, eventSource .. eventId .. ":" .. choiceId
     ) then return nil end
+    ColdConditionService.RecordAction(state, ledger, resolvedChoice)
     NpcEventService.ResolveEvent(state, event, selected)
     TrainingLocationService.RecordChoice(state, locationId, resolvedChoice)
     ledger.npcEncounterResult = {
