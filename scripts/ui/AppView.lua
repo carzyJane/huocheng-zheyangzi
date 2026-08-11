@@ -1001,8 +1001,7 @@ local function BuildLiveStatus(state)
     local showChanges = state.phase == "MONTH_RESULT" and latest and latest.month == state.time.month
     local rows = {
         { key = "health", label = "健康", icon = PixelIcon.Paths.health, value = live.health,
-            text = (live.maxHealth or 100) < 100
-                or UnifiedState.HealthLabel(live.health), color = Theme.success },
+            text = UnifiedState.HealthLabel(live.health), color = Theme.success },
         { key = "energy", label = "精力", icon = PixelIcon.Paths.energy, value = live.energy, text = UnifiedState.EnergyLabel(live.energy), color = Theme.lineStrong },
         { key = "stress", label = "压力", icon = PixelIcon.Paths.stress, value = live.stress, text = UnifiedState.StressLabel(live.stress), color = Theme.accentDark },
     }
@@ -1097,8 +1096,7 @@ local function BuildLiveStatus(state)
             stress = current.stress,
         }
         local labels = {
-            health = (current.maxHealth or 100) < 100
-                or UnifiedState.HealthLabel(current.health),
+            health = UnifiedState.HealthLabel(current.health),
             energy = UnifiedState.EnergyLabel(current.energy),
             stress = UnifiedState.StressLabel(current.stress),
         }
@@ -1653,86 +1651,75 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             end,
         })
     end
-    if ledger.monthlyIncome and ledger.monthlyIncome > 0 then
+    if ledger.monthlyIncomeCredited or ledger.monthlyHousingCharged then
+        local moneyChanges = ledger.moneyChanges or {}
+        local openingBalance = EconomySystem.Balance(state)
+        local closingBalance = openingBalance
+        if #moneyChanges > 0 then
+            local first = moneyChanges[1]
+            openingBalance = (first.balance or 0) - (first.delta or 0)
+            closingBalance = moneyChanges[#moneyChanges].balance or openingBalance
+        end
+        local income = ledger.monthlyIncome or 0
+        local housing = ledger.monthlyHousingCost or 0
+        local debt = ledger.debtRepayment or 0
+        local knownChange = income - housing - debt
+        local totalChange = closingBalance - openingBalance
+        local otherChange = totalChange - knownChange
+        local background = state.lifeBackground or {}
+        local incomeText
+        if income <= 0 then
+            incomeText = "工资没有到账。"
+        elseif state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
+            incomeText = "工资没有到账。"
+        elseif (state.identity and state.identity.category or state.occupation) == "family_caregiver" then
+            incomeText = string.format("家庭公共账户 +%d", income)
+        elseif (state.identity and state.identity.category or state.occupation) == "freelancer" then
+            incomeText = string.format("零活到账 +%d", income)
+        elseif (state.identity and state.identity.category or state.occupation) == "student" then
+            incomeText = string.format("家庭拨款 +%d", income)
+        else
+            incomeText = string.format("工资到账 +%d", income)
+        end
+        local housingName = background.residence == "alone" and "独居住房"
+            or background.residence == "shared" and "合租住房"
+            or background.residence == "with_partner" and background.relationship == "married"
+                and "共同住房贷"
+            or background.residence == "with_partner" and "共同房租"
+            or "住房支出"
+        local billChildren = {
+            Label(incomeText, { fontSize = 11, fontColor = Theme.text }),
+        }
+        if (ledger.monthlyHousingExpectedCost or housing) > 0 then
+            table.insert(billChildren, Label(string.format("%s -%d", housingName, housing), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if debt > 0 then
+            table.insert(billChildren, Label(string.format("债务还款 -%d", debt), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if otherChange ~= 0 then
+            table.insert(billChildren, Label(string.format("本月其他收支 %s%d",
+                otherChange > 0 and "+" or "", otherChange), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        table.insert(billChildren, Label(string.format("活钱：%d → %d",
+            openingBalance, closingBalance), {
+            fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark,
+        }))
         table.insert(content, UI.Panel {
             width = "100%",
-            minHeight = 34,
-            paddingHorizontal = 8,
-            paddingVertical = 5,
-            flexDirection = "row",
-            alignItems = "center",
-            gap = 6,
-            borderLeftWidth = 2,
-            borderLeftColor = Theme.accentDark,
+            minHeight = 52,
+            paddingHorizontal = 12,
+            paddingVertical = 9,
+            gap = 3,
+            borderLeftWidth = 3,
+            borderLeftColor = totalChange >= 0 and Theme.accentDark or Theme.danger,
             backgroundColor = Theme.surfaceRaised,
-            children = {
-                Label(EconomySystem.MonthlyIncomeText(state, ledger.monthlyIncome), {
-                    flexGrow = 1,
-                    minWidth = 0,
-                    alignSelf = "center",
-                    verticalAlign = "middle",
-                    lineHeight = 1.2,
-                    fontSize = 10,
-                    fontColor = Theme.muted,
-                    whiteSpace = "normal",
-                }),
-                MoneyDisplay.Balance(EconomySystem.Balance(state), {
-                    fontSize = 10, iconSize = 14, fontColor = Theme.text,
-                }),
-            },
-        })
-    end
-    if ledger.debtRepayment and ledger.debtRepayment > 0 then
-        local remainingDebt = ledger.totalRemainingDebt or 0
-        table.insert(content, UI.Panel {
-            width = "100%",
-            minHeight = 34,
-            paddingHorizontal = 8,
-            paddingVertical = 5,
-            borderLeftWidth = 2,
-            borderLeftColor = Theme.danger,
-            backgroundColor = Theme.surfaceRaised,
-            children = {
-                Label(string.format(
-                    "本月收入自动偿还债务，活钱 -%d；剩余债务 %d",
-                    ledger.debtRepayment, remainingDebt
-                ), {
-                    width = "100%",
-                    fontSize = 10,
-                    fontColor = Theme.muted,
-                    whiteSpace = "normal",
-                    wordBreak = "break-word",
-                }),
-            },
-        })
-    end
-    if ledger.monthlyHousingCost and ledger.monthlyHousingCost > 0 then
-        table.insert(content, UI.Panel {
-            width = "100%",
-            minHeight = 34,
-            paddingHorizontal = 8,
-            paddingVertical = 5,
-            flexDirection = "row",
-            alignItems = "center",
-            gap = 6,
-            borderLeftWidth = 2,
-            borderLeftColor = Theme.danger,
-            backgroundColor = Theme.surfaceRaised,
-            children = {
-                Label(EconomySystem.MonthlyHousingText(state, ledger.monthlyHousingCost), {
-                    flexGrow = 1,
-                    minWidth = 0,
-                    alignSelf = "center",
-                    verticalAlign = "middle",
-                    lineHeight = 1.2,
-                    fontSize = 10,
-                    fontColor = Theme.muted,
-                    whiteSpace = "normal",
-                }),
-                MoneyDisplay.Balance(EconomySystem.Balance(state), {
-                    fontSize = 10, iconSize = 14, fontColor = Theme.text,
-                }),
-            },
+            children = billChildren,
         })
     end
     table.insert(content, UI.Panel {
