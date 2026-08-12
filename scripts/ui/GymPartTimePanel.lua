@@ -200,16 +200,10 @@ function GymPartTimePanel.Build(state, callbacks)
             position = "relative", paddingHorizontal = 8, paddingVertical = 5,
             backgroundColor = Theme.surface }
         local logs = shift.logs or {}
-        if #logs == 0 then
-            logFrame:AddChild(UI.Panel { width = "100%", height = logFrameHeight - 10,
-                justifyContent = "center", alignItems = "center",
-                overflow = "hidden", children = {
-                    UI.Panel { width = 244, height = 163, flexShrink = 0,
-                        pointerEvents = "none",
-                        backgroundImage = emptySticker and emptySticker.asset or nil,
-                        backgroundFit = "contain" },
-                } })
-        end
+        logFrame:AddChild(UI.Panel { position = "absolute", right = 8, bottom = 8,
+            width = 150, height = 100, pointerEvents = "none",
+            backgroundImage = emptySticker and emptySticker.asset or nil,
+            backgroundFit = "contain" })
         for _, item in ipairs(logs) do
             logFrame:AddChild(UI.Panel { width = "100%", height = 34, paddingVertical = 5,
                 flexDirection = "row", alignItems = "center", gap = 8,
@@ -374,7 +368,7 @@ function GymPartTimePanel.Build(state, callbacks)
                             fontWeight = reward and "bold" or nil, maxLines = 2 }),
                     } },
             } })
-        settlement:AddChild(UI.Panel { width = "100%", flexShrink = 0, flexDirection = "row", gap = 12, children = {
+        footer:AddChild(UI.Panel { width = "100%", flexShrink = 0, flexDirection = "row", gap = 12, children = {
                 UI.Button { text = "结束兼职  →", flexGrow = 1, height = 50,
                     fontSize = 16, fontWeight = "bold", backgroundColor = Theme.header,
                     textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.lineStrong,
@@ -464,12 +458,13 @@ function GymPartTimePanel.Build(state, callbacks)
         local footerHeight = 0
         if page == "home" then footerHeight = 161
         elseif exitConfirm then footerHeight = 103 end
+        if page == "settlement" then footerHeight = 64 end
         local pageBodyHeight = math.max(320, unifiedHeight - footerHeight)
         scroll:SetStyle({ height = pageBodyHeight })
         scroll.props.showScrollbar = page == "journal" or page == "settlement"
         bodyHost:SetStyle({ height = pageBodyHeight })
         modal:SetSize("fullscreen")
-        if page == "home" or exitConfirm then
+        if page == "home" or page == "settlement" or exitConfirm then
             modal:SetFooter(footer)
         else
             modal:SetFooter(nil)

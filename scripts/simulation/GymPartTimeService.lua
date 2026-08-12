@@ -270,6 +270,7 @@ function GymPartTimeService.StartShift(state)
         shift.logPool[index], shift.logPool[other] = shift.logPool[other], shift.logPool[index]
     end
     shift.currentIncome = shift.baseReward
+    AddLog(shift, "开始值班了", "start")
     partTime.currentShift = shift
     print(string.format("[GymPartTime] auto shift started id=%s duration=%ds", shift.id, shift.duration))
     return shift, nil

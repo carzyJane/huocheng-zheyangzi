@@ -266,8 +266,15 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                     Label(entry.title, { width = "100%", minHeight = 26,
                         textAlign = "center", fontSize = 10, fontWeight = "bold",
                         maxLines = 2, fontColor = known and Theme.text or Theme.muted }),
-                    Label("已记录 ✓", { width = "100%", textAlign = "center",
-                        fontSize = 9, fontColor = Theme.success }),
+                    UI.Panel { width = "100%", height = 18, flexShrink = 0,
+                        flexDirection = "row", justifyContent = "center", alignItems = "center",
+                        gap = 3, children = {
+                            Label("已记录", { fontSize = 9, fontColor = Theme.success,
+                                whiteSpace = "nowrap", wordBreak = "normal" }),
+                            UI.Panel { width = 11, height = 11, flexShrink = 0,
+                                backgroundImage = "image/ui/gym-part-time/recorded-check.png",
+                                backgroundFit = "contain", pointerEvents = "none" },
+                        } },
                 } or {
                     UI.Panel { width = "100%", flexGrow = 1, minHeight = 0,
                         justifyContent = "center", alignItems = "center", children = {
