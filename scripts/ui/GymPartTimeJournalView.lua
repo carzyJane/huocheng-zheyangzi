@@ -67,14 +67,16 @@ end
 function JournalView.BuildOverview(status, callbacks)
     callbacks = callbacks or {}
     local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
+        flexShrink = 0,
         gap = 14, backgroundColor = Theme.header }
     root:AddChild(Header("值班日志", string.format("%d / %d", status.journalCount or 0,
         status.journalTotal or 0), callbacks.onBack))
     root:AddChild(Label("在这里待久了，什么都见得到。", {
         width = "100%", paddingHorizontal = 16, paddingVertical = 10,
+        flexShrink = 0,
         fontSize = 13, lineHeight = 1.5, fontColor = Theme.text,
         backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
-    root:AddChild(UI.Panel { width = "100%", minHeight = 58, paddingHorizontal = 14,
+    root:AddChild(UI.Panel { width = "100%", minHeight = 58, flexShrink = 0, paddingHorizontal = 14,
         paddingVertical = 11, flexDirection = "row", alignItems = "center", gap = 12,
         backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line,
         children = {
@@ -84,12 +86,13 @@ function JournalView.BuildOverview(status, callbacks)
                 width = 58, textAlign = "right", fontSize = 13, fontWeight = "bold" }),
         } })
 
-    local list = UI.Panel { width = "100%", borderWidth = 1, borderColor = Theme.lineStrong }
+    local list = UI.Panel { width = "100%", flexShrink = 0,
+        borderWidth = 1, borderColor = Theme.lineStrong }
     for _, category in ipairs(Data.JournalCategories or {}) do
         local count = (status.categoryProgress or {})[category.id] or 0
         local reward = NextReward(category.id, count)
         local hasNew = (status.journalNewCategories or {})[category.id] == true
-        list:AddChild(UI.Button { width = "100%", minHeight = 92,
+        list:AddChild(UI.Button { width = "100%", height = 92, flexShrink = 0,
             paddingHorizontal = 12, paddingVertical = 10,
             backgroundColor = Theme.surface, hoverBackgroundColor = Theme.backgroundSecondary,
             pressedBackgroundColor = Theme.surfaceRaised, borderWidth = 0,
@@ -127,7 +130,8 @@ function JournalView.BuildOverview(status, callbacks)
     for _, reward in ipairs(Data.JournalRewards or {}) do
         if (status.journalRewards or {})[reward.id] then table.insert(rewards, reward) end
     end
-    local rewardSection = UI.Panel { width = "100%", borderWidth = 1, borderColor = Theme.lineStrong }
+    local rewardSection = UI.Panel { width = "100%", flexShrink = 0,
+        borderWidth = 1, borderColor = Theme.lineStrong }
     rewardSection:AddChild(UI.Panel { width = "100%", height = 42, paddingHorizontal = 12,
         flexDirection = "row", alignItems = "center", gap = 9,
         backgroundColor = Theme.surfaceRaised, borderBottomWidth = 1, borderBottomColor = Theme.line,
@@ -189,12 +193,15 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     local count = (status.categoryProgress or {})[category.id] or 0
     local reward = NextReward(category.id, count)
     local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
+        flexShrink = 0,
         gap = 14, backgroundColor = Theme.header }
     root:AddChild(Header(category.name, string.format("%d / %d", count, category.target), callbacks.onBack))
     root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
+        flexShrink = 0,
         paddingVertical = 10, fontSize = 13, lineHeight = 1.5,
         backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
-    root:AddChild(UI.Panel { width = "100%", minHeight = 64, flexDirection = "row", gap = 14,
+    root:AddChild(UI.Panel { width = "100%", minHeight = 64, flexShrink = 0,
+        flexDirection = "row", gap = 14,
         children = {
             UI.Panel { flexGrow = 1, minWidth = 0, padding = 11, gap = 7,
                 backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line, children = {
@@ -210,9 +217,9 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 } },
         } })
 
-    local rows = UI.Panel { width = "100%", gap = 10 }
+    local rows = UI.Panel { width = "100%", gap = 10, flexShrink = 0 }
     for startIndex = 1, #entries, 4 do
-        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10 }
+        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10, flexShrink = 0 }
         for index = startIndex, math.min(startIndex + 3, #entries) do
             local entry = entries[index]
             local record = unlocked[entry.id]

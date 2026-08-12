@@ -218,7 +218,7 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderSettlement(shift, status)
-        local settlement = UI.Panel { width = "100%", minHeight = 650,
+        local settlement = UI.Panel { width = "100%", minHeight = 650, flexShrink = 0,
             paddingHorizontal = 20, paddingVertical = 18, gap = 20,
             backgroundColor = Theme.surface }
         local reward = (shift.unlockedRewards or {})[1]
@@ -233,13 +233,13 @@ function GymPartTimePanel.Build(state, callbacks)
                 end
             end
         end
-        settlement:AddChild(UI.Panel { width = "100%", minHeight = 112,
+        settlement:AddChild(UI.Panel { width = "100%", minHeight = 112, flexShrink = 0,
             flexDirection = "row", alignItems = "center", justifyContent = "center", gap = 18,
             borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
                 UI.Panel { width = 78, height = 78, flexShrink = 0,
                     justifyContent = "center", alignItems = "center",
                     children = { Icon("ribbon", 68) } },
-                UI.Panel { minWidth = 0, gap = 6, children = {
+                UI.Panel { flexGrow = 1, minWidth = 0, gap = 6, children = {
                     Label("兼职结束", { fontSize = 26, fontWeight = "bold" }),
                     UI.Panel { flexDirection = "row", alignItems = "center", gap = 12, children = {
                         Label("本班收入", { fontSize = 14, fontColor = Theme.muted }),
@@ -248,7 +248,7 @@ function GymPartTimePanel.Build(state, callbacks)
                     } },
                 } },
             } })
-        local discoveries = UI.Panel { width = "100%", gap = 8 }
+        local discoveries = UI.Panel { width = "100%", gap = 8, flexShrink = 0 }
         discoveries:AddChild(Label("今日见闻", { fontSize = 19, fontWeight = "bold" }))
         for _, item in ipairs(shift.discoveries or {}) do
             discoveries:AddChild(UI.Panel { width = "100%", minHeight = 54,
@@ -264,7 +264,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 } })
         end
         settlement:AddChild(discoveries)
-        local journal = UI.Panel { width = "100%", gap = 7, paddingTop = 4,
+        local journal = UI.Panel { width = "100%", gap = 7, paddingTop = 4, flexShrink = 0,
             borderTopWidth = 1, borderTopColor = Theme.line }
         journal:AddChild(UI.Panel { width = "100%", flexDirection = "row", alignItems = "center",
             children = {
@@ -286,7 +286,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 } })
         end
         settlement:AddChild(journal)
-        settlement:AddChild(UI.Panel { width = "100%", minHeight = 64, paddingHorizontal = 13,
+        settlement:AddChild(UI.Panel { width = "100%", minHeight = 64, flexShrink = 0, paddingHorizontal = 13,
             flexDirection = "row", alignItems = "center", gap = 11,
             backgroundColor = Theme.surfaceRaised, borderLeftWidth = 3, borderLeftColor = Theme.accent,
             children = {
@@ -296,7 +296,7 @@ function GymPartTimePanel.Build(state, callbacks)
                     flexGrow = 1, minWidth = 0, fontSize = 14,
                     fontWeight = reward and "bold" or nil, maxLines = 2 }),
             } })
-        settlement:AddChild(UI.Panel { width = "100%", flexDirection = "row", gap = 12, children = {
+        settlement:AddChild(UI.Panel { width = "100%", flexShrink = 0, flexDirection = "row", gap = 12, children = {
                 UI.Button { text = "结束兼职  →", flexGrow = 1, height = 50,
                     fontSize = 16, fontWeight = "bold", backgroundColor = Theme.header,
                     textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.lineStrong,
