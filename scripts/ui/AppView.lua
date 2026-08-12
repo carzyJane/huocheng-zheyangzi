@@ -793,6 +793,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
     local narration = NpcLinkedText(initialNarration, {
         width = "100%",
         height = 32,
+        paddingRight = 76,
         fontSize = 10,
         fontColor = Theme.textOnDark,
         lineHeight = 1.15,
@@ -929,25 +930,21 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             or "本月的临时班已经接满了"
         local panel = UI.Panel {
             position = "absolute",
-            left = "31%", top = "45%",
-            width = 58, height = 31,
-            paddingHorizontal = 5, paddingVertical = 3,
+            right = 7, bottom = 6,
+            width = 64, height = 30,
+            paddingHorizontal = 5,
             justifyContent = "center", alignItems = "center",
-            backgroundColor = available and Theme.accent or Theme.surfaceMuted,
+            backgroundColor = available and Theme.accent or Theme.headerSecondary,
             borderWidth = 1,
             borderColor = available and Theme.accentDark or Theme.disabled,
+            borderRadius = 4,
             opacity = available and 1 or 0.62,
             accessibilityLabel = hint,
             children = {
-                Label("兼职", {
-                    fontSize = 9,
+                Label(available and "兼职  →" or "日志  →", {
+                    fontSize = 10,
                     fontWeight = "bold",
                     fontColor = available and Theme.header or Theme.disabled,
-                    pointerEvents = "none",
-                }),
-                Label(string.format("剩余%d次", status.remaining or 0), {
-                    fontSize = 7,
-                    fontColor = available and Theme.accentDark or Theme.disabled,
                     pointerEvents = "none",
                 }),
             },
@@ -1016,7 +1013,6 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         Hotspot("character", "观察本人", "43%", "38%", "15%", "43%"),
         Hotspot("cat", "逗一下肥黑猫", "60.5%", "58%", "21%", "29%"),
         VendingHotspot(),
-        PartTimeHotspot(),
         ObservationMarker("equipment", "21%", "18%"),
         ObservationMarker("window", "84%", "21%"),
         ObservationMarker("character", "54%", "51%"),
@@ -1035,6 +1031,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         backgroundColor = Theme.header,
         children = { narration },
     })
+    table.insert(children, PartTimeHotspot())
     return UI.Panel {
         id = "tutorial-main-scene",
         width = "100%",

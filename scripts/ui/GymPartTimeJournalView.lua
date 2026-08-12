@@ -116,8 +116,8 @@ function JournalView.BuildOverview(status, callbacks)
                                 Label(category.name, { flexGrow = 1, minWidth = 0,
                                     fontSize = 16, fontWeight = "bold", whiteSpace = "nowrap",
                                     wordBreak = "normal" }),
-                                Label(string.format("%d / %d", count, category.target), {
-                                    width = 58, flexShrink = 0, textAlign = "right",
+                                Label(string.format("%d/%d", count, category.target), {
+                                    width = 64, minWidth = 64, flexShrink = 0, textAlign = "right",
                                     fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark,
                                     whiteSpace = "nowrap", wordBreak = "normal" }),
                             } },
