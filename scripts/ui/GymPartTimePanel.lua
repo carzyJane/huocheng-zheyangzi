@@ -150,8 +150,9 @@ function GymPartTimePanel.Build(state, callbacks)
                 } })
         end
         workCard:AddChild(logFrame)
-        if shift.activeSticker then
-            local sticker = Components.NpcSticker(shift.activeSticker)
+        -- 本班抽中的 NPC 固定作为右下角贴纸展示；不参与日志排版。
+        if shift.npcSticker then
+            local sticker = Components.NpcSticker(shift.npcSticker)
             if sticker then logFrame:AddChild(sticker) end
         end
         shiftStage:AddChild(UI.Panel { position = "absolute", left = 12, right = 12, top = 10,
@@ -183,11 +184,15 @@ function GymPartTimePanel.Build(state, callbacks)
                     } },
             } })
         shiftStage:AddChild(workCard)
-        shiftStage:AddChild(UI.Button { position = "absolute", left = "35%", right = "35%",
-            bottom = 11, height = 36, text = "中途退出", fontSize = 12,
-            backgroundColor = Theme.surfaceRaised, hoverBackgroundColor = Theme.surface,
-            textColor = Theme.text, borderWidth = 1, borderColor = Theme.lineStrong,
-            onClick = function() exitConfirm = true; Render() end })
+        shiftStage:AddChild(UI.Panel { position = "absolute", left = 0, right = 0,
+            top = 468, height = 40, zIndex = 60,
+            justifyContent = "center", alignItems = "center", pointerEvents = "box-none",
+            children = {
+                UI.Button { width = 184, height = 36, text = "中途退出", fontSize = 12,
+                    backgroundColor = Theme.surfaceRaised, hoverBackgroundColor = Theme.surface,
+                    textColor = Theme.text, borderWidth = 1, borderColor = Theme.lineStrong,
+                    onClick = function() exitConfirm = true; Render() end },
+            } })
         RefreshDynamic(shift)
     end
 
@@ -292,8 +297,9 @@ function GymPartTimePanel.Build(state, callbacks)
                     flexGrow = 1, minWidth = 0, fontSize = 12,
                     fontWeight = reward and "bold" or nil, maxLines = 2 }),
             } })
-        settlement:AddChild(UI.Panel { position = "absolute", left = 104, right = 104,
-            bottom = 14, height = 42, flexDirection = "row", gap = 18, children = {
+        settlement:AddChild(UI.Panel { position = "absolute", left = 72, right = 72,
+            top = 466, height = 42, zIndex = 60,
+            flexDirection = "row", gap = 18, children = {
                 UI.Button { text = "结束兼职  →", flexGrow = 1, height = 42,
                     fontSize = 12, fontWeight = "bold", backgroundColor = Theme.header,
                     textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.lineStrong,

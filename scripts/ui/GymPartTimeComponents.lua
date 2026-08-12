@@ -260,7 +260,7 @@ function Components.NpcSticker(sticker)
         or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait)
     return UI.Panel {
         position = "absolute", right = 8, bottom = 8,
-        width = 178, minHeight = 102, zIndex = 25,
+        width = 178, minHeight = 102, zIndex = 80,
         pointerEvents = "none", flexDirection = "row", alignItems = "flex-end", gap = 5,
         children = {
             UI.Panel { flexGrow = 1, minWidth = 0, marginBottom = 18,
