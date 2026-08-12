@@ -260,8 +260,11 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
                 children = {
                     UI.Panel { width = "100%", height = 40, justifyContent = "center", alignItems = "center",
-                        children = { Icon(known and entry.icon or "gymDumbbell", 38, not known) } },
-                    Label(known and entry.title or "？？？", { width = "100%", minHeight = 26,
+                        children = known and { Icon(entry.icon, 38, false) } or {
+                            Label("？？？", { width = "100%", textAlign = "center",
+                                fontSize = 14, fontWeight = "bold", fontColor = Theme.muted })
+                        } },
+                    Label(known and entry.title or "", { width = "100%", minHeight = 26,
                         textAlign = "center", fontSize = 10, fontWeight = known and "bold" or nil,
                         maxLines = 2, fontColor = known and Theme.text or Theme.muted }),
                     Label(known and "已记录 ✓" or "尚未发现", { width = "100%", textAlign = "center",
