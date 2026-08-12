@@ -929,6 +929,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             )
             or "本月的临时班已经接满了"
         local panel = UI.Panel {
+            id = "tutorial-gym-part-time-hotspot",
             position = "absolute",
             right = 7, bottom = 6,
             width = 64, height = 30,

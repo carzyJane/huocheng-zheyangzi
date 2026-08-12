@@ -19,6 +19,7 @@ local CarAccidentData = require("data.CarAccidentData")
 local DebtData = require("data.DebtData")
 local TextLayout = require("ui.TextLayout")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
+local GymPartTimeEntry = require("ui.GymPartTimeEntry")
 
 local LocationPage = {}
 local PENDING_EVENT_NOTICE = "请先完成第一次事件。"
@@ -1069,6 +1070,10 @@ function LocationPage.Build(state, callbacks)
                 }),
             },
         },
+        GymPartTimeEntry.Build(
+            callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus() or nil,
+            callbacks.onOpenGymPartTime
+        ),
         UI.Panel {
             width = "100%",
             gap = 10,

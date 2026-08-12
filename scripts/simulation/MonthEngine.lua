@@ -35,6 +35,7 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local ColdConditionService = require("simulation.ColdConditionService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
+local GymPartTimeIntroService = require("simulation.GymPartTimeIntroService")
 
 local MonthEngine = {}
 
@@ -639,6 +640,10 @@ function MonthEngine.PrepareMonth(state, options)
     end
     if not forcedEvent and not comboEvent then
         local candidates = ResponseEventCandidates(state, ledger)
+        if not options.debugPreview then
+            local gymPartTimeIntro = GymPartTimeIntroService.SelectCandidate(state)
+            if gymPartTimeIntro then table.insert(candidates, gymPartTimeIntro) end
+        end
         if careerMajorCandidate then table.insert(candidates, CopyEvent(careerMajorCandidate)) end
         if lifeMajorCandidate then table.insert(candidates, CopyEvent(lifeMajorCandidate)) end
         if not options.debugPreview then
@@ -1654,6 +1659,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         end
         AppendNewNpcUnlockResults(state, ledger, introducedBeforeChoice)
         MajorEventScheduler.MarkResolved(state, ledger.responseEvent)
+        GymPartTimeIntroService.ResolveEvent(state, ledger.responseEvent)
         CareerMajorEventService.ResolveEvent(state, ledger.responseEvent)
         LifeStatusMajorEventService.ResolveEvent(state, ledger.responseEvent)
         if not SmallBodyAccidentService.ResolveChoice(

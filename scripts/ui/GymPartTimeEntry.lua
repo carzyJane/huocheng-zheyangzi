@@ -19,6 +19,7 @@ function GymPartTimeEntry.Build(status, onOpen)
     local maximum = math.max(1, math.floor(tonumber(status.maximum) or 1))
     local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 12))
     return UI.Panel {
+        id = "tutorial-gym-part-time-card",
         width = "100%",
         paddingHorizontal = 14,
         paddingVertical = 13,

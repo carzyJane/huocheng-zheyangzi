@@ -4,6 +4,15 @@ local Theme = require("ui.Theme")
 local ResultCoachMark = {}
 
 local COPY = {
+    GYM_PART_TIME = {
+        navTargetId = "tutorial-gym-part-time-hotspot",
+        pageTargetId = "tutorial-gym-part-time-card",
+        fallbackTargetId = "tutorial-page-content",
+        firstTitle = "健身房兼职 · 现场入口",
+        firstBody = "健身房场景右下角的【兼职】是现场快捷入口。\n\n每个月可以值班 1 次；完成自动值班会获得活钱，同时消耗精力，并可能记录馆务见闻、器械怪事、熟客和特殊情况。",
+        secondTitle = "健身房兼职 · 地点入口",
+        secondBody = "【地点】页会长期保留完整的健身房兼职卡。\n\n这里可以查看本月剩余次数、预计收入与精力消耗，也能进入值班日志，检查收集进度和已经生效的奖励。",
+    },
     NPC = {
         navTargetId = "tutorial-nav-profile",
         pageTargetPrefix = "tutorial-npc-card-",
@@ -80,6 +89,7 @@ end
 
 function ResultCoachMark.TargetScrollInset(guide)
     if not guide then return 18 end
+    if guide.kind == "GYM_PART_TIME" then return 18 end
     if guide.kind == "LOCATION" then return 188 end
     if guide.kind == "NPC" and tonumber(guide.step) == 4 then return 56 end
     return 18
