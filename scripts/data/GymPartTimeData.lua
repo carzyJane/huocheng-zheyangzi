@@ -1,9 +1,9 @@
 local GymPartTimeData = {}
 
-GymPartTimeData.Version = 3
+GymPartTimeData.Version = 4
 GymPartTimeData.MaxPerMonth = 2
 GymPartTimeData.EnergyCostPerShift = 5
-GymPartTimeData.ShiftDurationSeconds = 65
+GymPartTimeData.ShiftDurationSeconds = 34
 GymPartTimeData.EventCount = { 5, 7 }
 GymPartTimeData.InitialEventCount = 2
 GymPartTimeData.MaxPendingEvents = 3
@@ -12,6 +12,50 @@ GymPartTimeData.BaseReward = { 18, 20 }
 GymPartTimeData.MaxPerformanceBonus = 7
 GymPartTimeData.NpcEncounterChance = 38
 GymPartTimeData.NpcStickerChance = 45
+
+GymPartTimeData.AutoLogInterval = { 4, 6 }
+GymPartTimeData.MaxVisibleLogs = 5
+GymPartTimeData.DuplicateTip = 2
+GymPartTimeData.AutoLogs = {
+    "整理了一组乱放的哑铃。", "给前台补了毛巾。",
+    "有人把20kg放到了5kg的位置。", "给饮水区补了一叠纸杯。",
+    "擦掉了跑步机旁边的一小片水。", "把挡路的长凳推回了墙边。",
+    "登记了一把储物柜钥匙。", "帮一个会员看了最后一组卧推。",
+    "把落单的杠铃片挂回了架子。", "前台又找到一只没人认领的摇摇杯。",
+}
+
+GymPartTimeData.JournalCategories = {
+    { id = "operations", name = "馆务见闻", target = 4, icon = "clip" },
+    { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell" },
+    { id = "regulars", name = "熟客记录", target = 6, icon = "relationship" },
+    { id = "special", name = "特殊情况", target = 3, icon = "warning" },
+}
+GymPartTimeData.JournalEntries = {
+    { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", weight=10 },
+    { id="op_key", category="operations", title="前台备用钥匙", icon="gymKey", weight=9 },
+    { id="op_cups", category="operations", title="饮水机最后一个纸杯", icon="gymVending", weight=10 },
+    { id="op_shaker", category="operations", title="没人认领的摇摇杯", icon="gymVending", weight=8 },
+    { id="eq_20", category="equipment", title="永远不归位的20kg哑铃", icon="gymDumbbell", weight=10 },
+    { id="eq_wrong", category="equipment", title="5kg架上的20kg", icon="gymDumbbell", weight=10 },
+    { id="eq_plate", category="equipment", title="神秘消失的2.5kg片", icon="profileStrength", weight=7 },
+    { id="eq_bench", category="equipment", title="汗液覆盖率100%的长凳", icon="gymTraining", weight=8 },
+    { id="zhou_bottle", category="regulars", title="很眼熟的保温杯", icon="gymVending", npcId="zhou_xu", weight=8 },
+    { id="zhou_again", category="regulars", title="今天也带着保温杯", icon="gymVending", npcId="zhou_xu", minTrust=20, weight=6 },
+    { id="levi_last", category="regulars", title="最后一组", icon="gymTraining", npcId="levi", weight=8 },
+    { id="levi_spot", category="regulars", title="“帮我看一下”", icon="gymTraining", npcId="levi", minTrust=20, weight=6 },
+    { id="tang_watch", category="regulars", title="她在看谁", icon="profilePerson", npcId="tang_bo", weight=8 },
+    { id="tang_phone", category="regulars", title="手机比训练重要", icon="profilePerson", npcId="tang_bo", minTrust=20, weight=6 },
+    { id="sp_power", category="special", title="突然停电", icon="warning", weight=3 },
+    { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", weight=3 },
+    { id="sp_last", category="special", title="健身房最后一个人", icon="warning", weight=3 },
+}
+GymPartTimeData.JournalRewards = {
+    { id="quick_hands", category="operations", threshold=2, name="手脚麻利", description="健身房兼职基础工资 +1", baseRewardBonus=1 },
+    { id="equipment_familiar", category="equipment", threshold=2, name="器械熟悉", description="兼职本班额外收入 +1", shiftRewardBonus=1 },
+    { id="familiar_face", category="regulars", threshold=3, name="熟面孔", description="熟客值班见闻出现概率小幅提高", npcJournalBonus=10 },
+    { id="on_the_spot", category="special", threshold=2, name="临场反应", description="兼职精力消耗 -1", energyCostDiscount=1 },
+    { id="gym_old_hand", totalThreshold=17, name="健身房老油条", description="兼职收入上限小幅提高", maxRewardBonus=2 },
+}
 
 -- One decorative sticker is selected per shift and reused on both the floor
 -- and settlement pages. Cycling by shift keeps all supplied artwork visible

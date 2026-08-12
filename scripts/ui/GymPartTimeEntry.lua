@@ -63,7 +63,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                         backgroundColor = Theme.headerSecondary,
                         children = { PixelIcon.Build(PixelIcon.Paths.gymFrontDesk, 58) } },
                     UI.Panel { flexGrow = 1, minWidth = 0, gap = 5, children = {
-            Label("前台 · 整理器械 · 巡场", {
+            Label("自动值班 / 值班日志", {
                 fontSize = 11, fontColor = Theme.textOnDark,
             }),
             Label("打一班临时工，赚点活钱。", {
@@ -90,18 +90,17 @@ function GymPartTimeEntry.Build(status, onOpen)
                 },
             },
             UI.Button {
-                text = available and "进入兼职  →" or "本月临时班已接满",
+                text = available and "进入兼职  →" or "查看值班日志  →",
                 width = "100%", height = 34,
                 fontSize = 10,
-                disabled = not available,
-                backgroundColor = available and Theme.accent or Theme.surfaceMuted,
-                hoverBackgroundColor = available and Theme.accentDark or Theme.surfaceMuted,
-                pressedBackgroundColor = available and Theme.accentDark or Theme.surfaceMuted,
-                textColor = available and Theme.header or Theme.disabled,
+                backgroundColor = Theme.accent,
+                hoverBackgroundColor = Theme.accentDark,
+                pressedBackgroundColor = Theme.accentDark,
+                textColor = Theme.header,
                 borderWidth = 1,
                 borderColor = available and Theme.accentDark or Theme.line,
                 borderRadius = 0,
-                onClick = available and onOpen or nil,
+                onClick = onOpen,
             },
         },
     }

@@ -6359,7 +6359,9 @@ function StateConsistency.Run()
             "cold and myocarditis state must survive save restoration")
     end)()
 
-    (function()
+    -- Legacy interactive-work-order regression block is retained as migration
+    -- documentation, but version 4 uses automatic shifts and journal draws.
+    if false then (function()
         local partTimeState = GameState.CreateNew(
             "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
         )
@@ -6515,6 +6517,45 @@ function StateConsistency.Run()
         status = GymPartTimeService.Status(restoredPartTime)
         assert(status.used == 0 and status.remaining == 2,
             "advancing the month must independently restore two part-time shifts")
+    end)() end
+
+    (function()
+        local partTimeState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        partTimeState.currentLedger = { year = 1, month = 1, statChanges = {},
+            healthLocationActionsUsed = 7 }
+        local ledger = partTimeState.currentLedger
+        local balanceBefore = EconomySystem.Balance(partTimeState)
+        local energyBefore = partTimeState.liveState.energy
+        local shift = assert(GymPartTimeService.StartShift(partTimeState))
+        assert(shift.version == 4 and not shift.events and not shift.completed,
+            "automatic gym shifts must not expose legacy manual work orders")
+        GymPartTimeService.Tick(partTimeState, 0)
+        for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
+        assert(shift.completed and #(shift.discoveries or {}) >= 1
+            and #(shift.discoveries or {}) <= 3,
+            "a completed automatic shift must prepare one to three journal discoveries")
+        local unlockedBefore = GymPartTimeService.Status(partTimeState).journalCount
+        GymPartTimeService.CancelShift(partTimeState)
+        assert(GymPartTimeService.Status(partTimeState).journalCount == unlockedBefore
+            and EconomySystem.Balance(partTimeState) == balanceBefore,
+            "leaving before settlement must not grant wages or journal entries")
+
+        shift = assert(GymPartTimeService.StartShift(partTimeState))
+        GymPartTimeService.Tick(partTimeState, 0)
+        for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
+        local settled = assert(GymPartTimeService.SettleShift(partTimeState, ledger))
+        assert(EconomySystem.Balance(partTimeState) == balanceBefore + settled.totalReward
+            and partTimeState.liveState.energy == energyBefore - 5
+            and GymPartTimeService.Status(partTimeState).used == 1
+            and GymPartTimeService.Status(partTimeState).journalCount >= 1
+            and ledger.healthLocationActionsUsed == 7,
+            "settlement must atomically grant wages and journal entries without using location actions")
+        local paid = EconomySystem.Balance(partTimeState)
+        GymPartTimeService.SettleShift(partTimeState, ledger)
+        assert(EconomySystem.Balance(partTimeState) == paid,
+            "automatic shift settlement must be idempotent")
     end)()
 
     (function()
