@@ -13,15 +13,21 @@ local function Icon(path, size)
     return PixelIcon.Build(PixelIcon.Paths[path] or PixelIcon.Paths.clip, size or 20)
 end
 
+local function UnifiedBodyHeight()
+    local viewportHeight = UI.GetHeight() or 844
+    return math.max(420, math.floor(viewportHeight * 0.9) - 72)
+end
+
 function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
     local header = UI.Panel { width = "100%" }
     local content = UI.Panel { width = "100%", gap = 10 }
-    local shiftStage = UI.Panel { width = "100%", minHeight = 430,
+    local shiftStage = UI.Panel { width = "100%", height = 520, flexShrink = 0,
         position = "relative", backgroundColor = Theme.surface }
     local footer = UI.Panel { width = "100%", gap = 6 }
     local scroll = UI.ScrollView { width = "100%", height = 520, scrollY = true,
-        showScrollbar = false, children = { content } }
+        showScrollbar = false, scrollbarInteractive = true, bounces = false,
+        children = { content } }
     local bodyHost = UI.Panel { width = "100%", height = 520, flexShrink = 0 }
     local modal, opened = nil, false
     local page = "home"
@@ -156,6 +162,9 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderShift(shift)
+        local stageHeight = UnifiedBodyHeight()
+        local workCardHeight = math.max(380, stageHeight - 140)
+        local logFrameHeight = workCardHeight - 116
         local emptySticker = GymPartTimeData.DecorativeStickerAt(
             tonumber((shift.id or ""):match("(%d+)$")) or 1)
         local time = Label(Components.FormatTime(shift.remainingTime), {
@@ -168,8 +177,9 @@ function GymPartTimePanel.Build(state, callbacks)
             fontSize = 14, fontWeight = "bold" })
         refs.time, refs.income, refs.progress, refs.percent = time, income, fill, percent
 
+        shiftStage:SetStyle({ height = stageHeight })
         local workCard = UI.Panel { position = "absolute", left = 20, right = 20,
-            top = 126, height = 290, paddingHorizontal = 14, paddingTop = 12,
+            top = 126, height = workCardHeight, paddingHorizontal = 14, paddingTop = 12,
             paddingBottom = 10, gap = 8,
             backgroundColor = Theme.surfaceRaised, borderWidth = 1,
             borderColor = Theme.lineStrong, children = {} }
@@ -181,15 +191,15 @@ function GymPartTimePanel.Build(state, callbacks)
                 Label("自动记录", { fontSize = 11, fontColor = Theme.muted,
                     whiteSpace = "nowrap", wordBreak = "normal" }),
             } })
-        local logFrame = UI.Panel { width = "100%", height = 174,
+        local logFrame = UI.Panel { width = "100%", height = logFrameHeight,
             position = "relative", paddingHorizontal = 8, paddingVertical = 5,
             backgroundColor = Theme.surface }
         local logs = shift.logs or {}
         if #logs == 0 then
-            logFrame:AddChild(UI.Panel { width = "100%", height = 164,
+            logFrame:AddChild(UI.Panel { width = "100%", height = logFrameHeight - 10,
                 justifyContent = "center", alignItems = "center",
                 overflow = "hidden", children = {
-                    UI.Panel { width = 244, height = 160, flexShrink = 0,
+                    UI.Panel { width = 244, height = logFrameHeight - 24, flexShrink = 0,
                         pointerEvents = "none",
                         backgroundImage = emptySticker and emptySticker.asset or nil,
                         backgroundFit = "contain" },
@@ -440,16 +450,19 @@ function GymPartTimePanel.Build(state, callbacks)
         else
             bodyHost:AddChild(scroll)
         end
-        if page == "journal" then
-            scroll:SetStyle({ height = 676 })
-            bodyHost:SetStyle({ height = 676 })
-            modal:SetSize("fullscreen")
-            modal:SetFooter(nil)
-        else
-            scroll:SetStyle({ height = 520 })
-            bodyHost:SetStyle({ height = 520 })
-            modal:SetSize("md")
+        local unifiedHeight = UnifiedBodyHeight()
+        local footerHeight = 0
+        if page == "home" then footerHeight = 161
+        elseif exitConfirm then footerHeight = 103 end
+        local pageBodyHeight = math.max(320, unifiedHeight - footerHeight)
+        scroll:SetStyle({ height = pageBodyHeight })
+        scroll.props.showScrollbar = page == "journal" or page == "settlement"
+        bodyHost:SetStyle({ height = pageBodyHeight })
+        modal:SetSize("fullscreen")
+        if page == "home" or exitConfirm then
             modal:SetFooter(footer)
+        else
+            modal:SetFooter(nil)
         end
         if message then content:AddChild(Label(message, { width = "100%", padding = 8,
             fontSize = 9, fontColor = Theme.danger, backgroundColor = Theme.accentSoft })) end
