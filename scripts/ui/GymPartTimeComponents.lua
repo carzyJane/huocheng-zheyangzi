@@ -274,6 +274,20 @@ function Components.NpcSticker(sticker)
     }
 end
 
+function Components.NpcPortrait(sticker, width, height)
+    if not sticker then return nil end
+    local npc = NpcData.Get(sticker.npcId)
+    if not npc then return nil end
+    local imagePath = sticker.npcId == "zhou_xu"
+        and (npc.profilePortrait or npc.portrait)
+        or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait)
+    if not imagePath then return nil end
+    return UI.Panel {
+        width = width or 112, height = height or 106, flexShrink = 0,
+        pointerEvents = "none", backgroundImage = imagePath, backgroundFit = "contain",
+    }
+end
+
 function Components.ExitButton(onClick)
     return UI.Panel {
         width = "100%", paddingTop = 8, gap = 7,
