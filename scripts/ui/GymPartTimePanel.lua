@@ -17,8 +17,8 @@ function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
     local header = UI.Panel { width = "100%" }
     local content = UI.Panel { width = "100%", gap = 10 }
-    local shiftStage = UI.Panel { width = "100%", height = 520,
-        position = "relative", backgroundColor = Theme.header }
+    local shiftStage = UI.Panel { width = "100%", minHeight = 430,
+        position = "relative", backgroundColor = Theme.surface }
     local footer = UI.Panel { width = "100%", gap = 6 }
     local scroll = UI.ScrollView { width = "100%", height = 520, scrollY = true,
         showScrollbar = false, children = { content } }
@@ -70,31 +70,42 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function JournalButton(text, onClick)
-        return UI.Button { text = text, width = "100%", height = 34, fontSize = 10,
+        return UI.Button { text = text, width = "100%", height = 42, fontSize = 14,
             backgroundColor = { 0, 0, 0, 0 }, textColor = Theme.accentDark,
             borderWidth = 1, borderColor = Theme.line, onClick = onClick }
     end
 
     local function RenderHome(status)
-        content:AddChild(UI.Panel { width = "100%", minHeight = 520,
-            paddingHorizontal = 18, paddingVertical = 18, gap = 14,
-            backgroundColor = Theme.header,
+        content:AddChild(UI.Panel { width = "100%", minHeight = 410,
+            paddingHorizontal = 20, paddingVertical = 20, gap = 22,
+            backgroundColor = Theme.surface,
             children = {
-                UI.Panel { width = "100%", minHeight = 190,
-                    paddingHorizontal = 18, paddingVertical = 18, gap = 12,
-                    backgroundColor = Theme.surfaceRaised, borderWidth = 2,
-                    borderColor = Theme.lineStrong, children = {
-                        Label("自动值班", { fontSize = 22, fontWeight = "bold" }),
+                UI.Panel { width = "100%", minHeight = 176,
+                    paddingVertical = 10, flexDirection = "row", alignItems = "center", gap = 18,
+                    borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
+                        UI.Panel { width = 94, height = 112, flexShrink = 0,
+                            justifyContent = "center", alignItems = "center",
+                            children = { Icon("gymFrontDesk", 88) } },
+                        UI.Panel { flexGrow = 1, minWidth = 0, gap = 10, children = {
+                        Label("自动值班", { fontSize = 25, fontWeight = "bold" }),
                         Label("打一班临时工，赚点活钱。\n偶尔会碰见熟人，也会记下一些健身房见闻。", {
-                            width = "100%", fontSize = 13, lineHeight = 1.5, fontColor = Theme.muted }),
-                        Label(string.format("本月 %d / %d · 约34秒 · 精力 -%d",
-                            status.used or 0, status.maximum or 2, status.energyCost or 5), {
-                            fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark }),
+                            width = "100%", fontSize = 15, lineHeight = 1.5, fontColor = Theme.muted }),
+                        } },
+                    } },
+                UI.Panel { width = "100%", minHeight = 56,
+                    flexDirection = "row", alignItems = "center", justifyContent = "space-between",
+                    children = {
+                        Label(string.format("本月  %d / %d", status.used or 0, status.maximum or 2), {
+                            fontSize = 14, fontWeight = "bold" }),
+                        Label("预计  +15～30 活钱", { fontSize = 14,
+                            fontWeight = "bold", fontColor = Theme.accentDark }),
+                        Label(string.format("消耗  精力 -%d", status.energyCost or 5), {
+                            fontSize = 14, fontWeight = "bold" }),
                     } },
             } })
         footer:AddChild(UI.Button {
             text = status.canStart and "开始值班  →" or "本月临时班已接满",
-            width = "100%", height = 42, fontSize = 11, fontWeight = "bold",
+            width = "100%", height = 50, fontSize = 16, fontWeight = "bold",
             disabled = not status.canStart, backgroundColor = Theme.header,
             textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.accent,
             onClick = function()
@@ -104,7 +115,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 Render()
             end,
         })
-        footer:AddChild(JournalButton(string.format("查看值班日志  %d / %d",
+        footer:AddChild(JournalButton(string.format("查看值班日志     %d / %d",
             status.journalCount or 0, status.journalTotal or 0), function()
             page = "journal"; selectedCategory = nil; Render()
         end))
@@ -122,16 +133,15 @@ function GymPartTimePanel.Build(state, callbacks)
             fontSize = 14, fontWeight = "bold" })
         refs.time, refs.income, refs.progress, refs.percent = time, income, fill, percent
 
-        local workCard = UI.Panel { position = "absolute", left = 12, right = 12,
-            top = 102, bottom = 58, paddingHorizontal = 14, paddingVertical = 12,
-            backgroundColor = Theme.surfaceRaised, borderWidth = 2,
-            borderColor = Theme.lineStrong, children = {} }
+        local workCard = UI.Panel { position = "absolute", left = 20, right = 20,
+            top = 120, minHeight = 248, paddingHorizontal = 6, paddingVertical = 6,
+            backgroundColor = Theme.surface, children = {} }
         workCard:AddChild(UI.Panel { width = "100%", height = 40,
             flexDirection = "row", alignItems = "center", gap = 10,
-            children = { Icon("clock", 26), Label("正在值班……", {
-                fontSize = 17, fontWeight = "bold" }) } })
-        local logFrame = UI.Panel { width = "100%", height = 250,
-            position = "relative", paddingHorizontal = 12, paddingVertical = 8,
+            children = { Icon("clock", 24), Label("正在值班……", {
+                fontSize = 20, fontWeight = "bold" }) } })
+        local logFrame = UI.Panel { width = "100%", minHeight = 190,
+            position = "relative", paddingHorizontal = 10, paddingVertical = 4,
             backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line }
         local logs = shift.logs or {}
         if #logs == 0 then
@@ -139,53 +149,46 @@ function GymPartTimePanel.Build(state, callbacks)
                 textAlign = "center", fontSize = 12, fontColor = Theme.muted }))
         end
         for _, item in ipairs(logs) do
-            logFrame:AddChild(UI.Panel { width = "77%", height = 43, paddingVertical = 8,
+            logFrame:AddChild(UI.Panel { width = "78%", height = 42, paddingVertical = 7,
                 flexDirection = "row", alignItems = "center", gap = 13,
                 borderBottomWidth = 1, borderBottomColor = Theme.surfaceMuted,
                 children = {
-                    Label(item.time or "", { width = 50, flexShrink = 0, fontSize = 11,
+                    Label(item.time or "", { width = 52, flexShrink = 0, fontSize = 13,
                         fontColor = Theme.muted, whiteSpace = "nowrap" }),
-                    Label(item.text or "", { flexGrow = 1, minWidth = 0, fontSize = 12,
+                    Label(item.text or "", { flexGrow = 1, minWidth = 0, fontSize = 15,
                         maxLines = 1, whiteSpace = "nowrap" }),
                 } })
         end
         workCard:AddChild(logFrame)
-        -- 本班抽中的 NPC 固定作为右下角贴纸展示；不参与日志排版。
-        if shift.npcSticker then
-            local sticker = Components.NpcSticker(shift.npcSticker)
+        -- NPC 作为短暂彩蛋覆盖在日志右下角，不参与日志排版。
+        if shift.activeSticker then
+            local sticker = Components.NpcSticker(shift.activeSticker)
             if sticker then logFrame:AddChild(sticker) end
         end
-        shiftStage:AddChild(UI.Panel { position = "absolute", left = 12, right = 12, top = 10,
-            height = 82, flexDirection = "row", backgroundColor = Theme.surfaceRaised,
-            borderWidth = 2, borderColor = Theme.lineStrong, children = {
-                UI.Panel { flexGrow = 2, flexBasis = 0, minWidth = 0,
-                    paddingHorizontal = 12, justifyContent = "center", gap = 8,
-                    borderRightWidth = 1, borderRightColor = Theme.line, children = {
+        shiftStage:AddChild(UI.Panel { position = "absolute", left = 20, right = 20, top = 18,
+            height = 88, flexDirection = "row", alignItems = "center", gap = 18,
+            backgroundColor = Theme.surfaceRaised, paddingHorizontal = 16, children = {
+                UI.Panel { flexGrow = 1, minWidth = 0, justifyContent = "center", gap = 8, children = {
                         UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
                             children = { Icon("liveStatus", 24), Label("本班进度", {
-                                fontSize = 12, fontWeight = "bold" }) } },
+                                fontSize = 13, fontWeight = "bold" }) } },
                         UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
                             children = { UI.Panel { flexGrow = 1, minWidth = 0, height = 8,
                                 backgroundColor = Theme.surfaceMuted, borderWidth = 1,
                                 borderColor = Theme.lineStrong, children = { fill } }, percent } },
                     } },
-                UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
-                    justifyContent = "center", alignItems = "center", gap = 5,
-                    borderRightWidth = 1, borderRightColor = Theme.line, children = {
-                        UI.Panel { flexDirection = "row", alignItems = "center", gap = 7,
-                            children = { Icon("gymMoney", 22), Label("本班收入", {
-                                fontSize = 11, fontWeight = "bold" }) } }, income,
+                UI.Panel { width = 182, flexShrink = 0, gap = 7, children = {
+                    UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", children = {
+                        Label("本班收入", { flexGrow = 1, fontSize = 12, fontColor = Theme.muted }), income,
                     } },
-                UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
-                    justifyContent = "center", alignItems = "center", gap = 5, children = {
-                        UI.Panel { flexDirection = "row", alignItems = "center", gap = 7,
-                            children = { Icon("clock", 22), Label("剩余时间", {
-                                fontSize = 11, fontWeight = "bold" }) } }, time,
+                    UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", children = {
+                        Label("剩余时间", { flexGrow = 1, fontSize = 12, fontColor = Theme.muted }), time,
+                    } },
                     } },
             } })
         shiftStage:AddChild(workCard)
         shiftStage:AddChild(UI.Panel { position = "absolute", left = 0, right = 0,
-            top = 468, height = 40, zIndex = 60,
+            top = 382, height = 42, zIndex = 60,
             justifyContent = "center", alignItems = "center", pointerEvents = "box-none",
             children = {
                 UI.Button { width = 184, height = 36, text = "中途退出", fontSize = 12,
@@ -197,8 +200,8 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderExit()
-        content:AddChild(UI.Panel { width = "100%", minHeight = 520,
-            padding = 20, justifyContent = "center", backgroundColor = Theme.header,
+        content:AddChild(UI.Panel { width = "100%", minHeight = 410,
+            padding = 20, justifyContent = "center", backgroundColor = Theme.surface,
             children = { UI.Panel { width = "100%", minHeight = 230, padding = 22,
                 justifyContent = "center", gap = 14, backgroundColor = Theme.surfaceRaised,
                 borderWidth = 2, borderColor = Theme.lineStrong, children = {
@@ -215,8 +218,9 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderSettlement(shift, status)
-        local settlement = UI.Panel { width = "100%", height = 520,
-            position = "relative", backgroundColor = Theme.header }
+        local settlement = UI.Panel { width = "100%", minHeight = 650,
+            paddingHorizontal = 20, paddingVertical = 18, gap = 20,
+            backgroundColor = Theme.surface }
         local reward = (shift.unlockedRewards or {})[1]
         local previewCategory = {}
         for id, count in pairs(status.categoryProgress or {}) do previewCategory[id] = count end
@@ -229,79 +233,72 @@ function GymPartTimePanel.Build(state, callbacks)
                 end
             end
         end
-        settlement:AddChild(UI.Panel { position = "absolute", left = 0, right = 0, top = 0,
-            height = 96, paddingHorizontal = 22, flexDirection = "row", alignItems = "center", gap = 15,
-            backgroundColor = Theme.header, children = {
-                UI.Panel { width = 74, height = 74, flexShrink = 0,
+        settlement:AddChild(UI.Panel { width = "100%", minHeight = 112,
+            flexDirection = "row", alignItems = "center", justifyContent = "center", gap = 18,
+            borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
+                UI.Panel { width = 78, height = 78, flexShrink = 0,
                     justifyContent = "center", alignItems = "center",
-                    children = { Icon("ribbon", 62) } },
-                UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
-                    Label("兼职结束", { fontSize = 24, fontWeight = "bold", fontColor = Theme.textOnDark }),
-                    UI.Panel { flexDirection = "row", alignItems = "center", gap = 10, children = {
-                        Label("工资", { fontSize = 17, fontColor = Theme.textOnDark }),
+                    children = { Icon("ribbon", 68) } },
+                UI.Panel { minWidth = 0, gap = 6, children = {
+                    Label("兼职结束", { fontSize = 26, fontWeight = "bold" }),
+                    UI.Panel { flexDirection = "row", alignItems = "center", gap = 12, children = {
+                        Label("本班收入", { fontSize = 14, fontColor = Theme.muted }),
                         Label(string.format("+%d 活钱", shift.pendingReward or 0), {
-                            fontSize = 18, fontWeight = "bold", fontColor = Theme.accent }),
+                            fontSize = 23, fontWeight = "bold", fontColor = Theme.accentDark }),
                     } },
                 } },
             } })
-        local body = UI.Panel { position = "absolute", left = 14, right = 14, top = 110,
-            height = 270, padding = 12, flexDirection = "row", gap = 16,
-            backgroundColor = Theme.surfaceRaised, borderWidth = 2,
-            borderColor = Theme.lineStrong }
-        local discoveries = UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
-            paddingRight = 14, gap = 7, borderRightWidth = 1, borderRightColor = Theme.line }
-        discoveries:AddChild(Label("今日见闻", { fontSize = 16, fontWeight = "bold" }))
+        local discoveries = UI.Panel { width = "100%", gap = 8 }
+        discoveries:AddChild(Label("今日见闻", { fontSize = 19, fontWeight = "bold" }))
         for _, item in ipairs(shift.discoveries or {}) do
-            discoveries:AddChild(UI.Panel { width = "100%", height = 49,
-                paddingHorizontal = 9, flexDirection = "row", alignItems = "center", gap = 8,
-                backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line, children = {
-                    Icon(item.icon, 25),
-                    Label(item.title, { flexGrow = 1, minWidth = 0, fontSize = 11,
+            discoveries:AddChild(UI.Panel { width = "100%", minHeight = 54,
+                paddingHorizontal = 12, flexDirection = "row", alignItems = "center", gap = 10,
+                backgroundColor = Theme.surfaceRaised, borderBottomWidth = 1,
+                borderBottomColor = Theme.line, children = {
+                    Icon(item.icon, 30),
+                    Label(item.title, { flexGrow = 1, minWidth = 0, fontSize = 15,
                         maxLines = 1, whiteSpace = "nowrap" }),
-                    Label(item.isNew and "NEW" or "+2", { width = 34, textAlign = "right",
-                        fontSize = 11, fontWeight = "bold",
+                    Label(item.isNew and "NEW" or "重复 · 小费 +2", { width = 96, textAlign = "right",
+                        fontSize = 12, fontWeight = "bold",
                         fontColor = item.isNew and Theme.accentDark or Theme.muted }),
                 } })
         end
-        body:AddChild(discoveries)
-        local journal = UI.Panel { flexGrow = 1.18, flexBasis = 0, minWidth = 0, gap = 9 }
+        settlement:AddChild(discoveries)
+        local journal = UI.Panel { width = "100%", gap = 7, paddingTop = 4,
+            borderTopWidth = 1, borderTopColor = Theme.line }
         journal:AddChild(UI.Panel { width = "100%", flexDirection = "row", alignItems = "center",
             children = {
-                Label("值班日志", { flexGrow = 1, fontSize = 16, fontWeight = "bold" }),
+                Label("值班日志", { flexGrow = 1, fontSize = 19, fontWeight = "bold" }),
                 Label(string.format("%d / %d", previewTotal, status.journalTotal or 0), {
-                    fontSize = 13, fontWeight = "bold", fontColor = Theme.accentDark }),
+                    fontSize = 15, fontWeight = "bold", fontColor = Theme.accentDark }),
             } })
         for _, category in ipairs(GymPartTimeData.JournalCategories or {}) do
             local count = previewCategory[category.id] or 0
-            journal:AddChild(UI.Panel { width = "100%", height = 38,
+            journal:AddChild(UI.Panel { width = "100%", height = 34,
                 flexDirection = "row", alignItems = "center", gap = 8, children = {
                     Icon(category.icon, 22),
-                    Label(category.name, { width = 72, flexShrink = 0, fontSize = 11 }),
+                    Label(category.name, { width = 82, flexShrink = 0, fontSize = 13 }),
                     UI.ProgressBar { flexGrow = 1, minWidth = 0, height = 7,
                         value = count, max = math.max(1, category.target), showLabel = false,
                         fillColor = Theme.accent, borderWidth = 0, borderRadius = 0 },
                     Label(string.format("%d / %d", count, category.target), {
-                        width = 48, textAlign = "right", fontSize = 11, fontWeight = "bold" }),
+                        width = 52, textAlign = "right", fontSize = 13, fontWeight = "bold" }),
                 } })
         end
-        body:AddChild(journal)
-        settlement:AddChild(body)
-        settlement:AddChild(UI.Panel { position = "absolute", left = 22, right = 22,
-            top = 394, height = 58, paddingHorizontal = 13,
+        settlement:AddChild(journal)
+        settlement:AddChild(UI.Panel { width = "100%", minHeight = 64, paddingHorizontal = 13,
             flexDirection = "row", alignItems = "center", gap = 11,
-            backgroundColor = Theme.surfaceRaised, borderWidth = 2, borderColor = Theme.lineStrong,
+            backgroundColor = Theme.surfaceRaised, borderLeftWidth = 3, borderLeftColor = Theme.accent,
             children = {
                 Icon("ribbon", 27),
                 Label(reward and ("解锁奖励：" .. reward.name .. " · " .. reward.description)
-                    or "本班记录已归档。下一项日志奖励仍在前面。", {
-                    flexGrow = 1, minWidth = 0, fontSize = 12,
+                    or "下一项日志奖励仍在前面。继续值班会遇见更多记录。", {
+                    flexGrow = 1, minWidth = 0, fontSize = 14,
                     fontWeight = reward and "bold" or nil, maxLines = 2 }),
             } })
-        settlement:AddChild(UI.Panel { position = "absolute", left = 72, right = 72,
-            top = 466, height = 42, zIndex = 60,
-            flexDirection = "row", gap = 18, children = {
-                UI.Button { text = "结束兼职  →", flexGrow = 1, height = 42,
-                    fontSize = 12, fontWeight = "bold", backgroundColor = Theme.header,
+        settlement:AddChild(UI.Panel { width = "100%", flexDirection = "row", gap = 12, children = {
+                UI.Button { text = "结束兼职  →", flexGrow = 1, height = 50,
+                    fontSize = 16, fontWeight = "bold", backgroundColor = Theme.header,
                     textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.lineStrong,
                     onClick = function()
                 if not shift.settled then
@@ -310,8 +307,8 @@ function GymPartTimePanel.Build(state, callbacks)
                 end
                 CloseModal(true)
                     end },
-                UI.Button { text = "查看日志", flexGrow = 1, height = 42,
-                    fontSize = 12, backgroundColor = Theme.surfaceRaised,
+                UI.Button { text = "查看值班日志", flexGrow = 1, height = 50,
+                    fontSize = 15, backgroundColor = Theme.surfaceRaised,
                     textColor = Theme.text, borderWidth = 1, borderColor = Theme.lineStrong,
                     onClick = function()
             if not shift.settled then
@@ -389,7 +386,7 @@ function GymPartTimePanel.Build(state, callbacks)
         closeOnOverlay = false, closeOnEscape = false, showCloseButton = false,
         borderRadius = 0, borderWidth = 2, borderColor = Theme.lineStrong,
         headerBgColor = Theme.header, titleTextColor = Theme.textOnDark,
-        contentBgColor = Theme.header,
+        contentBgColor = Theme.surface,
         headerStripeColor = Theme.accent, headerStripeHeight = 2,
         contentPadding = { 0, 0, 0, 0 }, contentGap = 0,
         footerPadding = { 6, 12, 9, 12 }, children = { header, bodyHost } }

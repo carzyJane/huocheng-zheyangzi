@@ -20,11 +20,11 @@ function GymPartTimeEntry.Build(status, onOpen)
     local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 5))
     return UI.Panel {
         width = "100%",
-        paddingHorizontal = 14,
-        paddingVertical = 13,
-        gap = 8,
+        paddingHorizontal = 16,
+        paddingVertical = 16,
+        gap = 12,
         backgroundColor = Theme.header,
-        borderWidth = 1,
+        borderWidth = 2,
         borderColor = Theme.lineStrong,
         borderTopWidth = 3,
         borderTopColor = available and Theme.accent or Theme.disabled,
@@ -34,9 +34,9 @@ function GymPartTimeEntry.Build(status, onOpen)
                 width = "100%", flexDirection = "row", alignItems = "center",
                 gap = 8,
                 children = {
-                    PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 30),
+                    PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 32),
                     Label("健身房兼职", {
-                        flexGrow = 1, minWidth = 0, fontSize = 18,
+                        flexGrow = 1, minWidth = 0, fontSize = 20,
                         fontWeight = "bold", fontColor = Theme.textOnDark,
                     }),
                     UI.Panel {
@@ -48,7 +48,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                         borderRadius = 2,
                         children = {
                             Label(string.format("本月 %d / %d", used, maximum), {
-                                fontSize = 9,
+                                fontSize = 12,
                                 fontColor = available and Theme.accent or Theme.disabled,
                                 whiteSpace = "nowrap",
                             }),
@@ -58,19 +58,18 @@ function GymPartTimeEntry.Build(status, onOpen)
             },
             UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
                 children = {
-                    UI.Panel { width = 70, height = 70, flexShrink = 0,
+                    UI.Panel { width = 86, height = 86, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
-                        backgroundColor = Theme.headerSecondary,
-                        children = { PixelIcon.Build(PixelIcon.Paths.gymFrontDesk, 58) } },
-                    UI.Panel { flexGrow = 1, minWidth = 0, gap = 5, children = {
+                        children = { PixelIcon.Build(PixelIcon.Paths.gymFrontDesk, 76) } },
+                    UI.Panel { flexGrow = 1, minWidth = 0, gap = 7, children = {
             Label("自动值班 / 值班日志", {
-                fontSize = 11, fontColor = Theme.textOnDark,
+                fontSize = 15, fontWeight = "bold", fontColor = Theme.accent,
             }),
             Label("打一班临时工，赚点活钱。", {
-                fontSize = 10, fontColor = Theme.textOnDark, opacity = 0.78,
+                fontSize = 13, fontColor = Theme.textOnDark, opacity = 0.9,
             }),
             Label("偶尔会碰见熟人。", {
-                fontSize = 9, fontColor = Theme.textOnDark, opacity = 0.72,
+                fontSize = 13, fontColor = Theme.textOnDark, opacity = 0.8,
             }),
                     } },
                 },
@@ -82,23 +81,23 @@ function GymPartTimeEntry.Build(status, onOpen)
                 alignItems = "center",
                 gap = 8,
                 children = {
-                    PixelIcon.Build(PixelIcon.Paths.gymMoney, 18),
+                    PixelIcon.Build(PixelIcon.Paths.gymMoney, 22),
                     Label(string.format("预计 +15～30 活钱 · 精力 -%d", energyCost), {
                         flexGrow = 1, minWidth = 0,
-                        fontSize = 10, fontColor = Theme.accent,
+                        fontSize = 13, fontWeight = "bold", fontColor = Theme.accent,
                     }),
                 },
             },
             UI.Button {
                 text = available and "进入兼职  →" or "查看值班日志  →",
-                width = "100%", height = 34,
-                fontSize = 10,
-                backgroundColor = Theme.accent,
-                hoverBackgroundColor = Theme.accentDark,
-                pressedBackgroundColor = Theme.accentDark,
+                width = "100%", height = 48,
+                fontSize = 16, fontWeight = "bold",
+                backgroundColor = Theme.surface,
+                hoverBackgroundColor = Theme.surfaceRaised,
+                pressedBackgroundColor = Theme.backgroundSecondary,
                 textColor = Theme.header,
-                borderWidth = 1,
-                borderColor = available and Theme.accentDark or Theme.line,
+                borderWidth = 2,
+                borderColor = available and Theme.accent or Theme.line,
                 borderRadius = 0,
                 onClick = onOpen,
             },
