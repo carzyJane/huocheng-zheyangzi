@@ -16,20 +16,19 @@ local function Progress(value, maximum, width)
     return UI.ProgressBar { width = width or "100%", height = 9,
         value = value or 0, max = math.max(1, maximum or 1), showLabel = false,
         fillColor = Theme.accent, backgroundColor = Theme.surfaceMuted,
-        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0 }
+        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 6 }
 end
 
 local function FlexibleProgress(value, maximum)
     return UI.ProgressBar { flexGrow = 1, minWidth = 0, height = 9,
         value = value or 0, max = math.max(1, maximum or 1), showLabel = false,
         fillColor = Theme.accent, backgroundColor = Theme.surfaceMuted,
-        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0 }
+        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 6 }
 end
 
 local function Header(title, progressText, onBack)
     return UI.Panel { width = "100%", height = 42, flexShrink = 0,
         paddingHorizontal = 10, flexDirection = "row", alignItems = "center",
-        backgroundColor = Theme.surfaceRaised,
         borderBottomWidth = 1, borderBottomColor = Theme.line,
         children = {
             Label(title, {
@@ -174,14 +173,16 @@ local function DetailPanel(entry, record, category, count)
     if not entry or not record then
         return UI.Panel { width = "100%", minHeight = 112, padding = 16,
             justifyContent = "center", alignItems = "center",
-            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+            borderWidth = 1, borderColor = Theme.line, borderRadius = 6,
+            backgroundColor = Theme.surface,
             children = { Label("选择一条已记录见闻，翻开它的详情。", {
                 fontSize = 12, fontColor = Theme.muted }) } }
     end
     local year, month, encounters = RecordInfo(record)
     return UI.Panel { width = "100%", minHeight = 142, padding = 14,
         flexDirection = "row", alignItems = "center", gap = 15,
-        backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong,
+        backgroundColor = Theme.surface, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 6,
         children = {
             UI.Panel { width = 86, height = 104, flexShrink = 0,
                 justifyContent = "center", alignItems = "center",
@@ -192,7 +193,7 @@ local function DetailPanel(entry, record, category, count)
                 Label(entry.description, { width = "100%", fontSize = 12,
                     lineHeight = 1.5, fontColor = Theme.muted }),
                 UI.Panel { width = "100%", paddingTop = 7, flexDirection = "row", gap = 14,
-                    borderTopWidth = 1, borderTopColor = Theme.line, children = {
+                    children = {
                         Label(string.format("首次记录：第%d年%02d月", year, month), { fontSize = 10 }),
                         Label(string.format("再次遇见：%d次", math.max(0, encounters - 1)), { fontSize = 10 }),
                         Label("来源：健身房兼职", { fontSize = 10 }),
@@ -214,20 +215,21 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     root:AddChild(Header(category.name, string.format("%d / %d", count, category.target), callbacks.onBack))
     root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
         flexShrink = 0,
-        paddingVertical = 10, fontSize = 13, lineHeight = 1.5,
-        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
+        paddingVertical = 6, fontSize = 13, lineHeight = 1.5 }))
     root:AddChild(UI.Panel { width = "100%", minHeight = 64, flexShrink = 0,
         flexDirection = "row", gap = 14,
         children = {
             UI.Panel { flexGrow = 1, minWidth = 0, padding = 11, gap = 7,
-                backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line, children = {
+                backgroundColor = Theme.surface, borderWidth = 1,
+                borderColor = Theme.line, borderRadius = 6, children = {
                     UI.Panel { width = "100%", flexDirection = "row", children = {
                         Label("进度", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
                         Label(string.format("%d / %d", count, category.target), { fontSize = 12, fontWeight = "bold" }),
                     } }, Progress(count, category.target),
                 } },
             UI.Panel { width = 250, flexShrink = 0, padding = 10, gap = 3,
-                backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line, children = {
+                backgroundColor = Theme.surface, borderWidth = 1,
+                borderColor = Theme.line, borderRadius = 6, children = {
                     Label("下一奖励", { fontSize = 10, fontColor = Theme.muted }),
                     Label(RewardSummary(reward, count), { width = "100%", fontSize = 11, maxLines = 3 }),
                 } },
@@ -247,6 +249,7 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surface,
                 borderWidth = selected and 2 or 1,
                 borderColor = selected and Theme.accentDark or Theme.line,
+                borderRadius = 6,
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
                 children = {
                     UI.Panel { width = "100%", height = 50, justifyContent = "center", alignItems = "center",
@@ -272,7 +275,8 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     local remaining = reward and math.max(0, (reward.threshold or 0) - count) or 0
     root:AddChild(UI.Panel { width = "100%", minHeight = 42, paddingHorizontal = 12,
         flexDirection = "row", alignItems = "center", gap = 10,
-        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line, children = {
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1,
+        borderColor = Theme.line, borderRadius = 6, children = {
             Icon(category.icon, 22),
             Label(string.format("%s  %d / %d", category.name, count, category.target), {
                 width = 150, flexShrink = 0, fontSize = 11, fontWeight = "bold" }),
