@@ -176,16 +176,14 @@ local function DetailPanel(entry, record, category, count)
     if not entry or not record then
         return UI.Panel { width = "100%", minHeight = 112, padding = 16,
             justifyContent = "center", alignItems = "center",
-            borderWidth = 1, borderColor = Theme.line, borderRadius = 6,
-            backgroundColor = Theme.surface,
+            borderTopWidth = 1, borderTopColor = Theme.line,
             children = { Label("选择一条已记录见闻，翻开它的详情。", {
                 fontSize = 12, fontColor = Theme.muted }) } }
     end
     local year, month, encounters = RecordInfo(record)
     return UI.Panel { width = "100%", minHeight = 142, padding = 14,
         flexDirection = "row", alignItems = "center", gap = 15,
-        backgroundColor = Theme.surface, borderWidth = 1,
-        borderColor = Theme.lineStrong, borderRadius = 6,
+        borderTopWidth = 1, borderTopColor = Theme.line,
         children = {
             UI.Panel { width = 86, height = 104, flexShrink = 0,
                 justifyContent = "center", alignItems = "center",
@@ -239,12 +237,14 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 } },
         } })
 
-    local collectionSection = UI.Panel { width = "100%", padding = 10, gap = 12,
-        flexShrink = 0, backgroundColor = { 248, 250, 248, 255 },
+    local collectionSection = UI.Panel { width = "100%", padding = 10, gap = 0,
+        flexShrink = 0, backgroundColor = Theme.surfaceRaised,
         borderWidth = 1, borderColor = Theme.line, borderRadius = 6 }
-    local rows = UI.Panel { width = "100%", gap = 10, flexShrink = 0 }
+    local rows = UI.Panel { width = "100%", gap = 0, flexShrink = 0 }
     for startIndex = 1, #entries, 4 do
-        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10, flexShrink = 0 }
+        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 0, flexShrink = 0,
+            borderBottomWidth = startIndex + 3 < #entries and 1 or 0,
+            borderBottomColor = Theme.line }
         for index = startIndex, math.min(startIndex + 3, #entries) do
             local entry = entries[index]
             local record = unlocked[entry.id]
@@ -252,11 +252,11 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
             local selected = selectedId == entry.id
             row:AddChild(UI.Button { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 102,
                 paddingHorizontal = 7, paddingVertical = 7, gap = 4,
-                backgroundColor = selected and Theme.accentSoft or Theme.surface,
-                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surface,
-                borderWidth = selected and 2 or 1,
-                borderColor = selected and Theme.accentDark or Theme.line,
-                borderRadius = 6,
+                backgroundColor = selected and Theme.accentSoft or Theme.surfaceRaised,
+                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surfaceRaised,
+                borderWidth = 0, borderRadius = 0,
+                borderRightWidth = index < math.min(startIndex + 3, #entries) and 1 or 0,
+                borderRightColor = Theme.line,
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
                 children = {
                     UI.Panel { width = "100%", height = 40, justifyContent = "center", alignItems = "center",

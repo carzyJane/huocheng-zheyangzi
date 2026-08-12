@@ -83,7 +83,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 gap = 8,
                 children = {
                     PixelIcon.Build(PixelIcon.Paths.gymMoney, 18),
-                    Label(string.format("预计 +15～30 活钱 · 精力 -%d", energyCost), {
+                    Label(string.format("预计 +20 · 精力 -%d", energyCost), {
                         flexGrow = 1, minWidth = 0,
                         fontSize = 10, fontColor = Theme.accent,
                     }),
