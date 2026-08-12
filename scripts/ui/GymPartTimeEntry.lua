@@ -13,11 +13,11 @@ local function Label(text, props)
 end
 
 function GymPartTimeEntry.Build(status, onOpen)
-    status = status or { used = 0, remaining = 2, maximum = 2, canStart = true }
+    status = status or { used = 0, remaining = 1, maximum = 1, canStart = true }
     local available = status.canStart == true
     local used = math.max(0, math.floor(tonumber(status.used) or 0))
-    local maximum = math.max(1, math.floor(tonumber(status.maximum) or 2))
-    local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 5))
+    local maximum = math.max(1, math.floor(tonumber(status.maximum) or 1))
+    local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 12))
     return UI.Panel {
         width = "100%",
         paddingHorizontal = 14,

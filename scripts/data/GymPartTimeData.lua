@@ -1,8 +1,8 @@
 local GymPartTimeData = {}
 
-GymPartTimeData.Version = 4
-GymPartTimeData.MaxPerMonth = 2
-GymPartTimeData.EnergyCostPerShift = 5
+GymPartTimeData.Version = 5
+GymPartTimeData.MaxPerMonth = 1
+GymPartTimeData.EnergyCostPerShift = 12
 GymPartTimeData.ShiftDurationSeconds = 34
 GymPartTimeData.EventCount = { 5, 7 }
 GymPartTimeData.InitialEventCount = 2
@@ -16,6 +16,12 @@ GymPartTimeData.NpcStickerChance = 45
 GymPartTimeData.AutoLogInterval = { 4, 6 }
 GymPartTimeData.MaxVisibleLogs = 5
 GymPartTimeData.DuplicateTip = 2
+GymPartTimeData.NormalLogCount = { 4, 5 }
+GymPartTimeData.IncidentChance = 35
+GymPartTimeData.NpcMainEventChance = 40
+GymPartTimeData.NpcMainEventFamiliarChance = 55
+GymPartTimeData.NpcMainEventPityChance = 75
+GymPartTimeData.SpecialChainChance = 15
 GymPartTimeData.AutoLogs = {
     "整理了一组乱放的哑铃。", "给前台补了毛巾。",
     "有人把20kg放到了5kg的位置。", "给饮水区补了一叠纸杯。",
@@ -27,7 +33,7 @@ GymPartTimeData.AutoLogs = {
 GymPartTimeData.JournalCategories = {
     { id = "operations", name = "馆务见闻", target = 4, icon = "clip", description = "毛巾、钥匙和每天都缺的纸杯。" },
     { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell", description = "总有人发明新的器械摆放方式。" },
-    { id = "regulars", name = "熟客记录", target = 6, icon = "relationship", description = "来得久了，有些人不用问名字。" },
+    { id = "regulars", name = "熟客记录", target = 12, icon = "relationship", description = "来得久了，有些人不用问名字。" },
     { id = "special", name = "特殊情况", target = 3, icon = "warning", description = "有些班，不太普通。" },
 }
 GymPartTimeData.JournalEntries = {
@@ -45,6 +51,12 @@ GymPartTimeData.JournalEntries = {
     { id="levi_spot", category="regulars", title="“帮我看一下”", icon="gymTraining", npcId="levi", minTrust=20, weight=6 },
     { id="tang_watch", category="regulars", title="她在看谁", icon="profilePerson", npcId="tang_bo", weight=8 },
     { id="tang_phone", category="regulars", title="手机比训练重要", icon="profilePerson", npcId="tang_bo", minTrust=20, weight=6 },
+    { id="zhou_cardio_cup", category="regulars", title="它今天练有氧", icon="gymVending", npcId="zhou_xu", weight=5 },
+    { id="levi_wrist_wrap", category="regulars", title="落单的护腕", icon="gymTraining", npcId="levi", weight=6 },
+    { id="kun_plates_more", category="regulars", title="越来越多的杠铃片", icon="profileStrength", npcId="kun_kun", weight=8 },
+    { id="kun_plates_two", category="regulars", title="两个人的片，他一个人用", icon="profileStrength", npcId="kun_kun", minTrust=20, weight=5 },
+    { id="kun_shaker", category="regulars", title="增肌期摇摇杯", icon="gymVending", npcId="kun_kun", weight=6 },
+    { id="tang_not_watching", category="regulars", title="她又没在看谁", icon="profilePerson", npcId="tang_bo", minTrust=20, weight=5 },
     { id="sp_power", category="special", title="突然停电", icon="warning", weight=3 },
     { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", weight=3 },
     { id="sp_last", category="special", title="健身房最后一个人", icon="warning", weight=3 },
@@ -70,6 +82,7 @@ GymPartTimeData.JournalRewards = {
     { id="quick_hands", category="operations", threshold=2, name="手脚麻利", description="健身房兼职基础工资 +1", baseRewardBonus=1 },
     { id="equipment_familiar", category="equipment", threshold=2, name="器械熟悉", description="兼职本班额外收入 +1", shiftRewardBonus=1 },
     { id="familiar_face", category="regulars", threshold=3, name="熟面孔", description="熟客值班见闻出现概率小幅提高", npcJournalBonus=10 },
+    { id="everyone_knows_me", category="regulars", threshold=8, name="这地方都认识我了", description="NPC事件更容易带来未解锁见闻", npcUnseenWeightBonus=1.5 },
     { id="on_the_spot", category="special", threshold=2, name="临场反应", description="兼职精力消耗 -1", energyCostDiscount=1 },
     { id="gym_old_hand", totalThreshold=17, name="健身房老油条", description="兼职收入上限小幅提高", maxRewardBonus=2 },
 }
@@ -260,6 +273,92 @@ GymPartTimeData.NpcStickers = {
     { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。" },
     { npcId = "levi", text = "你这么缺钱吗？" },
     { npcId = "tang_bo", text = "你怎么也变成 NPC 了。" },
+}
+
+GymPartTimeData.IncidentChains = {
+    { id="missing_spare_key", area="frontDesk", tone="funny", stages={
+        { at=7, text="前台突然找不到备用钥匙。" },
+        { at=12, text="原来被上一班挂在毛巾架后面了。" },
+    } },
+    { id="mismatched_pair", area="freeWeight", tone="funny", stages={
+        { at=9, text="有会员把两只不同重量的哑铃放成了一对。" },
+        { at=14, text="它们很快被拆散，各自回到了正确的位置。" },
+    } },
+}
+
+GymPartTimeData.SpecialChains = {
+    { id="power_outage", journalId="sp_power", area="general", tone="special", stages={
+        { at=8, text="健身房突然黑了一下。" }, { at=11, text="跑步机全部停了。" },
+        { at=15, text="应急灯亮起来。" }, { at=22, text="电又回来了。" },
+    } },
+    { id="heavy_rain", journalId="sp_rain", area="general", tone="special", stages={
+        { at=10, text="窗外的雨突然很大。" }, { at=15, text="原本准备离开的几个人又坐了回来。" },
+        { at=21, text="前台附近的人越来越多。" },
+    } },
+    { id="last_person", journalId="sp_last", area="general", tone="special", stages={
+        { at=18, text="广播已经提醒闭馆。" }, { at=23, text="自由重量区还剩一个人。" },
+        { at=28, text="你看了看时间。" },
+    } },
+}
+
+GymPartTimeData.NpcStoryEvents = {
+    { id="zhou_cup_first", npcId="zhou_xu", weight=10, journalId="zhou_bottle",
+      signatureItem="保温杯", stages={
+        { at=8, text="长凳旁边多了一个熟悉的保温杯。" }, { at=14, text="周序还没出现。" },
+        { at=22, text="周序终于从器械区走过来。" }, { at=27, text="周序：“我的。”" },
+      } },
+    { id="zhou_cup_again", npcId="zhou_xu", minTrust=20, requiresJournal="zhou_bottle",
+      weight=7, journalId="zhou_again", signatureItem="保温杯", stages={
+        { at=6, text="周序把保温杯放到了老位置。" }, { at=19, text="你路过时，它还在那里。" },
+        { at=27, text="周序倒是换了三个器械。" },
+      } },
+    { id="zhou_cup_cardio", npcId="zhou_xu", weight=4, journalId="zhou_cardio_cup",
+      signatureItem="保温杯", stages={
+        { at=7, text="周序回来找保温杯。" }, { at=14, text="长凳、器械架和前台都没有。" },
+        { at=23, text="最后在跑步机旁边找到了。" }, { at=27, text="周序：“它今天练有氧。”" },
+      } },
+    { id="levi_last_set", npcId="levi", weight=10, journalId="levi_last",
+      signatureItem="护腕", stages={
+        { at=8, text="莱维走到卧推凳旁边。" }, { at=13, text="杠铃片又加了一点。" },
+        { at=19, text="他朝前台看了一眼。" }, { at=23, text="莱维：“最后一组。”" },
+      } },
+    { id="levi_spot_story", npcId="levi", minTrust=20, weight=7, journalId="levi_spot",
+      signatureItem="护腕", stages={
+        { at=6, text="莱维把护腕重新缠紧。" }, { at=11, text="他朝你招了招手。" },
+        { at=15, text="莱维：“帮我看一下。”" }, { at=23, text="你过去帮他看完了最后一下。" },
+      } },
+    { id="levi_wrap", npcId="levi", weight=6, journalId="levi_wrist_wrap",
+      signatureItem="护腕", stages={
+        { at=10, text="莱维离开以后，长凳边留下一只护腕。" },
+        { at=19, text="过了一会儿，他又折回来。" },
+      } },
+    { id="kun_more_plates", npcId="kun_kun", weight=10, journalId="kun_plates_more",
+      signatureItem="杠铃片", stages={
+        { at=5, text="昆坤开始深蹲。" }, { at=13, text="附近的20kg片明显少了一截。" },
+      } },
+    { id="kun_two_people", npcId="kun_kun", minTrust=20, weight=6, journalId="kun_plates_two",
+      signatureItem="杠铃片", stages={
+        { at=5, text="昆坤走进自由重量区。" },
+        { at=12, text="你开始怀疑今天还有没有别人能用20kg片。" },
+      } },
+    { id="kun_shaker", npcId="kun_kun", weight=7, journalId="kun_shaker",
+      signatureItem="摇摇杯", stages={
+        { at=9, text="昆坤在长凳边放下一个摇摇杯。" }, { at=18, text="里面的东西看起来比上次更浓。" },
+      } },
+    { id="tang_watching", npcId="tang_bo", weight=10, journalId="tang_watch",
+      signatureItem="手机", stages={
+        { at=9, text="唐薄在拉伸区坐了一会儿。" }, { at=13, text="手机没看几眼。" },
+        { at=18, text="昆坤从自由重量区经过。" },
+      } },
+    { id="tang_phone_story", npcId="tang_bo", minTrust=20, weight=8, journalId="tang_phone",
+      signatureItem="手机", stages={
+        { at=6, text="唐薄坐在器械上。" }, { at=12, text="她还在看手机。" },
+        { at=18, text="器械还是没动过。" },
+      } },
+    { id="tang_not_watching", npcId="tang_bo", minTrust=20, weight=5, journalId="tang_not_watching",
+      signatureItem="手机", stages={
+        { at=11, text="昆坤从旁边经过。" }, { at=13, text="唐薄继续刷手机。" },
+      } },
 }
 
 return GymPartTimeData

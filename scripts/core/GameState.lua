@@ -99,6 +99,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             journalRewards = {},
             journalNewCategories = {},
             shiftsWithoutNew = 0,
+            shiftsWithoutNpc = 0,
+            itemFamiliarity = {},
             unlocked = true,
             firstPromptShown = false,
         },

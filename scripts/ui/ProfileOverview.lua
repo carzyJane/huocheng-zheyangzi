@@ -126,11 +126,6 @@ end
 
 local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
-    local careerDetail = Label(identityDisplay .. " · " .. careerStatus, {
-        width = "100%", visible = false,
-        paddingTop = 5, fontSize = 8, fontColor = Theme.muted,
-        textAlign = "right", whiteSpace = "normal",
-    })
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
@@ -143,16 +138,11 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
     careerActions:AddChild(Label("职业状态 · " .. careerStatus, {
         flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.muted,
     }))
-    careerActions:AddChild(TextAction("职业详情", function()
-        careerDetail:SetVisible(not careerDetail:IsVisible())
-        UI.MarkLayoutDirty()
-    end, {
-        width = 70, borderWidth = 1, backgroundColor = Theme.surface,
-    }))
     if callbacks.canResign then
         careerActions:AddChild(TextAction("辞职", callbacks.onRequestResignation, {
-            width = 48, borderWidth = 1, borderColor = Theme.danger,
-            textColor = Theme.danger,
+            width = 70, height = 30, borderWidth = 1, borderColor = Theme.danger,
+            backgroundColor = Theme.danger, textColor = Theme.textOnDark,
+            fontWeight = "bold",
         }))
     end
     local menuOpen = false
@@ -218,7 +208,6 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
                 },
             },
             careerActions,
-            careerDetail,
         },
     }
 end

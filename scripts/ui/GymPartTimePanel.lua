@@ -45,7 +45,7 @@ function GymPartTimePanel.Build(state, callbacks)
 
     local function Status()
         return callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus()
-            or { used = 0, maximum = 2, remaining = 2, journalUnlocked = {} }
+            or { used = 0, maximum = 1, remaining = 1, energyCost = 12, journalUnlocked = {} }
     end
 
     local function StopTicking()
@@ -126,13 +126,13 @@ function GymPartTimePanel.Build(state, callbacks)
                     borderWidth = 1, borderColor = Theme.line,
                     children = {
                         InfoCell("calendar", "本月", string.format("%d / %d",
-                            status.used or 0, status.maximum or 2), true),
+                            status.used or 0, status.maximum or 1), true),
                         InfoDivider(),
                         InfoCell("clock", "约", "34秒", true),
                         InfoDivider(),
                         InfoCell("gymMoney", "预计", "+20", true),
                         InfoDivider(),
-                        InfoCell("energy", "精力", string.format("-%d", status.energyCost or 5), true),
+                        InfoCell("energy", "精力", string.format("-%d", status.energyCost or 12), true),
                     } },
                 UI.Divider { orientation = "horizontal", variant = "dashed",
                     thickness = 1, color = Theme.line, spacing = 5 },
@@ -312,8 +312,6 @@ function GymPartTimePanel.Build(state, callbacks)
                                 whiteSpace = "nowrap", wordBreak = "normal" }),
                         } },
                 } },
-                Label("·  ✦  ·", { fontSize = 13, fontColor = Theme.accent,
-                    whiteSpace = "nowrap", wordBreak = "normal" }),
             } })
         local discoveries = UI.Panel { width = "100%", gap = 8, flexShrink = 0 }
         discoveries:AddChild(Label("今日见闻", { fontSize = 19, fontWeight = "bold" }))

@@ -919,12 +919,12 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
     local function PartTimeHotspot()
         local status = sceneActions and sceneActions.getGymPartTimeStatus
             and sceneActions.getGymPartTimeStatus()
-            or { used = 0, remaining = 0, maximum = 2 }
+            or { used = 0, remaining = 0, maximum = 1 }
         local available = (status.remaining or 0) > 0
         local hint = available
             and string.format(
                 "健身房兼职，本月 %d / %d",
-                status.used or 0, status.maximum or 2
+                status.used or 0, status.maximum or 1
             )
             or "本月的临时班已经接满了"
         local panel = UI.Panel {
