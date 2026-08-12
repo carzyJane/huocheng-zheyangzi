@@ -211,14 +211,14 @@ function GymPartTimePanel.Build(state, callbacks)
                 } })
         end
         for _, item in ipairs(logs) do
-            logFrame:AddChild(UI.Panel { width = "78%", height = 34, paddingVertical = 5,
-                flexDirection = "row", alignItems = "center", gap = 13,
+            logFrame:AddChild(UI.Panel { width = "100%", height = 34, paddingVertical = 5,
+                flexDirection = "row", alignItems = "center", gap = 8,
                 borderBottomWidth = 1, borderBottomColor = Theme.surfaceMuted,
                 children = {
-                    Label(item.time or "", { width = 48, flexShrink = 0, fontSize = 11,
+                    Label(item.time or "", { width = 42, flexShrink = 0, fontSize = 11,
                         fontColor = Theme.muted, whiteSpace = "nowrap" }),
                     Label(item.text or "", { flexGrow = 1, minWidth = 0, fontSize = 13,
-                        maxLines = 1, whiteSpace = "nowrap" }),
+                        maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal" }),
                 } })
         end
         workCard:AddChild(logFrame)
@@ -366,10 +366,13 @@ function GymPartTimePanel.Build(state, callbacks)
             backgroundColor = Theme.surfaceRaised, borderLeftWidth = 3, borderLeftColor = Theme.accent,
             children = {
                 Icon("ribbon", 27),
-                Label(reward and ("解锁奖励：" .. reward.name .. " · " .. reward.description)
-                    or "下一项日志奖励仍在前面。继续值班会遇见更多记录。", {
-                    flexGrow = 1, minWidth = 0, fontSize = 14,
-                    fontWeight = reward and "bold" or nil, maxLines = 2 }),
+                UI.Panel { flexGrow = 1, minWidth = 0, height = 64,
+                    justifyContent = "center", children = {
+                        Label(reward and ("解锁奖励：" .. reward.name .. " · " .. reward.description)
+                            or "下一项日志奖励仍在前面。继续值班会遇见更多记录。", {
+                            width = "100%", fontSize = 14, lineHeight = 1.35,
+                            fontWeight = reward and "bold" or nil, maxLines = 2 }),
+                    } },
             } })
         settlement:AddChild(UI.Panel { width = "100%", flexShrink = 0, flexDirection = "row", gap = 12, children = {
                 UI.Button { text = "结束兼职  →", flexGrow = 1, height = 50,

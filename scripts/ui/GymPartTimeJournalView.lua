@@ -191,11 +191,13 @@ local function DetailPanel(entry, record, category, count)
                 justifyContent = "center", alignItems = "center",
                 borderRightWidth = 1, borderRightColor = Theme.line,
                 children = { Icon(entry.icon, 66) } },
-            UI.Panel { flexGrow = 1, minWidth = 0, height = 104,
+            UI.Panel { flexGrow = 1, minWidth = 0, minHeight = 104,
                 justifyContent = "center", gap = 8, children = {
-                Label(entry.title, { width = "100%", fontSize = 16, fontWeight = "bold" }),
+                Label(entry.title, { width = "100%", fontSize = 16, fontWeight = "bold",
+                    whiteSpace = "normal", wordBreak = "normal" }),
                 Label(entry.description, { width = "100%", fontSize = 12,
-                    lineHeight = 1.5, fontColor = Theme.muted }),
+                    lineHeight = 1.5, fontColor = Theme.muted,
+                    whiteSpace = "normal", wordBreak = "normal" }),
                 UI.Panel { width = "100%", paddingTop = 7, flexDirection = "row", gap = 14,
                     children = {
                         Label(string.format("首次记录：第%d年%02d月", year, month), { fontSize = 10 }),
@@ -290,12 +292,13 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
         selectedEntry and unlocked[selectedEntry.id], category, count))
     root:AddChild(collectionSection)
     local remaining = reward and math.max(0, (reward.threshold or 0) - count) or 0
-    root:AddChild(UI.Panel { width = "100%", minHeight = 42, paddingHorizontal = 12,
+    root:AddChild(UI.Panel { width = "100%", minHeight = 48,
+        paddingHorizontal = 12, paddingVertical = 10,
         flexDirection = "row", alignItems = "center", gap = 10,
         backgroundColor = Theme.surfaceRaised, borderWidth = 1,
         borderColor = Theme.line, borderRadius = 6, children = {
             Icon(category.icon, 22),
-            UI.Panel { width = 178, flexShrink = 0, height = 24,
+            UI.Panel { width = 178, flexShrink = 0, minHeight = 24,
                 flexDirection = "row", alignItems = "center", children = {
                     Label(category.name, { flexGrow = 1, minWidth = 0, fontSize = 11,
                         fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
@@ -306,7 +309,7 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
             Label(reward and string.format("再发现%d条，解锁：%s · %s", remaining,
                 reward.name, reward.description) or "本分类奖励已经全部生效。", {
                 flexGrow = 1, minWidth = 0, fontSize = 10, lineHeight = 1.35,
-                maxLines = 2, fontColor = Theme.muted }),
+                whiteSpace = "normal", wordBreak = "normal", fontColor = Theme.muted }),
         } })
     return root
 end
