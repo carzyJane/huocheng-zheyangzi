@@ -344,13 +344,26 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderJournal(status)
+        local function BackFromJournal()
+            if selectedCategory then
+                selectedCategory = nil; selectedJournalEntry = nil
+            else
+                local currentShift = status.currentShift
+                page = currentShift and currentShift.completed and "settlement" or "home"
+            end
+            Render(); scroll:ScrollToTop()
+        end
+        local function FinishFromJournal()
+            local currentShift = Status().currentShift
+            if currentShift and currentShift.completed and not currentShift.settled then
+                local settled, failure = callbacks.onSettleGymPartTime()
+                if not settled then message = failure; Render(); return end
+            end
+            CloseModal(currentShift and currentShift.completed or false)
+        end
         if not selectedCategory then
             content:AddChild(JournalView.BuildOverview(status, {
-                onBack = function()
-                    local shift = status.currentShift
-                    page = shift and shift.completed and "settlement" or "home"
-                    Render(); scroll:ScrollToTop()
-                end,
+                onBack = BackFromJournal,
                 onOpenCategory = function(categoryId)
                     selectedCategory = categoryId
                     selectedJournalEntry = nil
@@ -370,16 +383,24 @@ function GymPartTimePanel.Build(state, callbacks)
         else
             content:AddChild(JournalView.BuildCategory(status, selectedCategory,
                 selectedJournalEntry, {
-                    onBack = function()
-                        selectedCategory = nil; selectedJournalEntry = nil
-                        Render(); scroll:ScrollToTop()
-                    end,
+                    onBack = BackFromJournal,
                     onSelectEntry = function(entryId)
                         selectedJournalEntry = entryId
                         Render()
                     end,
                 }))
         end
+        footer:AddChild(UI.Panel { width = "100%", flexDirection = "row", gap = 12, children = {
+            UI.Button { text = "返回", flexGrow = 1, height = 48, fontSize = 15,
+                backgroundColor = Theme.surfaceRaised, textColor = Theme.text,
+                borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
+                onClick = BackFromJournal },
+            UI.Button { text = "结束兼职  →", flexGrow = 1, height = 48,
+                fontSize = 15, fontWeight = "bold", backgroundColor = Theme.header,
+                textColor = Theme.textOnDark, borderWidth = 2,
+                borderColor = Theme.accent, borderRadius = 0,
+                onClick = FinishFromJournal },
+        } })
     end
 
     Render = function()

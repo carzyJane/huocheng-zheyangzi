@@ -32,16 +32,11 @@ local function Header(title, progressText, onBack)
         backgroundColor = Theme.surfaceRaised,
         borderBottomWidth = 1, borderBottomColor = Theme.line,
         children = {
-            Label(title == "值班日志" and "日志总览" or title, {
+            Label(title, {
                 flexGrow = 1, minWidth = 0, fontSize = 13,
                 fontWeight = "bold", fontColor = Theme.muted }),
             Label(progressText, { width = 72, textAlign = "right", fontSize = 13,
                 fontWeight = "bold", fontColor = Theme.accentDark, whiteSpace = "nowrap" }),
-            UI.Button { width = 38, height = 38, marginLeft = 8,
-                backgroundColor = { 0, 0, 0, 0 }, borderWidth = 0,
-                onClick = onBack, children = { UI.Panel { width = "100%", height = "100%",
-                    justifyContent = "center", alignItems = "center",
-                    children = { PixelIcon.Chevron("left", 17, { color = Theme.text }) } } } },
         } }
 end
 
@@ -75,26 +70,23 @@ end
 
 function JournalView.BuildOverview(status, callbacks)
     callbacks = callbacks or {}
-    local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
-        flexShrink = 0,
-        gap = 14, backgroundColor = Theme.header }
-    root:AddChild(Header("值班日志", string.format("%d / %d", status.journalCount or 0,
-        status.journalTotal or 0), callbacks.onBack))
-    root:AddChild(Label("在这里待久了，什么都见得到。", {
-        width = "100%", paddingHorizontal = 16, paddingVertical = 10,
-        flexShrink = 0,
-        fontSize = 13, lineHeight = 1.5, fontColor = Theme.text,
-        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
-    root:AddChild(UI.Panel { width = "100%", height = 68, flexShrink = 0, paddingHorizontal = 16,
-        paddingVertical = 11, flexDirection = "row", alignItems = "center", gap = 12,
-        backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line,
-        children = {
-            Label("总进度", { width = 72, flexShrink = 0, fontSize = 14,
-                fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
-            FlexibleProgress(status.journalCount, status.journalTotal),
-            Label(string.format("%d / %d", status.journalCount or 0, status.journalTotal or 0), {
-                width = 64, flexShrink = 0, textAlign = "right", fontSize = 14,
-                fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
+    local root = UI.Panel { width = "100%", minHeight = 520,
+        paddingHorizontal = 8, paddingBottom = 12, flexShrink = 0,
+        gap = 12, backgroundColor = Theme.header }
+    root:AddChild(UI.Panel { width = "100%", flexShrink = 0, paddingHorizontal = 16,
+        paddingVertical = 12, gap = 12, backgroundColor = Theme.surface,
+        borderWidth = 1, borderColor = Theme.line, children = {
+            Label("在这里待久了，什么都见得到。", {
+                width = "100%", fontSize = 13, lineHeight = 1.5, fontColor = Theme.text }),
+            UI.Panel { width = "100%", height = 34, flexShrink = 0,
+                flexDirection = "row", alignItems = "center", gap = 12, children = {
+                    Label("总进度", { width = 72, flexShrink = 0, fontSize = 14,
+                        fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
+                    FlexibleProgress(status.journalCount, status.journalTotal),
+                    Label(string.format("%d / %d", status.journalCount or 0, status.journalTotal or 0), {
+                        width = 64, flexShrink = 0, textAlign = "right", fontSize = 14,
+                        fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
+                } },
         } })
 
     local list = UI.Panel { width = "100%", flexShrink = 0,
@@ -209,9 +201,9 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     local unlocked = status.journalUnlocked or {}
     local count = (status.categoryProgress or {})[category.id] or 0
     local reward = NextReward(category.id, count)
-    local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
-        flexShrink = 0,
-        gap = 14, backgroundColor = Theme.header }
+    local root = UI.Panel { width = "100%", minHeight = 520,
+        paddingHorizontal = 8, paddingBottom = 12, flexShrink = 0,
+        gap = 12, backgroundColor = Theme.header }
     root:AddChild(Header(category.name, string.format("%d / %d", count, category.target), callbacks.onBack))
     root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
         flexShrink = 0,
