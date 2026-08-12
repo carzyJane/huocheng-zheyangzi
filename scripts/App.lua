@@ -22,6 +22,7 @@ local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
+local GymPartTimeIntroService = require("simulation.GymPartTimeIntroService")
 local BodyAgentService = require("simulation.BodyAgentService")
 local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
@@ -2359,6 +2360,7 @@ function App.Start()
     end
     if state_ and state_.initialized then
         EnsureSceneObservationProgress()
+        GymPartTimeIntroService.InjectIntoLoadedMonth(state_)
         if state_.currentLedger then
             -- Materialize and persist the monthly shop snapshot before the first
             -- page render, including saves created before shop snapshots existed.

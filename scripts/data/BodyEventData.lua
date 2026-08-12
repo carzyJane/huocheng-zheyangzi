@@ -110,6 +110,18 @@ BodyEventData.Events = {
             Choice("shoulder_reach_slowly", "调整姿势，慢慢取下来", -1, -1, 0, P.shoulder1),
             Choice("shoulder_pull_suddenly", "猛地把它拽下来", -4, -3, 0, P.shoulder2, { highConsumption = true }),
         }),
+    Event("shoulder_door_hold", "shoulder", "门决定练你的肩",
+        "你替后面的人扶门。后面的人还在走廊尽头，但已经用眼神接受了这项服务。", {
+            Choice("shoulder_door_release", "松手，让门恢复自由", 0, 0, 1),
+            Choice("shoulder_door_switch", "换只手继续礼貌", -1, -1, 0, P.shoulder1),
+            Choice("shoulder_door_endure", "都扶了，等他走完", -3, -3, 0, P.shoulder2, { highConsumption = true }),
+        }),
+    Event("shoulder_group_photo", "shoulder", "合照没有结束键",
+        "你举着手机拍合照。第一张有人闭眼，第二张有人不像自己，第三张开始针对你的肩。", {
+            Choice("shoulder_photo_tripod", "把手机交给桌子", 0, 0, 1),
+            Choice("shoulder_photo_lower", "放低手臂再拍一张", -1, -1, 0, P.shoulder1),
+            Choice("shoulder_photo_perfect", "拍到所有人满意", -3, -4, 0, P.shoulder2, { highConsumption = true }),
+        }),
 
     Event("knee_squat_depth_warning", "knee", "膝盖对今天的深度有意见",
         "热身时，膝盖在动作最低点出现了一阵短暂的不适。站起来以后没什么感觉，所以问题主要取决于你打算怎么解释它。", {
@@ -139,6 +151,18 @@ BodyEventData.Events = {
             Choice("knee_fixed_machine", "只做固定器械", -1, -2, 0, P.knee1),
             Choice("knee_work_cannot_win", "重训练不能因为上班让路", -3, -5, 0, P.knee2, { highConsumption = true }),
         }, { contexts = { "public_institution", "platform_worker", "family_caregiver" } }),
+    Event("knee_low_stool", "knee", "凳子比尊严更低",
+        "有人递来一张很矮的塑料凳。坐下像深蹲，站起像补考。", {
+            Choice("knee_stool_decline", "礼貌地继续站着", 0, -1, 1),
+            Choice("knee_stool_support", "扶着桌子慢慢坐", -1, -1, 0, P.knee1),
+            Choice("knee_stool_reps", "反复起身证明年轻", -3, -4, 0, P.knee2, { highConsumption = true }),
+        }),
+    Event("knee_escalator", "knee", "扶梯今天只负责楼梯",
+        "商场扶梯停了。牌子写着“暂停使用”，所有人理解成“请自行驱动”。", {
+            Choice("knee_escalator_lift", "去找还活着的电梯", 0, 0, 1),
+            Choice("knee_escalator_slow", "扶着栏杆慢慢走", -1, -2, 0, P.knee1),
+            Choice("knee_escalator_race", "两级两级往上跨", -4, -4, 0, P.knee2, { highConsumption = true }),
+        }),
 
     Event("wrist_double_shift", "wrist", "白天点鼠标，晚上握器械",
         "工作结束时，手腕已经有些发酸。晚上握住器械，你发现它并不区分哪一份工作才算加班。", {
@@ -164,6 +188,18 @@ BodyEventData.Events = {
             Choice("wrist_observe", "先观察，避免继续用力", -1, 0, 0, P.wrist1),
             Choice("wrist_can_move", "还能动，说明问题不大", -3, -3, 0, P.wrist2, { highConsumption = true }),
         }),
+    Event("wrist_jar", "wrist", "瓶盖拒绝和平谈判",
+        "瓶盖拧不开。它没有肌肉，但态度非常坚定。", {
+            Choice("wrist_jar_tool", "借工具，不和瓶盖比力量", 0, 0, 1),
+            Choice("wrist_jar_towel", "垫毛巾再试一次", -1, -1, 0, P.wrist1),
+            Choice("wrist_jar_duel", "今天必须有一个东西认输", -3, -3, 0, P.wrist2, { highConsumption = true }),
+        }),
+    Event("wrist_phone_catch", "wrist", "手机进行自由落体",
+        "手机从手里滑下去。你用一个不在人体说明书里的角度接住了它。", {
+            Choice("wrist_phone_rest", "确认屏幕活着，然后休息", 0, 0, 1),
+            Choice("wrist_phone_other_hand", "换只手继续使用", -1, -1, 0, P.wrist1),
+            Choice("wrist_phone_training", "手机没坏，照常练", -3, -4, 0, P.wrist2, { highConsumption = true }),
+        }),
 
     Event("waist_after_long_sitting", "waist", "从椅子上起来时，腰没有一起起来",
         "坐了一下午以后，你站起来活动了一下。腰没有疼，只是有一瞬间像还留在椅子上。", {
@@ -188,6 +224,18 @@ BodyEventData.Events = {
             Choice("waist_reset_posture", "放下东西，重新调整姿势", 0, 0, 1),
             Choice("waist_reduce_bending", "接下来减少弯腰活动", -1, 0, 0, P.waist1),
             Choice("waist_only_twisted", "只是刚才扭了一下", -3, -3, 0, P.waist2, { highConsumption = true }),
+        }),
+    Event("waist_sofa_gap", "waist", "遥控器进入沙发深处",
+        "遥控器掉进沙发缝。你伸手去捞，沙发开始对你的脊柱进行资格审查。", {
+            Choice("waist_sofa_move", "起身，把沙发挪开", 0, -1, 1),
+            Choice("waist_sofa_kneel", "跪下来换个角度", -1, -1, 0, P.waist1),
+            Choice("waist_sofa_reach", "手指已经碰到了，再够一点", -4, -3, 0, P.waist2, { highConsumption = true }),
+        }),
+    Event("waist_water_case", "waist", "一箱水看起来没有立场",
+        "一箱水挡在门口。它看起来只是纸箱，拿起来以后立刻恢复成十二瓶水。", {
+            Choice("waist_water_split", "拆开分几次拿", 0, -1, 1),
+            Choice("waist_water_close", "抱近身体慢慢搬", -1, -2, 0, P.waist1),
+            Choice("waist_water_one_go", "一趟搬完，省一次弯腰", -4, -4, 0, P.waist2, { highConsumption = true }),
         }),
 }
 

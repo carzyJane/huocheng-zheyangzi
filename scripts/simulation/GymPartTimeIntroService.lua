@@ -32,7 +32,7 @@ function GymPartTimeIntroService.SelectCandidate(state)
         eventCategory = "LIFE_EVENT",
         eventBadge = "◇ 场馆消息",
         title = "《你看起来很像这里的员工》",
-        body = "训练结束，你走到前台，准备拿回自己的水杯。\n\n前台的人把一摞毛巾塞进你怀里。\n\n你低头看了看毛巾。又抬头看了看他。\n\n“抱歉，认错了。”\n\n他停了一下。\n\n“不过你拿得挺稳。”\n\n旁边，一名会员正在询问为什么储物柜打不开。另一名会员坚持二十公斤哑铃应该放在五公斤的位置，因为这样更有挑战性。\n\n失物招领处的摇摇杯正在独自发酵。\n\n前台重新看向你。\n\n“我们偶尔缺人。工作不难，主要是把东西放回它们理论上应该存在的位置，并阻止会员发明新的物理规则。”\n\n“按班结钱。出了无法解释的事，就写进日志。不要试图理解。”",
+        body = "训练结束，你去前台拿水杯。\n\n工作人员顺手把一摞毛巾塞进你怀里。\n\n“抱歉，认错了。”\n\n他看了看你。\n\n“不过你拿得挺稳。”\n\n他指向一只放在5kg架上的20kg哑铃。\n\n“我们偶尔缺人。工作就是把东西放回它理论上应该存在的位置，并阻止会员发明新的物理规则。”\n\n“按班结钱。无法解释的事，写进日志。”",
         priority = 10000,
         schedulerPriorityAdjustment = 10000,
         canDefer = true,
@@ -58,6 +58,21 @@ function GymPartTimeIntroService.SelectCandidate(state)
             },
         },
     }
+end
+
+function GymPartTimeIntroService.InjectIntoLoadedMonth(state)
+    local ledger = state and state.currentLedger or nil
+    if not ledger or ledger.selectedChoiceId ~= nil then return false end
+    local candidate = GymPartTimeIntroService.SelectCandidate(state)
+    if not candidate then return false end
+    local current = ledger.responseEvent
+    local forced = current and (current.handlingPriority == "forced"
+        or current.handling == "forced"
+        or current.category == "FORCED_DECISION")
+    if forced then return false end
+    ledger.responseEvent = candidate
+    ledger.gymPartTimeIntroInjectedFromLegacySave = true
+    return true
 end
 
 function GymPartTimeIntroService.ResolveEvent(state, event)

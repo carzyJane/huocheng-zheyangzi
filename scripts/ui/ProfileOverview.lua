@@ -101,10 +101,10 @@ local function CurrentCharacterPortrait(state)
         -- 保证档案与本月场景使用同一张状态贴图，而不是另维护头像映射。
         table.insert(portraitChildren, UI.Panel {
             position = "absolute",
-            left = -271,
-            top = -82,
-            width = 618,
-            height = 266,
+            left = -235,
+            top = -70,
+            width = 546,
+            height = 210,
             backgroundImage = "image/ui/scene/" .. asset,
             backgroundFit = "fill",
             pointerEvents = "none",
