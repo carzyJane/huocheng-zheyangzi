@@ -212,6 +212,7 @@ function GymPartTimeService.Ensure(state)
     partTime.history = partTime.history or {}
     partTime.journalUnlocked = partTime.journalUnlocked or {}
     partTime.journalRewards = partTime.journalRewards or {}
+    partTime.journalNewCategories = partTime.journalNewCategories or {}
     partTime.shiftsWithoutNew = math.max(0, partTime.shiftsWithoutNew or 0)
     partTime.unlocked = partTime.unlocked ~= false
     if partTime.currentShift and (partTime.currentShift.version or 1) < GymPartTimeData.Version then
@@ -237,6 +238,7 @@ function GymPartTimeService.Status(state)
         canStart = partTime.usedThisMonth < GymPartTimeData.MaxPerMonth,
         journalUnlocked = partTime.journalUnlocked,
         journalRewards = partTime.journalRewards,
+        journalNewCategories = partTime.journalNewCategories,
         journalCount = TotalJournalCount(partTime),
         journalTotal = #(GymPartTimeData.JournalEntries or {}),
         categoryProgress = categoryProgress,
@@ -347,7 +349,15 @@ function GymPartTimeService.SettleShift(state, ledger)
         if item.isNew and not partTime.journalUnlocked[item.id] then
             partTime.journalUnlocked[item.id] = {
                 monthKey = partTime.monthKey, shiftId = shift.id,
+                firstYear = state.time and state.time.year or 1,
+                firstMonth = state.time and state.time.month or 1,
+                encounterCount = 1,
             }
+            partTime.journalNewCategories[item.category] = true
+        elseif not item.isNew and partTime.journalUnlocked[item.id] then
+            local record = partTime.journalUnlocked[item.id]
+            if type(record) ~= "table" then record = {}; partTime.journalUnlocked[item.id] = record end
+            record.encounterCount = (record.encounterCount or 1) + 1
         end
     end
     for _, reward in ipairs(shift.unlockedRewards or {}) do
@@ -372,6 +382,12 @@ function GymPartTimeService.SettleShift(state, ledger)
     print(string.format("[GymPartTime] auto shift settled id=%s reward=%d used=%d",
         shift.id, shift.totalReward, partTime.usedThisMonth))
     return shift, nil
+end
+
+function GymPartTimeService.MarkJournalCategorySeen(state, categoryId)
+    local partTime = GymPartTimeService.Ensure(state)
+    partTime.journalNewCategories[categoryId] = nil
+    return true
 end
 
 function GymPartTimeService.LeaveSettlement(state)

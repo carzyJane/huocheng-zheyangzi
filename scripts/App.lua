@@ -983,6 +983,11 @@ Render = function()
         getGymPartTimeStatus = function()
             return GymPartTimeService.Status(state_)
         end,
+        onMarkGymJournalCategorySeen = function(categoryId)
+            local result = GymPartTimeService.MarkJournalCategorySeen(state_, categoryId)
+            Save()
+            return result
+        end,
         onStartGymPartTime = function()
             local shift, failure = GymPartTimeService.StartShift(state_)
             if shift then Save() end

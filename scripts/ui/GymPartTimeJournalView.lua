@@ -1,0 +1,263 @@
+local UI = require("urhox-libs/UI")
+local Theme = require("ui.Theme")
+local PixelIcon = require("ui.PixelIcon")
+local Components = require("ui.GymPartTimeComponents")
+local Data = require("data.GymPartTimeData")
+
+local JournalView = {}
+local Label = Components.Label
+
+local function Icon(name, size, muted)
+    local props = muted and { opacity = 0.28 } or nil
+    return PixelIcon.Build(PixelIcon.Paths[name] or PixelIcon.Paths.clip, size or 24, props)
+end
+
+local function Progress(value, maximum, width)
+    return UI.ProgressBar { width = width or "100%", height = 9,
+        value = value or 0, max = math.max(1, maximum or 1), showLabel = false,
+        fillColor = Theme.accent, backgroundColor = Theme.surfaceMuted,
+        borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0 }
+end
+
+local function Header(title, progressText, onBack)
+    return UI.Panel { width = "100%", height = 54, flexShrink = 0,
+        paddingHorizontal = 16, flexDirection = "row", alignItems = "center",
+        backgroundColor = Theme.header, borderBottomWidth = 3, borderBottomColor = Theme.accent,
+        children = {
+            Label(title, { flexGrow = 1, minWidth = 0, fontSize = 21,
+                fontWeight = "bold", fontColor = Theme.textOnDark }),
+            Label(progressText, { width = 72, textAlign = "right", fontSize = 14,
+                fontWeight = "bold", fontColor = Theme.textOnDark, whiteSpace = "nowrap" }),
+            UI.Button { width = 38, height = 38, marginLeft = 8,
+                backgroundColor = { 0, 0, 0, 0 }, borderWidth = 0,
+                onClick = onBack, children = { UI.Panel { width = "100%", height = "100%",
+                    justifyContent = "center", alignItems = "center",
+                    children = { PixelIcon.Chevron("left", 19, { color = Theme.textOnDark }) } } } },
+        } }
+end
+
+local function NextReward(categoryId, current)
+    return Data.NextReward(categoryId, current)
+end
+
+local function RewardSummary(reward, current)
+    if not reward then return "本分类奖励已全部生效" end
+    return string.format("%d / %d · %s\n%s", current or 0,
+        reward.threshold or 0, reward.name, reward.description)
+end
+
+local function CategoryEntries(categoryId)
+    local entries = {}
+    for _, entry in ipairs(Data.JournalEntries or {}) do
+        if entry.category == categoryId then table.insert(entries, entry) end
+    end
+    return entries
+end
+
+local function RecordInfo(record)
+    if type(record) ~= "table" then return 1, 1, 1 end
+    local year = record.firstYear or 1
+    local month = record.firstMonth
+    if not month and type(record.monthKey) == "string" then
+        year, month = record.monthKey:match("^(%d+)%-(%d+)$")
+    end
+    return tonumber(year) or 1, tonumber(month) or 1, math.max(1, record.encounterCount or 1)
+end
+
+function JournalView.BuildOverview(status, callbacks)
+    callbacks = callbacks or {}
+    local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
+        gap = 14, backgroundColor = Theme.header }
+    root:AddChild(Header("值班日志", string.format("%d / %d", status.journalCount or 0,
+        status.journalTotal or 0), callbacks.onBack))
+    root:AddChild(Label("在这里待久了，什么都见得到。", {
+        width = "100%", paddingHorizontal = 16, paddingVertical = 10,
+        fontSize = 13, lineHeight = 1.5, fontColor = Theme.text,
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
+    root:AddChild(UI.Panel { width = "100%", minHeight = 58, paddingHorizontal = 14,
+        paddingVertical = 11, flexDirection = "row", alignItems = "center", gap = 12,
+        backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line,
+        children = {
+            Label("总进度", { width = 58, fontSize = 13, fontWeight = "bold" }),
+            Progress(status.journalCount, status.journalTotal),
+            Label(string.format("%d / %d", status.journalCount or 0, status.journalTotal or 0), {
+                width = 58, textAlign = "right", fontSize = 13, fontWeight = "bold" }),
+        } })
+
+    local list = UI.Panel { width = "100%", borderWidth = 1, borderColor = Theme.lineStrong }
+    for _, category in ipairs(Data.JournalCategories or {}) do
+        local count = (status.categoryProgress or {})[category.id] or 0
+        local reward = NextReward(category.id, count)
+        local hasNew = (status.journalNewCategories or {})[category.id] == true
+        list:AddChild(UI.Button { width = "100%", minHeight = 92,
+            paddingHorizontal = 12, paddingVertical = 10,
+            backgroundColor = Theme.surface, hoverBackgroundColor = Theme.backgroundSecondary,
+            pressedBackgroundColor = Theme.surfaceRaised, borderWidth = 0,
+            borderBottomWidth = 1, borderBottomColor = Theme.line,
+            onClick = function() callbacks.onOpenCategory(category.id) end,
+            children = { UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 12,
+                children = {
+                    UI.Panel { width = 42, height = 52, flexShrink = 0,
+                        justifyContent = "center", alignItems = "center",
+                        children = { Icon(category.icon, 34) } },
+                    UI.Panel { flexGrow = 1, minWidth = 0, gap = 6, children = {
+                        UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
+                            children = {
+                                Label(category.name, { flexGrow = 1, minWidth = 0,
+                                    fontSize = 15, fontWeight = "bold" }),
+                                Label(string.format("%d / %d", count, category.target), {
+                                    fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark }),
+                            } },
+                        Progress(count, category.target),
+                        Label(hasNew and "● 有新的" .. category.name or category.description, {
+                            width = "100%", fontSize = 11, maxLines = 1,
+                            fontColor = hasNew and Theme.accentDark or Theme.muted }),
+                    } },
+                    UI.Panel { width = 154, flexShrink = 0, paddingLeft = 12, gap = 4,
+                        borderLeftWidth = 1, borderLeftColor = Theme.line, children = {
+                            Label("下一奖励", { fontSize = 10, fontColor = Theme.muted }),
+                            Label(RewardSummary(reward, count), { width = "100%", fontSize = 11,
+                                lineHeight = 1.35, maxLines = 3 }),
+                        } },
+                } } } })
+    end
+    root:AddChild(list)
+
+    local rewards = {}
+    for _, reward in ipairs(Data.JournalRewards or {}) do
+        if (status.journalRewards or {})[reward.id] then table.insert(rewards, reward) end
+    end
+    local rewardSection = UI.Panel { width = "100%", borderWidth = 1, borderColor = Theme.lineStrong }
+    rewardSection:AddChild(UI.Panel { width = "100%", height = 42, paddingHorizontal = 12,
+        flexDirection = "row", alignItems = "center", gap = 9,
+        backgroundColor = Theme.surfaceRaised, borderBottomWidth = 1, borderBottomColor = Theme.line,
+        children = { Icon("ribbon", 23), Label("已生效奖励  " .. tostring(#rewards), {
+            fontSize = 14, fontWeight = "bold" }) } })
+    if #rewards == 0 then
+        rewardSection:AddChild(Label("继续记录见闻，第一项日志奖励还在前面。", {
+            width = "100%", padding = 14, fontSize = 11, fontColor = Theme.muted }))
+    end
+    for _, reward in ipairs(rewards) do
+        rewardSection:AddChild(UI.Panel { width = "100%", minHeight = 43,
+            paddingHorizontal = 12, paddingVertical = 8, flexDirection = "row", alignItems = "center", gap = 10,
+            borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
+                Icon("ribbon", 20),
+                Label(reward.name, { width = 112, flexShrink = 0, fontSize = 12, fontWeight = "bold" }),
+                Label(reward.description, { flexGrow = 1, minWidth = 0, fontSize = 11, fontColor = Theme.muted }),
+            } })
+    end
+    root:AddChild(rewardSection)
+    return root
+end
+
+local function DetailPanel(entry, record, category, count)
+    if not entry or not record then
+        return UI.Panel { width = "100%", minHeight = 112, padding = 16,
+            justifyContent = "center", alignItems = "center",
+            borderWidth = 1, borderColor = Theme.line, backgroundColor = Theme.surface,
+            children = { Label("选择一条已记录见闻，翻开它的详情。", {
+                fontSize = 12, fontColor = Theme.muted }) } }
+    end
+    local year, month, encounters = RecordInfo(record)
+    return UI.Panel { width = "100%", minHeight = 142, padding = 14,
+        flexDirection = "row", alignItems = "center", gap = 15,
+        backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.lineStrong,
+        children = {
+            UI.Panel { width = 86, height = 104, flexShrink = 0,
+                justifyContent = "center", alignItems = "center",
+                borderRightWidth = 1, borderRightColor = Theme.line,
+                children = { Icon(entry.icon, 66) } },
+            UI.Panel { flexGrow = 1, minWidth = 0, gap = 8, children = {
+                Label(entry.title, { width = "100%", fontSize = 16, fontWeight = "bold" }),
+                Label(entry.description, { width = "100%", fontSize = 12,
+                    lineHeight = 1.5, fontColor = Theme.muted }),
+                UI.Panel { width = "100%", paddingTop = 7, flexDirection = "row", gap = 14,
+                    borderTopWidth = 1, borderTopColor = Theme.line, children = {
+                        Label(string.format("首次记录：第%d年%02d月", year, month), { fontSize = 10 }),
+                        Label(string.format("再次遇见：%d次", math.max(0, encounters - 1)), { fontSize = 10 }),
+                        Label("来源：健身房兼职", { fontSize = 10 }),
+                    } },
+            } },
+        } }
+end
+
+function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
+    callbacks = callbacks or {}
+    local category = Data.Category(categoryId) or Data.JournalCategories[1]
+    local entries = CategoryEntries(category.id)
+    local unlocked = status.journalUnlocked or {}
+    local count = (status.categoryProgress or {})[category.id] or 0
+    local reward = NextReward(category.id, count)
+    local root = UI.Panel { width = "100%", minHeight = 520, padding = 12,
+        gap = 14, backgroundColor = Theme.header }
+    root:AddChild(Header(category.name, string.format("%d / %d", count, category.target), callbacks.onBack))
+    root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
+        paddingVertical = 10, fontSize = 13, lineHeight = 1.5,
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line }))
+    root:AddChild(UI.Panel { width = "100%", minHeight = 64, flexDirection = "row", gap = 14,
+        children = {
+            UI.Panel { flexGrow = 1, minWidth = 0, padding = 11, gap = 7,
+                backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line, children = {
+                    UI.Panel { width = "100%", flexDirection = "row", children = {
+                        Label("进度", { flexGrow = 1, fontSize = 12, fontWeight = "bold" }),
+                        Label(string.format("%d / %d", count, category.target), { fontSize = 12, fontWeight = "bold" }),
+                    } }, Progress(count, category.target),
+                } },
+            UI.Panel { width = 250, flexShrink = 0, padding = 10, gap = 3,
+                backgroundColor = Theme.surface, borderWidth = 1, borderColor = Theme.line, children = {
+                    Label("下一奖励", { fontSize = 10, fontColor = Theme.muted }),
+                    Label(RewardSummary(reward, count), { width = "100%", fontSize = 11, maxLines = 3 }),
+                } },
+        } })
+
+    local rows = UI.Panel { width = "100%", gap = 10 }
+    for startIndex = 1, #entries, 4 do
+        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10 }
+        for index = startIndex, math.min(startIndex + 3, #entries) do
+            local entry = entries[index]
+            local record = unlocked[entry.id]
+            local known = record ~= nil
+            local selected = selectedId == entry.id
+            row:AddChild(UI.Button { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 128,
+                paddingHorizontal = 7, paddingVertical = 9, gap = 6,
+                backgroundColor = selected and Theme.accentSoft or Theme.surface,
+                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surface,
+                borderWidth = selected and 2 or 1,
+                borderColor = selected and Theme.accentDark or Theme.line,
+                onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
+                children = {
+                    UI.Panel { width = "100%", height = 50, justifyContent = "center", alignItems = "center",
+                        children = { Icon(known and entry.icon or "gymDumbbell", 46, not known) } },
+                    Label(known and entry.title or "？？？", { width = "100%", minHeight = 32,
+                        textAlign = "center", fontSize = 10, fontWeight = known and "bold" or nil,
+                        maxLines = 2, fontColor = known and Theme.text or Theme.muted }),
+                    Label(known and "已记录 ✓" or "尚未发现", { width = "100%", textAlign = "center",
+                        fontSize = 9, fontColor = known and Theme.success or Theme.muted }),
+                } })
+        end
+        local itemCount = math.min(4, #entries - startIndex + 1)
+        for _ = itemCount + 1, 4 do
+            row:AddChild(UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 1 })
+        end
+        rows:AddChild(row)
+    end
+    root:AddChild(rows)
+
+    local selectedEntry = nil
+    for _, entry in ipairs(entries) do if entry.id == selectedId then selectedEntry = entry; break end end
+    root:AddChild(DetailPanel(selectedEntry, selectedEntry and unlocked[selectedEntry.id], category, count))
+    local remaining = reward and math.max(0, (reward.threshold or 0) - count) or 0
+    root:AddChild(UI.Panel { width = "100%", minHeight = 42, paddingHorizontal = 12,
+        flexDirection = "row", alignItems = "center", gap = 10,
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1, borderColor = Theme.line, children = {
+            Icon(category.icon, 22),
+            Label(string.format("%s  %d / %d", category.name, count, category.target), {
+                width = 150, flexShrink = 0, fontSize = 11, fontWeight = "bold" }),
+            Label(reward and string.format("再发现%d条，解锁：%s · %s", remaining,
+                reward.name, reward.description) or "本分类奖励已经全部生效。", {
+                flexGrow = 1, minWidth = 0, fontSize = 10, fontColor = Theme.muted }),
+        } })
+    return root
+end
+
+return JournalView

@@ -6552,6 +6552,14 @@ function StateConsistency.Run()
             and GymPartTimeService.Status(partTimeState).journalCount >= 1
             and ledger.healthLocationActionsUsed == 7,
             "settlement must atomically grant wages and journal entries without using location actions")
+        local journalStatus = GymPartTimeService.Status(partTimeState)
+        local newCategory = settled.discoveries and settled.discoveries[1]
+            and settled.discoveries[1].category
+        assert(newCategory and journalStatus.journalNewCategories[newCategory],
+            "new journal discoveries must mark their category as unread")
+        GymPartTimeService.MarkJournalCategorySeen(partTimeState, newCategory)
+        assert(not GymPartTimeService.Status(partTimeState).journalNewCategories[newCategory],
+            "opening a journal category must clear its unread marker")
         local paid = EconomySystem.Balance(partTimeState)
         GymPartTimeService.SettleShift(partTimeState, ledger)
         assert(EconomySystem.Balance(partTimeState) == paid,

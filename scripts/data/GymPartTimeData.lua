@@ -25,20 +25,20 @@ GymPartTimeData.AutoLogs = {
 }
 
 GymPartTimeData.JournalCategories = {
-    { id = "operations", name = "馆务见闻", target = 4, icon = "clip" },
-    { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell" },
-    { id = "regulars", name = "熟客记录", target = 6, icon = "relationship" },
-    { id = "special", name = "特殊情况", target = 3, icon = "warning" },
+    { id = "operations", name = "馆务见闻", target = 4, icon = "clip", description = "毛巾、钥匙和每天都缺的纸杯。" },
+    { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell", description = "总有人发明新的器械摆放方式。" },
+    { id = "regulars", name = "熟客记录", target = 6, icon = "relationship", description = "来得久了，有些人不用问名字。" },
+    { id = "special", name = "特殊情况", target = 3, icon = "warning", description = "有些班，不太普通。" },
 }
 GymPartTimeData.JournalEntries = {
-    { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", weight=10 },
-    { id="op_key", category="operations", title="前台备用钥匙", icon="gymKey", weight=9 },
-    { id="op_cups", category="operations", title="饮水机最后一个纸杯", icon="gymVending", weight=10 },
-    { id="op_shaker", category="operations", title="没人认领的摇摇杯", icon="gymVending", weight=8 },
-    { id="eq_20", category="equipment", title="永远不归位的20kg哑铃", icon="gymDumbbell", weight=10 },
-    { id="eq_wrong", category="equipment", title="5kg架上的20kg", icon="gymDumbbell", weight=10 },
-    { id="eq_plate", category="equipment", title="神秘消失的2.5kg片", icon="profileStrength", weight=7 },
-    { id="eq_bench", category="equipment", title="汗液覆盖率100%的长凳", icon="gymTraining", weight=8 },
+    { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", weight=10, description="它被拿走以后，前台开始认真思考什么叫库存。" },
+    { id="op_key", category="operations", title="前台备用钥匙", icon="gymKey", weight=9, description="名字叫备用，失踪频率却和常用的一样。" },
+    { id="op_cups", category="operations", title="饮水机最后一个纸杯", icon="gymVending", weight=10, description="所有人都希望最后一个杯子由下一个人拿走。" },
+    { id="op_shaker", category="operations", title="没人认领的摇摇杯", icon="gymVending", weight=8, description="它在失物招领处待得比很多会员都久。" },
+    { id="eq_20", category="equipment", title="永远不归位的20kg哑铃", icon="gymDumbbell", weight=10, description="它似乎认识所有位置，唯独不认识20kg的架子。" },
+    { id="eq_wrong", category="equipment", title="5kg架上的20kg", icon="gymDumbbell", weight=10, description="五公斤看起来很轻松，直到你伸手去拿。" },
+    { id="eq_plate", category="equipment", title="神秘消失的2.5kg片", icon="profileStrength", weight=7, description="每个人都见过它，但没有人知道它现在在哪。" },
+    { id="eq_bench", category="equipment", title="汗液覆盖率100%的长凳", icon="gymTraining", weight=8, description="你开始怀疑这张凳子刚从泳池里回来。" },
     { id="zhou_bottle", category="regulars", title="很眼熟的保温杯", icon="gymVending", npcId="zhou_xu", weight=8 },
     { id="zhou_again", category="regulars", title="今天也带着保温杯", icon="gymVending", npcId="zhou_xu", minTrust=20, weight=6 },
     { id="levi_last", category="regulars", title="最后一组", icon="gymTraining", npcId="levi", weight=8 },
@@ -49,6 +49,23 @@ GymPartTimeData.JournalEntries = {
     { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", weight=3 },
     { id="sp_last", category="special", title="健身房最后一个人", icon="warning", weight=3 },
 }
+
+for _, entry in ipairs(GymPartTimeData.JournalEntries) do
+    entry.description = entry.description or "这条记录没什么大事，所以才值得记下来。"
+end
+
+function GymPartTimeData.Category(id)
+    for _, category in ipairs(GymPartTimeData.JournalCategories) do
+        if category.id == id then return category end
+    end
+end
+
+function GymPartTimeData.NextReward(categoryId, current)
+    for _, reward in ipairs(GymPartTimeData.JournalRewards) do
+        if reward.category == categoryId and current < (reward.threshold or 0) then return reward end
+    end
+    return nil
+end
 GymPartTimeData.JournalRewards = {
     { id="quick_hands", category="operations", threshold=2, name="手脚麻利", description="健身房兼职基础工资 +1", baseRewardBonus=1 },
     { id="equipment_familiar", category="equipment", threshold=2, name="器械熟悉", description="兼职本班额外收入 +1", shiftRewardBonus=1 },
