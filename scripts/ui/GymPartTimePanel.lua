@@ -30,6 +30,7 @@ function GymPartTimePanel.Build(state, callbacks)
     local exitConfirm = false
     local message = nil
     local refs, cache = {}, {}
+    local journalBackAction = nil
     local Render
 
     local function Status()
@@ -76,8 +77,24 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderHome(status)
+        local function InfoCell(iconName, title, value, accent)
+            return UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
+                height = 112, justifyContent = "center", alignItems = "center", gap = 7,
+                children = {
+                    Icon(iconName, 34),
+                    Label(title, { width = "100%", textAlign = "center", fontSize = 13,
+                        fontColor = Theme.muted, whiteSpace = "nowrap", wordBreak = "normal" }),
+                    Label(value, { width = "100%", textAlign = "center", fontSize = 15,
+                        fontWeight = "bold", fontColor = accent and Theme.accentDark or Theme.text,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                } }
+        end
+        local function InfoDivider()
+            return UI.Divider { orientation = "vertical", variant = "dashed",
+                thickness = 1, color = Theme.line, spacing = 7 }
+        end
         content:AddChild(UI.Panel { width = "100%", minHeight = 410,
-            paddingHorizontal = 20, paddingVertical = 20, gap = 22,
+            paddingHorizontal = 20, paddingVertical = 20, gap = 18,
             backgroundColor = Theme.surface,
             children = {
                 UI.Panel { width = "100%", minHeight = 176,
@@ -92,15 +109,31 @@ function GymPartTimePanel.Build(state, callbacks)
                             width = "100%", fontSize = 15, lineHeight = 1.5, fontColor = Theme.muted }),
                         } },
                     } },
-                UI.Panel { width = "100%", minHeight = 56,
-                    flexDirection = "row", alignItems = "center", justifyContent = "space-between",
+                UI.Panel { width = "100%", height = 136, flexShrink = 0,
+                    paddingHorizontal = 10, paddingVertical = 11,
+                    flexDirection = "row", alignItems = "center",
+                    backgroundColor = Theme.surfaceRaised,
+                    borderWidth = 1, borderColor = Theme.line,
                     children = {
-                        Label(string.format("本月  %d / %d", status.used or 0, status.maximum or 2), {
-                            fontSize = 14, fontWeight = "bold" }),
-                        Label("预计  +15～30 活钱", { fontSize = 14,
-                            fontWeight = "bold", fontColor = Theme.accentDark }),
-                        Label(string.format("消耗  精力 -%d", status.energyCost or 5), {
-                            fontSize = 14, fontWeight = "bold" }),
+                        InfoCell("calendar", "本月", string.format("%d / %d",
+                            status.used or 0, status.maximum or 2), true),
+                        InfoDivider(),
+                        InfoCell("clock", "", "约34秒", true),
+                        InfoDivider(),
+                        InfoCell("gymMoney", "预计", "+15～30 活钱", true),
+                        InfoDivider(),
+                        InfoCell("energy", "精力", string.format("-%d", status.energyCost or 5), true),
+                    } },
+                UI.Divider { orientation = "horizontal", variant = "dashed",
+                    thickness = 1, color = Theme.line, spacing = 5 },
+                UI.Panel { width = "100%", minHeight = 58, flexShrink = 0,
+                    paddingHorizontal = 14, flexDirection = "row", alignItems = "center", gap = 12,
+                    backgroundColor = Theme.surfaceRaised,
+                    borderWidth = 1, borderColor = Theme.line, children = {
+                        Icon("clip", 27),
+                        Label("可记录：馆务见闻 / 器械怪事 / 熟客记录 / 特殊情况", {
+                            flexGrow = 1, minWidth = 0, fontSize = 13,
+                            whiteSpace = "nowrap", wordBreak = "normal" }),
                     } },
             } })
         footer:AddChild(UI.Button {
@@ -123,6 +156,8 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderShift(shift)
+        local emptySticker = GymPartTimeData.DecorativeStickerAt(
+            tonumber((shift.id or ""):match("(%d+)$")) or 1)
         local time = Label(Components.FormatTime(shift.remainingTime), {
             width = "100%", textAlign = "center", fontSize = 17,
             fontWeight = "bold", whiteSpace = "nowrap" })
@@ -134,7 +169,8 @@ function GymPartTimePanel.Build(state, callbacks)
         refs.time, refs.income, refs.progress, refs.percent = time, income, fill, percent
 
         local workCard = UI.Panel { position = "absolute", left = 20, right = 20,
-            top = 126, height = 226, paddingHorizontal = 14, paddingVertical = 12, gap = 8,
+            top = 126, height = 290, paddingHorizontal = 14, paddingTop = 12,
+            paddingBottom = 10, gap = 8,
             backgroundColor = Theme.surfaceRaised, borderWidth = 1,
             borderColor = Theme.lineStrong, children = {} }
         workCard:AddChild(UI.Panel { width = "100%", height = 34, flexShrink = 0,
@@ -145,17 +181,17 @@ function GymPartTimePanel.Build(state, callbacks)
                 Label("自动记录", { fontSize = 11, fontColor = Theme.muted,
                     whiteSpace = "nowrap", wordBreak = "normal" }),
             } })
-        local logFrame = UI.Panel { width = "100%", height = 158,
+        local logFrame = UI.Panel { width = "100%", height = 174,
             position = "relative", paddingHorizontal = 8, paddingVertical = 5,
             backgroundColor = Theme.surface }
         local logs = shift.logs or {}
         if #logs == 0 then
-            logFrame:AddChild(UI.Panel { width = "100%", height = 148,
-                justifyContent = "center", alignItems = "center", gap = 8, children = {
-                    Icon("gymFrontDesk", 54),
-                    Label("先在前台站一会儿。", { fontSize = 13, fontColor = Theme.muted }),
-                    Label("新的值班记录会出现在这里", { fontSize = 10,
-                        fontColor = Theme.muted, opacity = 0.72 }),
+            logFrame:AddChild(UI.Panel { width = "100%", height = 164,
+                position = "relative", overflow = "hidden", children = {
+                    UI.Panel { position = "absolute", right = 4, top = 0,
+                        width = 244, height = 160, pointerEvents = "none",
+                        backgroundImage = emptySticker and emptySticker.asset or nil,
+                        backgroundFit = "contain" },
                 } })
         end
         for _, item in ipairs(logs) do
@@ -170,11 +206,6 @@ function GymPartTimePanel.Build(state, callbacks)
                 } })
         end
         workCard:AddChild(logFrame)
-        -- NPC 作为短暂彩蛋覆盖在日志右下角，不参与日志排版。
-        if shift.activeSticker then
-            local sticker = Components.NpcSticker(shift.activeSticker)
-            if sticker then logFrame:AddChild(sticker) end
-        end
         shiftStage:AddChild(UI.Panel { position = "absolute", left = 20, right = 20, top = 18,
             height = 92, flexDirection = "row", alignItems = "stretch",
             backgroundColor = Theme.surfaceRaised, borderWidth = 1,
@@ -200,9 +231,7 @@ function GymPartTimePanel.Build(state, callbacks)
                         Label("剩余时间", { fontSize = 11, fontColor = Theme.muted }), time,
                     } },
             } })
-        shiftStage:AddChild(workCard)
-        shiftStage:AddChild(UI.Panel { position = "absolute", left = 0, right = 0,
-            top = 370, height = 52, zIndex = 60,
+        workCard:AddChild(UI.Panel { width = "100%", height = 50, flexShrink = 0,
             justifyContent = "center", alignItems = "center", pointerEvents = "box-none",
             children = {
                 UI.Button { width = 184, height = 42, text = "中途退出", fontSize = 13,
@@ -211,6 +240,7 @@ function GymPartTimePanel.Build(state, callbacks)
                     borderTopColor = Theme.surfaceMuted, borderRadius = 0,
                     onClick = function() exitConfirm = true; Render() end },
             } })
+        shiftStage:AddChild(workCard)
         RefreshDynamic(shift)
     end
 
@@ -353,6 +383,7 @@ function GymPartTimePanel.Build(state, callbacks)
             end
             Render(); scroll:ScrollToTop()
         end
+        journalBackAction = BackFromJournal
         local function FinishFromJournal()
             local currentShift = Status().currentShift
             if currentShift and currentShift.completed and not currentShift.settled then
@@ -406,6 +437,7 @@ function GymPartTimePanel.Build(state, callbacks)
     Render = function()
         if not opened then return end
         refs, cache = {}, {}
+        journalBackAction = nil
         header:ClearChildren(); content:ClearChildren(); footer:ClearChildren()
         shiftStage:ClearChildren(); bodyHost:ClearChildren()
         local status = Status()
@@ -436,6 +468,43 @@ function GymPartTimePanel.Build(state, callbacks)
         contentPadding = { 0, 0, 0, 0 }, contentGap = 0,
         footerPadding = { 6, 12, 9, 12 }, children = { header, bodyHost } }
     modal:SetFooter(footer)
+
+    -- 日志页复用弹窗顶栏：右侧直接显示收集进度和返回箭头。
+    local baseRenderHeader = modal.RenderHeader
+    function modal:RenderHeader(nvg, x, y, width, title, showCloseButton, alpha)
+        local nextY = baseRenderHeader(self, nvg, x, y, width, title, false, alpha)
+        self.journalBackLayout_ = nil
+        if page ~= "journal" then return nextY end
+        local status = Status()
+        local color = Theme.textOnDark
+        nvgFontSize(nvg, 14)
+        nvgTextAlign(nvg, NVG_ALIGN_RIGHT + NVG_ALIGN_MIDDLE)
+        nvgFillColor(nvg, nvgRGBA(color[1], color[2], color[3], math.floor(255 * alpha)))
+        nvgText(nvg, x + width - 54, y + 28,
+            string.format("收集进度  %d / %d", status.journalCount or 0, status.journalTotal or 0), nil)
+        local arrowX, arrowY = x + width - 31, y + 28
+        nvgBeginPath(nvg)
+        nvgMoveTo(nvg, arrowX + 5, arrowY - 7)
+        nvgLineTo(nvg, arrowX - 2, arrowY)
+        nvgLineTo(nvg, arrowX + 5, arrowY + 7)
+        nvgStrokeColor(nvg, nvgRGBA(color[1], color[2], color[3], math.floor(255 * alpha)))
+        nvgStrokeWidth(nvg, 2)
+        nvgLineCap(nvg, NVG_SQUARE)
+        nvgStroke(nvg)
+        self.journalBackLayout_ = { x = x + width - 48, y = y + 8, w = 40, h = 40 }
+        return nextY
+    end
+
+    local basePointerDown = modal.OnPointerDown
+    function modal:OnPointerDown(event)
+        local area = self.journalBackLayout_
+        if area and event.x >= area.x and event.x <= area.x + area.w
+            and event.y >= area.y and event.y <= area.y + area.h then
+            if journalBackAction then journalBackAction() end
+            return true
+        end
+        return basePointerDown(self, event)
+    end
 
     function modal:OpenPartTime()
         opened = true; message = nil; exitConfirm = false

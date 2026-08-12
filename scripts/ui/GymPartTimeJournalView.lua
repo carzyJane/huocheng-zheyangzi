@@ -71,36 +71,37 @@ end
 function JournalView.BuildOverview(status, callbacks)
     callbacks = callbacks or {}
     local root = UI.Panel { width = "100%", minHeight = 520,
-        paddingHorizontal = 8, paddingBottom = 12, flexShrink = 0,
-        gap = 12, backgroundColor = Theme.header }
-    root:AddChild(UI.Panel { width = "100%", flexShrink = 0, paddingHorizontal = 16,
-        paddingVertical = 12, gap = 12, backgroundColor = Theme.surface,
-        borderWidth = 1, borderColor = Theme.line, children = {
-            Label("在这里待久了，什么都见得到。", {
-                width = "100%", fontSize = 13, lineHeight = 1.5, fontColor = Theme.text }),
-            UI.Panel { width = "100%", height = 34, flexShrink = 0,
-                flexDirection = "row", alignItems = "center", gap = 12, children = {
-                    Label("总进度", { width = 72, flexShrink = 0, fontSize = 14,
-                        fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
-                    FlexibleProgress(status.journalCount, status.journalTotal),
-                    Label(string.format("%d / %d", status.journalCount or 0, status.journalTotal or 0), {
-                        width = 64, flexShrink = 0, textAlign = "right", fontSize = 14,
-                        fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
-                } },
+        paddingHorizontal = 12, paddingTop = 10, paddingBottom = 16, flexShrink = 0,
+        gap = 14, backgroundColor = Theme.surface }
+    root:AddChild(Label("在这里待久了，什么都见得到。", {
+        width = "100%", paddingHorizontal = 4, fontSize = 13,
+        lineHeight = 1.5, fontColor = Theme.text }))
+    root:AddChild(UI.Panel { width = "100%", height = 60, flexShrink = 0,
+        paddingHorizontal = 14, flexDirection = "row", alignItems = "center", gap = 12,
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 6, children = {
+            Label("总进度", { width = 72, flexShrink = 0, fontSize = 14,
+                fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
+            FlexibleProgress(status.journalCount, status.journalTotal),
+            Label(string.format("%d / %d", status.journalCount or 0, status.journalTotal or 0), {
+                width = 64, flexShrink = 0, textAlign = "right", fontSize = 14,
+                fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
         } })
 
     local list = UI.Panel { width = "100%", flexShrink = 0,
-        borderWidth = 1, borderColor = Theme.lineStrong }
-    for _, category in ipairs(Data.JournalCategories or {}) do
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 6, overflow = "hidden" }
+    for categoryIndex, category in ipairs(Data.JournalCategories or {}) do
         local count = (status.categoryProgress or {})[category.id] or 0
         local reward = NextReward(category.id, count)
         local hasNew = (status.journalNewCategories or {})[category.id] == true
         list:AddChild(UI.Button { width = "100%", height = 108, flexShrink = 0,
             paddingHorizontal = 14, paddingVertical = 12,
-            backgroundColor = Theme.surface, hoverBackgroundColor = Theme.backgroundSecondary,
+            backgroundColor = Theme.surfaceRaised, hoverBackgroundColor = Theme.backgroundSecondary,
             pressedBackgroundColor = Theme.surfaceRaised, borderWidth = 0,
             borderRadius = 0,
-            borderBottomWidth = 1, borderBottomColor = Theme.line,
+            borderBottomWidth = categoryIndex < #(Data.JournalCategories or {}) and 1 or 0,
+            borderBottomColor = Theme.line,
             onClick = function() callbacks.onOpenCategory(category.id) end,
             children = { UI.Panel { width = "100%", height = "100%",
                 flexDirection = "row", alignItems = "center", gap = 12,
@@ -137,26 +138,32 @@ function JournalView.BuildOverview(status, callbacks)
     for _, reward in ipairs(Data.JournalRewards or {}) do
         if (status.journalRewards or {})[reward.id] then table.insert(rewards, reward) end
     end
-    local rewardSection = UI.Panel { width = "100%", flexShrink = 0,
-        borderWidth = 1, borderColor = Theme.lineStrong }
-    rewardSection:AddChild(UI.Panel { width = "100%", height = 48, flexShrink = 0,
+    local rewardBodyHeight = #rewards == 0 and 44 or (#rewards * 38)
+    local rewardSection = UI.Panel { width = "100%",
+        height = 42 + rewardBodyHeight, flexShrink = 0,
+        backgroundColor = Theme.surfaceRaised, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 6, overflow = "hidden" }
+    rewardSection:AddChild(UI.Panel { width = "100%", height = 42, flexShrink = 0,
         paddingHorizontal = 14,
         flexDirection = "row", alignItems = "center", gap = 9,
-        backgroundColor = Theme.surfaceRaised, borderBottomWidth = 1, borderBottomColor = Theme.line,
-        children = { Icon("ribbon", 23), Label("已生效奖励  " .. tostring(#rewards), {
+        backgroundColor = Theme.backgroundSecondary, borderBottomWidth = 1, borderBottomColor = Theme.line,
+        children = { Icon("ribbon", 21), Label("已生效奖励  " .. tostring(#rewards), {
             fontSize = 14, fontWeight = "bold" }) } })
     if #rewards == 0 then
         rewardSection:AddChild(Label("继续记录见闻，第一项日志奖励还在前面。", {
-            width = "100%", padding = 16, fontSize = 12, fontColor = Theme.muted }))
+            width = "100%", height = 44, flexShrink = 0, paddingHorizontal = 14,
+            paddingVertical = 12, fontSize = 12, fontColor = Theme.muted }))
     end
     for _, reward in ipairs(rewards) do
-        rewardSection:AddChild(UI.Panel { width = "100%", minHeight = 52, flexShrink = 0,
-            paddingHorizontal = 14, paddingVertical = 10, flexDirection = "row", alignItems = "center", gap = 10,
+        rewardSection:AddChild(UI.Panel { width = "100%", height = 38, flexShrink = 0,
+            paddingHorizontal = 14, flexDirection = "row", alignItems = "center", gap = 10,
             borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
-                Icon("ribbon", 20),
-                Label(reward.name, { width = 128, flexShrink = 0, fontSize = 12, fontWeight = "bold" }),
-                Label(reward.description, { flexGrow = 1, minWidth = 0, fontSize = 12,
-                    lineHeight = 1.4, fontColor = Theme.muted }),
+                Icon("ribbon", 18),
+                Label(reward.name, { width = 126, flexShrink = 0, fontSize = 11,
+                    fontWeight = "bold", whiteSpace = "nowrap", wordBreak = "normal" }),
+                Label(reward.description, { flexGrow = 1, minWidth = 0, fontSize = 11,
+                    maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal",
+                    fontColor = Theme.muted }),
             } })
     end
     root:AddChild(rewardSection)
@@ -202,8 +209,8 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     local count = (status.categoryProgress or {})[category.id] or 0
     local reward = NextReward(category.id, count)
     local root = UI.Panel { width = "100%", minHeight = 520,
-        paddingHorizontal = 8, paddingBottom = 12, flexShrink = 0,
-        gap = 12, backgroundColor = Theme.header }
+        paddingHorizontal = 12, paddingTop = 10, paddingBottom = 16, flexShrink = 0,
+        gap = 12, backgroundColor = Theme.surface }
     root:AddChild(Header(category.name, string.format("%d / %d", count, category.target), callbacks.onBack))
     root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
         flexShrink = 0,
