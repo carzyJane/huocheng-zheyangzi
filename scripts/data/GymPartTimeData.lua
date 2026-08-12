@@ -273,6 +273,12 @@ GymPartTimeData.NpcStickers = {
     { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。" },
     { npcId = "levi", text = "你这么缺钱吗？" },
     { npcId = "tang_bo", text = "你怎么也变成 NPC 了。" },
+    { npcId = "bi_yi", text = "上岗，也要标准。", asset = "image/gym-part-time-biyi-sticker_20260812104900.png" },
+    { npcId = "hao_tiantian", text = "诶？你在这里上班呀！", asset = "image/gym-part-time-hao-tiantian-sticker_20260812105041.png" },
+    { npcId = "kun_kun", text = "打工可以，训练别停。", asset = "image/gym-part-time-kunkun-sticker_20260812105120.png" },
+    { npcId = "lu_si", text = "来打工？别拖效率。", asset = "image/gym-part-time-lusi-sticker_20260812105204.png" },
+    { npcId = "lin_wen", text = "挺好，踏实干。", asset = "image/gym-part-time-linwen-sticker_20260812105246.png" },
+    { npcId = "jing_tai", text = "工牌戴好，别出事！", asset = "image/gym-part-time-jingtai-sticker_20260812105331.png" },
 }
 
 GymPartTimeData.IncidentChains = {
@@ -302,6 +308,54 @@ GymPartTimeData.SpecialChains = {
 }
 
 GymPartTimeData.NpcStoryEvents = {
+    { id="biyi_towel_protocol", npcId="bi_yi", weight=7, signatureItem="毛巾", stages={
+        { at=7, text="毕仪拿走一条毛巾。" }, { at=14, text="她发现登记表少了一格。" },
+        { at=22, text="毕仪补上那一格。毛巾终于合法了。" },
+      } },
+    { id="biyi_dumbbell_validation", npcId="bi_yi", minTrust=20, weight=5, signatureItem="哑铃", stages={
+        { at=8, text="毕仪看着放错位置的哑铃。" }, { at=16, text="她说：‘重量正确，地址错误。’" },
+        { at=24, text="哑铃通过了第二次部署。" },
+      } },
+    { id="hao_first_shift_photo", npcId="hao_tiantian", weight=7, signatureItem="手机", stages={
+        { at=6, text="浩天天发现你戴着工牌。" }, { at=13, text="他绕到前台外面拍了一张。" },
+        { at=21, text="浩天天：‘打工仙女，完全职业照。’" },
+      } },
+    { id="hao_cup_tower", npcId="hao_tiantian", minTrust=20, weight=5, signatureItem="纸杯", stages={
+        { at=7, text="浩天天帮你补纸杯。" }, { at=15, text="纸杯被摆成了一座婚礼蛋糕。" },
+        { at=23, text="你拆掉了这场没有新人的婚礼。" },
+      } },
+    { id="kun_shift_is_cardio", npcId="kun_kun", weight=7, signatureItem="杠铃片", stages={
+        { at=5, text="昆坤看见你搬杠铃片。" }, { at=13, text="昆坤：‘算低强度有氧。’" },
+        { at=21, text="他没有帮忙，但替这项劳动完成了分类。" },
+      } },
+    { id="kun_camera_tripod", npcId="kun_kun", minTrust=20, weight=5, signatureItem="手机支架", stages={
+        { at=8, text="昆坤的手机支架挡住了通道。" }, { at=15, text="你把它挪开二十厘米。" },
+        { at=23, text="画面安全了，构图受了轻伤。" },
+      } },
+    { id="lusi_efficiency_review", npcId="lu_si", weight=7, signatureItem="纸杯", stages={
+        { at=6, text="露斯看了看空纸杯架。" }, { at=12, text="她又看了看你。" },
+        { at=20, text="露斯：‘用户已经在缺水，需求还在排期。’" },
+      } },
+    { id="lusi_label_revision", npcId="lu_si", minTrust=20, weight=5, signatureItem="标签", stages={
+        { at=7, text="露斯把歪掉的储物柜标签撕下来。" }, { at=15, text="她重新贴了一张。" },
+        { at=23, text="柜子没变，界面终于能用了。" },
+      } },
+    { id="linwen_quiet_help", npcId="lin_wen", weight=7, signatureItem="杠铃片", stages={
+        { at=7, text="林稳路过一地杠铃片。" }, { at=14, text="她顺手挂回去两片。" },
+        { at=22, text="林稳：‘看见了，就做一点。’" },
+      } },
+    { id="linwen_towel_fold", npcId="lin_wen", minTrust=20, weight=5, signatureItem="毛巾", stages={
+        { at=6, text="林稳把用过的毛巾叠得很整齐。" }, { at=15, text="你提醒那仍然是用过的。" },
+        { at=23, text="林稳：‘整齐不代表干净。人也一样。’" },
+      } },
+    { id="jingtai_badge_check", npcId="jing_tai", weight=7, signatureItem="工牌", stages={
+        { at=5, text="静态盯着你的工牌看了三秒。" }, { at=12, text="静态：‘名字对。人也还在。’" },
+        { at=20, text="本次身份校验通过。" },
+      } },
+    { id="jingtai_first_aid_audit", npcId="jing_tai", minTrust=20, weight=5, signatureItem="急救箱", stages={
+        { at=6, text="静态打开前台急救箱。" }, { at=14, text="里面有三卷绷带和一包薄荷糖。" },
+        { at=22, text="薄荷糖被取消了医疗器械资格。" },
+      } },
     { id="zhou_cup_first", npcId="zhou_xu", weight=10, journalId="zhou_bottle",
       signatureItem="保温杯", stages={
         { at=8, text="长凳旁边多了一个熟悉的保温杯。" }, { at=14, text="周序还没出现。" },

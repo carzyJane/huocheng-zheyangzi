@@ -9,7 +9,7 @@ local JournalView = require("ui.GymPartTimeJournalView")
 local GymPartTimePanel = {}
 local Label = Components.Label
 
-local NPC_LOG_NAMES = { "周序", "莱维", "昆坤", "唐薄", "阿若" }
+local NPC_LOG_NAMES = { "周序", "莱维", "昆坤", "唐薄", "毕仪", "浩天天", "露斯", "林稳", "静态" }
 
 local function FormatLogText(text)
     local formatted = tostring(text or "")

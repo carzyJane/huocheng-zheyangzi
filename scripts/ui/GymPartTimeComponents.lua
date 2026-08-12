@@ -255,9 +255,9 @@ function Components.NpcSticker(sticker)
     if not sticker then return nil end
     local npc = NpcData.Get(sticker.npcId)
     if not npc then return nil end
-    local imagePath = sticker.npcId == "zhou_xu"
+    local imagePath = sticker.asset or (sticker.npcId == "zhou_xu"
         and (npc.profilePortrait or npc.portrait)
-        or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait)
+        or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait))
     return UI.Panel {
         position = "absolute", right = 8, bottom = 8,
         width = 178, minHeight = 102, zIndex = 80,
@@ -278,9 +278,9 @@ function Components.NpcPortrait(sticker, width, height)
     if not sticker then return nil end
     local npc = NpcData.Get(sticker.npcId)
     if not npc then return nil end
-    local imagePath = sticker.npcId == "zhou_xu"
+    local imagePath = sticker.asset or (sticker.npcId == "zhou_xu"
         and (npc.profilePortrait or npc.portrait)
-        or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait)
+        or (npc.fullBodyPortrait or npc.profilePortrait or npc.portrait))
     if not imagePath then return nil end
     return UI.Panel {
         width = width or 112, height = height or 106, flexShrink = 0,
