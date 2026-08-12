@@ -117,7 +117,9 @@ function JournalView.BuildOverview(status, callbacks)
                                     fontSize = 16, fontWeight = "bold", whiteSpace = "nowrap",
                                     wordBreak = "normal" }),
                                 Label(string.format("%d / %d", count, category.target), {
-                                    fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark }),
+                                    width = 58, flexShrink = 0, textAlign = "right",
+                                    fontSize = 12, fontWeight = "bold", fontColor = Theme.accentDark,
+                                    whiteSpace = "nowrap", wordBreak = "normal" }),
                             } },
                         Progress(count, category.target),
                         Label(hasNew and "● 有新的" .. category.name or category.description, {

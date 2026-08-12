@@ -102,7 +102,7 @@ local function CurrentCharacterPortrait(state)
         table.insert(portraitChildren, UI.Panel {
             position = "absolute",
             left = -271,
-            top = -115,
+            top = -82,
             width = 618,
             height = 266,
             backgroundImage = "image/ui/scene/" .. asset,

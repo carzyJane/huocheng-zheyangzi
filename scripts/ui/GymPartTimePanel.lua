@@ -9,6 +9,17 @@ local JournalView = require("ui.GymPartTimeJournalView")
 local GymPartTimePanel = {}
 local Label = Components.Label
 
+local NPC_LOG_NAMES = { "周序", "莱维", "昆坤", "唐薄", "阿若" }
+
+local function FormatLogText(text)
+    local formatted = tostring(text or "")
+    for _, name in ipairs(NPC_LOG_NAMES) do
+        formatted = formatted:gsub(name, string.format(
+            '<link url="npc-name">%s</link>', name))
+    end
+    return formatted
+end
+
 local function Icon(path, size)
     return PixelIcon.Build(PixelIcon.Paths[path] or PixelIcon.Paths.clip, size or 20)
 end
@@ -25,7 +36,8 @@ end
 function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
     local header = UI.Panel { width = "100%" }
-    local content = UI.Panel { width = "100%", gap = 10 }
+    local content = UI.Panel { width = "100%", flexShrink = 0, gap = 10,
+        paddingBottom = 20 }
     local shiftStage = UI.Panel { width = "100%", height = 520, flexShrink = 0,
         position = "relative", backgroundColor = Theme.surface }
     local footer = UI.Panel { width = "100%", gap = 6 }
@@ -201,18 +213,20 @@ function GymPartTimePanel.Build(state, callbacks)
             backgroundColor = Theme.surface }
         local logs = shift.logs or {}
         logFrame:AddChild(UI.Panel { position = "absolute", right = 8, bottom = 8,
-            width = 150, height = 100, pointerEvents = "none",
+            width = 165, height = 110, pointerEvents = "none",
             backgroundImage = emptySticker and emptySticker.asset or nil,
             backgroundFit = "contain" })
         for _, item in ipairs(logs) do
-            logFrame:AddChild(UI.Panel { width = "100%", height = 34, paddingVertical = 5,
+            logFrame:AddChild(UI.Panel { width = "100%", minHeight = 34, paddingVertical = 7,
                 flexDirection = "row", alignItems = "center", gap = 8,
                 borderBottomWidth = 1, borderBottomColor = Theme.surfaceMuted,
                 children = {
                     Label(item.time or "", { width = 42, flexShrink = 0, fontSize = 11,
                         fontColor = Theme.muted, whiteSpace = "nowrap" }),
-                    Label(item.text or "", { flexGrow = 1, minWidth = 0, fontSize = 13,
-                        maxLines = 1, whiteSpace = "nowrap", wordBreak = "normal" }),
+                    UI.RichText { content = FormatLogText(item.text), flexGrow = 1,
+                        minWidth = 0, fontSize = 13, lineHeight = 1.45,
+                        fontColor = Theme.text, linkColor = Theme.accentDark,
+                        pointerEvents = "none" },
                 } })
         end
         workCard:AddChild(logFrame)
