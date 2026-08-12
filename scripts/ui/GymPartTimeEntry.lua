@@ -17,7 +17,8 @@ function GymPartTimeEntry.Build(status, onOpen)
     local available = status.canStart == true
     local used = math.max(0, math.floor(tonumber(status.used) or 0))
     local maximum = math.max(1, math.floor(tonumber(status.maximum) or 1))
-    local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 12))
+    local approximateSeconds = math.max(1,
+        math.floor(tonumber(status.approximateSeconds) or 30))
     return UI.Panel {
         id = "tutorial-gym-part-time-card",
         width = "100%",
@@ -84,7 +85,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 gap = 8,
                 children = {
                     PixelIcon.Build(PixelIcon.Paths.gymMoney, 18),
-                    Label(string.format("预计 +20 · 精力 -%d", energyCost), {
+                    Label(string.format("预计 +20～30 · 约 %d 秒", approximateSeconds), {
                         flexGrow = 1, minWidth = 0,
                         fontSize = 10, fontColor = Theme.accent,
                     }),

@@ -6578,7 +6578,7 @@ function StateConsistency.Run()
         local balanceBefore = EconomySystem.Balance(partTimeState)
         local energyBefore = partTimeState.liveState.energy
         local shift = assert(GymPartTimeService.StartShift(partTimeState))
-        assert(shift.version == 4 and not shift.events and not shift.completed,
+        assert(shift.version == GymPartTimeData.Version and not shift.events and not shift.completed,
             "automatic gym shifts must not expose legacy manual work orders")
         GymPartTimeService.Tick(partTimeState, 0)
         for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
@@ -6596,11 +6596,11 @@ function StateConsistency.Run()
         for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
         local settled = assert(GymPartTimeService.SettleShift(partTimeState, ledger))
         assert(EconomySystem.Balance(partTimeState) == balanceBefore + settled.totalReward
-            and partTimeState.liveState.energy == energyBefore - 5
+            and partTimeState.liveState.energy == energyBefore
             and GymPartTimeService.Status(partTimeState).used == 1
             and GymPartTimeService.Status(partTimeState).journalCount >= 1
             and ledger.healthLocationActionsUsed == 7,
-            "settlement must atomically grant wages and journal entries without using location actions")
+            "settlement must grant wages and journal entries without energy or location-action cost")
         local journalStatus = GymPartTimeService.Status(partTimeState)
         local newCategory = settled.discoveries and settled.discoveries[1]
             and settled.discoveries[1].category
@@ -6624,17 +6624,20 @@ function StateConsistency.Run()
         local balanceBefore = EconomySystem.Balance(adShiftState)
         local shift = assert(GymPartTimeService.CompleteShiftFromRewardAd(adShiftState))
         assert(shift.completed and not shift.settled
+            and #(shift.logs or {}) >= 4 and #(shift.logs or {}) <= 5
+            and shift.npcEncounter and shift.npcSticker
+            and shift.npcEncounter.npcId == shift.npcSticker.npcId
             and #(shift.discoveries or {}) >= 1 and #(shift.discoveries or {}) <= 2,
-            "a completed rewarded video must prepare a finished result with one or two discoveries")
+            "a rewarded-video result needs four or five logs, a matching NPC, and one or two discoveries")
         assert(GymPartTimeService.Status(adShiftState).used == 0
             and adShiftState.liveState.energy == energyBefore
             and EconomySystem.Balance(adShiftState) == balanceBefore,
             "rewarded-video completion must not charge or pay before settlement")
         GymPartTimeService.SettleShift(adShiftState, adShiftState.currentLedger)
         assert(GymPartTimeService.Status(adShiftState).used == 1
-            and adShiftState.liveState.energy < energyBefore
+            and adShiftState.liveState.energy == energyBefore
             and EconomySystem.Balance(adShiftState) > balanceBefore,
-            "rewarded-video shift settlement must atomically charge and pay once")
+            "rewarded-video shift settlement must pay once without consuming energy")
     end)()
 
     (function()

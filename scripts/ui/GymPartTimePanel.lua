@@ -58,7 +58,8 @@ function GymPartTimePanel.Build(state, callbacks)
 
     local function Status()
         return callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus()
-            or { used = 0, maximum = 1, remaining = 1, energyCost = 12, journalUnlocked = {} }
+            or { used = 0, maximum = 1, remaining = 1, energyCost = 0,
+                approximateSeconds = 30, journalUnlocked = {} }
     end
 
     local function StopTicking()
@@ -73,6 +74,22 @@ function GymPartTimePanel.Build(state, callbacks)
         StopTicking()
         modal:Close()
         if callbacks.onRefresh then callbacks.onRefresh() end
+    end
+
+    local function HideForRewardAd()
+        -- Rewarded video is rendered above the game. Hide immediately instead
+        -- of leaving the modal in its close animation behind the ad layer.
+        modal:Close()
+        modal.animProgress_ = 0
+        modal.targetAnimProgress_ = 0
+        UI.MarkLayoutDirty()
+    end
+
+    local function RestoreAfterRewardAd()
+        if not opened then return end
+        Render()
+        modal:Open()
+        UI.MarkLayoutDirty()
     end
 
     local function RefreshDynamic(shift)
@@ -143,7 +160,8 @@ function GymPartTimePanel.Build(state, callbacks)
                         InfoDivider(),
                         InfoCell("gymMoney", "工资", "+20～30", true),
                         InfoDivider(),
-                        InfoCell("energy", "精力", string.format("-%d", status.energyCost or 12), true),
+                        InfoCell("clock", "花费", string.format("约%d秒",
+                            status.approximateSeconds or 30), true),
                     } },
                 UI.Divider { orientation = "horizontal", variant = "dashed",
                     thickness = 1, color = Theme.line, spacing = 5 },
@@ -166,11 +184,12 @@ function GymPartTimePanel.Build(state, callbacks)
             onClick = function()
                 if adPending or not callbacks.onWatchGymPartTimeAd then return end
                 adPending = true; message = nil; Render()
+                HideForRewardAd()
                 callbacks.onWatchGymPartTimeAd(function(shift, failure)
                     adPending = false
                     message = failure
                     if shift then page = "settlement" end
-                    Render()
+                    RestoreAfterRewardAd()
                 end)
             end,
         })
@@ -310,11 +329,12 @@ function GymPartTimePanel.Build(state, callbacks)
                 end
             end
         end
-        settlement:AddChild(UI.Panel { width = "100%", height = 72, flexShrink = 0,
+        local npcPortrait = shift.npcSticker and Components.NpcPortrait(shift.npcSticker, 86, 94)
+        settlement:AddChild(UI.Panel { width = "100%", height = 104, flexShrink = 0,
             paddingHorizontal = 14, flexDirection = "row", alignItems = "center", gap = 13,
             backgroundColor = Theme.header, borderBottomWidth = 2,
             borderBottomColor = Theme.accent, children = {
-                UI.Panel { width = 58, height = 58, flexShrink = 0,
+                UI.Panel { width = 52, height = 52, flexShrink = 0,
                     backgroundImage = "image/gym-part-time-trophy_20260812071238.png",
                     backgroundFit = "contain" },
                 UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
@@ -330,7 +350,29 @@ function GymPartTimePanel.Build(state, callbacks)
                                 whiteSpace = "nowrap", wordBreak = "normal" }),
                         } },
                 } },
+                npcPortrait,
             } })
+        local shiftLogs = UI.Panel { width = "100%", gap = 0, flexShrink = 0,
+            backgroundColor = Theme.surfaceRaised, borderWidth = 1,
+            borderColor = Theme.line, children = {
+                Label("本班记录", { width = "100%", paddingHorizontal = 12,
+                    paddingVertical = 9, fontSize = 17, fontWeight = "bold",
+                    backgroundColor = Theme.backgroundSecondary }),
+            } }
+        for _, item in ipairs(shift.logs or {}) do
+            shiftLogs:AddChild(UI.Panel { width = "100%", minHeight = 38,
+                paddingHorizontal = 12, paddingVertical = 8,
+                flexDirection = "row", alignItems = "center", gap = 8,
+                borderTopWidth = 1, borderTopColor = Theme.line, children = {
+                    Label("·", { width = 10, flexShrink = 0, fontSize = 14,
+                        fontColor = item.kind == "npc" and Theme.accentDark or Theme.muted }),
+                    UI.RichText { content = FormatLogText(item.text), flexGrow = 1,
+                        minWidth = 0, fontSize = 13, lineHeight = 1.45,
+                        fontColor = Theme.text, linkColor = Theme.accentDark,
+                        pointerEvents = "none" },
+                } })
+        end
+        settlement:AddChild(shiftLogs)
         local discoveries = UI.Panel { width = "100%", gap = 8, flexShrink = 0 }
         discoveries:AddChild(Label("今日见闻", { fontSize = 19, fontWeight = "bold" }))
         for _, item in ipairs(shift.discoveries or {}) do
@@ -367,7 +409,9 @@ function GymPartTimePanel.Build(state, callbacks)
                         value = count, max = math.max(1, category.target), showLabel = false,
                         fillColor = Theme.accent, borderWidth = 0, borderRadius = 0 },
                     Label(string.format("%d / %d", count, category.target), {
-                        width = 52, textAlign = "right", fontSize = 13, fontWeight = "bold" }),
+                        width = 64, minWidth = 64, flexShrink = 0,
+                        textAlign = "right", fontSize = 13, fontWeight = "bold",
+                        whiteSpace = "nowrap", wordBreak = "normal", maxLines = 1 }),
                 } })
         end
         settlement:AddChild(journal)
