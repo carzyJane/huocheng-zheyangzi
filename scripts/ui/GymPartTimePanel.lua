@@ -8,30 +8,31 @@ local JournalView = require("ui.GymPartTimeJournalView")
 
 local GymPartTimePanel = {}
 local Label = Components.Label
-local MODAL_TOTAL_HEIGHT = 434
-local MODAL_HEADER_HEIGHT = 56
-local MODAL_BODY_BUDGET = MODAL_TOTAL_HEIGHT - MODAL_HEADER_HEIGHT
-local SHIFT_RECORD_HEIGHT = 296
 
 local function Icon(path, size)
     return PixelIcon.Build(PixelIcon.Paths[path] or PixelIcon.Paths.clip, size or 20)
 end
 
+local function CurrentBodyHeight()
+    local viewportHeight = UI.GetHeight() or 844
+    return math.max(420, math.floor(viewportHeight * 0.9) - 72)
+end
+
 local function UnifiedBodyHeight()
-    return MODAL_BODY_BUDGET
+    return math.floor(CurrentBodyHeight() * 0.85 + 0.5)
 end
 
 function GymPartTimePanel.Build(state, callbacks)
     callbacks = callbacks or {}
     local header = UI.Panel { width = "100%" }
     local content = UI.Panel { width = "100%", gap = 10 }
-    local shiftStage = UI.Panel { width = "100%", height = MODAL_BODY_BUDGET, flexShrink = 0,
+    local shiftStage = UI.Panel { width = "100%", height = 520, flexShrink = 0,
         position = "relative", backgroundColor = Theme.surface }
     local footer = UI.Panel { width = "100%", gap = 6 }
-    local scroll = UI.ScrollView { width = "100%", height = MODAL_BODY_BUDGET, scrollY = true,
+    local scroll = UI.ScrollView { width = "100%", height = 520, scrollY = true,
         showScrollbar = false, scrollbarInteractive = true, bounces = false,
         children = { content } }
-    local bodyHost = UI.Panel { width = "100%", height = MODAL_BODY_BUDGET, flexShrink = 0 }
+    local bodyHost = UI.Panel { width = "100%", height = 520, flexShrink = 0 }
     local modal, opened = nil, false
     local page = "home"
     local selectedCategory = nil
@@ -165,8 +166,9 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderShift(shift)
-        local stageHeight = 126 + SHIFT_RECORD_HEIGHT + 14
-        local workCardHeight = SHIFT_RECORD_HEIGHT
+        local stageHeight = UnifiedBodyHeight()
+        local currentRecordHeight = math.max(380, CurrentBodyHeight() - 140)
+        local workCardHeight = math.floor(currentRecordHeight * 0.8 + 0.5)
         local logFrameHeight = workCardHeight - 116
         local emptySticker = GymPartTimeData.DecorativeStickerAt(
             tonumber((shift.id or ""):match("(%d+)$")) or 1)
@@ -261,7 +263,7 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderExit()
-        local exitBodyHeight = math.max(240, UnifiedBodyHeight() - 103)
+        local exitBodyHeight = math.max(320, UnifiedBodyHeight() - 103)
         content:AddChild(UI.Panel { width = "100%", height = exitBodyHeight,
             flexShrink = 0, padding = 20, justifyContent = "flex-end",
             backgroundColor = Theme.surface,
@@ -451,16 +453,17 @@ function GymPartTimePanel.Build(state, callbacks)
         elseif shift then page = "shift"; RenderShift(shift)
         else page = "home"; RenderHome(status) end
         if page == "shift" and shift and not shift.completed and not exitConfirm then
-            content:AddChild(shiftStage)
+            bodyHost:AddChild(shiftStage)
+        else
+            bodyHost:AddChild(scroll)
         end
-        bodyHost:AddChild(scroll)
         local unifiedHeight = UnifiedBodyHeight()
         local footerHeight = 0
         if page == "home" then footerHeight = 161
         elseif exitConfirm then footerHeight = 103 end
-        local pageBodyHeight = math.max(240, unifiedHeight - footerHeight)
+        local pageBodyHeight = math.max(320, unifiedHeight - footerHeight)
         scroll:SetStyle({ height = pageBodyHeight })
-        scroll.props.showScrollbar = page == "journal" or page == "settlement" or page == "shift"
+        scroll.props.showScrollbar = page == "journal" or page == "settlement"
         bodyHost:SetStyle({ height = pageBodyHeight })
         modal:SetSize("fullscreen")
         if page == "home" or exitConfirm then

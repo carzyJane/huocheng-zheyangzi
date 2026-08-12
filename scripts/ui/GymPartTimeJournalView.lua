@@ -176,14 +176,16 @@ local function DetailPanel(entry, record, category, count)
     if not entry or not record then
         return UI.Panel { width = "100%", minHeight = 112, padding = 16,
             justifyContent = "center", alignItems = "center",
-            borderTopWidth = 1, borderTopColor = Theme.line,
+            borderWidth = 1, borderColor = Theme.line, borderRadius = 6,
+            backgroundColor = Theme.surface,
             children = { Label("选择一条已记录见闻，翻开它的详情。", {
                 fontSize = 12, fontColor = Theme.muted }) } }
     end
     local year, month, encounters = RecordInfo(record)
     return UI.Panel { width = "100%", minHeight = 142, padding = 14,
         flexDirection = "row", alignItems = "center", gap = 15,
-        borderTopWidth = 1, borderTopColor = Theme.line,
+        backgroundColor = Theme.surface, borderWidth = 1,
+        borderColor = Theme.lineStrong, borderRadius = 6,
         children = {
             UI.Panel { width = 86, height = 104, flexShrink = 0,
                 justifyContent = "center", alignItems = "center",
@@ -237,14 +239,12 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 } },
         } })
 
-    local collectionSection = UI.Panel { width = "100%", padding = 10, gap = 0,
-        flexShrink = 0, backgroundColor = Theme.surfaceRaised,
+    local collectionSection = UI.Panel { width = "100%", padding = 10, gap = 12,
+        flexShrink = 0, backgroundColor = { 248, 250, 248, 255 },
         borderWidth = 1, borderColor = Theme.line, borderRadius = 6 }
-    local rows = UI.Panel { width = "100%", gap = 0, flexShrink = 0 }
+    local rows = UI.Panel { width = "100%", gap = 10, flexShrink = 0 }
     for startIndex = 1, #entries, 4 do
-        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 0, flexShrink = 0,
-            borderBottomWidth = startIndex + 3 < #entries and 1 or 0,
-            borderBottomColor = Theme.line }
+        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10, flexShrink = 0 }
         for index = startIndex, math.min(startIndex + 3, #entries) do
             local entry = entries[index]
             local record = unlocked[entry.id]
@@ -252,23 +252,28 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
             local selected = selectedId == entry.id
             row:AddChild(UI.Button { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 102,
                 paddingHorizontal = 7, paddingVertical = 7, gap = 4,
-                backgroundColor = selected and Theme.accentSoft or Theme.surfaceRaised,
-                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surfaceRaised,
-                borderWidth = 0, borderRadius = 0,
-                borderRightWidth = index < math.min(startIndex + 3, #entries) and 1 or 0,
-                borderRightColor = Theme.line,
+                backgroundColor = selected and Theme.accentSoft or Theme.surface,
+                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surface,
+                borderWidth = selected and 2 or 1,
+                borderColor = selected and Theme.accentDark or Theme.line,
+                borderRadius = 6,
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
-                children = {
+                children = known and {
                     UI.Panel { width = "100%", height = 40, justifyContent = "center", alignItems = "center",
-                        children = known and { Icon(entry.icon, 38, false) } or {
+                        children = { Icon(entry.icon, 38, false) } },
+                    Label(entry.title, { width = "100%", minHeight = 26,
+                        textAlign = "center", fontSize = 10, fontWeight = "bold",
+                        maxLines = 2, fontColor = known and Theme.text or Theme.muted }),
+                    Label("已记录 ✓", { width = "100%", textAlign = "center",
+                        fontSize = 9, fontColor = Theme.success }),
+                } or {
+                    UI.Panel { width = "100%", flexGrow = 1, minHeight = 0,
+                        justifyContent = "center", alignItems = "center", children = {
                             Label("？？？", { width = "100%", textAlign = "center",
                                 fontSize = 14, fontWeight = "bold", fontColor = Theme.muted })
                         } },
-                    Label(known and entry.title or "", { width = "100%", minHeight = 26,
-                        textAlign = "center", fontSize = 10, fontWeight = known and "bold" or nil,
-                        maxLines = 2, fontColor = known and Theme.text or Theme.muted }),
-                    Label(known and "已记录 ✓" or "尚未发现", { width = "100%", textAlign = "center",
-                        fontSize = 9, fontColor = known and Theme.success or Theme.muted }),
+                    Label("尚未发现", { width = "100%", height = 18, flexShrink = 0,
+                        textAlign = "center", fontSize = 9, fontColor = Theme.muted }),
                 } })
         end
         local itemCount = math.min(4, #entries - startIndex + 1)
