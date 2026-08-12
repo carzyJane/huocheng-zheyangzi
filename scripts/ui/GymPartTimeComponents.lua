@@ -44,39 +44,41 @@ function Components.FloorHeading(shift, sticker)
     for _, event in ipairs(shift.events or {}) do
         if event.state == "pending" then pendingCount = pendingCount + 1 end
     end
-    local stickerView = nil
-    if sticker and sticker.asset then
-        stickerView = UI.Panel {
-            flexGrow = 1, minWidth = 0, height = 92,
-            pointerEvents = "none",
-            backgroundImage = sticker.asset,
-            backgroundFit = "contain",
-        }
-    end
     return UI.Panel {
         width = "100%", minHeight = 96,
-        flexDirection = "row", alignItems = "center", gap = 12,
+        flexDirection = "row", alignItems = "center",
         children = {
             UI.Panel {
-                width = 148, height = 58, flexShrink = 0,
-                paddingHorizontal = 10,
-                flexDirection = "row", justifyContent = "center", alignItems = "center",
-                backgroundColor = Theme.header,
-                borderWidth = 2, borderColor = Theme.lineStrong,
+                flexGrow = 1, flexBasis = 0, minWidth = 0, height = 96,
+                justifyContent = "center", alignItems = "center",
                 children = {
-                    Label("现在有", { fontSize = 13, fontWeight = "bold",
-                        fontColor = Theme.textOnDark, flexShrink = 0,
-                        whiteSpace = "nowrap", wordBreak = "normal" }),
-                    Label(tostring(pendingCount), { width = 34, flexShrink = 0,
-                        textAlign = "center", fontSize = 22, fontWeight = "bold",
-                        fontColor = Theme.accent,
-                        whiteSpace = "nowrap", wordBreak = "normal" }),
-                    Label("件事", { fontSize = 13, fontWeight = "bold",
-                        fontColor = Theme.textOnDark, flexShrink = 0,
-                        whiteSpace = "nowrap", wordBreak = "normal" }),
+                    UI.Panel { height = 58, paddingHorizontal = 10,
+                        flexDirection = "row", justifyContent = "center", alignItems = "center",
+                        backgroundColor = Theme.header,
+                        borderWidth = 2, borderColor = Theme.lineStrong,
+                        children = {
+                            Label("现在有", { fontSize = 13, fontWeight = "bold",
+                                fontColor = Theme.textOnDark, flexShrink = 0,
+                                whiteSpace = "nowrap", wordBreak = "normal" }),
+                            Label(tostring(pendingCount), { width = 34, flexShrink = 0,
+                                textAlign = "center", fontSize = 22, fontWeight = "bold",
+                                fontColor = Theme.accent,
+                                whiteSpace = "nowrap", wordBreak = "normal" }),
+                            Label("件事", { fontSize = 13, fontWeight = "bold",
+                                fontColor = Theme.textOnDark, flexShrink = 0,
+                                whiteSpace = "nowrap", wordBreak = "normal" }),
+                        } },
                 },
             },
-            stickerView,
+            UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 96,
+                justifyContent = "center", alignItems = "center", children = {
+                    sticker and sticker.asset and UI.Panel {
+                        width = 150, height = 92, flexShrink = 0,
+                        pointerEvents = "none",
+                        backgroundImage = sticker.asset,
+                        backgroundFit = "contain",
+                    } or nil,
+                } },
         },
     }
 end

@@ -325,7 +325,12 @@ function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
     local model = ProfileArchiveModel.Collect(state)
     return UI.Panel {
         width = "100%",
-        paddingHorizontal = 5,
+        paddingHorizontal = 12,
+        paddingVertical = 11,
+        backgroundColor = Theme.surface,
+        borderWidth = 1,
+        borderColor = Theme.line,
+        borderRadius = 0,
         children = {
             IdentityHeader(state, identityDisplay, wish, callbacks),
             CharacterPortrait(model.evaluations),

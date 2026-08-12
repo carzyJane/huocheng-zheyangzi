@@ -7,6 +7,34 @@ local NpcData = require("data.NpcData")
 local Games = {}
 local Label = Components.Label
 
+local DUMBBELL_IMAGES = {
+    ["7.5"] = "image/ui/gym-part-time/dumbbells/dumbbell-7_5kg.png",
+    ["10"] = "image/ui/gym-part-time/dumbbells/dumbbell-10kg.png",
+    ["12.5"] = "image/ui/gym-part-time/dumbbells/dumbbell-12_5kg.png",
+    ["15"] = "image/ui/gym-part-time/dumbbells/dumbbell-15kg.png",
+    ["20"] = "image/ui/gym-part-time/dumbbells/dumbbell-20kg.png",
+}
+
+local function MatchItemVisual(event, item)
+    if event.equipmentKind == "哑铃" then
+        local weight = tostring(item.label or ""):match("^([%d%.]+)kg")
+        local imagePath = weight and DUMBBELL_IMAGES[weight] or nil
+        if imagePath then
+            return UI.Panel {
+                width = 82, height = 56, flexShrink = 0,
+                pointerEvents = "none",
+                backgroundImage = imagePath,
+                backgroundFit = "contain",
+            }
+        end
+    end
+    return UI.Panel {
+        width = 42, height = 42, flexShrink = 0,
+        justifyContent = "center", alignItems = "center",
+        children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 34) },
+    }
+end
+
 local function ItemGrid(items, onChoose)
     local children = {}
     for _, item in ipairs(items or {}) do
@@ -65,7 +93,8 @@ local function BuildMatch(event, submit, uiState, rerender)
     for _, item in ipairs(event.matchItems or {}) do
         local itemId = item.id
         table.insert(itemChildren, UI.Button {
-            width = "47%", flexGrow = 1, minHeight = 54, disabled = item.matched,
+            width = "47%", flexGrow = 1, minHeight = 82, disabled = item.matched,
+            paddingHorizontal = 6, paddingVertical = 6,
             backgroundColor = uiState.selectedMatchItemId == item.id
                 and Theme.accentSoft or Theme.surface,
             borderWidth = uiState.selectedMatchItemId == item.id and 2 or 1,
@@ -74,11 +103,13 @@ local function BuildMatch(event, submit, uiState, rerender)
                 uiState.selectedMatchItemId = itemId
                 rerender()
             end,
-            children = { UI.Panel { width = "100%", flexDirection = "row",
-                alignItems = "center", justifyContent = "center", gap = 6, children = {
-                    PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 30),
+            children = { UI.Panel { width = "100%", height = "100%",
+                alignItems = "center", justifyContent = "center", gap = 3, children = {
+                    MatchItemVisual(event, item),
                     Label(item.matched and ("✓ " .. item.label) or item.label, {
-                        fontSize = 9, fontWeight = "bold" }),
+                        width = "100%", fontSize = 9, fontWeight = "bold",
+                        textAlign = "center", maxLines = 1,
+                        whiteSpace = "nowrap", wordBreak = "normal" }),
                 } } },
         })
     end

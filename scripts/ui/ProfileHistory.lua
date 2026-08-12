@@ -108,6 +108,9 @@ local TAG_COLORS = {
     ["关系"] = Theme.accent, ["重大事件"] = Theme.danger,
 }
 
+-- 年内时间轴只需要轻微区分条目，避免分隔线压过日期和正文。
+local TIMELINE_LINE_LIGHT = { 194, 209, 199, 105 }
+
 local function Entry(entry)
     local accent = TAG_COLORS[entry.type] or Theme.lineStrong
     local children = {
@@ -160,14 +163,18 @@ function ProfileHistory.Build(state)
         table.insert(children, UI.Panel { width = "100%", marginTop = 5,
             flexDirection = "row", alignItems = "center", gap = 7, children = {
                 PixelIcon.Build(PixelIcon.Paths.clock, 14),
-                Label(MonthLabel(month), { fontSize = 11, fontWeight = "bold" }),
-                UI.Divider { flexGrow = 1, thickness = 1, color = Theme.line },
+                Label(MonthLabel(month), { width = 104, flexShrink = 0,
+                    fontSize = 11, fontWeight = "bold",
+                    whiteSpace = "nowrap", wordBreak = "normal" }),
+                UI.Divider { flexGrow = 1, thickness = 1, color = TIMELINE_LINE_LIGHT },
             } })
         local monthEntries = groups[month]
         for index, entry in ipairs(monthEntries) do
             table.insert(children, Entry(entry))
             if index < #monthEntries then
-                table.insert(children, UI.Divider { thickness = 1, color = Theme.line, spacing = 0 })
+                table.insert(children, UI.Divider {
+                    thickness = 1, color = TIMELINE_LINE_LIGHT, spacing = 0,
+                })
             end
         end
     end

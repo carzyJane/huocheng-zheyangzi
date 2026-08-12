@@ -143,7 +143,7 @@ function GymPartTimePanel.Build(state, callbacks)
 
     local function RenderExitConfirmation()
         content:AddChild(UI.Panel {
-            width = "100%", minHeight = 190,
+            width = "100%", height = 360,
             paddingHorizontal = 10, paddingVertical = 16,
             justifyContent = "center", gap = 12,
             borderLeftWidth = 4, borderLeftColor = Theme.accentDark,
@@ -277,18 +277,19 @@ function GymPartTimePanel.Build(state, callbacks)
             width = "100%", gap = 8,
         }
         settlementFrame:AddChild(UI.Panel { width = "100%", minHeight = 104,
-            paddingLeft = 8, paddingVertical = 5,
-            flexDirection = "row", alignItems = "center", gap = 10,
+            paddingVertical = 5,
+            flexDirection = "row", alignItems = "center",
             children = {
-                UI.Panel { width = 48, height = 48, flexShrink = 0,
-                    justifyContent = "center", alignItems = "center",
-                    backgroundColor = Theme.backgroundSecondary,
-                    children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 38) } },
-                UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
-                    Label("兼职结束", { fontSize = 16, fontWeight = "bold",
-                        whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
-                    UI.Panel { width = "100%", flexDirection = "row",
-                        alignItems = "center", gap = 7, children = {
+                UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 96,
+                    flexDirection = "row", justifyContent = "center", alignItems = "center",
+                    gap = 10, children = {
+                        UI.Panel { width = 48, height = 48, flexShrink = 0,
+                            justifyContent = "center", alignItems = "center",
+                            backgroundColor = Theme.backgroundSecondary,
+                            children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 38) } },
+                        UI.Panel { minWidth = 0, gap = 3, children = {
+                            Label("兼职结束", { fontSize = 16, fontWeight = "bold",
+                                whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
                             Label("今天这班辛苦了。", {
                                 fontSize = 8, fontColor = Theme.muted,
                                 whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
@@ -300,12 +301,15 @@ function GymPartTimePanel.Build(state, callbacks)
                                 fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
                         } },
                 } },
-                sticker and sticker.asset and UI.Panel {
-                    width = 150, height = 96, flexShrink = 0,
-                    pointerEvents = "none",
-                    backgroundImage = sticker.asset,
-                    backgroundFit = "contain",
-                } or nil,
+                UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 96,
+                    justifyContent = "center", alignItems = "center", children = {
+                        sticker and sticker.asset and UI.Panel {
+                            width = 150, height = 96, flexShrink = 0,
+                            pointerEvents = "none",
+                            backgroundImage = sticker.asset,
+                            backgroundFit = "contain",
+                        } or nil,
+                    } },
             },
             })
         local resultFrame = UI.Panel {
