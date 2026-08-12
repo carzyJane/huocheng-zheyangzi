@@ -48,6 +48,7 @@ local GymPartTimePanel = require("ui.GymPartTimePanel")
 local ProfileOverview = require("ui.ProfileOverview")
 local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
+local ForcedDecisionPage = require("ui.ForcedDecisionPage")
 
 local AppView = {}
 
@@ -1654,6 +1655,76 @@ local function BuildResponseSection(state, ledger, event, callbacks)
     return section
 end
 
+local function ForcedChoiceBlockReason(state, event, choice)
+    if choice.relationshipRoute == "lover" and StudentCareerSystem.IsHighSchoolStudent(state) then
+        return "当前人生阶段不能选择这条关系路线。"
+    end
+    if choice.relationshipRoute == "lover"
+        and choice.disallowPartnerReplacement == true
+        and LifeBackgroundData.HasExistingPartner(
+            state.lifeBackground, event.npcIds and event.npcIds[1]
+        ) then
+        return "当前关系状态不允许选择这一项。"
+    end
+    if choice.coldActionBlocked then return "当前疾病状态不允许选择这一项。" end
+    local reason = ActiveBuffSystem.BlockReasonForChoice(state, choice)
+        or CarAccidentService.BlockReasonForChoice(state, choice)
+        or JingTaiService.BlockReasonForChoice(state, choice)
+        or ZhouKaidanService.BlockReasonForChoice(state, choice)
+        or SmallBodyAccidentService.BlockReasonForChoice(state, choice)
+        or DentalConditionService.BlockReasonForChoice(state, choice)
+    if reason then return tostring(reason) end
+    if choice.cost and not choice.allowsMedicalDebt
+        and not EconomySystem.CanAfford(state, choice.cost) then
+        return string.format("活钱不足：需要 %d。", choice.cost)
+    end
+    return nil
+end
+
+local function ForcedChoiceSummary(choice)
+    if choice.consequenceHint and choice.consequenceHint ~= "" then
+        return choice.consequenceHint
+    end
+    if type(choice.resultText) == "table" then return table.concat(choice.resultText, " ") end
+    if type(choice.result) == "table" then return table.concat(choice.result, " ") end
+    return choice.resultText or choice.result or "选择后将立即结算本月处理结果。"
+end
+
+local function BuildForcedResponsePage(state, event, callbacks)
+    local options = {}
+    for _, choice in ipairs(event.choices or {}) do
+        local blockReason = ForcedChoiceBlockReason(state, event, choice)
+        local summary = ForcedChoiceSummary(choice)
+        table.insert(options, {
+            id = choice.id,
+            title = choice.text or "处理这件事",
+            description = blockReason or summary,
+            resultSummary = blockReason and summary or (choice.cost
+                and (choice.allowsMedicalDebt
+                    and string.format("费用 %d；余额不足部分自动进入医疗债务。", choice.cost)
+                    or string.format("需要支付活钱 %d。", choice.cost))
+                or "选择后立即执行，不会自动替你撤销。"),
+            confirmHint = summary,
+            disabled = blockReason ~= nil,
+            accent = choice.gameOver and "orange" or nil,
+            icon = choice.gameOver and PixelIcon.Paths.warning
+                or (event.source == "body" and PixelIcon.Paths.health or ResolveEventIcon(event)),
+        })
+    end
+    return ForcedDecisionPage.Build {
+        event = {
+            id = event.id,
+            category = "FORCED_DECISION",
+            title = event.title or "必须处理的事项",
+            description = event.body or event.description or "这件事不能通过离开页面自动解决。",
+            image = event.source == "body" and PixelIcon.Paths.warning or ResolveEventIcon(event),
+            warningText = "请选择处理方式。未完成选择前，其他页面暂时不可用。",
+            options = options,
+        },
+        onConfirm = function(choiceId) callbacks.onResolveMonth(choiceId) end,
+    }
+end
+
 local function BuildResponseResultSection(state, ledger, callbacks)
     local snapshot = ledger.eventResultSnapshot or {}
     local result = snapshot.resultText or ledger.directResult or { "本月没有需要本人回应的事项。" }
@@ -2031,6 +2102,13 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
                 end, false),
             }),
         }
+    end
+
+    local forcedResponse = state.phase == "MONTH_ACTIVE" and ledger.responseEvent
+        and (ledger.responseEvent.handlingPriority == "forced"
+            or ledger.responseEvent.handling == "forced")
+    if forcedResponse then
+        return { BuildForcedResponsePage(state, ledger.responseEvent, callbacks) }
     end
 
     if state.phase == "MONTH_RESULT" then
@@ -2809,6 +2887,10 @@ function AppView.Build(state, callbacks)
     local pageChildren = nil
     local pageOverlay = nil
     local forcedCareerPage = FORCED_CAREER_PHASES[state.phase] == true
+    local activeResponseEvent = state.currentLedger and state.currentLedger.responseEvent
+    local forcedResponsePage = state.phase == "MONTH_ACTIVE" and activeResponseEvent
+        and (activeResponseEvent.handlingPriority == "forced"
+            or activeResponseEvent.handling == "forced")
     local lazyOverlayHost = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
@@ -3033,7 +3115,7 @@ function AppView.Build(state, callbacks)
         pageChildren, pageOverlay = GameOverPage.Build(state.currentYearReport, callbacks)
     elseif state.phase == "NPC_BREAKUP_EVENT" and state.breakupEvent then
         pageChildren = { NpcBreakupPage.Build(state, pageCallbacks) }
-    elseif forcedCareerPage then
+    elseif forcedCareerPage or forcedResponsePage then
         local _, economyOverlay, economyActions = EconomyPanel.Build(state, callbacks)
         pageChildren = BuildMonthPage(state, pageCallbacks, BuildAnomalySummary, economyActions)
         pageOverlay = UI.Panel {
@@ -3060,7 +3142,7 @@ function AppView.Build(state, callbacks)
     end
     if state.currentPage ~= "LOCATIONS" and state.phase ~= "GAME_OVER"
         and state.phase ~= "NPC_BREAKUP_EVENT"
-        and not forcedCareerPage and state.phase ~= "MONTH_RESULT" then
+        and not forcedCareerPage and not forcedResponsePage and state.phase ~= "MONTH_RESULT" then
         table.insert(pageChildren, Label("本页面由系统自动生成。部分事实未经本人批准。", {
             fontSize = 9,
             fontColor = Theme.disabled,
@@ -3086,7 +3168,7 @@ function AppView.Build(state, callbacks)
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
         and callbacks.getAutoEventNotice() or nil
-    if state.currentPage == "MONTH"
+    if state.currentPage == "MONTH" and not forcedResponsePage
         and (state.phase == "MONTH_ACTIVE" or state.phase == "MONTH_RESULT")
         and autoEventNotice then
         local noticeWidget = AutoEventNotice.Build(autoEventNotice, {

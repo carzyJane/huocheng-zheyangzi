@@ -8,6 +8,7 @@ local BodyEchoService = require("simulation.BodyEchoService")
 local EventOriginService = require("simulation.EventOriginService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
+local BodyComboEventData = require("data.BodyComboEventData")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
@@ -25,6 +26,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
+local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
 local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
@@ -630,7 +632,29 @@ function MonthEngine.PrepareMonth(state, options)
         -- warnings, NPC stories, or career events.
     elseif hasExtremeRisk then
         local selectedCombo = BodyComboEventEngine.Select(state)
-        if selectedCombo then comboEvent = CopyEvent(selectedCombo) end
+        if selectedCombo then
+            comboEvent = CopyEvent(selectedCombo)
+            local waist = state.activeAnomalies and state.activeAnomalies.waist
+            if comboEvent.id == "serious_injury_warning"
+                and waist and (waist.level or 1) >= 4 then
+                comboEvent = CopyEvent(BodyComboEventData.WaistLevelFourEmergency)
+                local surgery = comboEvent.choices and comboEvent.choices[1]
+                if surgery then
+                    local quote = EmployeeMedicalInsuranceService.Quote(state, surgery.cost)
+                    surgery.baseMedicalCost = quote.baseCost
+                    surgery.insuranceQuote = quote
+                    surgery.cost = quote.actualCost
+                    surgery.consequenceHint = EmployeeMedicalInsuranceService.CostHint(
+                        quote, "健康 -8 / 术后恢复 4 个月"
+                    )
+                end
+            elseif comboEvent.id == "serious_injury_warning" then
+                comboEvent = CopyEvent(
+                    SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
+                        or selectedCombo
+                )
+            end
+        end
     else
         forcedEvent = SelectForcedTrainingEvent(state, ledger)
         if not forcedEvent then
@@ -1567,12 +1591,26 @@ function MonthEngine.ResolveMonth(state, choiceId)
             else
                 costSource = "health_location_cost:hospital:forced_event:" .. selected.id
             end
-            if not EconomySystem.Spend(
-                state,
-                ledger,
-                selected.cost,
-                costSource
-            ) then
+            if selected.allowsMedicalDebt then
+                local paidNow = math.min(math.max(0, EconomySystem.Balance(state)), selected.cost)
+                if paidNow > 0 and not EconomySystem.Spend(state, ledger, paidNow, costSource) then
+                    return false
+                end
+                local principal = selected.cost - paidNow
+                if principal > 0 then
+                    local config = selected.seriousInjuryPartId
+                        and SeriousInjuryService.Config(selected.seriousInjuryPartId) or nil
+                    local debt = DebtSystem.Create(state, {
+                        type = "medical_emergency",
+                        title = (config and config.part or "身体") .. "急诊医疗债务",
+                        sourceEventId = selected.id, principal = principal,
+                        interestRate = 0.02,
+                        createdMonth = state.time and state.time.absoluteMonth,
+                    })
+                    ledger.medicalDebtCreated = { debtId = debt.id,
+                        principal = debt.principal, totalPayable = debt.totalPayable }
+                end
+            elseif not EconomySystem.Spend(state, ledger, selected.cost, costSource) then
                 return false
             end
         end
@@ -1674,7 +1712,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         if selected.createsSeriousInjury then
             SeriousInjuryService.CreateFromLevelFour(
-                state, ledger, "choice:" .. selected.id
+                state, ledger, "choice:" .. selected.id, selected.seriousInjuryPartId
             )
         end
         if selected.seriousInjuryTreatment then

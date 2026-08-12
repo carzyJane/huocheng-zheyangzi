@@ -62,6 +62,7 @@ local DebtSystem = require("simulation.DebtSystem")
 local DebtData = require("data.DebtData")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
+local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
@@ -5130,24 +5131,71 @@ function StateConsistency.Run()
         identityId = "office_worker", specializationId = "technical_role",
         bodyProfile = { health = 60, energy = 60, stress = 60 },
     })
+    local insuredQuote = EmployeeMedicalInsuranceService.Quote(injuryDeathState, 1500)
+    assert(insuredQuote.covered and insuredQuote.reduction == 900
+        and insuredQuote.actualCost == 600,
+        "employed players must receive 60 percent employee surgery coverage")
+    local uninsuredState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "freelancer", bodyProfile = { health = 60, energy = 60, stress = 60 },
+    })
+    local uninsuredQuote = EmployeeMedicalInsuranceService.Quote(uninsuredState, 1500)
+    assert(not uninsuredQuote.covered and uninsuredQuote.actualCost == 1500,
+        "freelancers must not receive employee surgery coverage")
     injuryDeathState.activeAnomalies.waist = {
         partId = "waist", part = "腰部", level = 4, remainingMonths = 4,
         diagnosed = true,
     }
     MonthEngine.PrepareMonth(injuryDeathState)
-    assert(injuryDeathState.currentLedger.responseEvent.id == "serious_injury_warning",
-        "a level-four anomaly must preempt ordinary and waist-block events")
-    assert(MonthEngine.ResolveMonth(injuryDeathState, "serious_injury_continue")
+    assert(injuryDeathState.currentLedger.responseEvent.id == "waist_level_four_emergency",
+        "a level-four waist anomaly must use the emergency surgery event")
+    assert(MonthEngine.ResolveMonth(injuryDeathState, "waist_level_four_surgery")
         and injuryDeathState.phase == "MONTH_RESULT"
         and injuryDeathState.seriousBodyInjuries.waist
-        and injuryDeathState.seriousBodyInjuries.waist.status == "pending_treatment"
+        and injuryDeathState.seriousBodyInjuries.waist.status == "recovering_surgery"
         and not injuryDeathState.activeAnomalies.waist,
-        "training through a level-four anomaly must create a persistent serious injury")
+        "level-four waist surgery must enter postoperative recovery")
     local pendingInjuryEvent = SeriousInjuryService.BuildPendingEvent(injuryDeathState)
-    assert(pendingInjuryEvent
-        and pendingInjuryEvent.id == "serious_injury_treatment_waist"
-        and #pendingInjuryEvent.choices == 2,
-        "waist injuries must offer conservative care and deferral without routine surgery")
+    assert(not pendingInjuryEvent,
+        "completed emergency waist surgery must not leave another treatment prompt")
+
+    local refusedWaistState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 60, stress = 60 },
+    })
+    refusedWaistState.activeAnomalies.waist = {
+        partId = "waist", part = "腰部", level = 4, remainingMonths = 4,
+        diagnosed = true,
+    }
+    MonthEngine.PrepareMonth(refusedWaistState)
+    assert(MonthEngine.ResolveMonth(refusedWaistState, "waist_level_four_refuse_surgery")
+        and refusedWaistState.phase == "GAME_OVER"
+        and refusedWaistState.currentYearReport.gameOverReason == "waist_paralysis",
+        "refusing level-four waist surgery must end the run through paralysis")
+
+    for _, part in ipairs({
+        { id = "wrist", label = "手腕" },
+        { id = "shoulder", label = "肩部" },
+        { id = "knee", label = "膝部" },
+    }) do
+        local emergencyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+            identityId = "office_worker", specializationId = "technical_role",
+            bodyProfile = { health = 60, energy = 60, stress = 60 },
+        })
+        emergencyState.activeAnomalies[part.id] = {
+            partId = part.id, part = part.label, level = 4, remainingMonths = 2,
+            diagnosed = true,
+        }
+        MonthEngine.PrepareMonth(emergencyState)
+        assert(emergencyState.currentLedger.responseEvent.id
+            == part.id .. "_level_four_emergency"
+            and #emergencyState.currentLedger.responseEvent.choices == 3,
+            part.label .. " level four must open a three-choice emergency event")
+        assert(MonthEngine.ResolveMonth(
+            emergencyState, "level_four_defer_" .. part.id
+        ) and emergencyState.seriousBodyInjuries[part.id]
+            and emergencyState.seriousBodyInjuries[part.id].status == "untreated",
+            "refusing " .. part.label .. " emergency care must create untreated serious injury")
+    end
 
     local overlappingRiskState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         bodyProfile = { health = 0, energy = 0, stress = 100 },
@@ -6234,8 +6282,9 @@ function StateConsistency.Run()
         local treatmentEvent = SeriousInjuryService.BuildPendingEvent(serious)
         assert(treatmentEvent and #treatmentEvent.choices == 3
             and treatmentEvent.choices[1].cost == 450
-            and treatmentEvent.choices[2].cost == 1100,
-            "shoulder treatment must expose the configured conservative and surgery costs")
+            and treatmentEvent.choices[2].cost == 440
+            and treatmentEvent.choices[2].insuranceQuote.covered,
+            "shoulder surgery must expose its employee-insured actual cost")
 
         local economicTreatment = GameState.CreateNew(
             "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
@@ -6534,8 +6583,8 @@ function StateConsistency.Run()
         GymPartTimeService.Tick(partTimeState, 0)
         for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
         assert(shift.completed and #(shift.discoveries or {}) >= 1
-            and #(shift.discoveries or {}) <= 3,
-            "a completed automatic shift must prepare one to three journal discoveries")
+            and #(shift.discoveries or {}) <= 2,
+            "a completed automatic shift must prepare one or two journal discoveries")
         local unlockedBefore = GymPartTimeService.Status(partTimeState).journalCount
         GymPartTimeService.CancelShift(partTimeState)
         assert(GymPartTimeService.Status(partTimeState).journalCount == unlockedBefore
@@ -6564,6 +6613,28 @@ function StateConsistency.Run()
         GymPartTimeService.SettleShift(partTimeState, ledger)
         assert(EconomySystem.Balance(partTimeState) == paid,
             "automatic shift settlement must be idempotent")
+    end)()
+
+    (function()
+        local adShiftState = GameState.CreateNew(
+            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
+        )
+        adShiftState.currentLedger = { year = 1, month = 1, statChanges = {} }
+        local energyBefore = adShiftState.liveState.energy
+        local balanceBefore = EconomySystem.Balance(adShiftState)
+        local shift = assert(GymPartTimeService.CompleteShiftFromRewardAd(adShiftState))
+        assert(shift.completed and not shift.settled
+            and #(shift.discoveries or {}) >= 1 and #(shift.discoveries or {}) <= 2,
+            "a completed rewarded video must prepare a finished result with one or two discoveries")
+        assert(GymPartTimeService.Status(adShiftState).used == 0
+            and adShiftState.liveState.energy == energyBefore
+            and EconomySystem.Balance(adShiftState) == balanceBefore,
+            "rewarded-video completion must not charge or pay before settlement")
+        GymPartTimeService.SettleShift(adShiftState, adShiftState.currentLedger)
+        assert(GymPartTimeService.Status(adShiftState).used == 1
+            and adShiftState.liveState.energy < energyBefore
+            and EconomySystem.Balance(adShiftState) > balanceBefore,
+            "rewarded-video shift settlement must atomically charge and pay once")
     end)()
 
     (function()

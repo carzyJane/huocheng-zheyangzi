@@ -236,6 +236,7 @@ local function PrepareDiscoveries(state, partTime, shift)
     shift.discoveries = {}
     local chosen = {}
     for journalId in pairs(shift.eventJournalIds or {}) do
+        if #shift.discoveries >= 2 then break end
         local entry = EntryById(journalId)
         local eligible = entry and (not entry.npcId
             or EligibleNpc(state, entry.npcId, entry.minTrust))
@@ -254,7 +255,7 @@ local function PrepareDiscoveries(state, partTime, shift)
     end
     if math.random(1, 100) <= 18 then table.insert(categories, "special") end
     if #categories < 2 and math.random(1, 100) <= 55 then table.insert(categories, "operations") end
-    local desired = math.min(3, math.max(#shift.discoveries, math.random(1, 2)))
+    local desired = math.min(2, math.max(#shift.discoveries, math.random(1, 2)))
     for _, category in ipairs(categories) do
         if #shift.discoveries >= desired then break end
         local candidates = {}
@@ -379,6 +380,33 @@ function GymPartTimeService.StartShift(state)
     ActivateChains(state, partTime, shift)
     partTime.currentShift = shift
     print(string.format("[GymPartTime] auto shift started id=%s duration=%ds", shift.id, shift.duration))
+    return shift, nil
+end
+
+-- Rewarded-video completion skips the old real-time floor playback while
+-- preserving its settlement transaction.  Nothing is charged or unlocked
+-- until SettleShift is called from the existing result page.
+function GymPartTimeService.CompleteShiftFromRewardAd(state)
+    local shift, failure = GymPartTimeService.StartShift(state)
+    if not shift then return nil, failure end
+    if shift.completed then return shift, nil end
+
+    shift.elapsedTime = shift.duration
+    TickChains(shift)
+    local summaryCount = math.random(3, 4)
+    while shift.logCursor <= #shift.logPool
+        and (shift.normalLogCount or 0) < summaryCount do
+        AddLog(shift, shift.logPool[shift.logCursor])
+        shift.logCursor = shift.logCursor + 1
+        shift.normalLogCount = (shift.normalLogCount or 0) + 1
+    end
+    if shift.npcSticker then
+        shift.npcStickerShown = true
+        shift.activeSticker = Copy(shift.npcSticker)
+        AddLog(shift, "熟人从前台经过。", "npc")
+    end
+    FinishShift(state, GymPartTimeService.Ensure(state), shift)
+    print(string.format("[GymPartTime] rewarded video completed shift id=%s", shift.id))
     return shift, nil
 end
 

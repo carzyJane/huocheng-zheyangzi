@@ -994,6 +994,27 @@ Render = function()
             if shift then Save() end
             return shift, failure
         end,
+        onWatchGymPartTimeAd = function(done)
+            print("[Ad] requesting rewarded video for gym part-time shift")
+            sdk:ShowRewardVideoAd(function(result)
+                if result and result.success then
+                    local shift, failure = GymPartTimeService.CompleteShiftFromRewardAd(state_)
+                    if shift then Save() end
+                    print("[Ad] gym part-time rewarded video completed")
+                    done(shift, failure)
+                elseif result and result.msg == "embed manual close" then
+                    print("[Ad] gym part-time video closed before completion")
+                    done(nil, "需要完整观看广告才能完成值班。")
+                elseif result and result.msg == "unsupported platform" then
+                    print("[Ad] gym part-time rewarded video unsupported")
+                    done(nil, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
+                else
+                    print("[Ad] gym part-time rewarded video failed: "
+                        .. tostring(result and result.msg or "unknown error"))
+                    done(nil, "广告暂时无法播放，请稍后重试。")
+                end
+            end)
+        end,
         onSubmitGymPartTimeTask = function(taskId, optionId)
             local shift, failure = GymPartTimeService.SubmitTask(state_, taskId, optionId)
             if shift then Save() end

@@ -11,6 +11,7 @@ GameOverResult.DeathReason = {
     ENERGY_EXHAUSTED = "energy_zero",
     SEVERE_INJURY = "serious_injury",
     CARDIAC_COMPLICATION = "cardiac_complication",
+    WAIST_PARALYSIS = "waist_paralysis",
 }
 
 local VERDICTS = {
@@ -49,6 +50,13 @@ local VERDICTS = {
         finalReason = "{subject}因感染后的心脏并发症结束本局。",
         systemNote = "本次结果使用选择前明示的游戏模拟风险完成判定。",
     },
+    waist_paralysis = {
+        title = "腰部要求停下时，你拒绝了最后一次机会",
+        description = "Lv.4 腰伤已经存在不可逆风险，本人仍拒绝接受手术。",
+        finalTitle = "这次真的走不了了",
+        finalReason = "{subject}因腰部神经损伤失去行走能力，本局结束。",
+        systemNote = "拒绝腰部急诊手术会直接结束本次人生。",
+    },
 }
 
 local SEVERE_PART_LABELS = {
@@ -86,6 +94,7 @@ local DEATH_REASON_ALIASES = {
     ENERGY_EXHAUSTED = "energy_zero",
     SEVERE_INJURY = "serious_injury",
     CARDIAC_COMPLICATION = "cardiac_complication",
+    WAIST_PARALYSIS = "waist_paralysis",
 }
 
 local function CountTable(items)

@@ -4,6 +4,7 @@ local DebtSystem = require("simulation.DebtSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local UnifiedState = require("core.UnifiedState")
+local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
 
 local Service = {}
 
@@ -12,14 +13,7 @@ local function Month(state)
 end
 
 local function InsuranceSnapshot(state)
-    local occupation = state.occupation or (state.identity and state.identity.category)
-    if state.employmentStatus == "unemployed"
-        or (state.unemploymentState and state.unemploymentState.isUnemployed) then
-        return false, "unemployed"
-    end
-    if occupation == "family_caregiver" then return false, "family_caregiver" end
-    if occupation == "freelancer" then return false, "freelancer" end
-    return true, "employee"
+    return EmployeeMedicalInsuranceService.Eligibility(state)
 end
 
 function Service.Ensure(state)

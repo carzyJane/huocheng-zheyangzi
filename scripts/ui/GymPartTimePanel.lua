@@ -53,6 +53,7 @@ function GymPartTimePanel.Build(state, callbacks)
     local message = nil
     local refs, cache = {}, {}
     local journalBackAction = nil
+    local adPending = false
     local Render
 
     local function Status()
@@ -126,7 +127,7 @@ function GymPartTimePanel.Build(state, callbacks)
                             justifyContent = "center", alignItems = "center",
                             children = { Icon("gymFrontDesk", 88) } },
                         UI.Panel { flexGrow = 1, minWidth = 0, gap = 10, children = {
-                        Label("自动值班", { fontSize = 25, fontWeight = "bold" }),
+                        Label("临时值班", { fontSize = 25, fontWeight = "bold" }),
                         Label("打一班临时工，赚点活钱。\n偶尔会碰见熟人，也会记下一些健身房见闻。", {
                             width = "100%", fontSize = 15, lineHeight = 1.5, fontColor = Theme.muted }),
                         } },
@@ -140,9 +141,7 @@ function GymPartTimePanel.Build(state, callbacks)
                         InfoCell("calendar", "本月", string.format("%d / %d",
                             status.used or 0, status.maximum or 1), true),
                         InfoDivider(),
-                        InfoCell("clock", "约", "34秒", true),
-                        InfoDivider(),
-                        InfoCell("gymMoney", "预计", "+20", true),
+                        InfoCell("gymMoney", "工资", "+20～30", true),
                         InfoDivider(),
                         InfoCell("energy", "精力", string.format("-%d", status.energyCost or 12), true),
                     } },
@@ -159,15 +158,20 @@ function GymPartTimePanel.Build(state, callbacks)
                     } },
             } })
         footer:AddChild(UI.Button {
-            text = status.canStart and "开始值班  →" or "本月临时班已接满",
+            text = adPending and "广告准备中……"
+                or (status.canStart and "看广告完成值班  →" or "本月临时班已接满"),
             width = "100%", height = 50, fontSize = 16, fontWeight = "bold",
-            disabled = not status.canStart, backgroundColor = Theme.header,
+            disabled = not status.canStart or adPending, backgroundColor = Theme.header,
             textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.accent,
             onClick = function()
-                local shift, failure = callbacks.onStartGymPartTime()
-                message = failure
-                if shift then page = "shift" end
-                Render()
+                if adPending or not callbacks.onWatchGymPartTimeAd then return end
+                adPending = true; message = nil; Render()
+                callbacks.onWatchGymPartTimeAd(function(shift, failure)
+                    adPending = false
+                    message = failure
+                    if shift then page = "settlement" end
+                    Render()
+                end)
             end,
         })
         footer:AddChild(JournalButton(string.format("查看值班日志     %d / %d",
@@ -535,12 +539,20 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     function modal:OpenPartTime()
-        opened = true; message = nil; exitConfirm = false
+        opened = true; message = nil; exitConfirm = false; adPending = false
         selectedCategory = nil; selectedJournalEntry = nil
         local status = Status()
         local shift = status.currentShift
+        -- Old saves may still contain a half-finished countdown shift.  The
+        -- rewarded-video flow has no resumable floor, so safely discard it;
+        -- StartShift never charged energy or monthly usage at this point.
+        if shift and not shift.completed and callbacks.onCancelGymPartTime then
+            callbacks.onCancelGymPartTime()
+            status = Status()
+            shift = status.currentShift
+        end
         page = shift and (shift.completed and "settlement" or "shift") or "home"
-        if callbacks.onSetGymPartTimeTickListener then
+        if page == "shift" and callbacks.onSetGymPartTimeTickListener then
             callbacks.onSetGymPartTimeTickListener(function(structureChanged)
                 if not opened then return end
                 local current = Status().currentShift

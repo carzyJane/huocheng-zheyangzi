@@ -8,7 +8,9 @@ GymPartTimeData.EventCount = { 5, 7 }
 GymPartTimeData.InitialEventCount = 2
 GymPartTimeData.MaxPendingEvents = 3
 GymPartTimeData.SpawnInterval = { 7, 11 }
-GymPartTimeData.BaseReward = { 18, 20 }
+-- A rewarded-video shift advertises a 20~30 wage band.  The base roll and
+-- performance bonus produce that range before journal bonuses/tips.
+GymPartTimeData.BaseReward = { 20, 23 }
 GymPartTimeData.MaxPerformanceBonus = 7
 GymPartTimeData.NpcEncounterChance = 38
 GymPartTimeData.NpcStickerChance = 45

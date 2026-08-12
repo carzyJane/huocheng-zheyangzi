@@ -1,4 +1,5 @@
 local UnifiedState = require("core.UnifiedState")
+local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
 
 local SeriousInjuryService = {}
 
@@ -16,8 +17,8 @@ local CONFIG = {
         conservativeMonths = 5, surgeryMonths = 3,
     },
     waist = {
-        part = "腰部", conservativeCost = 600,
-        conservativeMonths = 5,
+        part = "腰部", conservativeCost = 600, surgeryCost = 1500,
+        conservativeMonths = 5, surgeryMonths = 4,
     },
 }
 
@@ -32,6 +33,57 @@ end
 
 function SeriousInjuryService.Config(partId)
     return CONFIG[partId]
+end
+
+function SeriousInjuryService.LevelFourPart(state)
+    local selectedId, selected = nil, nil
+    local order = { waist = 1, knee = 2, shoulder = 3, wrist = 4 }
+    for partId, anomaly in pairs(state.activeAnomalies or {}) do
+        if (anomaly.level or 1) >= 4 and (not selected
+            or (anomaly.level or 1) > (selected.level or 1)
+            or ((anomaly.level or 1) == (selected.level or 1)
+                and (order[partId] or 99) < (order[selectedId] or 99))) then
+            selectedId, selected = partId, anomaly
+        end
+    end
+    return selectedId, selected
+end
+
+function SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
+    local partId, anomaly = SeriousInjuryService.LevelFourPart(state)
+    local config = partId and CONFIG[partId] or nil
+    if not anomaly or not config or partId == "waist" then return nil end
+    local function Choice(id, text, treatment, cost, hint, resultText)
+        return {
+            id = id, text = text, cost = cost, allowsMedicalDebt = cost ~= nil,
+            createsSeriousInjury = true, seriousInjuryPartId = partId,
+            seriousInjuryTreatment = treatment, effects = {},
+            trainingDecision = { finalVisits = 0, absenceReason = "level_four_emergency" },
+            consequenceHint = hint, resultText = resultText,
+        }
+    end
+    return {
+        id = partId .. "_level_four_emergency",
+        kind = "BODY_INJURY_TREATMENT", category = "body", source = "body",
+        handling = "forced", handlingPriority = "forced", priority = 110,
+        title = config.part .. "需要急诊处理",
+        body = string.format("%s异常达到 Lv.4。这已经不是继续观察的阶段；现在必须选择急诊处理方式。", config.part),
+        choices = {
+            Choice("level_four_conservative_" .. partId, "急诊保守处理", "conservative",
+                config.conservativeCost,
+                string.format("费用 %d / 恢复 %d 个月 / 训练明显受限", config.conservativeCost, config.conservativeMonths),
+                { "急诊完成了固定与保守处理。", "恢复会按月推进，训练暂时失去优先级。" }),
+            Choice("level_four_surgery_" .. partId, "立即接受手术", "surgery",
+                EmployeeMedicalInsuranceService.Quote(state, config.surgeryCost).actualCost,
+                EmployeeMedicalInsuranceService.CostHint(
+                    EmployeeMedicalInsuranceService.Quote(state, config.surgeryCost),
+                    string.format("健康 -8 / 术后恢复 %d 个月", config.surgeryMonths)),
+                { "手术完成了。", "身体进入术后恢复，余额不足部分会转为医疗债务。" }),
+            Choice("level_four_defer_" .. partId, "拒绝本次急诊处理", "defer", nil,
+                "转为未治疗严重伤病 / 高强度训练受限 / 可在医院重新处理",
+                { "你拒绝了本次急诊处理。", "普通异常转为未治疗严重伤病，并继续影响生活与训练。" }),
+        },
+    }
 end
 
 function SeriousInjuryService.First(state, statuses)
@@ -50,13 +102,19 @@ function SeriousInjuryService.First(state, statuses)
     return nil, nil
 end
 
-function SeriousInjuryService.CreateFromLevelFour(state, ledger, sourceId)
+function SeriousInjuryService.CreateFromLevelFour(state, ledger, sourceId, preferredPartId)
     SeriousInjuryService.Ensure(state)
     local selectedId, selected = nil, nil
-    for partId, anomaly in pairs(state.activeAnomalies or {}) do
-        if (anomaly.level or 1) >= 4
-            and (not selected or (anomaly.level or 1) > (selected.level or 1)) then
-            selectedId, selected = partId, anomaly
+    local preferred = preferredPartId and state.activeAnomalies
+        and state.activeAnomalies[preferredPartId] or nil
+    if preferred and (preferred.level or 1) >= 4 then
+        selectedId, selected = preferredPartId, preferred
+    else
+        for partId, anomaly in pairs(state.activeAnomalies or {}) do
+            if (anomaly.level or 1) >= 4
+                and (not selected or (anomaly.level or 1) > (selected.level or 1)) then
+                selectedId, selected = partId, anomaly
+            end
         end
     end
     if not selectedId or state.seriousBodyInjuries[selectedId] then return false end
@@ -85,7 +143,7 @@ function SeriousInjuryService.CreateFromLevelFour(state, ledger, sourceId)
     return true
 end
 
-local function TreatmentChoices(partId, injury, forHospital)
+local function TreatmentChoices(state, partId, injury, forHospital)
     local config = CONFIG[partId]
     if not config then return {} end
     local suffix = forHospital and "_hospital" or ""
@@ -94,6 +152,7 @@ local function TreatmentChoices(partId, injury, forHospital)
             id = "serious_conservative_" .. partId .. suffix,
             text = "保守治疗",
             cost = config.conservativeCost,
+            allowsMedicalDebt = true,
             seriousInjuryPartId = partId,
             seriousInjuryTreatment = "conservative",
             effects = {},
@@ -108,18 +167,21 @@ local function TreatmentChoices(partId, injury, forHospital)
     }
     choices[1].consequenceHint = choices[1].direction
     if config.surgeryCost then
+        local surgeryQuote = EmployeeMedicalInsuranceService.Quote(state, config.surgeryCost)
         table.insert(choices, {
             id = "serious_surgery_" .. partId .. suffix,
             text = "接受手术",
-            cost = config.surgeryCost,
+            cost = surgeryQuote.actualCost,
+            allowsMedicalDebt = true,
             seriousInjuryPartId = partId,
             seriousInjuryTreatment = "surgery",
             effects = {},
             trainingDecision = forHospital and nil or {
                 finalVisits = 0, absenceReason = "serious_injury_surgery",
             },
-            direction = string.format("活钱 -%d / 健康 -8 / 术后恢复 %d 个月",
-                config.surgeryCost, config.surgeryMonths),
+            direction = EmployeeMedicalInsuranceService.CostHint(surgeryQuote,
+                string.format("健康 -8 / 术后恢复 %d 个月", config.surgeryMonths)),
+            insuranceQuote = surgeryQuote,
             result = { "手术完成了。", "短期状态下降，恢复路径比疼痛本身更明确。" },
             resultText = { "手术完成了。", "身体暂时停止争论，开始处理切口和恢复。" },
         })
@@ -154,7 +216,7 @@ function SeriousInjuryService.BuildPendingEvent(state)
         handlingPriority = "forced",
         title = injury.part .. "已经不是普通不适",
         body = "继续硬撑以后，普通异常已经变成严重伤病。现在需要决定怎么处理。",
-        choices = TreatmentChoices(partId, injury, false),
+        choices = TreatmentChoices(state, partId, injury, false),
         targetSeriousInjuryPartId = partId,
     }
 end
@@ -168,7 +230,7 @@ function SeriousInjuryService.HospitalEvent(state)
         id = "hospital_serious_injury_" .. partId,
         title = injury.part .. "严重伤病处理",
         body = "这已经不是再观察一阵能够自动改名的问题。可以治疗，也可以继续拖着。",
-        choices = TreatmentChoices(partId, injury, true),
+        choices = TreatmentChoices(state, partId, injury, true),
     }
 end
 
