@@ -274,48 +274,46 @@ function GymPartTimePanel.Build(state, callbacks)
     local function RenderSettlement(shift, status)
         local sticker = GymPartTimeData.GetDecorativeSticker(shift.decorativeStickerId)
         local settlementFrame = UI.Panel {
-            width = "100%", padding = 8, gap = 8,
-            borderWidth = 2, borderColor = Theme.lineStrong,
+            width = "100%", gap = 8,
         }
         settlementFrame:AddChild(UI.Panel { width = "100%", minHeight = 104,
-            paddingHorizontal = 8, paddingVertical = 5, gap = 2,
+            paddingLeft = 8, paddingVertical = 5,
+            flexDirection = "row", alignItems = "center", gap = 10,
             children = {
-                UI.Panel { width = "100%", minHeight = 72,
-                    flexDirection = "row", alignItems = "center", gap = 10,
-                    children = {
-                        UI.Panel { width = 48, height = 48, flexShrink = 0,
-                            justifyContent = "center", alignItems = "center",
-                            backgroundColor = Theme.backgroundSecondary,
-                            children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 38) } },
-                        UI.Panel { width = 112, flexShrink = 0, gap = 2, children = {
-                            Label("兼职结束", { fontSize = 16, fontWeight = "bold",
-                                whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                UI.Panel { width = 48, height = 48, flexShrink = 0,
+                    justifyContent = "center", alignItems = "center",
+                    backgroundColor = Theme.backgroundSecondary,
+                    children = { PixelIcon.Build(PixelIcon.Paths.gymDumbbell, 38) } },
+                UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
+                    Label("兼职结束", { fontSize = 16, fontWeight = "bold",
+                        whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                    UI.Panel { width = "100%", flexDirection = "row",
+                        alignItems = "center", gap = 7, children = {
                             Label("今天这班辛苦了。", {
                                 fontSize = 8, fontColor = Theme.muted,
-                                whiteSpace = "nowrap", wordBreak = "normal" }),
+                                whiteSpace = "nowrap", wordBreak = "normal", flexShrink = 0 }),
+                            Label(shift.evaluation or "正常下班", {
+                                width = 74, flexShrink = 0, textAlign = "center",
+                                paddingHorizontal = 5, paddingVertical = 4,
+                                fontSize = 9, fontWeight = "bold",
+                                whiteSpace = "nowrap", wordBreak = "normal",
+                                fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
                         } },
-                        sticker and sticker.asset and UI.Panel {
-                            flexGrow = 1, minWidth = 0, height = 82,
-                            pointerEvents = "none",
-                            backgroundImage = sticker.asset,
-                            backgroundFit = "contain",
-                        } or nil,
-                    } },
-                UI.Panel { width = "100%", minHeight = 26,
-                    flexDirection = "row", justifyContent = "flex-end",
-                    alignItems = "center", children = {
-                        Label(shift.evaluation or "正常下班", {
-                            width = 74, flexShrink = 0, textAlign = "center",
-                            paddingHorizontal = 5, paddingVertical = 4,
-                            fontSize = 9, fontWeight = "bold",
-                            whiteSpace = "nowrap", wordBreak = "normal",
-                            fontColor = Theme.accentDark, backgroundColor = Theme.accentSoft }),
-                    } },
-                },
+                } },
+                sticker and sticker.asset and UI.Panel {
+                    width = 150, height = 96, flexShrink = 0,
+                    pointerEvents = "none",
+                    backgroundImage = sticker.asset,
+                    backgroundFit = "contain",
+                } or nil,
+            },
             })
-        settlementFrame:AddChild(UI.Panel { width = "100%", height = 64,
+        local resultFrame = UI.Panel {
+            width = "100%", gap = 0,
+            borderWidth = 2, borderColor = Theme.lineStrong,
+        }
+        resultFrame:AddChild(UI.Panel { width = "100%", height = 64,
             flexDirection = "row", alignItems = "center",
-            borderTopWidth = 1, borderTopColor = Theme.line,
             borderBottomWidth = 1, borderBottomColor = Theme.line,
             children = {
                 SettlementStat(PixelIcon.Paths.clip, "处理", shift.resolvedCount or 0),
@@ -328,7 +326,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 SettlementStat(PixelIcon.Paths.warning, "遗漏", shift.expiredCount or 0,
                     (shift.expiredCount or 0) > 0 and Theme.danger or Theme.text),
             } })
-        settlementFrame:AddChild(UI.Panel { width = "100%", paddingHorizontal = 8,
+        resultFrame:AddChild(UI.Panel { width = "100%", paddingHorizontal = 8,
             paddingVertical = 5, gap = 0,
             backgroundColor = Theme.surfaceRaised, children = {
                 SettlementRow(PixelIcon.Paths.gymMoney, "基础工资", "+" .. tostring(shift.baseReward or 0)),
@@ -338,8 +336,9 @@ function GymPartTimePanel.Build(state, callbacks)
                 SettlementRow(PixelIcon.Paths.gymMoney, "本班收入",
                     "+" .. tostring(shift.totalReward or shift.pendingReward or 0), true),
             } })
-        settlementFrame:AddChild(SettlementRow(PixelIcon.Paths.calendar, "本月兼职",
+        resultFrame:AddChild(SettlementRow(PixelIcon.Paths.calendar, "本月兼职",
             string.format("%d / %d", (status.used or 0) + (shift.settled and 0 or 1), status.maximum or 2), true))
+        settlementFrame:AddChild(resultFrame)
         content:AddChild(settlementFrame)
         if message then content:AddChild(Label(message, {
             width = "100%", padding = 7, fontSize = 9,
