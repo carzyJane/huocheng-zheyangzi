@@ -36,6 +36,7 @@ local PixelIconData = require("data.PixelIconData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
 local CareerMajorEventData = require("data.CareerMajorEventData")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local JingTaiEventData = require("data.JingTaiEventData")
@@ -60,6 +61,7 @@ local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local DebtSystem = require("simulation.DebtSystem")
 local DebtData = require("data.DebtData")
+local AnnualMoneyReliefService = require("simulation.AnnualMoneyReliefService")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
@@ -100,6 +102,45 @@ local function FindEvent(events, eventId)
 end
 
 function StateConsistency.Run()
+    do
+        local reliefState = { time = { year = 3 }, economy = { balance = 20,
+            totalEarned = 0, totalSpent = 0 } }
+        assert(not AnnualMoneyReliefService.IsClaimed(reliefState))
+        local result = assert(AnnualMoneyReliefService.Claim(reliefState))
+        assert(result.reward == 300 and EconomySystem.Balance(reliefState) == 320
+            and AnnualMoneyReliefService.IsClaimed(reliefState),
+            "annual rewarded relief must credit exactly 300 once per game year")
+        assert(AnnualMoneyReliefService.Claim(reliefState) == nil,
+            "annual rewarded relief must not be claimed twice in one game year")
+        reliefState.time.year = 4
+        assert(not AnnualMoneyReliefService.IsClaimed(reliefState)
+            and AnnualMoneyReliefService.Claim(reliefState),
+            "a new game year must restore the annual rewarded relief allowance")
+    end
+    do
+        local expectedLevels = {
+            [0] = 1, [2] = 1, [3] = 2, [6] = 2, [7] = 3,
+            [11] = 3, [12] = 4, [19] = 4, [20] = 5, [100] = 5,
+        }
+        for workCount, expectedLevel in pairs(expectedLevels) do
+            assert(CareerLevelSystem.LevelFor(workCount) == expectedLevel,
+                "career level thresholds must use cumulative formal work counts")
+        end
+        local state = {
+            identity = { category = "office_worker" }, occupation = "office_worker",
+            employmentStatus = "employed", incomeMode = "occupation_fixed",
+            careerWorkCount = 2, careerLevel = 1,
+        }
+        local promotion = assert(CareerLevelSystem.ResolveFormalWork(state, {}, "test:1"))
+        assert(promotion.income == 20 and promotion.oldLevel == 1
+            and promotion.newLevel == 2 and promotion.leveledUp,
+            "promotion work must pay the old level rate and upgrade afterward")
+        local nextWork = assert(CareerLevelSystem.ResolveFormalWork(state, {}, "test:2"))
+        assert(nextWork.income == 24 and nextWork.newCount == 4,
+            "the promoted multiplier must apply from the following formal work")
+        assert(CareerLevelSystem.ResolveFormalWork(state, {}, "test:2") == nil,
+            "the same formal work settlement must not grant progress twice")
+    end
     local pendingLocationNavigationState = {
         phase = "MONTH_ACTIVE",
         currentPage = "LOCATIONS",
@@ -1280,6 +1321,31 @@ function StateConsistency.Run()
         "the vending snapshot must contain three permanent, three random, and at most one NPC item")
     local firstVendingItem = firstMonthlyVending[1]
     local firstVendingPrice = EconomySystem.VendingPrice(economyState, firstVendingItem)
+    assert(firstVendingPrice == math.max(1,
+        math.floor(firstVendingItem.price / 3 + 0.5)),
+        "vending prices must be reduced to one third of configured prices")
+    local firstStoreItem = EconomySystem.MonthStock(
+        economyState, economyState.currentLedger, "TRAINING"
+    )[1]
+    local baseStorePrice = EconomySystem.StorePrice(economyState, firstStoreItem)
+    assert(baseStorePrice == math.max(1, math.floor(firstStoreItem.price / 3 + 0.5)),
+        "self-help store prices must be reduced to one third of configured prices")
+    economyState.gymPartTimeState.journalRewards.gym_old_hand = true
+    assert(EconomySystem.StorePrice(economyState, firstStoreItem)
+        == math.max(1, math.floor(firstStoreItem.price / 3 * 0.85 + 0.5))
+        and EconomySystem.VendingPrice(economyState, firstVendingItem)
+            == math.max(1, math.floor(firstVendingItem.price / 3 * 0.85 + 0.5)),
+        "gym old hand reward must reduce both consumer entry prices by fifteen percent")
+    economyState.gymPartTimeState.journalRewards.gym_old_hand = nil
+    local storeBalanceBefore = EconomySystem.Balance(economyState)
+    local storePurchase = EconomySystem.PurchaseStoreItem(
+        economyState, economyState.currentLedger, firstStoreItem.id
+    )
+    assert(storePurchase.ok
+        and EconomySystem.Balance(economyState) == storeBalanceBefore - baseStorePrice
+        and economyState.economy.purchaseHistory[#economyState.economy.purchaseHistory].price
+            == baseStorePrice,
+        "self-help store display price, affordability and actual charge must match")
     local vendingPurchase = EconomySystem.PurchaseVending(
         economyState, economyState.currentLedger, firstVendingItem.id
     )
@@ -1509,6 +1575,11 @@ function StateConsistency.Run()
         and medicalDebt.remainingPrincipal
             == 10200 - math.floor(100 * DebtData.MonthlyIncomeRepaymentRatio + 0.5),
         "monthly debt repayment must use the configured share of actual income")
+    local debtSummary = DebtSystem.Summary(fatherLoanState, 100)
+    assert(debtSummary.activeCount == 1 and debtSummary.monthlyRepayment == 25
+        and debtSummary.estimatedMonths == math.ceil(debtSummary.totalRemaining / 25)
+        and debtSummary.totalRepaid == 25,
+        "profile debt summary must match the real monthly repayment ratio")
     assert(DebtSystem.RepayFromMonthlyIncome(fatherLoanState, repaymentLedger, 100) == 0,
         "debt repayment must never run twice for one monthly ledger")
     FatherIllnessService.SyncLoanSnapshot(fatherLoanState)

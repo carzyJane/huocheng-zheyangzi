@@ -358,6 +358,13 @@ function GymPartTimeService.Ensure(state)
         partTime.journalNewCategories.regulars = true
     end
     partTime.journalRewards = partTime.journalRewards or {}
+    -- Old saves may already satisfy a milestone but predate the reward field.
+    -- Rebuild earned flags from the journal so the shop discount is immediately available.
+    for _, reward in ipairs(GymPartTimeData.JournalRewards or {}) do
+        if RewardProgress(partTime, {}, reward) then
+            partTime.journalRewards[reward.id] = true
+        end
+    end
     partTime.shiftsWithoutNew = math.max(0, partTime.shiftsWithoutNew or 0)
     partTime.shiftsWithoutNpc = math.max(0, partTime.shiftsWithoutNpc or 0)
     partTime.itemFamiliarity = partTime.itemFamiliarity or {}

@@ -6,6 +6,9 @@ local MonthlyScene = require("ui.MonthlyScene")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local NpcPresentationData = require("data.NpcPresentationData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
+local DebtSystem = require("simulation.DebtSystem")
+local EconomySystem = require("simulation.EconomySystem")
 
 local ProfileOverview = {}
 
@@ -129,6 +132,7 @@ end
 
 local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
+    local careerProgress = CareerLevelSystem.Progress(state)
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
@@ -139,10 +143,9 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         justifyContent = "flex-end",
         alignItems = "center",
         gap = 7,
-        backgroundColor = Theme.backgroundSecondary,
         borderRadius = 2,
     }
-    careerActions:AddChild(Label("职业状态 · " .. careerStatus, {
+    careerActions:AddChild(Label("职业状态 · " .. careerStatus .. "　" .. careerProgress.text, {
         flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.text,
     }))
     if callbacks.canResign then
@@ -193,6 +196,10 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
                             Label(identityDisplay, {
                                 width = "100%", fontSize = 11, fontWeight = "bold",
                                 fontColor = Theme.lineStrong, whiteSpace = "normal", maxLines = 2,
+                            }),
+                            Label(careerProgress.text, {
+                                width = "100%", fontSize = 9, fontWeight = "bold",
+                                fontColor = Theme.accentDark, whiteSpace = "nowrap",
                             }),
                             UI.Panel {
                                 width = "100%", paddingTop = 4, gap = 2,
@@ -318,22 +325,26 @@ local function RelationshipSummary(state, callbacks)
             borderTopWidth = index > 1 and 1 or 0,
             borderTopColor = Theme.surfaceRaised,
             alignItems = "center", gap = 7, children = {
-                Label(row[1], { width = 72, flexShrink = 0,
-                    fontSize = 9, fontColor = Theme.muted }),
-                Label(row[2] or "未登记", { flexGrow = 1, minWidth = 0,
-                    textAlign = "left", fontSize = 10,
+                Label(row[1], { width = 84, height = 24, flexShrink = 0,
+                    verticalAlign = "middle", fontSize = 9, fontColor = Theme.muted }),
+                Label(row[2] or "未登记", { width = 132, height = 24, flexShrink = 0,
+                    verticalAlign = "middle", textAlign = "left", fontSize = 10,
                     fontColor = Theme.text,
                     whiteSpace = "normal", wordBreak = "break-word", maxLines = 2 }),
-                action and UI.Button {
-                    text = action, width = 58, height = 27, flexShrink = 0,
-                    fontSize = 9, fontWeight = "bold",
-                    backgroundColor = Theme.danger,
-                    hoverBackgroundColor = { 179, 88, 78, 255 },
-                    pressedBackgroundColor = { 121, 60, 56, 255 },
-                    textColor = Theme.textOnDark, borderWidth = 1,
-                    borderColor = { 121, 60, 56, 255 }, borderRadius = 2,
-                    onClick = actionCallback,
-                } or nil,
+                UI.Panel {
+                    flexGrow = 1, minWidth = 58, height = 27,
+                    alignItems = "flex-end", justifyContent = "center",
+                    children = action and { UI.Button {
+                        text = action, width = 58, height = 27, flexShrink = 0,
+                        fontSize = 9, fontWeight = "bold",
+                        backgroundColor = Theme.danger,
+                        hoverBackgroundColor = { 179, 88, 78, 255 },
+                        pressedBackgroundColor = { 121, 60, 56, 255 },
+                        textColor = Theme.textOnDark, borderWidth = 1,
+                        borderColor = { 121, 60, 56, 255 }, borderRadius = 2,
+                        onClick = actionCallback,
+                    } } or {},
+                },
             },
         })
     end
@@ -470,6 +481,57 @@ local function CurrentMonth(state, callbacks)
     }
 end
 
+local function DebtSummary(state)
+    local summary = DebtSystem.Summary(state, EconomySystem.EstimatedMonthlyIncomeFor(state))
+    if summary.activeCount <= 0 then return nil end
+    local estimateText
+    if summary.estimatedMonths then
+        estimateText = string.format("预计每月偿还 %d 活钱 · 大约还需 %d 个月",
+            summary.monthlyRepayment, summary.estimatedMonths)
+    else
+        estimateText = "当前没有工资收入，暂时无法估算还清时间"
+    end
+    return UI.Panel {
+        width = "100%",
+        paddingVertical = 12,
+        gap = 7,
+        borderBottomWidth = 1,
+        borderBottomColor = Theme.line,
+        children = {
+            SectionTitle("负债情况", string.format("剩余 %d 活钱", summary.totalRemaining),
+                PixelIcon.Paths.warning),
+            UI.Panel {
+                width = "100%", flexDirection = "row", alignItems = "center", gap = 9,
+                children = {
+                    UI.ProgressBar {
+                        flexGrow = 1, minWidth = 0, height = 8,
+                        value = summary.totalRepaid, max = math.max(1, summary.totalPayable),
+                        showLabel = false, fillColor = Theme.accent,
+                        backgroundColor = Theme.surfaceMuted,
+                        borderWidth = 1, borderColor = Theme.lineStrong,
+                    },
+                    Label(string.format("%d%%", summary.progressPercent), {
+                        width = 36, flexShrink = 0, textAlign = "right",
+                        fontSize = 9, fontWeight = "bold", fontColor = Theme.accentDark,
+                    }),
+                },
+            },
+            Label(string.format("已还 %d / 共 %d 活钱", summary.totalRepaid,
+                summary.totalPayable), {
+                width = "100%", fontSize = 9, fontColor = Theme.text,
+            }),
+            Label(estimateText, {
+                width = "100%", fontSize = 9, fontColor = Theme.muted,
+                whiteSpace = "normal", lineHeight = 1.45,
+            }),
+            Label("按当前工资的 25% 且余额足够估算；收入变化或余额不足会延长。", {
+                width = "100%", fontSize = 8, fontColor = Theme.muted,
+                whiteSpace = "normal", lineHeight = 1.45,
+            }),
+        },
+    }
+end
+
 function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
     local model = ProfileArchiveModel.Collect(state)
     return UI.Panel {
@@ -485,6 +547,7 @@ function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
             CharacterPortrait(model.evaluations),
             RelationshipSummary(state, callbacks),
             CurrentStatus(model, callbacks),
+            DebtSummary(state),
             CurrentMonth(state, callbacks),
         },
     }

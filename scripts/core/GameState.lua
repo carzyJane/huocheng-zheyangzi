@@ -109,6 +109,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             debts = {},
             nextDebtSequence = 1,
         },
+        annualMoneyRelief = { claimedYears = {} },
         fatherIllnessState = {
             status = "not_occurred",
             hasOccurred = false,
@@ -154,6 +155,10 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         careerEventUsedIds = {},
         careerEventHistoryIndexedThrough = 0,
         careerProgressSettlementKeys = {},
+        careerLevel = 1,
+        careerWorkCount = 0,
+        careerLevelCategory = registration.identityId or "student",
+        careerProgressKeys = {},
         employmentStatus = "employed",
         totalSocialWorkMonths = 0,
         fixedMonthlyIncome = nil,

@@ -9,6 +9,7 @@ local EventOriginService = require("simulation.EventOriginService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local BodyComboEventData = require("data.BodyComboEventData")
+local InjuryFeedbackService = require("simulation.InjuryFeedbackService")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
@@ -412,6 +413,14 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex, hasGymOpportunit
             AddCandidate(event, weight)
         end
     end
+    for _, event in ipairs(Definitions.InjuryCompensationEvents or {}) do
+        local anomaly = state.activeAnomalies and state.activeAnomalies[event.partId]
+        if anomaly and (anomaly.level or 1) >= (event.minimumAnomalyLevel or 2) then
+            local weight = (event.baseWeight or 13)
+                * InjuryFeedbackService.RiskMultiplier(state, event.partId)
+            AddCandidate(event, math.max(1, math.floor(weight + 0.5)))
+        end
+    end
     if highest then
         for _, event in ipairs(Definitions.BodyFollowupEvents or {}) do
             if event.id == "existing_anomaly_warning" and (highest.level or 1) >= 2 then
@@ -461,6 +470,8 @@ local function SelectBodyEvent(state, ledger, roll, eventIndex, hasGymOpportunit
         end
         if #availableParts == 0 then return nil end
         event.compensationPart = availableParts[math.random(1, #availableParts)]
+    elseif event.bodyEventType == "COMPENSATION" then
+        event.targetAnomalyId = event.partId
     end
     BodyInjurySystem.DecorateEvent(state, event)
     EffectExecutor.AddFact(ledger, "BODY_EVENT")
@@ -551,6 +562,7 @@ function MonthEngine.PrepareMonth(state, options)
         and not hasExtremeRiskAtMonthStart then
         UnifiedState.BeginMonth(state)
     end
+    if not options.skipMonthStart then InjuryFeedbackService.AdvanceMonth(state) end
     SeriousInjuryService.AdvanceMonth(state)
     TrainingLocationService.CheckConditions(state)
     local _, statsAtMonthStart = UnifiedState.Ensure(state)
@@ -655,6 +667,12 @@ function MonthEngine.PrepareMonth(state, options)
                     SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
                         or selectedCombo
                 )
+            end
+            if comboEvent and comboEvent.id
+                and comboEvent.id:find("level_four_emergency", 1, true) then
+                local partId = comboEvent.id:match("^(.-)_level_four_emergency") or "waist"
+                local prelude = InjuryFeedbackService.EmergencyPrelude(state, partId, 4)
+                if prelude then comboEvent.body = prelude .. "\n\n" .. comboEvent.body end
             end
         end
     else
@@ -1425,7 +1443,9 @@ local function AddTotal(changes, key, label, category, value)
 end
 
 local function ApplyAnomalyChoiceOperation(state, ledger, event, choice)
-    if choice.dynamicAnomaly and event.compensationPart then
+    if choice.dynamicAnomaly and event.compensationPart
+        and (choice.dynamicAnomaly.target == nil
+            or choice.dynamicAnomaly.target == "other") then
         UnifiedState.ApplyAbnormalPart(state, ledger, "choice:" .. choice.id, {
             partId = event.compensationPart.partId,
             label = event.compensationPart.label,
@@ -1434,10 +1454,23 @@ local function ApplyAnomalyChoiceOperation(state, ledger, event, choice)
             sourceEventId = event.id,
         })
     end
+    if choice.dynamicAnomaly and choice.dynamicAnomaly.target ~= "other" then
+        local targetId = choice.dynamicAnomaly.target
+        local level = choice.dynamicAnomaly.level or 1
+        if choice.lowEnergyLevel and (state.liveState.energy or 100) < 30 then
+            level = choice.lowEnergyLevel
+        end
+        UnifiedState.ApplyAbnormalPart(state, ledger, "choice:" .. choice.id, {
+            partId = targetId, label = ({ shoulder = "肩部", knee = "膝部",
+                wrist = "手腕", waist = "腰部" })[targetId] or targetId,
+            level = level, duration = choice.dynamicAnomaly.duration or level,
+            sourceEventId = event.id,
+        })
+    end
 
     local adjustment = choice.anomalyAdjustment
     if not adjustment then return end
-    local targetId = event.targetAnomalyId
+    local targetId = adjustment.target == "self" and event.partId or event.targetAnomalyId
     if not targetId then return end
     UnifiedState.AdjustAnomaly(state, ledger, "choice:" .. choice.id, targetId, adjustment)
 end
@@ -1717,6 +1750,15 @@ function MonthEngine.ResolveMonth(state, choiceId)
             return false
         end
         ApplyAnomalyChoiceOperation(state, ledger, ledger.responseEvent, selected)
+        if selected.compensationRisk then
+            InjuryFeedbackService.ApplyRisk(state, selected.compensationRisk.partId,
+                selected.compensationRisk.multiplier, selected.compensationRisk.months,
+                ledger.responseEvent.partId)
+        end
+        if selected.temporaryDiscomfort then
+            InjuryFeedbackService.AddDiscomfort(state, selected.temporaryDiscomfort.id,
+                selected.temporaryDiscomfort.label, selected.temporaryDiscomfort.months)
+        end
         UnifiedState.ApplyGlobalRules(state, ledger, "choice:" .. selected.id, selected.tags)
         if selected.createsSeriousInjury then
             SeriousInjuryService.CreateFromLevelFour(
@@ -1840,6 +1882,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         StudentCareerSystem.SettleEmploymentMonth(state, ledger)
     end
     SettleMonth(state, ledger)
+    InjuryFeedbackService.RecordChanges(state, ledger, 0)
     FatherIllnessService.ApplyMourningMonth(state, ledger)
     ActiveBuffSystem.AdvanceMonth(state, ledger)
     local monthlyIncome = EconomySystem.CreditMonthlyIncome(state, ledger)

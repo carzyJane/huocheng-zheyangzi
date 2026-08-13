@@ -532,6 +532,13 @@ function LocationPage.Build(state, callbacks)
             fontColor = Theme.muted,
             whiteSpace = "normal",
         }))
+        if location.careerProgress then
+            eventContent:AddChild(Label(location.careerProgress.text, {
+                width = "100%", paddingVertical = 5,
+                fontSize = 11, fontWeight = "bold",
+                fontColor = Theme.accentDark,
+            }))
+        end
         for _, choice in ipairs(location.event.choices or {}) do
             AddChoiceButton(choice, function(choiceId)
                 local result = callbacks.onResolveHealthLocation(location.id, choiceId)

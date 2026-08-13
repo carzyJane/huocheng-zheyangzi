@@ -3,6 +3,7 @@ local RegistrationData = require("data.RegistrationData")
 local OccupationalConditionData = require("data.OccupationalConditionData")
 local OccupationalConditionSystem = require("simulation.OccupationalConditionSystem")
 local UnifiedState = require("core.UnifiedState")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 
 local StudentCareerSystem = {}
 
@@ -73,6 +74,7 @@ local function UpdateStudentIdentity(state)
 end
 
 function StudentCareerSystem.Ensure(state)
+    CareerLevelSystem.Ensure(state)
     state.education = state.education or { highestCompletedLevel = nil, history = {} }
     state.education.history = state.education.history or {}
     state.careerHistory = state.careerHistory or {}
@@ -368,6 +370,7 @@ function StudentCareerSystem.TransitionToOccupation(state, occupationId, special
     state.identity.displayName = specialization
         and (selected.label .. " / " .. specialization.label) or selected.label
     state.occupation = selected.value
+    CareerLevelSystem.Reset(state)
     state.studentCareer = nil
     state.enteredWorkforceFromStudent = true
     state.incomeMode = "post_student_random"
@@ -483,6 +486,7 @@ function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
     state.identity.subtype = nil
     state.identity.specializationName = nil
     state.identity.displayName = "自由职业者"
+    CareerLevelSystem.Reset(state)
     state.employmentStatus = "employed"
     state.incomeMode = "post_unemployment_fixed"
     state.fixedMonthlyIncome = 50

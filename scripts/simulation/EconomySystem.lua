@@ -189,6 +189,26 @@ function EconomySystem.MonthlyIncomeFor(state)
     return math.max(0, math.floor(amount * CareerMajorEventService.IncomeMultiplier(state) + 0.5))
 end
 
+-- UI-only estimate. Unlike MonthlyIncomeFor this never rolls randomness, so opening
+-- the profile cannot change the simulation RNG or silently alter future income.
+function EconomySystem.EstimatedMonthlyIncomeFor(state)
+    local amount
+    if state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
+        amount = 0
+    elseif state.incomeMode == "post_unemployment_fixed" then
+        amount = state.fixedMonthlyIncome or 50
+    elseif state.incomeMode == "career_major_fixed" then
+        amount = math.max(0, state.fixedMonthlyIncome or 0)
+    elseif state.incomeMode == "post_student_random" then
+        amount = state.lastMonthlyIncome and state.lastMonthlyIncome > 0
+            and state.lastMonthlyIncome or 100
+    else
+        local category = state.identity and state.identity.category or state.occupation or "student"
+        amount = EconomyData.MonthlyIncome[category] or 100
+    end
+    return math.max(0, math.floor(amount * CareerMajorEventService.IncomeMultiplier(state) + 0.5))
+end
+
 function EconomySystem.MonthlyIncomeText(state, amount)
     local identity = state.identity or {}
     local category = identity.category or state.occupation or "student"
@@ -712,7 +732,23 @@ function EconomySystem.VendingPrice(state, item)
     if not item then return 0 end
     local price = item.price
     if item.id == "protein_shake" and EconomySystem.Owns(state, "shaker") then price = price - 2 end
-    return math.max(0, price)
+    local multiplier = EconomyData.ConsumerPriceMultiplier
+    local journalRewards = state.gymPartTimeState and state.gymPartTimeState.journalRewards or {}
+    if journalRewards.gym_old_hand == true then
+        multiplier = multiplier * EconomyData.GymJournalPurchaseMultiplier
+    end
+    return math.max(1, math.floor(price * multiplier + 0.5))
+end
+
+function EconomySystem.StorePrice(state, item)
+    if not item then return 0 end
+    if (item.price or 0) <= 0 then return 0 end
+    local multiplier = EconomyData.ConsumerPriceMultiplier
+    local journalRewards = state.gymPartTimeState and state.gymPartTimeState.journalRewards or {}
+    if journalRewards.gym_old_hand == true then
+        multiplier = multiplier * EconomyData.GymJournalPurchaseMultiplier
+    end
+    return math.max(1, math.floor((item.price or 0) * multiplier + 0.5))
 end
 
 local function IsInMonthlyList(items, itemId)
@@ -912,7 +948,8 @@ function EconomySystem.PurchaseStoreItem(state, ledger, itemId)
                 or "身体目前无异常。先别给正常皮肤贴工伤证明。",
         }
     end
-    if not EconomySystem.Spend(state, ledger, item.price, "store:" .. item.id) then
+    local price = EconomySystem.StorePrice(state, item)
+    if not EconomySystem.Spend(state, ledger, price, "store:" .. item.id) then
         return { ok = false, message = "活钱不够。沉没成本也需要启动资金。" }
     end
 
@@ -922,7 +959,7 @@ function EconomySystem.PurchaseStoreItem(state, ledger, itemId)
     table.insert(economy.purchaseHistory, {
         itemId = item.id,
         absoluteMonth = state.time and state.time.absoluteMonth or 1,
-        price = item.price,
+        price = price,
     })
 
     UnifiedState.ApplyEffects(state, ledger, "store:" .. item.id, item.effects)

@@ -122,7 +122,7 @@ GymPartTimeData.JournalRewards = {
     { id="familiar_face", category="regulars", threshold=3, name="熟面孔", description="熟客值班见闻出现概率小幅提高", npcJournalBonus=10 },
     { id="everyone_knows_me", category="regulars", threshold=8, name="这地方都认识我了", description="NPC事件更容易带来未解锁见闻", npcUnseenWeightBonus=1.5 },
     { id="on_the_spot", category="special", threshold=2, name="临场反应", description="兼职精力消耗 -1", energyCostDiscount=1 },
-    { id="gym_old_hand", totalThreshold=17, name="健身房老油条", description="兼职收入上限小幅提高", maxRewardBonus=2 },
+    { id="gym_old_hand", totalThreshold=17, name="健身房老油条", description="兼职收入上限 +2 / 消费入口购入价格 -15%", maxRewardBonus=2, purchaseDiscount=0.15 },
 }
 
 -- One decorative sticker is selected per shift and reused on both the floor

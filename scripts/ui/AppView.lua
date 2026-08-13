@@ -52,6 +52,7 @@ local ProfileHistory = require("ui.ProfileHistory")
 local ForcedDecisionPage = require("ui.ForcedDecisionPage")
 local EndLifeModal = require("ui.EndLifeModal")
 local MoveOutModal = require("ui.MoveOutModal")
+local AnnualMoneyReliefModal = require("ui.AnnualMoneyReliefModal")
 
 local AppView = {}
 
@@ -1331,15 +1332,7 @@ local function BuildResponseSection(state, ledger, event, callbacks)
             borderLeftColor = Theme.accent,
             borderRadius = 0,
             children = {
-                Label("来自于：", {
-                    flexShrink = 0,
-                    height = 16,
-                    alignSelf = "center",
-                    verticalAlign = "middle",
-                    fontSize = 9,
-                    fontColor = Theme.muted,
-                }),
-                Label(table.concat(displayOrigin.labels, " · "), {
+                Label("【来自于：" .. table.concat(displayOrigin.labels, " · ") .. "】", {
                     flexGrow = 1,
                     minWidth = 0,
                     height = 16,
@@ -2947,9 +2940,14 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             paddingTop = 7,
             paddingHorizontal = 7,
             gap = 7,
-            backgroundColor = Theme.backgroundSecondary,
             children = {
-                ProfileComponents.ProfileHeroHeader(),
+                UI.Panel {
+                    width = "100%",
+                    paddingHorizontal = 7,
+                    paddingVertical = 7,
+                    backgroundColor = Theme.backgroundSecondary,
+                    children = { ProfileComponents.ProfileHeroHeader() },
+                },
                 tabRow,
             },
         },
@@ -3001,6 +2999,7 @@ function AppView.Build(state, callbacks)
     local breakupConfirmationModal = nil
     local moveOutConfirmationModal = nil
     local npcEventReviewModal = nil
+    local annualMoneyReliefModal = nil
     local resignationConfirmationModal = nil
     local gymPartTimeModal = nil
     local pendingRomanceChoiceId = nil
@@ -3028,6 +3027,16 @@ function AppView.Build(state, callbacks)
             UI.MarkLayoutDirty()
         end
         helpModal:Open()
+    end
+    local function OpenMoneyReliefModal()
+        if not annualMoneyReliefModal then
+            annualMoneyReliefModal = AnnualMoneyReliefModal.Build({
+                isClaimed = pageCallbacks.isAnnualMoneyReliefClaimed,
+                onWatchAd = pageCallbacks.onWatchAnnualMoneyReliefAd,
+            })
+            lazyOverlayHost:AddChild(annualMoneyReliefModal)
+        end
+        annualMoneyReliefModal:OpenForState()
     end
     local function OpenHospitalModal()
         if not hospitalModal then
@@ -3433,6 +3442,7 @@ function AppView.Build(state, callbacks)
                 LocationChrome.LocationTopBar(state, {
                     onOpenSettings = OpenSettingsModal,
                     onOpenHelp = OpenHelpModal,
+                    onOpenMoneyRelief = OpenMoneyReliefModal,
                 }),
                 mainScrollView,
                 (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")

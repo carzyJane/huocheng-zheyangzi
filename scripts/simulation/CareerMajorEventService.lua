@@ -3,6 +3,7 @@ local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local RegistrationData = require("data.RegistrationData")
 local OccupationalConditionData = require("data.OccupationalConditionData")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 
 local CareerMajorEventService = {}
 
@@ -256,6 +257,7 @@ function CareerMajorEventService.ChangeCareer(state, targetId)
         and ((identityDef and identityDef.label or target.category) .. " / " .. subtypeLabel)
         or (identityDef and identityDef.label or target.category)
     state.occupation = target.category
+    if previous ~= target.category then CareerLevelSystem.Reset(state) end
     state.studentCareer = nil
     if enteredWorkforce then
         state.enteredWorkforceFromStudent = true

@@ -18,6 +18,7 @@ local DentalConditionService = require("simulation.DentalConditionService")
 local DentalConditionData = require("data.DentalConditionData")
 local ColdConditionService = require("simulation.ColdConditionService")
 local ColdConditionData = require("data.ColdConditionData")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 
 local HealthLocationEngine = {}
 local PENDING_ACTION_ACCOUNTING_VERSION = 2
@@ -247,18 +248,24 @@ local function LoadLocation(state, live)
     elseif name == "临时工位" then description = "工作时间很自由，主要自由在于可以侵入任何时间。"
     elseif name == "会议室" then description = "会议没有直接消耗体力，只是拒绝让身体离开椅子。"
     else description = "本月的任务正在持续占用坐姿和注意力。" end
+    local careerProgress = CareerLevelSystem.Progress(state)
+    local formalIncome = CareerLevelSystem.IncomeFor(state)
     return {
         id = "LOAD", category = "LOAD", name = name,
         status = highStress and "负荷偏高" or (lowEnergy and "精力不足" or "久坐严重"),
         description = description,
         signals = highStress and { "压力上升", "久坐严重" } or { "精力下降", "久坐严重" },
         impacts = { "压力", "精力", "身体异常" },
+        careerProgress = careerProgress,
+        workType = "formal",
         event = {
             title = "事情准备占用今晚",
             body = description .. " 你可以处理工作，也可以先处理仍然属于你的身体。",
             choices = {
                 {
-                    id = "finish_load", text = "继续做完", direction = "精力下降 / 压力上升",
+                    id = "finish_load", text = "继续做完",
+                    direction = string.format("活钱 +%d / 职业进度 +1 / 精力下降 / 压力上升", formalIncome),
+                    completedFormalWork = true,
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
                     conditionNature = "harmful",
                     result = { "你把事情继续做了下去。", "本月的负荷暂时不再追加，但今晚已经被使用。" },
@@ -281,7 +288,8 @@ local function LoadLocation(state, live)
                 },
                 {
                     id = "work_for_cash", text = "再把身体折现一会儿",
-                    direction = "活钱 +10～20 / 精力下降 / 压力上升",
+                    direction = string.format("活钱 +%d，另加班 +10～20 / 职业进度 +1 / 精力下降 / 压力上升", formalIncome),
+                    completedFormalWork = true,
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
                     conditionNature = "harmful",
                     officeEarning = true,
@@ -1242,6 +1250,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     local effectLocationId = location.name == "医院" and "hospital" or locationId
     local effects = choice.effects
     local officeIncome = nil
+    local formalWorkResult = nil
     local cityWalkIncome = nil
     if choice.officeEarning then
         officeIncome = math.random(10, 20)
@@ -1255,6 +1264,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         cityWalkIncome = math.random(0, 10)
         if cityWalkIncome > 0 then
             EconomySystem.Earn(state, ledger, cityWalkIncome, "city_walk_recycling")
+        end
+    end
+    if choice.completedFormalWork then
+        local monthKey = string.format("%d-%02d", ledger.year or state.time.year,
+            ledger.month or state.time.month)
+        formalWorkResult = CareerLevelSystem.ResolveFormalWork(
+            state, ledger, monthKey .. ":" .. locationId
+        )
+        if formalWorkResult then
+            EconomySystem.Earn(state, ledger, formalWorkResult.income, "formal_career_work")
         end
     end
     effects = EconomySystem.ScaleRecoveryEffects(state, ledger, effects, locationId)
@@ -1413,6 +1432,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         local definition = ColdConditionService.Definition(state)
         table.insert(changes, { label = "检查结果", text = definition and definition.label or "已排除" })
     end
+    if formalWorkResult and #changes < 3 then
+        table.insert(changes, { label = "职业进度",
+            text = string.format("%d → %d", formalWorkResult.oldCount, formalWorkResult.newCount) })
+    end
+    if formalWorkResult and formalWorkResult.leveledUp and #changes < 3 then
+        table.insert(changes, { label = "职业等级提升",
+            text = string.format("Lv.%d → Lv.%d　×%.1f → ×%.1f",
+                formalWorkResult.oldLevel, formalWorkResult.newLevel,
+                formalWorkResult.oldMultiplier, formalWorkResult.newMultiplier) })
+    end
     ColdConditionService.DecorateEvent(state, ledger.responseEvent, ledger)
     if seriousTreatmentResolved and #changes < 3 then
         local treatmentLabels = {
@@ -1434,7 +1463,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     ledger.context.recoveryCondition = updatedLive.health
     local resultText = choice.officeEarning and {
             "活钱还没到账，身体先预支了一点。",
-            string.format("活钱 +%d。身体决定晚点再提交报销。", officeIncome),
+            string.format("本职工作 +%d，额外加班 +%d 活钱。身体决定晚点再提交报销。",
+                formalWorkResult and formalWorkResult.income or 0, officeIncome),
         } or (choice.cityWalkScavenge and {
             cityWalkIncome > 0
                 and "你把沿路捡到的纸箱和瓶罐送去了回收点。"
@@ -1446,6 +1476,18 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
                 )
                 or "活钱 +0。城市干净了一点，钱包保持原判。",
         } or CopyList(choice.result))
+    if formalWorkResult and not choice.officeEarning then
+        table.insert(resultText, string.format("本职工作收入 +%d 活钱。职业进度 %d → %d。",
+            formalWorkResult.income, formalWorkResult.oldCount, formalWorkResult.newCount))
+    elseif formalWorkResult then
+        table.insert(resultText, string.format("职业进度 %d → %d。",
+            formalWorkResult.oldCount, formalWorkResult.newCount))
+    end
+    if formalWorkResult and formalWorkResult.leveledUp then
+        table.insert(resultText, string.format(
+            "职业等级提升：Lv.%d → Lv.%d。以后本职工作收入倍率为 ×%.1f。",
+            formalWorkResult.oldLevel, formalWorkResult.newLevel, formalWorkResult.newMultiplier))
+    end
     if rehabReferralUnlockedNow then
         table.insert(resultText,
             "医生告诉你，有个特殊的地方可以给你松松筋骨，但是也走不了医保。")

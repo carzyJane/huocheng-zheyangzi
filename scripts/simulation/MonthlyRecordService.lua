@@ -169,4 +169,12 @@ function MonthlyRecordService.DiseaseRecords(ledger)
     return records
 end
 
+function MonthlyRecordService.InjuryFeedbackRecords(ledger)
+    local records = {}
+    for _, record in ipairs(ledger and ledger.injuryFeedbackRecords or {}) do
+        table.insert(records, record)
+    end
+    return records
+end
+
 return MonthlyRecordService

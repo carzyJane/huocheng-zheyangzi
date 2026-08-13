@@ -26,11 +26,6 @@ function ProfileComponents.ProfileHeroHeader()
                 fontColor = Theme.muted,
                 whiteSpace = "normal",
             }),
-            UI.Panel {
-                width = "100%", height = 2,
-                marginTop = 3,
-                backgroundColor = Theme.accent,
-            },
         },
     }
 end

@@ -112,6 +112,19 @@ function EconomyPanel.Build(state, callbacks)
     local activeCategory = "TRAINING"
     local tabRefs = {}
 
+    local function GymPurchaseRewardHint()
+        local rewards = state.gymPartTimeState and state.gymPartTimeState.journalRewards or {}
+        local active = rewards.gym_old_hand == true
+        return Label(active
+            and "健身房老油条生效 · 购入价格 -15%"
+            or "健身房兼职可能有意外收获", {
+            width = "100%",
+            fontSize = 8,
+            fontColor = active and Theme.accentDark or Theme.muted,
+            whiteSpace = "nowrap",
+        })
+    end
+
     local function RefreshBalance()
         local balance = EconomySystem.Balance(state)
         for _, label in ipairs(balanceLabels) do MoneyDisplay.SetValue(label, balance) end
@@ -188,7 +201,8 @@ function EconomyPanel.Build(state, callbacks)
             }))
         end
         for _, item in ipairs(stock) do
-            local affordable = EconomySystem.CanAfford(state, item.price)
+            local price = EconomySystem.StorePrice(state, item)
+            local affordable = EconomySystem.CanAfford(state, price)
             local purchaseStatus = EconomySystem.StorePurchaseStatus(state, ledger, item)
             local purchased = purchaseStatus.limitReached
             local requirementMet, requirementText = EconomySystem.StoreRequirementStatus(
@@ -226,7 +240,7 @@ function EconomyPanel.Build(state, callbacks)
             ) or (showsPurchaseProgress and (monthClosed and "本月已结束"
                 or (not requirementMet and requirementText
                     or (not affordable and "活钱不足" or nil))) or nil)
-            storeList:AddChild(ProductCard(item, item.price, buttonText, enabled, function()
+            storeList:AddChild(ProductCard(item, price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseStoreItem(item.id)
                 storeMessage:SetText(result and result.message or "商店没有响应。")
                 RefreshBalance()
@@ -258,6 +272,7 @@ function EconomyPanel.Build(state, callbacks)
                         AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
                     },
                 },
+                GymPurchaseRewardHint(),
                 vendingMessage,
                 vendingScroll,
             },
@@ -303,6 +318,7 @@ function EconomyPanel.Build(state, callbacks)
                         AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
                     },
                 },
+                GymPurchaseRewardHint(),
                 storeMessage,
                 tabRow,
                 storeScroll,
@@ -324,7 +340,7 @@ function EconomyPanel.Build(state, callbacks)
     local storeAffordable = false
     for _, category in ipairs({ "TRAINING", "MAINTENANCE" }) do
         for _, item in ipairs(EconomySystem.MonthStock(state, ledger, category)) do
-            if item.price <= balance then
+            if EconomySystem.StorePrice(state, item) <= balance then
                 storeAffordable = true
                 break
             end

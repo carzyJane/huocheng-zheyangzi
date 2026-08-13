@@ -4,6 +4,11 @@ EconomyData.CurrencyName = "活钱"
 EconomyData.CurrencyIcon = "image/ui/living-money-icon.png"
 EconomyData.InitialBalance = 80
 
+-- 消费入口统一价格规则。基础价格先降为原价的 1/3；解锁健身房老油条后
+-- 再乘 85%。所有 UI、购买校验和实际扣款必须通过 EconomySystem 读取。
+EconomyData.ConsumerPriceMultiplier = 1 / 3
+EconomyData.GymJournalPurchaseMultiplier = 0.85
+
 EconomyData.Housing = {
     alone = 40,
     shared = 20,

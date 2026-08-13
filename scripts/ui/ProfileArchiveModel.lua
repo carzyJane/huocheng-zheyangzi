@@ -125,6 +125,21 @@ function ProfileArchiveModel.Collect(state)
             priority = 75,
         })
     end
+    for id, discomfort in pairs(state.temporaryJointDiscomforts or {}) do
+        if (discomfort.remainingMonths or 0) > 0 then
+            Add(model.temporary, {
+                id = "joint-discomfort:" .. tostring(id),
+                name = discomfort.label or "关节不适", kind = "临时", source = "伤病代偿",
+                impact = id == "ankle" and "腿部训练的动作稳定性受到影响。"
+                    or "上肢训练的动作稳定性受到影响。",
+                currentEffect = id == "ankle" and "腿部伤病风险 +10%"
+                    or "上肢伤病风险 +10%",
+                recovery = string.format("剩余约 %d 个月。",
+                    math.max(1, (discomfort.remainingMonths or 2) - 1)),
+                priority = 52,
+            })
+        end
+    end
     local accident = state.carAccidentState or {}
     for recordId, enabled in pairs(accident.permanentRecords or {}) do
         local record = enabled and CarAccidentData.PermanentRecords[recordId] or nil

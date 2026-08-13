@@ -29,6 +29,36 @@ function DebtSystem.FindBySource(state, sourceEventId)
     return nil
 end
 
+function DebtSystem.Summary(state, estimatedMonthlyIncome)
+    local totalPayable = 0
+    local totalRemaining = 0
+    local activeCount = 0
+    for _, debt in ipairs(DebtSystem.Ensure(state).debts) do
+        totalPayable = totalPayable + (debt.totalPayable or 0)
+        totalRemaining = totalRemaining + (debt.remainingPrincipal or 0)
+        if not debt.isPaidOff and (debt.remainingPrincipal or 0) > 0 then
+            activeCount = activeCount + 1
+        end
+    end
+    local totalRepaid = math.max(0, totalPayable - totalRemaining)
+    local progressPercent = totalPayable > 0
+        and math.min(100, math.floor(totalRepaid / totalPayable * 100 + 0.5)) or 0
+    local monthlyRepayment = math.floor(math.max(0, estimatedMonthlyIncome or 0)
+        * DebtData.MonthlyIncomeRepaymentRatio + 0.5)
+    monthlyRepayment = math.min(monthlyRepayment, totalRemaining)
+    local estimatedMonths = monthlyRepayment > 0
+        and math.ceil(totalRemaining / monthlyRepayment) or nil
+    return {
+        activeCount = activeCount,
+        totalPayable = totalPayable,
+        totalRepaid = totalRepaid,
+        totalRemaining = totalRemaining,
+        progressPercent = progressPercent,
+        monthlyRepayment = monthlyRepayment,
+        estimatedMonths = estimatedMonths,
+    }
+end
+
 function DebtSystem.Create(state, definition)
     local existing = definition.sourceEventId
         and DebtSystem.FindBySource(state, definition.sourceEventId) or nil

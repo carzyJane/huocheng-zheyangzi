@@ -36,6 +36,7 @@ local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local MonthlyRecordService = require("simulation.MonthlyRecordService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
+local AnnualMoneyReliefService = require("simulation.AnnualMoneyReliefService")
 
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
@@ -358,6 +359,14 @@ local function QueueAutoEventNotice()
         end
     end
     for _, record in ipairs(MonthlyRecordService.DiseaseRecords(ledger)) do
+        local recordKey = record.id
+        if not seen[recordKey] and not monthSeen[recordKey] then
+            seen[recordKey] = true
+            monthSeen[recordKey] = true
+            table.insert(items, record)
+        end
+    end
+    for _, record in ipairs(MonthlyRecordService.InjuryFeedbackRecords(ledger)) do
         local recordKey = record.id
         if not seen[recordKey] and not monthSeen[recordKey] then
             seen[recordKey] = true
@@ -980,6 +989,29 @@ Render = function()
         end,
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
+        end,
+        isAnnualMoneyReliefClaimed = function()
+            return AnnualMoneyReliefService.IsClaimed(state_)
+        end,
+        onWatchAnnualMoneyReliefAd = function(done)
+            print("[Ad] requesting annual money relief rewarded video")
+            if not sdk or not sdk.ShowRewardVideoAd then
+                done(nil, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
+                return
+            end
+            sdk:ShowRewardVideoAd(function(result)
+                if result and result.success then
+                    local reward, failure = AnnualMoneyReliefService.Claim(state_)
+                    if reward then Save() end
+                    done(reward, failure)
+                elseif result and result.msg == "embed manual close" then
+                    done(nil, "需要完整观看广告才能领取活钱。")
+                elseif result and result.msg == "unsupported platform" then
+                    done(nil, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
+                else
+                    done(nil, "广告暂时无法播放，请稍后重试。")
+                end
+            end)
         end,
         getGymPartTimeStatus = function()
             return GymPartTimeService.Status(state_)

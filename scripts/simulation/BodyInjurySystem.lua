@@ -96,17 +96,30 @@ function BodyInjurySystem.TrainingEffects(state)
 end
 
 function BodyInjurySystem.EventWeightMultiplier(state, partId)
+    local risk = state.compensationRisks and state.compensationRisks[partId]
+    local discomfortMultiplier = risk and (risk.remainingMonths or 0) > 0
+        and (risk.multiplier or 1) or 1
+    if state.temporaryJointDiscomforts then
+        if partId == "knee" and state.temporaryJointDiscomforts.ankle
+            and (state.temporaryJointDiscomforts.ankle.remainingMonths or 0) > 0 then
+            discomfortMultiplier = discomfortMultiplier * 1.1
+        elseif (partId == "shoulder" or partId == "wrist")
+            and state.temporaryJointDiscomforts.elbow
+            and (state.temporaryJointDiscomforts.elbow.remainingMonths or 0) > 0 then
+            discomfortMultiplier = discomfortMultiplier * 1.1
+        end
+    end
     if state.bodyRecoveryPhases and state.bodyRecoveryPhases[partId] then
         local lowEnergyMultiplier = state.liveState and (state.liveState.energy or 100) < 20
             and 1.4 or 1
-        return 1.6 * lowEnergyMultiplier
+        return 1.6 * lowEnergyMultiplier * discomfortMultiplier
     end
     local anomaly = state.activeAnomalies and state.activeAnomalies[partId]
     local level = anomaly and (anomaly.level or 1) or 0
-    if level >= 4 then return 1.5 end
-    if level == 3 then return 1.35 end
-    if level == 2 then return 1.15 end
-    return 1
+    if level >= 4 then return 1.5 * discomfortMultiplier end
+    if level == 3 then return 1.35 * discomfortMultiplier end
+    if level == 2 then return 1.15 * discomfortMultiplier end
+    return discomfortMultiplier
 end
 
 local function TargetPart(state, event)
