@@ -129,41 +129,11 @@ local function PickNpcStoryEvent(state, partTime)
     return Copy(candidates[#candidates].event)
 end
 
-local function PickGuaranteedNpcStoryEvent(state, partTime)
-    local selected = PickNpcStoryEvent(state, partTime)
-    if selected then return selected end
-    -- A shift result always needs one familiar face.  If this save has not
-    -- formally introduced a gym NPC yet, use only a base (no trust/journal
-    -- prerequisite) vignette so no relationship progress is leaked.
-    local fallback = {}
-    for _, event in ipairs(GymPartTimeData.NpcStoryEvents or {}) do
-        if not event.minTrust and not event.requiresJournal then
-            table.insert(fallback, event)
-        end
-    end
-    return PickOne(fallback)
-end
-
 local function StickerForNpc(npcId)
     for _, sticker in ipairs(GymPartTimeData.NpcStickers or {}) do
         if sticker.npcId == npcId then return Copy(sticker) end
     end
-    return { npcId = npcId, text = "今天也在这里碰见了。" }
-end
-
-local function ChainSummary(chain)
-    local stages = chain and chain.stages or {}
-    local last = stages[#stages]
-    return last and last.text or "值班期间发生了一件很难写进交接表的事。"
-end
-
-local function NpcChainSummary(chain)
-    local stages = chain and chain.stages or {}
-    if #stages == 0 then return ChainSummary(chain) end
-    local first = stages[1] and stages[1].text or nil
-    local last = stages[#stages] and stages[#stages].text or nil
-    if first and last and first ~= last then return first .. " " .. last end
-    return last or first or ChainSummary(chain)
+    return nil
 end
 
 local function ActivateChains(state, partTime, shift)
@@ -185,6 +155,8 @@ local function ActivateChains(state, partTime, shift)
             table.insert(shift.activeChains, npcEvent)
             shift.npcMainEventId = npcEvent.id
             shift.npcMainEventTriggered = true
+            shift.npcId = npcEvent.npcId
+            shift.npcDisplaySticker = StickerForNpc(npcEvent.npcId)
             if npcEvent.journalId then shift.eventJournalIds[npcEvent.journalId] = true end
             if npcEvent.signatureItem then
                 partTime.itemFamiliarity = partTime.itemFamiliarity or {}
@@ -208,25 +180,16 @@ local function TickChains(shift)
     local changed = false
     for _, chain in ipairs(shift.activeChains or {}) do
         local stages = chain.stages or {}
+        local timelineScale = (shift.duration or GymPartTimeData.ShiftDurationSeconds)
+            / math.max(1, GymPartTimeData.OriginalTimelineSeconds or 34)
         while chain.nextStage and stages[chain.nextStage]
-            and (shift.elapsedTime or 0) >= (stages[chain.nextStage].at or 0) do
+            and (shift.elapsedTime or 0) >= (stages[chain.nextStage].at or 0) * timelineScale do
             AddLog(shift, stages[chain.nextStage].text, chain.kind or "incident")
             chain.nextStage = chain.nextStage + 1
             changed = true
         end
     end
     return changed
-end
-
-local function SelectNpcSticker(state, partTime)
-    local chance = GymPartTimeData.NpcStickerChance + RewardValue(partTime, "npcJournalBonus")
-    if math.random(1, 100) > chance then return nil end
-    local candidates = {}
-    for _, sticker in ipairs(GymPartTimeData.NpcStickers or {}) do
-        if EligibleNpc(state, sticker.npcId, 0) then table.insert(candidates, sticker) end
-    end
-    if #candidates == 0 then return nil end
-    return Copy(candidates[math.random(1, #candidates)])
 end
 
 AddLog = function(shift, text, kind)
@@ -273,14 +236,12 @@ local function PrepareDiscoveries(state, partTime, shift)
     shift.discoveries = {}
     local chosen = {}
     for journalId in pairs(shift.eventJournalIds or {}) do
-        if #shift.discoveries >= 2 then break end
         local entry = EntryById(journalId)
         local eligible = entry and (not entry.npcId
             or EligibleNpc(state, entry.npcId, entry.minTrust))
         if eligible then
             local isNew = not partTime.journalUnlocked[entry.id]
-            local duplicateTip = isNew and 0 or (GymPartTimeData.DuplicateTip
-                + RewardValue(partTime, "duplicateTipBonus"))
+            local duplicateTip = isNew and 0 or GymPartTimeData.DuplicateTip
             table.insert(shift.discoveries, { id=entry.id, title=entry.title,
                 category=entry.category, icon=entry.icon, isNew=isNew, duplicateTip=duplicateTip })
             chosen[entry.id] = true
@@ -293,7 +254,7 @@ local function PrepareDiscoveries(state, partTime, shift)
     end
     if math.random(1, 100) <= 18 then table.insert(categories, "special") end
     if #categories < 2 and math.random(1, 100) <= 55 then table.insert(categories, "operations") end
-    local desired = math.min(2, math.max(#shift.discoveries, math.random(1, 2)))
+    local desired = math.min(3, math.max(#shift.discoveries, math.random(1, 2)))
     for _, category in ipairs(categories) do
         if #shift.discoveries >= desired then break end
         local candidates = {}
@@ -304,8 +265,7 @@ local function PrepareDiscoveries(state, partTime, shift)
         if entry then
             chosen[entry.id] = true
             local isNew = not partTime.journalUnlocked[entry.id]
-            local duplicateTip = isNew and 0 or (GymPartTimeData.DuplicateTip
-                + RewardValue(partTime, "duplicateTipBonus"))
+            local duplicateTip = isNew and 0 or GymPartTimeData.DuplicateTip
             table.insert(shift.discoveries, {
                 id = entry.id, title = entry.title, category = entry.category,
                 icon = entry.icon, isNew = isNew, duplicateTip = duplicateTip,
@@ -326,7 +286,7 @@ local function FinishShift(state, partTime, shift)
     shift.remainingTime = 0
     shift.elapsedTime = shift.duration
     shift.completed = true
-    shift.shiftDescription = shift.npcStickerShown and "熟人不少"
+    shift.shiftDescription = shift.npcMainEventTriggered and "熟人不少"
         or #shift.logs >= 5 and "有点忙" or "平静的一班"
     shift.bonusReward = math.random(0,
         GymPartTimeData.MaxPerformanceBonus + RewardValue(partTime, "maxRewardBonus"))
@@ -364,6 +324,25 @@ function GymPartTimeService.Ensure(state)
         partTime.currentShift = nil
         partTime.legacyShiftMigrated = true
     end
+    local shift = partTime.currentShift
+    if shift and shift.npcMainEventTriggered and not shift.npcDisplaySticker then
+        for _, chain in ipairs(shift.activeChains or {}) do
+            if chain.kind == "npc" and chain.npcId then
+                shift.npcId = chain.npcId
+                shift.npcDisplaySticker = StickerForNpc(chain.npcId)
+                break
+            end
+        end
+    end
+    if shift and not shift.completed
+        and (shift.duration or GymPartTimeData.OriginalTimelineSeconds)
+            ~= GymPartTimeData.ShiftDurationSeconds then
+        local oldDuration = math.max(1, shift.duration or GymPartTimeData.OriginalTimelineSeconds)
+        local progress = math.max(0, math.min(1, (shift.elapsedTime or 0) / oldDuration))
+        shift.duration = GymPartTimeData.ShiftDurationSeconds
+        shift.elapsedTime = progress * shift.duration
+        shift.remainingTime = math.max(0, shift.duration - shift.elapsedTime)
+    end
     return partTime
 end
 
@@ -377,8 +356,8 @@ function GymPartTimeService.Status(state)
         used = partTime.usedThisMonth,
         remaining = math.max(0, GymPartTimeData.MaxPerMonth - partTime.usedThisMonth),
         maximum = GymPartTimeData.MaxPerMonth,
-        energyCost = 0,
-        approximateSeconds = GymPartTimeData.RewardAdApproxSeconds,
+        energyCost = math.max(1, GymPartTimeData.EnergyCostPerShift
+            - RewardValue(partTime, "energyCostDiscount")),
         currentShift = partTime.currentShift,
         canStart = partTime.usedThisMonth < GymPartTimeData.MaxPerMonth,
         journalUnlocked = partTime.journalUnlocked,
@@ -407,8 +386,7 @@ function GymPartTimeService.StartShift(state)
         currentIncome = 0, logs = {}, logSequence = 0,
         nextLogIn = math.random(GymPartTimeData.AutoLogInterval[1], GymPartTimeData.AutoLogInterval[2]),
         logPool = Copy(GymPartTimeData.AutoLogs), logCursor = 1,
-        npcSticker = SelectNpcSticker(state, partTime), npcStickerShown = false,
-        activeSticker = nil, completed = false, settled = false,
+        completed = false, settled = false,
     }
     for index = #shift.logPool, 2, -1 do
         local other = math.random(1, index)
@@ -419,70 +397,6 @@ function GymPartTimeService.StartShift(state)
     ActivateChains(state, partTime, shift)
     partTime.currentShift = shift
     print(string.format("[GymPartTime] auto shift started id=%s duration=%ds", shift.id, shift.duration))
-    return shift, nil
-end
-
--- Rewarded-video completion skips the old real-time floor playback while
--- preserving its settlement transaction.  Nothing is charged or unlocked
--- until SettleShift is called from the existing result page.
-function GymPartTimeService.CompleteShiftFromRewardAd(state)
-    local shift, failure = GymPartTimeService.StartShift(state)
-    if not shift then return nil, failure end
-    if shift.completed then return shift, nil end
-
-    shift.elapsedTime = shift.duration
-    shift.logs = {}
-    shift.logSequence = 0
-    shift.normalLogCount = 0
-    local summaryTarget = math.random(4, 5)
-    local npcEvent = nil
-    for _, chain in ipairs(shift.activeChains or {}) do
-        if chain.kind == "npc" then npcEvent = chain; break end
-    end
-    if not npcEvent then
-        npcEvent = PickGuaranteedNpcStoryEvent(state, GymPartTimeService.Ensure(state))
-        if npcEvent then
-            npcEvent.kind = "npc"
-            shift.activeChains = shift.activeChains or {}
-            table.insert(shift.activeChains, npcEvent)
-            shift.npcMainEventId = npcEvent.id
-            shift.npcMainEventTriggered = true
-            shift.eventJournalIds = shift.eventJournalIds or {}
-            if npcEvent.journalId then shift.eventJournalIds[npcEvent.journalId] = true end
-        end
-    end
-    if npcEvent then
-        shift.npcEncounter = {
-            npcId = npcEvent.npcId,
-            eventId = npcEvent.id,
-            text = NpcChainSummary(npcEvent),
-        }
-        shift.npcSticker = StickerForNpc(npcEvent.npcId)
-        shift.npcStickerShown = true
-    end
-
-    local optionalSummary, optionalKind = nil, nil
-    for _, chain in ipairs(shift.activeChains or {}) do
-        if chain ~= npcEvent then
-            optionalSummary = ChainSummary(chain)
-            optionalKind = chain.kind or "incident"
-            break
-        end
-    end
-    if optionalSummary then
-        AddLog(shift, optionalSummary, optionalKind)
-    end
-    while shift.logCursor <= #shift.logPool
-        and #shift.logs < summaryTarget - 1 do
-        AddLog(shift, shift.logPool[shift.logCursor])
-        shift.logCursor = shift.logCursor + 1
-        shift.normalLogCount = (shift.normalLogCount or 0) + 1
-    end
-    if shift.npcEncounter then
-        AddLog(shift, shift.npcEncounter.text, "npc")
-    end
-    FinishShift(state, GymPartTimeService.Ensure(state), shift)
-    print(string.format("[GymPartTime] rewarded video completed shift id=%s", shift.id))
     return shift, nil
 end
 
@@ -502,23 +416,11 @@ function GymPartTimeService.Tick(state, nowMs)
     shift.remainingTime = math.max(0, shift.remainingTime - delta)
     shift.elapsedTime = shift.elapsedTime + delta
     shift.currentIncome = math.min(shift.baseReward + GymPartTimeData.MaxPerformanceBonus,
-        shift.baseReward + math.floor(shift.elapsedTime / 7))
+        shift.baseReward + math.floor(shift.elapsedTime
+            / math.max(1, GymPartTimeData.IncomeStepSeconds or 4)))
     shift.nextLogIn = shift.nextLogIn - delta
     local structureChanged, needsSave = false, false
     if TickChains(shift) then structureChanged, needsSave = true, true end
-    if shift.activeSticker then
-        shift.activeSticker.remaining = math.max(0, shift.activeSticker.remaining - delta)
-        if shift.activeSticker.remaining <= 0 then
-            shift.activeSticker = nil; structureChanged = true
-        end
-    elseif shift.npcSticker and not shift.npcStickerShown
-        and shift.elapsedTime >= shift.duration * 0.55 then
-        shift.npcStickerShown = true
-        shift.activeSticker = Copy(shift.npcSticker)
-        shift.activeSticker.remaining = 2.7
-        AddLog(shift, "熟人从前台经过。", "npc")
-        structureChanged, needsSave = true, true
-    end
     local normalLimit = shift.normalLogTarget or math.random(
         GymPartTimeData.NormalLogCount[1], GymPartTimeData.NormalLogCount[2])
     shift.normalLogTarget = normalLimit
@@ -587,7 +489,10 @@ function GymPartTimeService.SettleShift(state, ledger)
         or (partTime.shiftsWithoutNpc or 0) + 1
     shift.totalReward = math.max(0, shift.pendingReward or shift.baseReward or 0)
     EconomySystem.Earn(state, ledger, shift.totalReward, "gym_part_time:" .. shift.id)
-    shift.energyCost = 0
+    shift.energyCost = math.max(1, GymPartTimeData.EnergyCostPerShift
+        - RewardValue(partTime, "energyCostDiscount"))
+    UnifiedState.ApplyDelta(state, ledger, "gym_part_time:" .. shift.id,
+        "liveState.energy", -shift.energyCost)
     shift.settled = true
     shift.settledMonthKey = partTime.monthKey
     partTime.usedThisMonth = partTime.usedThisMonth + 1

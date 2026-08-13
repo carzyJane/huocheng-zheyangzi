@@ -2,21 +2,19 @@ local GymPartTimeData = {}
 
 GymPartTimeData.Version = 5
 GymPartTimeData.MaxPerMonth = 1
-GymPartTimeData.EnergyCostPerShift = 0
-GymPartTimeData.RewardAdApproxSeconds = 30
-GymPartTimeData.ShiftDurationSeconds = 34
+GymPartTimeData.EnergyCostPerShift = 12
+GymPartTimeData.ShiftDurationSeconds = 20
+GymPartTimeData.OriginalTimelineSeconds = 34
+GymPartTimeData.IncomeStepSeconds = 4
 GymPartTimeData.EventCount = { 5, 7 }
 GymPartTimeData.InitialEventCount = 2
 GymPartTimeData.MaxPendingEvents = 3
 GymPartTimeData.SpawnInterval = { 7, 11 }
--- A rewarded-video shift advertises a 20~30 wage band.  The base roll and
--- performance bonus produce that range before journal bonuses/tips.
-GymPartTimeData.BaseReward = { 20, 23 }
+GymPartTimeData.BaseReward = { 18, 20 }
 GymPartTimeData.MaxPerformanceBonus = 7
 GymPartTimeData.NpcEncounterChance = 38
-GymPartTimeData.NpcStickerChance = 45
 
-GymPartTimeData.AutoLogInterval = { 4, 6 }
+GymPartTimeData.AutoLogInterval = { 2, 3 }
 GymPartTimeData.MaxVisibleLogs = 7
 GymPartTimeData.DuplicateTip = 2
 GymPartTimeData.NormalLogCount = { 4, 5 }
@@ -86,7 +84,7 @@ GymPartTimeData.JournalRewards = {
     { id="equipment_familiar", category="equipment", threshold=2, name="器械熟悉", description="兼职本班额外收入 +1", shiftRewardBonus=1 },
     { id="familiar_face", category="regulars", threshold=3, name="熟面孔", description="熟客值班见闻出现概率小幅提高", npcJournalBonus=10 },
     { id="everyone_knows_me", category="regulars", threshold=8, name="这地方都认识我了", description="NPC事件更容易带来未解锁见闻", npcUnseenWeightBonus=1.5 },
-    { id="on_the_spot", category="special", threshold=2, name="临场反应", description="重复见闻小费 +1", duplicateTipBonus=1 },
+    { id="on_the_spot", category="special", threshold=2, name="临场反应", description="兼职精力消耗 -1", energyCostDiscount=1 },
     { id="gym_old_hand", totalThreshold=17, name="健身房老油条", description="兼职收入上限小幅提高", maxRewardBonus=2 },
 }
 

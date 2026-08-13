@@ -6578,13 +6578,15 @@ function StateConsistency.Run()
         local balanceBefore = EconomySystem.Balance(partTimeState)
         local energyBefore = partTimeState.liveState.energy
         local shift = assert(GymPartTimeService.StartShift(partTimeState))
-        assert(shift.version == GymPartTimeData.Version and not shift.events and not shift.completed,
+        assert(shift.version == GymPartTimeData.Version
+            and shift.duration == 20 and shift.remainingTime == 20
+            and not shift.events and not shift.completed,
             "automatic gym shifts must not expose legacy manual work orders")
         GymPartTimeService.Tick(partTimeState, 0)
         for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
         assert(shift.completed and #(shift.discoveries or {}) >= 1
-            and #(shift.discoveries or {}) <= 2,
-            "a completed automatic shift must prepare one or two journal discoveries")
+            and #(shift.discoveries or {}) <= 3,
+            "a completed automatic shift must prepare one to three journal discoveries")
         local unlockedBefore = GymPartTimeService.Status(partTimeState).journalCount
         GymPartTimeService.CancelShift(partTimeState)
         assert(GymPartTimeService.Status(partTimeState).journalCount == unlockedBefore
@@ -6596,11 +6598,11 @@ function StateConsistency.Run()
         for second = 1, 40 do GymPartTimeService.Tick(partTimeState, second * 1000) end
         local settled = assert(GymPartTimeService.SettleShift(partTimeState, ledger))
         assert(EconomySystem.Balance(partTimeState) == balanceBefore + settled.totalReward
-            and partTimeState.liveState.energy == energyBefore
+            and partTimeState.liveState.energy == energyBefore - 5
             and GymPartTimeService.Status(partTimeState).used == 1
             and GymPartTimeService.Status(partTimeState).journalCount >= 1
             and ledger.healthLocationActionsUsed == 7,
-            "settlement must grant wages and journal entries without energy or location-action cost")
+            "settlement must atomically grant wages and journal entries without using location actions")
         local journalStatus = GymPartTimeService.Status(partTimeState)
         local newCategory = settled.discoveries and settled.discoveries[1]
             and settled.discoveries[1].category
@@ -6613,31 +6615,6 @@ function StateConsistency.Run()
         GymPartTimeService.SettleShift(partTimeState, ledger)
         assert(EconomySystem.Balance(partTimeState) == paid,
             "automatic shift settlement must be idempotent")
-    end)()
-
-    (function()
-        local adShiftState = GameState.CreateNew(
-            "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
-        )
-        adShiftState.currentLedger = { year = 1, month = 1, statChanges = {} }
-        local energyBefore = adShiftState.liveState.energy
-        local balanceBefore = EconomySystem.Balance(adShiftState)
-        local shift = assert(GymPartTimeService.CompleteShiftFromRewardAd(adShiftState))
-        assert(shift.completed and not shift.settled
-            and #(shift.logs or {}) >= 4 and #(shift.logs or {}) <= 5
-            and shift.npcEncounter and shift.npcSticker
-            and shift.npcEncounter.npcId == shift.npcSticker.npcId
-            and #(shift.discoveries or {}) >= 1 and #(shift.discoveries or {}) <= 2,
-            "a rewarded-video result needs four or five logs, a matching NPC, and one or two discoveries")
-        assert(GymPartTimeService.Status(adShiftState).used == 0
-            and adShiftState.liveState.energy == energyBefore
-            and EconomySystem.Balance(adShiftState) == balanceBefore,
-            "rewarded-video completion must not charge or pay before settlement")
-        GymPartTimeService.SettleShift(adShiftState, adShiftState.currentLedger)
-        assert(GymPartTimeService.Status(adShiftState).used == 1
-            and adShiftState.liveState.energy == energyBefore
-            and EconomySystem.Balance(adShiftState) > balanceBefore,
-            "rewarded-video shift settlement must pay once without consuming energy")
     end)()
 
     (function()

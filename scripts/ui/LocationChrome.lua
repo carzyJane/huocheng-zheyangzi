@@ -28,7 +28,9 @@ end
 function LocationChrome.IsBottomNavigationDisabled(state, pageId)
     local responseEvent = state.currentLedger and state.currentLedger.responseEvent
     local forcedResponse = state.phase == "MONTH_ACTIVE" and responseEvent
-        and (responseEvent.handlingPriority == "forced" or responseEvent.handling == "forced")
+        and (responseEvent.handlingPriority == "forced"
+            or responseEvent.handling == "forced"
+            or responseEvent.category == "FORCED_DECISION")
     return (IsForcedCareerPage(state) or forcedResponse) and pageId ~= "MONTH"
 end
 

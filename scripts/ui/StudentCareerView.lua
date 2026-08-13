@@ -309,15 +309,27 @@ end
 local function BuildDiseaseEvent(state, callbacks)
     local reason = StudentCareerData.AcquireReasons[state.occupation]
         or "工作完成了三年，身体决定留下签收记录。"
-    return EventCard(
-        StudentCareerData.OccupationalDiseaseEvent.id,
-        StudentCareerData.OccupationalDiseaseEvent.title,
-        StudentCareerData.OccupationalDiseaseEvent.body .. "\n\n" .. reason,
-        {
-            ActionButton("查看身体留下了什么", "确认后写入当前职业对应的职业基础病。旧病不会搬走。",
-                function() callbacks.onResolvePostStudentDisease() end, true),
-        }
-    )
+    return ForcedDecisionPage.Build {
+        event = {
+            id = StudentCareerData.OccupationalDiseaseEvent.id,
+            category = "FORCED_DECISION",
+            title = StudentCareerData.OccupationalDiseaseEvent.title,
+            description = StudentCareerData.OccupationalDiseaseEvent.body .. "\n\n" .. reason,
+            image = PixelIcon.Paths.health,
+            warningText = "这项身体记录必须确认后才能继续。",
+            options = {{
+                id = "confirm_occupational_disease",
+                title = "查看身体留下了什么",
+                description = "确认后写入当前职业对应的职业基础病。",
+                resultSummary = "旧病不会搬走，新的职业身体记录将长期保留。",
+                confirmHint = "确认后继续本次人生流程。",
+                confirmText = "确认身体记录",
+                icon = PixelIcon.Paths.health,
+                accent = "orange",
+            }},
+        },
+        onConfirm = function() callbacks.onResolvePostStudentDisease() end,
+    }
 end
 
 local function BuildJobLoss(state, callbacks)

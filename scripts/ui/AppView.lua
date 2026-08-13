@@ -66,6 +66,12 @@ local FORCED_CAREER_PHASES = {
     FATHER_DEATH_EVENT = true,
 }
 
+local function IsForcedResponseEvent(event)
+    return event and (event.handlingPriority == "forced"
+        or event.handling == "forced"
+        or event.category == "FORCED_DECISION")
+end
+
 setmetatable(FORCED_CAREER_PHASES, {
     __index = function(_, key)
         return type(key) == "string" and key:sub(1, 13) == "CAR_ACCIDENT_" or nil
@@ -593,7 +599,7 @@ local function EventTypeTags(event)
         local config = EVENT_SOURCE_TAGS[source] or EVENT_SOURCE_TAGS.random
         table.insert(children, EventTypeTag(config.icon, config.text, config.color))
     end
-    if event.handlingPriority == "forced" or event.handling == "forced" then
+    if IsForcedResponseEvent(event) then
         table.insert(children, EventTypeTag("!", "必须处理", Theme.danger))
     end
     return UI.Panel {
@@ -2104,9 +2110,8 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
         }
     end
 
-    local forcedResponse = state.phase == "MONTH_ACTIVE" and ledger.responseEvent
-        and (ledger.responseEvent.handlingPriority == "forced"
-            or ledger.responseEvent.handling == "forced")
+    local forcedResponse = state.phase == "MONTH_ACTIVE"
+        and IsForcedResponseEvent(ledger.responseEvent)
     if forcedResponse then
         return { BuildForcedResponsePage(state, ledger.responseEvent, callbacks) }
     end
@@ -2888,9 +2893,8 @@ function AppView.Build(state, callbacks)
     local pageOverlay = nil
     local forcedCareerPage = FORCED_CAREER_PHASES[state.phase] == true
     local activeResponseEvent = state.currentLedger and state.currentLedger.responseEvent
-    local forcedResponsePage = state.phase == "MONTH_ACTIVE" and activeResponseEvent
-        and (activeResponseEvent.handlingPriority == "forced"
-            or activeResponseEvent.handling == "forced")
+    local forcedResponsePage = state.phase == "MONTH_ACTIVE"
+        and IsForcedResponseEvent(activeResponseEvent)
     local lazyOverlayHost = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
