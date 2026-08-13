@@ -95,6 +95,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             shiftSequence = 0,
             currentShift = nil,
             history = {},
+            journalSchemaVersion = 2,
             journalUnlocked = {},
             journalRewards = {},
             journalNewCategories = {},

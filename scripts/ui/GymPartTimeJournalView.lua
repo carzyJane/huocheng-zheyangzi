@@ -12,6 +12,16 @@ local function Icon(name, size, muted)
     return PixelIcon.Build(PixelIcon.Paths[name] or PixelIcon.Paths.clip, size or 24, props)
 end
 
+local function EntryArtwork(entry, width, height)
+    if entry and entry.journalImage then
+        return UI.Panel { width = width, height = height, flexShrink = 0,
+            backgroundImage = entry.journalImage, backgroundFit = "contain",
+            backgroundRepeat = "no-repeat", backgroundPosition = "center",
+            pointerEvents = "none" }
+    end
+    return Icon(entry and entry.icon, math.min(width, height), false)
+end
+
 local function Progress(value, maximum, width)
     return UI.ProgressBar { width = width or "100%", height = 9,
         value = value or 0, max = math.max(1, maximum or 1), showLabel = false,
@@ -104,8 +114,8 @@ function JournalView.BuildOverview(status, callbacks)
             borderBottomWidth = categoryIndex < #(Data.JournalCategories or {}) and 1 or 0,
             borderBottomColor = Theme.line,
             onClick = function() callbacks.onOpenCategory(category.id) end,
-            children = { UI.Panel { width = "100%", height = "100%",
-                flexDirection = "row", alignItems = "center", gap = 12,
+            children = { UI.Panel { flexGrow = 1, minWidth = 0, height = "100%",
+                flexDirection = "row", alignItems = "center", gap = 10,
                 children = {
                     UI.Panel { width = 48, height = 62, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
@@ -126,12 +136,15 @@ function JournalView.BuildOverview(status, callbacks)
                             width = "100%", fontSize = 11, maxLines = 2, lineHeight = 1.35,
                             fontColor = hasNew and Theme.accentDark or Theme.muted }),
                     } },
-                    UI.Panel { width = 168, height = "100%", flexShrink = 0,
-                        justifyContent = "center", paddingLeft = 14, gap = 5,
+                    UI.Panel { width = 156, height = "100%", flexShrink = 0,
+                        justifyContent = "center", paddingLeft = 12, paddingRight = 2, gap = 5,
                         borderLeftWidth = 1, borderLeftColor = Theme.line, children = {
-                            Label("下一奖励", { fontSize = 11, fontColor = Theme.muted }),
+                            Label("下一奖励", { width = "100%", fontSize = 11,
+                                fontColor = Theme.muted, whiteSpace = "nowrap",
+                                wordBreak = "normal" }),
                             Label(RewardSummary(reward, count), { width = "100%", fontSize = 11,
-                                lineHeight = 1.4, maxLines = 3 }),
+                                lineHeight = 1.4, maxLines = 3, whiteSpace = "normal",
+                                wordBreak = "break-word" }),
                         } },
                 } } } })
     end
@@ -192,7 +205,7 @@ local function DetailPanel(entry, record, category, count)
             UI.Panel { width = 86, height = 104, flexShrink = 0,
                 justifyContent = "center", alignItems = "center",
                 borderRightWidth = 1, borderRightColor = Theme.line,
-                children = { Icon(entry.icon, 66) } },
+                children = { EntryArtwork(entry, 76, 92) } },
             UI.Panel { flexGrow = 1, minWidth = 0, minHeight = 104,
                 justifyContent = "center", gap = 8, children = {
                 Label(entry.title, { width = "100%", fontSize = 16, fontWeight = "bold",
@@ -264,7 +277,7 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
                 children = known and {
                     UI.Panel { width = "100%", height = 40, justifyContent = "center", alignItems = "center",
-                        children = { Icon(entry.icon, 38, false) } },
+                        children = { EntryArtwork(entry, 52, 40) } },
                     Label(entry.title, { width = "100%", minHeight = 26,
                         textAlign = "center", fontSize = 10, fontWeight = "bold",
                         maxLines = 2, fontColor = known and Theme.text or Theme.muted }),

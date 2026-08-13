@@ -1,6 +1,7 @@
 local GymPartTimeData = {}
 
 GymPartTimeData.Version = 5
+GymPartTimeData.JournalSchemaVersion = 2
 GymPartTimeData.MaxPerMonth = 1
 GymPartTimeData.MaxRewardAdExtraShiftsPerMonth = 1
 GymPartTimeData.EnergyCostPerShift = 12
@@ -39,29 +40,56 @@ GymPartTimeData.JournalCategories = {
     { id = "special", name = "特殊情况", target = 3, icon = "warning", description = "有些班，不太普通。" },
 }
 GymPartTimeData.JournalEntries = {
-    { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", weight=10, description="它被拿走以后，前台开始认真思考什么叫库存。" },
-    { id="op_key", category="operations", title="前台备用钥匙", icon="gymKey", weight=9, description="名字叫备用，失踪频率却和常用的一样。" },
-    { id="op_cups", category="operations", title="饮水机最后一个纸杯", icon="gymVending", weight=10, description="所有人都希望最后一个杯子由下一个人拿走。" },
-    { id="op_shaker", category="operations", title="没人认领的摇摇杯", icon="gymVending", weight=8, description="它在失物招领处待得比很多会员都久。" },
-    { id="eq_20", category="equipment", title="永远不归位的20kg哑铃", icon="gymDumbbell", weight=10, description="它似乎认识所有位置，唯独不认识20kg的架子。" },
-    { id="eq_wrong", category="equipment", title="5kg架上的20kg", icon="gymDumbbell", weight=10, description="五公斤看起来很轻松，直到你伸手去拿。" },
-    { id="eq_plate", category="equipment", title="神秘消失的2.5kg片", icon="profileStrength", weight=7, description="每个人都见过它，但没有人知道它现在在哪。" },
-    { id="eq_bench", category="equipment", title="汗液覆盖率100%的长凳", icon="gymTraining", weight=8, description="你开始怀疑这张凳子刚从泳池里回来。" },
-    { id="zhou_bottle", category="regulars", title="很眼熟的保温杯", icon="gymVending", npcId="zhou_xu", weight=8 },
-    { id="zhou_again", category="regulars", title="今天也带着保温杯", icon="gymVending", npcId="zhou_xu", minTrust=20, weight=6 },
-    { id="levi_last", category="regulars", title="最后一组", icon="gymTraining", npcId="levi", weight=8 },
-    { id="levi_spot", category="regulars", title="“帮我看一下”", icon="gymTraining", npcId="levi", minTrust=20, weight=6 },
-    { id="tang_watch", category="regulars", title="她在看谁", icon="profilePerson", npcId="tang_bo", weight=8 },
-    { id="tang_phone", category="regulars", title="手机比训练重要", icon="profilePerson", npcId="tang_bo", minTrust=20, weight=6 },
-    { id="zhou_cardio_cup", category="regulars", title="它今天练有氧", icon="gymVending", npcId="zhou_xu", weight=5 },
-    { id="levi_wrist_wrap", category="regulars", title="落单的护腕", icon="gymTraining", npcId="levi", weight=6 },
-    { id="kun_plates_more", category="regulars", title="越来越多的杠铃片", icon="profileStrength", npcId="kun_kun", weight=8 },
-    { id="kun_plates_two", category="regulars", title="两个人的片，他一个人用", icon="profileStrength", npcId="kun_kun", minTrust=20, weight=5 },
-    { id="kun_shaker", category="regulars", title="增肌期摇摇杯", icon="gymVending", npcId="kun_kun", weight=6 },
-    { id="tang_not_watching", category="regulars", title="她又没在看谁", icon="profilePerson", npcId="tang_bo", minTrust=20, weight=5 },
-    { id="sp_power", category="special", title="突然停电", icon="warning", weight=3 },
-    { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", weight=3 },
-    { id="sp_last", category="special", title="健身房最后一个人", icon="warning", weight=3 },
+    { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", journalImage="image/ui/gym-part-time/journal/operations-towel.png", weight=10, description="它被拿走以后，前台开始认真思考什么叫库存。" },
+    { id="op_key", category="operations", title="前台备用钥匙", icon="gymKey", journalImage="image/ui/gym-part-time/journal/operations-key.png", weight=9, description="名字叫备用，失踪频率却和常用的一样。" },
+    { id="op_cups", category="operations", title="饮水机最后一个纸杯", icon="gymVending", journalImage="image/ui/gym-part-time/journal/operations-cups.png", weight=10, description="所有人都希望最后一个杯子由下一个人拿走。" },
+    { id="op_shaker", category="operations", title="没人认领的摇摇杯", icon="gymVending", journalImage="image/ui/gym-part-time/journal/operations-shaker.png", weight=8, description="它在失物招领处待得比很多会员都久。" },
+    { id="eq_20", category="equipment", title="永远不归位的20kg哑铃", icon="gymDumbbell", journalImage="image/ui/gym-part-time/journal/equipment-20kg.png", weight=10, description="它似乎认识所有位置，唯独不认识20kg的架子。" },
+    { id="eq_wrong", category="equipment", title="5kg架上的20kg", icon="gymDumbbell", journalImage="image/ui/gym-part-time/journal/equipment-wrong-rack.png", weight=10, description="五公斤看起来很轻松，直到你伸手去拿。" },
+    { id="eq_plate", category="equipment", title="神秘消失的2.5kg片", icon="profileStrength", journalImage="image/ui/gym-part-time/journal/equipment-missing-plate.png", weight=7, description="每个人都见过它，但没有人知道它现在在哪。" },
+    { id="eq_bench", category="equipment", title="汗液覆盖率100%的长凳", icon="gymTraining", journalImage="image/ui/gym-part-time/journal/equipment-sweaty-bench.png", weight=8, description="你开始怀疑这张凳子刚从泳池里回来。" },
+    { id="zhou_bottle", category="regulars", title="很眼熟的保温杯", icon="gymVending",
+      journalImage="image/ui/gym-part-time/regulars/zhou-bottle.png",
+      npcId="zhou_xu", weight=8, description="杯子先占了长凳，主人还在严格执行另一台器械的计划。" },
+    { id="zhou_again", category="regulars", title="它今天练有氧", icon="gymVending",
+      journalImage="image/ui/gym-part-time/regulars/zhou-bottle-cardio.png",
+      npcId="zhou_xu", minTrust=20, requiresJournal="zhou_bottle", weight=6,
+      description="保温杯从老位置失踪，最后在跑步机旁完成了自主训练。" },
+    { id="levi_last", category="regulars", title="最后一组的护腕", icon="gymTraining",
+      journalImage="image/ui/gym-part-time/regulars/levi-wrap-first.png",
+      npcId="levi", weight=8, description="莱维说这是最后一组，护腕显然没有收到通知。" },
+    { id="levi_spot", category="regulars", title="另一只护腕", icon="gymTraining",
+      journalImage="image/ui/gym-part-time/regulars/levi-wrap-second.png",
+      npcId="levi", minTrust=20, requiresJournal="levi_last", weight=6,
+      description="他戴着另一只回来找它，并顺便把寻找解释成了热身。" },
+    { id="tang_watch", category="regulars", title="屏幕朝下的手机", icon="profilePerson",
+      journalImage="image/ui/gym-part-time/regulars/tang-phone-down.png",
+      npcId="tang_bo", weight=8, description="手机扣在腿上，唐薄坚持自己只是在看组间休息时间。" },
+    { id="tang_phone", category="regulars", title="屏幕朝上的手机", icon="profilePerson",
+      journalImage="image/ui/gym-part-time/regulars/tang-phone-up.png",
+      npcId="tang_bo", minTrust=20, requiresJournal="tang_watch", weight=6,
+      description="昆坤经过时她没有抬头。手机替所有人洗清了嫌疑。" },
+    { id="kun_plates_more", category="regulars", title="昆坤的杠铃片殖民地", icon="profileStrength",
+      journalImage="image/ui/gym-part-time/regulars/kunkun-plates.png",
+      npcId="kun_kun", weight=8, description="附近的20kg片逐渐迁徙到同一根杠铃旁，数据对此表示满意。" },
+    { id="biyi_towel_record", category="regulars", title="毕仪补完的登记表", icon="gymTowel",
+      journalImage="image/ui/gym-part-time/regulars/biyi-checklist.png",
+      npcId="bi_yi", weight=7, description="毛巾已经拿走，缺失的一格却被她当成了线上事故。" },
+    { id="hao_cup_tower", category="regulars", title="没有新人的纸杯婚礼", icon="gymVending",
+      journalImage="image/ui/gym-part-time/regulars/hao-cup-wedding.png",
+      npcId="hao_tiantian", weight=7, description="浩天天补了纸杯，也顺手为它们安排了一场没有新人的婚礼。" },
+    { id="lusi_label", category="regulars", title="露斯重做的柜门标签", icon="gymKey",
+      journalImage="image/ui/gym-part-time/regulars/lusi-locker-label.png",
+      npcId="lu_si", weight=7, description="柜子没有变化，但歪掉的界面终于通过了她的验收。" },
+    { id="linwen_folded_towel", category="regulars", title="叠得很整齐的脏毛巾", icon="gymTowel",
+      journalImage="image/ui/gym-part-time/regulars/linwen-folded-towel.png",
+      npcId="lin_wen", weight=7, description="林稳把它叠得像新的一样，然后承认整齐不代表干净。" },
+    { id="jingtai_first_aid", category="regulars", title="失去行医资格的薄荷糖", icon="gymFirstAid",
+      journalImage="image/ui/gym-part-time/regulars/jingtai-first-aid.png",
+      npcId="jing_tai", weight=7, description="急救箱里有绷带和薄荷糖。后者刚被静态取消医疗器械资格。" },
+    { id="sp_power", category="special", title="突然停电", icon="warning", journalImage="image/ui/gym-part-time/journal/special-power-outage.png", weight=3 },
+    { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", journalImage="image/ui/gym-part-time/journal/special-heavy-rain.png", weight=3 },
+    { id="sp_last", category="special", title="健身房最后一个人", icon="warning", journalImage="image/ui/gym-part-time/journal/special-last-person.png", weight=3 },
 }
 
 for _, entry in ipairs(GymPartTimeData.JournalEntries) do
@@ -310,7 +338,7 @@ GymPartTimeData.SpecialChains = {
 }
 
 GymPartTimeData.NpcStoryEvents = {
-    { id="biyi_towel_protocol", npcId="bi_yi", weight=7, signatureItem="毛巾", stages={
+    { id="biyi_towel_protocol", npcId="bi_yi", weight=7, journalId="biyi_towel_record", signatureItem="毛巾", stages={
         { at=7, text="毕仪拿走一条毛巾。" }, { at=14, text="她发现登记表少了一格。" },
         { at=22, text="毕仪补上那一格。毛巾终于合法了。" },
       } },
@@ -322,7 +350,7 @@ GymPartTimeData.NpcStoryEvents = {
         { at=6, text="浩天天发现你戴着工牌。" }, { at=13, text="他绕到前台外面拍了一张。" },
         { at=21, text="浩天天：‘打工仙女，完全职业照。’" },
       } },
-    { id="hao_cup_tower", npcId="hao_tiantian", minTrust=20, weight=5, signatureItem="纸杯", stages={
+    { id="hao_cup_tower", npcId="hao_tiantian", weight=5, journalId="hao_cup_tower", signatureItem="纸杯", stages={
         { at=7, text="浩天天帮你补纸杯。" }, { at=15, text="纸杯被摆成了一座婚礼蛋糕。" },
         { at=23, text="你拆掉了这场没有新人的婚礼。" },
       } },
@@ -338,7 +366,7 @@ GymPartTimeData.NpcStoryEvents = {
         { at=6, text="露斯看了看空纸杯架。" }, { at=12, text="她又看了看你。" },
         { at=20, text="露斯：‘用户已经在缺水，需求还在排期。’" },
       } },
-    { id="lusi_label_revision", npcId="lu_si", minTrust=20, weight=5, signatureItem="标签", stages={
+    { id="lusi_label_revision", npcId="lu_si", weight=5, journalId="lusi_label", signatureItem="标签", stages={
         { at=7, text="露斯把歪掉的储物柜标签撕下来。" }, { at=15, text="她重新贴了一张。" },
         { at=23, text="柜子没变，界面终于能用了。" },
       } },
@@ -346,7 +374,7 @@ GymPartTimeData.NpcStoryEvents = {
         { at=7, text="林稳路过一地杠铃片。" }, { at=14, text="她顺手挂回去两片。" },
         { at=22, text="林稳：‘看见了，就做一点。’" },
       } },
-    { id="linwen_towel_fold", npcId="lin_wen", minTrust=20, weight=5, signatureItem="毛巾", stages={
+    { id="linwen_towel_fold", npcId="lin_wen", weight=5, journalId="linwen_folded_towel", signatureItem="毛巾", stages={
         { at=6, text="林稳把用过的毛巾叠得很整齐。" }, { at=15, text="你提醒那仍然是用过的。" },
         { at=23, text="林稳：‘整齐不代表干净。人也一样。’" },
       } },
@@ -354,7 +382,7 @@ GymPartTimeData.NpcStoryEvents = {
         { at=5, text="静态盯着你的工牌看了三秒。" }, { at=12, text="静态：‘名字对。人也还在。’" },
         { at=20, text="本次身份校验通过。" },
       } },
-    { id="jingtai_first_aid_audit", npcId="jing_tai", minTrust=20, weight=5, signatureItem="急救箱", stages={
+    { id="jingtai_first_aid_audit", npcId="jing_tai", weight=5, journalId="jingtai_first_aid", signatureItem="急救箱", stages={
         { at=6, text="静态打开前台急救箱。" }, { at=14, text="里面有三卷绷带和一包薄荷糖。" },
         { at=22, text="薄荷糖被取消了医疗器械资格。" },
       } },
@@ -363,12 +391,8 @@ GymPartTimeData.NpcStoryEvents = {
         { at=8, text="长凳旁边多了一个熟悉的保温杯。" }, { at=14, text="周序还没出现。" },
         { at=22, text="周序终于从器械区走过来。" }, { at=27, text="周序：“我的。”" },
       } },
-    { id="zhou_cup_again", npcId="zhou_xu", minTrust=20, requiresJournal="zhou_bottle",
-      weight=7, journalId="zhou_again", signatureItem="保温杯", stages={
-        { at=6, text="周序把保温杯放到了老位置。" }, { at=19, text="你路过时，它还在那里。" },
-        { at=27, text="周序倒是换了三个器械。" },
-      } },
-    { id="zhou_cup_cardio", npcId="zhou_xu", weight=4, journalId="zhou_cardio_cup",
+    { id="zhou_cup_cardio", npcId="zhou_xu", minTrust=20, requiresJournal="zhou_bottle",
+      weight=7, journalId="zhou_again",
       signatureItem="保温杯", stages={
         { at=7, text="周序回来找保温杯。" }, { at=14, text="长凳、器械架和前台都没有。" },
         { at=23, text="最后在跑步机旁边找到了。" }, { at=27, text="周序：“它今天练有氧。”" },
@@ -378,40 +402,23 @@ GymPartTimeData.NpcStoryEvents = {
         { at=8, text="莱维走到卧推凳旁边。" }, { at=13, text="杠铃片又加了一点。" },
         { at=19, text="他朝前台看了一眼。" }, { at=23, text="莱维：“最后一组。”" },
       } },
-    { id="levi_spot_story", npcId="levi", minTrust=20, weight=7, journalId="levi_spot",
+    { id="levi_spot_story", npcId="levi", minTrust=20, requiresJournal="levi_last",
+      weight=7, journalId="levi_spot",
       signatureItem="护腕", stages={
         { at=6, text="莱维把护腕重新缠紧。" }, { at=11, text="他朝你招了招手。" },
         { at=15, text="莱维：“帮我看一下。”" }, { at=23, text="你过去帮他看完了最后一下。" },
       } },
-    { id="levi_wrap", npcId="levi", weight=6, journalId="levi_wrist_wrap",
-      signatureItem="护腕", stages={
-        { at=10, text="莱维离开以后，长凳边留下一只护腕。" },
-        { at=19, text="过了一会儿，他又折回来。" },
-      } },
     { id="kun_more_plates", npcId="kun_kun", weight=10, journalId="kun_plates_more",
       signatureItem="杠铃片", stages={
         { at=5, text="昆坤开始深蹲。" }, { at=13, text="附近的20kg片明显少了一截。" },
-      } },
-    { id="kun_two_people", npcId="kun_kun", minTrust=20, weight=6, journalId="kun_plates_two",
-      signatureItem="杠铃片", stages={
-        { at=5, text="昆坤走进自由重量区。" },
-        { at=12, text="你开始怀疑今天还有没有别人能用20kg片。" },
-      } },
-    { id="kun_shaker", npcId="kun_kun", weight=7, journalId="kun_shaker",
-      signatureItem="摇摇杯", stages={
-        { at=9, text="昆坤在长凳边放下一个摇摇杯。" }, { at=18, text="里面的东西看起来比上次更浓。" },
       } },
     { id="tang_watching", npcId="tang_bo", weight=10, journalId="tang_watch",
       signatureItem="手机", stages={
         { at=9, text="唐薄在拉伸区坐了一会儿。" }, { at=13, text="手机没看几眼。" },
         { at=18, text="昆坤从自由重量区经过。" },
       } },
-    { id="tang_phone_story", npcId="tang_bo", minTrust=20, weight=8, journalId="tang_phone",
-      signatureItem="手机", stages={
-        { at=6, text="唐薄坐在器械上。" }, { at=12, text="她还在看手机。" },
-        { at=18, text="器械还是没动过。" },
-      } },
-    { id="tang_not_watching", npcId="tang_bo", minTrust=20, weight=5, journalId="tang_not_watching",
+    { id="tang_not_watching", npcId="tang_bo", minTrust=20, requiresJournal="tang_watch",
+      weight=8, journalId="tang_phone",
       signatureItem="手机", stages={
         { at=11, text="昆坤从旁边经过。" }, { at=13, text="唐薄继续刷手机。" },
       } },

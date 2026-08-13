@@ -61,9 +61,12 @@ end
 
 local function EligibleEntries(state, category)
     local result = {}
+    local partTime = state.gymPartTimeState or {}
+    local unlocked = partTime.journalUnlocked or {}
     for _, entry in ipairs(GymPartTimeData.JournalEntries or {}) do
         if (not category or entry.category == category)
-            and (not entry.npcId or EligibleNpc(state, entry.npcId, entry.minTrust)) then
+            and (not entry.npcId or EligibleNpc(state, entry.npcId, entry.minTrust))
+            and (not entry.requiresJournal or unlocked[entry.requiresJournal]) then
             table.insert(result, entry)
         end
     end
@@ -319,8 +322,42 @@ function GymPartTimeService.Ensure(state)
         partTime.usedThisMonth or 0))
     partTime.history = partTime.history or {}
     partTime.journalUnlocked = partTime.journalUnlocked or {}
-    partTime.journalRewards = partTime.journalRewards or {}
     partTime.journalNewCategories = partTime.journalNewCategories or {}
+    if (partTime.journalSchemaVersion or 1) < (GymPartTimeData.JournalSchemaVersion or 1) then
+        local old = partTime.journalUnlocked
+        local migrated = {}
+        local replacements = {
+            zhou_cardio_cup = "zhou_again",
+            levi_wrist_wrap = "levi_last",
+            kun_plates_two = "kun_plates_more",
+            kun_shaker = "kun_plates_more",
+            tang_not_watching = "tang_phone",
+        }
+        local valid = {}
+        for _, entry in ipairs(GymPartTimeData.JournalEntries or {}) do valid[entry.id] = true end
+        local function MergeRecord(targetId, record)
+            if not valid[targetId] then return end
+            local existing = migrated[targetId]
+            if not existing then
+                migrated[targetId] = Copy(record)
+                return
+            end
+            if type(existing) ~= "table" then existing = {}; migrated[targetId] = existing end
+            if type(record) == "table" then
+                existing.encounterCount = math.max(existing.encounterCount or 1,
+                    record.encounterCount or 1)
+                if not existing.monthKey then existing.monthKey = record.monthKey end
+                if not existing.firstYear then existing.firstYear = record.firstYear end
+                if not existing.firstMonth then existing.firstMonth = record.firstMonth end
+                if not existing.shiftId then existing.shiftId = record.shiftId end
+            end
+        end
+        for id, record in pairs(old) do MergeRecord(replacements[id] or id, record) end
+        partTime.journalUnlocked = migrated
+        partTime.journalSchemaVersion = GymPartTimeData.JournalSchemaVersion or 1
+        partTime.journalNewCategories.regulars = true
+    end
+    partTime.journalRewards = partTime.journalRewards or {}
     partTime.shiftsWithoutNew = math.max(0, partTime.shiftsWithoutNew or 0)
     partTime.shiftsWithoutNpc = math.max(0, partTime.shiftsWithoutNpc or 0)
     partTime.itemFamiliarity = partTime.itemFamiliarity or {}
