@@ -29,28 +29,14 @@ function EndLifeModal.Build(onConfirm)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 12,
         children = {
-            Label("确定要在这里结束这一生吗？", {
+            Label("你决定不再继续往后走。", {
                 width = "100%", fontSize = 16, fontWeight = "bold",
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
-            Label("确认后，本次人生将立即结束，并生成完整的死亡报告。这个选择无法撤销。", {
+            Label("这一生将停在这里，并生成最终报告。", {
                 width = "100%", fontSize = 11, lineHeight = 1.5,
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
-            UI.Panel {
-                width = "100%",
-                paddingHorizontal = 10,
-                paddingVertical = 9,
-                backgroundColor = Theme.surface,
-                borderLeftWidth = 3,
-                borderLeftColor = Theme.danger,
-                children = {
-                    Label("已发生的人、身体记录、训练与生活经历都会写入最终报告。", {
-                        width = "100%", fontSize = 10, lineHeight = 1.45,
-                        fontColor = Theme.muted, whiteSpace = "normal",
-                    }),
-                },
-            },
         },
     }
 
@@ -61,7 +47,7 @@ function EndLifeModal.Build(onConfirm)
         gap = 8,
         children = {
             UI.Button {
-                text = "继续活着",
+                text = "再活一阵",
                 width = 112, height = 38, fontSize = 10,
                 backgroundColor = Theme.surface,
                 hoverBackgroundColor = Theme.surfaceRaised,
@@ -71,7 +57,7 @@ function EndLifeModal.Build(onConfirm)
                 onClick = function() modal:Close() end,
             },
             UI.Button {
-                text = "确认结束",
+                text = "结束这一生",
                 width = 112, height = 38, fontSize = 10, fontWeight = "bold",
                 backgroundColor = Theme.danger,
                 hoverBackgroundColor = { 148, 48, 42, 255 },

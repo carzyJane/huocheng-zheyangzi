@@ -50,6 +50,7 @@ local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
 local ForcedDecisionPage = require("ui.ForcedDecisionPage")
 local EndLifeModal = require("ui.EndLifeModal")
+local MoveOutModal = require("ui.MoveOutModal")
 
 local AppView = {}
 
@@ -1939,7 +1940,8 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             end,
         })
     end
-    if ledger.monthlyIncomeCredited or ledger.monthlyHousingCharged then
+    if ledger.monthlyIncomeCredited or ledger.monthlyHousingCharged
+        or ledger.monthlyFamilyObligationCharged then
         local moneyChanges = ledger.moneyChanges or {}
         local openingBalance = EconomySystem.Balance(state)
         local closingBalance = openingBalance
@@ -1951,8 +1953,11 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local income = ledger.monthlyIncome or 0
         local housing = ledger.monthlyHousingCost or 0
         local debt = ledger.debtRepayment or 0
+        local familyObligation = ledger.monthlyFamilyObligationCost or 0
         local gymPartTimeIncome = 0
         local officeOvertimeIncome = 0
+        local movingCost = 0
+        local divorcePropertySplit = 0
         for _, change in ipairs(moneyChanges) do
             local sourceId = tostring(change.sourceId or "")
             local delta = change.delta or 0
@@ -1960,10 +1965,14 @@ local function BuildResponseResultSection(state, ledger, callbacks)
                 gymPartTimeIncome = gymPartTimeIncome + delta
             elseif delta > 0 and sourceId == "office_earning" then
                 officeOvertimeIncome = officeOvertimeIncome + delta
+            elseif delta < 0 and sourceId == "moving_cost" then
+                movingCost = movingCost - delta
+            elseif delta < 0 and sourceId == "divorce_property_split" then
+                divorcePropertySplit = divorcePropertySplit - delta
             end
         end
         local knownChange = income + gymPartTimeIncome + officeOvertimeIncome
-            - housing - debt
+            - housing - debt - familyObligation - movingCost - divorcePropertySplit
         local totalChange = closingBalance - openingBalance
         local otherChange = totalChange - knownChange
         local background = state.lifeBackground or {}
@@ -2009,6 +2018,28 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         end
         if debt > 0 then
             table.insert(billChildren, Label(string.format("债务还款 -%d", debt), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if movingCost > 0 then
+            table.insert(billChildren, Label(string.format("搬家费用 -%d", movingCost), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if divorcePropertySplit > 0 then
+            table.insert(billChildren, Label(string.format(
+                "离婚财产分割 -%d", divorcePropertySplit), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if ledger.monthlyFamilyObligationKind == "child" then
+            table.insert(billChildren, Label(string.format(
+                "孩子费用 -%d", familyObligation), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        elseif ledger.monthlyFamilyObligationKind == "alimony" then
+            table.insert(billChildren, Label(string.format(
+                "赡养费 -%d", familyObligation), {
                 fontSize = 11, fontColor = Theme.text,
             }))
         end
@@ -2067,70 +2098,75 @@ local function BuildAnnualReportPage(state, callbacks)
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
     local annualUnlocks = {}
     for _, unlock in ipairs(report.unlocks or {}) do table.insert(annualUnlocks, unlock) end
-    table.insert(annualUnlocks, "结束这一生")
+    table.insert(annualUnlocks, "结束人生")
+    local function ReportEntry(label, primary, secondary, divider)
+        local children = {
+            Label(label, { fontSize = 10, fontColor = Theme.info }),
+            Label(primary or "未记录", {
+                fontSize = 15,
+                fontWeight = "bold",
+                lineHeight = 1.35,
+                whiteSpace = "normal",
+            }),
+        }
+        if secondary and secondary ~= "" then
+            table.insert(children, Label(secondary, {
+                fontSize = 13,
+                fontWeight = "bold",
+                lineHeight = 1.4,
+                whiteSpace = "normal",
+            }))
+        end
+        if divider then table.insert(children, Divider(Theme.line)) end
+        return children
+    end
+    local reportChildren = {}
+    local function AddEntry(...)
+        for _, child in ipairs(ReportEntry(...)) do table.insert(reportChildren, child) end
+    end
+    AddEntry("年初愿望", wish, nil, true)
+    AddEntry("年度安排", commitment, nil, true)
+    AddEntry("实际发生", report.actualText, nil, false)
+    AddEntry("身体结果", report.bodyText, nil, false)
+    AddEntry("生活状态", report.lifeState or "仍在运行", nil, false)
+    AddEntry("最重要的人", report.importantPerson or "暂无",
+        report.importantPersonText or "本年度没有形成稳定的人物关系。", true)
+    AddEntry("年度结果", report.endingTitle or "年度已结束",
+        report.endingText or report.identification, false)
+    AddEntry("已解锁", table.concat(annualUnlocks, " / "), nil, false)
+    table.insert(reportChildren, UI.Button {
+        text = "身体印象已完成年度更新　前往【本人】查看  →",
+        width = "100%", height = 34, fontSize = 10,
+        backgroundColor = Theme.surfaceRaised,
+        hoverBackgroundColor = Theme.surfaceMuted,
+        pressedBackgroundColor = Theme.surfaceMuted,
+        textColor = Theme.text, borderWidth = 1,
+        borderColor = Theme.accentDark, borderRadius = 0,
+        onClick = function(self)
+            callbacks.onProfileTabChange("OVERVIEW")
+            callbacks.onNavigate("PROFILE")
+        end,
+    })
+    table.insert(reportChildren,
+        PrimaryAction("登记下一年度安排  →", function(self)
+            callbacks.onBeginNextYearPlan()
+        end, false))
+    table.insert(reportChildren, UI.Button {
+        text = "结束这一生", width = "100%", height = 38,
+        fontSize = 11, fontWeight = "bold",
+        backgroundColor = Theme.danger,
+        hoverBackgroundColor = { 148, 48, 42, 255 },
+        pressedBackgroundColor = { 116, 35, 31, 255 },
+        textColor = Theme.textOnDark, borderWidth = 2,
+        borderColor = Theme.danger, borderRadius = 0,
+        onClick = function() callbacks.onRequestEndLife() end,
+    })
     return ArchiveSection("ANNUAL REPORT", string.format(
         "%s · 第 %02d 年身体运行报告",
         report.playerName or state.playerName or "本人",
         report.year
-    ), "ARCHIVED", {
-        Label("年初愿望", { fontSize = 10, fontColor = Theme.info }),
-        Label(wish, { fontSize = 15 }),
-        Divider(Theme.line),
-        Label("年度安排", { fontSize = 10, fontColor = Theme.info }),
-        Label(commitment, { fontSize = 15 }),
-        Divider(Theme.line),
-        Label("实际发生", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.actualText, { fontSize = 14 }),
-        Label("身体结果", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.bodyText, { fontSize = 14 }),
-        Label("生活状态", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.lifeState or "仍在运行", { fontSize = 14 }),
-        Label("最重要的人", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.importantPerson or "暂无", { fontSize = 15 }),
-        Label(report.importantPersonText or "本年度没有形成稳定的人物关系。", {
-            fontSize = 12,
-            fontColor = Theme.muted,
-        }),
-        Divider(Theme.lineStrong),
-        Label("年度结果", { fontSize = 10, fontColor = Theme.info }),
-        Label(report.endingTitle or "年度已结束", { fontSize = 17 }),
-        Label(report.endingText or report.identification, { fontSize = 13, fontColor = Theme.muted }),
-        Label("已解锁", { fontSize = 10, fontColor = Theme.info }),
-        Label(table.concat(annualUnlocks, "　/　"), { fontSize = 12 }),
-        UI.Button {
-            text = "身体印象已完成年度更新　前往【本人】查看  →",
-            width = "100%",
-            height = 34,
-            fontSize = 10,
-            backgroundColor = Theme.surfaceRaised,
-            hoverBackgroundColor = Theme.surfaceMuted,
-            pressedBackgroundColor = Theme.surfaceMuted,
-            textColor = Theme.text,
-            borderWidth = 1,
-            borderColor = Theme.accentDark,
-            borderRadius = 0,
-            onClick = function(self)
-                callbacks.onProfileTabChange("OVERVIEW")
-                callbacks.onNavigate("PROFILE")
-            end,
-        },
-        PrimaryAction("登记下一年度安排  →", function(self) callbacks.onBeginNextYearPlan() end, false),
-        UI.Button {
-            text = "结束这一生",
-            width = "100%",
-            height = 38,
-            fontSize = 11,
-            fontWeight = "bold",
-            backgroundColor = Theme.danger,
-            hoverBackgroundColor = { 148, 48, 42, 255 },
-            pressedBackgroundColor = { 116, 35, 31, 255 },
-            textColor = Theme.textOnDark,
-            borderWidth = 2,
-            borderColor = Theme.danger,
-            borderRadius = 0,
-            onClick = function() callbacks.onRequestEndLife() end,
-        },
-    }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
+    ), "ARCHIVED", reportChildren,
+        { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end
 
 local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneActions)
@@ -2220,6 +2256,17 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 callbacks.onProfileTabChange("RELATIONS")
                 SetActiveTab("RELATIONS")
             end,
+            onRequestNpcDivorce = function()
+                local partnerNpcId = state.lifeBackground
+                    and state.lifeBackground.partnerNpcId or nil
+                callbacks.onRequestNpcDivorce(partnerNpcId)
+            end,
+            onRequestNpcBreakup = function()
+                local partnerNpcId = state.lifeBackground
+                    and state.lifeBackground.partnerNpcId or nil
+                if partnerNpcId then callbacks.onRequestNpcBreakup(partnerNpcId) end
+            end,
+            onRequestMoveOut = callbacks.onRequestMoveOut,
         }, identityDisplay, wish)
     end
 
@@ -2407,65 +2454,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     end
 
     BuildRelationsTab = function()
-        local lifeDetails = LifeBackgroundData.Details(state.lifeBackground)
-        local partnerNpcId = state.lifeBackground
-            and state.lifeBackground.partnerType == "npc"
-            and state.lifeBackground.partnerNpcId or nil
-        local partnerState = partnerNpcId
-            and NpcRelationshipService.EnsureState(state, partnerNpcId) or nil
-        local relationshipRow = FieldRow("关系状态", lifeDetails.relationship)
-        if state.lifeBackground and state.lifeBackground.relationship == "married" then
-            relationshipRow = NpcBreakupPage.BuildRelationshipRow(
-                lifeDetails.relationship,
-                function()
-                    if callbacks.onRequestNpcDivorce then
-                        callbacks.onRequestNpcDivorce(partnerNpcId)
-                    end
-                end,
-                "离婚"
-            )
-        elseif partnerNpcId and partnerState
-            and state.lifeBackground.relationship == "dating"
-            and partnerState.relationshipResult == "LOVER" then
-            relationshipRow = NpcBreakupPage.BuildRelationshipRow(
-                lifeDetails.relationship,
-                function()
-                    if callbacks.onRequestNpcBreakup then
-                        callbacks.onRequestNpcBreakup(partnerNpcId)
-                    end
-                end
-            )
-        end
-        local lifeBackgroundRows = {
-            IconCaption(PixelIcon.Paths.home, "生活背景"),
-            relationshipRow,
-            FieldRow("居住状态", lifeDetails.residence),
-            FieldRow("照护责任", lifeDetails.care),
-        }
-        local familyPlan = state.lifeMajorProgress
-            and state.lifeMajorProgress.familyPlanning or nil
-        if familyPlan and familyPlan.status == "WAITING" then
-            local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
-            local remaining = math.max(0, (familyPlan.dueMonth or now) - now)
-            table.insert(lifeBackgroundRows, FieldRow(
-                "家庭计划",
-                "等待孩子出生 · 还剩 " .. tostring(remaining) .. " 个月",
-                Theme.accentDark
-            ))
-        end
-        table.insert(lifeBackgroundRows, FieldRow("宠物状态", lifeDetails.pet))
-        local children = {
-            UI.Panel {
-                width = "100%",
-                paddingHorizontal = 10,
-                paddingVertical = 9,
-                gap = 5,
-                backgroundColor = Theme.backgroundSecondary,
-                borderLeftWidth = 3,
-                borderLeftColor = Theme.accentDark,
-                children = lifeBackgroundRows,
-            },
-        }
+        local children = {}
         local knownNpcIds = NpcPresentationData.KnownIds(state)
         local visibleNpcIds = NpcPresentationData.VisibleIds(state)
         for _, npcId in ipairs(visibleNpcIds) do
@@ -2909,7 +2898,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     tabRefs = builtTabRefs
 
     local profileContent = {
-        ProfileComponents.ProfileHeroHeader("本人 / 角色档案"),
+        ProfileComponents.ProfileHeroHeader(),
     }
     table.insert(profileContent, tabRow)
     table.insert(profileContent, contentPanel)
@@ -2957,6 +2946,7 @@ function AppView.Build(state, callbacks)
     local hospitalModal = nil
     local romanceConfirmationModal = nil
     local breakupConfirmationModal = nil
+    local moveOutConfirmationModal = nil
     local npcEventReviewModal = nil
     local resignationConfirmationModal = nil
     local gymPartTimeModal = nil
@@ -3060,6 +3050,18 @@ function AppView.Build(state, callbacks)
         lazyOverlayHost:AddChild(breakupConfirmationModal)
         UI.MarkLayoutDirty()
         breakupConfirmationModal:Open()
+    end
+    pageCallbacks.onRequestMoveOut = function()
+        if not state.lifeBackground or state.lifeBackground.residence ~= "shared" then return end
+        if not moveOutConfirmationModal then
+            moveOutConfirmationModal = MoveOutModal.Build(function(residence)
+                return callbacks.onConfirmMoveOut
+                    and callbacks.onConfirmMoveOut(residence) or false
+            end, EconomySystem.CanAfford(state, 20))
+            lazyOverlayHost:AddChild(moveOutConfirmationModal)
+            UI.MarkLayoutDirty()
+        end
+        moveOutConfirmationModal:Open()
     end
     pageCallbacks.onResolveMonth = function(choiceId)
         local ledger = state.currentLedger

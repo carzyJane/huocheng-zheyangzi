@@ -54,6 +54,7 @@ function LifeBackgroundData.Copy(background)
         partnerNpcId = background.partnerNpcId,
         partnerName = background.partnerName,
         previousRelationship = background.previousRelationship,
+        divorceObligation = background.divorceObligation,
     }
 end
 

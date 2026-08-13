@@ -17,7 +17,7 @@ GymPartTimeData.MaxPerformanceBonus = 7
 GymPartTimeData.NpcEncounterChance = 38
 
 GymPartTimeData.AutoLogInterval = { 2, 3 }
-GymPartTimeData.MaxVisibleLogs = 7
+GymPartTimeData.MaxVisibleLogs = 9
 GymPartTimeData.DuplicateTip = 2
 GymPartTimeData.NormalLogCount = { 4, 5 }
 GymPartTimeData.IncidentChance = 35

@@ -43,8 +43,8 @@ local function TextAction(text, onClick, props)
         borderColor = props.borderColor or Theme.line,
         borderRadius = 0,
         backgroundColor = props.backgroundColor or { 0, 0, 0, 0 },
-        hoverBackgroundColor = Theme.backgroundSecondary,
-        pressedBackgroundColor = Theme.surfaceMuted,
+        hoverBackgroundColor = props.hoverBackgroundColor or Theme.backgroundSecondary,
+        pressedBackgroundColor = props.pressedBackgroundColor or Theme.surfaceMuted,
         onClick = onClick,
     }
 end
@@ -132,14 +132,18 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
-        paddingTop = 8,
+        marginTop = 8,
+        paddingHorizontal = 10,
+        paddingVertical = 8,
         flexDirection = "row",
         justifyContent = "flex-end",
         alignItems = "center",
         gap = 7,
+        backgroundColor = Theme.header,
+        borderRadius = 2,
     }
     careerActions:AddChild(Label("职业状态 · " .. careerStatus, {
-        flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.muted,
+        flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.textOnDark,
     }))
     if callbacks.canResign then
         careerActions:AddChild(TextAction("辞职", callbacks.onRequestResignation, {
@@ -247,7 +251,13 @@ local function RelationshipSummary(state, callbacks)
     local summary = table.concat(summaryParts, " · ")
     local expanded = false
     local body = UI.Panel {
-        width = "100%", visible = false, paddingTop = 8, gap = 0,
+        width = "100%", visible = false,
+        marginTop = 7,
+        paddingHorizontal = 10,
+        paddingVertical = 9,
+        gap = 0,
+        backgroundColor = Theme.header,
+        borderRadius = 2,
     }
     local arrow = Label("⌄", {
         width = 18, flexShrink = 0, textAlign = "right",
@@ -284,24 +294,43 @@ local function RelationshipSummary(state, callbacks)
     }))
 
     local backgroundRows = {
-        { "关系状态", details.relationship },
-        { "居住状态", details.residence },
+        { "关系状态", details.relationship, state.lifeBackground
+            and state.lifeBackground.relationship == "married" and "离婚"
+            or state.lifeBackground and state.lifeBackground.relationship == "dating"
+                and state.lifeBackground.partnerType == "npc" and "分手" or nil },
+        { "居住状态", details.residence, state.lifeBackground
+            and state.lifeBackground.residence == "shared" and "搬家" or nil },
         { "照护责任", details.care },
         { "宠物状态", details.pet },
     }
     body:AddChild(Label("生活背景", {
         width = "100%", paddingBottom = 4, fontSize = 9,
-        fontWeight = "bold", fontColor = Theme.accentDark,
+        fontWeight = "bold", fontColor = Theme.accent,
     }))
     for _, row in ipairs(backgroundRows) do
+        local action = row[3]
+        local actionCallback = action == "离婚" and callbacks.onRequestNpcDivorce
+            or action == "分手" and callbacks.onRequestNpcBreakup
+            or action == "搬家" and callbacks.onRequestMoveOut or nil
         body:AddChild(UI.Panel {
             width = "100%", minHeight = 25, flexDirection = "row",
-            alignItems = "center", children = {
+            alignItems = "center", gap = 7, children = {
                 Label(row[1], { flexGrow = 1, minWidth = 0,
-                    fontSize = 9, fontColor = Theme.muted }),
+                    fontSize = 9, fontColor = Theme.surfaceMuted }),
                 Label(row[2], { maxWidth = 190, flexShrink = 0,
                     textAlign = "right", fontSize = 10,
+                    fontColor = Theme.textOnDark,
                     whiteSpace = "normal", maxLines = 2 }),
+                action and UI.Button {
+                    text = action, width = 54, height = 26, flexShrink = 0,
+                    fontSize = 9, fontWeight = "bold",
+                    backgroundColor = Theme.danger,
+                    hoverBackgroundColor = { 179, 88, 78, 255 },
+                    pressedBackgroundColor = { 121, 60, 56, 255 },
+                    textColor = Theme.textOnDark, borderWidth = 1,
+                    borderColor = { 121, 60, 56, 255 }, borderRadius = 2,
+                    onClick = actionCallback,
+                } or nil,
             },
         })
     end
@@ -322,7 +351,7 @@ local function RelationshipSummary(state, callbacks)
         body:AddChild(Label("最近互动", {
             width = "100%", paddingTop = 8, paddingBottom = 3,
             borderTopWidth = 1, borderTopColor = Theme.line,
-            fontSize = 9, fontWeight = "bold", fontColor = Theme.accentDark,
+            fontSize = 9, fontWeight = "bold", fontColor = Theme.accent,
         }))
         for index = 1, math.min(2, #recent) do
             local item = recent[index]
@@ -338,9 +367,10 @@ local function RelationshipSummary(state, callbacks)
                         backgroundFit = item.config.avatar and "contain" or nil },
                     UI.Panel { flexGrow = 1, minWidth = 0, gap = 2, children = {
                         Label(item.config.name, { width = "100%", fontSize = 10,
-                            fontWeight = "bold", whiteSpace = "nowrap" }),
+                            fontWeight = "bold", fontColor = Theme.textOnDark,
+                            whiteSpace = "nowrap" }),
                         Label(NpcRelationshipService.RelationshipLabel(state, item.id), {
-                            width = "100%", fontSize = 8, fontColor = Theme.muted,
+                            width = "100%", fontSize = 8, fontColor = Theme.surfaceMuted,
                             whiteSpace = "nowrap" }),
                     } },
                 },
@@ -351,6 +381,8 @@ local function RelationshipSummary(state, callbacks)
         width = "100%", alignItems = "flex-end", paddingTop = 5,
         children = { TextAction("查看全部关系  →", callbacks.onOpenProfileRelations, {
             width = 116,
+            textColor = Theme.textOnDark,
+            hoverBackgroundColor = Theme.headerSecondary,
         }) },
     })
     section:AddChild(body)

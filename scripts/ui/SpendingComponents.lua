@@ -62,8 +62,10 @@ function SpendingComponents.ShopEntryButton(props)
                 justifyContent = "center",
                 alignItems = "center",
                 backgroundColor = Theme.header,
+                backgroundImage = props.iconPath,
+                backgroundFit = props.iconPath and "contain" or nil,
                 borderRadius = 2,
-                children = {
+                children = props.iconPath and {} or {
                     Label(props.icon, { fontSize = 15, fontColor = Theme.accent }),
                 },
             },

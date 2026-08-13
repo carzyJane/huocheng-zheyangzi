@@ -12,55 +12,19 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
-function ProfileComponents.ProfileHeroHeader(playerName)
-    local displayName = tostring(playerName or ""):match("^%s*(.-)%s*$")
-    if displayName == "" then displayName = "本人" end
+function ProfileComponents.ProfileHeroHeader()
     return UI.Panel {
         width = "100%",
-        minHeight = 44,
-        paddingHorizontal = 10,
-        paddingVertical = 7,
-        flexDirection = "row",
-        alignItems = "center",
-        gap = 7,
-        backgroundColor = Theme.header,
-        borderWidth = 1,
-        borderColor = Theme.lineStrong,
-        borderRadius = 0,
+        gap = 4,
         children = {
-            UI.Panel {
-                width = 24,
-                height = 24,
-                justifyContent = "center",
-                alignItems = "center",
-                borderWidth = 1,
-                borderColor = Theme.accent,
-                borderRadius = 0,
-                children = {
-                    Label("▣", { fontSize = 11, fontColor = Theme.accent }),
-                },
-            },
-            Label(displayName, {
-                flexGrow = 1,
-                minWidth = 0,
-                minHeight = 24,
-                alignSelf = "center",
-                verticalAlign = "middle",
-                fontSize = 15,
+            Label("本人", {
+                fontSize = 22,
                 fontWeight = "bold",
-                fontColor = Theme.textOnDark,
-                lineHeight = 1.15,
-                whiteSpace = "normal",
-                wordBreak = "break-word",
-                maxLines = 2,
             }),
-            Label("VERSION 1.3", {
-                height = 24,
-                alignSelf = "center",
-                verticalAlign = "middle",
-                fontSize = 9,
-                fontColor = Theme.backgroundSecondary,
-                textAlign = "right",
+            Label("查看角色档案、身体状态、人物关系与一路留下的记录。", {
+                fontSize = 10,
+                fontColor = Theme.muted,
+                whiteSpace = "normal",
             }),
         },
     }

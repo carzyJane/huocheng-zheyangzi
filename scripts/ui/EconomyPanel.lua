@@ -7,6 +7,11 @@ local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local EconomyPanel = {}
 
+-- 两个消费弹窗共用同一内容高度基准。商店比贩卖机多一行分类 Tab，
+-- 因此列表区少 30px，最终弹窗外框高度保持一致。
+local SHOP_MODAL_LIST_HEIGHT = 468
+local STORE_CATEGORY_ROW_HEIGHT = 30
+
 local function Label(text, props)
     props = props or {}
     props.text = text
@@ -238,7 +243,7 @@ function EconomyPanel.Build(state, callbacks)
             vendingMessage:SetText("太屌利了。你身体里已经有人上班了，别再塞一个。")
         end
         local vendingScroll = UI.ScrollView {
-            width = "100%", height = 360, scrollY = true,
+            width = "100%", height = SHOP_MODAL_LIST_HEIGHT, scrollY = true,
             showScrollbar = false, children = { vendingList },
         }
         vendingModal = UI.Modal {
@@ -281,7 +286,9 @@ function EconomyPanel.Build(state, callbacks)
             tabRow:AddChild(button)
         end
         local storeScroll = UI.ScrollView {
-            width = "100%", height = 330, scrollY = true,
+            width = "100%",
+            height = SHOP_MODAL_LIST_HEIGHT - STORE_CATEGORY_ROW_HEIGHT,
+            scrollY = true,
             showScrollbar = false, children = { storeList },
         }
         storeModal = UI.Modal {
@@ -330,7 +337,7 @@ function EconomyPanel.Build(state, callbacks)
     local spendingEntries = {
         {
             id = "tutorial-spending-vending",
-            icon = "▣",
+            iconPath = "image/ui/shop-entries/vending-machine.png",
             title = "自动贩卖机",
             subtitle = "每月限购 1 件 · 即时生效 · 藏有彩蛋",
             status = vendingStatus,
@@ -350,7 +357,7 @@ function EconomyPanel.Build(state, callbacks)
         },
         {
             id = "tutorial-spending-self-help",
-            icon = "◇",
+            iconPath = "image/ui/shop-entries/body-self-help.png",
             title = "身体自救商店",
             subtitle = "可买多件 · 单品各有限制 · 藏有彩蛋",
             status = storeStatus,

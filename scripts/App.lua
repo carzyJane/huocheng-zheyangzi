@@ -1445,12 +1445,25 @@ Render = function()
             DismissAutoEventNotice()
             local divorceEvent = NpcBreakupService.BeginDivorce(state_)
             if not divorceEvent then return false end
-            if divorceEvent.npcId ~= npcId then return false end
-            if not NpcBreakupService.CompleteDivorce(state_) then return false end
+            if npcId ~= nil and divorceEvent.npcId ~= npcId then return false end
+            if not NpcBreakupService.CompleteDivorce(state_, divorceEvent) then return false end
             divorceEvent.returnPhase = state_.phase
             state_.breakupEvent = divorceEvent
             state_.phase = "NPC_BREAKUP_EVENT"
             state_.currentPage = "PROFILE"
+            Save()
+            Render()
+            return true
+        end,
+        onConfirmMoveOut = function(residence)
+            local background = state_ and state_.lifeBackground or nil
+            if not background or background.residence ~= "shared" then return false end
+            if residence ~= "alone" and residence ~= "with_parents" then return false end
+            if not EconomySystem.Spend(state_, state_.currentLedger, 20, "moving_cost") then
+                return false
+            end
+            background.residence = residence
+            state_.lifeTags = LifeBackgroundData.Tags(background)
             Save()
             Render()
             return true

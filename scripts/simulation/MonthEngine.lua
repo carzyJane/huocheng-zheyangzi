@@ -899,21 +899,26 @@ local function GenerateAnnualReport(state)
     local ratio = planned > 0 and visits / planned or 0
     local actualText
     if ratio >= 0.9 then
-        actualText = "你在大多数普通月份保留了训练。生活偶尔要求重新排队。"
+        actualText = "计划没散。\n只是生活偶尔要求重新排队。"
     elseif ratio >= 0.55 then
-        actualText = "训练在生活中拥有固定座位，但这个座位经常被临时借用。"
+        actualText = "计划没散。\n只是执行节奏变了。"
     else
-        actualText = "计划始终保持完整。实际执行使用了另一套文件。"
+        actualText = "计划写得很完整。\n实际执行用了另一套文件。"
     end
-    if disappearedMonths >= 3 then actualText = actualText .. " 工作繁忙时，你会直接消失。" end
-    if excessive > 0 then actualText = actualText .. " 错过计划后，你偶尔试图追加处理。" end
+    if disappearedMonths >= 3 then actualText = actualText .. "\n忙起来时，你会直接消失。" end
+    if excessive > 0 then actualText = actualText .. "\n错过以后，你偶尔试图补交。" end
 
     local current = UnifiedState.Ensure(state)
     local impressions = BodyImpressions.Get(state)
-    local bodyText = string.format("体型：%s。", impressions.bodyType)
-    if effective > 0 then bodyText = bodyText .. " 训练在身体上留下了可以辨认的痕迹。"
-    else bodyText = bodyText .. " 身体变化暂时拒绝提供明确证据。" end
-    if next(state.activeAnomalies) then bodyText = bodyText .. " 身体对部分兑现方式保留意见。" end
+    local bodyText
+    if effective > 0 then
+        bodyText = string.format("还不算强壮，仍是%s。\n但身体上已经留下训练痕迹。", impressions.bodyType)
+    else
+        bodyText = string.format("目前仍是%s。\n身体变化暂时拒绝提供证据。", impressions.bodyType)
+    end
+    if next(state.activeAnomalies) then
+        bodyText = bodyText .. "\n部分位置对此保留意见。"
+    end
 
     local importantName, importantText = "暂无"
     local importantNpcId, importantNpcState = nil, nil
@@ -935,14 +940,14 @@ local function GenerateAnnualReport(state)
 
     local endingTitle, endingText
     if ratio >= 0.7 then
-        endingTitle = "没有放弃"
-        endingText = "你受过打断，也在不合适的月份怀疑过这件事。你还是回来了。"
+        endingTitle = "训练有了固定位置"
+        endingText = "它不再只是临时兴趣。"
     elseif effective >= 12 then
-        endingTitle = "训练获得固定座位"
-        endingText = "它还不是生活中心，但已经不能被当成一次临时兴趣。"
+        endingTitle = "训练挤进了生活"
+        endingText = "位置不大，但已经固定。"
     else
         endingTitle = "计划仍在申请位置"
-        endingText = "这一年没有形成稳定答案，但身体已经记住你曾经开始。"
+        endingText = "答案还没稳定。身体记得你开始过。"
     end
 
     return {
@@ -956,12 +961,13 @@ local function GenerateAnnualReport(state)
         actualText = actualText,
         bodyText = bodyText,
         bodyType = impressions.bodyType,
-        lifeState = ratio >= 0.7 and "疲惫的规律生活" or (ratio >= 0.4 and "反复重新开始" or "计划长期候场"),
+        lifeState = ratio >= 0.7 and "训练开始固定下来"
+            or (ratio >= 0.4 and "生活反复重新排班" or "计划长期候场"),
         importantPerson = importantName,
         importantPersonText = importantText,
         endingTitle = endingTitle,
         endingText = endingText,
-        unlocks = { "第二年专项安排", "新的职业事件", "新的地点互动" },
+        unlocks = { "第二年专项安排", "新职业事件", "新地点互动" },
         identification = ratio >= 0.75
             and "训练尚未成为生活中心，但已经拥有了一个固定座位。"
             or "训练仍在申请固定位置。生活尚未完成审批。",
@@ -1840,6 +1846,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     DebtSystem.RepayFromMonthlyIncome(state, ledger, monthlyIncome)
     FatherIllnessService.SyncLoanSnapshot(state)
     EconomySystem.ChargeMonthlyHousing(state, ledger)
+    EconomySystem.ChargeMonthlyFamilyObligation(state, ledger)
     StudentCareerSystem.CompleteSettledMonth(state, ledger)
     CareerMajorEventService.CompleteSettledMonth(state, ledger)
     LifeStatusMajorEventService.CompleteSettledMonth(state, ledger)

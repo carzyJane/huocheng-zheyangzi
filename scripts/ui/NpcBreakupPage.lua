@@ -168,7 +168,7 @@ function NpcBreakupPage.Build(state, callbacks)
     for _, option in ipairs(event.afterChoices or {}) do
         local choice = option
         table.insert(actionButtons, UI.Button {
-            text = choice.text,
+            text = choice.hint and (choice.text .. "　·　" .. choice.hint) or choice.text,
             width = "100%",
             height = 42,
             fontSize = 11,
@@ -277,6 +277,14 @@ function NpcBreakupPage.Build(state, callbacks)
                 borderColor = Theme.line,
                 backgroundColor = Theme.backgroundSecondary,
                 children = {
+                    isDivorce and Label(string.format(
+                        "财产分割：伴侣已分走 %d 活钱（离婚时余额的 1/3）。",
+                        event.propertyShare or 0
+                    ), {
+                        width = "100%", fontSize = 10, fontWeight = "bold",
+                        fontColor = Theme.danger, whiteSpace = "normal",
+                        lineHeight = 1.4, marginBottom = 6,
+                    }) or nil,
                     Label(isDivorce
                         and (event.hasNpcPartner
                             and "生活状态已改为离异。你们成为前任，婚姻事件停止，之后仍可能在原地点遇见。"

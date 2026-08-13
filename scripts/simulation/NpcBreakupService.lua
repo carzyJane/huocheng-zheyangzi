@@ -3,6 +3,7 @@ local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local NpcData = require("data.NpcData")
 local NpcEventData = require("data.NpcEventData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local EconomySystem = require("simulation.EconomySystem")
 
 local NpcBreakupService = {}
 
@@ -236,6 +237,8 @@ function NpcBreakupService.BeginDivorce(state)
             "有些共同生活留下的东西不会立刻消失，但关系本身到这里为止。",
         },
     }
+    local currentBalance = EconomySystem.Balance(state)
+    local propertyShare = math.floor(currentBalance / 3)
     return {
         npcId = npcId,
         npcName = name,
@@ -245,10 +248,31 @@ function NpcBreakupService.BeginDivorce(state)
         separationKind = "DIVORCE",
         hasNpcPartner = npcId ~= nil,
         startedMonth = CurrentMonth(state),
+        propertyShare = propertyShare,
+        afterChoices = {
+            { id = "divorce_keep_child", text = "要孩子", hint = "每个月孩子费用 10～30" },
+            { id = "divorce_pay_alimony", text = "不要孩子", hint = "每个月赡养费 10" },
+        },
     }
 end
 
 function NpcBreakupService.ResolveAfterChoice(state, npcId, choiceId)
+    local event = state.breakupEvent
+    if event and event.separationKind == "DIVORCE" then
+        local background = state.lifeBackground
+        if not background then return false end
+        if choiceId == "divorce_keep_child" then
+            background.care = "children"
+            background.divorceObligation = "child"
+        elseif choiceId == "divorce_pay_alimony" then
+            background.care = "none"
+            background.divorceObligation = "alimony"
+        else
+            return false
+        end
+        state.lifeTags = LifeBackgroundData.Tags(background)
+        return true
+    end
     if npcId ~= "hao_tiantian" then return false end
     local npcState = NpcRelationshipService.EnsureState(state, npcId)
     if not npcState or npcState.relationshipResult ~= "FORMER_LOVER" then return false end
@@ -399,12 +423,19 @@ function NpcBreakupService.Complete(state, npcId)
     return npcState ~= nil
 end
 
-function NpcBreakupService.CompleteDivorce(state)
+function NpcBreakupService.CompleteDivorce(state, divorceEvent)
     if not NpcBreakupService.CanDivorce(state) then return false end
     local background = state.lifeBackground
     local npcId = background.partnerType == "npc" and background.partnerNpcId or nil
     local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId) or nil
     local now = CurrentMonth(state)
+    local propertyShare = math.floor(EconomySystem.Balance(state) / 3)
+    if propertyShare > 0 then
+        EconomySystem.Spend(
+            state, state.currentLedger, propertyShare, "divorce_property_split"
+        )
+    end
+    if divorceEvent then divorceEvent.propertyShare = propertyShare end
     if npcId and npcState and npcState.relationshipResult == "LOVER" then
         local npc = NpcData.Get(npcId)
         return NpcBreakupService.EndRelationship(state, npcId, {
