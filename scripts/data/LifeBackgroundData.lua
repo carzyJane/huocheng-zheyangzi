@@ -1,4 +1,5 @@
 local NpcData = require("data.NpcData")
+local EconomyData = require("data.EconomyData")
 
 local LifeBackgroundData = {}
 
@@ -85,6 +86,69 @@ function LifeBackgroundData.ResidenceOptions(relationship, specializationId)
         return { LifeBackgroundData.Residences[1], LifeBackgroundData.Residences[3], LifeBackgroundData.Residences[4] }
     end
     return LifeBackgroundData.Residences
+end
+
+local function WithCost(options, costFor)
+    local result = {}
+    for _, option in ipairs(options or {}) do
+        local costText = costFor(option.value)
+        table.insert(result, {
+            value = option.value,
+            label = option.label .. " · 花费" .. costText .. "活钱",
+        })
+    end
+    return result
+end
+
+function LifeBackgroundData.RelationshipCostOptions(specializationId)
+    return WithCost(LifeBackgroundData.RelationshipOptions(specializationId), function()
+        return "0"
+    end)
+end
+
+function LifeBackgroundData.ResidenceCost(value, relationship)
+    if value == "alone" then return EconomyData.Housing.alone end
+    if value == "shared" then return EconomyData.Housing.shared end
+    if value == "with_partner" and relationship == "dating" then
+        return EconomyData.Housing.partnerDatingRent
+    end
+    if value == "with_partner" and relationship == "married" then
+        return EconomyData.Housing.partnerMarriedMortgage
+    end
+    return 0
+end
+
+function LifeBackgroundData.ResidenceCostOptions(relationship, specializationId)
+    return WithCost(LifeBackgroundData.ResidenceOptions(relationship, specializationId), function(value)
+        return tostring(LifeBackgroundData.ResidenceCost(value, relationship))
+    end)
+end
+
+function LifeBackgroundData.CareCostOptions(identityId, specializationId)
+    return WithCost(LifeBackgroundData.CareOptions(identityId, specializationId), function(value)
+        if value == "children" then return "10～30" end
+        return "0"
+    end)
+end
+
+function LifeBackgroundData.PetCostOptions()
+    return WithCost(LifeBackgroundData.Pets, function(value)
+        return tostring(value == "has_pet" and EconomyData.LivingCosts.pet or 0)
+    end)
+end
+
+function LifeBackgroundData.EstimatedMonthlyLivingCost(background)
+    if not background then return 0 end
+    local total = LifeBackgroundData.ResidenceCost(
+        background.residence, background.relationship
+    )
+    if background.care == "children" then
+        total = total + EconomyData.LivingCosts.childEstimate
+    elseif background.divorceObligation == "alimony" then
+        total = total + EconomyData.LivingCosts.alimony
+    end
+    if background.pet == "has_pet" then total = total + EconomyData.LivingCosts.pet end
+    return total
 end
 
 function LifeBackgroundData.Normalize(background, identityId, specializationId)

@@ -76,6 +76,7 @@ function EconomySystem.Ensure(state)
     economy.housingSettlements = economy.housingSettlements or {}
     economy.housingSettlementDetails = economy.housingSettlementDetails or {}
     economy.familyObligationSettlements = economy.familyObligationSettlements or {}
+    economy.petCostSettlements = economy.petCostSettlements or {}
     economy.partnerMortgageMonthsPaid = math.max(0,
         math.min(EconomyData.Housing.partnerMortgageTotalMonths,
             economy.partnerMortgageMonthsPaid or 0))
@@ -355,7 +356,10 @@ function EconomySystem.ChargeMonthlyFamilyObligation(state, ledger)
         ledger.monthlyFamilyObligationSettlementKey = settlementKey
         return 0
     end
-    local expected = kind == "child" and math.random(10, 30) or 10
+    local expected = kind == "child" and math.random(
+        EconomyData.LivingCosts.childMinimum,
+        EconomyData.LivingCosts.childMaximum
+    ) or EconomyData.LivingCosts.alimony
     local charged = math.min(expected, EconomySystem.Balance(state))
     if charged > 0 then
         Record(state, ledger,
@@ -370,6 +374,31 @@ function EconomySystem.ChargeMonthlyFamilyObligation(state, ledger)
     economy.familyObligationSettlements[settlementKey] = {
         kind = kind, expected = expected, charged = charged,
     }
+    return charged
+end
+
+function EconomySystem.ChargeMonthlyPetCost(state, ledger)
+    local economy = EconomySystem.Ensure(state)
+    if ledger.monthlyPetCostCharged then return 0 end
+    local year = ledger.year or (state.time and state.time.year) or 1
+    local month = ledger.month or (state.time and state.time.month) or 1
+    local settlementKey = string.format("%d-%02d", year, month)
+    local settled = economy.petCostSettlements[settlementKey]
+    if settled ~= nil then
+        ledger.monthlyPetCostCharged = true
+        ledger.monthlyPetCost = settled
+        ledger.monthlyPetCostSettlementKey = settlementKey
+        return 0
+    end
+    local expected = state.lifeBackground and state.lifeBackground.pet == "has_pet"
+        and EconomyData.LivingCosts.pet or 0
+    local charged = math.min(expected, economy.balance)
+    if charged > 0 then Record(state, ledger, "monthly_pet_cost", -charged) end
+    economy.petCostSettlements[settlementKey] = charged
+    ledger.monthlyPetCostCharged = true
+    ledger.monthlyPetCost = charged
+    ledger.monthlyPetCostExpected = expected
+    ledger.monthlyPetCostSettlementKey = settlementKey
     return charged
 end
 

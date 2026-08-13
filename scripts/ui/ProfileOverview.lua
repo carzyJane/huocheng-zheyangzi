@@ -259,7 +259,7 @@ local function RelationshipSummary(state, callbacks)
         backgroundColor = Theme.header,
         borderRadius = 2,
     }
-    local arrow = Label("⌄", {
+    local arrow = Label("v", {
         width = 18, flexShrink = 0, textAlign = "right",
         fontSize = 12, fontWeight = "bold", fontColor = Theme.muted,
     })
@@ -273,7 +273,7 @@ local function RelationshipSummary(state, callbacks)
         onClick = function()
             expanded = not expanded
             body:SetVisible(expanded)
-            arrow:SetText(expanded and "⌃" or "⌄")
+            arrow:SetText(expanded and "^" or "v")
             UI.MarkLayoutDirty()
         end,
         children = {

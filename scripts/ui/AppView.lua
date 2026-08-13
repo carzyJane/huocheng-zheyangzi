@@ -1941,7 +1941,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         })
     end
     if ledger.monthlyIncomeCredited or ledger.monthlyHousingCharged
-        or ledger.monthlyFamilyObligationCharged then
+        or ledger.monthlyFamilyObligationCharged or ledger.monthlyPetCostCharged then
         local moneyChanges = ledger.moneyChanges or {}
         local openingBalance = EconomySystem.Balance(state)
         local closingBalance = openingBalance
@@ -1954,6 +1954,7 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local housing = ledger.monthlyHousingCost or 0
         local debt = ledger.debtRepayment or 0
         local familyObligation = ledger.monthlyFamilyObligationCost or 0
+        local petCost = ledger.monthlyPetCost or 0
         local gymPartTimeIncome = 0
         local officeOvertimeIncome = 0
         local movingCost = 0
@@ -1972,7 +1973,8 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             end
         end
         local knownChange = income + gymPartTimeIncome + officeOvertimeIncome
-            - housing - debt - familyObligation - movingCost - divorcePropertySplit
+            - housing - debt - familyObligation - petCost
+            - movingCost - divorcePropertySplit
         local totalChange = closingBalance - openingBalance
         local otherChange = totalChange - knownChange
         local background = state.lifeBackground or {}
@@ -2040,6 +2042,11 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         elseif ledger.monthlyFamilyObligationKind == "alimony" then
             table.insert(billChildren, Label(string.format(
                 "赡养费 -%d", familyObligation), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if (ledger.monthlyPetCostExpected or petCost) > 0 then
+            table.insert(billChildren, Label(string.format("宠物费用 -%d", petCost), {
                 fontSize = 11, fontColor = Theme.text,
             }))
         end

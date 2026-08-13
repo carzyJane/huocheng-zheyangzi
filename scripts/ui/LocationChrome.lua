@@ -32,8 +32,8 @@ function LocationChrome.IsBottomNavigationDisabled(state, pageId)
             or responseEvent.handling == "forced"
             or responseEvent.category == "FORCED_DECISION")
     local resultLocked = state.phase == "MONTH_RESULT"
-    return (IsForcedCareerPage(state) or forcedResponse or resultLocked)
-        and pageId ~= "MONTH"
+    if resultLocked then return pageId == "LOCATIONS" end
+    return (IsForcedCareerPage(state) or forcedResponse) and pageId ~= "MONTH"
 end
 
 local function Label(text, props)

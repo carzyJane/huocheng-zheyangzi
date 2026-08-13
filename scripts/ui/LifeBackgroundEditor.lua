@@ -58,7 +58,18 @@ function LifeBackgroundEditor.Build(onChange)
     local generatedArea = nil
     local randomButton = nil
     local modal = nil
+    local livingCostLabel = Label("生活花费大概 0 活钱 / 月", {
+        width = "100%", fontSize = 10, fontWeight = "bold",
+        fontColor = Theme.accentDark,
+    })
     local relationshipDropdown, residenceDropdown, careDropdown, petDropdown
+
+    local function RefreshLivingCost()
+        livingCostLabel:SetText(string.format(
+            "生活花费大概 %d 活钱 / 月",
+            LifeBackgroundData.EstimatedMonthlyLivingCost(draft)
+        ))
+    end
 
     local function Commit(background)
         current = LifeBackgroundData.Normalize(background, identityId, specializationId)
@@ -75,30 +86,39 @@ function LifeBackgroundEditor.Build(onChange)
 
     local function OpenEditor()
         draft = LifeBackgroundData.Copy(current or Generate())
-        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipOptions(specializationId))
-        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId, specializationId))
-        residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship, specializationId))
+        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipCostOptions(specializationId))
+        careDropdown:SetOptions(LifeBackgroundData.CareCostOptions(identityId, specializationId))
+        residenceDropdown:SetOptions(LifeBackgroundData.ResidenceCostOptions(draft.relationship, specializationId))
+        petDropdown:SetOptions(LifeBackgroundData.PetCostOptions())
         relationshipDropdown:SetValue(draft.relationship)
         residenceDropdown:SetValue(draft.residence)
         careDropdown:SetValue(draft.care)
         petDropdown:SetValue(draft.pet)
+        RefreshLivingCost()
         modal:Open()
     end
 
-    relationshipDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Relationships,
+    relationshipDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.RelationshipCostOptions(),
         onChange = function(_, value)
             if not draft then return end
             draft.relationship = value
             draft = LifeBackgroundData.Normalize(draft, identityId, specializationId)
-            residenceDropdown:SetOptions(LifeBackgroundData.ResidenceOptions(draft.relationship, specializationId))
+            residenceDropdown:SetOptions(LifeBackgroundData.ResidenceCostOptions(draft.relationship, specializationId))
             residenceDropdown:SetValue(draft.residence)
+            RefreshLivingCost()
         end }
-    residenceDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Residences,
-        onChange = function(_, value) if draft then draft.residence = value end end }
-    careDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.CareResponsibilities,
-        onChange = function(_, value) if draft then draft.care = value end end }
-    petDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.Pets,
-        onChange = function(_, value) if draft then draft.pet = value end end }
+    residenceDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.ResidenceCostOptions(),
+        onChange = function(_, value)
+            if draft then draft.residence = value; RefreshLivingCost() end
+        end }
+    careDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.CareCostOptions(),
+        onChange = function(_, value)
+            if draft then draft.care = value; RefreshLivingCost() end
+        end }
+    petDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.PetCostOptions(),
+        onChange = function(_, value)
+            if draft then draft.pet = value; RefreshLivingCost() end
+        end }
 
     local function Field(labelText, control)
         return UI.Panel { width = "100%", gap = 4, children = {
@@ -113,6 +133,7 @@ function LifeBackgroundEditor.Build(onChange)
         children = {
             Field("关系状态", relationshipDropdown), Field("居住状态", residenceDropdown),
             Field("照护责任", careDropdown), Field("宠物状态", petDropdown),
+            livingCostLabel,
         },
     }
     modal:SetFooter(UI.Panel { width = "100%", flexDirection = "row", gap = 8, children = {
@@ -147,8 +168,8 @@ function LifeBackgroundEditor.Build(onChange)
     local function SetIdentity(value, subtype)
         identityId = value
         specializationId = subtype
-        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipOptions(specializationId))
-        careDropdown:SetOptions(LifeBackgroundData.CareOptions(identityId, specializationId))
+        relationshipDropdown:SetOptions(LifeBackgroundData.RelationshipCostOptions(specializationId))
+        careDropdown:SetOptions(LifeBackgroundData.CareCostOptions(identityId, specializationId))
         if current then
             local normalized = LifeBackgroundData.Normalize(current, identityId, specializationId)
             if LifeBackgroundData.Summary(normalized) ~= LifeBackgroundData.Summary(current) then

@@ -1125,7 +1125,7 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
-            if state_.phase == "MONTH_RESULT" and pageId ~= "MONTH" then
+            if state_.phase == "MONTH_RESULT" and pageId == "LOCATIONS" then
                 return false
             end
             if (FatherIllnessService.PendingType(state_)

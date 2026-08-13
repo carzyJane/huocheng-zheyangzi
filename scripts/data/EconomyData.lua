@@ -12,6 +12,14 @@ EconomyData.Housing = {
     partnerMortgageTotalMonths = 120,
 }
 
+EconomyData.LivingCosts = {
+    childMinimum = 10,
+    childMaximum = 30,
+    childEstimate = 20,
+    alimony = 10,
+    pet = 5,
+}
+
 EconomyData.MonthlyIncome = {
     student = 20,
     office_worker = 100,
