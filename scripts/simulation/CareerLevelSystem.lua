@@ -56,8 +56,8 @@ function CareerLevelSystem.Progress(state)
         level = level, workCount = count,
         nextRequiredCount = nextConfig and nextConfig.requiredWorkCount or nil,
         isMaxLevel = nextConfig == nil,
-        text = nextConfig and string.format("职业 Lv.%d · %d / %d", level, count,
-            nextConfig.requiredWorkCount) or string.format("职业 Lv.%d · MAX", level),
+        text = nextConfig and string.format("职业 Lv.%d · 职业进度 %d / %d", level, count,
+            nextConfig.requiredWorkCount) or string.format("职业 Lv.%d · 职业进度 MAX", level),
     }
 end
 

@@ -9,6 +9,7 @@ local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
@@ -483,6 +484,8 @@ function LocationPage.Build(state, callbacks)
                     choiceHeader,
                     Label("可能方向：" .. (choice.direction or "关系变化"), {
                         fontSize = 9, fontColor = Theme.muted,
+                        width = "100%", whiteSpace = "normal",
+                        wordBreak = "break-word", lineHeight = 1.35,
                     }),
                     choice.coldRiskHint and Label(choice.coldRiskHint, {
                         fontSize = 9,
@@ -532,13 +535,6 @@ function LocationPage.Build(state, callbacks)
             fontColor = Theme.muted,
             whiteSpace = "normal",
         }))
-        if location.careerProgress then
-            eventContent:AddChild(Label(location.careerProgress.text, {
-                width = "100%", paddingVertical = 5,
-                fontSize = 11, fontWeight = "bold",
-                fontColor = Theme.accentDark,
-            }))
-        end
         for _, choice in ipairs(location.event.choices or {}) do
             AddChoiceButton(choice, function(choiceId)
                 local result = callbacks.onResolveHealthLocation(location.id, choiceId)
@@ -660,6 +656,8 @@ function LocationPage.Build(state, callbacks)
                     Label("可能方向：" .. (choice.direction or "训练变化"), {
                         fontSize = 9,
                         fontColor = Theme.muted,
+                        width = "100%", whiteSpace = "normal",
+                        wordBreak = "break-word", lineHeight = 1.35,
                     }),
                     injuryWarning and Label(injuryWarning, {
                         fontSize = 9,
@@ -1099,6 +1097,17 @@ function LocationPage.Build(state, callbacks)
             callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus() or nil,
             callbacks.onOpenGymPartTime
         ),
+        UI.Panel {
+            width = "100%",
+            visible = CareerLevelSystem.IsFormalCareer(state),
+            paddingHorizontal = 8,
+            children = {
+                Label(CareerLevelSystem.Progress(state).text, {
+                    width = "100%", fontSize = 10, fontWeight = "bold",
+                    fontColor = Theme.accentDark, whiteSpace = "nowrap",
+                }),
+            },
+        },
         UI.Panel {
             width = "100%",
             gap = 10,
