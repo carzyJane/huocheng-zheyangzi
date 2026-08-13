@@ -53,6 +53,7 @@ function GymPartTimePanel.Build(state, callbacks)
     local message = nil
     local refs, cache = {}, {}
     local journalBackAction = nil
+    local adPending = false
     local Render
 
     local function Status()
@@ -72,6 +73,20 @@ function GymPartTimePanel.Build(state, callbacks)
         StopTicking()
         modal:Close()
         if callbacks.onRefresh then callbacks.onRefresh() end
+    end
+
+    local function HideForRewardAd()
+        modal:Close()
+        modal.animProgress_ = 0
+        modal.targetAnimProgress_ = 0
+        UI.MarkLayoutDirty()
+    end
+
+    local function RestoreAfterRewardAd()
+        if not opened then return end
+        Render()
+        modal:Open()
+        UI.MarkLayoutDirty()
     end
 
     local function RefreshDynamic(shift)
@@ -158,12 +173,25 @@ function GymPartTimePanel.Build(state, callbacks)
                             whiteSpace = "nowrap", wordBreak = "normal" }),
                     } },
             } })
+        local canWatchExtraAd = status.canWatchAdForExtraShift == true
         footer:AddChild(UI.Button {
-            text = status.canStart and "开始值班  →" or "本月临时班已接满",
+            text = adPending and "广告准备中……" or (status.canStart and "开始值班  →"
+                or (canWatchExtraAd and "看广告增加一次值班  →" or "本月临时班已接满")),
             width = "100%", height = 50, fontSize = 16, fontWeight = "bold",
-            disabled = not status.canStart, backgroundColor = Theme.header,
+            disabled = (not status.canStart and not canWatchExtraAd) or adPending,
+            backgroundColor = Theme.header,
             textColor = Theme.textOnDark, borderWidth = 2, borderColor = Theme.accent,
             onClick = function()
+                if canWatchExtraAd then
+                    if adPending or not callbacks.onWatchGymPartTimeExtraShiftAd then return end
+                    adPending = true; message = nil; Render(); HideForRewardAd()
+                    callbacks.onWatchGymPartTimeExtraShiftAd(function(shift, failure)
+                        adPending = false; message = failure
+                        if shift then page = "shift" end
+                        RestoreAfterRewardAd()
+                    end)
+                    return
+                end
                 local shift, failure = callbacks.onStartGymPartTime()
                 message = failure
                 if shift then page = "shift" end
@@ -540,7 +568,7 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     function modal:OpenPartTime()
-        opened = true; message = nil; exitConfirm = false
+        opened = true; message = nil; exitConfirm = false; adPending = false
         selectedCategory = nil; selectedJournalEntry = nil
         local status = Status()
         local shift = status.currentShift

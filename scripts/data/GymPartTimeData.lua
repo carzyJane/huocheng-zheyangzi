@@ -2,6 +2,7 @@ local GymPartTimeData = {}
 
 GymPartTimeData.Version = 5
 GymPartTimeData.MaxPerMonth = 1
+GymPartTimeData.MaxRewardAdExtraShiftsPerMonth = 1
 GymPartTimeData.EnergyCostPerShift = 12
 GymPartTimeData.ShiftDurationSeconds = 20
 GymPartTimeData.OriginalTimelineSeconds = 34

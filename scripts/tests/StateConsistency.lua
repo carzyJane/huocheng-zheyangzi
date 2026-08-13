@@ -6615,6 +6615,17 @@ function StateConsistency.Run()
         GymPartTimeService.SettleShift(partTimeState, ledger)
         assert(EconomySystem.Balance(partTimeState) == paid,
             "automatic shift settlement must be idempotent")
+        GymPartTimeService.LeaveSettlement(partTimeState)
+        local fullStatus = GymPartTimeService.Status(partTimeState)
+        assert(not fullStatus.canStart and fullStatus.canWatchAdForExtraShift,
+            "using the base shift must expose one rewarded-ad extra shift")
+        local extraShift = assert(GymPartTimeService.GrantRewardAdExtraShiftAndStart(partTimeState))
+        assert(extraShift and GymPartTimeService.Status(partTimeState).maximum == 2
+            and not GymPartTimeService.Status(partTimeState).canWatchAdForExtraShift,
+            "reward completion must grant exactly one extra monthly shift and start it")
+        GymPartTimeService.CancelShift(partTimeState)
+        assert(GymPartTimeService.GrantRewardAdExtraShiftAndStart(partTimeState) == nil,
+            "the rewarded-ad extra shift must not be granted twice in one month")
     end)()
 
     (function()

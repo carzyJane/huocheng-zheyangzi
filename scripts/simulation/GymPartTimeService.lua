@@ -307,11 +307,16 @@ function GymPartTimeService.Ensure(state)
     if partTime.monthKey ~= monthKey then
         partTime.monthKey = monthKey
         partTime.usedThisMonth = 0
+        partTime.rewardAdExtraShifts = 0
         partTime.currentShift = nil
     end
-    partTime.usedThisMonth = math.max(0, math.min(GymPartTimeData.MaxPerMonth,
-        partTime.usedThisMonth or 0))
     partTime.shiftSequence = math.max(0, partTime.shiftSequence or 0)
+    partTime.rewardAdExtraShifts = math.max(0, math.min(
+        GymPartTimeData.MaxRewardAdExtraShiftsPerMonth or 1,
+        partTime.rewardAdExtraShifts or 0))
+    local monthlyMaximum = GymPartTimeData.MaxPerMonth + partTime.rewardAdExtraShifts
+    partTime.usedThisMonth = math.max(0, math.min(monthlyMaximum,
+        partTime.usedThisMonth or 0))
     partTime.history = partTime.history or {}
     partTime.journalUnlocked = partTime.journalUnlocked or {}
     partTime.journalRewards = partTime.journalRewards or {}
@@ -348,18 +353,23 @@ end
 
 function GymPartTimeService.Status(state)
     local partTime = GymPartTimeService.Ensure(state)
+    local maximum = GymPartTimeData.MaxPerMonth + (partTime.rewardAdExtraShifts or 0)
+    local adLimit = GymPartTimeData.MaxRewardAdExtraShiftsPerMonth or 1
     local categoryProgress = {}
     for _, category in ipairs(GymPartTimeData.JournalCategories or {}) do
         categoryProgress[category.id] = CategoryCount(partTime, category.id)
     end
     return {
         used = partTime.usedThisMonth,
-        remaining = math.max(0, GymPartTimeData.MaxPerMonth - partTime.usedThisMonth),
-        maximum = GymPartTimeData.MaxPerMonth,
+        remaining = math.max(0, maximum - partTime.usedThisMonth),
+        maximum = maximum,
         energyCost = math.max(1, GymPartTimeData.EnergyCostPerShift
             - RewardValue(partTime, "energyCostDiscount")),
         currentShift = partTime.currentShift,
-        canStart = partTime.usedThisMonth < GymPartTimeData.MaxPerMonth,
+        canStart = partTime.usedThisMonth < maximum,
+        canWatchAdForExtraShift = partTime.usedThisMonth >= maximum
+            and (partTime.rewardAdExtraShifts or 0) < adLimit,
+        rewardAdExtraShifts = partTime.rewardAdExtraShifts,
         journalUnlocked = partTime.journalUnlocked,
         journalRewards = partTime.journalRewards,
         journalNewCategories = partTime.journalNewCategories,
@@ -371,8 +381,9 @@ end
 
 function GymPartTimeService.StartShift(state)
     local partTime = GymPartTimeService.Ensure(state)
+    local maximum = GymPartTimeData.MaxPerMonth + (partTime.rewardAdExtraShifts or 0)
     if partTime.currentShift then return partTime.currentShift, nil end
-    if partTime.usedThisMonth >= GymPartTimeData.MaxPerMonth then
+    if partTime.usedThisMonth >= maximum then
         return nil, "本月已经没有可接的临时班了。"
     end
     partTime.shiftSequence = partTime.shiftSequence + 1
@@ -398,6 +409,25 @@ function GymPartTimeService.StartShift(state)
     partTime.currentShift = shift
     print(string.format("[GymPartTime] auto shift started id=%s duration=%ds", shift.id, shift.duration))
     return shift, nil
+end
+
+function GymPartTimeService.GrantRewardAdExtraShiftAndStart(state)
+    local partTime = GymPartTimeService.Ensure(state)
+    local maximum = GymPartTimeData.MaxPerMonth + (partTime.rewardAdExtraShifts or 0)
+    local adLimit = GymPartTimeData.MaxRewardAdExtraShiftsPerMonth or 1
+    if partTime.currentShift then return partTime.currentShift, nil end
+    if partTime.usedThisMonth < maximum then
+        return nil, "本月还有普通值班次数，不需要观看广告。"
+    end
+    if (partTime.rewardAdExtraShifts or 0) >= adLimit then
+        return nil, "本月的广告加班次数已经领取过了。"
+    end
+    partTime.rewardAdExtraShifts = (partTime.rewardAdExtraShifts or 0) + 1
+    local shift, failure = GymPartTimeService.StartShift(state)
+    if not shift then
+        partTime.rewardAdExtraShifts = math.max(0, partTime.rewardAdExtraShifts - 1)
+    end
+    return shift, failure
 end
 
 function GymPartTimeService.Tick(state, nowMs)
@@ -461,7 +491,8 @@ function GymPartTimeService.SettleShift(state, ledger)
     if not shift then return nil, "当前没有可以结算的兼职。" end
     if shift.settled then return shift, nil end
     if not shift.completed then return nil, "本班还没有结束。" end
-    if partTime.usedThisMonth >= GymPartTimeData.MaxPerMonth then
+    local maximum = GymPartTimeData.MaxPerMonth + (partTime.rewardAdExtraShifts or 0)
+    if partTime.usedThisMonth >= maximum then
         return nil, "本月兼职次数已经用完。"
     end
     -- 收藏、里程碑和经济收益组成同一笔事务；完成后退出不会白拿图鉴。
