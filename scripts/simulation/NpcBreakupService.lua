@@ -3,7 +3,6 @@ local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local NpcData = require("data.NpcData")
 local NpcEventData = require("data.NpcEventData")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
-local EconomySystem = require("simulation.EconomySystem")
 
 local NpcBreakupService = {}
 
@@ -226,6 +225,9 @@ end
 
 function NpcBreakupService.BeginDivorce(state)
     if not NpcBreakupService.CanDivorce(state) then return nil end
+    -- 延迟加载，避免 EconomySystem -> EffectExecutor -> ZhouKaidanService
+    -- -> NpcBreakupService 的模块初始化循环。
+    local EconomySystem = require("simulation.EconomySystem")
     local background = state.lifeBackground
     local npcId = background.partnerType == "npc" and background.partnerNpcId or nil
     local npc = npcId and NpcData.Get(npcId) or nil
@@ -425,6 +427,7 @@ end
 
 function NpcBreakupService.CompleteDivorce(state, divorceEvent)
     if not NpcBreakupService.CanDivorce(state) then return false end
+    local EconomySystem = require("simulation.EconomySystem")
     local background = state.lifeBackground
     local npcId = background.partnerType == "npc" and background.partnerNpcId or nil
     local npcState = npcId and NpcRelationshipService.EnsureState(state, npcId) or nil
