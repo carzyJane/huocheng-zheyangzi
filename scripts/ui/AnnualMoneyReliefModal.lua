@@ -55,7 +55,8 @@ function ModalView.Build(callbacks)
         borderRadius = 0, borderWidth = 2, borderColor = Theme.lineStrong,
         headerBgColor = Theme.backgroundSecondary,
         headerStripeColor = Theme.accent, headerStripeHeight = 3,
-        contentPadding = { 19, 20, 17, 20 }, children = { content } }
+        contentPadding = { 19, 20, 17, 20 },
+        footerPadding = { 10, 20, 16, 20 }, children = { content } }
     modal:SetFooter(footer)
 
     local function Close() modal:Close() end

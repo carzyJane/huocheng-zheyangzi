@@ -106,6 +106,7 @@ local MAIN_VIEW_ASSETS = {
     "image/ui/frame-outer-96.png",
     "image/ui/start-page-cover.png",
     "image/ui/gym-part-time/shift-stats/income.png",
+    "image/ui/money/add.png",
     "image/ui/scene/scene-base.png",
     "image/ui/scene/window-sunny.png",
     "image/ui/scene/window-overcast.png",

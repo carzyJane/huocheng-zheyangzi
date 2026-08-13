@@ -28,6 +28,20 @@ function MoneyDisplay.Icon(size)
     }
 end
 
+function MoneyDisplay.AddIcon(size)
+    size = size or 13
+    return UI.Panel {
+        width = size,
+        height = size,
+        flexShrink = 0,
+        backgroundImage = "image/ui/money/add.png",
+        backgroundFit = "contain",
+        backgroundRepeat = "no-repeat",
+        backgroundPosition = "center",
+        pointerEvents = "none",
+    }
+end
+
 function MoneyDisplay.Amount(value, props)
     props = props or {}
     local valueLabel = Label(tostring(value or 0), {
@@ -49,6 +63,9 @@ function MoneyDisplay.Amount(value, props)
         table.insert(children, MoneyDisplay.Icon(props.iconSize or 15))
     end
     table.insert(children, valueLabel)
+    if props.showAddIcon then
+        table.insert(children, MoneyDisplay.AddIcon(props.addIconSize or 13))
+    end
     local view = UI.Panel {
         flexDirection = "row",
         alignItems = "center",
