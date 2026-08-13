@@ -8,7 +8,7 @@ local UnifiedState = require("core.UnifiedState")
 
 local FatherIllnessService = {}
 
-FatherIllnessService.TriggerMonthForTesting = 60
+FatherIllnessService.TriggerMonthForTesting = 2
 FatherIllnessService.DeathDelayMonths = 6
 FatherIllnessService.RecoveryDelayMonths = 12
 FatherIllnessService.TreatmentCost = DebtData.FatherTreatmentCost

@@ -28,6 +28,7 @@ local StartPage = require("ui.StartPage")
 local GameMeta = require("data.GameMeta")
 local MainPageTutorial = require("ui.MainPageTutorial")
 local GameEntryLoadingPage = require("ui.GameEntryLoadingPage")
+local SurgeryTransitionPage = require("ui.SurgeryTransitionPage")
 local UserSettings = require("core.UserSettings")
 local BackgroundMusic = require("audio.BackgroundMusic")
 local ClickSound = require("audio.ClickSound")
@@ -70,6 +71,8 @@ local autoEventNoticeWidget_ = nil
 local showStartPage_ = true
 ---@type table|nil
 local entryLoading_ = nil
+---@type table|nil
+local surgeryTransition_ = nil
 local fadeMainOnNextRender_ = false
 ---@type string|nil
 local startPageSceneLine_ = nil
@@ -84,6 +87,13 @@ local userSettings_ = nil
 -- widgets may finish a delayed pointer gesture after SetRoot replaces them;
 -- this latch prevents such callbacks from creating a second life/loading page.
 local entryRequestConsumed_ = false
+
+local function BeginNarrativeTransition(text, emphasis)
+    surgeryTransition_ = {
+        startedAt = NowMs(),
+        root = SurgeryTransitionPage.Build({ text = text, emphasis = emphasis }),
+    }
+end
 local tutorialHelpHintUntil_ = nil
 local stateTransactionActive_ = false
 local stateSaveDeferred_ = false
@@ -1557,6 +1567,8 @@ Render = function()
                     break
                 end
             end
+            local startsSurgeryTransition = selectedChoice
+                and selectedChoice.seriousInjuryTreatment == "surgery"
             local isNpcRomance = selectedChoice and selectedChoice.relationshipRoute == "lover"
             if isNpcRomance and StudentCareerSystem.IsHighSchoolStudent(state_) then
                 return false
@@ -1596,6 +1608,9 @@ Render = function()
                     return MonthEngine.ResolveMonth(state_, choiceId)
                 end,
                 afterResolve = function()
+                    if startsSurgeryTransition and state_.phase ~= "GAME_OVER" then
+                        BeginNarrativeTransition(SurgeryTransitionPage.Texts.surgery)
+                    end
                     if state_.phase == "GAME_OVER" then
                         state_.preDeathCheckpoint = preChoiceCheckpoint
                     end
@@ -1833,6 +1848,10 @@ Render = function()
         end,
         onPayFatherTreatment = function()
             if not FatherIllnessService.PayCashForTreatment(state_) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.fatherTreatment,
+                SurgeryTransitionPage.Texts.fatherTreatmentEmphasis
+            )
             Save()
             Render()
             return true
@@ -1875,6 +1894,7 @@ Render = function()
         end,
         onAcknowledgeFatherDeath = function()
             if not FatherIllnessService.AcknowledgeDeath(state_) then return false end
+            BeginNarrativeTransition(SurgeryTransitionPage.Texts.fatherDeath)
             Save()
             Render()
             return true
@@ -1887,10 +1907,18 @@ Render = function()
         end,
         onCarAccidentPayTreatment = function(treatmentId)
             if not CarAccidentService.PayTreatment(state_, treatmentId) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.carAccidentTreatment,
+                SurgeryTransitionPage.Texts.carAccidentTreatmentEmphasis
+            )
             Save(); Render(); return true
         end,
         onCarAccidentNoMoney = function()
             if not CarAccidentService.ChooseNoMoney(state_) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.carAccidentGiveUp,
+                SurgeryTransitionPage.Texts.carAccidentGiveUpEmphasis
+            )
             Save(); Render(); return true
         end,
         onCarAccidentWatchLoanAd = function(purpose, options)
@@ -1925,6 +1953,10 @@ Render = function()
         end,
         onCarAccidentUseTreatmentLoan = function(treatmentId)
             if not CarAccidentService.BorrowForTreatment(state_, treatmentId) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.carAccidentTreatment,
+                SurgeryTransitionPage.Texts.carAccidentTreatmentEmphasis
+            )
             Save(); Render(); return true
         end,
         onCarAccidentInstallProsthesis = function(kind, useLoan, options)
@@ -2024,6 +2056,7 @@ Render = function()
                 pendingNewGameSetupSlot_ = nil
                 newGameTargetSlot_ = nil
                 entryLoading_ = nil
+                surgeryTransition_ = nil
                 entryRequestConsumed_ = false
                 pendingInitialRender_ = false
                 mainViewProbeStartedAt_ = nil
@@ -2066,6 +2099,13 @@ Render = function()
         entryLoading_.compositeRoot = displayRoot
         -- Keep the existing loading widget alive while moving it under the
         -- composite root. It is destroyed only when the cover is removed.
+        UI.SetRoot(displayRoot, false)
+    elseif surgeryTransition_ and surgeryTransition_.root then
+        displayRoot = UI.Panel {
+            width = "100%", height = "100%",
+            pointerEvents = "box-none",
+            children = { root, surgeryTransition_.root },
+        }
         UI.SetRoot(displayRoot, false)
     else
         UI.SetRoot(displayRoot, true)
@@ -2352,6 +2392,17 @@ function App.Update()
         if not entryLoading_.mainPrepared then PrepareEntryMainSafely() end
     end
     if TickEntryLoading(updateAt) then return end
+    if surgeryTransition_ then
+        local elapsed = updateAt - surgeryTransition_.startedAt
+        if surgeryTransition_.root and surgeryTransition_.root.UpdateTransition then
+            surgeryTransition_.root:UpdateTransition(elapsed)
+        end
+        if elapsed >= SurgeryTransitionPage.DurationMs then
+            surgeryTransition_ = nil
+            Render()
+        end
+        return
+    end
 end
 
 function App.Start()
@@ -2364,6 +2415,7 @@ function App.Start()
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false
+    surgeryTransition_ = nil
     lastUpdateAt_ = NowMs()
     showStartPage_ = true
     startPageSceneLine_ = StartPage.PickSceneLine()
@@ -2480,6 +2532,7 @@ function App.Stop()
     pendingNewGameSetupSlot_ = nil
     newGameTargetSlot_ = nil
     entryLoading_ = nil
+    surgeryTransition_ = nil
     fadeMainOnNextRender_ = false
     debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil

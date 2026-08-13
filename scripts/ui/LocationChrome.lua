@@ -131,10 +131,10 @@ local function CoverHeader(state, callbacks)
                         children = {
                             MoneyDisplay.Amount(EconomySystem.Balance(state), {
                                 fontSize = 12, iconSize = 15, gap = 4,
-                                showAddIcon = true, addIconSize = 13,
                                 fontColor = Theme.accentDark,
                             }),
                             Label("活钱", { fontSize = 8, fontColor = Theme.text }),
+                            MoneyDisplay.AddIcon(13),
                         },
                     },
                 },
@@ -169,10 +169,17 @@ local function CompactHeader(state, callbacks)
             UI.Panel { height = 28, paddingHorizontal = 6, justifyContent = "center",
                 cursor = callbacks and callbacks.onOpenMoneyRelief and "pointer" or "default",
                 onClick = callbacks and callbacks.onOpenMoneyRelief or nil,
-                children = { MoneyDisplay.Amount(EconomySystem.Balance(state), {
-                    fontSize = 10, iconSize = 14, fontColor = Theme.accentDark,
-                    showAddIcon = true, addIconSize = 12,
-                }) } },
+                children = { UI.Panel {
+                    flexDirection = "row", alignItems = "center", gap = 4,
+                    children = {
+                        MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                            fontSize = 10, iconSize = 14,
+                            fontColor = Theme.accentDark,
+                        }),
+                        Label("活钱", { fontSize = 8, fontColor = Theme.text }),
+                        MoneyDisplay.AddIcon(12),
+                    },
+                } } },
             UI.Panel {
                 height = 28,
                 paddingLeft = 10,

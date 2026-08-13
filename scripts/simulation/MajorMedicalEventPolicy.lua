@@ -1,6 +1,7 @@
 local MajorMedicalEventPolicy = {}
 
 local CONFIG = {
+    fatherTestTriggerMonth = 2,
     expensiveEventGapMonths = 12,
     expensiveEventThreshold = 8000,
     emergencySurgeryUnlockMonth = 25,
@@ -54,6 +55,10 @@ function MajorMedicalEventPolicy.MarkTriggered(state, eventId, cost)
 end
 
 function MajorMedicalEventPolicy.CanTriggerFatherIllness(state)
+    if CONFIG.fatherTestTriggerMonth
+        and AbsoluteMonth(state) == CONFIG.fatherTestTriggerMonth then
+        return true
+    end
     local year = Year(state)
     if not state.time or state.time.month ~= 12 then return false, "not_year_end" end
     if year < CONFIG.father.firstYear or year > CONFIG.father.lastYear then
