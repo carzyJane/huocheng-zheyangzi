@@ -206,6 +206,7 @@ function ForcedDecisionPage.Build(props)
     return UI.Panel {
         width = "100%",
         height = "auto",
+        minHeight = "100%",
         flexShrink = 0,
         paddingHorizontal = 14,
         paddingTop = 12,

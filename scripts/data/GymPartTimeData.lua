@@ -34,10 +34,18 @@ GymPartTimeData.AutoLogs = {
 }
 
 GymPartTimeData.JournalCategories = {
-    { id = "operations", name = "馆务见闻", target = 4, icon = "clip", description = "毛巾、钥匙和每天都缺的纸杯。" },
-    { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell", description = "总有人发明新的器械摆放方式。" },
-    { id = "regulars", name = "熟客记录", target = 12, icon = "relationship", description = "来得久了，有些人不用问名字。" },
-    { id = "special", name = "特殊情况", target = 3, icon = "warning", description = "有些班，不太普通。" },
+    { id = "operations", name = "馆务见闻", target = 4, icon = "clip",
+      categoryImage = "image/ui/gym-part-time/categories/operations.png",
+      description = "毛巾、钥匙和每天都缺的纸杯。" },
+    { id = "equipment", name = "器械怪事", target = 4, icon = "gymDumbbell",
+      categoryImage = "image/ui/gym-part-time/categories/equipment.png",
+      description = "总有人发明新的器械摆放方式。" },
+    { id = "regulars", name = "熟客记录", target = 12, icon = "relationship",
+      categoryImage = "image/ui/gym-part-time/categories/regulars.png",
+      description = "来得久了，有些人不用问名字。" },
+    { id = "special", name = "特殊情况", target = 3, icon = "warning",
+      categoryImage = "image/ui/gym-part-time/categories/special.png",
+      description = "有些班，不太普通。" },
 }
 GymPartTimeData.JournalEntries = {
     { id="op_towel", category="operations", title="最后一条干净毛巾", icon="gymTowel", journalImage="image/ui/gym-part-time/journal/operations-towel.png", weight=10, description="它被拿走以后，前台开始认真思考什么叫库存。" },

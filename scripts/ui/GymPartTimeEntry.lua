@@ -62,7 +62,10 @@ function GymPartTimeEntry.Build(status, onOpen)
                     UI.Panel { width = 70, height = 70, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
                         backgroundColor = Theme.headerSecondary,
-                        children = { PixelIcon.Build(PixelIcon.Paths.gymFrontDesk, 58) } },
+                        children = { UI.Panel { width = 64, height = 64,
+                            backgroundImage = "image/ui/gym-part-time/front-desk.png",
+                            backgroundFit = "contain", backgroundRepeat = "no-repeat",
+                            backgroundPosition = "center", pointerEvents = "none" } } },
                     UI.Panel { flexGrow = 1, minWidth = 0, gap = 5, children = {
             Label("自动值班 / 值班日志", {
                 fontSize = 11, fontColor = Theme.textOnDark,

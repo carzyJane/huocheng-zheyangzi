@@ -2895,6 +2895,7 @@ function AppView.Build(state, callbacks)
     local activeResponseEvent = state.currentLedger and state.currentLedger.responseEvent
     local forcedResponsePage = state.phase == "MONTH_ACTIVE"
         and IsForcedResponseEvent(activeResponseEvent)
+    local fullScreenForcedPage = forcedCareerPage or forcedResponsePage
     local lazyOverlayHost = UI.Panel {
         position = "absolute",
         left = 0, right = 0, top = 0, bottom = 0,
@@ -3290,6 +3291,43 @@ function AppView.Build(state, callbacks)
         },
     }
 
+    -- A forced response owns the whole viewport. Keeping it inside the normal
+    -- top bar / date strip / bottom navigation made a blocking life decision
+    -- look like an ordinary monthly card and also wasted a large part of the
+    -- phone screen. The outer game frame remains, but all regular chrome is
+    -- removed until the decision has been resolved.
+    local viewportContent
+    if fullScreenForcedPage then
+        viewportContent = UI.ScrollView {
+            id = "forced-decision-scroll",
+            width = "100%", height = "100%",
+            scrollY = true, showScrollbar = false,
+            backgroundColor = Theme.surface,
+            children = {
+                UI.Panel {
+                    width = "100%", minHeight = "100%",
+                    backgroundColor = Theme.surface,
+                    children = pageChildren,
+                },
+            },
+        }
+    else
+        viewportContent = UI.Panel {
+            width = "100%", height = "100%",
+            flexDirection = "column",
+            children = {
+                LocationChrome.LocationTopBar(state, {
+                    onOpenSettings = OpenSettingsModal,
+                    onOpenHelp = OpenHelpModal,
+                }),
+                mainScrollView,
+                (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")
+                    and UI.Panel { width = "100%", height = 0 }
+                    or LocationChrome.LocationBottomNavigation(state, callbacks),
+            },
+        }
+    end
+
     local appRoot = UI.Panel {
         width = "100%",
         height = "100%",
@@ -3320,14 +3358,7 @@ function AppView.Build(state, callbacks)
                         backgroundSlice = { 18, 18, 18, 18 },
                         borderRadius = 0,
                         children = {
-                            LocationChrome.LocationTopBar(state, {
-                                onOpenSettings = OpenSettingsModal,
-                                onOpenHelp = OpenHelpModal,
-                            }),
-                            mainScrollView,
-                            (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")
-                                and UI.Panel { width = "100%", height = 0 }
-                                or LocationChrome.LocationBottomNavigation(state, callbacks),
+                            viewportContent,
                         },
                     },
                 },

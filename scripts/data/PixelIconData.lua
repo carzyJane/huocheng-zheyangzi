@@ -57,7 +57,6 @@ return {
     profileTalent = PROFILE .. "talent.png",
     profileSettings = PROFILE .. "settings.png",
     gymDumbbell = PROFILE .. "dumbbell.png",
-    gymFrontDesk = PROFILE .. "front-desk.png",
     gymTowel = PROFILE .. "towel.png",
     gymKey = PROFILE .. "key.png",
     gymFloorHazard = PROFILE .. "floor-hazard.png",

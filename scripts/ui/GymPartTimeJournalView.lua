@@ -22,6 +22,16 @@ local function EntryArtwork(entry, width, height)
     return Icon(entry and entry.icon, math.min(width, height), false)
 end
 
+local function CategoryArtwork(category, width, height)
+    if category and category.categoryImage then
+        return UI.Panel { width = width, height = height, flexShrink = 0,
+            backgroundImage = category.categoryImage, backgroundFit = "contain",
+            backgroundRepeat = "no-repeat", backgroundPosition = "center",
+            pointerEvents = "none" }
+    end
+    return Icon(category and category.icon, math.min(width, height))
+end
+
 local function Progress(value, maximum, width)
     return UI.ProgressBar { width = width or "100%", height = 9,
         value = value or 0, max = math.max(1, maximum or 1), showLabel = false,
@@ -119,7 +129,7 @@ function JournalView.BuildOverview(status, callbacks)
                 children = {
                     UI.Panel { width = 48, height = 62, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
-                        children = { Icon(category.icon, 38) } },
+                        children = { CategoryArtwork(category, 48, 58) } },
                     UI.Panel { flexGrow = 1, minWidth = 0, gap = 7, children = {
                         UI.Panel { width = "100%", flexDirection = "row", alignItems = "center", gap = 8,
                             children = {
@@ -319,7 +329,7 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
         flexDirection = "row", alignItems = "center", gap = 10,
         backgroundColor = Theme.surfaceRaised, borderWidth = 1,
         borderColor = Theme.line, borderRadius = 6, children = {
-            Icon(category.icon, 22),
+            CategoryArtwork(category, 28, 28),
             UI.Panel { width = 178, flexShrink = 0, minHeight = 24,
                 flexDirection = "row", alignItems = "center", children = {
                     Label(category.name, { flexGrow = 1, minWidth = 0, fontSize = 11,

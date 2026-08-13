@@ -114,11 +114,14 @@ function GymPartTimePanel.Build(state, callbacks)
     end
 
     local function RenderHome(status)
-        local function InfoCell(iconName, title, value, accent)
+        local function InfoCell(iconAsset, title, value, accent)
             return UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0,
                 height = 112, justifyContent = "center", alignItems = "center", gap = 7,
                 children = {
-                    Icon(iconName, 34),
+                    UI.Panel { width = 38, height = 38, flexShrink = 0,
+                        backgroundImage = iconAsset, backgroundFit = "contain",
+                        backgroundRepeat = "no-repeat", backgroundPosition = "center",
+                        pointerEvents = "none" },
                     Label(title, { width = "100%", textAlign = "center", fontSize = 13,
                         fontColor = Theme.muted, whiteSpace = "nowrap", wordBreak = "normal" }),
                     Label(value, { width = "100%", textAlign = "center", fontSize = 15,
@@ -139,7 +142,10 @@ function GymPartTimePanel.Build(state, callbacks)
                     borderBottomWidth = 1, borderBottomColor = Theme.line, children = {
                         UI.Panel { width = 94, height = 112, flexShrink = 0,
                             justifyContent = "center", alignItems = "center",
-                            children = { Icon("gymFrontDesk", 88) } },
+                            children = { UI.Panel { width = 94, height = 94,
+                                backgroundImage = "image/ui/gym-part-time/front-desk.png",
+                                backgroundFit = "contain", backgroundRepeat = "no-repeat",
+                                backgroundPosition = "center", pointerEvents = "none" } } },
                         UI.Panel { flexGrow = 1, minWidth = 0, gap = 10, children = {
                         Label("自动值班", { fontSize = 25, fontWeight = "bold" }),
                         Label("打一班临时工，赚点活钱。\n偶尔会碰见熟人，也会记下一些健身房见闻。", {
@@ -152,14 +158,14 @@ function GymPartTimePanel.Build(state, callbacks)
                     backgroundColor = Theme.surfaceRaised,
                     borderWidth = 1, borderColor = Theme.line,
                     children = {
-                        InfoCell("calendar", "本月", string.format("%d / %d",
+                        InfoCell("image/ui/gym-part-time/shift-stats/month.png", "本月", string.format("%d / %d",
                             status.used or 0, status.maximum or 1), true),
                         InfoDivider(),
-                        InfoCell("clock", "约", "20秒", true),
+                        InfoCell("image/ui/gym-part-time/shift-stats/duration.png", "约", "20秒", true),
                         InfoDivider(),
-                        InfoCell("gymMoney", "预计", "+20", true),
+                        InfoCell("image/ui/gym-part-time/shift-stats/income.png", "预计", "+20", true),
                         InfoDivider(),
-                        InfoCell("energy", "精力", string.format("-%d", status.energyCost or 12), true),
+                        InfoCell("image/ui/gym-part-time/shift-stats/energy.png", "精力", string.format("-%d", status.energyCost or 12), true),
                     } },
                 UI.Divider { orientation = "horizontal", variant = "dashed",
                     thickness = 1, color = Theme.line, spacing = 5 },
