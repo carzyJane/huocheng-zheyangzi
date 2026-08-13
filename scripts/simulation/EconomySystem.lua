@@ -347,8 +347,9 @@ function EconomySystem.ChargeMonthlyFamilyObligation(state, ledger)
     end
     local background = state.lifeBackground or {}
     local kind = background.care == "children" and "child"
+        or background.care == "elder" and "elder"
         or background.divorceObligation
-    if kind ~= "child" and kind ~= "alimony" then
+    if kind ~= "child" and kind ~= "elder" and kind ~= "alimony" then
         economy.familyObligationSettlements[settlementKey] = {
             kind = nil, expected = 0, charged = 0,
         }
@@ -356,14 +357,26 @@ function EconomySystem.ChargeMonthlyFamilyObligation(state, ledger)
         ledger.monthlyFamilyObligationSettlementKey = settlementKey
         return 0
     end
-    local expected = kind == "child" and math.random(
-        EconomyData.LivingCosts.childMinimum,
-        EconomyData.LivingCosts.childMaximum
-    ) or EconomyData.LivingCosts.alimony
+    local expected
+    if kind == "child" then
+        expected = math.random(
+            EconomyData.LivingCosts.childMinimum,
+            EconomyData.LivingCosts.childMaximum
+        )
+    elseif kind == "elder" then
+        expected = math.random(
+            EconomyData.LivingCosts.elderMinimum,
+            EconomyData.LivingCosts.elderMaximum
+        )
+    else
+        expected = EconomyData.LivingCosts.alimony
+    end
     local charged = math.min(expected, EconomySystem.Balance(state))
     if charged > 0 then
         Record(state, ledger,
-            kind == "child" and "monthly_child_cost" or "monthly_alimony",
+            kind == "child" and "monthly_child_cost"
+                or kind == "elder" and "monthly_elder_care_cost"
+                or "monthly_alimony",
             -charged)
     end
     ledger.monthlyFamilyObligationCharged = true

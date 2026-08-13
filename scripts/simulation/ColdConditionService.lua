@@ -336,6 +336,8 @@ function ColdConditionService.ApplyHospitalRelief(state, ledger)
     if cold.stage ~= "cold" and cold.stage ~= "lingering" then return false end
     cold.medicationRemainingMonths = ColdConditionData.Hospital.medicationMonths
     cold.hospitalVisitedMonth = CurrentMonth(state)
+    cold.diagnosed = true
+    cold.diagnosedMonth = CurrentMonth(state)
     return true
 end
 

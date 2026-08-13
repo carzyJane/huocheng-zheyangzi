@@ -763,6 +763,11 @@ function HealthLocationEngine.ActionId(locationId, isTrainingLocation)
     return isTrainingLocation and ("TRAINING:" .. locationId) or locationId
 end
 
+local function IsMonthlyHealthScene(location)
+    return location and (location.id == "LOAD"
+        or location.id == "RECOVERY" or location.id == "ACTIVITY")
+end
+
 local function NormalizedHandledCount(value)
     return math.max(0, math.floor(tonumber(value) or 0))
 end
@@ -823,20 +828,24 @@ end
 
 local function InferredActionsUsed(ledger)
     local completedCount = 0
-    for _, count in pairs(EnsureLocationActionCounts(ledger)) do
-        completedCount = completedCount + NormalizedHandledCount(count)
+    for actionId, count in pairs(EnsureLocationActionCounts(ledger)) do
+        if actionId == "LOAD" or actionId == "ACTIVITY" or actionId == "RECOVERY"
+            or actionId:find("TRAINING:", 1, true) == 1 then
+            completedCount = completedCount + NormalizedHandledCount(count)
+        end
     end
     local actionIds = {}
     for locationId, handled in pairs(ledger.healthLocationHandledIds or {}) do
-        if handled then actionIds[locationId] = true end
-    end
-    for locationId, handled in pairs(ledger.serviceLocationHandledIds or {}) do
-        if handled then actionIds[locationId] = true end
+        if handled and (locationId == "LOAD" or locationId == "ACTIVITY"
+            or locationId == "RECOVERY") then actionIds[locationId] = true end
     end
     for locationId, handled in pairs(ledger.trainingLocationHandledIds or {}) do
         if handled then actionIds["TRAINING:" .. locationId] = true end
     end
-    if ledger.healthLocationHandledId and not ledger.pendingLocationEntry then
+    if (ledger.healthLocationHandledId == "LOAD"
+        or ledger.healthLocationHandledId == "ACTIVITY"
+        or ledger.healthLocationHandledId == "RECOVERY")
+        and not ledger.pendingLocationEntry then
         actionIds[ledger.healthLocationHandledId] = true
     end
     local legacyCount = 0
@@ -848,8 +857,14 @@ function HealthLocationEngine.ActionsUsed(state, ledger)
     ledger = ledger or (state and state.currentLedger)
     if not ledger then return 0 end
     MigratePendingActionAccounting(ledger)
+    local inferred = InferredActionsUsed(ledger)
     local stored = math.max(0, math.floor(ledger.healthLocationActionsUsed or 0))
-    local used = math.max(stored, InferredActionsUsed(ledger))
+    if ledger.locationActionAccountingVersion ~= 2 then
+        -- Version 1 also counted permanent services. Rebuild once from scene/training records.
+        stored = inferred
+        ledger.locationActionAccountingVersion = 2
+    end
+    local used = math.max(stored, inferred)
     ledger.healthLocationActionsUsed = used
     return used
 end
@@ -872,7 +887,7 @@ local function SyncLocationLocks(state, ledger)
         if location.handled then
             location.locked = nil
         else
-            location.locked = exhausted and true or nil
+            location.locked = IsMonthlyHealthScene(location) and exhausted and true or nil
         end
     end
 end
@@ -900,7 +915,8 @@ local function RestoreHandledLocations(state, ledger)
         local handledCount = HealthLocationEngine.LocationHandledCount(
             ledger, location.id, false
         )
-        location.handled = handledCount >= HealthLocationEngine.ActionLimit(state)
+        location.handled = handledCount >= (IsMonthlyHealthScene(location)
+            and HealthLocationEngine.ActionLimit(state) or 1)
     end
     for locationId, location in pairs(ledger.trainingLocationEvents or {}) do
         local handledCount = HealthLocationEngine.LocationHandledCount(
@@ -995,22 +1011,26 @@ local function FindTrainingLocation(ledger, trainingLocationId)
     return ledger.trainingLocationEvents and ledger.trainingLocationEvents[trainingLocationId]
 end
 
-local function IsMonthlyHealthScene(location)
-    return location and (location.id == "LOAD"
-        or location.id == "RECOVERY" or location.id == "ACTIVITY")
+local function IsPermanentService(location, isTrainingLocation)
+    return location ~= nil and isTrainingLocation ~= true
+        and not IsMonthlyHealthScene(location)
 end
 
 local function CanHandleAction(state, ledger, actionId, location)
     local handledCount = NormalizedHandledCount(
         EnsureLocationActionCounts(ledger)[actionId]
     )
-    if handledCount >= HealthLocationEngine.ActionLimit(state) then return false end
+    local permanentService = IsPermanentService(location, false)
+    local handledLimit = permanentService and 1 or HealthLocationEngine.ActionLimit(state)
+    if handledCount >= handledLimit then return false end
     local pendingActionId = PendingActionId(ledger)
     if pendingActionId then
         return pendingActionId == actionId
             and location and location.entryCommitted == true
     end
-    if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
+    if not permanentService and HealthLocationEngine.RemainingActions(state, ledger) <= 0 then
+        return false
+    end
     return location ~= nil
 end
 
@@ -1028,10 +1048,12 @@ local function RecordLocationHandled(state, ledger, location, locationId, isTrai
     local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
     local counts = EnsureLocationActionCounts(ledger)
     local previousHandledCount = NormalizedHandledCount(counts[actionId])
-    ConsumeHealthSceneAction(state, ledger, actionId)
+    local permanentService = IsPermanentService(location, isTrainingLocation)
+    if not permanentService then ConsumeHealthSceneAction(state, ledger, actionId) end
     local handledCount = previousHandledCount + 1
     counts[actionId] = handledCount
-    location.handled = handledCount >= HealthLocationEngine.ActionLimit(state)
+    location.handled = handledCount >= (permanentService and 1
+        or HealthLocationEngine.ActionLimit(state))
     location.entryCommitted = nil
     ledger.pendingLocationEntry = nil
     if isTrainingLocation then
@@ -1102,7 +1124,8 @@ function HealthLocationEngine.CommitLocationEntry(state, locationId, isTrainingL
     elseif not CanHandleLocation(state, ledger, location) then
         return false
     end
-    if HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
+    if not IsPermanentService(location, isTrainingLocation)
+        and HealthLocationEngine.RemainingActions(state, ledger) <= 0 then return false end
     location.entryCommitted = true
     ledger.pendingLocationEntry = {
         locationId = locationId,

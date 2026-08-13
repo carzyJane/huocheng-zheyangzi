@@ -16,6 +16,9 @@ EconomyData.LivingCosts = {
     childMinimum = 10,
     childMaximum = 30,
     childEstimate = 20,
+    elderMinimum = 10,
+    elderMaximum = 30,
+    elderEstimate = 20,
     alimony = 10,
     pet = 5,
 }

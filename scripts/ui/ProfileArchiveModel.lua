@@ -19,6 +19,24 @@ local COLD_DESCRIPTIONS = {
     myocarditis_recovery = "心脏仍在恢复，应避免高强度负荷。",
 }
 
+local ANOMALY_HEALTH_CAPS = { [1] = 95, [2] = 85, [3] = 70, [4] = 50 }
+
+local function ColdCurrentEffect(definition)
+    if not definition then return nil end
+    local effects = {}
+    if definition.healthCap and definition.healthCap < 100 then
+        table.insert(effects, "健康上限 -" .. tostring(100 - definition.healthCap))
+    end
+    if definition.energyRecoveryMultiplier and definition.energyRecoveryMultiplier < 1 then
+        table.insert(effects, string.format("精力恢复效率 -%d%%",
+            math.floor((1 - definition.energyRecoveryMultiplier) * 100 + 0.5)))
+    end
+    if definition.monthlyStress and definition.monthlyStress ~= 0 then
+        table.insert(effects, string.format("每月压力 +%d", definition.monthlyStress))
+    end
+    return #effects > 0 and table.concat(effects, "　") or nil
+end
+
 local function Add(target, item)
     item.priority = item.priority or 0
     table.insert(target, item)
@@ -40,6 +58,12 @@ function ProfileArchiveModel.Collect(state)
             name = anomaly.part .. "异常 Lv." .. tostring(anomaly.level),
             kind = "临时", source = anomaly.diagnosed and "身体异常" or "尚未确诊",
             impact = anomaly.levelLabel .. "；相关训练成长效率下降。",
+            currentEffect = state.activeAnomalies
+                and state.activeAnomalies[anomaly.id]
+                and string.format("健康上限 -%d　训练成长效率 -%d%%",
+                    100 - (ANOMALY_HEALTH_CAPS[anomaly.level or 1] or 95),
+                    math.floor((1 - (anomaly.trainingGrowthModifier or 1)) * 100 + 0.5))
+                or nil,
             recovery = string.format("当前阶段预计还需 %d 个月。", anomaly.remainingMonths or 1),
             priority = 30 + (anomaly.level or 1) * 10,
         })
@@ -84,8 +108,10 @@ function ProfileArchiveModel.Collect(state)
             name = definition and definition.label or "感染状态",
             kind = critical and "长期" or "临时", source = "感染状态",
             impact = COLD_DESCRIPTIONS[cold.stage] or "当前恢复效率受到影响。",
+            currentEffect = ColdCurrentEffect(definition),
             recovery = cold.remainingMonths and string.format("剩余约 %d 个月。", cold.remainingMonths)
                 or "恢复取决于休息和本月行为。",
+            statusLabel = cold.diagnosed == true and "已诊断" or nil,
             priority = critical and 100 or 65,
         })
     end
@@ -94,6 +120,7 @@ function ProfileArchiveModel.Collect(state)
         Add(model.longTerm, {
             id = "dental", name = "牙齿不适", kind = "长期", source = "咬到了",
             impact = "健康可恢复空间 -5，每月压力 +5，不会自然恢复。",
+            currentEffect = "健康上限 -5　每月压力 +5",
             recovery = string.format("未治疗 %d 个月，需要去医院处理。", dental.untreatedMonths or 0),
             priority = 75,
         })

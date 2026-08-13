@@ -67,6 +67,7 @@ function LocationPage.Build(state, callbacks)
     local trainingCloseButton = nil
     local eventFooter = nil
     local trainingFooter = nil
+    local eventScrollView = nil
     local trainingScrollView = nil
     local actionsUsedLabel = nil
     local navigatingToNpc = false
@@ -188,6 +189,7 @@ function LocationPage.Build(state, callbacks)
 
     local function ShowResult(location, result)
         pageNeedsRefresh = true
+        if eventScrollView then eventScrollView:ScrollToTop() end
         eventContent:ClearChildren()
         eventContent:AddChild(Label("处理结果", { fontSize = 10, fontColor = Theme.info }))
         for _, line in ipairs(result.text or {}) do
@@ -852,6 +854,18 @@ function LocationPage.Build(state, callbacks)
         trainingModal:Open()
     end
 
+    eventScrollView = UI.ScrollView {
+        width = "100%",
+        height = 390,
+        minHeight = 180,
+        flexShrink = 1,
+        scrollX = false,
+        scrollY = true,
+        showScrollbar = true,
+        scrollbarInteractive = true,
+        bounces = true,
+        children = { eventContent },
+    }
     eventModal = UI.Modal {
         title = "健康现场",
         size = "md",
@@ -878,7 +892,7 @@ function LocationPage.Build(state, callbacks)
                 callbacks.onRefresh()
             end
         end,
-        children = { eventContent },
+        children = { eventScrollView },
     }
     eventCloseButton = UI.Button {
         text = "关闭",
@@ -960,11 +974,15 @@ function LocationPage.Build(state, callbacks)
         local handledCount = HealthLocationEngine.LocationHandledCount(
             ledger, location.id, false
         )
+        local permanentService = location.id ~= "LOAD"
+            and location.id ~= "ACTIVITY" and location.id ~= "RECOVERY"
         local handled = location.handled == true
-            or handledCount >= HealthLocationEngine.ActionLimit(state)
+            or handledCount >= (permanentService and 1
+                or HealthLocationEngine.ActionLimit(state))
         local pendingHere = location.entryCommitted == true
             and HealthLocationEngine.IsPendingAction(ledger, location.id)
-        local locked = (monthClosed or RemainingActions() <= 0) and not handled
+        local locked = (monthClosed or (not permanentService and RemainingActions() <= 0))
+            and not handled
         local actionText
         if pendingHere then
             actionText = "继续处理  →"

@@ -24,6 +24,16 @@ local function Icon(path, size)
     return PixelIcon.Build(PixelIcon.Paths[path] or PixelIcon.Paths.clip, size or 20)
 end
 
+local function ImageIcon(path, size)
+    if not path or path == "" then return Icon("clip", size) end
+    size = size or 20
+    return UI.Panel {
+        width = size, height = size, flexShrink = 0,
+        backgroundImage = path, backgroundFit = "contain",
+        pointerEvents = "none",
+    }
+end
+
 local function CurrentBodyHeight()
     local viewportHeight = UI.GetHeight() or 844
     return math.max(420, math.floor(viewportHeight * 0.9) - 72)
@@ -371,7 +381,7 @@ function GymPartTimePanel.Build(state, callbacks)
                 paddingHorizontal = 12, flexDirection = "row", alignItems = "center", gap = 10,
                 backgroundColor = Theme.surfaceRaised, borderBottomWidth = 1,
                 borderBottomColor = Theme.line, children = {
-                    Icon(item.icon, 30),
+                    ImageIcon(item.journalImage, 34),
                     Label(item.title, { flexGrow = 1, minWidth = 0, fontSize = 15,
                         maxLines = 1, whiteSpace = "nowrap" }),
                     Label(item.isNew and "NEW" or "重复 · 小费 +2", {
@@ -394,7 +404,7 @@ function GymPartTimePanel.Build(state, callbacks)
             local count = previewCategory[category.id] or 0
             journal:AddChild(UI.Panel { width = "100%", height = 34,
                 flexDirection = "row", alignItems = "center", gap = 8, children = {
-                    Icon(category.icon, 22),
+                    ImageIcon(category.categoryImage, 24),
                     Label(category.name, { width = 82, flexShrink = 0, fontSize = 13 }),
                     UI.ProgressBar { flexGrow = 1, minWidth = 0, height = 7,
                         value = count, max = math.max(1, category.target), showLabel = false,

@@ -31,7 +31,7 @@ function LocationChrome.IsBottomNavigationDisabled(state, pageId)
         and (responseEvent.handlingPriority == "forced"
             or responseEvent.handling == "forced"
             or responseEvent.category == "FORCED_DECISION")
-    local resultLocked = state.phase == "MONTH_RESULT"
+    local resultLocked = state.phase == "MONTH_RESULT" or state.phase == "YEAR_REPORT"
     if resultLocked then return pageId == "LOCATIONS" end
     return (IsForcedCareerPage(state) or forcedResponse) and pageId ~= "MONTH"
 end

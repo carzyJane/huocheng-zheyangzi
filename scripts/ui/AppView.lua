@@ -38,6 +38,7 @@ local MainPageTutorial = require("ui.MainPageTutorial")
 local ResultCoachMark = require("ui.ResultCoachMark")
 local EventOriginService = require("simulation.EventOriginService")
 local FatherIllnessView = require("ui.FatherIllnessView")
+local TextLayout = require("ui.TextLayout")
 local FatherRecoveryModal = require("ui.FatherRecoveryModal")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
@@ -2039,6 +2040,11 @@ local function BuildResponseResultSection(state, ledger, callbacks)
                 "孩子费用 -%d", familyObligation), {
                 fontSize = 11, fontColor = Theme.text,
             }))
+        elseif ledger.monthlyFamilyObligationKind == "elder" then
+            table.insert(billChildren, Label(string.format(
+                "长辈照护费用 -%d", familyObligation), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
         elseif ledger.monthlyFamilyObligationKind == "alimony" then
             table.insert(billChildren, Label(string.format(
                 "赡养费 -%d", familyObligation), {
@@ -2107,29 +2113,60 @@ local function BuildAnnualReportPage(state, callbacks)
     for _, unlock in ipairs(report.unlocks or {}) do table.insert(annualUnlocks, unlock) end
     table.insert(annualUnlocks, "结束人生")
     local function ReportEntry(label, primary, secondary, divider)
-        local children = {
-            Label(label, { fontSize = 10, fontColor = Theme.info }),
-            Label(primary or "未记录", {
+        local primaryText = primary or "未记录"
+        local primaryHeight = TextLayout.EstimateMinHeight(primaryText, {
+            fontSize = 15,
+            fontWeight = "bold",
+            lineHeight = 1.35,
+            availableWidth = 300,
+            safetyWidth = 18,
+            extraHeight = 8,
+        })
+        local entryChildren = {
+            Label(label, {
+                width = "100%", height = "auto", flexShrink = 0,
+                fontSize = 10, fontColor = Theme.info,
+            }),
+            Label(primaryText, {
+                width = "100%", height = "auto", minHeight = math.max(24, primaryHeight),
+                flexShrink = 0,
                 fontSize = 15,
                 fontWeight = "bold",
                 lineHeight = 1.35,
                 whiteSpace = "normal",
+                wordBreak = "break-word",
             }),
         }
         if secondary and secondary ~= "" then
-            table.insert(children, Label(secondary, {
+            local secondaryHeight = TextLayout.EstimateMinHeight(secondary, {
+                fontSize = 13,
+                fontWeight = "bold",
+                lineHeight = 1.4,
+                availableWidth = 300,
+                safetyWidth = 18,
+                extraHeight = 8,
+            })
+            table.insert(entryChildren, Label(secondary, {
+                width = "100%", height = "auto", minHeight = math.max(22, secondaryHeight),
+                flexShrink = 0,
                 fontSize = 13,
                 fontWeight = "bold",
                 lineHeight = 1.4,
                 whiteSpace = "normal",
+                wordBreak = "break-word",
             }))
         end
-        if divider then table.insert(children, Divider(Theme.line)) end
-        return children
+        if divider then table.insert(entryChildren, Divider(Theme.line)) end
+        return UI.Panel {
+            width = "100%", height = "auto", flexShrink = 0,
+            gap = 6,
+            paddingBottom = divider and 2 or 4,
+            children = entryChildren,
+        }
     end
     local reportChildren = {}
     local function AddEntry(...)
-        for _, child in ipairs(ReportEntry(...)) do table.insert(reportChildren, child) end
+        table.insert(reportChildren, ReportEntry(...))
     end
     AddEntry("年初愿望", wish, nil, true)
     AddEntry("年度安排", commitment, nil, true)

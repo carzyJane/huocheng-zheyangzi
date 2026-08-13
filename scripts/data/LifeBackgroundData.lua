@@ -94,16 +94,19 @@ local function WithCost(options, costFor)
         local costText = costFor(option.value)
         table.insert(result, {
             value = option.value,
-            label = option.label .. " · 花费" .. costText .. "活钱",
+            label = option.label,
+            costLabel = "花费" .. costText .. "活钱",
         })
     end
     return result
 end
 
 function LifeBackgroundData.RelationshipCostOptions(specializationId)
-    return WithCost(LifeBackgroundData.RelationshipOptions(specializationId), function()
-        return "0"
-    end)
+    local result = {}
+    for _, option in ipairs(LifeBackgroundData.RelationshipOptions(specializationId)) do
+        table.insert(result, { value = option.value, label = option.label })
+    end
+    return result
 end
 
 function LifeBackgroundData.ResidenceCost(value, relationship)
@@ -127,6 +130,7 @@ end
 function LifeBackgroundData.CareCostOptions(identityId, specializationId)
     return WithCost(LifeBackgroundData.CareOptions(identityId, specializationId), function(value)
         if value == "children" then return "10～30" end
+        if value == "elder" then return "10～30" end
         return "0"
     end)
 end
@@ -144,6 +148,8 @@ function LifeBackgroundData.EstimatedMonthlyLivingCost(background)
     )
     if background.care == "children" then
         total = total + EconomyData.LivingCosts.childEstimate
+    elseif background.care == "elder" then
+        total = total + EconomyData.LivingCosts.elderEstimate
     elseif background.divorceObligation == "alimony" then
         total = total + EconomyData.LivingCosts.alimony
     end

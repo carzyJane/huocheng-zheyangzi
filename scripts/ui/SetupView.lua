@@ -72,10 +72,13 @@ function SetupView.Build(callbacks)
         elseif not selectedIdentity then message = "处理状态：尚未选择当前身份"
         elseif #(selectedIdentity.specializations or {}) > 0 and not selectedSpecialization then
             message = "处理状态：尚未选择职业细分"
+        elseif not selectedLifeBackground then
+            message = "处理状态：尚未选择生活背景"
         else message = "处理状态：本人档案已生成，可以制定年度计划" end
         statusLabel:SetText(message)
         local complete = normalizedName ~= "" and selectedGender and selectedIdentity
             and (#(selectedIdentity.specializations or {}) == 0 or selectedSpecialization)
+            and selectedLifeBackground ~= nil
         submitButton:SetDisabled(not complete)
         submitButton:SetOpacity(complete and 1 or 0.55)
     end
@@ -152,6 +155,7 @@ function SetupView.Build(callbacks)
         setLifeBackgroundIdentity, generateLifeBackground = LifeBackgroundEditor.Build(function(background)
             selectedLifeBackground = background
             if selectedIdentity then RefreshProfile() end
+            UpdateValidation()
         end)
 
     local randomizeAll
@@ -178,7 +182,8 @@ function SetupView.Build(callbacks)
 
     local annualPlanModal = AnnualPlanModal.Build(function(commitment)
         if not generatedProfile then return end
-        local lifeBackground = selectedLifeBackground or ensureLifeBackground()
+        local lifeBackground = selectedLifeBackground
+        if not lifeBackground then return end
         callbacks.onCreateGame("JUST_TRY", commitment.id, commitment.hiddenWeeklyTargetRange, {
             playerName = selectedName:match("^%s*(.-)%s*$"),
             gender = selectedGender,
@@ -195,8 +200,7 @@ function SetupView.Build(callbacks)
     end)
 
     submitButton = PlanActionButton.Build("开始制定今年健身计划  →", function()
-        if generatedProfile then
-            selectedLifeBackground = selectedLifeBackground or ensureLifeBackground()
+        if generatedProfile and selectedLifeBackground then
             RefreshProfile()
             annualPlanModal:Open()
         end

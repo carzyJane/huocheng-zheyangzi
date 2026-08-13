@@ -139,11 +139,11 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         justifyContent = "flex-end",
         alignItems = "center",
         gap = 7,
-        backgroundColor = Theme.header,
+        backgroundColor = Theme.backgroundSecondary,
         borderRadius = 2,
     }
     careerActions:AddChild(Label("职业状态 · " .. careerStatus, {
-        flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.textOnDark,
+        flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.text,
     }))
     if callbacks.canResign then
         careerActions:AddChild(TextAction("辞职", callbacks.onRequestResignation, {
@@ -256,7 +256,7 @@ local function RelationshipSummary(state, callbacks)
         paddingHorizontal = 10,
         paddingVertical = 9,
         gap = 0,
-        backgroundColor = Theme.header,
+        backgroundColor = Theme.backgroundSecondary,
         borderRadius = 2,
     }
     local arrow = Label("v", {
@@ -307,19 +307,22 @@ local function RelationshipSummary(state, callbacks)
         width = "100%", paddingBottom = 4, fontSize = 9,
         fontWeight = "bold", fontColor = Theme.accent,
     }))
-    for _, row in ipairs(backgroundRows) do
+    for index, row in ipairs(backgroundRows) do
         local action = row[3]
         local actionCallback = action == "离婚" and callbacks.onRequestNpcDivorce
             or action == "分手" and callbacks.onRequestNpcBreakup
             or action == "搬家" and callbacks.onRequestMoveOut or nil
         body:AddChild(UI.Panel {
-            width = "100%", minHeight = 30, flexDirection = "row",
+            width = "100%", minHeight = 34, flexDirection = "row",
+            paddingHorizontal = 2,
+            borderTopWidth = index > 1 and 1 or 0,
+            borderTopColor = Theme.surfaceRaised,
             alignItems = "center", gap = 7, children = {
-                Label(row[1], { width = 62, flexShrink = 0,
-                    fontSize = 9, fontColor = Theme.surfaceMuted }),
+                Label(row[1], { width = 72, flexShrink = 0,
+                    fontSize = 9, fontColor = Theme.muted }),
                 Label(row[2] or "未登记", { flexGrow = 1, minWidth = 0,
                     textAlign = "left", fontSize = 10,
-                    fontColor = Theme.textOnDark,
+                    fontColor = Theme.text,
                     whiteSpace = "normal", wordBreak = "break-word", maxLines = 2 }),
                 action and UI.Button {
                     text = action, width = 58, height = 27, flexShrink = 0,
@@ -367,10 +370,10 @@ local function RelationshipSummary(state, callbacks)
                         backgroundFit = item.config.avatar and "contain" or nil },
                     UI.Panel { flexGrow = 1, minWidth = 0, gap = 2, children = {
                         Label(item.config.name, { width = "100%", fontSize = 10,
-                            fontWeight = "bold", fontColor = Theme.textOnDark,
+                            fontWeight = "bold", fontColor = Theme.text,
                             whiteSpace = "nowrap" }),
                         Label(NpcRelationshipService.RelationshipLabel(state, item.id), {
-                            width = "100%", fontSize = 8, fontColor = Theme.surfaceMuted,
+                            width = "100%", fontSize = 8, fontColor = Theme.muted,
                             whiteSpace = "nowrap" }),
                     } },
                 },
@@ -381,8 +384,8 @@ local function RelationshipSummary(state, callbacks)
         width = "100%", alignItems = "flex-end", paddingTop = 5,
         children = { TextAction("查看全部关系  →", callbacks.onOpenProfileRelations, {
             width = 116,
-            textColor = Theme.textOnDark,
-            hoverBackgroundColor = Theme.headerSecondary,
+            textColor = Theme.text,
+            hoverBackgroundColor = Theme.surfaceRaised,
         }) },
     })
     section:AddChild(body)

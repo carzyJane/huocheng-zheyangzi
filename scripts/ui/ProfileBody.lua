@@ -20,21 +20,29 @@ local TYPE_COLORS = {
 
 local function StateRow(item)
     local expanded = false
+    local detailChildren = {
+        Label("来源：" .. tostring(item.source or "未归档"), {
+            width = "100%", fontSize = 8, fontColor = Theme.muted,
+        }),
+        Label("影响：" .. tostring(item.impact or "暂无进一步说明。"), {
+            width = "100%", fontSize = 9, whiteSpace = "normal", wordBreak = "break-word",
+        }),
+    }
+    if item.currentEffect then
+        table.insert(detailChildren, Label("当前效果：" .. tostring(item.currentEffect), {
+            width = "100%", fontSize = 9, fontWeight = "bold",
+            fontColor = Theme.accentDark,
+            whiteSpace = "normal", wordBreak = "break-word",
+        }))
+    end
+    table.insert(detailChildren, Label(tostring(item.recovery or ""), {
+        width = "100%", fontSize = 8, fontColor = Theme.success,
+        whiteSpace = "normal", wordBreak = "break-word",
+    }))
     local details = UI.Panel {
         width = "100%", visible = false, paddingTop = 7, gap = 5,
         borderTopWidth = 1, borderTopColor = Theme.line,
-        children = {
-            Label("来源：" .. tostring(item.source or "未归档"), {
-                width = "100%", fontSize = 8, fontColor = Theme.muted,
-            }),
-            Label("影响：" .. tostring(item.impact or "暂无进一步说明。"), {
-                width = "100%", fontSize = 9, whiteSpace = "normal", wordBreak = "break-word",
-            }),
-            Label(tostring(item.recovery or ""), {
-                width = "100%", fontSize = 8, fontColor = Theme.success,
-                whiteSpace = "normal", wordBreak = "break-word",
-            }),
-        },
+        children = detailChildren,
     }
     local arrow = PixelIcon.Chevron("right", 14, { color = Theme.lineStrong })
     local card = UI.Panel {
@@ -54,9 +62,11 @@ local function StateRow(item)
                         Label(item.impact, { width = "100%", fontSize = 8, fontColor = Theme.muted,
                             whiteSpace = "normal", maxLines = 1 }),
                     } },
-                    Label(item.kind, { width = 30, height = 24, flexShrink = 0,
+                    Label(item.statusLabel or item.kind, {
+                        width = item.statusLabel and 42 or 30, height = 24, flexShrink = 0,
                         textAlign = "center", verticalAlign = "middle", fontSize = 8,
-                        fontColor = TYPE_COLORS[item.kind] or Theme.accentDark }),
+                        fontColor = item.statusLabel and Theme.accentDark
+                            or TYPE_COLORS[item.kind] or Theme.accentDark }),
                     arrow,
                 } },
             details,

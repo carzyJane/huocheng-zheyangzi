@@ -1125,7 +1125,8 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
-            if state_.phase == "MONTH_RESULT" and pageId == "LOCATIONS" then
+            if (state_.phase == "MONTH_RESULT" or state_.phase == "YEAR_REPORT")
+                and pageId == "LOCATIONS" then
                 return false
             end
             if (FatherIllnessService.PendingType(state_)
@@ -1216,6 +1217,9 @@ Render = function()
                     state_.profileNpcId = nil
                 end
             else
+                if guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME" then
+                    state_.currentPage = "MONTH"
+                end
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
             end
@@ -1227,6 +1231,10 @@ Render = function()
         end,
         onSkipResultCoachGuide = function()
             local uiState = state_.uiState or {}
+            local guide = uiState.resultCoachGuide
+            if guide and (guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME") then
+                state_.currentPage = "MONTH"
+            end
             uiState.resultCoachGuide = nil
             StartNextResultCoachGuide()
             Save()

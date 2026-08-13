@@ -2,6 +2,7 @@ local UI = require("urhox-libs/UI")
 local Theme = require("ui.Theme")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local PixelIcon = require("ui.PixelIcon")
+local LivingCostDropdown = require("ui.LivingCostDropdown")
 
 local LifeBackgroundEditor = {}
 
@@ -55,6 +56,10 @@ function LifeBackgroundEditor.Build(onChange)
     local current, draft = nil, nil
     local identityId, specializationId = nil, nil
     local summaryLabel = Label("尚未生成", { width = "100%", fontSize = 11, whiteSpace = "normal" })
+    local summaryCostLabel = Label("每个月生活花费大概 0 活钱", {
+        width = "100%", fontSize = 10, fontWeight = "bold",
+        fontColor = Theme.accentDark,
+    })
     local generatedArea = nil
     local randomButton = nil
     local modal = nil
@@ -74,6 +79,10 @@ function LifeBackgroundEditor.Build(onChange)
     local function Commit(background)
         current = LifeBackgroundData.Normalize(background, identityId, specializationId)
         summaryLabel:SetText(LifeBackgroundData.Summary(current))
+        summaryCostLabel:SetText(string.format(
+            "每个月生活花费大概 %d 活钱",
+            LifeBackgroundData.EstimatedMonthlyLivingCost(current)
+        ))
         generatedArea:SetVisible(true)
         randomButton:SetVisible(false)
         onChange(LifeBackgroundData.Copy(current))
@@ -107,15 +116,15 @@ function LifeBackgroundEditor.Build(onChange)
             residenceDropdown:SetValue(draft.residence)
             RefreshLivingCost()
         end }
-    residenceDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.ResidenceCostOptions(),
+    residenceDropdown = LivingCostDropdown { width = "100%", options = LifeBackgroundData.ResidenceCostOptions(),
         onChange = function(_, value)
             if draft then draft.residence = value; RefreshLivingCost() end
         end }
-    careDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.CareCostOptions(),
+    careDropdown = LivingCostDropdown { width = "100%", options = LifeBackgroundData.CareCostOptions(),
         onChange = function(_, value)
             if draft then draft.care = value; RefreshLivingCost() end
         end }
-    petDropdown = UI.Dropdown { width = "100%", options = LifeBackgroundData.PetCostOptions(),
+    petDropdown = LivingCostDropdown { width = "100%", options = LifeBackgroundData.PetCostOptions(),
         onChange = function(_, value)
             if draft then draft.pet = value; RefreshLivingCost() end
         end }
@@ -150,6 +159,7 @@ function LifeBackgroundEditor.Build(onChange)
 
     generatedArea = UI.Panel { width = "100%", gap = 7, visible = false, children = {
         summaryLabel,
+        summaryCostLabel,
         UI.Panel { width = "100%", flexDirection = "row", gap = 8, children = {
             SmallButton("换一组", Generate, true), SmallButton("自行调整", OpenEditor),
         } },
@@ -157,8 +167,10 @@ function LifeBackgroundEditor.Build(onChange)
     randomButton = SmallButton("随机生成", Generate)
     local section = UI.Panel { width = "100%", paddingTop = 10, gap = 7,
         borderTopWidth = 1, borderTopColor = Theme.line, children = {
-            Label("生活背景（可选）", { fontSize = 10, fontColor = Theme.info }),
-            Label("系统将据此生成家庭与日常事件。", { fontSize = 10, fontColor = Theme.muted }),
+            Label("生活背景（必选）", { fontSize = 10, fontColor = Theme.info }),
+            Label("系统将据此生成家庭、日常事件与每月生活花费。", {
+                fontSize = 10, fontColor = Theme.muted,
+            }),
             randomButton, generatedArea,
         } }
 
