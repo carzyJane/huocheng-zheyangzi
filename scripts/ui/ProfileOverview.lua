@@ -483,7 +483,21 @@ end
 
 local function DebtSummary(state)
     local summary = DebtSystem.Summary(state, EconomySystem.EstimatedMonthlyIncomeFor(state))
-    if summary.activeCount <= 0 then return nil end
+    if summary.activeCount <= 0 then
+        return UI.Panel {
+            width = "100%",
+            paddingVertical = 12,
+            gap = 6,
+            borderBottomWidth = 1,
+            borderBottomColor = Theme.line,
+            children = {
+                SectionTitle("负债情况", "0 活钱", PixelIcon.Paths.warning),
+                Label("当前没有未结清负债。", {
+                    width = "100%", fontSize = 9, fontColor = Theme.muted,
+                }),
+            },
+        }
+    end
     local estimateText
     if summary.estimatedMonths then
         estimateText = string.format("预计每月偿还 %d 活钱 · 大约还需 %d 个月",

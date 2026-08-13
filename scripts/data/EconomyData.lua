@@ -1,7 +1,7 @@
 local EconomyData = {}
 
 EconomyData.CurrencyName = "活钱"
-EconomyData.CurrencyIcon = "image/ui/living-money-icon.png"
+EconomyData.CurrencyIcon = "image/ui/gym-part-time/shift-stats/income.png"
 EconomyData.InitialBalance = 80
 
 -- 消费入口统一价格规则。基础价格先降为原价的 1/3；解锁健身房老油条后

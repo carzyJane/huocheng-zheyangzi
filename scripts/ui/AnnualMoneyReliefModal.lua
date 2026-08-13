@@ -22,48 +22,92 @@ local function Button(text, primary, onClick)
         borderRadius = 0, onClick = onClick }
 end
 
+local function Eyebrow(text)
+    return Label(text, { width = "100%", fontSize = 8, fontWeight = "bold",
+        fontColor = Theme.muted, letterSpacing = 1 })
+end
+
+local function RewardBlock(value, subtitle)
+    return UI.Panel { width = "100%", minHeight = 78,
+        paddingHorizontal = 14, paddingVertical = 11,
+        flexDirection = "row", alignItems = "center", gap = 13,
+        backgroundColor = Theme.surfaceRaised,
+        borderLeftWidth = 3, borderLeftColor = Theme.accent,
+        children = {
+            MoneyDisplay.Icon(38),
+            UI.Panel { flexGrow = 1, minWidth = 0, gap = 3, children = {
+                Eyebrow("年度补给"),
+                MoneyDisplay.Amount("+" .. tostring(value), { label = "活钱",
+                    fontSize = 18, iconSize = 0, fontColor = Theme.accentDark }),
+                subtitle and Label(subtitle, { width = "100%", fontSize = 9,
+                    fontColor = Theme.muted, whiteSpace = "normal" }) or nil,
+            } },
+        } }
+end
+
 function ModalView.Build(callbacks)
     local modal
-    local content = UI.Panel { width = "100%", gap = 11 }
+    local content = UI.Panel { width = "100%", gap = 14 }
     local footer = UI.Panel { width = "100%", flexDirection = "row",
         justifyContent = "flex-end", gap = 8 }
     modal = UI.Modal { title = "活钱", size = "sm", isOpen = false,
         closeOnOverlay = false, closeOnEscape = true, showCloseButton = false,
-        borderRadius = 0, contentPadding = { 18, 20, 16, 20 }, children = { content } }
+        borderRadius = 0, borderWidth = 2, borderColor = Theme.lineStrong,
+        headerBgColor = Theme.backgroundSecondary,
+        headerStripeColor = Theme.accent, headerStripeHeight = 3,
+        contentPadding = { 19, 20, 17, 20 }, children = { content } }
     modal:SetFooter(footer)
 
     local function Close() modal:Close() end
     local function ShowClaimed()
         modal:SetTitle("活钱"); content:ClearChildren(); footer:ClearChildren()
-        content:AddChild(Label("今年已经领过了。\n明年再来。", {
-            width = "100%", fontSize = 14, lineHeight = 1.55, whiteSpace = "normal" }))
-        content:AddChild(Label("本年度剩余次数：0 / 1", {
-            width = "100%", fontSize = 11, fontWeight = "bold", fontColor = Theme.accentDark }))
+        content:AddChild(Label("今年已经领过了。", {
+            width = "100%", fontSize = 15, fontWeight = "bold" }))
+        content:AddChild(Label("明年再来。", { width = "100%", fontSize = 11,
+            fontColor = Theme.muted }))
+        content:AddChild(UI.Panel { width = "100%", paddingHorizontal = 12,
+            paddingVertical = 10, backgroundColor = Theme.surfaceRaised,
+            flexDirection = "row", alignItems = "center", children = {
+                Label("本年度剩余次数", { flexGrow = 1, fontSize = 10,
+                    fontColor = Theme.muted }),
+                Label("0 / 1", { fontSize = 13, fontWeight = "bold",
+                    fontColor = Theme.accentDark }),
+            } })
         footer:AddChild(Button("知道了", true, Close)); UI.MarkLayoutDirty()
     end
     local function ShowSuccess(result)
         modal:SetTitle("到账了"); content:ClearChildren(); footer:ClearChildren()
-        content:AddChild(MoneyDisplay.Amount("+" .. tostring(result.reward or 300), {
-            label = "活钱", fontSize = 18, iconSize = 22, fontColor = Theme.accentDark }))
-        content:AddChild(Label("今年的额度已经领完了。", { fontSize = 11 }))
+        content:AddChild(RewardBlock(result.reward or 300, "奖励已经进入活钱余额。"))
+        content:AddChild(Label("今年的额度已经领完了。", { width = "100%",
+            fontSize = 11, fontColor = Theme.muted }))
         footer:AddChild(Button("知道了", true, Close)); UI.MarkLayoutDirty()
     end
     local function ShowAvailable(message)
         modal:SetTitle("活钱"); content:ClearChildren(); footer:ClearChildren()
-        content:AddChild(Label("手头有点紧？\n看一段广告，领取今年的活钱。", {
-            width = "100%", fontSize = 13, lineHeight = 1.55, whiteSpace = "normal" }))
-        content:AddChild(Label("奖励", { fontSize = 9, fontColor = Theme.muted }))
-        content:AddChild(MoneyDisplay.Amount("+300", { label = "活钱", fontSize = 17,
-            iconSize = 21, fontColor = Theme.accentDark }))
-        content:AddChild(Label("说明\n每年仅可领取 1 次", {
-            width = "100%", fontSize = 10, lineHeight = 1.5, whiteSpace = "normal" }))
+        content:AddChild(UI.Panel { width = "100%", gap = 5, children = {
+            Label("手头有点紧？", { width = "100%", fontSize = 15,
+                fontWeight = "bold" }),
+            Label("看一段广告，领取今年的活钱。", { width = "100%",
+                fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }),
+        } })
+        content:AddChild(RewardBlock(300, "每个游戏年份只能领取一次。"))
+        content:AddChild(UI.Panel { width = "100%", flexDirection = "row",
+            alignItems = "center", paddingHorizontal = 2, children = {
+                Label("本年度剩余次数", { flexGrow = 1, fontSize = 9,
+                    fontColor = Theme.muted }),
+                Label("1 / 1", { fontSize = 11, fontWeight = "bold",
+                    fontColor = Theme.lineStrong }),
+            } })
         if message then content:AddChild(Label(message, { width = "100%", fontSize = 9,
             fontColor = Theme.danger, whiteSpace = "normal" })) end
         local watchButton
         watchButton = Button("看广告 · 领取 +300", true, function()
             watchButton:SetDisabled(true); watchButton:SetText("广告准备中……")
+            modal:Close()
             callbacks.onWatchAd(function(result, failure)
-                if result then ShowSuccess(result) else ShowAvailable(failure or "广告暂时无法播放，请稍后重试。") end
+                if result then ShowSuccess(result)
+                else ShowAvailable(failure or "广告暂时无法播放，请稍后重试。") end
+                modal:Open()
             end)
         end)
         footer:AddChild(Button("取消", false, Close)); footer:AddChild(watchButton)

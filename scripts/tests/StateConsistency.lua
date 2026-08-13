@@ -552,7 +552,7 @@ function StateConsistency.Run()
         and economyPoolCounts.npc == 8,
         "the three shop pools must keep their complete catalogue sizes")
     assert(EconomyData.CurrencyName == "活钱"
-        and EconomyData.CurrencyIcon == "image/ui/living-money-icon.png")
+        and EconomyData.CurrencyIcon == "image/ui/gym-part-time/shift-stats/income.png")
     local talentWeight = 0
     for _, talent in ipairs(RareTalentData.Items) do talentWeight = talentWeight + talent.weight end
     assert(talentWeight == 100, "rare talent weights must total one hundred")
@@ -6660,7 +6660,7 @@ function StateConsistency.Run()
         local energyBefore = partTimeState.liveState.energy
         local shift = assert(GymPartTimeService.StartShift(partTimeState))
         assert(shift.version == GymPartTimeData.Version
-            and shift.duration == 20 and shift.remainingTime == 20
+            and shift.duration == 10 and shift.remainingTime == 10
             and not shift.events and not shift.completed,
             "automatic gym shifts must not expose legacy manual work orders")
         GymPartTimeService.Tick(partTimeState, 0)

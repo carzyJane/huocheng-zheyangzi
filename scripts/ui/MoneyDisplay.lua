@@ -20,18 +20,11 @@ function MoneyDisplay.Icon(size)
         flexShrink = 0,
         justifyContent = "center",
         alignItems = "center",
-        borderWidth = 1,
-        borderColor = Theme.lineStrong,
-        borderRadius = math.floor(size / 2),
+        backgroundImage = EconomyData.CurrencyIcon,
+        backgroundFit = "contain",
+        backgroundRepeat = "no-repeat",
+        backgroundPosition = "center",
         pointerEvents = "none",
-        children = {
-            UI.Panel {
-                width = math.max(4, math.floor(size * 0.46)),
-                height = math.max(1, math.floor(size * 0.12)),
-                backgroundColor = Theme.lineStrong,
-                pointerEvents = "none",
-            },
-        },
     }
 end
 

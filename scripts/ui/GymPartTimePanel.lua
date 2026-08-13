@@ -171,7 +171,7 @@ function GymPartTimePanel.Build(state, callbacks)
                         InfoCell("image/ui/gym-part-time/shift-stats/month.png", "本月", string.format("%d / %d",
                             status.used or 0, status.maximum or 1), true),
                         InfoDivider(),
-                        InfoCell("image/ui/gym-part-time/shift-stats/duration.png", "约", "20秒", true),
+                        InfoCell("image/ui/gym-part-time/shift-stats/duration.png", "约", "10秒", true),
                         InfoDivider(),
                         InfoCell("image/ui/gym-part-time/shift-stats/income.png", "预计", "+20", true),
                         InfoDivider(),
