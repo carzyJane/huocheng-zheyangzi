@@ -8,8 +8,8 @@ CarAccidentData.Treatments = {
     conservative = { title = "保守治疗", cost = 2000, healthLoss = 25, capLoss = 15 },
 }
 CarAccidentData.Prostheses = {
-    basic = { title = "基础义肢", cost = 6000, capGain = 10, injuryType = "basic_prosthesis" },
-    sport = { title = "运动义肢", cost = 18000, capGain = 20, injuryType = "sport_prosthesis" },
+    basic = { title = "基础义肢", cost = 6000, capGain = 15, injuryType = "basic_prosthesis" },
+    sport = { title = "运动义肢", cost = 18000, capGain = 25, injuryType = "sport_prosthesis" },
 }
 CarAccidentData.PermanentRecords = {
     old_injury = { name = "旧伤：左腿", description = "高重量腿部训练受伤概率增加；长时间站立行为可能额外消耗精力。" },

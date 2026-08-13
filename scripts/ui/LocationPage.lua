@@ -291,7 +291,7 @@ function LocationPage.Build(state, callbacks)
             fontWeight = "bold",
         }))
         eventContent:AddChild(Label(
-            "安装成功后消耗本月 1 次地点处理次数；查看方案、观看广告或暂时离开均不消耗次数。",
+            "【义肢不纳入员工医保理赔，安装费用不减免。】\n安装成功后消耗本月 1 次地点处理次数；查看方案、观看广告或暂时离开均不消耗次数。",
             { fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal" }
         ))
 
@@ -306,8 +306,8 @@ function LocationPage.Build(state, callbacks)
                 def.cost * DebtData.CarAccidentMedicalLoan.interestRate + 0.5
             )
             local effectText = kind == "basic"
-                and "健康上限 +10（不超过事故前上限）；恢复正常行走和部分腿部训练，仍不能跑步。"
-                or "健康上限 +20（不超过事故前上限）；解锁跑步和绝大多数腿部训练。"
+                and "健康上限 +15（不超过事故前上限）；恢复正常行走和部分腿部训练，仍不能跑步。"
+                or "健康上限 +25（不超过事故前上限）；解锁跑步和绝大多数腿部训练。"
             local fundingText
             local actionText
             if canPay then

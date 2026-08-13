@@ -308,15 +308,15 @@ GymPartTimeData.NpcEvents = {
 }
 
 GymPartTimeData.NpcStickers = {
-    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。" },
-    { npcId = "levi", text = "你这么缺钱吗？" },
-    { npcId = "tang_bo", text = "你怎么也变成 NPC 了。" },
-    { npcId = "bi_yi", text = "上岗，也要标准。", asset = "image/gym-part-time-biyi-sticker_20260812104900.png" },
-    { npcId = "hao_tiantian", text = "诶？你在这里上班呀！", asset = "image/gym-part-time-hao-tiantian-sticker_20260812105041.png" },
-    { npcId = "kun_kun", text = "打工可以，训练别停。", asset = "image/gym-part-time-kunkun-sticker_20260812105120.png" },
-    { npcId = "lu_si", text = "来打工？别拖效率。", asset = "image/gym-part-time-lusi-sticker_20260812105204.png" },
-    { npcId = "lin_wen", text = "挺好，踏实干。", asset = "image/gym-part-time-linwen-sticker_20260812105246.png" },
-    { npcId = "jing_tai", text = "工牌戴好，别出事！", asset = "image/gym-part-time-jingtai-sticker_20260812105331.png" },
+    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。", asset = "image/ui/gym-part-time/npc-dialogue/zhou-xu.png" },
+    { npcId = "levi", text = "你这么缺钱吗？", asset = "image/ui/gym-part-time/npc-dialogue/levi.png" },
+    { npcId = "tang_bo", text = "你怎么也变成 NPC 了。", asset = "image/ui/gym-part-time/npc-dialogue/tang-bo.png" },
+    { npcId = "bi_yi", text = "上岗，也要标准。", asset = "image/ui/gym-part-time/npc-dialogue/bi-yi.png" },
+    { npcId = "hao_tiantian", text = "诶？你在这里上班呀！", asset = "image/ui/gym-part-time/npc-dialogue/hao-tiantian.png" },
+    { npcId = "kun_kun", text = "打工可以，训练别停。", asset = "image/ui/gym-part-time/npc-dialogue/kun-kun.png" },
+    { npcId = "lu_si", text = "来打工？别拖效率。", asset = "image/ui/gym-part-time/npc-dialogue/lu-si.png" },
+    { npcId = "lin_wen", text = "挺好，踏实干。", asset = "image/ui/gym-part-time/npc-dialogue/lin-wen.png" },
+    { npcId = "jing_tai", text = "工牌戴好，别出事！", asset = "image/ui/gym-part-time/npc-dialogue/jing-tai.png" },
 }
 
 GymPartTimeData.IncidentChains = {

@@ -66,6 +66,7 @@ function SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
         id = partId .. "_level_four_emergency",
         kind = "BODY_INJURY_TREATMENT", category = "body", source = "body",
         handling = "forced", handlingPriority = "forced", priority = 110,
+        forcedEventImage = "image/ui/major-events/emergency-surgery.png",
         title = config.part .. "需要急诊处理",
         body = string.format("%s异常达到 Lv.4。这已经不是继续观察的阶段；现在必须选择急诊处理方式。", config.part),
         choices = {

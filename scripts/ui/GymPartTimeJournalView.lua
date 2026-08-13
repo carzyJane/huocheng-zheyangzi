@@ -199,18 +199,18 @@ end
 
 local function DetailPanel(entry, record, category, count)
     if not entry or not record then
-        return UI.Panel { width = "100%", minHeight = 112, padding = 16,
+        return UI.Panel { width = "100%", minHeight = 112,
+            paddingHorizontal = 18, paddingVertical = 20,
             justifyContent = "center", alignItems = "center",
-            borderWidth = 1, borderColor = Theme.line, borderRadius = 6,
-            backgroundColor = Theme.surface,
+            borderTopWidth = 1, borderTopColor = Theme.line,
             children = { Label("选择一条已记录见闻，翻开它的详情。", {
-                fontSize = 12, fontColor = Theme.muted }) } }
+                fontSize = 12, lineHeight = 1.5, fontColor = Theme.muted }) } }
     end
     local year, month, encounters = RecordInfo(record)
-    return UI.Panel { width = "100%", minHeight = 142, padding = 14,
+    return UI.Panel { width = "100%", minHeight = 142,
+        paddingHorizontal = 18, paddingVertical = 16,
         flexDirection = "row", alignItems = "center", gap = 15,
-        backgroundColor = Theme.surface, borderWidth = 1,
-        borderColor = Theme.lineStrong, borderRadius = 6,
+        borderTopWidth = 1, borderTopColor = Theme.line,
         children = {
             UI.Panel { width = 86, height = 104, flexShrink = 0,
                 justifyContent = "center", alignItems = "center",
@@ -247,8 +247,8 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
     root:AddChild(Label(category.description, { width = "100%", paddingHorizontal = 16,
         flexShrink = 0,
         paddingVertical = 6, fontSize = 13, lineHeight = 1.5 }))
-    root:AddChild(UI.Panel { width = "100%", minHeight = 64, flexShrink = 0,
-        flexDirection = "row", gap = 14,
+    root:AddChild(UI.Panel { width = "100%", minHeight = 84, flexShrink = 0,
+        flexDirection = "row", alignItems = "stretch", gap = 14,
         children = {
             UI.Panel { flexGrow = 1, minWidth = 0, padding = 11, gap = 7,
                 backgroundColor = Theme.surface, borderWidth = 1,
@@ -258,32 +258,45 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
                         Label(string.format("%d / %d", count, category.target), { fontSize = 12, fontWeight = "bold" }),
                     } }, Progress(count, category.target),
                 } },
-            UI.Panel { width = 250, flexShrink = 0, padding = 10, gap = 3,
+            UI.Panel { width = 250, minHeight = 84, flexShrink = 0,
+                paddingHorizontal = 10, paddingVertical = 9, gap = 5,
                 backgroundColor = Theme.surface, borderWidth = 1,
                 borderColor = Theme.line, borderRadius = 6, children = {
-                    Label("下一奖励", { fontSize = 10, fontColor = Theme.muted }),
-                    Label(RewardSummary(reward, count), { width = "100%", fontSize = 11, maxLines = 3 }),
+                    Label("下一奖励", { width = "100%", flexShrink = 0,
+                        fontSize = 10, fontColor = Theme.muted }),
+                    Label(RewardSummary(reward, count), { width = "100%", minHeight = 42,
+                        flexShrink = 0, fontSize = 11, maxLines = 4, lineHeight = 1.35,
+                        whiteSpace = "normal", wordBreak = "break-word" }),
                 } },
         } })
 
-    local collectionSection = UI.Panel { width = "100%", padding = 10, gap = 12,
+    local collectionSection = UI.Panel { width = "100%",
         flexShrink = 0, backgroundColor = { 248, 250, 248, 255 },
         borderWidth = 1, borderColor = Theme.line, borderRadius = 6 }
-    local rows = UI.Panel { width = "100%", gap = 10, flexShrink = 0 }
+    local rows = UI.Panel { width = "100%", paddingHorizontal = 12,
+        paddingTop = 12, flexShrink = 0 }
     for startIndex = 1, #entries, 4 do
-        local row = UI.Panel { width = "100%", flexDirection = "row", gap = 10, flexShrink = 0 }
+        local rowEnd = math.min(startIndex + 3, #entries)
+        local hasFollowingRow = rowEnd < #entries
+        local row = UI.Panel { width = "100%", flexDirection = "row", flexShrink = 0,
+            borderBottomWidth = hasFollowingRow and 1 or 0,
+            borderBottomColor = Theme.line }
         for index = startIndex, math.min(startIndex + 3, #entries) do
             local entry = entries[index]
             local record = unlocked[entry.id]
             local known = record ~= nil
             local selected = selectedId == entry.id
-            row:AddChild(UI.Button { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 102,
-                paddingHorizontal = 7, paddingVertical = 7, gap = 4,
-                backgroundColor = selected and Theme.accentSoft or Theme.surface,
-                hoverBackgroundColor = known and Theme.backgroundSecondary or Theme.surface,
-                borderWidth = selected and 2 or 1,
-                borderColor = selected and Theme.accentDark or Theme.line,
-                borderRadius = 6,
+            local isLastColumn = index == rowEnd
+            row:AddChild(UI.Button { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 112,
+                paddingHorizontal = 9, paddingTop = 12, paddingBottom = 10, gap = 5,
+                backgroundColor = selected and Theme.accentSoft or { 0, 0, 0, 0 },
+                hoverBackgroundColor = known and Theme.backgroundSecondary or { 0, 0, 0, 0 },
+                pressedBackgroundColor = selected and Theme.accentSoft or Theme.backgroundSecondary,
+                borderWidth = 0, borderRadius = 0,
+                borderRightWidth = isLastColumn and 0 or 1,
+                borderRightColor = Theme.line,
+                borderBottomWidth = selected and 2 or 0,
+                borderBottomColor = Theme.accentDark,
                 onClick = function() callbacks.onSelectEntry(known and entry.id or nil) end,
                 children = known and {
                     UI.Panel { width = "100%", height = 40, justifyContent = "center", alignItems = "center",
@@ -312,7 +325,7 @@ function JournalView.BuildCategory(status, categoryId, selectedId, callbacks)
         end
         local itemCount = math.min(4, #entries - startIndex + 1)
         for _ = itemCount + 1, 4 do
-            row:AddChild(UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 1 })
+            row:AddChild(UI.Panel { flexGrow = 1, flexBasis = 0, minWidth = 0, height = 112 })
         end
         rows:AddChild(row)
     end

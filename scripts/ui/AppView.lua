@@ -1723,7 +1723,8 @@ local function BuildForcedResponsePage(state, event, callbacks)
             category = "FORCED_DECISION",
             title = event.title or "必须处理的事项",
             description = event.body or event.description or "这件事不能通过离开页面自动解决。",
-            image = event.source == "body" and PixelIcon.Paths.warning or ResolveEventIcon(event),
+            image = event.forcedEventImage
+                or (event.source == "body" and PixelIcon.Paths.warning or ResolveEventIcon(event)),
             warningText = "请选择处理方式。未完成选择前，其他页面暂时不可用。",
             options = options,
         },

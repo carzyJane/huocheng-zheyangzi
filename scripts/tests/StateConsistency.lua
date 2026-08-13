@@ -6041,7 +6041,7 @@ function StateConsistency.Run()
             "the prosthesis offer must trigger two months after declining treatment")
         assert(CarAccidentService.UnlockLoan(uninsured, "prosthesis_basic")
             and CarAccidentService.InstallProsthesis(uninsured, "basic", true)
-            and uninsured.liveState.maxHealth == 80
+            and uninsured.liveState.maxHealth == 85
             and uninsured.carAccidentState.legInjuryType == "basic_prosthesis"
             and DebtSystem.FindBySource(uninsured, "car_accident_prosthesis_basic"),
             "a prosthesis loan must pay the provider directly and create persistent debt")

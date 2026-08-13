@@ -75,7 +75,7 @@ local function BuildInitialEvent(state, callbacks)
             description = string.format(
                 "父亲：“医生说要尽快治。”\n\n需要治疗费：%s%s",
                 FormatMoney(cost), statusLine),
-            image = PixelIcon.Paths.warning,
+            image = PixelIcon.Paths.fatherIllnessEvent,
             warningText = "这是一项必须处理的重大人生事件。",
             options = options,
         },

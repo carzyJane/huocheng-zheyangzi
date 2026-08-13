@@ -92,7 +92,7 @@ local function Initial(state, callbacks)
             id = "CAR_ACCIDENT_INITIAL", category = "MAJOR_LIFE_EVENT",
             title = "那辆车没有刹住",
             description = "司机：“我也没想到它真不刹。”\n医生：“腿伤得比较重。”\n" .. insurance .. status,
-            image = PixelIcon.Paths.warning,
+            image = PixelIcon.Paths.carAccidentEvent,
             warningText = "这是一项必须处理的重大人生事件。",
             options = options,
         },
@@ -115,7 +115,8 @@ local function Prosthesis(state, callbacks)
             state, "prosthesis_" .. kind, def.cost, "buy_" .. kind
         )
         local healthResult = string.format("健康上限 +%d，且不超过事故前上限。", def.capGain)
-        local paymentHint = fundingText .. "\n购买费用 " .. Money(def.cost)
+        local paymentHint = "【义肢不纳入员工医保理赔】\n费用不减免。\n"
+            .. fundingText .. "\n购买费用 " .. Money(def.cost)
         if loanText then paymentHint = paymentHint .. "\n" .. loanText end
         paymentHint = paymentHint .. "\n" .. fundingHint
         table.insert(options, {
@@ -145,7 +146,7 @@ local function Prosthesis(state, callbacks)
     return ForcedDecisionPage.Build {
         event = { id = "CAR_ACCIDENT_PROSTHESIS", category = "MAJOR_LIFE_EVENT",
             title = "你这个还能换",
-            description = "医生：“你这个情况，现在有新方案。”\n你：“能治？”\n医生：“能换。”\n你：“？”\n医生：“义肢。”",
+            description = "医生：“你这个情况，现在有新方案。”\n你：“能治？”\n医生：“能换。”\n你：“？”\n医生：“义肢。”\n【义肢不纳入员工医保理赔】\n本次安装费用不减免。",
             image = PixelIcon.Paths.warning, warningText = "请选择处理方式。", options = options },
         onConfirm = function(id)
             if id == "buy_basic" then callbacks.onCarAccidentInstallProsthesis("basic", false)

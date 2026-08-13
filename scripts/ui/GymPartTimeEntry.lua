@@ -61,7 +61,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 children = {
                     UI.Panel { width = 70, height = 70, flexShrink = 0,
                         justifyContent = "center", alignItems = "center",
-                        backgroundColor = Theme.headerSecondary,
+                        backgroundColor = Theme.surfaceRaised,
                         children = { UI.Panel { width = 64, height = 64,
                             backgroundImage = "image/ui/gym-part-time/front-desk.png",
                             backgroundFit = "contain", backgroundRepeat = "no-repeat",

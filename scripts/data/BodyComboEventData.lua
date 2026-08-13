@@ -227,5 +227,7 @@ BodyComboEventData.WaistLevelFourEmergency = Event(
         }),
     }
 )
+BodyComboEventData.WaistLevelFourEmergency.forcedEventImage =
+    "image/ui/major-events/emergency-surgery.png"
 
 return BodyComboEventData

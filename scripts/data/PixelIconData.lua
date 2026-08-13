@@ -2,6 +2,7 @@ local ROOT = "image/ui/pixel-icons/"
 local STREAMLINE = ROOT .. "streamline/"
 local GENERATED = ROOT .. "generated/"
 local PROFILE = "image/ui/profile-icons/"
+local MAJOR_EVENTS = "image/ui/major-events/"
 
 return {
     healthScene = STREAMLINE .. "Health-Monitor-Heart-Beat--Streamline-Pixel.png",
@@ -56,6 +57,9 @@ return {
     profileCalendar = PROFILE .. "calendar.png",
     profileTalent = PROFILE .. "talent.png",
     profileSettings = PROFILE .. "settings.png",
+    fatherIllnessEvent = MAJOR_EVENTS .. "father-illness.png",
+    carAccidentEvent = MAJOR_EVENTS .. "car-accident.png",
+    emergencySurgeryEvent = MAJOR_EVENTS .. "emergency-surgery.png",
     gymDumbbell = PROFILE .. "dumbbell.png",
     gymTowel = PROFILE .. "towel.png",
     gymKey = PROFILE .. "key.png",

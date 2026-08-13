@@ -43,11 +43,12 @@ local function OptionCard(option, onSelect)
         paddingRight = 70,
         paddingVertical = 13,
         gap = 7,
-        borderWidth = 1,
-        borderColor = option.accent == "orange" and Theme.accentDark or Theme.lineStrong,
+        borderWidth = 0,
+        borderLeftWidth = 1,
+        borderLeftColor = option.accent == "orange" and Theme.accentDark or Theme.lineStrong,
         borderRadius = 0,
-        backgroundColor = option.accent == "orange" and Theme.accentSoft or Theme.surface,
-        hoverBackgroundColor = option.accent == "orange" and Theme.accentSoft or Theme.surfaceRaised,
+        backgroundColor = { 0, 0, 0, 0 },
+        hoverBackgroundColor = Theme.backgroundSecondary,
         pressedBackgroundColor = Theme.backgroundSecondary,
         cursor = option.disabled and "default" or "pointer",
         opacity = option.disabled and 0.48 or 1,
@@ -138,13 +139,14 @@ function ForcedDecisionPage.Build(props)
             local selected = id == optionId
             local option = optionById[id]
             card:SetStyle({
-                borderWidth = selected and 2 or 1,
+                borderWidth = selected and 1 or 0,
                 borderLeftWidth = selected and 4 or 1,
                 borderColor = selected and Theme.accentDark
+                    or nil,
+                borderLeftColor = selected and Theme.accentDark
                     or (option.accent == "orange" and Theme.accentDark or Theme.lineStrong),
-                borderLeftColor = selected and Theme.accentDark or nil,
                 backgroundColor = selected and Theme.accentSelected
-                    or (option.accent == "orange" and Theme.accentSoft or Theme.surface),
+                    or { 0, 0, 0, 0 },
             })
             markRefs[id]:SetVisible(selected)
         end
