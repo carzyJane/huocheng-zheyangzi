@@ -2898,9 +2898,18 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
     tabRefs = builtTabRefs
 
     local profileContent = {
-        ProfileComponents.ProfileHeroHeader(),
+        UI.Panel {
+            width = "100%",
+            paddingTop = 7,
+            paddingHorizontal = 7,
+            gap = 7,
+            backgroundColor = Theme.backgroundSecondary,
+            children = {
+                ProfileComponents.ProfileHeroHeader(),
+                tabRow,
+            },
+        },
     }
-    table.insert(profileContent, tabRow)
     table.insert(profileContent, contentPanel)
     local root = UI.Panel {
         width = "100%",

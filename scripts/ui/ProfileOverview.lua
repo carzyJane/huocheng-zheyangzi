@@ -313,16 +313,16 @@ local function RelationshipSummary(state, callbacks)
             or action == "分手" and callbacks.onRequestNpcBreakup
             or action == "搬家" and callbacks.onRequestMoveOut or nil
         body:AddChild(UI.Panel {
-            width = "100%", minHeight = 25, flexDirection = "row",
+            width = "100%", minHeight = 30, flexDirection = "row",
             alignItems = "center", gap = 7, children = {
-                Label(row[1], { flexGrow = 1, minWidth = 0,
+                Label(row[1], { width = 62, flexShrink = 0,
                     fontSize = 9, fontColor = Theme.surfaceMuted }),
-                Label(row[2], { maxWidth = 190, flexShrink = 0,
-                    textAlign = "right", fontSize = 10,
+                Label(row[2] or "未登记", { flexGrow = 1, minWidth = 0,
+                    textAlign = "left", fontSize = 10,
                     fontColor = Theme.textOnDark,
-                    whiteSpace = "normal", maxLines = 2 }),
+                    whiteSpace = "normal", wordBreak = "break-word", maxLines = 2 }),
                 action and UI.Button {
-                    text = action, width = 54, height = 26, flexShrink = 0,
+                    text = action, width = 58, height = 27, flexShrink = 0,
                     fontSize = 9, fontWeight = "bold",
                     backgroundColor = Theme.danger,
                     hoverBackgroundColor = { 179, 88, 78, 255 },
