@@ -35,7 +35,6 @@ end
 
 local function Event(id, priority, title, body, choices)
     local forced = id == "health_zero_warning"
-        or id == "energy_zero_warning"
         or id == "stress_overload_warning"
         or id == "serious_injury_warning"
         or id == "waist_level_four_emergency"
@@ -216,7 +215,7 @@ BodyComboEventData.WaistLevelFourEmergency = Event(
     "waist_level_four_emergency", 111, "腰部已经不是休息一下的问题",
     "腰部异常达到 Lv.4。医生判断继续拖延可能造成不可逆的神经损伤；现在必须接受手术，或承担失去行走能力的结果。", {
         Choice("waist_level_four_surgery", "立即接受腰部手术", -8, 6, -12, 0, {
-            absenceReason = "waist_emergency_surgery", cost = 1500,
+            absenceReason = "waist_emergency_surgery", cost = 2000,
             allowsMedicalDebt = true, createsSeriousInjury = true,
             seriousInjuryPartId = "waist", seriousInjuryTreatment = "surgery",
             resultText = { "手术完成了。腰部进入较长的术后恢复。", "余额不足的部分会自动转为医疗债务。" },

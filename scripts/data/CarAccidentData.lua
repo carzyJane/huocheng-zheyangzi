@@ -1,6 +1,6 @@
 local CarAccidentData = {}
 
-CarAccidentData.TriggerMonthForTesting = 3
+CarAccidentData.TriggerMonthForTesting = 121
 CarAccidentData.MinimumHealthCap = 40
 CarAccidentData.InsuranceRate = 0.60
 CarAccidentData.Treatments = {

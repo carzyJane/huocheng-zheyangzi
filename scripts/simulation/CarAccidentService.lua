@@ -5,6 +5,7 @@ local EconomySystem = require("simulation.EconomySystem")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local UnifiedState = require("core.UnifiedState")
 local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
+local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 
 local Service = {}
 
@@ -64,7 +65,7 @@ end
 
 function Service.CheckAfterSettlement(state)
     local a, now = Service.Ensure(state), Month(state)
-    if not a.triggered and now >= CarAccidentData.TriggerMonthForTesting then
+    if not a.triggered and MajorMedicalEventPolicy.CanTriggerCarAccident(state) then
         a.triggered = true
         a.status = "pending_treatment"
         a.accidentMonth = now
@@ -74,6 +75,9 @@ function Service.CheckAfterSettlement(state)
             or state.liveState.maxHealth or 100
         a.returnPhase = "MONTH_RESULT"
         Queue(a, "initial", now)
+        MajorMedicalEventPolicy.MarkTriggered(
+            state, "car_accident", CarAccidentData.Treatments.surgery.cost
+        )
         return Service.ApplyPendingPhase(state)
     end
     local due = {

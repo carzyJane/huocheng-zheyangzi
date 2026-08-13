@@ -3,6 +3,9 @@ local Theme = require("ui.Theme")
 local ProfileArchiveModel = require("ui.ProfileArchiveModel")
 local PixelIcon = require("ui.PixelIcon")
 local MonthlyScene = require("ui.MonthlyScene")
+local LifeBackgroundData = require("data.LifeBackgroundData")
+local NpcPresentationData = require("data.NpcPresentationData")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 
 local ProfileOverview = {}
 
@@ -232,6 +235,128 @@ local function CharacterPortrait(impressions)
     }
 end
 
+local function RelationshipSummary(state, callbacks)
+    local details = LifeBackgroundData.Details(state.lifeBackground)
+    local knownNpcIds = NpcPresentationData.KnownIds(state)
+    local summaryParts = {
+        details.relationship,
+        details.residence,
+        details.care,
+        details.pet,
+    }
+    local summary = table.concat(summaryParts, " · ")
+    local expanded = false
+    local body = UI.Panel {
+        width = "100%", visible = false, paddingTop = 8, gap = 0,
+    }
+    local arrow = Label("⌄", {
+        width = 18, flexShrink = 0, textAlign = "right",
+        fontSize = 12, fontWeight = "bold", fontColor = Theme.muted,
+    })
+    local section = UI.Panel {
+        width = "100%", paddingVertical = 12, gap = 5,
+        borderBottomWidth = 1, borderBottomColor = Theme.line,
+    }
+    local heading = UI.Panel {
+        width = "100%", minHeight = 28, flexDirection = "row",
+        alignItems = "center", gap = 7, cursor = "pointer",
+        onClick = function()
+            expanded = not expanded
+            body:SetVisible(expanded)
+            arrow:SetText(expanded and "⌃" or "⌄")
+            UI.MarkLayoutDirty()
+        end,
+        children = {
+            PixelIcon.Build(PixelIcon.Paths.profileRelationship, 18),
+            Label("人物关系", { flexGrow = 1, minWidth = 0,
+                fontSize = 13, fontWeight = "bold" }),
+            Label("已认识 " .. tostring(#knownNpcIds) .. " 人", {
+                fontSize = 9, fontColor = Theme.muted, textAlign = "right",
+                whiteSpace = "nowrap", wordBreak = "normal" }),
+            arrow,
+        },
+    }
+    section:AddChild(heading)
+    section:AddChild(Label(summary, {
+        width = "100%", paddingLeft = 25, fontSize = 9,
+        lineHeight = 1.45, fontColor = Theme.muted,
+        whiteSpace = "normal", maxLines = 2,
+    }))
+
+    local backgroundRows = {
+        { "关系状态", details.relationship },
+        { "居住状态", details.residence },
+        { "照护责任", details.care },
+        { "宠物状态", details.pet },
+    }
+    body:AddChild(Label("生活背景", {
+        width = "100%", paddingBottom = 4, fontSize = 9,
+        fontWeight = "bold", fontColor = Theme.accentDark,
+    }))
+    for _, row in ipairs(backgroundRows) do
+        body:AddChild(UI.Panel {
+            width = "100%", minHeight = 25, flexDirection = "row",
+            alignItems = "center", children = {
+                Label(row[1], { flexGrow = 1, minWidth = 0,
+                    fontSize = 9, fontColor = Theme.muted }),
+                Label(row[2], { maxWidth = 190, flexShrink = 0,
+                    textAlign = "right", fontSize = 10,
+                    whiteSpace = "normal", maxLines = 2 }),
+            },
+        })
+    end
+
+    local recent = {}
+    for _, npcId in ipairs(knownNpcIds) do
+        local config = NpcPresentationData.Get(state, npcId)
+        local relation = NpcRelationshipService.EnsureState(state, npcId)
+        if config and relation and relation.introCompleted then
+            table.insert(recent, { id = npcId, config = config, relation = relation })
+        end
+    end
+    table.sort(recent, function(a, b)
+        return (a.relation.monthsSinceLastSeen or 999)
+            < (b.relation.monthsSinceLastSeen or 999)
+    end)
+    if #recent > 0 then
+        body:AddChild(Label("最近互动", {
+            width = "100%", paddingTop = 8, paddingBottom = 3,
+            borderTopWidth = 1, borderTopColor = Theme.line,
+            fontSize = 9, fontWeight = "bold", fontColor = Theme.accentDark,
+        }))
+        for index = 1, math.min(2, #recent) do
+            local item = recent[index]
+            body:AddChild(UI.Panel {
+                width = "100%", minHeight = 42, paddingVertical = 5,
+                flexDirection = "row", alignItems = "center", gap = 9,
+                borderTopWidth = index > 1 and 1 or 0,
+                borderTopColor = Theme.line,
+                children = {
+                    UI.Panel { width = 32, height = 32, flexShrink = 0,
+                        backgroundColor = Theme.backgroundSecondary,
+                        backgroundImage = item.config.avatar,
+                        backgroundFit = item.config.avatar and "contain" or nil },
+                    UI.Panel { flexGrow = 1, minWidth = 0, gap = 2, children = {
+                        Label(item.config.name, { width = "100%", fontSize = 10,
+                            fontWeight = "bold", whiteSpace = "nowrap" }),
+                        Label(NpcRelationshipService.RelationshipLabel(state, item.id), {
+                            width = "100%", fontSize = 8, fontColor = Theme.muted,
+                            whiteSpace = "nowrap" }),
+                    } },
+                },
+            })
+        end
+    end
+    body:AddChild(UI.Panel {
+        width = "100%", alignItems = "flex-end", paddingTop = 5,
+        children = { TextAction("查看全部关系  →", callbacks.onOpenProfileRelations, {
+            width = 116,
+        }) },
+    })
+    section:AddChild(body)
+    return section
+end
+
 local function CurrentStatus(model, callbacks)
     local rows = { SectionTitle("当前状态", tostring(model.activeCount) .. " 项", PixelIcon.Paths.profileHealth) }
     for index, item in ipairs(model.important) do
@@ -323,6 +448,7 @@ function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
         children = {
             IdentityHeader(state, identityDisplay, wish, callbacks),
             CharacterPortrait(model.evaluations),
+            RelationshipSummary(state, callbacks),
             CurrentStatus(model, callbacks),
             CurrentMonth(state, callbacks),
         },

@@ -12,6 +12,7 @@ GameOverResult.DeathReason = {
     SEVERE_INJURY = "serious_injury",
     CARDIAC_COMPLICATION = "cardiac_complication",
     WAIST_PARALYSIS = "waist_paralysis",
+    VOLUNTARY_END = "voluntary_end",
 }
 
 local VERDICTS = {
@@ -57,6 +58,13 @@ local VERDICTS = {
         finalReason = "{subject}因腰部神经损伤失去行走能力，本局结束。",
         systemNote = "拒绝腰部急诊手术会直接结束本次人生。",
     },
+    voluntary_end = {
+        title = "本人决定在这里合上档案",
+        description = "这一生不是被系统判定终止，而是由本人主动结束。",
+        finalTitle = "活成这个样子",
+        finalReason = "{subject}主动结束了本次人生。",
+        systemNote = "最终报告保留了结束前已经发生的全部记录。",
+    },
 }
 
 local SEVERE_PART_LABELS = {
@@ -95,6 +103,7 @@ local DEATH_REASON_ALIASES = {
     SEVERE_INJURY = "serious_injury",
     CARDIAC_COMPLICATION = "cardiac_complication",
     WAIST_PARALYSIS = "waist_paralysis",
+    VOLUNTARY_END = "voluntary_end",
 }
 
 local function CountTable(items)

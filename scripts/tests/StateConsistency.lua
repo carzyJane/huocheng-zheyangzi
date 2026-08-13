@@ -1445,16 +1445,19 @@ function StateConsistency.Run()
         "housing cost must stop at zero when available money is insufficient")
 
     local fatherCashState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    fatherCashState.time.absoluteMonth = 11
-    fatherCashState.currentLedger = { year = 1, month = 11, moneyChanges = {} }
+    fatherCashState.time.absoluteMonth = 59
+    fatherCashState.time.year = 5
+    fatherCashState.time.month = 11
+    fatherCashState.economy.totalEarned = 1500
+    fatherCashState.currentLedger = { year = 5, month = 11, moneyChanges = {} }
     assert(not FatherIllnessService.CheckAfterSettlement(fatherCashState),
-        "father illness must not trigger before the twelfth survived month")
-    fatherCashState.time.absoluteMonth = 12
+        "father illness must not trigger before an eligible year end")
+    fatherCashState.time.absoluteMonth = 60
     fatherCashState.time.month = 12
     fatherCashState.currentLedger.month = 12
     assert(FatherIllnessService.CheckAfterSettlement(fatherCashState)
         and fatherCashState.phase == "FATHER_ILLNESS_EVENT",
-        "father illness must force its saved decision state in month twelve")
+        "father illness must force its saved decision state at an eligible year end")
     fatherCashState.economy.balance = 10000
     assert(FatherIllnessService.PayCashForTreatment(fatherCashState)
         and EconomySystem.Balance(fatherCashState) == 0
@@ -1463,8 +1466,8 @@ function StateConsistency.Run()
         "cash treatment must cost exactly ten thousand and finish the illness line")
     assert(not FatherIllnessService.CheckAfterSettlement(fatherCashState),
         "a treated father illness event must never trigger again")
-    fatherCashState.time.absoluteMonth = 24
-    fatherCashState.time.year = 2
+    fatherCashState.time.absoluteMonth = 72
+    fatherCashState.time.year = 6
     fatherCashState.time.month = 12
     fatherCashState.currentYearReport = {}
     assert(FatherIllnessService.CheckAfterSettlement(fatherCashState)
@@ -1476,9 +1479,11 @@ function StateConsistency.Run()
         "father recovery notice must be acknowledged only once")
 
     local fatherLoanState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    fatherLoanState.time.absoluteMonth = 12
+    fatherLoanState.time.absoluteMonth = 60
+    fatherLoanState.time.year = 5
     fatherLoanState.time.month = 12
-    fatherLoanState.currentLedger = { year = 1, month = 12, moneyChanges = {} }
+    fatherLoanState.economy.totalEarned = 1500
+    fatherLoanState.currentLedger = { year = 5, month = 12, moneyChanges = {} }
     FatherIllnessService.CheckAfterSettlement(fatherLoanState)
     local balanceBeforeLoanAd = EconomySystem.Balance(fatherLoanState)
     assert(not FatherIllnessService.PayCashForTreatment(fatherLoanState),
@@ -1518,18 +1523,20 @@ function StateConsistency.Run()
         "medical debt and father illness resolution must survive save restoration")
 
     local untreatedFatherState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    untreatedFatherState.time.absoluteMonth = 12
+    untreatedFatherState.time.absoluteMonth = 60
+    untreatedFatherState.time.year = 5
     untreatedFatherState.time.month = 12
-    untreatedFatherState.currentLedger = { year = 1, month = 12, moneyChanges = {} }
+    untreatedFatherState.economy.totalEarned = 1500
+    untreatedFatherState.currentLedger = { year = 5, month = 12, moneyChanges = {} }
     FatherIllnessService.CheckAfterSettlement(untreatedFatherState)
     assert(FatherIllnessService.DeferTreatment(untreatedFatherState)
         and untreatedFatherState.fatherIllnessState.fatherIllnessUntreated
-        and untreatedFatherState.fatherIllnessState.fatherDeathDueMonth == 18,
+        and untreatedFatherState.fatherIllnessState.fatherDeathDueMonth == 66,
         "untreated father illness must persist a six-month death deadline")
-    untreatedFatherState.time.absoluteMonth = 17
+    untreatedFatherState.time.absoluteMonth = 65
     assert(not FatherIllnessService.CheckAfterSettlement(untreatedFatherState))
-    untreatedFatherState.time.absoluteMonth = 18
-    untreatedFatherState.time.year = 2
+    untreatedFatherState.time.absoluteMonth = 66
+    untreatedFatherState.time.year = 6
     untreatedFatherState.time.month = 6
     assert(FatherIllnessService.CheckAfterSettlement(untreatedFatherState)
         and untreatedFatherState.phase == "FATHER_DEATH_EVENT"
@@ -6005,7 +6012,8 @@ function StateConsistency.Run()
 
     ;(function()
         local insured = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-        insured.time.absoluteMonth, insured.time.month = 3, 3
+        insured.time.absoluteMonth, insured.time.month = 121, 1
+        insured.time.year = 11
         insured.currentLedger = { events = {}, statChanges = {} }
         insured.economy.balance = 10000
         assert(CarAccidentService.CheckAfterSettlement(insured)
@@ -6024,7 +6032,8 @@ function StateConsistency.Run()
         local uninsured = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
             identityId = "freelancer",
         })
-        uninsured.time.absoluteMonth, uninsured.time.month = 3, 3
+        uninsured.time.absoluteMonth, uninsured.time.month = 121, 1
+        uninsured.time.year = 11
         uninsured.currentLedger = { events = {}, statChanges = {} }
         assert(CarAccidentService.CheckAfterSettlement(uninsured)
             and not uninsured.carAccidentState.hadInsurance
@@ -6035,7 +6044,7 @@ function StateConsistency.Run()
             and uninsured.liveState.maxHealth == 70
             and uninsured.carAccidentState.legInjuryType == "severe_injury",
             "no treatment must reduce the existing health cap rather than assigning a fixed cap")
-        uninsured.time.absoluteMonth = 5
+        uninsured.time.absoluteMonth = 123
         assert(CarAccidentService.CheckAfterSettlement(uninsured)
             and uninsured.carAccidentState.pendingForcedEvent == "prosthesis_offer",
             "the prosthesis offer must trigger two months after declining treatment")
@@ -6047,18 +6056,19 @@ function StateConsistency.Run()
             "a prosthesis loan must pay the provider directly and create persistent debt")
 
         local postponed = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-        postponed.time.absoluteMonth, postponed.time.month = 3, 3
+        postponed.time.absoluteMonth, postponed.time.month = 121, 1
+        postponed.time.year = 11
         postponed.currentLedger = { events = {}, statChanges = {} }
         postponed.economy.balance = 20000
         CarAccidentService.CheckAfterSettlement(postponed)
         CarAccidentService.ChooseNoMoney(postponed)
-        postponed.time.absoluteMonth, postponed.time.month = 5, 5
+        postponed.time.absoluteMonth, postponed.time.month = 123, 3
         CarAccidentService.CheckAfterSettlement(postponed)
         assert(CarAccidentService.PostponeProsthesis(postponed)
             and CarAccidentService.CanInstallAtHospital(postponed)
             and not CarAccidentService.CheckAfterSettlement(postponed),
             "postponing the prosthesis must dismiss the forced reminder permanently")
-        postponed.time.absoluteMonth, postponed.time.month = 6, 6
+        postponed.time.absoluteMonth, postponed.time.month = 124, 4
         assert(not CarAccidentService.CheckAfterSettlement(postponed),
             "a dismissed prosthesis offer must not return in a later month")
         postponed.currentLedger = {

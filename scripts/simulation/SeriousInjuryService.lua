@@ -1,23 +1,24 @@
 local UnifiedState = require("core.UnifiedState")
 local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
+local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 
 local SeriousInjuryService = {}
 
 local CONFIG = {
     wrist = {
-        part = "手腕", conservativeCost = 350, surgeryCost = 800,
+        part = "手腕", conservativeCost = 350, surgeryCost = 2000,
         conservativeMonths = 4, surgeryMonths = 2,
     },
     shoulder = {
-        part = "肩部", conservativeCost = 450, surgeryCost = 1100,
+        part = "肩部", conservativeCost = 450, surgeryCost = 2000,
         conservativeMonths = 4, surgeryMonths = 3,
     },
     knee = {
-        part = "膝部", conservativeCost = 550, surgeryCost = 1400,
+        part = "膝部", conservativeCost = 550, surgeryCost = 2000,
         conservativeMonths = 5, surgeryMonths = 3,
     },
     waist = {
-        part = "腰部", conservativeCost = 600, surgeryCost = 1500,
+        part = "腰部", conservativeCost = 600, surgeryCost = 2000,
         conservativeMonths = 5, surgeryMonths = 4,
     },
 }
@@ -50,6 +51,7 @@ function SeriousInjuryService.LevelFourPart(state)
 end
 
 function SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
+    if not MajorMedicalEventPolicy.EmergencySurgeryUnlocked(state) then return nil end
     local partId, anomaly = SeriousInjuryService.LevelFourPart(state)
     local config = partId and CONFIG[partId] or nil
     if not anomaly or not config or partId == "waist" then return nil end

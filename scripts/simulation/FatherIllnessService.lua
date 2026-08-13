@@ -3,11 +3,12 @@ local DebtData = require("data.DebtData")
 local DebtSystem = require("simulation.DebtSystem")
 local EconomySystem = require("simulation.EconomySystem")
 local FatherEventData = require("data.FatherEventData")
+local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 local UnifiedState = require("core.UnifiedState")
 
 local FatherIllnessService = {}
 
-FatherIllnessService.TriggerMonthForTesting = 12
+FatherIllnessService.TriggerMonthForTesting = 60
 FatherIllnessService.DeathDelayMonths = 6
 FatherIllnessService.RecoveryDelayMonths = 12
 FatherIllnessService.TreatmentCost = DebtData.FatherTreatmentCost
@@ -67,12 +68,15 @@ end
 function FatherIllnessService.CheckAfterSettlement(state)
     local illness = FatherIllnessService.Ensure(state)
     local now = CurrentMonth(state)
-    if not illness.hasOccurred and now >= FatherIllnessService.TriggerMonthForTesting then
+    if not illness.hasOccurred and MajorMedicalEventPolicy.CanTriggerFatherIllness(state) then
         illness.hasOccurred = true
         illness.status = "pending_initial_decision"
         illness.occurrenceMonth = now
         illness.pendingForcedEvent = "father_illness"
         illness.returnPhase = "MONTH_RESULT"
+        MajorMedicalEventPolicy.MarkTriggered(
+            state, "father_illness", FatherIllnessService.TreatmentCost
+        )
         FatherIllnessService.ApplyPendingPhase(state)
         return true
     end

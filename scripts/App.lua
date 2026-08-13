@@ -1125,6 +1125,9 @@ Render = function()
             }
         end,
         onNavigate = function(pageId)
+            if state_.phase == "MONTH_RESULT" and pageId ~= "MONTH" then
+                return false
+            end
             if (FatherIllnessService.PendingType(state_)
                 or CarAccidentService.PendingType(state_)) and pageId ~= "MONTH" then
                 return false
@@ -1642,6 +1645,22 @@ Render = function()
                 Save()
                 Render()
             end
+        end,
+        onConfirmEndLife = function()
+            if not state_ or state_.phase ~= "YEAR_REPORT" then return false end
+            local ledger = state_.currentLedger
+            if ledger then
+                ledger.gameOver = true
+                ledger.gameOverReason = GameOverResult.DeathReason.VOLUNTARY_END
+            end
+            state_.currentYearReport = GameOverResult.Build(
+                state_, ledger, GameOverResult.DeathReason.VOLUNTARY_END
+            )
+            state_.phase = "GAME_OVER"
+            state_.currentPage = "MONTH"
+            Save()
+            Render()
+            return true
         end,
         onRegisterAnnualPlan = function(commitment, annualRange)
             if OpenPendingCareerEvent() then

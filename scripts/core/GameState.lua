@@ -129,6 +129,9 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
             legInjuryType = "none",
             permanentRecords = {},
         },
+        majorMedicalEventPolicy = {
+            expensiveEvents = {},
+        },
         dentalCondition = {
             active = false,
             untreatedMonths = 0,

@@ -29,7 +29,7 @@ end
 local function OptionCard(option, onSelect)
     local descriptionLines = EstimatedLines(option.description, 24)
     local resultLines = EstimatedLines(option.resultSummary, 27)
-    local selectedMark = Label("✓ 已选择", {
+    local selectedMark = Label("已选择", {
         fontSize = 9,
         fontColor = Theme.accentDark,
     })
@@ -258,17 +258,16 @@ function ForcedDecisionPage.Build(props)
                 gap = 14,
                 children = {
                     UI.Panel {
-                        width = 70,
-                        height = 70,
+                        width = 82,
+                        height = 82,
                         flexShrink = 0,
                         justifyContent = "center",
                         alignItems = "center",
-                        borderWidth = 1,
-                        borderColor = Theme.lineStrong,
+                        borderWidth = 0,
                         borderRadius = 0,
-                        backgroundColor = Theme.background,
+                        backgroundColor = { 0, 0, 0, 0 },
                         children = {
-                            PixelIcon.Build(event.image or PixelIcon.Paths.warning, 50),
+                            PixelIcon.Build(event.image or PixelIcon.Paths.warning, 68),
                         },
                     },
                     Label(event.description, {

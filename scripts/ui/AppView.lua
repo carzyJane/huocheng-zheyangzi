@@ -49,6 +49,7 @@ local ProfileOverview = require("ui.ProfileOverview")
 local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
 local ForcedDecisionPage = require("ui.ForcedDecisionPage")
+local EndLifeModal = require("ui.EndLifeModal")
 
 local AppView = {}
 
@@ -928,13 +929,15 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
         local status = sceneActions and sceneActions.getGymPartTimeStatus
             and sceneActions.getGymPartTimeStatus()
             or { used = 0, remaining = 0, maximum = 1 }
-        local available = (status.remaining or 0) > 0
+        local resultLocked = state.phase == "MONTH_RESULT"
+        local available = not resultLocked and (status.remaining or 0) > 0
         local hint = available
             and string.format(
                 "健身房兼职，本月 %d / %d",
                 status.used or 0, status.maximum or 1
             )
-            or "本月的临时班已经接满了"
+            or (resultLocked and "本月已经进入处理结果，兼职入口已关闭"
+                or "本月的临时班已经接满了")
         local panel = UI.Panel {
             id = "tutorial-gym-part-time-hotspot",
             position = "absolute",
@@ -957,14 +960,14 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
                 }),
             },
             onClick = function()
-                if sceneActions and sceneActions.openGymPartTime then
+                if not resultLocked and sceneActions and sceneActions.openGymPartTime then
                     sceneActions.openGymPartTime()
                 end
             end,
         }
         panel.focusable = true
         function panel:OnKeyDown(key)
-            if key == KEY_RETURN or key == KEY_SPACE then
+            if not resultLocked and (key == KEY_RETURN or key == KEY_SPACE) then
                 if sceneActions and sceneActions.openGymPartTime then
                     sceneActions.openGymPartTime()
                 end
@@ -1948,7 +1951,19 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local income = ledger.monthlyIncome or 0
         local housing = ledger.monthlyHousingCost or 0
         local debt = ledger.debtRepayment or 0
-        local knownChange = income - housing - debt
+        local gymPartTimeIncome = 0
+        local officeOvertimeIncome = 0
+        for _, change in ipairs(moneyChanges) do
+            local sourceId = tostring(change.sourceId or "")
+            local delta = change.delta or 0
+            if delta > 0 and sourceId:find("gym_part_time:", 1, true) == 1 then
+                gymPartTimeIncome = gymPartTimeIncome + delta
+            elseif delta > 0 and sourceId == "office_earning" then
+                officeOvertimeIncome = officeOvertimeIncome + delta
+            end
+        end
+        local knownChange = income + gymPartTimeIncome + officeOvertimeIncome
+            - housing - debt
         local totalChange = closingBalance - openingBalance
         local otherChange = totalChange - knownChange
         local background = state.lifeBackground or {}
@@ -1975,6 +1990,18 @@ local function BuildResponseResultSection(state, ledger, callbacks)
         local billChildren = {
             Label(incomeText, { fontSize = 11, fontColor = Theme.text }),
         }
+        if gymPartTimeIncome > 0 then
+            table.insert(billChildren, Label(string.format(
+                "健身房兼职 +%d", gymPartTimeIncome), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
+        if officeOvertimeIncome > 0 then
+            table.insert(billChildren, Label(string.format(
+                "公司工位加班 +%d", officeOvertimeIncome), {
+                fontSize = 11, fontColor = Theme.text,
+            }))
+        end
         if (ledger.monthlyHousingExpectedCost or housing) > 0 then
             table.insert(billChildren, Label(string.format("%s -%d", housingName, housing), {
                 fontSize = 11, fontColor = Theme.text,
@@ -2038,6 +2065,9 @@ local function BuildAnnualReportPage(state, callbacks)
     local report = state.currentYearReport
     local wish = Definitions.WishLabels[report.initialWish] or "未登记"
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
+    local annualUnlocks = {}
+    for _, unlock in ipairs(report.unlocks or {}) do table.insert(annualUnlocks, unlock) end
+    table.insert(annualUnlocks, "结束这一生")
     return ArchiveSection("ANNUAL REPORT", string.format(
         "%s · 第 %02d 年身体运行报告",
         report.playerName or state.playerName or "本人",
@@ -2066,7 +2096,7 @@ local function BuildAnnualReportPage(state, callbacks)
         Label(report.endingTitle or "年度已结束", { fontSize = 17 }),
         Label(report.endingText or report.identification, { fontSize = 13, fontColor = Theme.muted }),
         Label("已解锁", { fontSize = 10, fontColor = Theme.info }),
-        Label(table.concat(report.unlocks or {}, "　/　"), { fontSize = 12 }),
+        Label(table.concat(annualUnlocks, "　/　"), { fontSize = 12 }),
         UI.Button {
             text = "身体印象已完成年度更新　前往【本人】查看  →",
             width = "100%",
@@ -2085,6 +2115,21 @@ local function BuildAnnualReportPage(state, callbacks)
             end,
         },
         PrimaryAction("登记下一年度安排  →", function(self) callbacks.onBeginNextYearPlan() end, false),
+        UI.Button {
+            text = "结束这一生",
+            width = "100%",
+            height = 38,
+            fontSize = 11,
+            fontWeight = "bold",
+            backgroundColor = Theme.danger,
+            hoverBackgroundColor = { 148, 48, 42, 255 },
+            pressedBackgroundColor = { 116, 35, 31, 255 },
+            textColor = Theme.textOnDark,
+            borderWidth = 2,
+            borderColor = Theme.danger,
+            borderRadius = 0,
+            onClick = function() callbacks.onRequestEndLife() end,
+        },
     }, { backgroundColor = Theme.surface, titleBar = true, borderLeftColor = Theme.success })
 end
 
@@ -2170,6 +2215,10 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             onOpenProfileBody = function()
                 callbacks.onProfileTabChange("BODY")
                 SetActiveTab("BODY")
+            end,
+            onOpenProfileRelations = function()
+                callbacks.onProfileTabChange("RELATIONS")
+                SetActiveTab("RELATIONS")
             end,
         }, identityDisplay, wish)
     end
@@ -2949,6 +2998,7 @@ function AppView.Build(state, callbacks)
         return BodyAnomalyPanel.BuildSummary(state, OpenHospitalModal)
     end
     local function OpenGymPartTime()
+        if state.phase == "MONTH_RESULT" then return end
         if not gymPartTimeModal then
             gymPartTimeModal = GymPartTimePanel.Build(state, pageCallbacks)
             lazyOverlayHost:AddChild(gymPartTimeModal)
@@ -3170,6 +3220,13 @@ function AppView.Build(state, callbacks)
     end
 
     local overlayChildren = {}
+    local endLifeModal = nil
+    if state.phase == "YEAR_REPORT" then
+        endLifeModal = EndLifeModal.Build(callbacks.onConfirmEndLife)
+        pageCallbacks.onRequestEndLife = function()
+            endLifeModal:Open()
+        end
+    end
     local autoEventNoticeHost = nil
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
@@ -3210,6 +3267,7 @@ function AppView.Build(state, callbacks)
     end
     if pageOverlay then table.insert(overlayChildren, pageOverlay) end
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
+    if endLifeModal then table.insert(overlayChildren, endLifeModal) end
     table.insert(overlayChildren, lazyOverlayHost)
     if state.phase == "YEAR_REPORT"
         and FatherIllnessService.IsRecoveryNoticePending(state) then

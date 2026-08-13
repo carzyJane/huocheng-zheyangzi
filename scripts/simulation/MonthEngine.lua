@@ -25,6 +25,7 @@ local CareerMajorEventService = require("simulation.CareerMajorEventService")
 local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventService")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
+local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 local DebtSystem = require("simulation.DebtSystem")
 local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
 local JingTaiService = require("simulation.JingTaiService")
@@ -636,7 +637,8 @@ function MonthEngine.PrepareMonth(state, options)
             comboEvent = CopyEvent(selectedCombo)
             local waist = state.activeAnomalies and state.activeAnomalies.waist
             if comboEvent.id == "serious_injury_warning"
-                and waist and (waist.level or 1) >= 4 then
+                and waist and (waist.level or 1) >= 4
+                and MajorMedicalEventPolicy.EmergencySurgeryUnlocked(state) then
                 comboEvent = CopyEvent(BodyComboEventData.WaistLevelFourEmergency)
                 local surgery = comboEvent.choices and comboEvent.choices[1]
                 if surgery then
