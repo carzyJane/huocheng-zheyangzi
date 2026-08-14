@@ -74,6 +74,12 @@ SurgeryTransitionPage.Texts = {
         "继续承担活着本身。",
     }, "\n"),
     carAccidentGiveUpEmphasis = "我放弃治疗。",
+    prosthesisInstalled = table.concat({
+        "义肢替代了失去的部分。",
+        "",
+        "但不是所有东西，都有第二次机会。",
+    }, "\n"),
+    prosthesisInstalledEmphasis = "珍惜你的身体。",
 }
 
 function SurgeryTransitionPage.Build(options)

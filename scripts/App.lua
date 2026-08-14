@@ -2059,6 +2059,12 @@ Render = function()
                             completed = CarAccidentService.InstallProsthesis(
                                 state_, prosthesisKind, true
                             ) == true
+                            if completed then
+                                BeginNarrativeTransition(
+                                    SurgeryTransitionPage.Texts.prosthesisInstalled,
+                                    SurgeryTransitionPage.Texts.prosthesisInstalledEmphasis
+                                )
+                            end
                             if completed and fromHospital then
                                 HealthLocationEngine.CompletePendingAction(
                                     state_, "HOSPITAL"
@@ -2105,6 +2111,10 @@ Render = function()
                 state_.currentLedger, "HOSPITAL"
             ) then return false end
             if not CarAccidentService.InstallProsthesis(state_, kind, useLoan) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.prosthesisInstalled,
+                SurgeryTransitionPage.Texts.prosthesisInstalledEmphasis
+            )
             if fromHospital then
                 HealthLocationEngine.CompletePendingAction(state_, "HOSPITAL")
             end
