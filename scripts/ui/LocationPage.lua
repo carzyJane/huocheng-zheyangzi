@@ -67,6 +67,7 @@ function LocationPage.Build(state, callbacks)
     local trainingCloseButton = nil
     local eventFooter = nil
     local trainingFooter = nil
+    local trainingRequiredFooter = nil
     local eventScrollView = nil
     local trainingScrollView = nil
     local actionsUsedLabel = nil
@@ -600,7 +601,7 @@ function LocationPage.Build(state, callbacks)
             pageNeedsRefresh = true
         end
         RefreshRemainingActionsLabel()
-        trainingModal:SetFooter(trainingFooter)
+        trainingModal:SetFooter(trainingRequiredFooter)
         trainingModal:SetTitle("特殊地点｜" .. location.title)
         trainingContent:ClearChildren()
         ResetTrainingScroll()
@@ -841,6 +842,7 @@ function LocationPage.Build(state, callbacks)
                 end)
             end
         else
+            if trainingFooter then trainingModal:SetFooter(trainingFooter) end
             trainingContent:AddChild(Label(
                 "这里属于长期训练地点池。本月训练次数仍由年度计划、精力、压力和身体状态自动结算。",
                 { fontSize = 11, fontColor = Theme.muted, whiteSpace = "normal" }
@@ -881,6 +883,7 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
+            local closedLocationId = openEventLocationId
             -- 激励视频必须先让弹窗退场，但此时不能刷新整棵 UI；
             -- 广告回调仍需要复用当前地点弹窗实例来恢复安装方案。
             if prosthesisAdPlaying then return end
@@ -899,7 +902,11 @@ function LocationPage.Build(state, callbacks)
             openEventLocationId = nil
             if not navigatingToNpc and pageNeedsRefresh then
                 pageNeedsRefresh = false
-                callbacks.onRefresh()
+                callbacks.onRefresh({
+                    preserveMainScroll = closedLocationId == "HOSPITAL"
+                        or closedLocationId == "MASSAGE"
+                        or closedLocationId == "STREET_STALL",
+                })
             end
         end,
         children = { eventScrollView },
@@ -984,6 +991,19 @@ function LocationPage.Build(state, callbacks)
         width = "100%",
         alignItems = "flex-end",
         children = { trainingCloseButton },
+    }
+    trainingRequiredFooter = UI.Panel {
+        width = "100%",
+        paddingVertical = 8,
+        children = {
+            Label("* 必须处理该事件", {
+                width = "100%",
+                fontSize = 10,
+                fontColor = Theme.danger,
+                textAlign = "right",
+                whiteSpace = "nowrap",
+            }),
+        },
     }
 
     local function InteractionState(location)

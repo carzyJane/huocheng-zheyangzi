@@ -80,6 +80,8 @@ local startPageSceneLine_ = nil
 ---@type integer|nil
 local startPageSaveUpdatedAt_ = nil
 local startPageOpenLoadSave_ = false
+---@type number|nil
+local pendingMainScrollRestoreY_ = nil
 local Render = nil
 ---@type fun(message: string, failure: any)
 local ShowRecoveryPage = nil
@@ -1417,8 +1419,17 @@ Render = function()
             if result and result.ok then Save() end
             return result
         end,
-        onRefresh = function()
+        onRefresh = function(options)
             DismissAutoEventNotice()
+            if options and options.preserveMainScroll and state_.currentPage == "LOCATIONS" then
+                local currentRoot = UI.GetRoot()
+                local mainScroll = currentRoot
+                    and currentRoot:FindById("tutorial-main-scroll") or nil
+                if mainScroll and mainScroll.GetScroll then
+                    local _, scrollY = mainScroll:GetScroll()
+                    pendingMainScrollRestoreY_ = scrollY or 0
+                end
+            end
             Save()
             Render()
         end,
@@ -2182,6 +2193,15 @@ Render = function()
     -- dirty, so measure after an explicit layout pass, then lay out the
     -- repositioned overlay once more.
     UI.Layout()
+    if pendingMainScrollRestoreY_ ~= nil then
+        local mainScroll = root:FindById("tutorial-main-scroll")
+        if mainScroll then
+            if mainScroll.UpdateContentSize then mainScroll:UpdateContentSize() end
+            UI.Layout()
+            mainScroll:SetScroll(0, pendingMainScrollRestoreY_)
+        end
+        pendingMainScrollRestoreY_ = nil
+    end
     -- Result guides that must scroll to a newly rendered card are positioned
     -- on the next update, after ScrollView has measured its content height.
     if root.RefreshTutorialLayout and not root.PrepareResultCoachLayout then
