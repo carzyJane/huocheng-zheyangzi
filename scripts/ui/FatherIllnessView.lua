@@ -73,7 +73,13 @@ local function BuildInitialEvent(state, callbacks)
             category = "MAJOR_LIFE_EVENT",
             title = "父亲生病",
             description = string.format(
-                "父亲：“医生说要尽快治。”\n\n需要治疗费：%s%s",
+                "手机突然响了，是母亲。\n\n"
+                    .. "母亲：“你爸最近一直不舒服，今天去医院检查了。”\n\n"
+                    .. "她停了一会儿。\n\n"
+                    .. "母亲：“医生说不能再拖，要尽快治疗。”\n\n"
+                    .. "父亲：“没多大事，你忙你的。”\n\n"
+                    .. "你看了一眼账户余额。\n\n"
+                    .. "需要治疗费：%s%s",
                 FormatMoney(cost), statusLine),
             image = PixelIcon.Paths.fatherIllnessEvent,
             warningText = "这是一项必须处理的重大人生事件。",

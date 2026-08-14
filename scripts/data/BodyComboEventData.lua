@@ -34,10 +34,23 @@ local function Choice(id, text, health, energy, stress, visits, options)
 end
 
 local function Event(id, priority, title, body, choices)
-    local forced = id == "health_zero_warning"
-        or id == "stress_overload_warning"
-        or id == "serious_injury_warning"
-        or id == "waist_level_four_emergency"
+    local hasContinueTrainingChoice = false
+    for _, choice in ipairs(choices or {}) do
+        local text = tostring(choice.text or "")
+        local visits = choice.trainingDecision and choice.trainingDecision.finalVisits
+        if text:find("健身房", 1, true)
+            or text:find("继续训练", 1, true)
+            or text:find("照常训练", 1, true)
+            or text:find("继续维持原计划", 1, true)
+            or (visits ~= nil and visits ~= 0) then
+            hasContinueTrainingChoice = true
+            break
+        end
+    end
+    -- 只要玩家仍可选择继续去健身房，这就是当月待处理事件，而不是
+    -- 锁住整套导航的强制事件。真正无训练退路的急诊才保持强制。
+    local forced = not hasContinueTrainingChoice
+        and id == "waist_level_four_emergency"
     return {
         id = id,
         kind = "BODY_COMBO_IMPORTANT_EVENT",

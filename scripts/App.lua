@@ -82,6 +82,8 @@ local startPageOpenLoadSave_ = false
 local Render = nil
 ---@type fun(message: string, failure: any)
 local ShowRecoveryPage = nil
+---@type fun(): number
+local NowMs = nil
 local userSettings_ = nil
 -- Entry is a one-shot transaction for the lifetime of App.Start(). Old UI
 -- widgets may finish a delayed pointer gesture after SetRoot replaces them;
@@ -166,7 +168,7 @@ local function DeepCopy(value, seen)
     return copied
 end
 
-local function NowMs()
+NowMs = function()
     return GetTime():GetElapsedTime() * 1000
 end
 
