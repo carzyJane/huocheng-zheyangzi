@@ -1422,6 +1422,12 @@ Render = function()
             Save()
             Render()
         end,
+        onCancelPendingLocationEntry = function(locationId, isTrainingLocation)
+            local actionId = HealthLocationEngine.ActionId(locationId, isTrainingLocation)
+            local cancelled = HealthLocationEngine.CancelPendingAction(state_, actionId)
+            if cancelled then Save() end
+            return cancelled
+        end,
         onDiagnoseAnomalies = function()
             DismissAutoEventNotice()
             if CareerActionBlocked() then

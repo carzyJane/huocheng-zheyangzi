@@ -1118,7 +1118,10 @@ function HealthLocationEngine.CancelPendingAction(state, locationId)
     if not ledger or not HealthLocationEngine.IsPendingAction(ledger, locationId) then
         return false
     end
-    local location = FindLocation(ledger, locationId)
+    local pending = ledger.pendingLocationEntry
+    local location = pending.isTrainingLocation
+        and FindTrainingLocation(ledger, pending.locationId)
+        or FindLocation(ledger, pending.locationId)
     if location then location.entryCommitted = nil end
     ledger.pendingLocationEntry = nil
     SyncLocationLocks(state, ledger)

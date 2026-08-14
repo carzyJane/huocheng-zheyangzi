@@ -74,6 +74,8 @@ function LocationPage.Build(state, callbacks)
     local pageNeedsRefresh = false
     local hospitalProsthesisOpen = false
     local prosthesisAdPlaying = false
+    local openEventLocationId = nil
+    local openTrainingLocationId = nil
     local monthClosed = ledger.settlement ~= nil or ledger.healthLocationsAutoSettled == true
     local eventContent = UI.Panel { width = "100%", gap = 10 }
     local noticeText = Label("", { fontSize = 12, fontColor = Theme.muted, whiteSpace = "normal" })
@@ -84,13 +86,10 @@ function LocationPage.Build(state, callbacks)
     end
 
     local function MonthlySceneActionsUsed()
-        local used = 0
-        for _, locationId in ipairs({ "LOAD", "ACTIVITY", "RECOVERY" }) do
-            used = used + HealthLocationEngine.LocationHandledCount(
-                ledger, locationId, false
-            )
-        end
-        return math.min(HealthLocationEngine.ActionLimit(state), used)
+        return math.min(
+            HealthLocationEngine.ActionLimit(state),
+            HealthLocationEngine.ActionsUsed(state, ledger)
+        )
     end
 
     local function RefreshRemainingActionsLabel()
@@ -434,6 +433,7 @@ function LocationPage.Build(state, callbacks)
             end
             RefreshRemainingActionsLabel()
         end
+        openEventLocationId = location.id
         -- Viewing an unaffordable/blocked service must never trap input or spend
         -- the monthly action. The close footer remains available in every state.
         eventModal:SetFooter(eventFooter)
@@ -593,6 +593,7 @@ function LocationPage.Build(state, callbacks)
             end
             pageNeedsRefresh = true
         end
+        openTrainingLocationId = location.id
         if callbacks.onVisitTrainingLocation
             and callbacks.onVisitTrainingLocation(location.id) then
             location.status = "available"
@@ -890,6 +891,12 @@ function LocationPage.Build(state, callbacks)
                 end
                 pageNeedsRefresh = true
             end
+            if not navigatingToNpc and openEventLocationId
+                and callbacks.onCancelPendingLocationEntry
+                and callbacks.onCancelPendingLocationEntry(openEventLocationId, false) then
+                pageNeedsRefresh = true
+            end
+            openEventLocationId = nil
             if not navigatingToNpc and pageNeedsRefresh then
                 pageNeedsRefresh = false
                 callbacks.onRefresh()
@@ -948,6 +955,12 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
+            if not navigatingToNpc and openTrainingLocationId
+                and callbacks.onCancelPendingLocationEntry
+                and callbacks.onCancelPendingLocationEntry(openTrainingLocationId, true) then
+                pageNeedsRefresh = true
+            end
+            openTrainingLocationId = nil
             if not navigatingToNpc and pageNeedsRefresh then
                 pageNeedsRefresh = false
                 callbacks.onRefresh()

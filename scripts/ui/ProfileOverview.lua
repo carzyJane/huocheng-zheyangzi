@@ -513,7 +513,8 @@ local function DebtSummary(state, callbacks)
     end
     return UI.Panel {
         width = "100%",
-        paddingVertical = 12,
+        paddingTop = 12,
+        paddingBottom = 22,
         gap = 7,
         borderBottomWidth = 1,
         borderBottomColor = Theme.line,
