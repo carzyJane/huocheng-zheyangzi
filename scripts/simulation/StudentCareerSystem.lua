@@ -8,7 +8,7 @@ local CareerLevelSystem = require("simulation.CareerLevelSystem")
 local StudentCareerSystem = {}
 
 local UNEMPLOYMENT_IMPACT_TEXT =
-    "失业期间，每月工资为 0。因为失业的原因你很闲，所以每月可以安排 2 次地点行动。"
+    "失业期间，每月工资为 0。因为失业的原因你很闲，所以每月可以安排 3 次地点行动。"
 
 local JOB_LOSS_EXEMPT_OCCUPATIONS = {
     family_caregiver = true,
@@ -130,6 +130,9 @@ function StudentCareerSystem.Ensure(state)
     caregiverFreelance.eligibleChecks = math.max(0, caregiverFreelance.eligibleChecks or 0)
     caregiverFreelance.pending = caregiverFreelance.pending == true
     caregiverFreelance.resolved = caregiverFreelance.resolved == true
+    caregiverFreelance.rejectionCount = math.max(0,
+        math.floor(caregiverFreelance.rejectionCount or 0))
+    caregiverFreelance.nextOfferMonth = caregiverFreelance.nextOfferMonth
     if not state.unemploymentState then
         state.unemploymentState = {
             triggerMonth = not CanTriggerJobLoss(state)
@@ -155,6 +158,8 @@ function StudentCareerSystem.Ensure(state)
     unemployment.isUnemployed = unemployment.isUnemployed == true
     unemployment.monthsUnemployed = math.max(0, unemployment.monthsUnemployed or 0)
     unemployment.isResolved = unemployment.isResolved == true
+    unemployment.freelancerTransitionRejectionCount = math.max(0,
+        math.floor(unemployment.freelancerTransitionRejectionCount or 0))
     if unemployment.isUnemployed then
         state.employmentStatus = "unemployed"
         state.incomeMode = "unemployed"
@@ -263,11 +268,26 @@ function StudentCareerSystem.CompleteSettledMonth(state, ledger)
         and (relationship == "single" or relationship == "divorced")
         and not caregiverFreelance.resolved and not caregiverFreelance.pending
     if eligibleForCaregiverFreelance then
-        caregiverFreelance.eligibleChecks = caregiverFreelance.eligibleChecks + 1
-        local guaranteed = caregiverFreelance.eligibleChecks
-            >= Data.CaregiverFreelancerTransitionPityChecks
-        if guaranteed or math.random(100) <= Data.CaregiverFreelancerTransitionChance then
-            caregiverFreelance.pending = true
+        local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        if caregiverFreelance.rejectionCount > 0 then
+            if caregiverFreelance.nextOfferMonth
+                and now >= caregiverFreelance.nextOfferMonth then
+                caregiverFreelance.pending = true
+                caregiverFreelance.nextOfferMonth = nil
+            end
+        else
+            caregiverFreelance.eligibleChecks = caregiverFreelance.eligibleChecks + 1
+            local guaranteed = caregiverFreelance.eligibleChecks
+                >= Data.CaregiverFreelancerTransitionPityChecks
+            if guaranteed or math.random(100) <= Data.CaregiverFreelancerTransitionChance then
+                caregiverFreelance.pending = true
+            end
+        end
+        if caregiverFreelance.rejectionCount
+            >= Data.FreelancerTransitionMaxRejections then
+            caregiverFreelance.pending = false
+            caregiverFreelance.resolved = true
+            caregiverFreelance.nextOfferMonth = nil
         end
     end
     return true
@@ -298,7 +318,13 @@ function StudentCareerSystem.SettleEmploymentMonth(state, ledger)
         ],
     }
     if unemployment.monthsUnemployed >= 12 and not unemployment.isResolved then
-        unemployment.pendingForcedEvent = "mysterious_livelihood"
+        local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        if unemployment.freelancerTransitionRejectionCount == 0
+            or (unemployment.freelancerTransitionNextOfferMonth
+                and now >= unemployment.freelancerTransitionNextOfferMonth) then
+            unemployment.pendingForcedEvent = "mysterious_livelihood"
+            unemployment.freelancerTransitionNextOfferMonth = nil
+        end
     end
     return true
 end
@@ -532,6 +558,7 @@ function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
         state.fixedMonthlyIncome = nil
         caregiverFreelance.pending = false
         caregiverFreelance.resolved = true
+        caregiverFreelance.nextOfferMonth = nil
         caregiverFreelance.resolvedMonth = state.time and state.time.absoluteMonth or nil
         state.occupationRemarks = CopyList(OccupationalConditionData.Get("freelancer").remarks)
         state.occupationRemarksVersion = 1
@@ -574,6 +601,7 @@ function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
     unemployment.isUnemployed = false
     unemployment.isResolved = true
     unemployment.pendingForcedEvent = nil
+    unemployment.freelancerTransitionNextOfferMonth = nil
     state.occupationRemarks = CopyList(OccupationalConditionData.Get("freelancer").remarks)
     state.occupationRemarksVersion = 1
     state.socialWork.enabled = false
@@ -596,6 +624,65 @@ function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
             "工作内容无法归类，稳定程度暂时还能活。",
         },
     }
+end
+
+function StudentCareerSystem.RejectFreelancerTransition(state)
+    StudentCareerSystem.Ensure(state)
+    local caregiverFreelance = state.caregiverFreelanceState
+    if caregiverFreelance and caregiverFreelance.pending then
+        local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        caregiverFreelance.rejectionCount = math.min(
+            Data.FreelancerTransitionMaxRejections,
+            (caregiverFreelance.rejectionCount or 0) + 1
+        )
+        caregiverFreelance.pending = false
+        caregiverFreelance.resolved = caregiverFreelance.rejectionCount
+            >= Data.FreelancerTransitionMaxRejections
+        caregiverFreelance.rejected = true
+        caregiverFreelance.resolvedMonth = caregiverFreelance.resolved and now or nil
+        caregiverFreelance.nextOfferMonth = not caregiverFreelance.resolved
+            and (now + Data.FreelancerTransitionReofferMonths) or nil
+        local followup = caregiverFreelance.resolved
+            and "你已经拒绝三次，这份工作不会再来敲门。"
+            or string.format("这是第 %d 次拒绝。两年后，它还会再试一次。",
+                caregiverFreelance.rejectionCount)
+        return {
+            title = "《群消息重新沉了下去》",
+            text = {
+                "职业状态不变：全职照护者",
+                "照护已经占满日程，你没有再给生活增加客户和截止日期。",
+                followup,
+            },
+        }
+    end
+    local unemployment = state.unemploymentState
+    if unemployment and unemployment.isUnemployed
+        and unemployment.pendingForcedEvent == "mysterious_livelihood" then
+        local now = state.time and (state.time.absoluteMonth or state.time.month) or 1
+        unemployment.freelancerTransitionRejectionCount = math.min(
+            Data.FreelancerTransitionMaxRejections,
+            (unemployment.freelancerTransitionRejectionCount or 0) + 1
+        )
+        unemployment.pendingForcedEvent = nil
+        unemployment.isResolved = unemployment.freelancerTransitionRejectionCount
+            >= Data.FreelancerTransitionMaxRejections
+        unemployment.freelancerTransitionRejected = true
+        unemployment.freelancerTransitionNextOfferMonth = not unemployment.isResolved
+            and (now + Data.FreelancerTransitionReofferMonths) or nil
+        local followup = unemployment.isResolved
+            and "你已经拒绝三次，这份零活不会再次出现。"
+            or string.format("这是第 %d 次拒绝。两年后，群聊还会再亮一次。",
+                unemployment.freelancerTransitionRejectionCount)
+        return {
+            title = "《群聊继续保持免打扰》",
+            text = {
+                "就业状态不变：继续失业",
+                "你没有接下那些无法归类的零活，账户余额继续坚持诚实。",
+                followup,
+            },
+        }
+    end
+    return nil
 end
 
 function StudentCareerSystem.ResolveOccupationalDisease(state)

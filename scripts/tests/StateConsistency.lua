@@ -1532,14 +1532,12 @@ function StateConsistency.Run()
         "cash treatment must cost exactly ten thousand and finish the illness line")
     assert(not FatherIllnessService.CheckAfterSettlement(fatherCashState),
         "a treated father illness event must never trigger again")
-    fatherCashState.time.absoluteMonth = 72
+    fatherCashState.time.absoluteMonth = 66
     fatherCashState.time.year = 6
-    fatherCashState.time.month = 12
-    fatherCashState.currentYearReport = {}
+    fatherCashState.time.month = 6
     assert(FatherIllnessService.CheckAfterSettlement(fatherCashState)
-        and FatherIllnessService.IsRecoveryNoticePending(fatherCashState)
-        and fatherCashState.currentYearReport.fatherRecoveryNotice,
-        "father recovery must appear in the annual report after twelve treated months")
+        and FatherIllnessService.IsRecoveryNoticePending(fatherCashState),
+        "father recovery popup must appear six months after treatment")
     assert(FatherIllnessService.AcknowledgeRecovery(fatherCashState)
         and not FatherIllnessService.IsRecoveryNoticePending(fatherCashState),
         "father recovery notice must be acknowledged only once")

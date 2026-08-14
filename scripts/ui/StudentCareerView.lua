@@ -347,7 +347,7 @@ local function BuildJobLoss(state, callbacks)
             options = {{
                 id = "accept_job_loss",
                 title = "领取离职祝福",
-                description = "当前工作结束。之后每月工资为 0。因为失业的原因你很闲，所以每月可以安排 2 次地点行动。",
+                description = "当前工作结束。之后每月工资为 0。因为失业的原因你很闲，所以每月可以安排 3 次地点行动。",
                 resultSummary = "就业状态：在职 → 失业中",
                 confirmHint = "已有职业记录和身体问题会保留。",
                 confirmText = "确认领取离职祝福",
@@ -375,24 +375,39 @@ local function BuildFreelancerTransition(state, callbacks)
             warningText = fromCaregiver
                 and "照护仍是生活的一部分，但谋生方式决定再长出一部分。"
                 or "失业期已结算完毕，生活决定给这件事换一个比较体面的名称。",
-            options = {{
-                id = "accept_freelance_work",
-                title = "先接下来再说",
-                description = fromCaregiver
-                    and "成为全职照护者 · 自由职业者。保留 60 家用，自由职业起薪 20，并进入自由职业规划。"
-                    or "转为自由职业者。从下个月起，每月固定获得 50 活钱。",
-                resultSummary = fromCaregiver
-                    and "职业状态：全职照护者 → 全职照护者 · 自由职业者"
-                    or "就业状态：失业中 → 自由职业者",
-                confirmHint = fromCaregiver
-                    and "本月现场将改为自由职业者的临时工位。"
-                    or "工作内容无法归类，收入至少开始重新出现。",
-                confirmText = "确认先活下来",
-                icon = PixelIcon.Paths.liveStatus,
-                accent = "orange",
-            }},
+            options = {
+                {
+                    id = "accept_freelance_work",
+                    title = "先接下来再说",
+                    description = fromCaregiver
+                        and "成为全职照护者 · 自由职业者。保留 60 家用，自由职业起薪 20，并进入自由职业规划。"
+                        or "转为自由职业者。从下个月起，每月固定获得 50 活钱。",
+                    resultSummary = fromCaregiver
+                        and "职业状态：全职照护者 → 全职照护者 · 自由职业者"
+                        or "就业状态：失业中 → 自由职业者",
+                    confirmHint = fromCaregiver
+                        and "本月现场将改为自由职业者的临时工位。"
+                        or "工作内容无法归类，收入至少开始重新出现。",
+                    confirmText = "确认先活下来",
+                    icon = PixelIcon.Paths.liveStatus,
+                    accent = "orange",
+                },
+                {
+                    id = "reject_freelance_work",
+                    title = "让群消息继续沉底",
+                    description = fromCaregiver
+                        and "照护已经很像几份工作了。你决定不再给其中一份补上客户、截止日期和已读不回。"
+                        or "你把群聊重新设为免打扰。银行卡没有提出反对，因为它暂时也没什么可说的。",
+                    resultSummary = fromCaregiver
+                        and "职业状态不变：全职照护者"
+                        or "就业状态不变：继续失业",
+                    confirmHint = "这份工作会在第 1、3、5 年最多出现三次；拒绝三次后永久消失。",
+                    confirmText = "确认不接这份活",
+                    icon = PixelIcon.Paths.brokenLink,
+                },
+            },
         },
-        onConfirm = function() callbacks.onConfirmFreelancerTransition() end,
+        onConfirm = function(choiceId) callbacks.onConfirmFreelancerTransition(choiceId) end,
     }
 end
 

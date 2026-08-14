@@ -10,7 +10,7 @@ local FatherIllnessService = {}
 
 FatherIllnessService.TriggerMonthForTesting = 2
 FatherIllnessService.DeathDelayMonths = 6
-FatherIllnessService.RecoveryDelayMonths = 12
+FatherIllnessService.RecoveryDelayMonths = 6
 FatherIllnessService.TreatmentCost = DebtData.FatherTreatmentCost
 
 local function CurrentMonth(state)
@@ -30,6 +30,13 @@ function FatherIllnessService.Ensure(state)
     illness.recoveryNoticePending = illness.recoveryNoticePending == true
     illness.recoveryNoticeShown = illness.recoveryNoticeShown == true
     illness.loanEligibilityUnlocked = illness.loanEligibilityUnlocked == true
+    if illness.treatmentPaidMonth and not illness.recoveryTriggered then
+        local sixMonthDue = illness.treatmentPaidMonth
+            + FatherIllnessService.RecoveryDelayMonths
+        if not illness.recoveryDueMonth or illness.recoveryDueMonth > sixMonthDue then
+            illness.recoveryDueMonth = sixMonthDue
+        end
+    end
     illness.fatherDeathDueMonth = illness.fatherDeathDueMonth
         or illness.hospitalizationDueMonth
     if illness.hospitalizationTriggered then illness.fatherDeathTriggered = true end
@@ -90,14 +97,10 @@ function FatherIllnessService.CheckAfterSettlement(state)
         return true
     end
     if illness.treatmentPaidMonth and not illness.recoveryTriggered
-        and now >= (illness.recoveryDueMonth or math.huge)
-        and state.time and state.time.month == 12 then
+        and now >= (illness.recoveryDueMonth or math.huge) then
         illness.recoveryTriggered = true
         illness.recoveryNoticePending = true
         illness.status = "recovered"
-        if state.currentYearReport then
-            state.currentYearReport.fatherRecoveryNotice = true
-        end
         return true
     end
     return false

@@ -69,14 +69,19 @@ end
 
 local function StatusTag(text, processed)
     return UI.Panel {
+        width = processed and 68 or nil,
+        minHeight = processed and 38 or nil,
         paddingHorizontal = 7,
         paddingVertical = 4,
+        justifyContent = "center",
+        alignItems = "center",
         borderWidth = 1,
         borderColor = processed and Theme.accentDark or Theme.lineStrong,
         borderRadius = 2,
         backgroundColor = processed and Theme.accentSoft or Theme.backgroundSecondary,
         children = {
             Label(text, {
+                width = processed and "100%" or nil,
                 fontSize = 8,
                 fontColor = processed and Theme.accentDark or Theme.text,
                 textAlign = processed and "center" or "right",
@@ -96,9 +101,7 @@ function MonthlyHealthComponents.MonthlySceneHeader(actionsUsed, actionLimit)
         fontColor = Theme.accentDark,
         whiteSpace = "nowrap",
     })
-    local description = (actionLimit or 1) >= 2
-        and "因为失业的原因你很闲，所以本月可以主动处理两个现场。"
-        or "本月可主动处理一个健康现场。"
+    local description = MonthlyHealthComponents.HeaderDescription(actionLimit)
     return UI.Panel {
         width = "100%",
         gap = 4,
@@ -134,6 +137,13 @@ function MonthlyHealthComponents.MonthlySceneHeader(actionsUsed, actionLimit)
             }),
         },
     }, usedLabel
+end
+
+function MonthlyHealthComponents.HeaderDescription(actionLimit)
+    if (actionLimit or 2) >= 3 then
+        return "因为失业的原因你很闲，所以本月可以主动处理三个现场。"
+    end
+    return "本月可主动处理两个健康现场。"
 end
 
 function MonthlyHealthComponents.HealthSceneCard(props)

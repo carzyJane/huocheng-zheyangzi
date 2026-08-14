@@ -2038,11 +2038,13 @@ Render = function()
             if not CarAccidentService.ResolveFollowup(state_, choice) then return false end
             Save(); Render(); return true
         end,
-        onConfirmFreelancerTransition = function()
-            local result = StudentCareerSystem.BecomeFreelancerAfterUnemployment(state_)
+        onConfirmFreelancerTransition = function(choiceId)
+            local result = choiceId == "reject_freelance_work"
+                and StudentCareerSystem.RejectFreelancerTransition(state_)
+                or StudentCareerSystem.BecomeFreelancerAfterUnemployment(state_)
             if not result then return end
             state_.studentCareerResult = {
-                title = "《谋生方式已经无法归类》",
+                title = result.title or "《谋生方式已经无法归类》",
                 body = result.text[1],
                 text = { result.text[2], result.text[3] },
             }

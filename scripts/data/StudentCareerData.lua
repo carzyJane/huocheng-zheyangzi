@@ -122,6 +122,8 @@ StudentCareerData.FreelancerTransitionEvent = {
 
 StudentCareerData.CaregiverFreelancerTransitionChance = 70
 StudentCareerData.CaregiverFreelancerTransitionPityChecks = 2
+StudentCareerData.FreelancerTransitionMaxRejections = 3
+StudentCareerData.FreelancerTransitionReofferMonths = 24
 
 StudentCareerData.UnemploymentComments = {
     "身体恢复了一点，银行卡没有。",

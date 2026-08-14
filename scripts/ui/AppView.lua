@@ -2287,6 +2287,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             onNavigate = callbacks.onNavigate,
             canResign = StudentCareerSystem.CanResign(state),
             onRequestResignation = callbacks.onRequestResignation,
+            onRequestEarlyDebtRepayment = callbacks.onRequestEarlyDebtRepayment,
             onOpenProfileBody = function()
                 callbacks.onProfileTabChange("BODY")
                 SetActiveTab("BODY")
@@ -3348,7 +3349,7 @@ function AppView.Build(state, callbacks)
     if nextYearPlanModal then table.insert(overlayChildren, nextYearPlanModal) end
     if endLifeModal then table.insert(overlayChildren, endLifeModal) end
     table.insert(overlayChildren, lazyOverlayHost)
-    if state.phase == "YEAR_REPORT"
+    if (state.phase == "MONTH_RESULT" or state.phase == "YEAR_REPORT")
         and FatherIllnessService.IsRecoveryNoticePending(state) then
         table.insert(overlayChildren, FatherRecoveryModal.Build(
             callbacks.onAcknowledgeFatherRecovery

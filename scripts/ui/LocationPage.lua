@@ -979,9 +979,8 @@ function LocationPage.Build(state, callbacks)
         )
         local permanentService = location.id ~= "LOAD"
             and location.id ~= "ACTIVITY" and location.id ~= "RECOVERY"
-        local handled = location.handled == true
-            or handledCount >= (permanentService and 1
-                or HealthLocationEngine.ActionLimit(state))
+        local handled = not permanentService and (location.handled == true
+            or handledCount >= HealthLocationEngine.ActionLimit(state))
         local pendingHere = location.entryCommitted == true
             and HealthLocationEngine.IsPendingAction(ledger, location.id)
         local locked = (monthClosed or (not permanentService and RemainingActions() <= 0))
