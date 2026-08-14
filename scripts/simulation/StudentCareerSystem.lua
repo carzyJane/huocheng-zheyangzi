@@ -74,6 +74,9 @@ local function UpdateStudentIdentity(state)
 end
 
 function StudentCareerSystem.Ensure(state)
+    if state.dualCareer and state.dualCareer.caregiverFreelancer == true then
+        state.dualCareer.finalCareer = true
+    end
     CareerLevelSystem.Ensure(state)
     state.education = state.education or { highestCompletedLevel = nil, history = {} }
     state.education.history = state.education.history or {}
@@ -109,7 +112,8 @@ function StudentCareerSystem.Ensure(state)
     work.occupationalDiseaseEventResolved = work.occupationalDiseaseEventResolved == true
     if state.enteredWorkforceFromStudent
         and state.incomeMode ~= "unemployed"
-        and state.incomeMode ~= "post_unemployment_fixed" then
+        and state.incomeMode ~= "post_unemployment_fixed"
+        and state.incomeMode ~= "caregiver_freelancer" then
         state.incomeMode = "post_student_random"
     end
     state.totalSocialWorkMonths = math.max(
@@ -117,6 +121,15 @@ function StudentCareerSystem.Ensure(state)
         state.totalSocialWorkMonths or work.monthsWorkedAfterStudent or 0
     )
     state.employmentStatus = state.employmentStatus or "employed"
+    state.caregiverFreelanceState = state.caregiverFreelanceState or {
+        eligibleChecks = 0,
+        pending = false,
+        resolved = false,
+    }
+    local caregiverFreelance = state.caregiverFreelanceState
+    caregiverFreelance.eligibleChecks = math.max(0, caregiverFreelance.eligibleChecks or 0)
+    caregiverFreelance.pending = caregiverFreelance.pending == true
+    caregiverFreelance.resolved = caregiverFreelance.resolved == true
     if not state.unemploymentState then
         state.unemploymentState = {
             triggerMonth = not CanTriggerJobLoss(state)
@@ -243,6 +256,20 @@ function StudentCareerSystem.CompleteSettledMonth(state, ledger)
             unemployment.pendingForcedEvent = "job_loss"
         end
     end
+    local category = state.identity and state.identity.category or state.occupation
+    local relationship = state.lifeBackground and state.lifeBackground.relationship
+    local caregiverFreelance = state.caregiverFreelanceState
+    local eligibleForCaregiverFreelance = category == "family_caregiver"
+        and (relationship == "single" or relationship == "divorced")
+        and not caregiverFreelance.resolved and not caregiverFreelance.pending
+    if eligibleForCaregiverFreelance then
+        caregiverFreelance.eligibleChecks = caregiverFreelance.eligibleChecks + 1
+        local guaranteed = caregiverFreelance.eligibleChecks
+            >= Data.CaregiverFreelancerTransitionPityChecks
+        if guaranteed or math.random(100) <= Data.CaregiverFreelancerTransitionChance then
+            caregiverFreelance.pending = true
+        end
+    end
     return true
 end
 
@@ -291,6 +318,9 @@ function StudentCareerSystem.PendingType(state)
     if state.socialWork.occupationalDiseaseEventRequired
         and not state.socialWork.occupationalDiseaseEventResolved then
         return "OCCUPATIONAL_DISEASE_EVENT"
+    end
+    if state.caregiverFreelanceState and state.caregiverFreelanceState.pending then
+        return "UNEMPLOYMENT_TO_FREELANCER_EVENT"
     end
     local unemployment = state.unemploymentState
     if unemployment.pendingForcedEvent == "job_loss" then return "SOCIAL_JOB_LOSS_EVENT" end
@@ -476,6 +506,56 @@ end
 function StudentCareerSystem.BecomeFreelancerAfterUnemployment(state)
     StudentCareerSystem.Ensure(state)
     local unemployment = state.unemploymentState
+    local caregiverFreelance = state.caregiverFreelanceState
+    local category = state.identity and state.identity.category or state.occupation
+    local relationship = state.lifeBackground and state.lifeBackground.relationship
+    local fromCaregiver = category == "family_caregiver"
+        and (relationship == "single" or relationship == "divorced")
+        and caregiverFreelance and caregiverFreelance.pending
+    if fromCaregiver then
+        state.dualCareer = {
+            id = "caregiver_freelancer",
+            caregiverFreelancer = true,
+            finalCareer = true,
+            householdAllowance = 60,
+            freelanceBaseIncome = 20,
+        }
+        state.occupation = "freelancer"
+        state.identity = state.identity or {}
+        state.identity.category = "freelancer"
+        state.identity.subtype = nil
+        state.identity.specializationName = nil
+        state.identity.displayName = "全职照护者 · 自由职业者"
+        CareerLevelSystem.Reset(state)
+        state.employmentStatus = "employed"
+        state.incomeMode = "caregiver_freelancer"
+        state.fixedMonthlyIncome = nil
+        caregiverFreelance.pending = false
+        caregiverFreelance.resolved = true
+        caregiverFreelance.resolvedMonth = state.time and state.time.absoluteMonth or nil
+        state.occupationRemarks = CopyList(OccupationalConditionData.Get("freelancer").remarks)
+        state.occupationRemarksVersion = 1
+        state.socialWork.enabled = false
+        state.socialWork.occupationalDiseaseEventRequired = false
+        state.socialWork.occupationalDiseaseEventResolved = true
+        table.insert(state.careerHistory, {
+            fromOccupation = "family_caregiver",
+            toOccupation = "freelancer",
+            displayOccupation = "caregiver_freelancer",
+            transitionType = "caregiver_freelancer",
+            gameYear = state.time.year,
+            gameMonth = state.time.month,
+        })
+        return {
+            previousOccupation = "family_caregiver",
+            caregiverFreelancer = true,
+            text = {
+                "身份变更：全职照护者 → 全职照护者 · 自由职业者",
+                "每月保留 60 活钱家用，自由职业收入从 20 活钱起步。",
+                "本月现场与职业规划改为自由职业路线。",
+            },
+        }
+    end
     if unemployment.isResolved or not unemployment.isUnemployed
         or unemployment.monthsUnemployed < 12
         or unemployment.pendingForcedEvent ~= "mysterious_livelihood" then return nil end

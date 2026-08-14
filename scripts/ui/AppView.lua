@@ -53,6 +53,8 @@ local ForcedDecisionPage = require("ui.ForcedDecisionPage")
 local EndLifeModal = require("ui.EndLifeModal")
 local MoveOutModal = require("ui.MoveOutModal")
 local AnnualMoneyReliefModal = require("ui.AnnualMoneyReliefModal")
+local EarlyDebtRepaymentModal = require("ui.EarlyDebtRepaymentModal")
+local DebtSystem = require("simulation.DebtSystem")
 
 local AppView = {}
 
@@ -3002,6 +3004,7 @@ function AppView.Build(state, callbacks)
     local annualMoneyReliefModal = nil
     local resignationConfirmationModal = nil
     local gymPartTimeModal = nil
+    local earlyDebtRepaymentModal = nil
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -3059,6 +3062,18 @@ function AppView.Build(state, callbacks)
         gymPartTimeModal:OpenPartTime()
     end
     pageCallbacks.onOpenGymPartTime = OpenGymPartTime
+    pageCallbacks.onRequestEarlyDebtRepayment = function()
+        local summary = DebtSystem.Summary(state, 0)
+        if summary.totalRemaining <= 0 then return end
+        earlyDebtRepaymentModal = EarlyDebtRepaymentModal.Build({
+            remaining = summary.totalRemaining,
+            balance = EconomySystem.Balance(state),
+            onConfirm = callbacks.onEarlyDebtRepayment,
+        })
+        lazyOverlayHost:AddChild(earlyDebtRepaymentModal)
+        UI.MarkLayoutDirty()
+        earlyDebtRepaymentModal:Open()
+    end
     pageCallbacks.onRequestResignation = function()
         if not StudentCareerSystem.CanResign(state) then return end
         if not resignationConfirmationModal then

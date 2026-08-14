@@ -2,7 +2,7 @@ local UI = require("urhox-libs/UI")
 
 local SurgeryTransitionPage = {}
 
-SurgeryTransitionPage.DurationMs = 8000
+SurgeryTransitionPage.DurationMs = 6000
 SurgeryTransitionPage.FadeInMs = 850
 SurgeryTransitionPage.FadeOutMs = 850
 

@@ -79,9 +79,10 @@ local function StatusTag(text, processed)
             Label(text, {
                 fontSize = 8,
                 fontColor = processed and Theme.accentDark or Theme.text,
-                textAlign = "right",
-                whiteSpace = "nowrap",
-                maxLines = 1,
+                textAlign = processed and "center" or "right",
+                whiteSpace = processed and "normal" or "nowrap",
+                lineHeight = processed and 1.25 or nil,
+                maxLines = processed and 2 or 1,
             }),
         },
     }
@@ -263,7 +264,7 @@ function MonthlyHealthComponents.HealthSceneCard(props)
                 gap = 10,
                 children = {
                     StatusTag(processed
-                        and string.format("本月已处理%d次", handledCount)
+                        and string.format("本月\n已处理%d次", handledCount)
                         or location.status, processed),
                     Label(props.actionText, {
                         fontSize = 8,

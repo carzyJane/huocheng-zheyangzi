@@ -248,8 +248,9 @@ local function LoadLocation(state, live)
     elseif name == "临时工位" then description = "工作时间很自由，主要自由在于可以侵入任何时间。"
     elseif name == "会议室" then description = "会议没有直接消耗体力，只是拒绝让身体离开椅子。"
     else description = "本月的任务正在持续占用坐姿和注意力。" end
-    local careerProgress = CareerLevelSystem.Progress(state)
-    local formalIncome = CareerLevelSystem.IncomeFor(state)
+    local isFormalCareer = CareerLevelSystem.IsFormalCareer(state)
+    local careerProgress = isFormalCareer and CareerLevelSystem.Progress(state) or nil
+    local formalIncome = isFormalCareer and CareerLevelSystem.IncomeFor(state) or 0
     return {
         id = "LOAD", category = "LOAD", name = name,
         status = highStress and "负荷偏高" or (lowEnergy and "精力不足" or "久坐严重"),
@@ -264,8 +265,10 @@ local function LoadLocation(state, live)
             choices = {
                 {
                     id = "finish_load", text = "继续做完",
-                    direction = string.format("活钱 +%d / 职业进度 +1 / 精力下降 / 压力上升", formalIncome),
-                    completedFormalWork = true,
+                    direction = isFormalCareer
+                        and string.format("活钱 +%d / 职业进度 +1 / 精力下降 / 压力上升", formalIncome)
+                        or "完成照护事务 / 精力下降 / 压力上升",
+                    completedFormalWork = isFormalCareer,
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
                     conditionNature = "harmful",
                     result = { "你把事情继续做了下去。", "本月的负荷暂时不再追加，但今晚已经被使用。" },
@@ -962,6 +965,13 @@ function HealthLocationEngine.GenerateMonth(state, ledger)
         ledger.trainingLocationHandledIds = ledger.trainingLocationHandledIds or {}
         ledger.serviceLocationHandledIds = ledger.serviceLocationHandledIds or {}
         RefreshUnemployedLoadLocation(state, ledger)
+        for _, location in ipairs(ledger.healthLocations) do
+            if location.id == "LOAD" then
+                location.careerProgress = CareerLevelSystem.IsFormalCareer(state)
+                    and CareerLevelSystem.Progress(state) or nil
+                break
+            end
+        end
         HealthLocationEngine.ActionsUsed(state, ledger)
         EnsureSpecialTrainingLocationEvents(state, ledger)
         DecorateColdLocationChoices(state, ledger)
@@ -1274,6 +1284,7 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
         )
         if formalWorkResult then
             EconomySystem.Earn(state, ledger, formalWorkResult.income, "formal_career_work")
+            location.careerProgress = CareerLevelSystem.Progress(state)
         end
     end
     effects = EconomySystem.ScaleRecoveryEffects(state, ledger, effects, locationId)

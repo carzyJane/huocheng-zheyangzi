@@ -4,7 +4,7 @@ local CareerLevelSystem = {}
 
 local FORMAL_CAREERS = {
     student = true, office_worker = true, public_institution = true,
-    platform_worker = true, family_caregiver = true, freelancer = true,
+    platform_worker = true, freelancer = true,
 }
 
 local function Category(state)

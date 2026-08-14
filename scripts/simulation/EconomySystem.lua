@@ -4,6 +4,7 @@ local EffectExecutor = require("core.EffectExecutor")
 local UnifiedState = require("core.UnifiedState")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local CareerMajorEventService = require("simulation.CareerMajorEventService")
+local CareerLevelSystem = require("simulation.CareerLevelSystem")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
@@ -168,6 +169,16 @@ function EconomySystem.Spend(state, ledger, amount, sourceId)
     return true
 end
 
+local function CaregiverFreelancerIncome(state)
+    local dual = state.dualCareer or {}
+    local household = dual.householdAllowance or 60
+    local freelance = CareerLevelSystem.IncomeFor(state, dual.freelanceBaseIncome or 20)
+    freelance = math.max(0, math.floor(
+        freelance * CareerMajorEventService.IncomeMultiplier(state) + 0.5
+    ))
+    return household + freelance
+end
+
 function EconomySystem.MonthlyIncomeFor(state)
     local amount
     if state.employmentStatus == "unemployed" or state.incomeMode == "unemployed" then
@@ -176,6 +187,8 @@ function EconomySystem.MonthlyIncomeFor(state)
         amount = state.fixedMonthlyIncome or 50
     elseif state.incomeMode == "career_major_fixed" then
         amount = math.max(0, state.fixedMonthlyIncome or 0)
+    elseif state.incomeMode == "caregiver_freelancer" then
+        return CaregiverFreelancerIncome(state)
     else
         local category = state.identity and state.identity.category or state.occupation or "student"
         if category == "student" then
@@ -199,6 +212,8 @@ function EconomySystem.EstimatedMonthlyIncomeFor(state)
         amount = state.fixedMonthlyIncome or 50
     elseif state.incomeMode == "career_major_fixed" then
         amount = math.max(0, state.fixedMonthlyIncome or 0)
+    elseif state.incomeMode == "caregiver_freelancer" then
+        return CaregiverFreelancerIncome(state)
     elseif state.incomeMode == "post_student_random" then
         amount = state.lastMonthlyIncome and state.lastMonthlyIncome > 0
             and state.lastMonthlyIncome or 100
@@ -218,6 +233,11 @@ function EconomySystem.MonthlyIncomeText(state, amount)
         return "本月没有工资到账，活钱 +0"
     elseif state.incomeMode == "post_unemployment_fixed" then
         return string.format("神秘零活款到账，活钱 +%d", amount or 0)
+    elseif state.incomeMode == "caregiver_freelancer" then
+        local dual = state.dualCareer or {}
+        local household = dual.householdAllowance or 60
+        return string.format("家用 +%d · 自由职业收入 +%d，活钱合计 +%d",
+            household, math.max(0, (amount or 0) - household), amount or 0)
     elseif category == "office_worker" then
         prefix = "本月受气费到账"
     elseif category == "public_institution" and subtype == "medical_care" then

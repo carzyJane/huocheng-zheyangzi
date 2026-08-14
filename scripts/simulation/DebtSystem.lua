@@ -135,4 +135,59 @@ function DebtSystem.RepayFromMonthlyIncome(state, ledger, monthlyIncome)
     return totalRepaid
 end
 
+function DebtSystem.RepayEarly(state, ledger, requestedAmount)
+    local amount = math.floor(tonumber(requestedAmount) or 0)
+    local summary = DebtSystem.Summary(state, 0)
+    if amount <= 0 then
+        return { ok = false, message = "请输入大于 0 的还款金额。" }
+    end
+    if summary.totalRemaining <= 0 then
+        return { ok = false, message = "当前没有需要偿还的负债。" }
+    end
+    if amount > summary.totalRemaining then
+        return { ok = false, message = string.format("最多还可支付 %d 活钱。", summary.totalRemaining) }
+    end
+    if not EconomySystem.CanAfford(state, amount) then
+        return { ok = false, message = "活钱余额不足。" }
+    end
+    if not EconomySystem.Spend(state, ledger, amount, "early_debt_repayment") then
+        return { ok = false, message = "提前还款失败。" }
+    end
+
+    local budget = amount
+    local repayments = {}
+    for _, debt in ipairs(DebtSystem.Ensure(state).debts) do
+        if budget <= 0 then break end
+        if not debt.isPaidOff and debt.remainingPrincipal > 0 then
+            local paid = math.min(budget, debt.remainingPrincipal)
+            debt.remainingPrincipal = debt.remainingPrincipal - paid
+            debt.totalRepaid = (debt.totalRepaid or 0) + paid
+            debt.isPaidOff = debt.remainingPrincipal <= 0
+            if debt.isPaidOff then
+                debt.paidOffMonth = state.time and state.time.absoluteMonth or nil
+            end
+            budget = budget - paid
+            table.insert(repayments, {
+                debtId = debt.id,
+                amount = paid,
+                remainingPrincipal = debt.remainingPrincipal,
+            })
+        end
+    end
+    if ledger then
+        ledger.earlyDebtRepayment = (ledger.earlyDebtRepayment or 0) + amount
+        ledger.earlyDebtRepayments = ledger.earlyDebtRepayments or {}
+        for _, repayment in ipairs(repayments) do
+            table.insert(ledger.earlyDebtRepayments, repayment)
+        end
+        ledger.totalRemainingDebt = summary.totalRemaining - amount
+    end
+    return {
+        ok = true,
+        amount = amount,
+        remaining = summary.totalRemaining - amount,
+        message = string.format("已提前偿还 %d 活钱。", amount),
+    }
+end
+
 return DebtSystem

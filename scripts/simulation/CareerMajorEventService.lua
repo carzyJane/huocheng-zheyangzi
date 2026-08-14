@@ -96,7 +96,20 @@ local function ExtraConditionMet(state, event)
     return false
 end
 
+local function EventChangesCareer(event)
+    for _, choice in ipairs(event and event.choices or {}) do
+        for _, effect in ipairs(choice.effects or {}) do
+            if effect.type == "CHANGE_CAREER" or effect.type == "ENTER_UNEMPLOYMENT" then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function Eligible(state, progress, event)
+    if state.dualCareer and state.dualCareer.finalCareer == true
+        and EventChangesCareer(event) then return false end
     local tenureUnlocked = progress.monthsInCurrentJob >= (event.minCareerMonths or 0)
     if event.earlyExtraTrigger and ExtraConditionMet(state, {
         extraTrigger = event.earlyExtraTrigger,
@@ -223,6 +236,15 @@ function CareerMajorEventService.IncomeMultiplier(state)
 end
 
 function CareerMajorEventService.AdjustMonthlyIncome(state, delta)
+    if state.dualCareer and state.dualCareer.caregiverFreelancer == true then
+        state.dualCareer.freelanceBaseIncome = math.max(
+            0,
+            (state.dualCareer.freelanceBaseIncome or 20) + (delta or 0)
+        )
+        state.incomeMode = "caregiver_freelancer"
+        state.fixedMonthlyIncome = nil
+        return
+    end
     local current = state.fixedMonthlyIncome
     if not current then
         local category = state.identity and state.identity.category or state.occupation
@@ -240,6 +262,7 @@ local CAREER_TARGETS = {
 }
 
 function CareerMajorEventService.ChangeCareer(state, targetId)
+    if state.dualCareer and state.dualCareer.finalCareer == true then return false end
     local target = CAREER_TARGETS[targetId]
     if not target then return false end
     local previous = state.identity and state.identity.category or state.occupation

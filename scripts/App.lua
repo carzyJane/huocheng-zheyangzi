@@ -38,6 +38,7 @@ local CarAccidentService = require("simulation.CarAccidentService")
 local MonthlyRecordService = require("simulation.MonthlyRecordService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
 local AnnualMoneyReliefService = require("simulation.AnnualMoneyReliefService")
+local DebtSystem = require("simulation.DebtSystem")
 
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
@@ -1835,6 +1836,14 @@ Render = function()
             Save()
             Render()
             return true
+        end,
+        onEarlyDebtRepayment = function(amount)
+            local result = DebtSystem.RepayEarly(state_, state_.currentLedger, amount)
+            if result.ok then
+                Save()
+                Render()
+            end
+            return result
         end,
         onConfirmJobLoss = function()
             local result = StudentCareerSystem.EnterUnemployment(state_)

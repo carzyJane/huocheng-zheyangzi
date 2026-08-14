@@ -132,7 +132,8 @@ end
 
 local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
-    local careerProgress = CareerLevelSystem.Progress(state)
+    local careerProgress = CareerLevelSystem.IsFormalCareer(state)
+        and CareerLevelSystem.Progress(state) or nil
     local monthlyIncome = EconomySystem.EstimatedMonthlyIncomeFor(state)
     local careerActions = UI.Panel {
         width = "100%",
@@ -147,8 +148,8 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         borderRadius = 2,
     }
     careerActions:AddChild(Label(string.format(
-        "职业状态 · %s　%s　每月工资 %d 活钱",
-        careerStatus, careerProgress.text, monthlyIncome
+        "职业状态 · %s　每月工资 %d 活钱",
+        careerStatus, monthlyIncome
     ), {
         flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.text,
         whiteSpace = "normal", lineHeight = 1.4,
@@ -202,10 +203,10 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
                                 width = "100%", fontSize = 11, fontWeight = "bold",
                                 fontColor = Theme.lineStrong, whiteSpace = "normal", maxLines = 2,
                             }),
-                            Label(careerProgress.text, {
+                            careerProgress and Label(careerProgress.text, {
                                 width = "100%", fontSize = 9, fontWeight = "bold",
                                 fontColor = Theme.accentDark, whiteSpace = "nowrap",
-                            }),
+                            }) or nil,
                             UI.Panel {
                                 width = "100%", paddingTop = 4, gap = 2,
                                 children = {
@@ -486,7 +487,7 @@ local function CurrentMonth(state, callbacks)
     }
 end
 
-local function DebtSummary(state)
+local function DebtSummary(state, callbacks)
     local summary = DebtSystem.Summary(state, EconomySystem.EstimatedMonthlyIncomeFor(state))
     if summary.activeCount <= 0 then
         return UI.Panel {
@@ -547,6 +548,12 @@ local function DebtSummary(state)
                 width = "100%", fontSize = 8, fontColor = Theme.muted,
                 whiteSpace = "normal", lineHeight = 1.45,
             }),
+            TextAction("提前还款", callbacks.onRequestEarlyDebtRepayment, {
+                width = 92, height = 30, borderWidth = 1,
+                borderColor = Theme.lineStrong,
+                backgroundColor = Theme.backgroundSecondary,
+                textColor = Theme.text,
+            }),
         },
     }
 end
@@ -566,7 +573,7 @@ function ProfileOverview.Build(state, callbacks, identityDisplay, wish)
             CharacterPortrait(model.evaluations),
             RelationshipSummary(state, callbacks),
             CurrentStatus(model, callbacks),
-            DebtSummary(state),
+            DebtSummary(state, callbacks),
             CurrentMonth(state, callbacks),
         },
     }

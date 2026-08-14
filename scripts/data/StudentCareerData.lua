@@ -120,6 +120,9 @@ StudentCareerData.FreelancerTransitionEvent = {
     confirmText = "先接下来再说",
 }
 
+StudentCareerData.CaregiverFreelancerTransitionChance = 70
+StudentCareerData.CaregiverFreelancerTransitionPityChecks = 2
+
 StudentCareerData.UnemploymentComments = {
     "身体恢复了一点，银行卡没有。",
     "早高峰与你无关了，房租仍然有关。",

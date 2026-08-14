@@ -360,20 +360,33 @@ local function BuildJobLoss(state, callbacks)
 end
 
 local function BuildFreelancerTransition(state, callbacks)
+    local fromCaregiver = state.caregiverFreelanceState
+        and state.caregiverFreelanceState.pending == true
+    local description = fromCaregiver
+        and "照护没有消失，只是关系状态变了。你在一个早已忘记为什么加入的群里接到了一些很难写进简历的零活。家庭仍会提供 60 活钱，而这份新工作愿意先从 20 活钱开始。"
+        or StudentCareerData.FreelancerTransitionEvent.description
     return ForcedDecisionPage.Build {
         event = {
             id = StudentCareerData.FreelancerTransitionEvent.id,
             category = "FORCED_DECISION",
             title = StudentCareerData.FreelancerTransitionEvent.title,
-            description = StudentCareerData.FreelancerTransitionEvent.description,
+            description = description,
             image = PixelIcon.Paths.liveStatus,
-            warningText = "失业期已结算完毕，生活决定给这件事换一个比较体面的名称。",
+            warningText = fromCaregiver
+                and "照护仍是生活的一部分，但谋生方式决定再长出一部分。"
+                or "失业期已结算完毕，生活决定给这件事换一个比较体面的名称。",
             options = {{
                 id = "accept_freelance_work",
                 title = "先接下来再说",
-                description = "转为自由职业者。从下个月起，每月固定获得 50 活钱。",
-                resultSummary = "就业状态：失业中 → 自由职业者",
-                confirmHint = "工作内容无法归类，收入至少开始重新出现。",
+                description = fromCaregiver
+                    and "成为全职照护者 · 自由职业者。保留 60 家用，自由职业起薪 20，并进入自由职业规划。"
+                    or "转为自由职业者。从下个月起，每月固定获得 50 活钱。",
+                resultSummary = fromCaregiver
+                    and "职业状态：全职照护者 → 全职照护者 · 自由职业者"
+                    or "就业状态：失业中 → 自由职业者",
+                confirmHint = fromCaregiver
+                    and "本月现场将改为自由职业者的临时工位。"
+                    or "工作内容无法归类，收入至少开始重新出现。",
                 confirmText = "确认先活下来",
                 icon = PixelIcon.Paths.liveStatus,
                 accent = "orange",

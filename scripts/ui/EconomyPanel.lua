@@ -116,12 +116,12 @@ function EconomyPanel.Build(state, callbacks)
         local rewards = state.gymPartTimeState and state.gymPartTimeState.journalRewards or {}
         local active = rewards.gym_old_hand == true
         return Label(active
-            and "健身房老油条生效 · 购入价格 -15%"
-            or "健身房兼职可能有意外收获", {
-            width = "100%",
+            and "（健身房老油条生效 · 购入价格 -15%）"
+            or "（健身房兼职可能有意外收获）", {
             fontSize = 8,
             fontColor = active and Theme.accentDark or Theme.muted,
             whiteSpace = "nowrap",
+            textAlign = "right",
         })
     end
 
@@ -136,6 +136,18 @@ function EconomyPanel.Build(state, callbacks)
         local label = MoneyDisplay.Balance(economy.balance, props)
         table.insert(balanceLabels, label)
         return label
+    end
+
+    local function BalanceWithGymPurchaseHint()
+        return UI.Panel {
+            flexShrink = 0,
+            alignItems = "flex-end",
+            gap = 2,
+            children = {
+                AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+                GymPurchaseRewardHint(),
+            },
+        }
     end
 
     local function RefreshVending()
@@ -269,10 +281,9 @@ function EconomyPanel.Build(state, callbacks)
                     width = "100%", flexDirection = "row", alignItems = "center",
                     children = {
                         Label("今天怎么办", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
-                        AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+                        BalanceWithGymPurchaseHint(),
                     },
                 },
-                GymPurchaseRewardHint(),
                 vendingMessage,
                 vendingScroll,
             },
@@ -315,10 +326,9 @@ function EconomyPanel.Build(state, callbacks)
                     width = "100%", flexDirection = "row", alignItems = "center",
                     children = {
                         Label("以后可能少遭一点罪", { flexGrow = 1, fontSize = 12, fontColor = Theme.info }),
-                        AddBalanceLabel({ fontSize = 11, fontColor = Theme.accentDark }),
+                        BalanceWithGymPurchaseHint(),
                     },
                 },
-                GymPurchaseRewardHint(),
                 storeMessage,
                 tabRow,
                 storeScroll,
