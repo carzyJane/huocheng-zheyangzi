@@ -40,7 +40,9 @@ local function ChangeRow(label, value, valueColor)
     }
 end
 
-function ResignationModal.Build(onConfirm)
+function ResignationModal.Build(onConfirm, options)
+    options = options or {}
+    local caregiverFreelancer = options.caregiverFreelancer == true
     local modal = UI.Modal {
         title = "辞职确认",
         size = "sm",
@@ -88,7 +90,9 @@ function ResignationModal.Build(onConfirm)
                     }),
                 },
             },
-            Label("确认后，你会立即离开当前工作。现有活钱不会减少，但之后不再获得这份工作的工资。", {
+            Label(caregiverFreelancer
+                and "确认后，你会停止自由职业，但仍保留全职照护者身份。"
+                or "确认后，你会立即离开当前工作。现有活钱不会减少，但之后不再获得这份工作的工资。", {
                 width = "100%",
                 fontSize = 11,
                 fontColor = Theme.text,
@@ -114,9 +118,10 @@ function ResignationModal.Build(onConfirm)
                         fontWeight = "bold",
                         fontColor = Theme.danger,
                     }),
-                    ChangeRow("工资收入", "每月 0", Theme.danger),
+                    ChangeRow("工资收入", caregiverFreelancer and "每月 60 活钱" or "每月 0",
+                        caregiverFreelancer and Theme.accentDark or Theme.danger),
                     ChangeRow("地点行动", "每月 2 次"),
-                    ChangeRow("常驻地点", "City Walk"),
+                    ChangeRow("常驻地点", caregiverFreelancer and "照护区" or "City Walk"),
                 },
             },
             Label("已有职业记录和身体问题会保留。确认后无法撤销。", {

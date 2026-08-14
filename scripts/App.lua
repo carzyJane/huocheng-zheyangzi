@@ -1556,8 +1556,10 @@ Render = function()
         end,
         onConfirmMoveOut = function(residence)
             local background = state_ and state_.lifeBackground or nil
-            if not background or background.residence ~= "shared" then return false end
-            if residence ~= "alone" and residence ~= "with_parents" then return false end
+            if not background or background.residence == "with_partner" then return false end
+            if residence ~= "alone" and residence ~= "with_parents"
+                and residence ~= "shared" then return false end
+            if residence == background.residence then return false end
             if not EconomySystem.Spend(state_, state_.currentLedger, 20, "moving_cost") then
                 return false
             end
@@ -1570,10 +1572,11 @@ Render = function()
         onConfirmNpcBreakup = function(npcId)
             local breakupEvent = state_.breakupEvent
             if not breakupEvent or breakupEvent.npcId ~= npcId then return false end
+            local returnToOverview = breakupEvent.separationKind == "DIVORCE"
             state_.phase = breakupEvent.returnPhase or "MONTH_ACTIVE"
             state_.breakupEvent = nil
             state_.currentPage = "PROFILE"
-            state_.profileTabId = "RELATIONS"
+            state_.profileTabId = returnToOverview and "OVERVIEW" or "RELATIONS"
             state_.profileNpcId = nil
             Save()
             Render()

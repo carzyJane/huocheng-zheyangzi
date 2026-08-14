@@ -308,8 +308,9 @@ GymPartTimeData.NpcEvents = {
 }
 
 GymPartTimeData.NpcStickers = {
-    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。", asset = "image/ui/gym-part-time/npc-dialogue/zhou-xu.png" },
-    { npcId = "levi", text = "你这么缺钱吗？", asset = "image/ui/gym-part-time/npc-dialogue/levi.png" },
+    -- 这两张历史切图的文件名与人物内容相反；这里按实际画面绑定，避免改动 Maker 资源映射。
+    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。", asset = "image/ui/gym-part-time/npc-dialogue/levi.png" },
+    { npcId = "levi", text = "你这么缺钱吗？", asset = "image/ui/gym-part-time/npc-dialogue/zhou-xu.png" },
     { npcId = "tang_bo", text = "你怎么也变成 NPC 了。", asset = "image/ui/gym-part-time/npc-dialogue/tang-bo.png" },
     { npcId = "bi_yi", text = "上岗，也要标准。", asset = "image/ui/gym-part-time/npc-dialogue/bi-yi.png" },
     { npcId = "hao_tiantian", text = "诶？你在这里上班呀！", asset = "image/ui/gym-part-time/npc-dialogue/hao-tiantian.png" },

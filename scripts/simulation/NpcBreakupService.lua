@@ -186,17 +186,32 @@ end
 
 function NpcBreakupService.CanBreakUp(state, npcId)
     local background = state and state.lifeBackground or nil
-    local npcState = state and NpcRelationshipService.EnsureState(state, npcId) or nil
-    return background ~= nil
-        and background.relationship == "dating"
-        and background.partnerType == "npc"
-        and background.partnerNpcId == npcId
+    if not background or background.relationship ~= "dating" then return false end
+    if background.partnerType ~= "npc" then
+        return npcId == nil
+    end
+    if not npcId or background.partnerNpcId ~= npcId then return false end
+    local npcState = NpcRelationshipService.EnsureState(state, npcId)
+    return background.partnerNpcId == npcId
         and npcState ~= nil
         and npcState.relationshipResult == "LOVER"
 end
 
 function NpcBreakupService.Begin(state, npcId)
     if not NpcBreakupService.CanBreakUp(state, npcId) then return nil end
+    if npcId == nil then
+        return {
+            npcId = nil,
+            npcName = "未具名恋人",
+            speaker = "你",
+            lines = {
+                "你结束了这段没有写进通讯录详情里的恋爱。",
+                "关系回到单身，日子继续往前走。",
+            },
+            title = "《关系已经结束》",
+            startedMonth = CurrentMonth(state),
+        }
+    end
     local npc = NpcData.Get(npcId)
     local name = npc and npc.name or state.lifeBackground.partnerName or "这个人"
     local gift = GiftFor(npcId, name)
@@ -409,6 +424,18 @@ end
 
 function NpcBreakupService.Complete(state, npcId)
     if not NpcBreakupService.CanBreakUp(state, npcId) then return false end
+    if npcId == nil then
+        local background = state.lifeBackground
+        background.previousRelationship = background.relationship
+        background.relationship = "single"
+        background.partnerType = nil
+        background.partnerNpcId = nil
+        background.partnerName = nil
+        if background.residence == "with_partner" then background.residence = "alone" end
+        state.lifeTags = LifeBackgroundData.Tags(background)
+        StopRelationshipLifeEvent(state, CurrentMonth(state), "single")
+        return true
+    end
     local npc = NpcData.Get(npcId)
     local now = CurrentMonth(state)
     local npcState = NpcBreakupService.EndRelationship(state, npcId, {

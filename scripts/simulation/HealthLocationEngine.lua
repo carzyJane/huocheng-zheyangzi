@@ -250,7 +250,6 @@ local function LoadLocation(state, live)
     else description = "本月的任务正在持续占用坐姿和注意力。" end
     local isFormalCareer = CareerLevelSystem.IsFormalCareer(state)
     local careerProgress = isFormalCareer and CareerLevelSystem.Progress(state) or nil
-    local formalIncome = isFormalCareer and CareerLevelSystem.IncomeFor(state) or 0
     return {
         id = "LOAD", category = "LOAD", name = name,
         status = highStress and "负荷偏高" or (lowEnergy and "精力不足" or "久坐严重"),
@@ -266,7 +265,7 @@ local function LoadLocation(state, live)
                 {
                     id = "finish_load", text = "继续做完",
                     direction = isFormalCareer
-                        and string.format("活钱 +%d / 职业进度 +1 / 精力下降 / 压力上升", formalIncome)
+                        and "职业进度 +1 / 精力下降 / 压力上升"
                         or "完成照护事务 / 精力下降 / 压力上升",
                     completedFormalWork = isFormalCareer,
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
@@ -291,12 +290,12 @@ local function LoadLocation(state, live)
                 },
                 {
                     id = "work_for_cash", text = "再把身体折现一会儿",
-                    direction = string.format("活钱 +%d，另加班 +10～20 / 职业进度 +1 / 精力下降 / 压力上升", formalIncome),
+                    direction = "加班费 +10～20 / 职业进度 +1 / 精力下降 / 压力上升",
                     completedFormalWork = true,
                     conditionTags = { "OVERTIME", "LONG_SITTING", "HIGH_STRESS_WORK" },
                     conditionNature = "harmful",
                     officeEarning = true,
-                    result = { "活钱还没到账，身体先预支了一点。" },
+                    result = { "加班费还没到账，身体先预支了一点。" },
                     effects = {},
                 },
             },
@@ -1288,8 +1287,15 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             state, ledger, monthKey .. ":" .. locationId
         )
         if formalWorkResult then
-            EconomySystem.Earn(state, ledger, formalWorkResult.income, "formal_career_work")
             location.careerProgress = CareerLevelSystem.Progress(state)
+            if formalWorkResult.leveledUp then
+                ledger.careerPromotion = {
+                    oldLevel = formalWorkResult.oldLevel,
+                    newLevel = formalWorkResult.newLevel,
+                    oldCount = formalWorkResult.oldCount,
+                    newCount = formalWorkResult.newCount,
+                }
+            end
         end
     end
     effects = EconomySystem.ScaleRecoveryEffects(state, ledger, effects, locationId)
@@ -1454,9 +1460,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     end
     if formalWorkResult and formalWorkResult.leveledUp and #changes < 3 then
         table.insert(changes, { label = "职业等级提升",
-            text = string.format("Lv.%d → Lv.%d　×%.1f → ×%.1f",
-                formalWorkResult.oldLevel, formalWorkResult.newLevel,
-                formalWorkResult.oldMultiplier, formalWorkResult.newMultiplier) })
+            text = string.format("Lv.%d → Lv.%d",
+                formalWorkResult.oldLevel, formalWorkResult.newLevel) })
     end
     ColdConditionService.DecorateEvent(state, ledger.responseEvent, ledger)
     if seriousTreatmentResolved and #changes < 3 then
@@ -1478,9 +1483,9 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
     ledger.context.sleepQuality = updatedLive.energy
     ledger.context.recoveryCondition = updatedLive.health
     local resultText = choice.officeEarning and {
-            "活钱还没到账，身体先预支了一点。",
-            string.format("本职工作 +%d，额外加班 +%d 活钱。身体决定晚点再提交报销。",
-                formalWorkResult and formalWorkResult.income or 0, officeIncome),
+            "加班费还没到账，身体先预支了一点。",
+            string.format("额外加班费 +%d 活钱。身体决定晚点再提交报销。",
+                officeIncome),
         } or (choice.cityWalkScavenge and {
             cityWalkIncome > 0
                 and "你把沿路捡到的纸箱和瓶罐送去了回收点。"
@@ -1493,16 +1498,16 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
                 or "活钱 +0。城市干净了一点，钱包保持原判。",
         } or CopyList(choice.result))
     if formalWorkResult and not choice.officeEarning then
-        table.insert(resultText, string.format("本职工作收入 +%d 活钱。职业进度 %d → %d。",
-            formalWorkResult.income, formalWorkResult.oldCount, formalWorkResult.newCount))
+        table.insert(resultText, string.format("工作表现已记录。职业进度 %d → %d。",
+            formalWorkResult.oldCount, formalWorkResult.newCount))
     elseif formalWorkResult then
         table.insert(resultText, string.format("职业进度 %d → %d。",
             formalWorkResult.oldCount, formalWorkResult.newCount))
     end
     if formalWorkResult and formalWorkResult.leveledUp then
         table.insert(resultText, string.format(
-            "职业等级提升：Lv.%d → Lv.%d。以后本职工作收入倍率为 ×%.1f。",
-            formalWorkResult.oldLevel, formalWorkResult.newLevel, formalWorkResult.newMultiplier))
+            "职业等级提升：Lv.%d → Lv.%d。你的工作表现得到了认可。",
+            formalWorkResult.oldLevel, formalWorkResult.newLevel))
     end
     if rehabReferralUnlockedNow then
         table.insert(resultText,

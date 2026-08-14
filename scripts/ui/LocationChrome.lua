@@ -44,6 +44,14 @@ local function Label(text, props)
     return UI.Label(props)
 end
 
+local function BalanceAmount(state, callbacks, props)
+    local view = MoneyDisplay.Amount(EconomySystem.Balance(state), props)
+    if callbacks and callbacks.onMoneyBalanceView then
+        callbacks.onMoneyBalanceView(view)
+    end
+    return view
+end
+
 local function CoverHeader(state, callbacks)
     local function HeaderAction(text, onClick)
         return UI.Panel {
@@ -129,7 +137,7 @@ local function CoverHeader(state, callbacks)
                         cursor = callbacks and callbacks.onOpenMoneyRelief and "pointer" or "default",
                         onClick = callbacks and callbacks.onOpenMoneyRelief or nil,
                         children = {
-                            MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                            BalanceAmount(state, callbacks, {
                                 fontSize = 12, iconSize = 15, gap = 4,
                                 fontColor = Theme.accentDark,
                                 pointerEvents = "none",
@@ -175,7 +183,7 @@ local function CompactHeader(state, callbacks)
                     flexDirection = "row", alignItems = "center", gap = 4,
                     pointerEvents = "none",
                     children = {
-                        MoneyDisplay.Amount(EconomySystem.Balance(state), {
+                        BalanceAmount(state, callbacks, {
                             fontSize = 10, iconSize = 14,
                             fontColor = Theme.accentDark,
                             pointerEvents = "none",

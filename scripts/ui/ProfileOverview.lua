@@ -135,6 +135,12 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerProgress = CareerLevelSystem.IsFormalCareer(state)
         and CareerLevelSystem.Progress(state) or nil
     local monthlyIncome = EconomySystem.EstimatedMonthlyIncomeFor(state)
+    local nextIncomeText = "MAX"
+    if careerProgress and not careerProgress.isMaxLevel then
+        local nextConfig = CareerLevelSystem.ConfigForLevel(careerProgress.level + 1)
+        nextIncomeText = string.format("+%d%%",
+            math.floor((nextConfig.incomeMultiplier - 1) * 100 + 0.5))
+    end
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
@@ -148,8 +154,8 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         borderRadius = 2,
     }
     careerActions:AddChild(Label(string.format(
-        "职业状态 · %s　每月工资 %d 活钱",
-        careerStatus, monthlyIncome
+        "职业状态·%s｜每月工资%d活钱｜下一阶段活钱%s。",
+        careerStatus, monthlyIncome, nextIncomeText
     ), {
         flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.text,
         whiteSpace = "normal", lineHeight = 1.4,
@@ -310,9 +316,9 @@ local function RelationshipSummary(state, callbacks)
         { "关系状态", details.relationship, state.lifeBackground
             and state.lifeBackground.relationship == "married" and "离婚"
             or state.lifeBackground and state.lifeBackground.relationship == "dating"
-                and state.lifeBackground.partnerType == "npc" and "分手" or nil },
+                and "分手" or nil },
         { "居住状态", details.residence, state.lifeBackground
-            and state.lifeBackground.residence == "shared" and "搬家" or nil },
+            and state.lifeBackground.residence ~= "with_partner" and "搬家" or nil },
         { "照护责任", details.care },
         { "宠物状态", details.pet },
     }

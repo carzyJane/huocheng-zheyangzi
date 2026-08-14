@@ -1619,6 +1619,32 @@ function StateConsistency.Run()
         and deferredFatherState.majorMedicalEventPolicy.fatherSurgeryDeferralCount == 0,
         "the father event must trigger on the third year despite another recent surgery")
 
+    local legacyMajorEventState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }
+    )
+    legacyMajorEventState.time = { absoluteMonth = 359, year = 30, month = 11 }
+    legacyMajorEventState.currentLedger = {
+        absoluteMonth = 359, year = 30, month = 11, moneyChanges = {},
+    }
+    assert(not FatherIllnessService.CheckAfterSettlement(legacyMajorEventState)
+        and not CarAccidentService.CheckAfterSettlement(legacyMajorEventState),
+        "an overdue legacy father event must reserve priority until the next year end")
+    legacyMajorEventState.time = { absoluteMonth = 360, year = 30, month = 12 }
+    legacyMajorEventState.currentLedger.absoluteMonth = 360
+    legacyMajorEventState.currentLedger.month = 12
+    assert(FatherIllnessService.CheckAfterSettlement(legacyMajorEventState)
+        and legacyMajorEventState.phase == "FATHER_ILLNESS_EVENT"
+        and not CarAccidentService.CheckAfterSettlement(legacyMajorEventState),
+        "a decades-old save must receive the missed father event before a car accident")
+    legacyMajorEventState.economy.balance = FatherIllnessService.TreatmentCost
+    assert(FatherIllnessService.PayCashForTreatment(legacyMajorEventState))
+    legacyMajorEventState.time = { absoluteMonth = 365, year = 31, month = 5 }
+    assert(not CarAccidentService.CheckAfterSettlement(legacyMajorEventState),
+        "father illness and car accident must never occur less than six months apart")
+    legacyMajorEventState.time = { absoluteMonth = 372, year = 31, month = 12 }
+    assert(CarAccidentService.CheckAfterSettlement(legacyMajorEventState),
+        "an overdue legacy car accident may trigger after the high-cost cooldown")
+
     local untreatedFatherState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     untreatedFatherState.time.absoluteMonth = 60
     untreatedFatherState.time.year = 5
@@ -1806,6 +1832,26 @@ function StateConsistency.Run()
         and StudentCareerSystem.BecomeFreelancerAfterUnemployment(resignationState),
         "resignation must reuse the twelve-month freelancer transition from job loss")
 
+    local caregiverFreelancerState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, { identityId = "family_caregiver" }
+    )
+    caregiverFreelancerState.caregiverFreelanceState.pending = true
+    local dualCareerResult = StudentCareerSystem.BecomeFreelancerAfterUnemployment(
+        caregiverFreelancerState
+    )
+    assert(dualCareerResult and StudentCareerSystem.CanResign(caregiverFreelancerState),
+        "a caregiver freelancer must receive the resignation action")
+    local leaveFreelanceResult = StudentCareerSystem.Resign(caregiverFreelancerState)
+    assert(leaveFreelanceResult
+        and caregiverFreelancerState.dualCareer == nil
+        and caregiverFreelancerState.occupation == "family_caregiver"
+        and caregiverFreelancerState.identity.displayName == "全职照护者"
+        and caregiverFreelancerState.employmentStatus == "employed"
+        and caregiverFreelancerState.incomeMode == "family_caregiver_fixed"
+        and EconomySystem.MonthlyIncomeFor(caregiverFreelancerState) == 60
+        and not StudentCareerSystem.CanResign(caregiverFreelancerState),
+        "resigning from the dual career must keep caregiving and its household income")
+
     for _, registration in ipairs({
         { identityId = "student", specializationId = "undergraduate_student" },
         { identityId = "family_caregiver" },
@@ -1921,6 +1967,26 @@ function StateConsistency.Run()
         and #legacyStudentState.occupationalConditions == 1,
         "legacy student stages and single occupational conditions must migrate without duplication")
 
+    local officeWorkState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
+        identityId = "office_worker", specializationId = "technical_role",
+        bodyProfile = { health = 60, energy = 60, stress = 50 },
+    })
+    officeWorkState.currentLedger = {
+        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
+        trainingPreview = { minimum = 6, maximum = 9 },
+    }
+    officeWorkState.careerWorkCount = 2
+    officeWorkState.careerLevel = 1
+    HealthLocationEngine.GenerateMonth(officeWorkState, officeWorkState.currentLedger)
+    local regularWorkBalance = EconomySystem.Balance(officeWorkState)
+    assert(HealthLocationEngine.Resolve(officeWorkState, "LOAD", "finish_load")
+        and EconomySystem.Balance(officeWorkState) == regularWorkBalance
+        and officeWorkState.careerWorkCount == 3
+        and officeWorkState.currentLedger.careerPromotion
+        and officeWorkState.currentLedger.careerPromotion.oldLevel == 1
+        and officeWorkState.currentLedger.careerPromotion.newLevel == 2,
+        "regular workplace handling must grant career progress without live money")
+
     local officeMoneyState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
         identityId = "office_worker", specializationId = "technical_role",
         bodyProfile = { health = 60, energy = 60, stress = 50 },
@@ -1935,7 +2001,9 @@ function StateConsistency.Run()
     local officeStressBefore = officeMoneyState.liveState.stress
     assert(HealthLocationEngine.Resolve(officeMoneyState, "LOAD", "work_for_cash"))
     local officeIncome = EconomySystem.Balance(officeMoneyState) - officeBalanceBefore
-    assert(officeIncome >= 10 and officeIncome <= 20)
+    assert(officeIncome >= 10 and officeIncome <= 20
+        and officeMoneyState.careerWorkCount == 1,
+        "workplace overtime must grant only the random overtime fee plus career progress")
     assert(officeMoneyState.liveState.energy <= officeEnergyBefore - 4
         and officeMoneyState.liveState.energy >= officeEnergyBefore - 8)
     assert(officeMoneyState.liveState.stress >= officeStressBefore + 3
@@ -3647,6 +3715,22 @@ function StateConsistency.Run()
         "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
         { identityId = "office_worker", specializationId = "technical_role" }
     )
+
+    local genericBreakupState = GameState.CreateNew(
+        "JUST_TRY", "KEEP_REGULAR", { 2, 2 },
+        { identityId = "office_worker", specializationId = "technical_role" }
+    )
+    genericBreakupState.lifeBackground.relationship = "dating"
+    genericBreakupState.lifeBackground.residence = "with_partner"
+    genericBreakupState.lifeBackground.partnerType = nil
+    genericBreakupState.lifeBackground.partnerNpcId = nil
+    assert(NpcBreakupService.CanBreakUp(genericBreakupState, nil)
+        and NpcBreakupService.Begin(genericBreakupState, nil)
+        and NpcBreakupService.Complete(genericBreakupState, nil)
+        and genericBreakupState.lifeBackground.relationship == "single"
+        and genericBreakupState.lifeBackground.residence == "alone",
+        "a generated non-NPC relationship must expose and complete the breakup action")
+
     manualBreakupState.time.absoluteMonth = 20
     manualBreakupState.time.month = 8
     NpcRelationshipService.CompleteIntroduction(manualBreakupState, "levi")

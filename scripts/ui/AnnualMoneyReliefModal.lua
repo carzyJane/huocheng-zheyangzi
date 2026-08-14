@@ -107,7 +107,11 @@ function ModalView.Build(callbacks)
             watchButton:SetDisabled(true); watchButton:SetText("广告准备中……")
             modal:Close()
             callbacks.onWatchAd(function(result, failure)
-                if result then ShowSuccess(result)
+                if result then
+                    if callbacks.onBalanceChanged then
+                        callbacks.onBalanceChanged(result.balance)
+                    end
+                    ShowSuccess(result)
                 else ShowAvailable(failure or "广告暂时无法播放，请稍后重试。") end
                 modal:Open()
             end)

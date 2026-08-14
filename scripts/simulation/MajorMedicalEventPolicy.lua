@@ -4,6 +4,7 @@ local CONFIG = {
     expensiveEventGapMonths = 12,
     expensiveEventThreshold = 8000,
     levelFourSurgeryDelayMonths = 6,
+    majorForcedEventGapMonths = 6,
     fatherMaximumSurgeryDeferrals = 2,
     father = {
         firstYear = 5,
@@ -57,6 +58,19 @@ local function Ensure(state)
         InspectLedger(state.currentLedger)
         policy.levelFourSurgeryHistoryMigrated = true
     end
+    if not policy.majorForcedEventHistoryMigrated then
+        local fatherMonth = policy.expensiveEvents.father_illness
+        local accidentMonth = policy.expensiveEvents.car_accident
+        policy.lastMajorForcedEventMonth = math.max(
+            policy.lastMajorForcedEventMonth or 0,
+            fatherMonth or 0,
+            accidentMonth or 0
+        )
+        if policy.lastMajorForcedEventMonth == 0 then
+            policy.lastMajorForcedEventMonth = nil
+        end
+        policy.majorForcedEventHistoryMigrated = true
+    end
     return policy
 end
 
@@ -78,6 +92,18 @@ function MajorMedicalEventPolicy.CanTriggerExpensiveEvent(state)
     return not lastMonth or AbsoluteMonth(state) - lastMonth >= CONFIG.expensiveEventGapMonths
 end
 
+function MajorMedicalEventPolicy.HasRecentMajorForcedEvent(state)
+    local lastMonth = Ensure(state).lastMajorForcedEventMonth
+    return lastMonth ~= nil
+        and AbsoluteMonth(state) - lastMonth < CONFIG.majorForcedEventGapMonths
+end
+
+function MajorMedicalEventPolicy.IsFatherIllnessOverdue(state)
+    local illness = state.fatherIllnessState
+    return Year(state) > CONFIG.father.lastYear
+        and not (illness and illness.hasOccurred == true)
+end
+
 function MajorMedicalEventPolicy.MarkTriggered(state, eventId, cost)
     if (cost or 0) < CONFIG.expensiveEventThreshold then return false end
     local policy = Ensure(state)
@@ -85,6 +111,10 @@ function MajorMedicalEventPolicy.MarkTriggered(state, eventId, cost)
     policy.lastExpensiveEventMonth = month
     policy.lastExpensiveEventId = eventId
     policy.expensiveEvents[eventId] = month
+    if eventId == "father_illness" or eventId == "car_accident" then
+        policy.lastMajorForcedEventMonth = month
+        policy.lastMajorForcedEventId = eventId
+    end
     if eventId == "father_illness" then
         policy.fatherSurgeryDeferralCount = 0
         policy.fatherLastSurgeryDeferralYear = nil
@@ -105,6 +135,9 @@ function MajorMedicalEventPolicy.CanTriggerFatherIllness(state)
     if lastDeferralYear == year then
         return false, "recent_level_four_surgery"
     end
+    if MajorMedicalEventPolicy.HasRecentMajorForcedEvent(state) then
+        return false, "major_forced_event_cooldown"
+    end
     local continuingDeferral = policy.fatherSurgeryDeferralCount > 0
         and lastDeferralYear == year - 1
     if continuingDeferral
@@ -113,7 +146,7 @@ function MajorMedicalEventPolicy.CanTriggerFatherIllness(state)
         return true, "forced_after_two_surgery_deferrals"
     end
     if not continuingDeferral then
-        if year < CONFIG.father.firstYear or year > CONFIG.father.lastYear then
+        if year < CONFIG.father.firstYear then
             return false, "outside_year_window"
         end
         if year <= CONFIG.father.protectedThroughYear
@@ -140,12 +173,18 @@ function MajorMedicalEventPolicy.CanTriggerCarAccident(state)
     if HistoricalMoney(state) < CONFIG.carAccident.minimumHistoricalMoney then
         return false, "historical_money_protection"
     end
+    if MajorMedicalEventPolicy.IsFatherIllnessOverdue(state) then
+        return false, "overdue_father_event_has_priority"
+    end
     local policy = Ensure(state)
     if policy.fatherSurgeryDeferralCount > 0 then
         return false, "father_event_has_priority"
     end
     if MajorMedicalEventPolicy.HasRecentLevelFourSurgery(state) then
         return false, "recent_level_four_surgery"
+    end
+    if MajorMedicalEventPolicy.HasRecentMajorForcedEvent(state) then
+        return false, "major_forced_event_cooldown"
     end
     if not MajorMedicalEventPolicy.CanTriggerExpensiveEvent(state) then
         return false, "expensive_event_cooldown"

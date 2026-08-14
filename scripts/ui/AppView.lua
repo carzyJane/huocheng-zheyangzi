@@ -1963,6 +1963,43 @@ local function BuildResponseResultSection(state, ledger, callbacks)
             end,
         })
     end
+    local careerPromotion = ledger.careerPromotion
+    if careerPromotion and (careerPromotion.newLevel or 0)
+        > (careerPromotion.oldLevel or 0) then
+        table.insert(content, UI.Panel {
+            width = "100%",
+            minHeight = 78,
+            paddingHorizontal = 12,
+            paddingVertical = 11,
+            gap = 5,
+            borderLeftWidth = 4,
+            borderLeftColor = Theme.accent,
+            backgroundColor = { 235, 226, 193, 255 },
+            children = {
+                Label("◆ 本月升职", {
+                    width = "100%",
+                    fontSize = 11,
+                    fontWeight = "bold",
+                    fontColor = Theme.accentDark,
+                }),
+                Label(string.format(
+                    "职业 Lv.%d  →  Lv.%d",
+                    careerPromotion.oldLevel,
+                    careerPromotion.newLevel
+                ), {
+                    width = "100%",
+                    fontSize = 15,
+                    fontWeight = "bold",
+                    fontColor = Theme.text,
+                }),
+                Label("本月工作表现达到晋升要求。", {
+                    width = "100%",
+                    fontSize = 9,
+                    fontColor = Theme.lineStrong,
+                }),
+            },
+        })
+    end
     if ledger.monthlyIncomeCredited or ledger.monthlyHousingCharged
         or ledger.monthlyFamilyObligationCharged or ledger.monthlyPetCostCharged then
         local moneyChanges = ledger.moneyChanges or {}
@@ -2331,7 +2368,7 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
             onRequestNpcBreakup = function()
                 local partnerNpcId = state.lifeBackground
                     and state.lifeBackground.partnerNpcId or nil
-                if partnerNpcId then callbacks.onRequestNpcBreakup(partnerNpcId) end
+                callbacks.onRequestNpcBreakup(partnerNpcId)
             end,
             onRequestMoveOut = callbacks.onRequestMoveOut,
         }, identityDisplay, wish)
@@ -3033,6 +3070,7 @@ function AppView.Build(state, callbacks)
     local resignationConfirmationModal = nil
     local gymPartTimeModal = nil
     local earlyDebtRepaymentModal = nil
+    local moneyBalanceViews = {}
     local pendingRomanceChoiceId = nil
     local pendingLocationRomance = nil
     local function OpenSettingsModal()
@@ -3064,6 +3102,12 @@ function AppView.Build(state, callbacks)
             annualMoneyReliefModal = AnnualMoneyReliefModal.Build({
                 isClaimed = pageCallbacks.isAnnualMoneyReliefClaimed,
                 onWatchAd = pageCallbacks.onWatchAnnualMoneyReliefAd,
+                onBalanceChanged = function(balance)
+                    for _, view in ipairs(moneyBalanceViews) do
+                        MoneyDisplay.SetValue(view, balance)
+                    end
+                    UI.MarkLayoutDirty()
+                end,
             })
             lazyOverlayHost:AddChild(annualMoneyReliefModal)
         end
@@ -3107,7 +3151,10 @@ function AppView.Build(state, callbacks)
         if not resignationConfirmationModal then
             resignationConfirmationModal = ResignationModal.Build(function()
                 if callbacks.onConfirmResignation then callbacks.onConfirmResignation() end
-            end)
+            end, {
+                caregiverFreelancer = state.dualCareer
+                    and state.dualCareer.caregiverFreelancer == true,
+            })
             lazyOverlayHost:AddChild(resignationConfirmationModal)
             UI.MarkLayoutDirty()
         end
@@ -3126,9 +3173,10 @@ function AppView.Build(state, callbacks)
             breakupConfirmationModal:Open()
             return
         end
-        local npc = NpcPresentationData.Get(state, npcId)
+        local npc = npcId and NpcPresentationData.Get(state, npcId) or nil
         breakupConfirmationModal = NpcBreakupPage.BuildConfirmationModal(
-            npc and npc.name or "这个人",
+            npc and npc.name or (state.lifeBackground and state.lifeBackground.partnerName)
+                or "未具名恋人",
             function() end,
             function()
                 if callbacks.onStartNpcBreakup then callbacks.onStartNpcBreakup(npcId) end
@@ -3157,12 +3205,13 @@ function AppView.Build(state, callbacks)
         breakupConfirmationModal:Open()
     end
     pageCallbacks.onRequestMoveOut = function()
-        if not state.lifeBackground or state.lifeBackground.residence ~= "shared" then return end
+        local background = state.lifeBackground
+        if not background or background.residence == "with_partner" then return end
         if not moveOutConfirmationModal then
             moveOutConfirmationModal = MoveOutModal.Build(function(residence)
                 return callbacks.onConfirmMoveOut
                     and callbacks.onConfirmMoveOut(residence) or false
-            end, EconomySystem.CanAfford(state, 20))
+            end, EconomySystem.CanAfford(state, 20), background.residence)
             lazyOverlayHost:AddChild(moveOutConfirmationModal)
             UI.MarkLayoutDirty()
         end
@@ -3486,6 +3535,9 @@ function AppView.Build(state, callbacks)
                     onOpenSettings = OpenSettingsModal,
                     onOpenHelp = OpenHelpModal,
                     onOpenMoneyRelief = OpenMoneyReliefModal,
+                    onMoneyBalanceView = function(view)
+                        table.insert(moneyBalanceViews, view)
+                    end,
                 }),
                 mainScrollView,
                 (state.phase == "GAME_OVER" or state.phase == "NPC_BREAKUP_EVENT")

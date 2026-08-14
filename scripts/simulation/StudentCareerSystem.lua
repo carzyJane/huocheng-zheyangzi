@@ -21,6 +21,11 @@ local function CanTriggerJobLoss(state)
     return occupation ~= "student" and not JOB_LOSS_EXEMPT_OCCUPATIONS[occupation]
 end
 
+local function IsCaregiverFreelancer(state)
+    return state and state.dualCareer
+        and state.dualCareer.caregiverFreelancer == true
+end
+
 local function CopyList(values)
     local copied = {}
     for _, value in ipairs(values or {}) do table.insert(copied, value) end
@@ -113,7 +118,8 @@ function StudentCareerSystem.Ensure(state)
     if state.enteredWorkforceFromStudent
         and state.incomeMode ~= "unemployed"
         and state.incomeMode ~= "post_unemployment_fixed"
-        and state.incomeMode ~= "caregiver_freelancer" then
+        and state.incomeMode ~= "caregiver_freelancer"
+        and state.incomeMode ~= "family_caregiver_fixed" then
         state.incomeMode = "post_student_random"
     end
     state.totalSocialWorkMonths = math.max(
@@ -499,6 +505,9 @@ end
 function StudentCareerSystem.CanResign(state)
     if not state then return false end
     StudentCareerSystem.Ensure(state)
+    if IsCaregiverFreelancer(state) then
+        return state.employmentStatus == "employed"
+    end
     local unemployment = state.unemploymentState
     return CanTriggerJobLoss(state)
         and state.employmentStatus == "employed"
@@ -508,6 +517,39 @@ end
 
 function StudentCareerSystem.Resign(state)
     if not StudentCareerSystem.CanResign(state) then return nil end
+    if IsCaregiverFreelancer(state) then
+        state.dualCareer = nil
+        state.occupation = "family_caregiver"
+        state.identity = state.identity or {}
+        state.identity.category = "family_caregiver"
+        state.identity.subtype = nil
+        state.identity.specializationName = nil
+        state.identity.displayName = "全职照护者"
+        state.employmentStatus = "employed"
+        state.incomeMode = "family_caregiver_fixed"
+        state.fixedMonthlyIncome = nil
+        state.lastMonthlyIncome = 0
+        state.occupationRemarks = CopyList(
+            OccupationalConditionData.Get("family_caregiver").remarks
+        )
+        state.occupationRemarksVersion = 1
+        CareerLevelSystem.Reset(state)
+        table.insert(state.careerHistory, {
+            type = "voluntary_resignation",
+            fromOccupation = "caregiver_freelancer",
+            toOccupation = "family_caregiver",
+            transitionType = "leave_caregiver_freelance",
+            gameYear = state.time.year,
+            gameMonth = state.time.month,
+        })
+        return {
+            caregiverFreelancer = true,
+            text = {
+                "你辞掉了自由职业，只保留全职照护者身份。",
+                "每月仍有 60 活钱家用，本月现场恢复为照护区。",
+            },
+        }
+    end
     local result = StartUnemployment(state, "voluntary_resignation")
     if not result then return nil end
     result.text = {
@@ -642,16 +684,11 @@ function StudentCareerSystem.RejectFreelancerTransition(state)
         caregiverFreelance.resolvedMonth = caregiverFreelance.resolved and now or nil
         caregiverFreelance.nextOfferMonth = not caregiverFreelance.resolved
             and (now + Data.FreelancerTransitionReofferMonths) or nil
-        local followup = caregiverFreelance.resolved
-            and "你已经拒绝三次，这份工作不会再来敲门。"
-            or string.format("这是第 %d 次拒绝。两年后，它还会再试一次。",
-                caregiverFreelance.rejectionCount)
         return {
             title = "《群消息重新沉了下去》",
             text = {
                 "职业状态不变：全职照护者",
                 "照护已经占满日程，你没有再给生活增加客户和截止日期。",
-                followup,
             },
         }
     end
@@ -669,16 +706,11 @@ function StudentCareerSystem.RejectFreelancerTransition(state)
         unemployment.freelancerTransitionRejected = true
         unemployment.freelancerTransitionNextOfferMonth = not unemployment.isResolved
             and (now + Data.FreelancerTransitionReofferMonths) or nil
-        local followup = unemployment.isResolved
-            and "你已经拒绝三次，这份零活不会再次出现。"
-            or string.format("这是第 %d 次拒绝。两年后，群聊还会再亮一次。",
-                unemployment.freelancerTransitionRejectionCount)
         return {
             title = "《群聊继续保持免打扰》",
             text = {
                 "就业状态不变：继续失业",
                 "你没有接下那些无法归类的零活，账户余额继续坚持诚实。",
-                followup,
             },
         }
     end
