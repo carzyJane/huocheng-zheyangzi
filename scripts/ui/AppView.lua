@@ -3387,7 +3387,7 @@ function AppView.Build(state, callbacks)
     local autoEventNoticeWidget = nil
     local autoEventNotice = callbacks.getAutoEventNotice
         and callbacks.getAutoEventNotice() or nil
-    if state.currentPage == "MONTH" and not forcedResponsePage
+    if state.currentPage == "MONTH" and not fullScreenForcedPage
         and (state.phase == "MONTH_ACTIVE" or state.phase == "MONTH_RESULT")
         and autoEventNotice then
         local noticeWidget = AutoEventNotice.Build(autoEventNotice, {
@@ -3432,7 +3432,8 @@ function AppView.Build(state, callbacks)
         ))
     end
 
-    if callbacks.getTutorialHelpHint and callbacks.getTutorialHelpHint() then
+    if not fullScreenForcedPage
+        and callbacks.getTutorialHelpHint and callbacks.getTutorialHelpHint() then
         table.insert(overlayChildren, UI.Panel {
             position = "absolute",
             left = 16, right = 16, top = 14,
@@ -3474,7 +3475,8 @@ function AppView.Build(state, callbacks)
     end
 
     local tutorialOverlay = nil
-    if state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE"
+    if not fullScreenForcedPage
+        and state.currentPage == "MONTH" and state.phase == "MONTH_ACTIVE"
         and MainPageTutorial.IsActive(state) then
         tutorialOverlay = MainPageTutorial.Build(state, {
             onAdvance = callbacks.onAdvanceMainPageTutorial,
@@ -3484,7 +3486,8 @@ function AppView.Build(state, callbacks)
     end
     local resultCoachOverlay = nil
     local resultCoachGuide = state.uiState and state.uiState.resultCoachGuide or nil
-    if not tutorialOverlay and resultCoachGuide and resultCoachGuide.status == "active" then
+    if not fullScreenForcedPage and not tutorialOverlay
+        and resultCoachGuide and resultCoachGuide.status == "active" then
         resultCoachOverlay = ResultCoachMark.Build(resultCoachGuide, {
             onAdvance = callbacks.onAdvanceResultCoachGuide,
             onSkip = callbacks.onSkipResultCoachGuide,
@@ -3560,8 +3563,8 @@ function AppView.Build(state, callbacks)
             UI.SafeAreaView {
                 width = "100%",
                 height = "100%",
-                edges = "none",
-                nativeMenuInset = false,
+                edges = { "top" },
+                nativeMenuInset = true,
                 justifyContent = "center",
                 alignItems = "center",
                 padding = 6,

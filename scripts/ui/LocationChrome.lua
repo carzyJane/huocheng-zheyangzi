@@ -76,7 +76,7 @@ local function CoverHeader(state, callbacks)
     end
     return UI.Panel {
         width = "100%",
-        height = 96,
+        height = 112,
         flexShrink = 0,
         position = "relative",
         overflow = "hidden",
@@ -129,11 +129,13 @@ local function CoverHeader(state, callbacks)
                     UI.Panel {
                         id = "tutorial-live-money",
                         alignSelf = "flex-start",
-                        minHeight = 24,
-                        paddingRight = 8,
+                        minHeight = 40,
+                        paddingHorizontal = 8,
+                        paddingVertical = 7,
                         flexDirection = "row",
                         alignItems = "center",
                         gap = 5,
+                        zIndex = 20,
                         cursor = callbacks and callbacks.onOpenMoneyRelief and "pointer" or "default",
                         onClick = callbacks and callbacks.onOpenMoneyRelief or nil,
                         children = {
@@ -167,7 +169,7 @@ end
 local function CompactHeader(state, callbacks)
     return UI.Panel {
         width = "100%",
-        height = 32,
+        height = 40,
         flexDirection = "row",
         alignItems = "center",
         paddingHorizontal = 11,
@@ -176,7 +178,8 @@ local function CompactHeader(state, callbacks)
                 flexGrow = 1, minWidth = 0, maxLines = 1,
                 fontSize = 11, fontColor = Theme.text,
             }),
-            UI.Panel { height = 28, paddingHorizontal = 6, justifyContent = "center",
+            UI.Panel { height = 40, minWidth = 92, paddingHorizontal = 10,
+                justifyContent = "center", zIndex = 20,
                 cursor = callbacks and callbacks.onOpenMoneyRelief and "pointer" or "default",
                 onClick = callbacks and callbacks.onOpenMoneyRelief or nil,
                 children = { UI.Panel {

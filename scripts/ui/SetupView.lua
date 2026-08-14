@@ -274,8 +274,8 @@ function SetupView.Build(callbacks)
         children = {
             UI.SafeAreaView {
                 width = "100%", height = "100%",
-                edges = "none",
-                nativeMenuInset = false,
+                edges = { "top" },
+                nativeMenuInset = true,
                 padding = 6,
                 children = {
                     UI.Panel {

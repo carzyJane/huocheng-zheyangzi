@@ -897,8 +897,8 @@ function StartPage.Build(options, callbacks)
             UI.SafeAreaView {
                 width = "100%",
                 height = "100%",
-                edges = "none",
-                nativeMenuInset = false,
+                edges = { "top" },
+                nativeMenuInset = true,
                 justifyContent = "center",
                 alignItems = "center",
                 padding = 6,
