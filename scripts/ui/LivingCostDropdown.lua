@@ -3,6 +3,8 @@ local EngineTheme = require("urhox-libs/UI/Core/Theme")
 local UI = require("urhox-libs/UI/Core/UI")
 local Theme = require("ui.Theme")
 
+---@class LivingCostDropdown : Dropdown
+---@field state {isOpen: boolean, hovered: boolean, hoveredIndex: number|nil, isDragging: boolean}
 local LivingCostDropdown = Dropdown:Extend("LivingCostDropdown")
 local COST_COLOR = { 112, 139, 124, 255 }
 
@@ -93,7 +95,7 @@ function LivingCostDropdown:RenderDropdownPanel(nvg)
     ))
     local border = self.props.popupBorderColor or Theme.lineStrong
     nvgStrokeColor(nvg, nvgRGBA(border[1], border[2], border[3], border[4] or 255))
-    nvgStrokeWidth(nvg, self.props.borderWidth or 1); nvgStroke(nvg)
+    nvgStrokeWidth(nvg, tonumber(self.props.borderWidth) or 1); nvgStroke(nvg)
 end
 
 return LivingCostDropdown

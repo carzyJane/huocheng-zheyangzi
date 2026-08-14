@@ -12,13 +12,13 @@
     "category": "simulation",
     "screen_orientation": "portrait",
     "collection_type": "sce",
-    "trial_note": "这是个赛博朋克游戏，你可以失业可以被裁员，但是你死不了，只会把自己练死。\n\n我们不打算教你自律，只想看看一个普通人被工作、失眠、恋爱、家庭责任、冲动办卡和健身房怪人轮番捶打之后，最后会活成什么样。\n\n每个月做几个看似普通的选择，身体替你记账，NPC在背后蛐蛐你，年度计划反复被生活撕碎。你可能练出肌肉，也可能只练出腰伤、年卡和一段解释不清的人际关系。\n\n没有完美人生，也没有标准身材。能不能变强不知道，反正日子已经开始了。\n\n人生没有撤回键，但腰椎会保留聊天记录。 🧾🦴",
+    "trial_note": "这是个赛博朋克游戏，你可以失业可以被裁员，但是你死不了，只会把自己练死。\n\n2.0 不是一次简单的内容更新，而是我们对整个游戏的一次重新打磨。\n\n更多人物、更多关系、更多随机事件，也加入了更完整的成长、生活与健身系统。你的每一次选择，都会让这段人生往不同的方向长出去。\n\n我们依然不打算教你自律，也不打算告诉你什么才叫“正确的人生”。\n\n2.0 想做的，只是让这个荒诞的小世界更像生活一点。\n\n工作、失眠、恋爱、友情、压力、健康、欲望，还有第二天照常要去练的腿。\n\n欢迎回来。\n\n这一次，人生更难了，游戏也更完整了。",
     "transparent": false,
     "app_platforms": "1,2",
     "developer_id": 427435,
     "app_id": 891354,
     "miniapp_id": "tapmcodbunfdk259w7",
-    "gameplay_demo_video_source": "https://tapcode-sce.spark.xd.com/videos/p_i0lc/1785836818201-rec_937e8d01-2e29-473a-82cd-77263d94adb7.mp4"
+    "gameplay_demo_video_source": "https://tapcode-sce.spark.xd.com/videos/p_i0lc/1786688327454-rec_72cf057c-1f56-47cf-b5ca-28d8f97ec0cf.mp4"
   },
   "assets": {
     "icon": "./game_material/icon.png",
@@ -43,11 +43,11 @@
     "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
   },
   "metadata": {
-    "updated_at": "2026-08-11T09:52:07.520Z",
+    "updated_at": "2026-08-14T06:26:09.540Z",
     "promo_dependent_hash": "d87e546ccea53407d98fb2c8b0a22924"
   },
   "test_qrcode": {
-    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1786441927374.png",
-    "generated_at": "2026-08-11T09:52:07.520Z"
+    "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1786688769399.png",
+    "generated_at": "2026-08-14T06:26:09.540Z"
   }
 }

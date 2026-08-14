@@ -521,9 +521,9 @@ function GymPartTimePanel.Build(state, callbacks)
         elseif exitConfirm then footerHeight = 103 end
         if page == "settlement" then footerHeight = 64 end
         local pageBodyHeight = math.max(320, unifiedHeight - footerHeight)
-        scroll:SetStyle({ height = pageBodyHeight })
+        scroll:SetHeight(pageBodyHeight)
         scroll.props.showScrollbar = page == "journal" or page == "settlement"
-        bodyHost:SetStyle({ height = pageBodyHeight })
+        bodyHost:SetHeight(pageBodyHeight)
         modal:SetSize("fullscreen")
         if page == "home" or page == "settlement" or exitConfirm then
             modal:SetFooter(footer)
