@@ -162,21 +162,31 @@ function MonthlyHealthComponents.HealthSceneCard(props)
             wordBreak = "break-word",
             maxLines = 2,
         }),
-        NpcPreviewRow.Build {
+    }
+    if location.id == "LOAD" and location.careerProgress then
+        table.insert(infoChildren, Label(location.careerProgress.text, {
+            width = "100%",
+            fontSize = 9,
+            fontWeight = "bold",
+            fontColor = Theme.accentDark,
+            whiteSpace = "nowrap",
+        }))
+    elseif location.id ~= "RECOVERY" and location.id ~= "LOAD" then
+        table.insert(infoChildren, NpcPreviewRow.Build {
             label = "本月可能遇见：",
             previews = props.npcPreviews,
             maxVisible = 2,
             onOpenNpc = props.onOpenNpc,
             onUnknownNpc = props.onUnknownNpc,
-        },
-        UI.Panel {
+        })
+    end
+    table.insert(infoChildren, UI.Panel {
             width = "100%",
             flexDirection = "row",
             flexWrap = "wrap",
             gap = 5,
             children = signals,
-        },
-    }
+        })
     if processed and location.result and location.result.text then
         table.insert(infoChildren, UI.Panel {
             width = "100%",

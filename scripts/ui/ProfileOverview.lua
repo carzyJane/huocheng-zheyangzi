@@ -133,6 +133,7 @@ end
 local function IdentityHeader(state, identityDisplay, wish, callbacks)
     local careerStatus = CareerStatus(state)
     local careerProgress = CareerLevelSystem.Progress(state)
+    local monthlyIncome = EconomySystem.EstimatedMonthlyIncomeFor(state)
     local careerActions = UI.Panel {
         width = "100%",
         visible = false,
@@ -145,8 +146,12 @@ local function IdentityHeader(state, identityDisplay, wish, callbacks)
         gap = 7,
         borderRadius = 2,
     }
-    careerActions:AddChild(Label("职业状态 · " .. careerStatus .. "　" .. careerProgress.text, {
+    careerActions:AddChild(Label(string.format(
+        "职业状态 · %s　%s　每月工资 %d 活钱",
+        careerStatus, careerProgress.text, monthlyIncome
+    ), {
         flexGrow = 1, minWidth = 0, fontSize = 8, fontColor = Theme.text,
+        whiteSpace = "normal", lineHeight = 1.4,
     }))
     if callbacks.canResign then
         careerActions:AddChild(TextAction("辞职", callbacks.onRequestResignation, {
@@ -491,7 +496,7 @@ local function DebtSummary(state)
             borderBottomWidth = 1,
             borderBottomColor = Theme.line,
             children = {
-                SectionTitle("负债情况", "0 活钱", PixelIcon.Paths.warning),
+                SectionTitle("负债情况", nil, PixelIcon.Paths.warning),
                 Label("当前没有未结清负债。", {
                     width = "100%", fontSize = 9, fontColor = Theme.muted,
                 }),

@@ -49,7 +49,8 @@ function ModalView.Build(callbacks)
     local modal
     local content = UI.Panel { width = "100%", gap = 14 }
     local footer = UI.Panel { width = "100%", flexDirection = "row",
-        justifyContent = "flex-end", gap = 8 }
+        justifyContent = "flex-end", gap = 8,
+        paddingLeft = 10, paddingRight = 10 }
     modal = UI.Modal { title = "活钱", size = "sm", isOpen = false,
         closeOnOverlay = false, closeOnEscape = true, showCloseButton = false,
         borderRadius = 0, borderWidth = 2, borderColor = Theme.lineStrong,

@@ -1867,7 +1867,15 @@ Render = function()
                 fatherMedicalAdActive_ = false
                 local current = FatherIllnessService.Ensure(state_)
                 if result and result.success then
-                    FatherIllnessService.UnlockMedicalLoan(state_)
+                    local unlocked = FatherIllnessService.UnlockMedicalLoan(state_)
+                    if unlocked and FatherIllnessService.UseMedicalLoanForTreatment(state_) then
+                        BeginNarrativeTransition(
+                            SurgeryTransitionPage.Texts.fatherTreatment,
+                            SurgeryTransitionPage.Texts.fatherTreatmentEmphasis
+                        )
+                    else
+                        current.adMessage = "借款治疗没有完成，请稍后重试。"
+                    end
                 else
                     local message = result and result.msg or "unknown error"
                     print("[FatherIllness] rewarded ad failed: " .. tostring(message))
@@ -1934,7 +1942,36 @@ Render = function()
                 carAccidentMedicalAdActive_ = false
                 local current = CarAccidentService.Ensure(state_)
                 if result and result.success then
-                    CarAccidentService.UnlockLoan(state_, purpose)
+                    local completed = false
+                    if CarAccidentService.UnlockLoan(state_, purpose) then
+                        local treatmentId = purpose:match("^treatment_(.+)$")
+                        local prosthesisKind = purpose:match("^prosthesis_(.+)$")
+                        if treatmentId then
+                            completed = CarAccidentService.BorrowForTreatment(
+                                state_, treatmentId
+                            ) == true
+                            if completed then
+                                BeginNarrativeTransition(
+                                    SurgeryTransitionPage.Texts.carAccidentTreatment,
+                                    SurgeryTransitionPage.Texts.carAccidentTreatmentEmphasis
+                                )
+                            end
+                        elseif prosthesisKind then
+                            local fromHospital = current.prosthesisOfferSource == "hospital"
+                            completed = CarAccidentService.InstallProsthesis(
+                                state_, prosthesisKind, true
+                            ) == true
+                            if completed and fromHospital then
+                                HealthLocationEngine.CompletePendingAction(
+                                    state_, "HOSPITAL"
+                                )
+                            end
+                        end
+                    end
+                    if not completed then
+                        current.adMessage = "借款医疗操作没有完成，请稍后重试。"
+                    end
+                    result.medicalActionCompleted = completed
                 else
                     current.adMessage = result and result.msg == "embed manual close"
                         and "需要完整观看广告，才能获得医疗应急借款资格。"
@@ -1943,7 +1980,9 @@ Render = function()
                         .. tostring(result and result.msg or "unknown error"))
                 end
                 Save()
-                if options and options.onComplete then
+                if result and result.success and result.medicalActionCompleted then
+                    Render()
+                elseif options and options.onComplete then
                     options.onComplete(result)
                 else
                     Render()

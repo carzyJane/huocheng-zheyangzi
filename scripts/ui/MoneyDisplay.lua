@@ -73,6 +73,7 @@ function MoneyDisplay.Amount(value, props)
         gap = props.gap or 4,
         flexGrow = props.flexGrow,
         flexShrink = props.flexShrink == nil and 0 or props.flexShrink,
+        pointerEvents = props.pointerEvents,
         children = children,
     }
     view._moneyValueLabel = valueLabel

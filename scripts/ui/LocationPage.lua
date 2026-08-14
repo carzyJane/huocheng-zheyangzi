@@ -9,7 +9,6 @@ local PermanentServiceComponents = require("ui.PermanentServiceComponents")
 local NpcPreviewRow = require("ui.NpcPreviewRow")
 local MoneyDisplay = require("ui.MoneyDisplay")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
-local CareerLevelSystem = require("simulation.CareerLevelSystem")
 local NpcData = require("data.NpcData")
 local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 local JingTaiService = require("simulation.JingTaiService")
@@ -377,8 +376,7 @@ function LocationPage.Build(state, callbacks)
                             local started = callbacks.onCarAccidentWatchLoanAd(purpose, {
                                 onComplete = function()
                                     prosthesisAdPlaying = false
-                                    ShowHospitalProsthesis()
-                                    eventModal:Open()
+                                    pageNeedsRefresh = true
                                 end,
                             })
                             if not started then
@@ -1097,17 +1095,6 @@ function LocationPage.Build(state, callbacks)
             callbacks.getGymPartTimeStatus and callbacks.getGymPartTimeStatus() or nil,
             callbacks.onOpenGymPartTime
         ),
-        UI.Panel {
-            width = "100%",
-            visible = CareerLevelSystem.IsFormalCareer(state),
-            paddingHorizontal = 8,
-            children = {
-                Label(CareerLevelSystem.Progress(state).text, {
-                    width = "100%", fontSize = 10, fontWeight = "bold",
-                    fontColor = Theme.accentDark, whiteSpace = "nowrap",
-                }),
-            },
-        },
         UI.Panel {
             width = "100%",
             gap = 10,
