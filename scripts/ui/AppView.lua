@@ -3011,7 +3011,8 @@ local function BuildProfilePage(state, callbacks, buildAnomalySummary)
                 UI.Panel {
                     width = "100%",
                     paddingHorizontal = 7,
-                    paddingVertical = 7,
+                    paddingTop = 7,
+                    paddingBottom = 15,
                     backgroundColor = Theme.backgroundSecondary,
                     children = { ProfileComponents.ProfileHeroHeader() },
                 },
@@ -3563,8 +3564,8 @@ function AppView.Build(state, callbacks)
             UI.SafeAreaView {
                 width = "100%",
                 height = "100%",
-                edges = { "top" },
-                nativeMenuInset = true,
+                edges = "none",
+                nativeMenuInset = false,
                 justifyContent = "center",
                 alignItems = "center",
                 padding = 6,
