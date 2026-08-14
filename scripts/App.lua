@@ -44,6 +44,38 @@ local DebtSystem = require("simulation.DebtSystem")
 -- sdk 由 TapTap 宿主注入；通过 _G 获取，避免 Lua LSP 将宿主全局误报为未定义。
 local sdk = rawget(_G, "sdk")
 
+local function RequestRewardVideoAd(context, callback)
+    context = context or "unknown"
+    print("[Ad] request context=" .. context)
+    if not sdk or not sdk.ShowRewardVideoAd then
+        local result = { success = false, msg = "unsupported platform" }
+        print("[Ad] unavailable context=" .. context .. " msg=" .. result.msg)
+        callback(result)
+        return false
+    end
+    local ok, failure = pcall(function()
+        sdk:ShowRewardVideoAd(function(result)
+            result = result or { success = false, msg = "empty callback result" }
+            local outcome = result.success and "success"
+                or result.msg == "embed manual close" and "manual_close"
+                or result.msg == "unsupported platform" and "unsupported"
+                or "failed"
+            print(string.format(
+                "[Ad] callback context=%s outcome=%s msg=%s",
+                context, outcome, tostring(result.msg or "")
+            ))
+            callback(result)
+        end)
+    end)
+    if not ok then
+        local result = { success = false, msg = "sdk call failed" }
+        print("[Ad] exception context=" .. context .. " error=" .. tostring(failure))
+        callback(result)
+        return false
+    end
+    return true
+end
+
 local App = {}
 
 -- 本地调试期间跳过“新建本人档案”和“本年度安排”。
@@ -988,8 +1020,7 @@ Render = function()
     local callbacks = nil
     callbacks = {
         onShowRareTalentAd = function(done)
-            print("[Ad] requesting rewarded video for rare talent")
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("rare_talent", function(result)
                 if result and result.success then
                     print("[Ad] rare talent rewarded video completed")
                     done(true)
@@ -1013,12 +1044,7 @@ Render = function()
             return AnnualMoneyReliefService.IsClaimed(state_)
         end,
         onWatchAnnualMoneyReliefAd = function(done)
-            print("[Ad] requesting annual money relief rewarded video")
-            if not sdk or not sdk.ShowRewardVideoAd then
-                done(nil, "当前环境暂不支持广告，请在 TapTap 真机环境中重试。")
-                return
-            end
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("annual_money_relief", function(result)
                 if result and result.success then
                     local reward, failure = AnnualMoneyReliefService.Claim(state_)
                     if reward then Save() end
@@ -1046,8 +1072,7 @@ Render = function()
             return shift, failure
         end,
         onWatchGymPartTimeExtraShiftAd = function(done)
-            print("[Ad] requesting rewarded video for an extra gym part-time shift")
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("gym_extra_shift", function(result)
                 if result and result.success then
                     local shift, failure = GymPartTimeService.GrantRewardAdExtraShiftAndStart(state_)
                     if shift then Save() end
@@ -1895,7 +1920,7 @@ Render = function()
             seriousInjuryMedicalAdActive_ = true
             local event = state_.currentLedger and state_.currentLedger.responseEvent or nil
             if event then event.medicalLoanAdMessage = nil end
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("serious_injury_medical_loan", function(result)
                 seriousInjuryMedicalAdActive_ = false
                 local currentEvent = state_.currentLedger
                     and state_.currentLedger.responseEvent or nil
@@ -1912,6 +1937,8 @@ Render = function()
                     if currentEvent then
                         currentEvent.medicalLoanAdMessage = message == "embed manual close"
                             and "需要完整观看广告，才能获得医疗应急借款。"
+                            or message == "unsupported platform"
+                                and "当前环境暂不支持广告，请在 TapTap 真机环境中重试。"
                             or "广告播放失败，请稍后重试。"
                     end
                     print("[SeriousInjury] rewarded ad failed: " .. tostring(message))
@@ -1928,7 +1955,7 @@ Render = function()
                 or illness.loanEligibilityUnlocked then return false end
             fatherMedicalAdActive_ = true
             illness.adMessage = nil
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("father_medical_loan", function(result)
                 fatherMedicalAdActive_ = false
                 local current = FatherIllnessService.Ensure(state_)
                 if result and result.success then
@@ -1946,6 +1973,8 @@ Render = function()
                     print("[FatherIllness] rewarded ad failed: " .. tostring(message))
                     current.adMessage = message == "embed manual close"
                         and "需要完整观看广告，才能获得医疗应急借款资格。"
+                        or message == "unsupported platform"
+                            and "当前环境暂不支持广告，请在 TapTap 真机环境中重试。"
                         or "广告播放失败，请稍后重试。"
                 end
                 Save()
@@ -2007,7 +2036,7 @@ Render = function()
                 or accident.loanEligibility[purpose] then return false end
             carAccidentMedicalAdActive_ = true
             accident.adMessage = nil
-            sdk:ShowRewardVideoAd(function(result)
+            RequestRewardVideoAd("car_accident_medical_loan:" .. tostring(purpose), function(result)
                 carAccidentMedicalAdActive_ = false
                 local current = CarAccidentService.Ensure(state_)
                 if result and result.success then
@@ -2044,6 +2073,8 @@ Render = function()
                 else
                     current.adMessage = result and result.msg == "embed manual close"
                         and "需要完整观看广告，才能获得医疗应急借款资格。"
+                        or result and result.msg == "unsupported platform"
+                            and "当前环境暂不支持广告，请在 TapTap 真机环境中重试。"
                         or "广告播放失败，请稍后重试。"
                     print("[CarAccident] rewarded ad failed: "
                         .. tostring(result and result.msg or "unknown error"))

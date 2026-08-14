@@ -12,7 +12,7 @@ local function Label(text, props)
 end
 
 local function Button(text, primary, onClick)
-    return UI.Button { text = text, width = primary and 190 or 100, height = 38,
+    return UI.Button { text = text, width = primary and 190 or 80, height = 38,
         fontSize = 10, fontWeight = primary and "bold" or nil,
         backgroundColor = primary and Theme.header or Theme.surface,
         hoverBackgroundColor = primary and Theme.headerSecondary or Theme.surfaceRaised,
