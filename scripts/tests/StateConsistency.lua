@@ -1591,6 +1591,34 @@ function StateConsistency.Run()
             == medicalDebt.remainingPrincipal,
         "medical debt and father illness resolution must survive save restoration")
 
+    local deferredFatherState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+    deferredFatherState.economy.totalEarned = 1500
+    deferredFatherState.time = { absoluteMonth = 59, year = 5, month = 11 }
+    MajorMedicalEventPolicy.MarkLevelFourSurgery(
+        deferredFatherState, "waist_level_four_emergency"
+    )
+    deferredFatherState.time = { absoluteMonth = 60, year = 5, month = 12 }
+    assert(not FatherIllnessService.CheckAfterSettlement(deferredFatherState)
+        and deferredFatherState.majorMedicalEventPolicy.fatherSurgeryDeferralCount == 1,
+        "a recent level-four surgery must defer an eligible father event by one year")
+    deferredFatherState.time = { absoluteMonth = 71, year = 6, month = 11 }
+    MajorMedicalEventPolicy.MarkLevelFourSurgery(
+        deferredFatherState, "knee_level_four_emergency"
+    )
+    deferredFatherState.time = { absoluteMonth = 72, year = 6, month = 12 }
+    assert(not FatherIllnessService.CheckAfterSettlement(deferredFatherState)
+        and deferredFatherState.majorMedicalEventPolicy.fatherSurgeryDeferralCount == 2,
+        "a second consecutive surgery year must record the second father deferral")
+    deferredFatherState.time = { absoluteMonth = 83, year = 7, month = 11 }
+    MajorMedicalEventPolicy.MarkLevelFourSurgery(
+        deferredFatherState, "wrist_level_four_emergency"
+    )
+    deferredFatherState.time = { absoluteMonth = 84, year = 7, month = 12 }
+    assert(FatherIllnessService.CheckAfterSettlement(deferredFatherState)
+        and deferredFatherState.phase == "FATHER_ILLNESS_EVENT"
+        and deferredFatherState.majorMedicalEventPolicy.fatherSurgeryDeferralCount == 0,
+        "the father event must trigger on the third year despite another recent surgery")
+
     local untreatedFatherState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     untreatedFatherState.time.absoluteMonth = 60
     untreatedFatherState.time.year = 5
@@ -5224,12 +5252,30 @@ function StateConsistency.Run()
     MonthEngine.PrepareMonth(injuryDeathState)
     assert(injuryDeathState.currentLedger.responseEvent.id == "waist_level_four_emergency",
         "a level-four waist anomaly must use the emergency surgery event")
+    local waistSurgeryChoice = injuryDeathState.currentLedger.responseEvent.choices[1]
+    local waistBalanceBeforeLoan = EconomySystem.Balance(injuryDeathState)
+    assert(not MonthEngine.ResolveMonth(injuryDeathState, "waist_level_four_surgery"),
+        "an unaffordable level-four surgery must require rewarded-loan authorization")
+    assert(SeriousInjuryService.CanUseEmergencyLoan(
+        injuryDeathState, "waist_level_four_surgery"
+    ) and SeriousInjuryService.AuthorizeEmergencyLoan(
+        injuryDeathState, "waist_level_four_surgery"
+    ), "a valid level-four emergency choice must accept ad-backed loan authorization")
     assert(MonthEngine.ResolveMonth(injuryDeathState, "waist_level_four_surgery")
         and injuryDeathState.phase == "MONTH_RESULT"
         and injuryDeathState.seriousBodyInjuries.waist
         and injuryDeathState.seriousBodyInjuries.waist.status == "recovering_surgery"
-        and not injuryDeathState.activeAnomalies.waist,
+        and not injuryDeathState.activeAnomalies.waist
+        and EconomySystem.Balance(injuryDeathState) == waistBalanceBeforeLoan
+        and injuryDeathState.majorMedicalEventPolicy.lastLevelFourSurgeryMonth
+            == injuryDeathState.time.absoluteMonth,
         "level-four waist surgery must enter postoperative recovery")
+    local waistDebt = DebtSystem.FindBySource(
+        injuryDeathState, "waist_level_four_surgery"
+    )
+    assert(waistDebt and waistDebt.principal == waistSurgeryChoice.cost
+        and waistDebt.interestRate == 0.02,
+        "the ad-backed level-four loan must fund the full insured treatment cost")
     local pendingInjuryEvent = SeriousInjuryService.BuildPendingEvent(injuryDeathState)
     assert(not pendingInjuryEvent,
         "completed emergency waist surgery must not leave another treatment prompt")
@@ -6080,6 +6126,32 @@ function StateConsistency.Run()
     end)()
 
     ;(function()
+        local delayedAccident = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        delayedAccident.history = {{
+            absoluteMonth = 120, year = 10, month = 12,
+            selectedChoiceId = "level_four_surgery_shoulder",
+        }}
+        delayedAccident.majorMedicalEventPolicy.levelFourSurgeryHistoryMigrated = nil
+        delayedAccident.time = { absoluteMonth = 121, year = 11, month = 1 }
+        delayedAccident.currentLedger = { events = {}, statChanges = {} }
+        assert(not CarAccidentService.CheckAfterSettlement(delayedAccident)
+            and delayedAccident.majorMedicalEventPolicy.lastLevelFourSurgeryMonth == 120,
+            "old saves must recover the latest forced level-four surgery month")
+        delayedAccident.time = { absoluteMonth = 125, year = 11, month = 5 }
+        assert(not CarAccidentService.CheckAfterSettlement(delayedAccident),
+            "a car accident must remain delayed before six full months have elapsed")
+        delayedAccident.time = { absoluteMonth = 126, year = 11, month = 6 }
+        assert(CarAccidentService.CheckAfterSettlement(delayedAccident),
+            "a delayed car accident may trigger once six full months have elapsed")
+
+        local fatherPriorityState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
+        fatherPriorityState.time = { absoluteMonth = 126, year = 11, month = 6 }
+        fatherPriorityState.currentLedger = { events = {}, statChanges = {} }
+        fatherPriorityState.majorMedicalEventPolicy.fatherSurgeryDeferralCount = 1
+        fatherPriorityState.majorMedicalEventPolicy.fatherLastSurgeryDeferralYear = 10
+        assert(not CarAccidentService.CheckAfterSettlement(fatherPriorityState),
+            "a pending annual father deferral must keep the car accident from stealing priority")
+
         local insured = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
         insured.time.absoluteMonth, insured.time.month = 121, 1
         insured.time.year = 11
@@ -6090,6 +6162,8 @@ function StateConsistency.Run()
             and insured.carAccidentState.insuranceReason == "employee"
             and CarAccidentService.ActualCost(insured, 8000) == 3200,
             "a formal job accident must snapshot the 60% medical insurance reduction")
+        assert(not CarAccidentService.UnlockLoan(insured, "treatment_unknown"),
+            "car-accident loans must reject purposes outside the active event")
         local oldHealth = insured.liveState.health
         assert(CarAccidentService.PayTreatment(insured, "surgery")
             and insured.economy.balance == 6800
@@ -6097,6 +6171,9 @@ function StateConsistency.Run()
             and insured.liveState.maxHealth == 95
             and ActiveBuffSystem.GetById(insured, "post_surgery_recovery"),
             "surgery must charge the insured price and persist recovery/cap loss")
+        assert(not CarAccidentService.UnlockLoan(insured, "treatment_surgery")
+            and not CarAccidentService.BorrowForTreatment(insured, "surgery"),
+            "a resolved car accident must reject stale treatment-loan callbacks")
 
         local uninsured = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {
             identityId = "freelancer",
@@ -6123,6 +6200,9 @@ function StateConsistency.Run()
             and uninsured.carAccidentState.legInjuryType == "basic_prosthesis"
             and DebtSystem.FindBySource(uninsured, "car_accident_prosthesis_basic"),
             "a prosthesis loan must pay the provider directly and create persistent debt")
+        assert(not CarAccidentService.UnlockLoan(uninsured, "prosthesis_basic")
+            and not CarAccidentService.InstallProsthesis(uninsured, "basic", true),
+            "a consumed prosthesis loan must not be reused after installation")
 
         local postponed = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
         postponed.time.absoluteMonth, postponed.time.month = 121, 1

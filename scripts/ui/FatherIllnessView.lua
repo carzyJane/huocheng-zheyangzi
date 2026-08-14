@@ -31,7 +31,7 @@ local function BuildInitialEvent(state, callbacks)
         and "使用当前现金支付本次治疗费。"
         or illness.loanEligibilityUnlocked
             and "当前现金不足，已获得低息医疗借款资格。"
-            or "钱不够，观看广告解锁低息借贷。"
+            or "钱不够。完整观看广告后，将自动借款并完成治疗。"
     local paymentSummary = canPayCash
         and string.format("治疗费 %s　当前现金 %s",
             FormatMoney(cost), FormatMoney(balance))
@@ -42,10 +42,10 @@ local function BuildInitialEvent(state, callbacks)
         and "确认后现金直接扣除，父亲本次疾病得到治疗。"
         or illness.loanEligibilityUnlocked
             and "确认后借款直接用于治疗，并记录一笔低息医疗债务。"
-            or "完整观看广告仅解锁借款资格；之后仍需确认借款治疗。"
+            or "完整观看广告成功后会直接建立医疗债务并支付治疗费，不需要再次点击。"
     local paymentConfirm = canPayCash and "确认支付治疗费"
         or illness.loanEligibilityUnlocked and "确认借款治疗"
-        or "观看广告"
+        or "看广告并借款治疗"
     local options = {{
         id = paymentId,
         title = "支付治疗费",

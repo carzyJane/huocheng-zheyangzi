@@ -162,11 +162,26 @@ function Service.PayTreatment(state, treatmentId)
     return ApplyTreatment(state, treatmentId)
 end
 
+local function LoanPurposeAllowed(state, purpose)
+    local a = Service.Ensure(state)
+    local treatmentId = purpose and purpose:match("^treatment_(.+)$") or nil
+    if treatmentId then
+        return a.pendingForcedEvent == "initial"
+            and CarAccidentData.Treatments[treatmentId] ~= nil
+    end
+    local prosthesisKind = purpose and purpose:match("^prosthesis_(.+)$") or nil
+    if prosthesisKind then
+        local validOffer = a.pendingForcedEvent == "prosthesis_offer"
+            or (a.prosthesisOfferSource == "hospital"
+                and Service.CanInstallAtHospital(state))
+        return validOffer and CarAccidentData.Prostheses[prosthesisKind] ~= nil
+    end
+    return false
+end
+
 function Service.UnlockLoan(state, purpose)
     local a = Service.Ensure(state)
-    local hospitalProsthesis = a.prosthesisOfferSource == "hospital"
-        and Service.CanInstallAtHospital(state)
-    if not a.pendingForcedEvent and not hospitalProsthesis then return false end
+    if not LoanPurposeAllowed(state, purpose) then return false end
     a.loanEligibility[purpose] = true
     a.adMessage = "已获得医疗应急借款资格。借款只用于本次医疗支付。"
     return true
@@ -174,8 +189,9 @@ end
 
 local function Borrow(state, purpose, cost, title)
     local a = Service.Ensure(state)
-    if not a.loanEligibility[purpose] then return false end
-    local debt = DebtSystem.Create(state, {
+    if not LoanPurposeAllowed(state, purpose)
+        or not a.loanEligibility[purpose] then return false end
+    local debt, created = DebtSystem.Create(state, {
         sourceEventId = "car_accident_" .. purpose,
         type = DebtData.CarAccidentMedicalLoan.type,
         title = title or DebtData.CarAccidentMedicalLoan.title,
@@ -183,11 +199,14 @@ local function Borrow(state, purpose, cost, title)
         interestRate = DebtData.CarAccidentMedicalLoan.interestRate,
         createdMonth = Month(state),
     })
+    if not created then return false end
+    a.loanEligibility[purpose] = nil
     a.lastMedicalDebtId = debt.id
     return true
 end
 
 function Service.BorrowForTreatment(state, treatmentId)
+    if Service.Ensure(state).pendingForcedEvent ~= "initial" then return false end
     local def = CarAccidentData.Treatments[treatmentId]
     if not def or not Borrow(state, "treatment_" .. treatmentId,
         Service.ActualCost(state, def.cost), "车祸治疗应急借款") then return false end

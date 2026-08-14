@@ -649,8 +649,7 @@ function MonthEngine.PrepareMonth(state, options)
             comboEvent = CopyEvent(selectedCombo)
             local waist = state.activeAnomalies and state.activeAnomalies.waist
             if comboEvent.id == "serious_injury_warning"
-                and waist and (waist.level or 1) >= 4
-                and MajorMedicalEventPolicy.EmergencySurgeryUnlocked(state) then
+                and waist and (waist.level or 1) >= 4 then
                 comboEvent = CopyEvent(BodyComboEventData.WaistLevelFourEmergency)
                 local surgery = comboEvent.choices and comboEvent.choices[1]
                 if surgery then
@@ -1633,11 +1632,26 @@ function MonthEngine.ResolveMonth(state, choiceId)
                 costSource = "health_location_cost:hospital:forced_event:" .. selected.id
             end
             if selected.allowsMedicalDebt then
-                local paidNow = math.min(math.max(0, EconomySystem.Balance(state)), selected.cost)
-                if paidNow > 0 and not EconomySystem.Spend(state, ledger, paidNow, costSource) then
+                local seriousEmergency = selected.seriousInjuryPartId ~= nil
+                local loanAuthorized = seriousEmergency
+                    and SeriousInjuryService.IsEmergencyLoanAuthorized(state, selected.id)
+                if seriousEmergency and not loanAuthorized
+                    and not EconomySystem.CanAfford(state, selected.cost) then
                     return false
                 end
-                local principal = selected.cost - paidNow
+                local principal = 0
+                if loanAuthorized then
+                    principal = selected.cost
+                else
+                    local paidNow = math.min(
+                        math.max(0, EconomySystem.Balance(state)), selected.cost
+                    )
+                    if paidNow > 0
+                        and not EconomySystem.Spend(state, ledger, paidNow, costSource) then
+                        return false
+                    end
+                    principal = selected.cost - paidNow
+                end
                 if principal > 0 then
                     local config = selected.seriousInjuryPartId
                         and SeriousInjuryService.Config(selected.seriousInjuryPartId) or nil
@@ -1650,6 +1664,9 @@ function MonthEngine.ResolveMonth(state, choiceId)
                     })
                     ledger.medicalDebtCreated = { debtId = debt.id,
                         principal = debt.principal, totalPayable = debt.totalPayable }
+                end
+                if loanAuthorized then
+                    SeriousInjuryService.ConsumeEmergencyLoanAuthorization(state, selected.id)
                 end
             elseif not EconomySystem.Spend(state, ledger, selected.cost, costSource) then
                 return false
@@ -1766,13 +1783,22 @@ function MonthEngine.ResolveMonth(state, choiceId)
             )
         end
         if selected.seriousInjuryTreatment then
-            SeriousInjuryService.ResolveTreatment(
+            local treatmentResolved = SeriousInjuryService.ResolveTreatment(
                 state,
                 ledger,
                 selected.seriousInjuryPartId,
                 selected.seriousInjuryTreatment,
                 "choice:" .. selected.id
             )
+            local forcedInjuryEvent = ledger.responseEvent.handling == "forced"
+                or ledger.responseEvent.handlingPriority == "forced"
+                or ledger.responseEvent.category == "FORCED_DECISION"
+            if treatmentResolved and forcedInjuryEvent
+                and selected.seriousInjuryTreatment == "surgery" then
+                MajorMedicalEventPolicy.MarkLevelFourSurgery(
+                    state, ledger.responseEvent.id
+                )
+            end
         end
         BodyInjurySystem.AppendChoiceFeedback(
             state, ledger, ledger.responseEvent, selected, bodyConditionChangeStart

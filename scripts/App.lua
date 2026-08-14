@@ -35,6 +35,7 @@ local ClickSound = require("audio.ClickSound")
 local StateTransaction = require("core.StateTransaction")
 local FatherIllnessService = require("simulation.FatherIllnessService")
 local CarAccidentService = require("simulation.CarAccidentService")
+local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local MonthlyRecordService = require("simulation.MonthlyRecordService")
 local GymPartTimeService = require("simulation.GymPartTimeService")
 local AnnualMoneyReliefService = require("simulation.AnnualMoneyReliefService")
@@ -106,6 +107,7 @@ local stateSaveDeferred_ = false
 local pendingSaveFailure_ = nil
 local fatherMedicalAdActive_ = false
 local carAccidentMedicalAdActive_ = false
+local seriousInjuryMedicalAdActive_ = false
 ---@type fun()|nil
 local gymPartTimeTickListener_ = nil
 local gymPartTimeLastUiTickAt_ = 0
@@ -983,7 +985,8 @@ Render = function()
         print("[App] returned to title; save preserved")
         Render()
     end
-    local callbacks = {
+    local callbacks = nil
+    callbacks = {
         onShowRareTalentAd = function(done)
             print("[Ad] requesting rewarded video for rare talent")
             sdk:ShowRewardVideoAd(function(result)
@@ -1884,6 +1887,40 @@ Render = function()
             Render()
             return true
         end,
+        onWatchSeriousInjuryMedicalLoanAd = function(choiceId)
+            if seriousInjuryMedicalAdActive_
+                or not SeriousInjuryService.CanUseEmergencyLoan(state_, choiceId) then
+                return false
+            end
+            seriousInjuryMedicalAdActive_ = true
+            local event = state_.currentLedger and state_.currentLedger.responseEvent or nil
+            if event then event.medicalLoanAdMessage = nil end
+            sdk:ShowRewardVideoAd(function(result)
+                seriousInjuryMedicalAdActive_ = false
+                local currentEvent = state_.currentLedger
+                    and state_.currentLedger.responseEvent or nil
+                if result and result.success
+                    and SeriousInjuryService.AuthorizeEmergencyLoan(state_, choiceId) then
+                    local resolved = callbacks.onResolveMonth(choiceId)
+                    if not resolved and currentEvent then
+                        currentEvent.medicalLoanAdMessage = "借款治疗没有完成，请稍后重试。"
+                        Save()
+                        Render()
+                    end
+                else
+                    local message = result and result.msg or "unknown error"
+                    if currentEvent then
+                        currentEvent.medicalLoanAdMessage = message == "embed manual close"
+                            and "需要完整观看广告，才能获得医疗应急借款。"
+                            or "广告播放失败，请稍后重试。"
+                    end
+                    print("[SeriousInjury] rewarded ad failed: " .. tostring(message))
+                    Save()
+                    Render()
+                end
+            end)
+            return true
+        end,
         onWatchFatherMedicalLoanAd = function()
             if fatherMedicalAdActive_ then return false end
             local illness = FatherIllnessService.Ensure(state_)
@@ -1918,6 +1955,10 @@ Render = function()
         end,
         onUseFatherMedicalLoan = function()
             if not FatherIllnessService.UseMedicalLoanForTreatment(state_) then return false end
+            BeginNarrativeTransition(
+                SurgeryTransitionPage.Texts.fatherTreatment,
+                SurgeryTransitionPage.Texts.fatherTreatmentEmphasis
+            )
             Save()
             Render()
             return true
@@ -2490,6 +2531,7 @@ function App.Start()
     pendingSaveFailure_ = nil
     fatherMedicalAdActive_ = false
     carAccidentMedicalAdActive_ = false
+    seriousInjuryMedicalAdActive_ = false
     userSettings_ = UserSettings.Load()
     ClickSound.Start(UserSettings.GetSoundEnabled(userSettings_))
     entryRequestConsumed_ = false

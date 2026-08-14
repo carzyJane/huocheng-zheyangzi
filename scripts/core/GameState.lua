@@ -132,6 +132,8 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
         majorMedicalEventPolicy = {
             expensiveEvents = {},
+            fatherSurgeryDeferralCount = 0,
+            levelFourSurgeryHistoryMigrated = true,
         },
         dentalCondition = {
             active = false,

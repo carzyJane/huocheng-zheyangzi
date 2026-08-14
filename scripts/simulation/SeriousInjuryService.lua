@@ -1,6 +1,6 @@
 local UnifiedState = require("core.UnifiedState")
+local EconomySystem = require("simulation.EconomySystem")
 local EmployeeMedicalInsuranceService = require("simulation.EmployeeMedicalInsuranceService")
-local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 
 local SeriousInjuryService = {}
 
@@ -36,6 +36,52 @@ function SeriousInjuryService.Config(partId)
     return CONFIG[partId]
 end
 
+local function ActiveEmergencyChoice(state, choiceId)
+    local ledger = state and state.currentLedger or nil
+    local event = ledger and ledger.responseEvent or nil
+    if not event or not choiceId then return nil end
+    for _, choice in ipairs(event.choices or {}) do
+        if choice.id == choiceId and choice.allowsMedicalDebt
+            and choice.seriousInjuryPartId and (choice.cost or 0) > 0 then
+            return choice, event
+        end
+    end
+    return nil
+end
+
+function SeriousInjuryService.CanUseEmergencyLoan(state, choiceId)
+    local choice = ActiveEmergencyChoice(state, choiceId)
+    return choice ~= nil and (choice.cost or 0) > 0
+        and not EconomySystem.CanAfford(state, choice.cost)
+end
+
+function SeriousInjuryService.AuthorizeEmergencyLoan(state, choiceId)
+    local choice, event = ActiveEmergencyChoice(state, choiceId)
+    if not choice or EconomySystem.CanAfford(state, choice.cost) then return false end
+    local ledger = state.currentLedger
+    ledger.seriousInjuryLoanAuthorization = {
+        choiceId = choiceId,
+        eventId = event.id,
+        authorizedMonth = CurrentMonth(state),
+    }
+    return true
+end
+
+function SeriousInjuryService.IsEmergencyLoanAuthorized(state, choiceId)
+    local ledger = state and state.currentLedger or nil
+    local event = ledger and ledger.responseEvent or nil
+    local authorization = ledger and ledger.seriousInjuryLoanAuthorization or nil
+    return authorization ~= nil
+        and authorization.choiceId == choiceId
+        and authorization.eventId == (event and event.id)
+end
+
+function SeriousInjuryService.ConsumeEmergencyLoanAuthorization(state, choiceId)
+    if not SeriousInjuryService.IsEmergencyLoanAuthorized(state, choiceId) then return false end
+    state.currentLedger.seriousInjuryLoanAuthorization = nil
+    return true
+end
+
 function SeriousInjuryService.LevelFourPart(state)
     local selectedId, selected = nil, nil
     local order = { waist = 1, knee = 2, shoulder = 3, wrist = 4 }
@@ -51,7 +97,6 @@ function SeriousInjuryService.LevelFourPart(state)
 end
 
 function SeriousInjuryService.BuildLevelFourEmergencyEvent(state)
-    if not MajorMedicalEventPolicy.EmergencySurgeryUnlocked(state) then return nil end
     local partId, anomaly = SeriousInjuryService.LevelFourPart(state)
     local config = partId and CONFIG[partId] or nil
     if not anomaly or not config or partId == "waist" then return nil end

@@ -55,6 +55,7 @@ local MoveOutModal = require("ui.MoveOutModal")
 local AnnualMoneyReliefModal = require("ui.AnnualMoneyReliefModal")
 local EarlyDebtRepaymentModal = require("ui.EarlyDebtRepaymentModal")
 local DebtSystem = require("simulation.DebtSystem")
+local DebtData = require("data.DebtData")
 
 local AppView = {}
 
@@ -1698,19 +1699,36 @@ end
 
 local function BuildForcedResponsePage(state, event, callbacks)
     local options = {}
+    local loanAdChoices = {}
     for _, choice in ipairs(event.choices or {}) do
         local blockReason = ForcedChoiceBlockReason(state, event, choice)
         local summary = ForcedChoiceSummary(choice)
+        local requiresLoanAd = not blockReason and choice.allowsMedicalDebt
+            and choice.seriousInjuryPartId ~= nil and (choice.cost or 0) > 0
+            and not EconomySystem.CanAfford(state, choice.cost)
+        if requiresLoanAd then loanAdChoices[choice.id] = true end
+        local interest = requiresLoanAd and math.floor(
+            choice.cost * DebtData.CarAccidentMedicalLoan.interestRate + 0.5
+        ) or 0
         table.insert(options, {
             id = choice.id,
             title = choice.text or "处理这件事",
-            description = blockReason or summary,
-            resultSummary = blockReason and summary or (choice.cost
+            description = blockReason or (requiresLoanAd
+                and (summary .. "\n\n当前活钱不足。完整观看广告后，将自动借款并完成本次急诊处理。")
+                or summary),
+            resultSummary = blockReason and summary or (requiresLoanAd
+                and string.format(
+                    "借款本金 %d · 利息 %d · 总债务 %d；借款直接支付医疗费，不进入钱包。",
+                    choice.cost, interest, choice.cost + interest
+                ) or (choice.cost
                 and (choice.allowsMedicalDebt
-                    and string.format("费用 %d；余额不足部分自动进入医疗债务。", choice.cost)
+                    and string.format("费用 %d；当前余额足够，将直接支付。", choice.cost)
                     or string.format("需要支付活钱 %d。", choice.cost))
-                or "选择后立即执行，不会自动替你撤销。"),
-            confirmHint = summary,
+                or "选择后立即执行，不会自动替你撤销。")),
+            confirmHint = requiresLoanAd
+                and (summary .. "\n完整观看广告成功后会直接建立医疗债务并执行治疗，不需要再次点击。")
+                or summary,
+            confirmText = requiresLoanAd and "看广告并借款治疗" or nil,
             disabled = blockReason ~= nil,
             accent = choice.gameOver and "orange" or nil,
             icon = choice.gameOver and PixelIcon.Paths.warning
@@ -1722,13 +1740,22 @@ local function BuildForcedResponsePage(state, event, callbacks)
             id = event.id,
             category = "FORCED_DECISION",
             title = event.title or "必须处理的事项",
-            description = event.body or event.description or "这件事不能通过离开页面自动解决。",
+            description = (event.body or event.description
+                or "这件事不能通过离开页面自动解决。")
+                .. (event.medicalLoanAdMessage
+                    and ("\n\n" .. event.medicalLoanAdMessage) or ""),
             image = event.forcedEventImage
                 or (event.source == "body" and PixelIcon.Paths.warning or ResolveEventIcon(event)),
             warningText = "请选择处理方式。未完成选择前，其他页面暂时不可用。",
             options = options,
         },
-        onConfirm = function(choiceId) callbacks.onResolveMonth(choiceId) end,
+        onConfirm = function(choiceId)
+            if loanAdChoices[choiceId] then
+                callbacks.onWatchSeriousInjuryMedicalLoanAd(choiceId)
+            else
+                callbacks.onResolveMonth(choiceId)
+            end
+        end,
     }
 end
 

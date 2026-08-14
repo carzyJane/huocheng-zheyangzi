@@ -38,11 +38,11 @@ local function FundingMode(state, purpose, cost, cashId)
             "确认借款支付"
     end
     return "ad_" .. purpose,
-        "当前现金不足，观看广告获取医疗应急借款资格。",
+        "当前现金不足。完整观看广告后，将自动借款并完成本次医疗处理。",
         string.format("借款利率 2%%\n本金 %s　利息 %s　总债务 %s",
             Money(cost), Money(interest), Money(cost + interest)),
-        "完整观看广告仅解锁借款资格；广告不会向钱包发钱。",
-        "观看广告"
+        "完整观看广告成功后会直接建立医疗债务并支付医疗费，不会向钱包发钱，也不需要再次点击。",
+        "看广告并借款处理"
 end
 
 local function Initial(state, callbacks)
