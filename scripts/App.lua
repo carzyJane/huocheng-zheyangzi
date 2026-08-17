@@ -143,6 +143,8 @@ local seriousInjuryMedicalAdActive_ = false
 ---@type fun()|nil
 local gymPartTimeTickListener_ = nil
 local gymPartTimeLastUiTickAt_ = 0
+local pendingMoneyGuideRender_ = false
+local reopenMoneyReliefAfterGuide_ = false
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -642,6 +644,10 @@ local function StartNextResultCoachGuide()
     uiState.resultCoachGuide.status = "active"
     uiState.resultCoachGuide.step = 1
     uiState.resultCoachQueue = queue
+    if uiState.resultCoachGuide.kind == "MONEY_RELIEF" then
+        DismissAutoEventNotice()
+        state_.currentPage = "MONTH"
+    end
     TutorialUnlockService.PrepareAruoDrugGuideStep(state_, uiState.resultCoachGuide)
 end
 
@@ -657,6 +663,19 @@ local function QueueResultCoachGuide(kind, targetId)
         step = 1,
     })
     StartNextResultCoachGuide()
+end
+
+local function QueueFirstActiveSpendMoneyGuide()
+    if not state_ or not state_.initialized then return false end
+    state_.uiState = state_.uiState or {}
+    local uiState = state_.uiState
+    uiState.tutorialFlags = uiState.tutorialFlags or {}
+    if uiState.tutorialFlags.firstActiveSpendMoneyGuideShown == true then
+        return false
+    end
+    uiState.tutorialFlags.firstActiveSpendMoneyGuideShown = true
+    QueueResultCoachGuide("MONEY_RELIEF")
+    return true
 end
 
 local function DetectFirstUnlockGuides()
@@ -1040,6 +1059,11 @@ Render = function()
         getBalance = function()
             return state_ and EconomySystem.Balance(state_) or 0
         end,
+        consumeMoneyReliefGuideReopen = function()
+            if not reopenMoneyReliefAfterGuide_ then return false end
+            reopenMoneyReliefAfterGuide_ = false
+            return true
+        end,
         isAnnualMoneyReliefClaimed = function()
             return AnnualMoneyReliefService.IsClaimed(state_)
         end,
@@ -1270,6 +1294,9 @@ Render = function()
                     state_.profileNpcId = nil
                 elseif guide.kind == "ARUO_DRUG" then
                     state_.currentPage = "MONTH"
+                elseif guide.kind == "MONEY_RELIEF" then
+                    DismissAutoEventNotice()
+                    state_.currentPage = "MONTH"
                 else
                     state_.currentPage = "LOCATIONS"
                     uiState.locationPage = uiState.locationPage or {}
@@ -1293,8 +1320,12 @@ Render = function()
                     state_.profileNpcId = nil
                 end
             else
-                if guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME" then
+                if guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
+                    or guide.kind == "MONEY_RELIEF" then
                     state_.currentPage = "MONTH"
+                end
+                if guide.kind == "MONEY_RELIEF" then
+                    reopenMoneyReliefAfterGuide_ = true
                 end
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
@@ -1308,7 +1339,8 @@ Render = function()
         onSkipResultCoachGuide = function()
             local uiState = state_.uiState or {}
             local guide = uiState.resultCoachGuide
-            if guide and (guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME") then
+            if guide and (guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
+                or guide.kind == "MONEY_RELIEF") then
                 state_.currentPage = "MONTH"
             end
             uiState.resultCoachGuide = nil
@@ -2390,6 +2422,12 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    if state_ and EconomySystem.ConsumeActiveSpendMoneyGuideTrigger(state_) then
+        if QueueFirstActiveSpendMoneyGuide() then
+            Save()
+            pendingMoneyGuideRender_ = true
+        end
+    end
     if state_ then
         local partTimeChanged, partTimeNeedsSave, partTimeStructureChanged =
             GymPartTimeService.Tick(state_, updateAt)
@@ -2407,6 +2445,11 @@ function App.Update()
             "本次进度未能安全写入。已有旧存档仍被保留，你可以重新读取或返回标题。",
             failure
         )
+        return
+    end
+    if pendingMoneyGuideRender_ and not stateTransactionActive_ then
+        pendingMoneyGuideRender_ = false
+        Render()
         return
     end
     if pendingNewGameSetupSlot_ then

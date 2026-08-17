@@ -13,6 +13,15 @@ local COPY = {
         secondTitle = "健身房兼职 · 地点入口",
         secondBody = "【地点】里的健身房卡片，也是兼职入口。",
     },
+    MONEY_RELIEF = {
+        navTargetId = "tutorial-live-money",
+        pageTargetId = "tutorial-money-relief-modal",
+        fallbackTargetId = "tutorial-page-content",
+        firstTitle = "活钱",
+        firstBody = "这里是你当前可以直接支配的活钱。\n\n消费、治疗和部分人生选择都会从这里扣款；每月工资、兼职与特殊事件则可能让余额增加。",
+        secondTitle = "手头有点紧？",
+        secondBody = "活钱不够时，可以打开这里，选择观看一段广告领取年度补给。\n\n这是可选的小福利，每个游戏年份只能领取一次，不会影响其他行动次数。",
+    },
     NPC = {
         navTargetId = "tutorial-nav-profile",
         pageTargetPrefix = "tutorial-npc-card-",
@@ -90,6 +99,7 @@ end
 function ResultCoachMark.TargetScrollInset(guide)
     if not guide then return 18 end
     if guide.kind == "GYM_PART_TIME" then return 18 end
+    if guide.kind == "MONEY_RELIEF" then return 18 end
     if guide.kind == "LOCATION" then return 188 end
     if guide.kind == "NPC" and tonumber(guide.step) == 4 then return 56 end
     return 18

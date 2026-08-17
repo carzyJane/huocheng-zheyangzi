@@ -14,7 +14,6 @@ end
 
 function GymPartTimeEntry.Build(status, onOpen)
     status = status or { used = 0, remaining = 1, maximum = 1, canStart = true }
-    local available = status.canStart == true
     local used = math.max(0, math.floor(tonumber(status.used) or 0))
     local maximum = math.max(1, math.floor(tonumber(status.maximum) or 1))
     local energyCost = math.max(0, math.floor(tonumber(status.energyCost) or 12))
@@ -28,7 +27,7 @@ function GymPartTimeEntry.Build(status, onOpen)
         borderWidth = 1,
         borderColor = Theme.lineStrong,
         borderTopWidth = 3,
-        borderTopColor = available and Theme.accent or Theme.disabled,
+        borderTopColor = Theme.accent,
         borderRadius = 2,
         children = {
             UI.Panel {
@@ -45,12 +44,12 @@ function GymPartTimeEntry.Build(status, onOpen)
                         paddingHorizontal = 8,
                         paddingVertical = 4,
                         borderWidth = 1,
-                        borderColor = available and Theme.accent or Theme.disabled,
+                        borderColor = Theme.accent,
                         borderRadius = 2,
                         children = {
                             Label(string.format("本月 %d / %d", used, maximum), {
                                 fontSize = 9,
-                                fontColor = available and Theme.accent or Theme.disabled,
+                                fontColor = Theme.accent,
                                 whiteSpace = "nowrap",
                             }),
                         },
@@ -94,7 +93,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 },
             },
             UI.Button {
-                text = available and "进入兼职  →" or "查看值班日志  →",
+                text = "进入兼职  →",
                 width = "100%", height = 34,
                 fontSize = 10,
                 backgroundColor = Theme.accent,
@@ -102,7 +101,7 @@ function GymPartTimeEntry.Build(status, onOpen)
                 pressedBackgroundColor = Theme.accentDark,
                 textColor = Theme.header,
                 borderWidth = 1,
-                borderColor = available and Theme.accentDark or Theme.line,
+                borderColor = Theme.accentDark,
                 borderRadius = 0,
                 onClick = onOpen,
             },

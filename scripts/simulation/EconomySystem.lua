@@ -166,6 +166,23 @@ function EconomySystem.Spend(state, ledger, amount, sourceId)
     if not EconomySystem.CanAfford(state, amount) then return false end
     if amount == 0 then return true end
     Record(state, ledger, sourceId or "expense", -amount)
+    -- Monthly living costs are recorded directly during settlement and never
+    -- enter this path. Debt auto-repayment is the one passive Spend call; all
+    -- other calls originate from a player-confirmed choice, location or item.
+    if sourceId ~= "debt_repayment" then
+        state.uiState = state.uiState or {}
+        state.uiState.tutorialFlags = state.uiState.tutorialFlags or {}
+        if state.uiState.tutorialFlags.firstActiveSpendMoneyGuideShown ~= true then
+            state.uiState.pendingActiveSpendMoneyGuide = true
+        end
+    end
+    return true
+end
+
+function EconomySystem.ConsumeActiveSpendMoneyGuideTrigger(state)
+    local uiState = state and state.uiState or nil
+    if not uiState or uiState.pendingActiveSpendMoneyGuide ~= true then return false end
+    uiState.pendingActiveSpendMoneyGuide = nil
     return true
 end
 

@@ -937,6 +937,7 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             or { used = 0, remaining = 0, maximum = 1 }
         local resultLocked = state.phase == "MONTH_RESULT"
         local available = not resultLocked and (status.remaining or 0) > 0
+        local entryEnabled = not resultLocked
         local hint = available
             and string.format(
                 "健身房兼职，本月 %d / %d",
@@ -951,17 +952,17 @@ local function BuildPixelScenePanel(state, callbacks, sceneActions, liveStatusVi
             width = 64, height = 30,
             paddingHorizontal = 5,
             justifyContent = "center", alignItems = "center",
-            backgroundColor = available and Theme.accent or Theme.headerSecondary,
+            backgroundColor = entryEnabled and Theme.accent or Theme.headerSecondary,
             borderWidth = 1,
-            borderColor = available and Theme.accentDark or Theme.disabled,
+            borderColor = entryEnabled and Theme.accentDark or Theme.disabled,
             borderRadius = 4,
-            opacity = available and 1 or 0.62,
+            opacity = entryEnabled and 1 or 0.62,
             accessibilityLabel = hint,
             children = {
-                Label(available and "兼职  →" or "日志  →", {
+                Label("兼职  →", {
                     fontSize = 10,
                     fontWeight = "bold",
-                    fontColor = available and Theme.header or Theme.disabled,
+                    fontColor = entryEnabled and Theme.header or Theme.disabled,
                     pointerEvents = "none",
                 }),
             },
@@ -3376,6 +3377,16 @@ function AppView.Build(state, callbacks)
         })
     end
 
+    local pendingCoachGuide = state.uiState and state.uiState.resultCoachGuide or nil
+    local reopenMoneyRelief = callbacks.consumeMoneyReliefGuideReopen
+        and callbacks.consumeMoneyReliefGuideReopen() or false
+    if reopenMoneyRelief or (pendingCoachGuide
+        and pendingCoachGuide.status == "active"
+        and pendingCoachGuide.kind == "MONEY_RELIEF"
+        and tonumber(pendingCoachGuide.step) == 2) then
+        OpenMoneyReliefModal()
+    end
+
     local overlayChildren = {}
     local endLifeModal = nil
     if state.phase == "YEAR_REPORT" then
@@ -3632,8 +3643,10 @@ function AppView.Build(state, callbacks)
             or (resultCoachGuide.kind == "NPC" and resultCoachGuide.step == 4)
         appRoot._resultCoachLayoutPending = true
         appRoot._resultCoachNeedsDeferredTarget = resultCoachGuide.step > 1
+        local coachTargetsModal = resultCoachGuide.kind == "MONEY_RELIEF"
+            and tonumber(resultCoachGuide.step) == 2
         appRoot._resultCoachLayoutStage = needsResultPageSettle and "wait_page"
-            or (resultCoachGuide.step > 1 and "scroll" or "show")
+            or (resultCoachGuide.step > 1 and not coachTargetsModal and "scroll" or "show")
         appRoot._resultCoachTargetAttempts = 0
         appRoot._resultCoachReadyAt = nil
         function appRoot:PrepareResultCoachLayout()

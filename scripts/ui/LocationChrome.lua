@@ -334,9 +334,9 @@ function LocationChrome.LocationBottomNavigation(state, callbacks)
         local forcedDisabled = LocationChrome.IsBottomNavigationDisabled(state, pageId)
         local tutorialStep = MainPageTutorial.IsActive(state)
             and MainPageTutorial.CurrentStep(state) or nil
-        local tutorialHighlighted = (tutorialStep == 5 and pageId == "MONTH")
-            or (tutorialStep == 6 and pageId == "LOCATIONS")
-            or (tutorialStep == 7 and pageId == "PROFILE")
+        local tutorialHighlighted = (tutorialStep == 4 and pageId == "MONTH")
+            or (tutorialStep == 5 and pageId == "LOCATIONS")
+            or (tutorialStep == 6 and pageId == "PROFILE")
         local pageChildren = {
             Label(page.label, {
                 fontSize = 13,

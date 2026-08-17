@@ -47,7 +47,10 @@ end
 
 function ModalView.Build(callbacks)
     local modal
-    local content = UI.Panel { width = "100%", gap = 14 }
+    local content = UI.Panel {
+        id = "tutorial-money-relief-modal",
+        width = "100%", gap = 14,
+    }
     local footer = UI.Panel { width = "100%", flexDirection = "row",
         justifyContent = "flex-end", gap = 8,
         paddingLeft = 10, paddingRight = 10 }
