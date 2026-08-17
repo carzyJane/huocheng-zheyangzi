@@ -188,18 +188,48 @@ function ResultCoachMark.Build(guide, callbacks)
         position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
         zIndex = 0, pointerEvents = "auto", backgroundColor = { 0, 0, 0, 0 },
     }
+    local coachChildren = {
+        interactionBlocker,
+        dimTop, dimLeft, dimRight, dimBottom, glow, outline, card,
+    }
+    local usesModalOverlayLayer = guide.kind == "MONEY_RELIEF" and step == 2
+    local queuedOverlayContent = usesModalOverlayLayer and UI.Panel {
+        position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
+        pointerEvents = "box-none", backgroundColor = { 0, 0, 0, 0 },
+        opacity = 0,
+        children = coachChildren,
+    } or nil
     local root = UI.Panel {
         position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
         pointerEvents = "box-none", backgroundColor = { 0, 0, 0, 0 },
-        opacity = step > 1 and 0 or 1,
-        children = {
-            interactionBlocker,
-            dimTop, dimLeft, dimRight, dimBottom, glow, outline, card,
-        },
+        opacity = usesModalOverlayLayer and 1 or (step > 1 and 0 or 1),
+        children = queuedOverlayContent and { queuedOverlayContent } or coachChildren,
     }
 
+    if queuedOverlayContent then
+        -- Modal content is rendered through UI.QueueOverlay, so a normal
+        -- sibling zIndex cannot rise above it. Queue this coach layer after
+        -- the money modal and suppress its regular child pass.
+        function root:Render(nvg)
+            UI.QueueOverlay(function(overlayNvg)
+                UI.RenderWidgetSubtree(queuedOverlayContent, overlayNvg)
+            end)
+        end
+        function root:CustomRenderChildren(_nvg, _renderFn) end
+        local inheritedDestroy = root.Destroy
+        UI.PushOverlay(root)
+        function root:Destroy()
+            UI.PopOverlay(self)
+            inheritedDestroy(self)
+        end
+    end
+
     function root:ShowReady()
-        self:SetStyle({ opacity = 1 })
+        if queuedOverlayContent then
+            queuedOverlayContent:SetStyle({ opacity = 1 })
+        else
+            self:SetStyle({ opacity = 1 })
+        end
     end
 
     function root:RefreshTarget(appRoot)
