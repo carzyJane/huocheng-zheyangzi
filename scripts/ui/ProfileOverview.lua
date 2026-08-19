@@ -101,23 +101,22 @@ local function CurrentCharacterPortrait(state)
     local variant, asset = MonthlyScene.ResolveCharacterState(state)
     local hasCurrentImage = variant ~= nil and variant ~= "empty"
         and type(asset) == "string" and asset ~= ""
+    -- “人物暂时不在本月场景”只影响场景表现。角色档案不能因此退回
+    -- 职业/人物 icon，档案始终用默认豆豆人作为形象兜底。
+    local portraitAsset = hasCurrentImage and asset or "character-neutral.png"
     local portraitChildren = {}
-    if hasCurrentImage then
-        -- 场景人物贴图是 780×300 的透明整层；这里放大并裁切人物所在区域，
-        -- 保证档案与本月场景使用同一张状态贴图，而不是另维护头像映射。
-        table.insert(portraitChildren, UI.Panel {
-            position = "absolute",
-            left = -235,
-            top = -70,
-            width = 546,
-            height = 210,
-            backgroundImage = "image/ui/scene/" .. asset,
-            backgroundFit = "fill",
-            pointerEvents = "none",
-        })
-    else
-        table.insert(portraitChildren, PixelIcon.Build(PixelIcon.Paths.profilePerson, 52))
-    end
+    -- 场景人物贴图是 780×300 的透明整层；这里放大并裁切人物所在区域，
+    -- 保证档案与本月场景使用同一张状态贴图，而不是另维护头像映射。
+    table.insert(portraitChildren, UI.Panel {
+        position = "absolute",
+        left = -235,
+        top = -70,
+        width = 546,
+        height = 210,
+        backgroundImage = "image/ui/scene/" .. portraitAsset,
+        backgroundFit = "fill",
+        pointerEvents = "none",
+    })
     return UI.Panel {
         width = 76,
         minHeight = 102,
