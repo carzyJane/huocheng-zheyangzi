@@ -63,7 +63,25 @@ function ColdConditionService.IsActive(state)
 end
 
 function ColdConditionService.IsHighIntensityLocked(state)
-    return ColdConditionService.Stage(state) == "myocarditis"
+    local stage = ColdConditionService.Stage(state)
+    return stage == "myocarditis" or stage == "pneumonia"
+end
+
+function ColdConditionService.ResistanceScore(state)
+    local config = ColdConditionData.Resistance
+    local impressions = state.bodyImpressions or {}
+    local scores = impressions.scores or {}
+    local recovery = scores.recoveryScore
+    if recovery == nil then
+        local live = state.liveState or {}
+        recovery = (live.health or 50) * 0.45
+            + (live.energy or 50) * 0.4
+            + (100 - (live.stress or 50)) * 0.15
+    end
+    local bodyModifier = config.bodyTypeModifiers[impressions.bodyType] or 0
+    return Clamp(recovery * config.recoveryWeight
+        + config.neutralScore * (1 - config.recoveryWeight)
+        + bodyModifier, 0, 100)
 end
 
 local function Recalculate(state, ledger, sourceId)
@@ -83,7 +101,8 @@ function ColdConditionService.SetStage(state, ledger, stage, sourceId, options)
         local definition = ColdConditionData.Stages.post_infection
         cold.remainingMonths = options.remainingMonths
             or math.random(definition.durationMin, definition.durationMax)
-    elseif stage == "myocarditis" or stage == "myocarditis_recovery" then
+    elseif stage == "myocarditis" or stage == "myocarditis_recovery"
+        or stage == "pneumonia_recovery" then
         cold.remainingMonths = options.remainingMonths
             or ColdConditionData.Stages[stage].durationMonths
     else
@@ -115,6 +134,12 @@ function ColdConditionService.OnsetChance(state)
     if (live.energy or 100) < 20 then chance = chance + config.veryLowEnergyBonus; table.insert(reasons, "精力很低")
     elseif (live.energy or 100) < 40 then chance = chance + config.lowEnergyBonus; table.insert(reasons, "精力偏低") end
     if state.activeIllness then chance = chance + config.acuteExhaustionBonus; table.insert(reasons, "急性透支") end
+    local resistance = ColdConditionService.ResistanceScore(state)
+    local resistanceDelta = (ColdConditionData.Resistance.neutralScore - resistance)
+        * ColdConditionData.Resistance.onsetChancePerPoint
+    chance = chance + resistanceDelta
+    if resistance >= 70 then table.insert(reasons, "疾病抵抗力较强")
+    elseif resistance < 40 then table.insert(reasons, "疾病抵抗力较弱") end
     return Clamp(chance, 0, config.maxMonthlyChance), reasons
 end
 
@@ -178,6 +203,14 @@ function ColdConditionService.GetRisk(state, action)
         risk.cardiacChance = risk.cardiacChance * modifiers.medication.cardiacMultiplier
         table.insert(risk.reasons, "药物缓解降低了本月恶化风险")
     end
+    local resistance = ColdConditionService.ResistanceScore(state)
+    local resistanceOffset = resistance - ColdConditionData.Resistance.neutralScore
+    risk.recoverChance = risk.recoverChance
+        + resistanceOffset * ColdConditionData.Resistance.recoverChancePerPoint
+    risk.worsenChance = risk.worsenChance
+        - resistanceOffset * ColdConditionData.Resistance.worsenChancePerPoint
+    if resistance >= 70 then table.insert(risk.reasons, "疾病抵抗力较强")
+    elseif resistance < 40 then table.insert(risk.reasons, "疾病抵抗力较弱") end
     risk.worsenChance = Clamp(risk.worsenChance, 0, 100)
     risk.cardiacChance = Clamp(risk.cardiacChance, 0, 100)
     risk.suddenDeathChance = Clamp(risk.suddenDeathChance, 0, 100)
@@ -200,10 +233,12 @@ function ColdConditionService.DecorateChoice(state, choice, ledger, showRiskHint
     choice.coldActionType = nil
     local stage = ColdConditionService.Stage(state)
     local action = ColdConditionService.ClassifyAction(choice, ledger)
-    if stage == "myocarditis" and action == "high_intensity" then
+    if (stage == "myocarditis" or stage == "pneumonia")
+        and action == "high_intensity" then
         choice.coldActionBlocked = true
         if showRiskHint then
-            choice.coldRiskHint = "⛔ 【心肌炎】期间禁止高强度训练。"
+            choice.coldRiskHint = "⛔ 【" .. ColdConditionData.Stages[stage].label
+                .. "】期间禁止高强度训练。"
         end
         return choice
     end
@@ -292,12 +327,15 @@ function ColdConditionService.ResolveMonth(state, ledger, choice, rolls)
         ledger.coldRiskResolution.suddenDeath = true
         return { suddenDeath = true, risk = risk }
     end
-    if (cold.stage == "cold" or cold.stage == "lingering" or cold.stage == "post_infection")
+    if (cold.stage == "cold" or cold.stage == "lingering"
+        or cold.stage == "pneumonia" or cold.stage == "post_infection"
+        or cold.stage == "pneumonia_recovery")
         and Roll(risk.cardiacChance, rolls.cardiac) then
         ColdConditionService.SetStage(state, ledger, "suspected_cardiac", "cold:cardiac_warning")
         return { changed = true, risk = risk }
     end
     if cold.stage == "post_infection" or cold.stage == "myocarditis"
+        or cold.stage == "pneumonia_recovery"
         or cold.stage == "myocarditis_recovery" then
         if cold.stageStartedMonth == CurrentMonth(state) then
             return { risk = risk }
@@ -314,16 +352,22 @@ function ColdConditionService.ResolveMonth(state, ledger, choice, rolls)
     end
     cold.untreatedMonths = cold.untreatedMonths + 1
     if Roll(risk.recoverChance, rolls.recover) then
-        ColdConditionService.SetStage(state, ledger, "post_infection", "cold:natural_recovery")
+        local recoveryStage = cold.stage == "pneumonia"
+            and "pneumonia_recovery" or "post_infection"
+        ColdConditionService.SetStage(state, ledger, recoveryStage, "cold:natural_recovery")
+    elseif cold.untreatedMonths >= 3
+        and (cold.stage == "cold" or cold.stage == "lingering") then
+        ColdConditionService.SetStage(state, ledger, "pneumonia", "cold:pneumonia")
     elseif cold.stage == "cold" and (cold.untreatedMonths >= 2
         or Roll(risk.worsenChance, rolls.worsen)) then
         ColdConditionService.SetStage(state, ledger, "lingering", "cold:lingering")
     elseif cold.stage == "lingering" and Roll(risk.worsenChance, rolls.worsen) then
         ColdConditionService.SetStage(state, ledger, "suspected_cardiac", "cold:cardiac_warning")
     end
-    if cold.stage == "lingering" then
+    if cold.stage == "lingering" or cold.stage == "pneumonia" then
         local UnifiedState = require("core.UnifiedState")
-        UnifiedState.ApplyDelta(state, ledger, "cold:lingering_stress", "liveState.stress", 5)
+        local stress = ColdConditionData.Stages[cold.stage].monthlyStress or 5
+        UnifiedState.ApplyDelta(state, ledger, "cold:lingering_stress", "liveState.stress", stress)
     end
     if cold.medicationRemainingMonths > 0 then
         cold.medicationRemainingMonths = cold.medicationRemainingMonths - 1
@@ -333,7 +377,8 @@ end
 
 function ColdConditionService.ApplyHospitalRelief(state, ledger)
     local cold = ColdConditionService.Ensure(state)
-    if cold.stage ~= "cold" and cold.stage ~= "lingering" then return false end
+    if cold.stage ~= "cold" and cold.stage ~= "lingering"
+        and cold.stage ~= "pneumonia" then return false end
     cold.medicationRemainingMonths = ColdConditionData.Hospital.medicationMonths
     cold.hospitalVisitedMonth = CurrentMonth(state)
     cold.diagnosed = true

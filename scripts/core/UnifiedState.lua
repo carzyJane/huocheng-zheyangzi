@@ -72,7 +72,8 @@ function UnifiedState.CalculateHealthCap(state)
     local specialPenalty = SpecialHealthCapPenalty(state)
     local coldStage = state.coldCondition and state.coldCondition.stage
     local diseaseCaps = {
-        cold = 90, lingering = 80, post_infection = 95,
+        cold = 90, lingering = 80, pneumonia = 68, pneumonia_recovery = 85,
+        post_infection = 95,
         suspected_cardiac = 60, myocarditis = 40,
         myocarditis_recovery = 70,
     }
@@ -368,7 +369,9 @@ function UnifiedState.BeginMonth(state)
     local missingEnergy = 100 - current.energy
     local recoveredEnergy = math.min(recovery.energy, math.ceil(missingEnergy * 0.5))
     local coldStage = state.coldCondition and state.coldCondition.stage
-    local coldEnergyMultipliers = { cold = 0.75, lingering = 0.5 }
+    local coldEnergyMultipliers = {
+        cold = 0.75, lingering = 0.5, pneumonia = 0.4,
+    }
     recoveredEnergy = math.floor(recoveredEnergy * (coldEnergyMultipliers[coldStage] or 1) + 0.5)
     local relievedStress = math.min(recovery.stress, math.ceil(current.stress * 0.35))
     current.energy = Clamp(current.energy + recoveredEnergy, 0, 100)

@@ -103,20 +103,66 @@ Add(Event("qiaomian_start_before_think", "《先上再想》", [[你还没来得
     Choice("qiao_ignore", "假装什么都没发生", "乔眠也假装，但没有重新躺下。", QIAO, 4),
     Choice("qiao_next", "指向下一条路线", "乔眠：“你开始得有点过量了。”", QIAO, 6),
 }, { storyStage = 5, conditions = { requiredEvents = { "qiaomian_that_competition" } } }))
+Add(Event("qiaomian_rest_day", "《今天真的不爬》", [[乔眠坐在保护垫上，鞋还在包里。
+
+乔眠：“今天不是害怕。就是累。”
+
+你没有把鞋递给她，也没有指向任何一条简单路线。
+
+过了一会儿，她把一瓶水推到你面前。
+
+乔眠：“你居然没有鼓励我。”]], QIAO, CLIMB, {
+    Choice("qiao_rest_accept", "陪她把今天休完", "训练没有发生。见面正常完成。", QIAO, 6),
+    Choice("qiao_rest_food", "去买点吃的回来", "你们第一次没有讨论下一个点怎么抓。", QIAO, 7),
+}, { storyStage = 6, conditions = {
+    requiredEvents = { "qiaomian_start_before_think" },
+    minMonthsSinceGlobalEvent = { eventId = "qiaomian_start_before_think", months = 1 },
+} }))
+Add(Event("qiaomian_no_wall_meeting", "《墙外也有见面》", [[攀岩馆临时维护。
+
+乔眠在门口看了十分钟通知，然后问你要不要去便利店坐一会儿。
+
+没有路线，没有镁粉，也没有最后一个点。
+
+她还是没有提前离开。]], QIAO, CLIMB, {
+    Choice("qiao_outside_drink", "和她去喝点东西", "你们聊到店员开始收第二排椅子。", QIAO, 7),
+    Choice("qiao_outside_walk", "沿街慢慢走一圈", "这条路线没有难度等级，也顺利走完了。", QIAO, 6),
+}, { storyStage = 7, conditions = {
+    requiredEvents = { "qiaomian_rest_day" },
+    minMonthsSinceGlobalEvent = { eventId = "qiaomian_rest_day", months = 1 },
+} }))
 Add(Event("qiaomian_relationship_route", "《垫子旁边的位置》", [[乔眠给你留了身边最软的位置。
 
-乔眠：“你可以躺。但不能永远不起来。”]], QIAO, CLIMB, {
-    Choice("qiao_route_friend", "把她从垫子上拖起来", "你们决定继续做会互相拖起来的人。", QIAO, 8, {
+最近几次，你们有时爬墙，有时只吃东西，有时谁也不解释为什么来了。
+
+乔眠：“所以，你以后来，是为了爬，还是为了见我？”]], QIAO, CLIMB, {
+    Choice("qiao_route_friend", "两件事都可以不用解释", "你们决定继续做会互相拖起来、也允许对方休息的人。", QIAO, 8, {
         { type = "SET_RELATIONSHIP_RESULT", npcId = QIAO, value = "BEST_FRIEND" },
         { type = "SET_NPC_TRUST", npcId = QIAO, value = 60 },
     }, { relationshipRoute = "friend", consequenceHint = "进入挚友路线，之后不会自动切换" }),
-    Choice("qiao_route_lover", "先在她身边躺下来", "乔眠没有挪开。", QIAO, 8, {
+    Choice("qiao_route_lover", "下个休息日，单独和我见面", "乔眠想了一会儿，把下个休息日留给了你。", QIAO, 8, {
         { type = "SET_RELATIONSHIP_RESULT", npcId = QIAO, value = "LOVER" },
         { type = "SET_NPC_TRUST", npcId = QIAO, value = 60 },
     }, { relationshipRoute = "lover", consequenceHint = "进入恋人路线，之后不会自动切换" }),
-}, { storyStage = 6, relationshipNode = true,
+}, { storyStage = 8, relationshipNode = true,
     relationshipNodeText = "这次选择会确定乔眠之后的关系路线。",
-    conditions = { minTrust = 25, requiredEvents = { "qiaomian_start_before_think" } } }))
+    conditions = {
+        minTrust = 35, requiredEvents = { "qiaomian_no_wall_meeting" },
+        minMonthsSinceGlobalEvent = { eventId = "qiaomian_no_wall_meeting", months = 1 },
+    } }))
+Add(Event("qiaomian_friend_rest_permission", "《不用劝的那天》", [[乔眠发来消息：今天不爬。
+
+过了两分钟，她又补了一句：但你可以来。
+
+你带着两份吃的坐到保护垫上。她没有解释状态，你也没有替她制定恢复计划。
+
+乔眠：“原来挚友不是负责把人劝上墙的。”]], QIAO, CLIMB, {
+    Choice("qiao_friend_stay_rest", "负责把吃的递过去", "今天没有训练成果，但有人好好休息了。", QIAO, 5),
+}, { storyStage = 9, conditions = {
+    requiredRelationshipResult = "BEST_FRIEND",
+    requiredEvents = { "qiaomian_relationship_route" },
+    minMonthsSinceGlobalEvent = { eventId = "qiaomian_relationship_route", months = 1 },
+} }))
 Add(Event("qiaomian_friend_final", "《还剩一把》", [[乔眠躺了十分钟，自己坐了起来。
 
 乔眠：“再爬一把就回去。”
@@ -127,18 +173,39 @@ Add(Event("qiaomian_friend_final", "《还剩一把》", [[乔眠躺了十分钟
     Choice("qiao_friend_one_more", "陪她再爬一把", "强化版路线预读已经解锁。", QIAO, 6, {
         { type = "ADD_NPC_FLAG", npcId = QIAO, key = "brain_flash_rest_unlocked", value = true },
     }),
-}, { type = "FINAL", storyStage = 7, priority = 100,
-    conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "qiaomian_relationship_route" } } }))
+}, { type = "FINAL", storyStage = 10, priority = 100,
+    conditions = {
+        requiredRelationshipResult = "BEST_FRIEND",
+        requiredEvents = { "qiaomian_friend_rest_permission" },
+        minMonthsSinceGlobalEvent = { eventId = "qiaomian_friend_rest_permission", months = 1 },
+    } }))
+Add(Event("qiaomian_lover_first_rest_day", "《休息日见面》", [[乔眠真的在休息日出现了。
+
+她没有带攀岩鞋，只带了一个空得很轻的包。
+
+乔眠：“我差点把鞋塞进去。后来觉得今天应该给别的事留位置。”
+
+你们吃完饭，又绕了很远才回去。]], QIAO, CLIMB, {
+    Choice("qiao_lover_keep_day", "不替今天安排训练", "这个休息日没有被偷偷改成恢复训练。", QIAO, 5),
+}, { storyStage = 9, conditions = {
+    requiredRelationshipResult = "LOVER",
+    requiredEvents = { "qiaomian_relationship_route" },
+    minMonthsSinceGlobalEvent = { eventId = "qiaomian_relationship_route", months = 1 },
+} }))
 Add(Event("qiaomian_lover_final", "《不要躺着告白》", [[乔眠躺在垫子上看着你。
 
 乔眠：“这件事我本来准备再想一段时间。”
 
-你：“先答应，再慢慢想。”
+你：“这次已经想了很久。”
 
-乔眠：“可以。但你先躺下来。”]], QIAO, CLIMB, {
-    Choice("qiao_lover_lie_down", "躺到她身边", "你们没有立刻起来，但关系已经开始。", QIAO, 6),
-}, { type = "FINAL", storyStage = 7, priority = 100,
-    conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "qiaomian_relationship_route" } } }))
+乔眠：“可以。但今天先不用证明任何结果。”]], QIAO, CLIMB, {
+    Choice("qiao_lover_lie_down", "在她身边坐下来", "你们没有急着把关系变成下一项任务。", QIAO, 6),
+}, { type = "FINAL", storyStage = 10, priority = 100,
+    conditions = {
+        requiredRelationshipResult = "LOVER",
+        requiredEvents = { "qiaomian_lover_first_rest_day" },
+        minMonthsSinceGlobalEvent = { eventId = "qiaomian_lover_first_rest_day", months = 1 },
+    } }))
 
 -- 戴全｜网球场
 local DAI, TENNIS = "dai_quan", "tennis_court"

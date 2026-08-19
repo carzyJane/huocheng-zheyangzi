@@ -142,13 +142,16 @@ function ProfileEffectsSection.Build(state)
             cold = "精力恢复效率下降｜高消耗行为会增加恶化风险｜可以自然恢复",
             lingering = "每月压力 +5｜精力恢复效率进一步下降｜仍可通过充分休息恢复",
             post_infection = "基本没有明显症状｜高强度训练仍有额外风险",
+            pneumonia = "感染持续三个月｜高强度训练禁止｜建议医院处理",
+            pneumonia_recovery = "肺部感染恢复中｜避免高强度负荷",
             suspected_cardiac = "严重身体警告｜危险行为会明示游戏模拟猝死概率｜建议去医院检查",
             myocarditis = "高强度训练禁止｜进入较长恢复流程",
             myocarditis_recovery = "心脏仍在恢复｜避免高强度负荷",
         }
         table.insert(children, EffectRow(
             PixelIcon.Paths.warning,
-            (cold.stage == "suspected_cardiac" or cold.stage == "myocarditis")
+            (cold.stage == "suspected_cardiac" or cold.stage == "myocarditis"
+                or cold.stage == "pneumonia")
                 and "严重身体警告" or "身体状态",
             definition and definition.label or "感染状态",
             cold.remainingMonths and string.format("剩余约 %d 个月", cold.remainingMonths)
@@ -156,7 +159,8 @@ function ProfileEffectsSection.Build(state)
             string.format("健康临时上限 %d｜%s",
                 definition and definition.healthCap or 100,
                 descriptions[cold.stage] or "需要观察"),
-            (cold.stage == "suspected_cardiac" or cold.stage == "myocarditis")
+            (cold.stage == "suspected_cardiac" or cold.stage == "myocarditis"
+                or cold.stage == "pneumonia")
                 and Theme.danger or Theme.accentDark
         ))
     end

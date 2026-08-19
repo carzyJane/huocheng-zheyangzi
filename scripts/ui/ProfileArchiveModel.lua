@@ -14,6 +14,8 @@ local COLD_DESCRIPTIONS = {
     cold = "精力恢复效率下降，高消耗行为会增加恶化风险。",
     lingering = "每月压力增加，充分休息仍可进入恢复路线。",
     post_infection = "基本没有明显症状，高强度训练仍有额外风险。",
+    pneumonia = "感染已经持续三个月，需要停止硬撑并及时处理。",
+    pneumonia_recovery = "肺部感染正在恢复，应继续降低训练负荷。",
     suspected_cardiac = "活动后心跳久久不能平复，建议尽快去医院检查。",
     myocarditis = "高强度训练已锁定，需要经过较长恢复流程。",
     myocarditis_recovery = "心脏仍在恢复，应避免高强度负荷。",
@@ -103,6 +105,7 @@ function ProfileArchiveModel.Collect(state)
         local cold = ColdConditionService.Ensure(state)
         local definition = ColdConditionService.Definition(state)
         local critical = cold.stage == "suspected_cardiac" or cold.stage == "myocarditis"
+            or cold.stage == "pneumonia"
         Add(critical and model.longTerm or model.temporary, {
             id = "cold:" .. tostring(cold.stage),
             name = definition and definition.label or "感染状态",

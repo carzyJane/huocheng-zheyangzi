@@ -7,7 +7,8 @@ function BodyData.Current(state)
     UnifiedState.Ensure(state)
     if state.coldCondition and state.coldCondition.stage then
         local labels = {
-            cold = "感冒", lingering = "感冒未愈", post_infection = "感染后恢复期",
+            cold = "感冒", lingering = "感冒未愈", pneumonia = "肺炎",
+            pneumonia_recovery = "肺炎恢复期", post_infection = "感染后恢复期",
             suspected_cardiac = "疑似心脏异常", myocarditis = "心肌炎",
             myocarditis_recovery = "心肌炎恢复期",
         }

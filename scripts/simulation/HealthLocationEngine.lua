@@ -337,22 +337,30 @@ local function HospitalLocation(state, anomaly)
         }
     end
     local coldStage = ColdConditionService.Stage(state)
-    if coldStage == "cold" or coldStage == "lingering" then
+    if coldStage == "cold" or coldStage == "lingering" or coldStage == "pneumonia" then
+        local isPneumonia = coldStage == "pneumonia"
         return {
             id = "HOSPITAL", category = "MEDICAL", name = "医院",
-            status = "可以缓解症状",
+            status = isPneumonia and "需要及时处理" or "可以缓解症状",
             consumesHealthSceneAction = true,
-            description = "医生可以让这个月舒服一点，但不能替你完成休息。",
+            description = isPneumonia
+                and "感染已经持续三个月。医院可以缓解症状，但恢复仍需要时间。"
+                or "医生可以让这个月舒服一点，但不能替你完成休息。",
             signals = { ColdConditionData.Stages[coldStage].label, "需要休息" },
             impacts = { "健康", "压力", "本月恶化风险" },
             event = {
                 id = "hospital_cold_relief", title = "去医院看看",
-                body = "医生：“药可以缓解一点。真正需要执行的是休息。”",
+                body = isPneumonia
+                    and "医生：“这已经是肺炎。先处理症状，然后停止硬撑。”"
+                    or "医生：“药可以缓解一点。真正需要执行的是休息。”",
                 choices = {
                     {
                         id = "hospital_cold_relief", text = "接受对症处理",
-                        direction = "活钱 -50 / 健康 +5 / 压力 -5 / 获得【药物缓解】1个月 / 感冒仍存在",
-                        result = { "症状轻了一些。", "感冒没有因此从状态栏里消失。" },
+                        direction = "活钱 -50 / 健康 +5 / 压力 -5 / 获得【药物缓解】1个月 / "
+                            .. (isPneumonia and "肺炎仍需恢复" or "感冒仍存在"),
+                        result = { "症状轻了一些。", isPneumonia
+                            and "肺炎没有立刻消失，接下来仍需要休息。"
+                            or "感冒没有因此从状态栏里消失。" },
                         effects = {
                             { type = "STATE_DELTA", target = "liveState.health", delta = 5 },
                             { type = "STATE_DELTA", target = "liveState.stress", delta = -5 },
@@ -363,7 +371,9 @@ local function HospitalLocation(state, anomaly)
                     },
                 },
             },
-            auto = { text = "你没有去医院。感冒继续按本月行为决定恢复情况。", effects = {} },
+            auto = { text = isPneumonia
+                and "你没有去医院。肺炎继续按本月行为决定恢复情况。"
+                or "你没有去医院。感冒继续按本月行为决定恢复情况。", effects = {} },
         }
     elseif coldStage == "suspected_cardiac" then
         return {
@@ -1203,7 +1213,8 @@ function HealthLocationEngine.Resolve(state, locationId, choiceId)
             end
             local desiredChoiceId = "confirm_healthy"
             local coldStage = ColdConditionService.Stage(state)
-            if coldStage == "cold" or coldStage == "lingering" then
+            if coldStage == "cold" or coldStage == "lingering"
+                or coldStage == "pneumonia" then
                 desiredChoiceId = "hospital_cold_relief"
             elseif coldStage == "suspected_cardiac" then
                 desiredChoiceId = "hospital_cardiac_check"

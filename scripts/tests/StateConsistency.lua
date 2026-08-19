@@ -5616,6 +5616,32 @@ function StateConsistency.Run()
         and FindEvent(NpcEventData.Events, "zhenziran_friend_final")
         and FindEvent(NpcEventData.Events, "zhenziran_lover_final"),
         "each new venue NPC must have friend and lover endings")
+    local qiaoRest = FindEvent(NpcEventData.Events, "qiaomian_rest_day")
+    local qiaoOutside = FindEvent(NpcEventData.Events, "qiaomian_no_wall_meeting")
+    local qiaoRoute = FindEvent(NpcEventData.Events, "qiaomian_relationship_route")
+    local qiaoFriendBridge = FindEvent(NpcEventData.Events, "qiaomian_friend_rest_permission")
+    local qiaoLoverBridge = FindEvent(NpcEventData.Events, "qiaomian_lover_first_rest_day")
+    assert(qiaoRest and qiaoOutside and qiaoRoute and qiaoFriendBridge and qiaoLoverBridge,
+        "Qiao Mian relationship routes must include rest and off-wall transition events")
+    assert(qiaoRoute.conditions.minTrust == 35
+        and qiaoRoute.conditions.requiredEvents[1] == "qiaomian_no_wall_meeting"
+        and qiaoRoute.conditions.minMonthsSinceGlobalEvent.months == 1,
+        "Qiao Mian relationship confirmation must not follow climbing progress immediately")
+    assert(qiaoFriendBridge.conditions.requiredEvents[1] == "qiaomian_relationship_route"
+        and qiaoLoverBridge.conditions.requiredEvents[1] == "qiaomian_relationship_route",
+        "Qiao Mian route follow-ups must happen after relationship confirmation")
+    local guBridge = FindEvent(NpcEventData.Events, "guhuan_after_work_no_chart")
+    local guRoute = FindEvent(NpcEventData.Events, "guhuan_relation_change_file")
+    local guFriendReverse = FindEvent(NpcEventData.Events, "guhuan_friend_reverse_check")
+    local guFriendOutside = FindEvent(NpcEventData.Events, "guhuan_friend_no_clipboard_day")
+    assert(guBridge and guRoute
+        and guRoute.conditions.requiredEvents[1] == "guhuan_after_work_no_chart"
+        and guRoute.conditions.minMonthsSinceGlobalEvent.months == 2,
+        "Gu Huan romance must establish non-clinical contact before changing relationship")
+    assert(guFriendReverse and guFriendOutside
+        and guFriendReverse.conditions.requiredEvents[1] == "guhuan_friend_no_solution"
+        and guFriendOutside.conditions.requiredEvents[1] == "guhuan_friend_reverse_check",
+        "Gu Huan best-friend route must include real follow-up stories")
 
     local featureState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
     for _, locationId in ipairs({ "climbing_gym", "tennis_court", "cycling_route" }) do
@@ -6602,6 +6628,15 @@ function StateConsistency.Run()
         assert(highRisk.suddenDeathChance < 0.01
             and ColdConditionService.FormatChance(highRisk.suddenDeathChance) == "<0.01%",
             "ordinary cold sudden-death risk must remain near zero and display transparently")
+        local ordinaryOnset = ColdConditionService.OnsetChance(coldState)
+        local ordinaryRecovery = ColdConditionService.GetRisk(coldState, "rest").recoverChance
+        coldState.bodyImpressions = {
+            bodyType = "山岳", scores = { recoveryScore = 100 },
+        }
+        local strongOnset = ColdConditionService.OnsetChance(coldState)
+        local strongRecovery = ColdConditionService.GetRisk(coldState, "rest").recoverChance
+        assert(strongOnset < ordinaryOnset and strongRecovery > ordinaryRecovery,
+            "recovery and body type must materially improve disease resistance")
         local riskyChoice = { id = "test_training", highIntensity = true }
         ColdConditionService.DecorateChoice(coldState, riskyChoice, coldLedger)
         ColdConditionService.RecordAction(coldState, coldLedger, riskyChoice)
@@ -6631,6 +6666,18 @@ function StateConsistency.Run()
         assert(restOutcome and ColdConditionService.Stage(coldState) == "post_infection"
             and coldState.liveState.maxHealth == 95,
             "sufficient rest must be able to move a cold into post-infection recovery")
+        ColdConditionService.SetStage(coldState, coldLedger, nil, "test:reset_cold")
+        ColdConditionService.SetStage(coldState, coldLedger, "cold", "test:long_cold")
+        for month = 5, 7 do
+            coldState.time.absoluteMonth, coldState.time.month = month, month
+            ColdConditionService.ResolveMonth(coldState,
+                { year = 1, month = month, statChanges = {} },
+                { id = "keep_going" },
+                { death = 101, cardiac = 101, recover = 101, worsen = 101 })
+        end
+        assert(ColdConditionService.Stage(coldState) == "pneumonia"
+            and coldState.liveState.maxHealth == 68,
+            "an infection that remains unresolved for three months must become pneumonia")
         ColdConditionService.SetStage(
             coldState, coldLedger, "suspected_cardiac", "test:cardiac"
         )

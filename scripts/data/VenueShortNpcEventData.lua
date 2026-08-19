@@ -390,6 +390,22 @@ local function AddRelationshipLine(config)
             Choice(config.deepId .. "_2", config.deepChoices[2], config.deepResults[2], config.npcId, 5),
         }, { priority = 82 })
 
+    local relationPrerequisite = config.deepId
+    if config.bridge then
+        RelationshipEvent(config.bridge.id, config.bridge.title, config.bridge.body,
+            config.npcId, config.locationId, "STORY", {
+                requiredEvents = { config.deepId },
+                minMonthsSinceGlobalEvent = { eventId = config.deepId, months = 1 },
+                minTrust = 24,
+            }, {
+                Choice(config.bridge.id .. "_1", config.bridge.choices[1],
+                    config.bridge.results[1], config.npcId, 5),
+                Choice(config.bridge.id .. "_2", config.bridge.choices[2],
+                    config.bridge.results[2], config.npcId, 5),
+            }, { priority = 81 })
+        relationPrerequisite = config.bridge.id
+    end
+
     local friend = RelationshipChoice(config.relationId .. "_friend", config.relationChoices[1],
         "你们确认了一段不需要独自维持的关系。", config.npcId, 0, "friend", {
             { type = "SET_RELATIONSHIP_RESULT", npcId = config.npcId, value = "BEST_FRIEND" },
@@ -405,15 +421,20 @@ local function AddRelationshipLine(config)
     wait.deferEventCompletion = true
     RelationshipEvent(config.relationId, config.relationTitle, config.relationBody,
         config.npcId, config.locationId, "RELATIONSHIP", {
-            requiredEvents = { config.deepId },
-            minMonthsSinceGlobalEvent = { eventId = config.deepId, months = 1 },
+            requiredEvents = { relationPrerequisite },
+            minMonthsSinceGlobalEvent = {
+                eventId = relationPrerequisite,
+                months = config.relationshipDelayMonths or 1,
+            },
             minTrust = 28,
             requiredNoRelationshipResult = true,
         }, { friend, lover, wait }, { priority = 80 })
 
     RelationshipEvent(config.friendId, config.friendTitle, config.friendBody,
         config.npcId, config.locationId, "FINAL", {
-            requiredEvents = { config.relationId }, requiredRelationshipResult = "BEST_FRIEND",
+            requiredEvents = { config.relationId },
+            requiredRelationshipResult = "BEST_FRIEND",
+            minMonthsSinceGlobalEvent = { eventId = config.relationId, months = 1 },
         }, { Choice(config.friendId .. "_continue", "一起继续", "你们进入了稳定的挚友关系。", config.npcId, 3) })
 
     local previous = config.relationId
@@ -506,9 +527,16 @@ AddRelationshipLine({
     npcId = GU, locationId = REHAB, intro = "guhuan_intro_yesterday", personal = { "guhuan_no_feeling", "guhuan_already_better", "guhuan_pain_scale" }, cross = { "guhuan_cross_levi", "guhuan_cross_zhou" },
     deepId = "guhuan_deep_no_assessment", deepTitle = "不做评估的时候", deepBody = "顾缓今天没有拿记录板。\n\n顾缓：“我很容易知道别人哪里不舒服。但别人通常只在不舒服时来找我。”",
     deepChoices = { "今天不谈身体哪里有问题", "那就谈谈你最近怎么样" }, deepResults = { "今天不是评估。", "问题第一次换成了她最近怎么样。" },
-    relationId = "guhuan_relation_change_file", relationTitle = "换一份关系", relationBody = "顾缓把你的康复记录交给另一名工作人员。\n\n顾缓：“以后需要处理身体问题，找他。来找我，需要换一个理由。”",
-    relationChoices = { "以后作为朋友来找你", "我想用约会作为理由", "暂时维持专业关系" },
-    friendId = "guhuan_friend_no_solution", friendTitle = "今天不用解决", friendBody = "顾缓说自己最近很累。你们只是坐了一会儿。\n\n你：“今天不用解决。”",
+    bridge = {
+        id = "guhuan_after_work_no_chart", title = "下班以后没有记录板",
+        body = "顾缓下班后在便利店门口等你。\n\n她没有记录板，也没有问疼痛等级。\n\n顾缓：“如果你今天没有哪里不舒服，还会来吗？”",
+        choices = { "陪她把晚饭吃完", "问她今天过得怎么样" },
+        results = { "这次见面没有生成康复记录。", "她说了很久，话题里第一次没有你的身体。" },
+    },
+    relationshipDelayMonths = 2,
+    relationId = "guhuan_relation_change_file", relationTitle = "换一份关系", relationBody = "你们已经在康复室外见过几次。\n\n顾缓把你的康复记录正式交给另一名工作人员。\n\n顾缓：“专业上的事继续找他。不是因为我不想见你。”\n\n她停了一下。\n\n顾缓：“是因为我希望你来找我的时候，不必先受伤。”",
+    relationChoices = { "以后作为朋友来找你", "下次见面，算一次约会", "暂时维持专业关系" },
+    friendId = "guhuan_friend_no_solution", friendTitle = "今天不用解决", friendBody = "顾缓说自己最近很累。\n\n她习惯性地开始解释原因，又在说到一半时停下。\n\n你把热饮推过去，没有分析她的睡眠，也没有替她制定计划。\n\n你：“今天不用解决。你只需要坐在这里。”\n\n顾缓第一次允许一件事保持没有方案。",
     romance = {
         { id = "guhuan_romance_first_date", title = "不记录的见面", body = "顾缓第一次没有记录见面的时间、状态和效果。\n\n顾缓：“这不是疗程。”" },
         { id = "guhuan_romance_read_her", title = "她也会说没事", body = "顾缓揉了一下手腕。\n\n顾缓：“三分。”\n你：“平时制还是勇气制？”" },
@@ -517,6 +545,37 @@ AddRelationshipLine({
     repeatFriendText = "听顾缓谈自己的状态", repeatFriendResult = "今天不用解决。", repeatFriendEffects = { { type = "STATE_DELTA", target = "liveState.stress", delta = -5 } },
     repeatLoverText = "进行一次普通约会", repeatLoverResult = "这不是治疗。", repeatLoverEffects = { { type = "STATE_DELTA", target = "liveState.health", delta = 2 }, { type = "STATE_DELTA", target = "liveState.stress", delta = -5 } },
 })
+
+RelationshipEvent("guhuan_friend_reverse_check", "轮到她说三分", [[顾缓揉了一下手腕。
+
+你：“一到十，多少？”
+
+顾缓：“三。”
+
+你：“平时制还是勇气制？”
+
+她看了你一眼，把原本准备说的“没事”咽了回去。]], GU, REHAB, "STORY", {
+    requiredEvents = { "guhuan_friend_no_solution" },
+    requiredRelationshipResult = "BEST_FRIEND",
+    minMonthsSinceGlobalEvent = { eventId = "guhuan_friend_no_solution", months = 1 },
+}, {
+    Choice("guhuan_friend_reverse_rest", "陪她把今天的工作提前结束", "顾缓第一次按自己的建议休息。", GU, 4),
+    Choice("guhuan_friend_reverse_food", "去吃饭，不讨论恢复效率", "晚饭没有被纳入任何疗程。", GU, 4),
+}, { priority = 79 })
+
+RelationshipEvent("guhuan_friend_no_clipboard_day", "没有记录的一天", [[顾缓约你见面时，只带了钥匙和一把伞。
+
+她讲了工作里那些无法被标准动作解决的人，也讲了自己偶尔不想保持专业的时刻。
+
+你没有把这些整理成结论。
+
+顾缓：“很好。今天没有人需要被修好。”]], GU, REHAB, "FINAL", {
+    requiredEvents = { "guhuan_friend_reverse_check" },
+    requiredRelationshipResult = "BEST_FRIEND",
+    minMonthsSinceGlobalEvent = { eventId = "guhuan_friend_reverse_check", months = 1 },
+}, {
+    Choice("guhuan_friend_no_clipboard_stay", "把伞往她那边挪一点", "你们的挚友关系不再只发生在康复室。", GU, 4),
+}, { priority = 79 })
 
 AddRelationshipLine({
     npcId = YUE, locationId = HIKE, intro = "yuezhen_intro_lost_contact", personal = { "yuezhen_three_day_food", "yuezhen_no_mans_land", "yuezhen_lightweight" }, cross = { "yuezhen_cross_zhen", "yuezhen_cross_tang" },

@@ -130,12 +130,15 @@ function MonthlyRecordService.DiseaseRecords(ledger)
         cold = "好像感冒了",
         lingering = "这个月没有缓过来",
         post_infection = "总算轻了一点",
+        pneumonia = "这已经不是普通感冒了",
+        pneumonia_recovery = "肺部感染开始恢复",
         suspected_cardiac = "身体发出了新的警告",
         myocarditis = "检查给出了明确结果",
         myocarditis_recovery = "心脏开始进入恢复阶段",
     }
     local severity = {
         cold = "warning", lingering = "warning", post_infection = "recovery",
+        pneumonia = "critical", pneumonia_recovery = "recovery",
         suspected_cardiac = "critical", myocarditis = "critical",
         myocarditis_recovery = "recovery",
     }
