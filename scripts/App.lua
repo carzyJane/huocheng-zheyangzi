@@ -145,6 +145,17 @@ local gymPartTimeTickListener_ = nil
 local gymPartTimeLastUiTickAt_ = 0
 local pendingMoneyGuideRender_ = false
 local reopenMoneyReliefAfterGuide_ = false
+-- Touch buttons dispatch their click from pointer-up. Replacing the complete UI
+-- tree inside that callback can leave mobile input pointing at the destroyed
+-- button, making the next tap appear unresponsive. Tutorial actions always
+-- rebuild the page, so run them from the following Update instead.
+---@type fun()|nil
+local pendingTutorialAction_ = nil
+
+local function DeferTutorialAction(action)
+    if pendingTutorialAction_ then return end
+    pendingTutorialAction_ = action
+end
 
 -- The project uses DWP (preload_groups is empty), so UI textures and the font
 -- would otherwise start downloading only after the player presses Enter Game.
@@ -1265,88 +1276,96 @@ Render = function()
             Render()
         end,
         onAdvanceMainPageTutorial = function(step)
-            local tutorial = state_.uiState and state_.uiState.tutorials
-                and state_.uiState.tutorials[MainPageTutorial.Id] or nil
-            if not tutorial or tutorial.status ~= "active" then return end
-            if step >= MainPageTutorial.StepCount() then
-                SetMainPageTutorial("completed", MainPageTutorial.StepCount())
-            else
-                SetMainPageTutorial("active", step + 1)
-            end
-            Save()
-            Render()
+            DeferTutorialAction(function()
+                local tutorial = state_.uiState and state_.uiState.tutorials
+                    and state_.uiState.tutorials[MainPageTutorial.Id] or nil
+                if not tutorial or tutorial.status ~= "active" then return end
+                if step >= MainPageTutorial.StepCount() then
+                    SetMainPageTutorial("completed", MainPageTutorial.StepCount())
+                else
+                    SetMainPageTutorial("active", step + 1)
+                end
+                Save()
+                Render()
+            end)
         end,
         onSkipMainPageTutorial = function()
-            SetMainPageTutorial("completed", MainPageTutorial.StepCount())
-            tutorialHelpHintUntil_ = nil
-            Save()
-            Render()
+            DeferTutorialAction(function()
+                SetMainPageTutorial("completed", MainPageTutorial.StepCount())
+                tutorialHelpHintUntil_ = nil
+                Save()
+                Render()
+            end)
         end,
         onAdvanceResultCoachGuide = function(step)
-            local uiState = state_.uiState or {}
-            local guide = uiState.resultCoachGuide
-            if not guide or guide.status ~= "active" then return end
-            if step == 1 then
-                guide.step = 2
-                if guide.kind == "NPC" then
-                    state_.currentPage = "PROFILE"
-                    state_.profileTabId = "RELATIONS"
-                    state_.profileNpcId = nil
-                elseif guide.kind == "ARUO_DRUG" then
-                    state_.currentPage = "MONTH"
-                elseif guide.kind == "MONEY_RELIEF" then
-                    DismissAutoEventNotice()
-                    state_.currentPage = "MONTH"
+            DeferTutorialAction(function()
+                local uiState = state_.uiState or {}
+                local guide = uiState.resultCoachGuide
+                if not guide or guide.status ~= "active" then return end
+                if step == 1 then
+                    guide.step = 2
+                    if guide.kind == "NPC" then
+                        state_.currentPage = "PROFILE"
+                        state_.profileTabId = "RELATIONS"
+                        state_.profileNpcId = nil
+                    elseif guide.kind == "ARUO_DRUG" then
+                        state_.currentPage = "MONTH"
+                    elseif guide.kind == "MONEY_RELIEF" then
+                        DismissAutoEventNotice()
+                        state_.currentPage = "MONTH"
+                    else
+                        state_.currentPage = "LOCATIONS"
+                        uiState.locationPage = uiState.locationPage or {}
+                        uiState.locationPage.specialLocationsExpanded = true
+                        HealthLocationEngine.EnsureMonth(state_)
+                    end
+                elseif guide.kind == "NPC" and step < 4 then
+                    guide.step = step + 1
+                    if step == 3 then
+                        state_.currentPage = "PROFILE"
+                        state_.profileTabId = "RELATIONS"
+                        state_.profileNpcId = guide.targetId
+                    end
+                elseif guide.kind == "ARUO_DRUG" and step < 5 then
+                    guide.step = step + 1
+                    if step == 2 then
+                        state_.currentPage = "LOCATIONS"
+                    elseif step == 4 then
+                        state_.currentPage = "PROFILE"
+                        state_.profileTabId = "RECORDS"
+                        state_.profileNpcId = nil
+                    end
                 else
-                    state_.currentPage = "LOCATIONS"
-                    uiState.locationPage = uiState.locationPage or {}
-                    uiState.locationPage.specialLocationsExpanded = true
-                    HealthLocationEngine.EnsureMonth(state_)
+                    if guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
+                        or guide.kind == "MONEY_RELIEF" then
+                        state_.currentPage = "MONTH"
+                    end
+                    if guide.kind == "MONEY_RELIEF" then
+                        reopenMoneyReliefAfterGuide_ = true
+                    end
+                    uiState.resultCoachGuide = nil
+                    StartNextResultCoachGuide()
                 end
-            elseif guide.kind == "NPC" and step < 4 then
-                guide.step = step + 1
-                if step == 3 then
-                    state_.currentPage = "PROFILE"
-                    state_.profileTabId = "RELATIONS"
-                    state_.profileNpcId = guide.targetId
-                end
-            elseif guide.kind == "ARUO_DRUG" and step < 5 then
-                guide.step = step + 1
-                if step == 2 then
-                    state_.currentPage = "LOCATIONS"
-                elseif step == 4 then
-                    state_.currentPage = "PROFILE"
-                    state_.profileTabId = "RECORDS"
-                    state_.profileNpcId = nil
-                end
-            else
-                if guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
-                    or guide.kind == "MONEY_RELIEF" then
+                TutorialUnlockService.PrepareAruoDrugGuideStep(
+                    state_, uiState.resultCoachGuide
+                )
+                Save()
+                Render()
+            end)
+        end,
+        onSkipResultCoachGuide = function()
+            DeferTutorialAction(function()
+                local uiState = state_.uiState or {}
+                local guide = uiState.resultCoachGuide
+                if guide and (guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
+                    or guide.kind == "MONEY_RELIEF") then
                     state_.currentPage = "MONTH"
-                end
-                if guide.kind == "MONEY_RELIEF" then
-                    reopenMoneyReliefAfterGuide_ = true
                 end
                 uiState.resultCoachGuide = nil
                 StartNextResultCoachGuide()
-            end
-            TutorialUnlockService.PrepareAruoDrugGuideStep(
-                state_, uiState.resultCoachGuide
-            )
-            Save()
-            Render()
-        end,
-        onSkipResultCoachGuide = function()
-            local uiState = state_.uiState or {}
-            local guide = uiState.resultCoachGuide
-            if guide and (guide.kind == "LOCATION" or guide.kind == "GYM_PART_TIME"
-                or guide.kind == "MONEY_RELIEF") then
-                state_.currentPage = "MONTH"
-            end
-            uiState.resultCoachGuide = nil
-            StartNextResultCoachGuide()
-            Save()
-            Render()
+                Save()
+                Render()
+            end)
         end,
         onSetSpecialLocationsExpanded = function(expanded)
             state_.uiState = state_.uiState or {}
@@ -2353,6 +2372,7 @@ local function ResetEntryRuntime()
     entryLoading_ = nil
     entryRequestConsumed_ = false
     pendingInitialRender_ = false
+    pendingTutorialAction_ = nil
     mainViewProbeStartedAt_ = nil
     fadeMainOnNextRender_ = false
 end
@@ -2422,6 +2442,12 @@ function App.Update()
         print(string.format("[Performance] frame gap %.1fms", updateAt - lastUpdateAt_))
     end
     lastUpdateAt_ = updateAt
+    if pendingTutorialAction_ then
+        local action = pendingTutorialAction_
+        pendingTutorialAction_ = nil
+        action()
+        return
+    end
     if state_ and EconomySystem.ConsumeActiveSpendMoneyGuideTrigger(state_) then
         if QueueFirstActiveSpendMoneyGuide() then
             Save()
@@ -2744,6 +2770,7 @@ function App.Stop()
     debugSnapshot_ = nil
     mainViewProbeStartedAt_ = nil
     pendingInitialRender_ = false
+    pendingTutorialAction_ = nil
     lastUpdateAt_ = nil
     autoEventNotice_ = nil
     autoEventNoticeWidget_ = nil
