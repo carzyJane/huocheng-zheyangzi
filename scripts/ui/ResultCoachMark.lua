@@ -184,12 +184,7 @@ function ResultCoachMark.Build(guide, callbacks)
             },
         },
     }
-    local interactionBlocker = UI.Panel {
-        position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
-        zIndex = 0, pointerEvents = "auto", backgroundColor = { 0, 0, 0, 0 },
-    }
     local coachChildren = {
-        interactionBlocker,
         dimTop, dimLeft, dimRight, dimBottom, glow, outline, card,
     }
     local usesModalOverlayLayer = guide.kind == "MONEY_RELIEF" and step == 2
@@ -201,7 +196,11 @@ function ResultCoachMark.Build(guide, callbacks)
     } or nil
     local root = UI.Panel {
         position = "absolute", left = 0, right = 0, top = 0, bottom = 0,
-        pointerEvents = "box-none", backgroundColor = { 0, 0, 0, 0 },
+        -- The root blocks the page beneath the coach mark, but hit testing walks
+        -- children before the root itself. This keeps both action buttons
+        -- reachable on mobile. A separate full-screen child blocker could win
+        -- the touch target over the card on embedded TapTap runtimes.
+        pointerEvents = "auto", backgroundColor = { 0, 0, 0, 0 },
         opacity = usesModalOverlayLayer and 1 or (step > 1 and 0 or 1),
         children = queuedOverlayContent and { queuedOverlayContent } or coachChildren,
     }
