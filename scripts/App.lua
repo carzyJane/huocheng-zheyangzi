@@ -685,6 +685,12 @@ local function QueueFirstActiveSpendMoneyGuide()
         return false
     end
     uiState.tutorialFlags.firstActiveSpendMoneyGuideShown = true
+    -- The first paid action normally originates from a location/store modal.
+    -- The guide replaces that page on the next update; leaving its open Modal
+    -- on UI's global overlay stack makes the invisible old modal capture every
+    -- touch above the newly rendered guide. Remove that source overlay before
+    -- queuing the replacement page.
+    UI.PopOverlay()
     QueueResultCoachGuide("MONEY_RELIEF")
     return true
 end
