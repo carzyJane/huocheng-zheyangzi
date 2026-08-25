@@ -63,6 +63,7 @@ function LocationPage.Build(state, callbacks)
     local eventModal = nil
     local noticeModal = nil
     local trainingModal = nil
+    local transitioningToMoneyGuide = false
     local eventCloseButton = nil
     local trainingCloseButton = nil
     local eventFooter = nil
@@ -169,6 +170,22 @@ function LocationPage.Build(state, callbacks)
         if eventModal and eventModal:IsOpen() then eventModal:Close() end
         if noticeModal and noticeModal:IsOpen() then noticeModal:Close() end
         callbacks.onOpenNpc(npcId)
+    end
+
+    -- A first paid action can be resolved while this page's event modal is
+    -- still open. Close every local popup before App.Update changes to MONTH
+    -- and mounts the guide; otherwise a destroyed-but-open Modal remains in
+    -- UI's global overlay stack and swallows all subsequent taps.
+    local function CloseForAutomaticMoneyGuide()
+        if not callbacks.onPrepareAutomaticMoneyGuide
+            or not callbacks.onPrepareAutomaticMoneyGuide() then
+            return false
+        end
+        transitioningToMoneyGuide = true
+        if trainingModal and trainingModal:IsOpen() then trainingModal:Close() end
+        if eventModal and eventModal:IsOpen() then eventModal:Close() end
+        if noticeModal and noticeModal:IsOpen() then noticeModal:Close() end
+        return true
     end
 
     local function ShowNotice(message, title)
@@ -515,13 +532,15 @@ function LocationPage.Build(state, callbacks)
             }))
             for _, choice in ipairs(event.choices or {}) do
                 AddChoiceButton(choice, function(choiceId)
-                    return callbacks.onResolveNpcLocationEvent(
+                    local result = callbacks.onResolveNpcLocationEvent(
                         location.id, event.id, choiceId, {
                             onResolved = function(result)
                                 if type(result) == "table" then ShowResult(location, result) end
                             end,
                         }
                     )
+                    CloseForAutomaticMoneyGuide()
+                    return result
                 end)
             end
         end
@@ -541,6 +560,7 @@ function LocationPage.Build(state, callbacks)
                     ShowHospitalProsthesis()
                     return nil
                 end
+                CloseForAutomaticMoneyGuide()
                 return result
             end)
         end
@@ -812,13 +832,15 @@ function LocationPage.Build(state, callbacks)
             for _, choice in ipairs(npcLocationEvent.choices or {}) do
                 local eventChoice = choice
                 AddTrainingChoiceButton(eventChoice, function(choiceId)
-                    return callbacks.onResolveNpcLocationEvent(
+                    local result = callbacks.onResolveNpcLocationEvent(
                         location.id, npcLocationEvent.id, choiceId, {
                             onResolved = function(result)
                                 if type(result) == "table" then ShowTrainingResult(result) end
                             end,
                         }
                     )
+                    CloseForAutomaticMoneyGuide()
+                    return result
                 end)
             end
         elseif location.event then
@@ -838,7 +860,9 @@ function LocationPage.Build(state, callbacks)
             for _, choice in ipairs(location.event.choices or {}) do
                 local trainingChoice = choice
                 AddTrainingChoiceButton(trainingChoice, function(choiceId)
-                    return callbacks.onResolveTrainingLocation(location.id, choiceId)
+                    local result = callbacks.onResolveTrainingLocation(location.id, choiceId)
+                    CloseForAutomaticMoneyGuide()
+                    return result
                 end)
             end
         else
@@ -887,6 +911,10 @@ function LocationPage.Build(state, callbacks)
             -- 激励视频必须先让弹窗退场，但此时不能刷新整棵 UI；
             -- 广告回调仍需要复用当前地点弹窗实例来恢复安装方案。
             if prosthesisAdPlaying then return end
+            if transitioningToMoneyGuide then
+                openEventLocationId = nil
+                return
+            end
             if hospitalProsthesisOpen and not prosthesisAdPlaying then
                 hospitalProsthesisOpen = false
                 if callbacks.onCarAccidentPostponeProsthesis then
@@ -962,6 +990,10 @@ function LocationPage.Build(state, callbacks)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 10,
         onClose = function()
+            if transitioningToMoneyGuide then
+                openTrainingLocationId = nil
+                return
+            end
             if not navigatingToNpc and openTrainingLocationId
                 and callbacks.onCancelPendingLocationEntry
                 and callbacks.onCancelPendingLocationEntry(openTrainingLocationId, true) then

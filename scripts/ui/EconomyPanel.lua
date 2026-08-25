@@ -182,6 +182,10 @@ function EconomyPanel.Build(state, callbacks)
                 RefreshBalance()
                 RefreshVending()
                 UI.MarkLayoutDirty()
+                if result and result.ok and callbacks.onPrepareAutomaticMoneyGuide
+                    and callbacks.onPrepareAutomaticMoneyGuide() then
+                    vendingModal:Close()
+                end
             end, statusText))
         end
     end
@@ -258,6 +262,10 @@ function EconomyPanel.Build(state, callbacks)
                 RefreshBalance()
                 RefreshStore()
                 UI.MarkLayoutDirty()
+                if result and result.ok and callbacks.onPrepareAutomaticMoneyGuide
+                    and callbacks.onPrepareAutomaticMoneyGuide() then
+                    storeModal:Close()
+                end
             end, statusText))
         end
     end

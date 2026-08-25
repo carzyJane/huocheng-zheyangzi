@@ -144,6 +144,10 @@ local seriousInjuryMedicalAdActive_ = false
 local gymPartTimeTickListener_ = nil
 local gymPartTimeLastUiTickAt_ = 0
 local pendingMoneyGuideRender_ = false
+-- Keep the first-spend sequence in three distinct updates: source popup is
+-- closed by the source view, MONTH is rendered, then the guide is mounted.
+-- This prevents a guide from sharing a frame with a just-destroyed Modal.
+local pendingMoneyGuideOpen_ = false
 local reopenMoneyReliefAfterGuide_ = false
 -- Touch buttons dispatch their click from pointer-up. Replacing the complete UI
 -- tree inside that callback can leave mobile input pointing at the destroyed
@@ -685,13 +689,11 @@ local function QueueFirstActiveSpendMoneyGuide()
         return false
     end
     uiState.tutorialFlags.firstActiveSpendMoneyGuideShown = true
-    -- The first paid action normally originates from a location/store modal.
-    -- The guide replaces that page on the next update; leaving its open Modal
-    -- on UI's global overlay stack makes the invisible old modal capture every
-    -- touch above the newly rendered guide. Remove that source overlay before
-    -- queuing the replacement page.
-    UI.PopOverlay()
-    QueueResultCoachGuide("MONEY_RELIEF")
+    -- Source views close their own Modal before this function runs.  Do not
+    -- pop an anonymous overlay here: it can remove the wrong layer while
+    -- leaving the source Modal alive in the global input stack.
+    DismissAutoEventNotice()
+    state_.currentPage = "MONTH"
     return true
 end
 
@@ -1211,6 +1213,18 @@ Render = function()
         end,
         onResumeAutoEventNotice = function(reason)
             ResumeAutoEventNotice(reason)
+        end,
+        -- Called by a source page immediately after a paid action.  It must
+        -- close its own popups before App.Update replaces the page with the
+        -- money guide.  The monthly reader/notice is also dismissed here so
+        -- no transient layer survives the page transition.
+        onPrepareAutomaticMoneyGuide = function()
+            local uiState = state_ and state_.uiState
+            if not uiState or uiState.pendingActiveSpendMoneyGuide ~= true then
+                return false
+            end
+            DismissAutoEventNotice()
+            return true
         end,
         onCreateGame = function(initialWish, commitment, annualRange, registration)
             if pendingNewGame_ or entryRequestConsumed_ then
@@ -2454,6 +2468,13 @@ function App.Update()
         action()
         return
     end
+    if pendingMoneyGuideOpen_ and not stateTransactionActive_ then
+        pendingMoneyGuideOpen_ = false
+        QueueResultCoachGuide("MONEY_RELIEF")
+        Save()
+        Render()
+        return
+    end
     if state_ and EconomySystem.ConsumeActiveSpendMoneyGuideTrigger(state_) then
         if QueueFirstActiveSpendMoneyGuide() then
             Save()
@@ -2482,6 +2503,7 @@ function App.Update()
     if pendingMoneyGuideRender_ and not stateTransactionActive_ then
         pendingMoneyGuideRender_ = false
         Render()
+        pendingMoneyGuideOpen_ = true
         return
     end
     if pendingNewGameSetupSlot_ then
