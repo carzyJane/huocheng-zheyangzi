@@ -3084,7 +3084,15 @@ function AppView.Build(state, callbacks)
                     and callbacks.getSoundEnabled() ~= false,
                 onMusicVolumeChange = callbacks.onMusicVolumeChange,
                 onSoundEnabledChange = callbacks.onSoundEnabledChange,
-                onReturnToTitle = callbacks.onReturnToTitle,
+                onReturnToTitle = function()
+                    -- Pop the source Modal before the deferred title-page
+                    -- rebuild. Otherwise its invisible overlay intercepts
+                    -- every tap on the newly rendered start page.
+                    if settingsModal and settingsModal:IsOpen() then
+                        settingsModal:Close()
+                    end
+                    if callbacks.onReturnToTitle then callbacks.onReturnToTitle() end
+                end,
             })
             lazyOverlayHost:AddChild(settingsModal)
             UI.MarkLayoutDirty()
@@ -3503,6 +3511,26 @@ function AppView.Build(state, callbacks)
         resultCoachOverlay = ResultCoachMark.Build(resultCoachGuide, {
             onAdvance = callbacks.onAdvanceResultCoachGuide,
             onSkip = callbacks.onSkipResultCoachGuide,
+            onBeforeAdvance = function(step)
+                if resultCoachGuide.kind == "MONEY_RELIEF" and step == 2
+                    and annualMoneyReliefModal and annualMoneyReliefModal:IsOpen() then
+                    annualMoneyReliefModal:Close()
+                end
+            end,
+            onBeforeSkip = function(step)
+                if resultCoachGuide.kind == "MONEY_RELIEF" and step == 2
+                    and annualMoneyReliefModal and annualMoneyReliefModal:IsOpen() then
+                    annualMoneyReliefModal:Close()
+                end
+            end,
+            resolveTargetRect = function()
+                if resultCoachGuide.kind == "MONEY_RELIEF"
+                    and tonumber(resultCoachGuide.step) == 2
+                    and annualMoneyReliefModal then
+                    return annualMoneyReliefModal:GetCoachTargetRect()
+                end
+                return nil
+            end,
         })
         if resultCoachOverlay then table.insert(overlayChildren, resultCoachOverlay) end
     end

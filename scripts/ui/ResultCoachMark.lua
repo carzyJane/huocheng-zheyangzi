@@ -168,6 +168,7 @@ function ResultCoachMark.Build(guide, callbacks)
                         backgroundColor = Theme.surface, textColor = Theme.text,
                         borderWidth = 1, borderColor = Theme.lineStrong, borderRadius = 0,
                         onClick = function()
+                            if callbacks.onBeforeSkip then callbacks.onBeforeSkip(step) end
                             if callbacks.onSkip then callbacks.onSkip() end
                         end,
                     },
@@ -177,6 +178,7 @@ function ResultCoachMark.Build(guide, callbacks)
                         backgroundColor = Theme.header, textColor = Theme.textOnDark,
                         borderWidth = 1, borderColor = Theme.accent, borderRadius = 0,
                         onClick = function()
+                            if callbacks.onBeforeAdvance then callbacks.onBeforeAdvance(step) end
                             if callbacks.onAdvance then callbacks.onAdvance(step) end
                         end,
                     },
@@ -233,12 +235,15 @@ function ResultCoachMark.Build(guide, callbacks)
 
     function root:RefreshTarget(appRoot)
         local viewportW, viewportH = UI.GetWidth() or 390, UI.GetHeight() or 844
-        local target = appRoot and appRoot:FindById(targetId) or nil
-        if not target and step > 1 then
-            target = appRoot and appRoot:FindById(copy.fallbackTargetId) or nil
+        local rect = callbacks.resolveTargetRect and callbacks.resolveTargetRect() or nil
+        if not rect then
+            local target = appRoot and appRoot:FindById(targetId) or nil
+            if not target and step > 1 then
+                target = appRoot and appRoot:FindById(copy.fallbackTargetId) or nil
+            end
+            rect = target and target:GetAbsoluteLayoutForHitTest() or nil
         end
-        local rect = target and target:GetAbsoluteLayoutForHitTest()
-            or { x = 12, y = 96, w = viewportW - 24, h = viewportH - 180 }
+        rect = rect or { x = 12, y = 96, w = viewportW - 24, h = viewportH - 180 }
         local padding = 5
         local x, y = math.max(0, rect.x - padding), math.max(0, rect.y - padding)
         local w = math.min(viewportW - x, rect.w + padding * 2)

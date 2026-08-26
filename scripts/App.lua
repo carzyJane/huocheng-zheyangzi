@@ -2296,8 +2296,14 @@ Render = function()
                 Render()
             end
         end,
-        onLoadGame = function() ReturnToTitle(true) end,
-        onReturnToTitle = function() ReturnToTitle(false) end,
+        onLoadGame = function()
+            DeferTutorialAction(function() ReturnToTitle(true) end)
+        end,
+        onReturnToTitle = function()
+            -- Settings closes its own Modal first; wait for the next Update
+            -- before replacing the root that dispatched this pointer gesture.
+            DeferTutorialAction(function() ReturnToTitle(false) end)
+        end,
     }
 
     local startedAt = NowMs()

@@ -63,6 +63,14 @@ local function BuildModal(title, rows)
         contentGap = 6,
         children = children,
     }
+    -- A Modal registers itself in UI's global overlay input stack on Open().
+    -- Root replacement destroys normal children, but does not implicitly call
+    -- Modal:Close(); make this project-owned modal remove itself first.
+    local inheritedDestroy = modal.Destroy
+    function modal:Destroy()
+        self:Close()
+        return inheritedDestroy(self)
+    end
     return modal
 end
 

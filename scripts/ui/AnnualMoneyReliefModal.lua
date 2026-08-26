@@ -63,6 +63,23 @@ function ModalView.Build(callbacks)
         footerPadding = { 10, 20, 16, 20 }, children = { content } }
     modal:SetFooter(footer)
 
+    -- This modal can be open while the result guide rebuilds the root. Close
+    -- it before destruction so it cannot survive in UI's global overlay stack.
+    local inheritedDestroy = modal.Destroy
+    function modal:Destroy()
+        self:Close()
+        return inheritedDestroy(self)
+    end
+
+    -- Modal content is deliberately outside Modal.children, so normal
+    -- FindById cannot reach it. Expose the actual rendered dialog rectangle
+    -- for the step-2 coach mark instead.
+    function modal:GetCoachTargetRect()
+        if not self:IsOpen() or not self.modalLayout_ then return nil end
+        local rect = self.modalLayout_
+        return { x = rect.x, y = rect.y, w = rect.w, h = rect.h }
+    end
+
     local function Close() modal:Close() end
     local function ShowClaimed()
         modal:SetTitle("活钱"); content:ClearChildren(); footer:ClearChildren()
