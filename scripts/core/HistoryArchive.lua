@@ -1,6 +1,6 @@
 local HistoryArchive = {}
 
-local ENTRY_VERSION = 5
+local ENTRY_VERSION = 6
 local GLOBAL_SNAPSHOT_LIMIT = 24
 
 local function CompactResponseEvent(event)
@@ -38,6 +38,29 @@ local function CompactTraining(training)
         actualVisits = training.actualVisits,
         effectiveSessions = training.effectiveSessions,
         excessiveSessions = training.excessiveSessions,
+    }
+end
+
+local function CompactTrainingProject(project)
+    if type(project) ~= "table" then return nil end
+    return {
+        id = project.id,
+        title = project.title,
+        phase = project.phase,
+        phaseTitle = project.phaseTitle,
+        targetEffectiveSessions = project.targetEffectiveSessions,
+        effectiveSessions = project.effectiveSessions,
+        actualVisits = project.actualVisits,
+        locationActions = project.locationActions,
+        locationId = project.locationId,
+        actionId = project.actionId,
+        actionText = project.actionText,
+        status = project.status,
+        statusText = project.statusText,
+        completed = project.completed,
+        endingId = project.endingId,
+        endingTitle = project.endingTitle,
+        endingText = project.endingText,
     }
 end
 
@@ -84,6 +107,7 @@ function HistoryArchive.CompactLedger(ledger)
         responseEvent = CompactResponseEvent(ledger.responseEvent),
         events = CompactEvents(ledger.events),
         training = CompactTraining(ledger.training),
+        trainingProject = CompactTrainingProject(ledger.trainingProject),
         settlement = ledger.settlement and {
             headline = ledger.settlement.headline,
             detail = ledger.settlement.detail,

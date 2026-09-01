@@ -46,6 +46,7 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
 local GymPartTimePanel = require("ui.GymPartTimePanel")
+local TrainingProjectPanel = require("ui.TrainingProjectPanel")
 local ProfileOverview = require("ui.ProfileOverview")
 local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
@@ -2233,6 +2234,9 @@ local function BuildAnnualReportPage(state, callbacks)
     AddEntry("实际发生", report.actualText, nil, false)
     AddEntry("身体结果", report.bodyText, nil, false)
     AddEntry("生活状态", report.lifeState or "仍在运行", nil, false)
+    if report.trainingProjectText then
+        AddEntry("训练课题", report.trainingProjectText, nil, false)
+    end
     AddEntry("最重要的人", report.importantPerson or "暂无",
         report.importantPersonText or "本年度没有形成稳定的人物关系。", true)
     AddEntry("年度结果", report.endingTitle or "年度已结束",
@@ -2304,17 +2308,22 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
 
     if state.phase == "MONTH_RESULT" then
         local liveStatus = BuildLiveStatus(state)
-        return {
+        local children = {
             BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus),
             liveStatus,
-            BuildResponseResultSection(state, ledger, callbacks),
         }
+        local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
+        if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
+        table.insert(children, BuildResponseResultSection(state, ledger, callbacks))
+        return children
     end
 
     local liveStatus = BuildLiveStatus(state)
     local children = {}
     table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
     table.insert(children, liveStatus)
+    local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
+    if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then

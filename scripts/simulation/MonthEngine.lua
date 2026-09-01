@@ -33,6 +33,7 @@ local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingProjectService = require("simulation.TrainingProjectService")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
@@ -635,6 +636,7 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.context.recoveryCondition = current.health
     CareerMajorEventService.ApplyModifiers(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
+    TrainingProjectService.PrepareMonth(state, ledger)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = SeriousInjuryService.BuildPendingEvent(state)
         or DentalConditionService.BuildPendingEvent(state)
@@ -967,6 +969,10 @@ local function GenerateAnnualReport(state)
         endingText = "答案还没稳定。身体记得你开始过。"
     end
 
+    local trainingProjectSummary = TrainingProjectService.GetAnnualSummary(
+        state, state.time.year
+    )
+
     return {
         playerName = state.playerName or "本人",
         year = state.time.year,
@@ -982,6 +988,8 @@ local function GenerateAnnualReport(state)
             or (ratio >= 0.4 and "生活反复重新排班" or "计划长期候场"),
         importantPerson = importantName,
         importantPersonText = importantText,
+        trainingProjects = trainingProjectSummary,
+        trainingProjectText = trainingProjectSummary and trainingProjectSummary.text or nil,
         endingTitle = endingTitle,
         endingText = endingText,
         unlocks = { "第二年专项安排", "新职业事件", "新地点互动" },
@@ -1881,6 +1889,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
         HealthLocationEngine.SettleUnprocessed(state, ledger)
     end
     SimulateTraining(state, ledger)
+    TrainingProjectService.SettleMonth(state, ledger)
     local liveBeforeTrainingSettlement = UnifiedState.Ensure(state)
     if (ledger.training.actualVisits or 0) > 0
         and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then

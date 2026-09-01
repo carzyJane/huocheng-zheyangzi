@@ -21,6 +21,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingProjectService = require("simulation.TrainingProjectService")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 local GymPartTimeIntroService = require("simulation.GymPartTimeIntroService")
 local BodyAgentService = require("simulation.BodyAgentService")
@@ -1481,6 +1482,27 @@ Render = function()
                 Save()
             end
             return result
+        end,
+        onStartTrainingProject = function(projectId)
+            DismissAutoEventNotice()
+            if CareerActionBlocked() then return false end
+            local started = TrainingProjectService.Start(state_, state_.currentLedger, projectId)
+            if not started then return false end
+            Save()
+            Render()
+            return true
+        end,
+        onChooseTrainingProjectAction = function(actionId)
+            DismissAutoEventNotice()
+            if CareerActionBlocked() then return false end
+            local result = TrainingProjectService.ChooseAction(
+                state_, state_.currentLedger, actionId
+            )
+            if not result then return false end
+            SyncSceneObservationState()
+            Save()
+            Render()
+            return true
         end,
         onPurchaseVendingItem = function(itemId)
             DismissAutoEventNotice()

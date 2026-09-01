@@ -71,6 +71,16 @@ local function Collect(state)
             Add(groups, { absoluteMonth = absoluteMonth, type = "重大事件",
                 title = event.title, detail = event.description, priority = 45 })
         end
+        local project = ledger.trainingProject
+        if project and project.id then
+            local detail = project.completed
+                and ((project.endingTitle or "课题完成") .. "：" .. (project.endingText or ""))
+                or (project.statusText or "本月训练已进入课题记录。")
+            Add(groups, { absoluteMonth = absoluteMonth, type = "训练课题",
+                title = "《" .. (project.title or "训练课题") .. "》"
+                    .. (project.phaseTitle and (" · " .. project.phaseTitle) or ""),
+                detail = detail, priority = 38 })
+        end
         for _, change in ipairs(ledger.importantMoneyChanges or ledger.moneyChanges or {}) do
             local kind = change.delta and change.delta < 0 and MedicalLabel(change.sourceId) or nil
             if kind then
@@ -105,7 +115,8 @@ end
 local TAG_COLORS = {
     ["月度"] = Theme.success, ["身体维护"] = Theme.accentDark,
     ["医疗"] = Theme.info, ["职业"] = Theme.lineStrong,
-    ["关系"] = Theme.accent, ["重大事件"] = Theme.danger,
+    ["关系"] = Theme.accent, ["训练课题"] = Theme.success,
+    ["重大事件"] = Theme.danger,
 }
 
 -- 年内时间轴只需要轻微区分条目，避免分隔线压过日期和正文。
