@@ -636,6 +636,7 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.context.recoveryCondition = current.health
     CareerMajorEventService.ApplyModifiers(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
+    TrainingProjectService.PrepareMonth(state, ledger)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = SeriousInjuryService.BuildPendingEvent(state)
         or DentalConditionService.BuildPendingEvent(state)
@@ -684,10 +685,6 @@ function MonthEngine.PrepareMonth(state, options)
     end
     if not forcedEvent and not comboEvent then
         local candidates = ResponseEventCandidates(state, ledger)
-        if not options.debugPreview then
-            local trainingGoalEvent = TrainingProjectService.BuildCandidate(state, ledger)
-            if trainingGoalEvent then table.insert(candidates, trainingGoalEvent) end
-        end
         if not options.debugPreview then
             local gymPartTimeIntro = GymPartTimeIntroService.SelectCandidate(state)
             if gymPartTimeIntro then table.insert(candidates, gymPartTimeIntro) end
@@ -1746,7 +1743,6 @@ function MonthEngine.ResolveMonth(state, choiceId)
         local bodyConditionChangeStart = #(ledger.bodyConditionChanges or {})
         if liveBefore.energy <= 0 then ledger.zeroEnergyAtDecision = true end
         EffectExecutor.ApplyAll(selected.effects, state, ledger, "choice:" .. selected.id)
-        TrainingProjectService.ResolveEvent(state, ledger, ledger.responseEvent, selected)
         CareerMajorEventService.ApplyModifiers(state, ledger)
         if ledger.responseEvent.category == "npc" or ledger.responseEvent.systemFlavour == true then
             NpcEventService.ResolveEvent(state, ledger.responseEvent, selected)

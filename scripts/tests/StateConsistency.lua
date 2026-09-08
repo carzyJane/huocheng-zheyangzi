@@ -6958,91 +6958,73 @@ function StateConsistency.Run()
             return ledger
         end
 
-        local function ResolveProjectEvent(state, ledger, choiceId)
-            local event = assert(TrainingProjectService.BuildCandidate(state, ledger))
-            assert(event.isTrainingProjectEvent and #event.choices == 2,
-                "a training goal must use the existing event card with exactly two choices")
-            ledger.responseEvent = event
-            local selected = nil
-            for _, choice in ipairs(event.choices) do
-                if choice.id == choiceId then selected = choice break end
-            end
-            assert(selected, "the expected causal training-goal choice must exist")
-            assert(EffectExecutor.ApplyAll(
-                selected.effects, state, ledger, "choice:" .. selected.id
-            ))
-            assert(TrainingProjectService.ResolveEvent(state, ledger, event, selected),
-                "the chosen monthly event must become this month's training-goal record")
-            return event
-        end
-
-        local function CompleteProject(choiceIds, effectiveSessions)
+        local function CompleteProject(secondAction, thirdAction, effectiveSessions, hookNpcId)
             local projectState = GameState.CreateNew(
                 "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
             )
             local firstLedger = LedgerFor(projectState, 1, effectiveSessions[1])
-            ResolveProjectEvent(projectState, firstLedger, choiceIds[1])
-            assert(TrainingProjectService.SettleMonth(projectState, firstLedger))
+            assert(TrainingProjectService.Start(projectState, firstLedger, "restart_training"))
+            assert(TrainingProjectService.RecordLocationAction(
+                projectState, firstLedger, "swimming_pool", { text = "一次地点训练" }
+            ), "a training-location action must be recordable once per project month")
+            local beforeTraining = firstLedger.training.effectiveSessions
+            local firstSnapshot = assert(TrainingProjectService.SettleMonth(projectState, firstLedger))
+            assert(firstSnapshot.status == "MET"
+                and firstLedger.training.effectiveSessions == beforeTraining,
+                "a project location action may support the target but must not create a training session")
 
-            local projects = TrainingProjectService.Ensure(projectState)
-            local phaseBeforeUnrelatedMonth = projects.active.currentPhase
-            assert(TrainingProjectService.SettleMonth(projectState, {
-                year = 1, month = 2, training = { effectiveSessions = 9 },
-            }) == nil and projects.active.currentPhase == phaseBeforeUnrelatedMonth,
-                "a month without the goal event must not advance the chain")
-
+            if hookNpcId then
+                NpcRelationshipService.CompleteIntroduction(projectState, hookNpcId)
+            end
             local secondLedger = LedgerFor(projectState, 2, effectiveSessions[2])
-            local secondEvent = ResolveProjectEvent(projectState, secondLedger, choiceIds[2])
-            assert(secondEvent.body:find(firstLedger.trainingProject.actionText, 1, true)
-                and secondEvent.body:find(firstLedger.trainingProject.status == "MET"
-                    and "做到了" or "没有做到", 1, true),
-                "the second event must state the first choice and its actual outcome")
+            assert(TrainingProjectService.PrepareMonth(projectState, secondLedger))
+            assert(TrainingProjectService.ChooseAction(projectState, secondLedger, secondAction))
             assert(TrainingProjectService.SettleMonth(projectState, secondLedger))
 
             local dto = assert(SaveCodec.ToPersistence(projectState, 1))
-            projectState = assert(SaveCodec.Restore(cjson.decode(cjson.encode(dto))))
+            local restored = assert(SaveCodec.Restore(cjson.decode(cjson.encode(dto))))
+            projectState = restored
 
             local thirdLedger = LedgerFor(projectState, 3, effectiveSessions[3])
-            local thirdEvent = ResolveProjectEvent(projectState, thirdLedger, choiceIds[3])
-            assert(thirdEvent.body:find(secondLedger.trainingProject.actionText, 1, true),
-                "the third event must name the decision that caused its current situation")
+            assert(TrainingProjectService.PrepareMonth(projectState, thirdLedger))
+            assert(TrainingProjectService.ChooseAction(projectState, thirdLedger, thirdAction))
             local finalSnapshot = assert(TrainingProjectService.SettleMonth(projectState, thirdLedger))
-            projects = TrainingProjectService.Ensure(projectState)
+            local projects = TrainingProjectService.Ensure(projectState)
             assert(projects.active == nil and #projects.history == 1
                 and finalSnapshot.completed == true,
-                "the three-event training goal must complete once and leave active state")
+                "the three-month training project must complete once and leave active state")
             assert(TrainingProjectService.SettleMonth(projectState, thirdLedger) == finalSnapshot
                 and #projects.history == 1,
-                "training-goal settlement must be idempotent")
+                "training project settlement must be idempotent")
             local compact = HistoryArchive.CompactLedger(thirdLedger)
             assert(compact.trainingProject and compact.trainingProject.endingId,
-                "the visible ending must survive history compaction")
-            assert(thirdLedger.selectedResultText[#thirdLedger.selectedResultText]
-                :find(finalSnapshot.endingTitle, 1, true),
-                "the final event result must show its ending without a separate management screen")
-            return projects.history[1]
+                "training project results must survive history compaction")
+            return projectState, projects.history[1]
         end
 
-        local sustained = CompleteProject(
-            { "restart_1_small", "restart_2_stabilize", "restart_3_keep" },
-            { 1, 1, 1 }
+        local sustainedState, sustained = CompleteProject(
+            "restart_small_window", "restart_keep_rhythm", { 1, 2, 2 }, "zhou_xu"
         )
         assert(sustained.endingId == "SUSTAINED",
-            "three stable successful events must produce the sustained ending")
+            "small-window continuation must produce the sustained project ending")
+        local zhou = NpcRelationshipService.GetState(sustainedState, "zhou_xu")
+        assert(zhou and #zhou.sharedExperiences > 0,
+            "the Zhou Xu project hook must add a shared experience when introduced")
 
-        local adapted = CompleteProject(
-            { "restart_1_small", "restart_2_stabilize", "restart_3_adapt" },
-            { 1, 1, 1 }
+        local adaptedState, adapted = CompleteProject(
+            "restart_adapt", "restart_keep_adapted", { 1, 1, 1 }, "jing_tai"
         )
         assert(adapted.endingId == "ADAPTED",
-            "choosing the adapted final route must produce the adapted ending")
+            "adapted continuation must produce the adapted project ending")
+        assert(adaptedState.jingTaiSystem and adaptedState.jingTaiSystem.records
+            and adaptedState.jingTaiSystem.records.restart_training_adapted,
+            "the Jing Tai project hook must preserve its permanent record when introduced")
 
-        local deferred = CompleteProject(
-            { "restart_1_small", "restart_2_retry", "restart_3_pause" },
-            { 0, 0, 0 }
+        local _, deferred = CompleteProject(
+            "restart_defer", "restart_pause", { 0, 0, 0 }, nil
         )
         assert(deferred.endingId == "DEFERRED",
-            "pausing an unsuccessful chain must produce the deferred ending")
+            "leaving the project blank must produce the deferred project ending")
     end
 
     print("[StateConsistency] all tests passed")

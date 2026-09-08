@@ -51,6 +51,8 @@ local function CompactTrainingProject(project)
         targetEffectiveSessions = project.targetEffectiveSessions,
         effectiveSessions = project.effectiveSessions,
         actualVisits = project.actualVisits,
+        locationActions = project.locationActions,
+        locationId = project.locationId,
         actionId = project.actionId,
         actionText = project.actionText,
         status = project.status,

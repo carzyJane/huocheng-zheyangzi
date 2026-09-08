@@ -1,3 +1,5 @@
+local EffectExecutor = require("core.EffectExecutor")
+local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local TrainingProjectData = require("data.TrainingProjectData")
 
 local TrainingProjectService = {}
@@ -30,6 +32,13 @@ local function SetPhaseValue(values, phase, value)
     values[tostring(phase)] = nil
 end
 
+local function FindRecord(active, phase)
+    for _, record in ipairs(active.records or {}) do
+        if record.phase == phase then return record end
+    end
+    return nil
+end
+
 local function CompletedProject(projects, projectId)
     if projects.completedIds and projects.completedIds[projectId] then return true end
     for _, record in ipairs(projects.history or {}) do
@@ -38,99 +47,61 @@ local function CompletedProject(projects, projectId)
     return false
 end
 
-local function FindRecord(active, phase)
-    for _, record in ipairs(active.records or {}) do
-        if record.phase == phase then return record end
-    end
-    return nil
-end
-
 local function TargetForLedger(ledger)
     local preview = ledger and ledger.trainingPreview or {}
     local expected = ((preview.minimum or 0) + (preview.maximum or 0)) * 0.5
     return Clamp(math.floor(expected / 4 + 0.5), 1, 3)
 end
 
-local function StatusLabel(status)
-    if status == "MET" then return "做到了" end
-    if status == "BLOCKED" then return "被身体或强制事件中断" end
-    return "没有做到"
+local function HookAvailable(state, hook)
+    return hook and hook.id and NpcRelationshipService.IsIntroduced(state, hook.id)
 end
 
-local function AppendResult(ledger, text)
-    local result = ledger.selectedResultText
-    if type(result) ~= "table" then
-        result = result and { tostring(result) } or {}
-        ledger.selectedResultText = result
+local function BuildActionEffects(state, action)
+    local effects = Copy(action.effects or {})
+    local hook = action.npcHook
+    if not HookAvailable(state, hook) then return effects, nil end
+    if hook.relation and hook.relation ~= 0 then
+        table.insert(effects, { type = "ADD_RELATION", npcId = hook.id, value = hook.relation })
     end
-    table.insert(result, text)
+    if hook.experienceId then
+        table.insert(effects, {
+            type = "ADD_SHARED_EXPERIENCE", npcId = hook.id,
+            value = { id = hook.experienceId, type = "STORY", text = hook.experienceText },
+        })
+    end
+    if hook.recordId then
+        table.insert(effects, {
+            type = "ADD_JING_TAI_RECORD",
+            value = { id = hook.recordId, text = hook.recordText },
+        })
+    end
+    return effects, hook
 end
 
-local function FirstRoute(active)
-    local route = PhaseValue(active.routesByPhase, 1)
-    if route then return route end
-    local actionId = PhaseValue(active.actionsByPhase, 1)
-    if actionId == "restart_1_full" then return "FULL" end
-    return "SMALL"
+local function RecordStatusText(record)
+    if record.status == "MET" then return "本月最低目标已留下记录。" end
+    if record.status == "BLOCKED" then return "本月被身体或强制事件中断，项目没有把它算成缺席。" end
+    return "本月没有达到最低目标，但记录仍被保留。"
 end
 
-local function PhaseTwoVariant(active)
-    local first = FindRecord(active, 1)
-    local met = first and first.status == "MET"
-    return FirstRoute(active) .. (met and "_MET" or "_MISSED")
-end
-
-local function MetCount(active)
-    local count = 0
+local function DetermineEnding(active, project)
+    local metMonths = 0
     for _, record in ipairs(active.records or {}) do
-        if record.status == "MET" then count = count + 1 end
+        if record.status == "MET" then metMonths = metMonths + 1 end
     end
-    return count
-end
-
-local function PhaseThreeVariant(active)
-    if MetCount(active) >= 2 and (active.momentum or 0) >= 5 then return "READY" end
-    return "RECOVERING"
-end
-
-local function PreviousCauseBody(active, phase)
-    local previous = FindRecord(active, phase - 1)
-    if not previous then return "上一段记录缺失；这次从当前状态继续。" end
-    local outcome = string.format(
-        "上个月你选择了「%s」。月底有效训练 %d/%d 次：%s。",
-        previous.actionText or "继续训练",
-        previous.effectiveSessions or 0,
-        previous.targetEffectiveSessions or 1,
-        StatusLabel(previous.status)
-    )
-    if phase == 3 then
-        return outcome .. string.format(
-            "前两段共完成 %d 段，累计有效训练 %d 次。\n\n现在只决定以后怎样继续。",
-            MetCount(active),
-            active.totalEffectiveSessions or 0
-        )
-    end
-    return outcome .. "\n\n所以这次只处理这个结果。"
-end
-
-local function EventDefinition(project, active, phase)
-    local phaseData = project.events[phase]
-    if not phaseData then return nil end
-    if phase == 1 then return phaseData end
-    local variantId = phase == 2 and PhaseTwoVariant(active) or PhaseThreeVariant(active)
-    return phaseData.variants and phaseData.variants[variantId] or nil
-end
-
-local function DetermineEnding(active)
-    local finalIntent = active.finalIntent
-    local metMonths = MetCount(active)
-    local finalRecord = FindRecord(active, 3)
-    if finalIntent == "PAUSE" then return "DEFERRED", metMonths end
-    if finalIntent == "KEEP" and finalRecord and finalRecord.status == "MET"
-        and metMonths >= 2 and (active.momentum or 0) >= 8 then
+    local phaseTwo = PhaseValue(active.actionsByPhase, 2)
+    local phaseThree = PhaseValue(active.actionsByPhase, 3)
+    if metMonths >= 2 and (active.totalEffectiveSessions or 0) >= 2
+        and phaseTwo ~= "restart_defer"
+        and phaseThree == "restart_keep_rhythm" then
         return "SUSTAINED", metMonths
     end
-    if (active.totalEffectiveSessions or 0) > 0 then return "ADAPTED", metMonths end
+    if (active.totalEffectiveSessions or 0) > 0
+        or phaseTwo == "restart_adapt"
+        or phaseThree == "restart_keep_adapted" then
+        return "ADAPTED", metMonths
+    end
     return "DEFERRED", metMonths
 end
 
@@ -143,89 +114,117 @@ function TrainingProjectService.Ensure(state)
     local active = projects.active
     if active then
         active.status = active.status or "ACTIVE"
-        active.currentPhase = Clamp(tonumber(active.currentPhase) or 1, 1, 3)
+        active.currentPhase = math.max(1, tonumber(active.currentPhase) or 1)
         active.records = active.records or {}
         active.actionsByPhase = active.actionsByPhase or {}
-        active.routesByPhase = active.routesByPhase or {}
+        active.phaseTargets = active.phaseTargets or {}
+        active.npcHookIds = active.npcHookIds or {}
         active.totalEffectiveSessions = math.max(0, tonumber(active.totalEffectiveSessions) or 0)
         active.momentum = math.max(0, tonumber(active.momentum) or 0)
     end
     return projects
 end
 
-function TrainingProjectService.BuildCandidate(state, ledger)
-    if not ledger or ledger.settlement then return nil end
+function TrainingProjectService.PrepareMonth(state, ledger)
     local projects = TrainingProjectService.Ensure(state)
-    local projectId = projects.active and projects.active.id
-        or TrainingProjectData.DefaultProjectId
-    local project = TrainingProjectData.Get(projectId)
-    if not project or (not projects.active and CompletedProject(projects, projectId)) then return nil end
     local active = projects.active
-    local phase = active and active.currentPhase or 1
-    local definition = EventDefinition(project, active, phase)
-    if not definition then return nil end
-    local event = Copy(definition)
-    if phase > 1 then event.body = PreviousCauseBody(active, phase) end
-    event.description = event.body
-    event.category = "training"
-    event.source = "training"
-    event.kind = "TRAINING_GOAL_EVENT"
-    event.trainingProjectId = project.id
-    event.trainingProjectPhase = phase
-    event.isTrainingProjectEvent = true
-    event.canDefer = true
-    event.schedulerManagedPending = true
-    -- Once the first event is chosen, keep the next two ordinary months on this
-    -- same chain. Forced/body emergency events are selected before the scheduler.
-    event.priority = active and 130 or 52
-    if active then event.handlingPriority = "major" end
-    return event
-end
-
-function TrainingProjectService.ResolveEvent(state, ledger, event, choice)
-    if not event or event.isTrainingProjectEvent ~= true or not choice
-        or not choice.trainingProjectChoice then return false end
-    local projects = TrainingProjectService.Ensure(state)
-    local project = TrainingProjectData.Get(event.trainingProjectId)
-    if not project then return false end
-    local active = projects.active
-    local phase = event.trainingProjectPhase or 1
-    if not active then
-        if phase ~= 1 or CompletedProject(projects, project.id) then return false end
-        active = {
-            id = project.id,
-            status = "ACTIVE",
-            startedAtMonth = CurrentMonth(state),
-            startedAtYear = CurrentYear(state),
-            currentPhase = 1,
-            records = {},
-            actionsByPhase = {},
-            routesByPhase = {},
-            totalEffectiveSessions = 0,
-            momentum = 0,
-        }
-        projects.active = active
+    if not active or active.status ~= "ACTIVE" or not ledger or ledger.settlement then return nil end
+    local project = TrainingProjectData.Get(active.id)
+    if not project then return nil end
+    local phase = active.currentPhase
+    if phase > project.durationMonths then return nil end
+    if ledger.trainingProject and ledger.trainingProject.id == active.id then
+        return ledger.trainingProject
     end
-    if active.id ~= project.id or active.currentPhase ~= phase
-        or PhaseValue(active.actionsByPhase, phase) ~= nil then return false end
-    local projectChoice = choice.trainingProjectChoice
-    SetPhaseValue(active.actionsByPhase, phase, choice.id)
-    SetPhaseValue(active.routesByPhase, phase, projectChoice.route)
-    if projectChoice.finalIntent then active.finalIntent = projectChoice.finalIntent end
+    local target = PhaseValue(active.phaseTargets, phase)
+    if target == nil then
+        target = TargetForLedger(ledger)
+        SetPhaseValue(active.phaseTargets, phase, target)
+    end
     ledger.trainingProject = {
         id = active.id,
         title = project.title,
         phase = phase,
         phaseTitle = project.phaseTitles[phase],
-        actionId = choice.id,
-        actionText = choice.text,
-        targetEffectiveSessions = projectChoice.targetEffectiveSessions
-            or TargetForLedger(ledger),
+        targetEffectiveSessions = target,
+        locationActions = 0,
         status = "PENDING",
-        statusText = "等待本月训练结算。",
         startedAtMonth = active.startedAtMonth,
+        statusText = "本月训练会在结算时自动写入课题记录。",
     }
+    return ledger.trainingProject
+end
+
+function TrainingProjectService.Start(state, ledger, projectId)
+    local projects = TrainingProjectService.Ensure(state)
+    projectId = projectId or TrainingProjectData.DefaultProjectId
+    local project = TrainingProjectData.Get(projectId)
+    if not project or not ledger or ledger.settlement
+        or projects.active or CompletedProject(projects, projectId) then return nil end
+    projects.active = {
+        id = projectId,
+        status = "ACTIVE",
+        startedAtMonth = CurrentMonth(state),
+        startedAtYear = CurrentYear(state),
+        currentPhase = 1,
+        records = {},
+        actionsByPhase = {},
+        phaseTargets = {},
+        npcHookIds = {},
+        totalEffectiveSessions = 0,
+        momentum = 0,
+    }
+    local snapshot = TrainingProjectService.PrepareMonth(state, ledger)
+    if snapshot then
+        snapshot.started = true
+        snapshot.statusText = "课题已开始。本月不追旧计划，只留下一次可以发生的训练。"
+    end
+    print("[TrainingProject] started: " .. projectId)
+    return projects.active
+end
+
+function TrainingProjectService.RecordLocationAction(state, ledger, locationId, choice)
+    local projects = TrainingProjectService.Ensure(state)
+    local active = projects.active
+    local snapshot = ledger and ledger.trainingProject or nil
+    if not active or not snapshot or snapshot.id ~= active.id
+        or snapshot.settled or snapshot.locationActionRecorded then return false end
+    snapshot.locationActionRecorded = true
+    snapshot.locationActions = 1
+    snapshot.locationId = locationId
+    snapshot.locationActionText = choice and choice.text or "完成一次专项地点训练"
+    snapshot.statusText = "本月专项地点训练已记录：它可以支持目标，但不会增加训练次数。"
     return true
+end
+
+function TrainingProjectService.ChooseAction(state, ledger, actionId)
+    local projects = TrainingProjectService.Ensure(state)
+    local active = projects.active
+    local snapshot = ledger and ledger.trainingProject or nil
+    if not active or active.status ~= "ACTIVE" or not snapshot
+        or snapshot.id ~= active.id or snapshot.settled then return nil end
+    local phase = active.currentPhase
+    local action = TrainingProjectData.Action(active.id, phase, actionId)
+    if not action or PhaseValue(active.actionsByPhase, phase) ~= nil then return nil end
+    local effects, hook = BuildActionEffects(state, action)
+    if not EffectExecutor.ApplyAll(
+        effects, state, ledger,
+        "training_project:" .. active.id .. ":phase" .. tostring(phase) .. ":" .. action.id
+    ) then return nil end
+    SetPhaseValue(active.actionsByPhase, phase, action.id)
+    if action.trainingGrowthModifier then
+        ledger.trainingGrowthModifier = (ledger.trainingGrowthModifier or 1)
+            * action.trainingGrowthModifier
+    end
+    if hook then active.npcHookIds[hook.id] = true end
+    snapshot.actionId = action.id
+    snapshot.actionText = action.text
+    snapshot.actionResultText = action.resultText
+    snapshot.actionProgressBonus = action.progressBonus or 0
+    snapshot.npcHookId = hook and hook.id or nil
+    snapshot.npcHookText = hook and hook.text or nil
+    snapshot.statusText = action.resultText
+    return snapshot
 end
 
 function TrainingProjectService.SettleMonth(state, ledger)
@@ -241,18 +240,18 @@ function TrainingProjectService.SettleMonth(state, ledger)
     local effectiveSessions = math.max(0, training.effectiveSessions or 0)
     local actualVisits = math.max(0, training.actualVisits or training.gymVisits or 0)
     local target = math.max(1, snapshot.targetEffectiveSessions or 1)
-    local blocked = training.blocked == true or ledger.trainingBlocked == true
-    local status = blocked and "BLOCKED"
-        or (effectiveSessions >= target and "MET" or "MISSED")
+    local locationActions = snapshot.locationActions or 0
+    local supportedTarget = math.max(0, target - 1)
+    local blocked = training.blocked == true
+    local met = not blocked and (effectiveSessions >= target
+        or (locationActions > 0 and effectiveSessions >= supportedTarget)
+    )
+    local status = blocked and "BLOCKED" or (met and "MET" or "MISSED")
     local actionId = PhaseValue(active.actionsByPhase, phase)
-    local route = PhaseValue(active.routesByPhase, phase)
-    local selectedChoice = nil
-    for _, choice in ipairs((ledger.responseEvent and ledger.responseEvent.choices) or {}) do
-        if choice.id == actionId then selectedChoice = choice break end
-    end
-    local projectChoice = selectedChoice and selectedChoice.trainingProjectChoice or {}
-    local momentumGained = (status == "MET" and 2 or (effectiveSessions > 0 and 1 or 0))
-        + (projectChoice.progressBonus or 0)
+    local action = actionId and TrainingProjectData.Action(active.id, phase, actionId) or nil
+    local momentumGained = (met and 2 or (effectiveSessions > 0 and 1 or 0))
+        + (action and action.progressBonus or 0)
+        + (locationActions > 0 and 1 or 0)
     local record = {
         phase = phase,
         year = ledger.year or CurrentYear(state),
@@ -261,9 +260,10 @@ function TrainingProjectService.SettleMonth(state, ledger)
         targetEffectiveSessions = target,
         effectiveSessions = effectiveSessions,
         actualVisits = actualVisits,
+        locationActions = locationActions,
+        locationId = snapshot.locationId,
         actionId = actionId,
-        actionText = snapshot.actionText,
-        route = route,
+        actionText = action and action.text or nil,
         status = status,
         momentumGained = momentumGained,
     }
@@ -274,19 +274,15 @@ function TrainingProjectService.SettleMonth(state, ledger)
     snapshot.actualVisits = actualVisits
     snapshot.status = status
     snapshot.momentumGained = momentumGained
-    snapshot.statusText = string.format(
-        "有效训练 %d/%d 次：%s。",
-        effectiveSessions, target, StatusLabel(status)
-    )
+    snapshot.statusText = RecordStatusText(record)
     snapshot.settled = true
-    AppendResult(ledger, "月底结果：" .. snapshot.statusText)
 
     if phase < project.durationMonths then
         active.currentPhase = phase + 1
         return snapshot
     end
 
-    local endingId, metMonths = DetermineEnding(active)
+    local endingId, metMonths = DetermineEnding(active, project)
     local ending = project.endings[endingId]
     local completed = {
         id = active.id,
@@ -302,6 +298,7 @@ function TrainingProjectService.SettleMonth(state, ledger)
         totalEffectiveSessions = active.totalEffectiveSessions,
         momentum = active.momentum,
         metMonths = metMonths,
+        npcHookIds = Copy(active.npcHookIds),
         records = Copy(active.records),
     }
     table.insert(projects.history, completed)
@@ -312,7 +309,6 @@ function TrainingProjectService.SettleMonth(state, ledger)
     snapshot.endingTitle = ending.title
     snapshot.endingText = ending.text
     snapshot.statusText = ending.text
-    AppendResult(ledger, "小目标结局：「" .. ending.title .. "」——" .. ending.text)
     print("[TrainingProject] completed: " .. active.id .. " -> " .. endingId)
     return snapshot
 end
@@ -336,14 +332,95 @@ function TrainingProjectService.GetAnnualSummary(state, year)
             status = "ACTIVE",
             phase = active.currentPhase,
         })
-        table.insert(lines, string.format(
-            "《%s》：等待第 %d/3 段事件",
-            project and project.title or active.id,
-            active.currentPhase
-        ))
+        table.insert(lines, "《" .. (project and project.title or active.id) .. "》：进行中")
     end
     if #entries == 0 then return nil end
-    return { count = #entries, entries = entries, text = table.concat(lines, "\n") }
+    return {
+        count = #entries,
+        entries = entries,
+        text = table.concat(lines, "\n"),
+    }
+end
+
+local function ViewRecords(active, project)
+    local records = {}
+    for phase = 1, project.durationMonths do
+        local record = FindRecord(active, phase)
+        table.insert(records, {
+            phase = phase,
+            title = project.phaseTitles[phase],
+            status = record and record.status or "PENDING",
+            targetEffectiveSessions = record and record.targetEffectiveSessions
+                or PhaseValue(active.phaseTargets, phase),
+            effectiveSessions = record and record.effectiveSessions or nil,
+            locationActions = record and record.locationActions or 0,
+        })
+    end
+    return records
+end
+
+function TrainingProjectService.GetViewModel(state, ledger)
+    local projects = TrainingProjectService.Ensure(state)
+    local active = projects.active
+    local completedSnapshot = ledger and ledger.trainingProject
+    if not active and completedSnapshot and completedSnapshot.completed then
+        return {
+            status = "COMPLETED",
+            title = completedSnapshot.title,
+            endingTitle = completedSnapshot.endingTitle,
+            endingText = completedSnapshot.endingText,
+            progressValue = 1,
+            records = {},
+        }
+    end
+    if not active then
+        local project = TrainingProjectData.Get(TrainingProjectData.DefaultProjectId)
+        if not project or CompletedProject(projects, project.id) then return nil end
+        return {
+            status = "AVAILABLE",
+            title = project.title,
+            subtitle = project.subtitle,
+            intro = project.intro,
+            canStart = ledger ~= nil and ledger.settlement == nil,
+            startLabel = "开始这个课题  →",
+        }
+    end
+    local project = TrainingProjectData.Get(active.id)
+    if not project then return nil end
+    local phase = active.currentPhase
+    local snapshot = ledger and ledger.trainingProject or nil
+    local actions = {}
+    if snapshot and snapshot.id == active.id and not snapshot.settled
+        and PhaseValue(active.actionsByPhase, phase) == nil then
+        for _, action in ipairs(project.actions[phase] or {}) do
+            local hookAvailable = HookAvailable(state, action.npcHook)
+            table.insert(actions, {
+                id = action.id,
+                text = action.text,
+                description = action.description,
+                npcText = hookAvailable and action.npcHook.text or nil,
+            })
+        end
+    end
+    return {
+        status = "ACTIVE",
+        title = project.title,
+        subtitle = project.subtitle,
+        phase = phase,
+        phaseCount = project.durationMonths,
+        phaseTitle = project.phaseTitles[phase],
+        phaseDescription = project.phaseDescriptions[phase],
+        targetEffectiveSessions = snapshot and snapshot.targetEffectiveSessions
+            or PhaseValue(active.phaseTargets, phase),
+        locationActions = snapshot and snapshot.locationActions or 0,
+        statusText = snapshot and snapshot.statusText
+            or "等待本月训练自动结算。",
+        chosenActionText = snapshot and snapshot.actionText or nil,
+        hint = "专项地点训练可支持本月目标，但不会增加自动训练次数。",
+        progressValue = #active.records / project.durationMonths,
+        records = ViewRecords(active, project),
+        actions = actions,
+    }
 end
 
 return TrainingProjectService

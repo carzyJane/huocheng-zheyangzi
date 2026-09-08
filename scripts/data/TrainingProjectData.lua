@@ -1,258 +1,129 @@
 local TrainingProjectData = {}
 
-TrainingProjectData.Version = 2
+TrainingProjectData.Version = 1
 TrainingProjectData.DefaultProjectId = "restart_training"
 
 TrainingProjectData.Projects = {
     restart_training = {
         id = "restart_training",
-        title = "重新开始",
+        title = "重新开始课题",
+        subtitle = "把训练重新放回生活，而不是恢复一张完美计划。",
+        intro = "连续三个月，只处理三件事：出现、调整、把节奏留住。训练次数仍由每月生活自动结算。",
         durationMonths = 3,
         phaseTitles = {
-            "先让一次发生",
-            "根据结果调整",
-            "决定怎样继续",
+            "留下一个可以发生的月",
+            "调整回来的方式",
+            "把节奏留住",
         },
-        events = {
-            [1] = {
-                id = "training_goal_restart_1",
-                title = "小目标 1/3 · 先让一次发生",
-                body = "最近的训练计划总被生活挤掉。这个月不补旧账，只决定从哪里重新开始。",
-                choices = {
-                    {
-                        id = "restart_1_small",
-                        text = "只留一次最小训练",
-                        consequenceHint = "本阶段目标：有效训练 1 次；压力 -2",
-                        resultText = { "先把门槛降到一次。月底会按实际训练结果继续这条目标。" },
-                        effects = {
-                            { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
-                            { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                        },
-                        trainingGrowthModifier = 1.05,
-                        trainingProjectChoice = {
-                            route = "SMALL",
-                            progressBonus = 1,
-                            targetEffectiveSessions = 1,
-                        },
+        phaseDescriptions = {
+            "不追旧计划。本月完成最低有效训练目标，就算给训练留下一条记录。",
+            "选择一个这个月真正能成立的版本。它不会额外增加训练次数。",
+            "最后一次不是冲刺：决定训练以后以什么方式继续待在生活里。",
+        },
+        actions = {
+            [2] = {
+                {
+                    id = "restart_small_window",
+                    text = "留一个小窗口，只做最小版本",
+                    description = "不补旧课。只让一次训练在这个月真实发生。",
+                    resultText = "你把目标缩到可以执行的尺寸。训练没有突然变多，但不再只停在想法里。",
+                    progressBonus = 2,
+                    trainingGrowthModifier = 1.04,
+                    effects = {
+                        { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
                     },
-                    {
-                        id = "restart_1_full",
-                        text = "照原计划直接开始",
-                        consequenceHint = "本月计划训练 +1；精力 -3",
-                        resultText = { "你决定不缩小计划。月底会检验这次直接重启是否站得住。" },
-                        effects = {
-                            { type = "STATE_DELTA", target = "liveState.energy", delta = -3 },
-                        },
-                        trainingSessionDelta = 1,
-                        trainingGrowthModifier = 1.08,
-                        trainingProjectChoice = { route = "FULL", progressBonus = 0 },
+                    npcHook = {
+                        id = "zhou_xu",
+                        name = "周序",
+                        text = "周序没有要求你补上旧计划，只问这周能不能留出一小段时间。",
+                        relation = 1,
+                        experienceId = "restart_training_small_window",
+                        experienceText = "周序没有要求补课，只帮你把训练缩成一个能发生的小窗口。",
                     },
                 },
-            },
-            [2] = {
-                variants = {
-                    SMALL_MET = {
-                        title = "小目标 2/3 · 一次真的发生了",
-                        choices = {
-                            {
-                                id = "restart_2_stabilize",
-                                text = "继续守住一次",
-                                consequenceHint = "本阶段目标：有效训练 1 次；压力 -2",
-                                resultText = { "你保留了上个月有效的低门槛。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                                },
-                                trainingGrowthModifier = 1.04,
-                                trainingProjectChoice = {
-                                    route = "STABLE", progressBonus = 2,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                            {
-                                id = "restart_2_raise",
-                                text = "在这一次上加一点量",
-                                consequenceHint = "本月计划训练 +1；精力 -3",
-                                resultText = { "因为上个月做到了，你把本月训练量向上推了一格。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.energy", delta = -3 },
-                                },
-                                trainingSessionDelta = 1,
-                                trainingGrowthModifier = 1.08,
-                                trainingProjectChoice = { route = "RAISE", progressBonus = 1 },
-                            },
-                        },
+                {
+                    id = "restart_adapt",
+                    text = "把标准改成身体今天能完成的样子",
+                    description = "保留训练的位置，但不把恢复当成失败。",
+                    resultText = "你没有把今天交给旧标准。身体得到的是一个可以继续使用的版本。",
+                    progressBonus = 1,
+                    trainingGrowthModifier = 1.06,
+                    effects = {
+                        { type = "ADD_FACT", value = "CHOSE_REST" },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 2 },
                     },
-                    SMALL_MISSED = {
-                        title = "小目标 2/3 · 一次也被挤掉了",
-                        choices = {
-                            {
-                                id = "restart_2_reduce",
-                                text = "本月只安排一次",
-                                consequenceHint = "本月到店计划固定为 1 次；压力 -2",
-                                resultText = { "上个月没有发生，所以这次把计划压到唯一的一次。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "REDUCED_RESTART_TARGET" },
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                                },
-                                trainingDecision = { finalVisits = 1 },
-                                trainingProjectChoice = {
-                                    route = "REDUCE", progressBonus = 1,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                            {
-                                id = "restart_2_retry",
-                                text = "再按原计划试一次",
-                                consequenceHint = "本月计划训练 +1；精力 -4",
-                                resultText = { "你没有降低目标，决定再承受一次原计划的压力。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
-                                },
-                                trainingSessionDelta = 1,
-                                trainingGrowthModifier = 1.08,
-                                trainingProjectChoice = { route = "RETRY", progressBonus = 0 },
-                            },
-                        },
+                    npcHook = {
+                        id = "jing_tai",
+                        name = "静态",
+                        text = "静态把“退一步”登记为风险控制，不登记为缺席。",
+                        relation = 1,
+                        recordId = "restart_training_adapted",
+                        recordText = "你把重新开始的标准调到身体能够完成的尺寸。",
                     },
-                    FULL_MET = {
-                        title = "小目标 2/3 · 原计划撑住了",
-                        choices = {
-                            {
-                                id = "restart_2_keep_full",
-                                text = "保持这个强度",
-                                consequenceHint = "本月计划训练 +1；精力 -4",
-                                resultText = { "上个月撑住了，你决定继续维持原来的强度。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.energy", delta = -4 },
-                                },
-                                trainingSessionDelta = 1,
-                                trainingGrowthModifier = 1.08,
-                                trainingProjectChoice = { route = "KEEP_FULL", progressBonus = 2 },
-                            },
-                            {
-                                id = "restart_2_scale_down",
-                                text = "趁成功把节奏放稳",
-                                consequenceHint = "本阶段目标：有效训练 1 次；压力 -2",
-                                resultText = { "你没有乘胜加码，而是把成功改成更容易重复的版本。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                                },
-                                trainingGrowthModifier = 1.05,
-                                trainingProjectChoice = {
-                                    route = "SCALE_DOWN", progressBonus = 2,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                        },
-                    },
-                    FULL_MISSED = {
-                        title = "小目标 2/3 · 原计划又压垮了开始",
-                        choices = {
-                            {
-                                id = "restart_2_accept_small",
-                                text = "承认目标过大，只留一次",
-                                consequenceHint = "本月到店计划固定为 1 次；压力 -3",
-                                resultText = { "因为上个月没能启动，你把计划缩成一次。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "ACCEPTED_SMALL_RESTART" },
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
-                                },
-                                trainingDecision = { finalVisits = 1 },
-                                trainingProjectChoice = {
-                                    route = "ACCEPT_SMALL", progressBonus = 1,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                            {
-                                id = "restart_2_force_again",
-                                text = "不改计划，再逼自己一次",
-                                consequenceHint = "本月计划训练 +1；精力 -5",
-                                resultText = { "虽然上个月失败了，你仍决定用更高消耗再试一次。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
-                                },
-                                trainingSessionDelta = 1,
-                                trainingGrowthModifier = 1.10,
-                                trainingProjectChoice = { route = "FORCE", progressBonus = 0 },
-                            },
-                        },
+                },
+                {
+                    id = "restart_defer",
+                    text = "本月先不开始，也不补课",
+                    description = "把这页留着。没有完成，不等于需要用更大的量偿还。",
+                    resultText = "你没有强行启动。系统把这页保留，没有替你写成失败。",
+                    progressBonus = 0,
+                    effects = {
+                        { type = "ADD_FACT", value = "POSTPONED_RESTART" },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
                     },
                 },
             },
             [3] = {
-                variants = {
-                    READY = {
-                        title = "小目标 3/3 · 要不要把它留下",
-                        choices = {
-                            {
-                                id = "restart_3_keep",
-                                text = "给下个月也留一个位置",
-                                consequenceHint = "本阶段目标：有效训练 1 次；压力 -2",
-                                resultText = { "你决定把已经发生的训练继续留在生活里。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                                },
-                                trainingGrowthModifier = 1.05,
-                                trainingProjectChoice = {
-                                    route = "KEEP", finalIntent = "KEEP", progressBonus = 2,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                            {
-                                id = "restart_3_adapt",
-                                text = "保留训练，但接受慢一点",
-                                consequenceHint = "本阶段目标：有效训练 1 次；精力 +2",
-                                resultText = { "你保留训练，也承认它不必恢复成过去的尺寸。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "CHOSE_REST" },
-                                    { type = "STATE_DELTA", target = "liveState.energy", delta = 2 },
-                                },
-                                trainingGrowthModifier = 1.04,
-                                trainingProjectChoice = {
-                                    route = "ADAPT", finalIntent = "ADAPT", progressBonus = 1,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                        },
+                {
+                    id = "restart_keep_rhythm",
+                    text = "把下一次也留在日历里",
+                    description = "不需要证明回到了以前；只给下一次训练留一个位置。",
+                    resultText = "你没有补交过去。你只是把下一次也算进了生活。",
+                    progressBonus = 2,
+                    trainingGrowthModifier = 1.03,
+                    effects = {
+                        { type = "ADD_FACT", value = "KEPT_SMALL_WINDOW" },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
                     },
-                    RECOVERING = {
-                        title = "小目标 3/3 · 还差最后一次",
-                        choices = {
-                            {
-                                id = "restart_3_finish_small",
-                                text = "只完成最后一次",
-                                consequenceHint = "本月到店计划固定为 1 次；压力 -2",
-                                resultText = { "前两个月还不稳定，你只争取把最后一次做完。" },
-                                effects = {
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -2 },
-                                },
-                                trainingDecision = { finalVisits = 1 },
-                                trainingProjectChoice = {
-                                    route = "FINISH_SMALL", finalIntent = "ADAPT", progressBonus = 1,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                            {
-                                id = "restart_3_pause",
-                                text = "这轮到这里，先暂停",
-                                consequenceHint = "本月训练暂停；压力 -3",
-                                resultText = { "你停止追赶，把这轮没有形成的节奏如实归档。" },
-                                effects = {
-                                    { type = "ADD_FACT", value = "POSTPONED_RESTART" },
-                                    { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },
-                                },
-                                trainingDecision = {
-                                    finalVisits = 0,
-                                    absenceReason = "training_goal_paused",
-                                },
-                                trainingProjectChoice = {
-                                    route = "PAUSE", finalIntent = "PAUSE", progressBonus = 0,
-                                    targetEffectiveSessions = 1,
-                                },
-                            },
-                        },
+                    npcHook = {
+                        id = "zhou_xu",
+                        name = "周序",
+                        text = "周序把“下次”写在空白页上，没有把它变成补考。",
+                        relation = 1,
+                        experienceId = "restart_training_keep_rhythm",
+                        experienceText = "你们没有补旧课，只给下一次训练留了一个位置。",
+                    },
+                },
+                {
+                    id = "restart_keep_adapted",
+                    text = "接受慢一点，把它留在生活里",
+                    description = "继续，但允许它不是旧版本的自己。",
+                    resultText = "你没有恢复以前的速度，但把训练从一次性冲动改成了可继续的安排。",
+                    progressBonus = 1,
+                    trainingGrowthModifier = 1.05,
+                    effects = {
+                        { type = "ADD_FACT", value = "CHOSE_REST" },
+                        { type = "STATE_DELTA", target = "liveState.energy", delta = 2 },
+                    },
+                    npcHook = {
+                        id = "jing_tai",
+                        name = "静态",
+                        text = "静态确认：低负荷不是空白记录，恢复本身也占用人生。",
+                        relation = 1,
+                        recordId = "restart_training_kept_adapted",
+                        recordText = "你没有用旧版本的训练量证明自己仍然存在。",
+                    },
+                },
+                {
+                    id = "restart_pause",
+                    text = "把这页留着，下次再写",
+                    description = "不把暂停写成删档。这个课题会如实留下现在的结果。",
+                    resultText = "这一轮没有变成新的规律。空白被保留了下来，没有被拿去惩罚你。",
+                    progressBonus = 0,
+                    effects = {
+                        { type = "ADD_FACT", value = "POSTPONED_RESTART" },
+                        { type = "STATE_DELTA", target = "liveState.stress", delta = -1 },
                     },
                 },
             },
@@ -260,15 +131,15 @@ TrainingProjectData.Projects = {
         endings = {
             SUSTAINED = {
                 title = "重新有了节奏",
-                text = "三次选择接成了可以重复的训练节奏。",
+                text = "你没有回到旧计划，但已经给训练留出了后续。",
             },
             ADAPTED = {
                 title = "换一种方式继续",
-                text = "训练留下了，但不再照搬过去的尺寸。",
+                text = "没有哪一天适合重启。你改的是规则，不是目标。",
             },
             DEFERRED = {
-                title = "这轮先停在这里",
-                text = "目标没有完成；没有追加惩罚，也不再占用事件。",
+                title = "把空白留在这里",
+                text = "这次没有完成。它没有被删掉，也不需要补交。",
             },
         },
     },
@@ -276,6 +147,14 @@ TrainingProjectData.Projects = {
 
 function TrainingProjectData.Get(projectId)
     return TrainingProjectData.Projects[projectId]
+end
+
+function TrainingProjectData.Action(projectId, phase, actionId)
+    local project = TrainingProjectData.Get(projectId)
+    for _, action in ipairs(project and project.actions[phase] or {}) do
+        if action.id == actionId then return action end
+    end
+    return nil
 end
 
 return TrainingProjectData
