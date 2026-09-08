@@ -46,7 +46,6 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
 local GymPartTimePanel = require("ui.GymPartTimePanel")
-local TrainingProjectPanel = require("ui.TrainingProjectPanel")
 local ProfileOverview = require("ui.ProfileOverview")
 local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
@@ -540,6 +539,7 @@ local function ResolveNpcEventPortrait(state, event)
 end
 
 local EVENT_SOURCE_TAGS = {
+    training = { icon = "▰", text = "训练事件", color = { 88, 114, 104, 255 } },
     npc = { icon = "♟", text = "人物事件", color = { 180, 122, 42, 255 } },
     life = { icon = "⌂", text = "生活事件", color = { 102, 129, 116, 255 } },
     career = { icon = "▣", text = "职业事件", color = { 94, 117, 128, 255 } },
@@ -2312,8 +2312,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
             BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus),
             liveStatus,
         }
-        local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
-        if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
         table.insert(children, BuildResponseResultSection(state, ledger, callbacks))
         return children
     end
@@ -2322,8 +2320,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     local children = {}
     table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
     table.insert(children, liveStatus)
-    local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
-    if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then

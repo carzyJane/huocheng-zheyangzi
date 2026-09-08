@@ -7,7 +7,6 @@ local NpcRelationshipService = require("simulation.NpcRelationshipService")
 local NpcEventService = require("simulation.NpcEventService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local TrainingLocationService = require("simulation.TrainingLocationService")
-local TrainingProjectService = require("simulation.TrainingProjectService")
 local CarAccidentService = require("simulation.CarAccidentService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
 local StudentCareerSystem = require("simulation.StudentCareerSystem")
@@ -1585,7 +1584,6 @@ function HealthLocationEngine.ResolveTrainingLocation(state, trainingLocationId,
         )
     end
     TrainingLocationService.RecordChoice(state, trainingLocationId, choice)
-    TrainingProjectService.RecordLocationAction(state, ledger, trainingLocationId, choice)
     state.npcSchedule = state.npcSchedule or {}
     state.npcSchedule.lastLocationVisitEventType = "NORMAL"
     local recoveryShortened = choice.shortenAnomalyRecovery == true
@@ -1729,11 +1727,6 @@ function HealthLocationEngine.ResolveNpcLocationEvent(state, locationId, eventId
     ColdConditionService.RecordAction(state, ledger, resolvedChoice)
     NpcEventService.ResolveEvent(state, event, selected)
     TrainingLocationService.RecordChoice(state, locationId, resolvedChoice)
-    if isTrainingLocation then
-        TrainingProjectService.RecordLocationAction(
-            state, ledger, location.trainingLocationId or locationId, resolvedChoice
-        )
-    end
     ledger.npcEncounterResult = {
         intensity = "FORMAL",
         npcIds = event.npcIds or {},

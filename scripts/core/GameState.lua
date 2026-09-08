@@ -305,7 +305,7 @@ function GameState.CreateNew(initialWish, annualCommitment, annualRange, registr
         },
 
         trainingProjects = {
-            version = 1,
+            version = 2,
             active = nil,
             history = {},
             completedIds = {},
