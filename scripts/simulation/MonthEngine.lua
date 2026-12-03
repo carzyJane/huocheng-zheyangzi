@@ -36,6 +36,7 @@ local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingChallengeService = require("simulation.TrainingChallengeService")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
@@ -961,12 +962,18 @@ local function GenerateAnnualReport(state)
     end
     local planned, visits, effective, excessive = 0, 0, 0, 0
     local disappearedMonths = 0
+    local challengeHighlights = {}
     for _, ledger in ipairs(months) do
         planned = planned + (ledger.training.plannedSessions or 0)
         visits = visits + (ledger.training.gymVisits or ledger.training.actualVisits or 0)
         effective = effective + (ledger.training.effectiveSessions or 0)
         excessive = excessive + (ledger.training.excessiveSessions or 0)
         if (ledger.training.gymVisits or ledger.training.actualVisits or 0) == 0 then disappearedMonths = disappearedMonths + 1 end
+        local challenge = ledger.trainingChallengeResult
+        if challenge and (challenge.first or challenge.personalBest) then
+            table.insert(challengeHighlights, string.format("%d 月 · %s：%s",
+                ledger.month, challenge.title, challenge.text))
+        end
     end
     local plan = GetCurrentAnnualPlan(state)
     local ratio = planned > 0 and visits / planned or 0
@@ -1038,6 +1045,7 @@ local function GenerateAnnualReport(state)
             or (ratio >= 0.4 and "生活反复重新排班" or "计划长期候场"),
         importantPerson = importantName,
         importantPersonText = importantText,
+        trainingChallengeText = #challengeHighlights > 0 and table.concat(challengeHighlights, "\n") or nil,
         endingTitle = endingTitle,
         endingText = endingText,
         unlocks = { "第二年专项安排", "新职业事件", "新地点互动" },
@@ -1981,6 +1989,12 @@ function MonthEngine.ResolveMonth(state, choiceId)
 
     ledger.aftermath = SelectAftermath(state, ledger)
     ledger.archiveSummary = GenerateArchiveSummary(ledger)
+    local challenge = TrainingChallengeService.Settle(state, ledger)
+    if challenge then
+        local summary = challenge.title .. "：" .. challenge.text
+        table.insert(ledger.directResult, summary)
+        table.insert(ledger.archiveSummary, summary)
+    end
     if ledger.fatherMemoryText then
         table.insert(ledger.archiveSummary, "想起父亲：" .. ledger.fatherMemoryText)
     end

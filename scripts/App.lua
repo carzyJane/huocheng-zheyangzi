@@ -21,6 +21,7 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
+local TrainingChallengeService = require("simulation.TrainingChallengeService")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 local GymPartTimeIntroService = require("simulation.GymPartTimeIntroService")
 local BodyAgentService = require("simulation.BodyAgentService")
@@ -1468,6 +1469,13 @@ Render = function()
                 Save()
             end
             return result
+        end,
+        onChooseTrainingChallenge = function(projectId, action)
+            if CareerActionBlocked() or not TrainingChallengeService.Choose(state_, projectId, action) then
+                return false
+            end
+            Save()
+            return true
         end,
         onResolveTrainingLocation = function(trainingLocationId, choiceId)
             DismissAutoEventNotice()

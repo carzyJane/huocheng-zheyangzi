@@ -109,6 +109,7 @@ function HistoryArchive.CompactLedger(ledger)
         events = CompactEvents(ledger.events),
         training = CompactTraining(ledger.training),
         trainingProject = CompactTrainingProject(ledger.trainingProject),
+        trainingChallengeResult = ledger.trainingChallengeResult,
         settlement = ledger.settlement and {
             headline = ledger.settlement.headline,
             detail = ledger.settlement.detail,

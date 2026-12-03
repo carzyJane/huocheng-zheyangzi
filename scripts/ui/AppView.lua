@@ -2233,6 +2233,9 @@ local function BuildAnnualReportPage(state, callbacks)
     AddEntry("实际发生", report.actualText, nil, false)
     AddEntry("身体结果", report.bodyText, nil, false)
     AddEntry("生活状态", report.lifeState or "仍在运行", nil, false)
+    if report.trainingChallengeText then
+        AddEntry("专项纪录", report.trainingChallengeText, nil, false)
+    end
     -- Older saves may already contain a generated training-project annual summary.
     if report.trainingProjectText then
         AddEntry("训练课题", report.trainingProjectText, nil, false)

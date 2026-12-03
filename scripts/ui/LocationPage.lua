@@ -22,6 +22,7 @@ local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local GymPartTimeEntry = require("ui.GymPartTimeEntry")
 
 local LocationPage = {}
+local TrainingChallengeService = require("simulation.TrainingChallengeService")
 local PENDING_EVENT_NOTICE = "请先完成第一次事件。"
 
 local function Money(value)
@@ -1120,6 +1121,54 @@ function LocationPage.Build(state, callbacks)
             onUnknownNpc = OnUnknownNpc,
         },
     }
+    if callbacks.onChooseTrainingChallenge and not ledger.settlement then
+        local focusLabel = Label("本月只安排一项专项。月末按实际训练结算。", {
+            fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal",
+        })
+        local function RefreshFocus()
+            local selected = ledger.trainingChallengeChoice
+            if not selected then return end
+            for _, project in ipairs(TrainingChallengeService.Projects) do
+                if selected.id == project.id then
+                    local text = project.practice
+                    for _, attempt in ipairs(project.attempts) do
+                        if attempt.id == selected.action then text = attempt.title break end
+                    end
+                    focusLabel:SetText("本月安排：" .. project.title .. " · " .. text)
+                    return
+                end
+            end
+        end
+        RefreshFocus()
+        local projectChildren = { Label("专项训练", { fontSize = 14, fontWeight = "bold" }), focusLabel }
+        for _, project in ipairs(TrainingChallengeService.Projects) do
+            local hint = TrainingChallengeService.Restriction(state, project.id)
+            local disabled = hint ~= nil or ledger.trainingBlocked == true
+                or ((ledger.trainingPreview or {}).maximum or 0) <= 0
+            local options = {
+                Label(project.title, { fontSize = 12, fontWeight = "bold" }),
+                Label(project.goal .. " · " .. (hint or TrainingChallengeService.Status(state, project.id)), {
+                    fontSize = 10, fontColor = Theme.muted, whiteSpace = "normal", wordBreak = "break-word",
+                }),
+            }
+            local function AddOption(id, title)
+                table.insert(options, UI.Button {
+                    text = title, width = "100%", height = 30, fontSize = 10,
+                    disabled = disabled,
+                    onClick = function()
+                        if callbacks.onChooseTrainingChallenge(project.id, id) then RefreshFocus() end
+                    end,
+                })
+            end
+            AddOption("practice", project.practice)
+            for _, attempt in ipairs(project.attempts) do AddOption(attempt.id, attempt.title) end
+            table.insert(projectChildren, UI.Panel {
+                width = "100%", padding = 8, gap = 5,
+                backgroundColor = Theme.surface, children = options,
+            })
+        end
+        table.insert(monthlySceneChildren, UI.Panel { width = "100%", gap = 8, children = projectChildren })
+    end
     table.insert(monthlySceneChildren, TrainingLocationComponents.LockedLocationSection {
         locations = specialLocations,
         expanded = locationPageState.specialLocationsExpanded == true,
