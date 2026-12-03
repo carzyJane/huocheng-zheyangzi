@@ -18,36 +18,55 @@
     "developer_id": 427435,
     "app_id": 891354,
     "miniapp_id": "tapmcodbunfdk259w7",
-    "gameplay_demo_video_source": "https://tapcode-sce.spark.xd.com/videos/p_i0lc/1786688327454-rec_72cf057c-1f56-47cf-b5ca-28d8f97ec0cf.mp4"
+    "gameplay_demo_video_source": "https://tapcode-sce.spark.xd.com/videos/p_i0lc/1786688327454-rec_72cf057c-1f56-47cf-b5ca-28d8f97ec0cf.mp4",
+    "gameplay_demo_video_id": 5830814
   },
   "assets": {
-    "icon": "./game_material/icon.png",
     "screenshots": [
-      "./game_material/screenshot_1.png",
-      "./game_material/screenshot_2.png",
-      "./game_material/screenshot_3.png"
+      "",
+      "",
+      ""
     ],
-    "promotional_image": "./game_material/promotional.png",
-    "icon_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/icon.png",
+    "icon_url": "https://img-tc.tapimg.com/market/images/FkNqVHUgHbTysCbnX_q3BZv99dpH.png",
     "screenshot_urls": [
-      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_1.png",
-      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_2.png",
-      "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/screenshot_3.png"
+      "https://img-tc.tapimg.com/market/images/Fg7MHMh1rIMqnVHP0e1dpBJZlOJ5.png",
+      "https://img-tc.tapimg.com/market/images/FrfzxU0zbFgwRzFbkhJkNmk7broG.png",
+      "https://img-tc.tapimg.com/market/images/Fh-WJWRkynqp7tP6xaYavYq0MgNe.png"
     ],
-    "promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/promotional.png",
-    "cover_vertical": "./.project/game_material/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
-    "cover_vertical_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_VERTICAL_2026-08-06T07-45-38_01.png",
-    "cover_horizontal": "./.project/game_material/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png",
-    "cover_horizontal_url": "https://tapcode-sce.spark.xd.com/assets/game_material/活成这样子/COVER_HORIZONTAL_2026-08-06T07-45-38_01.png",
-    "square_promotional_image": "./game_material/square_promotional.png",
-    "square_promotional_image_url": "https://tapcode-sce.spark.xd.com/assets/game_material/p_i0lc/square_promotional.png"
+    "promotional_image_url": "https://img-tc.tapimg.com/market/images/FtGwOXL_zfyJB3BKUP-xR63qjhhP.png",
+    "cover_vertical_url": "https://img-tc.tapimg.com/market/images/FqdHGZmzlzG51mO3i-BhIqWE1q6x.png",
+    "cover_horizontal_url": "https://img-tc.tapimg.com/market/images/FosQYZa4rqYU4tL-mzwf3rnuJv6b.png",
+    "square_promotional_image_url": "https://img-tc.tapimg.com/market/images/FqyXw1d0O_cjueKFWDFkhfwc4fMG.jpg"
   },
   "metadata": {
-    "updated_at": "2026-08-19T07:03:16.046Z",
+    "updated_at": "2026-12-03T08:07:20.328Z",
     "promo_dependent_hash": "d87e546ccea53407d98fb2c8b0a22924"
   },
   "test_qrcode": {
     "url": "https://tapcode-sce.spark.xd.com/qrcode/p_i0lc_1786691004516.png",
     "generated_at": "2026-08-14T07:03:24.674Z"
+  },
+  "dc_publish_sync": {
+    "synced": true,
+    "dcVersion": "V-20261028",
+    "dcStatus": "INIT",
+    "baseFields": {
+      "title": "活成这样子",
+      "description": "信息量巨大，处处有细节，处处埋彩蛋！\n\n一款按月推进的荒诞养成游戏：处理工作、关系、睡眠与训练，在腰痛、体脂、肌肉和一群健身房怪人之间，看看自己最后会活成什么样子。",
+      "category": "simulation",
+      "trial_note": "这是个赛博朋克游戏，你可以失业可以被裁员，但是你死不了，只会把自己练死。\n\n2.0 不是一次简单的内容更新，而是我们对整个游戏的一次重新打磨。\n\n更多人物、更多关系、更多随机事件，也加入了更完整的成长、生活与健身系统。你的每一次选择，都会让这段人生往不同的方向长出去。\n\n我们依然不打算教你自律，也不打算告诉你什么才叫“正确的人生”。\n\n2.0 想做的，只是让这个荒诞的小世界更像生活一点。\n\n工作、失眠、恋爱、友情、压力、健康、欲望，还有第二天照常要去练的腿。\n\n欢迎回来。\n\n这一次，人生更难了，游戏也更完整了。",
+      "icon_url": "https://img-tc.tapimg.com/market/images/FkNqVHUgHbTysCbnX_q3BZv99dpH.png",
+      "banner_url": "https://img-tc.tapimg.com/market/images/FtGwOXL_zfyJB3BKUP-xR63qjhhP.png",
+      "square_promo_url": "https://img-tc.tapimg.com/market/images/FqyXw1d0O_cjueKFWDFkhfwc4fMG.jpg",
+      "cover_horizontal_url": "https://img-tc.tapimg.com/market/images/FosQYZa4rqYU4tL-mzwf3rnuJv6b.png",
+      "cover_vertical_url": "https://img-tc.tapimg.com/market/images/FqdHGZmzlzG51mO3i-BhIqWE1q6x.png",
+      "screenshot_urls": [
+        "https://img-tc.tapimg.com/market/images/Fg7MHMh1rIMqnVHP0e1dpBJZlOJ5.png",
+        "https://img-tc.tapimg.com/market/images/FrfzxU0zbFgwRzFbkhJkNmk7broG.png",
+        "https://img-tc.tapimg.com/market/images/Fh-WJWRkynqp7tP6xaYavYq0MgNe.png"
+      ]
+    },
+    "pending": {},
+    "baseGameplayDemoVideoId": 5830814
   }
 }
