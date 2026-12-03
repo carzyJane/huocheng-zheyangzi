@@ -422,17 +422,17 @@ local Events = {
         conditions = { requiredRelationshipResult = "BEST_FRIEND",
             requiredEvents = { "biyi_friend_no_leg_comments" } } }),
 
-    Event("biyi_cross_nobody_agrees", "《谁都不赞成》", [[阿若在自动贩卖机旁递给昆坤一个没有标签的盒子。
+    Event("biyi_cross_nobody_agrees", "《谁都不赞成》", [[阿若在贩卖机旁递给昆坤一份还没填完的训练计划。
 
 毕仪站在旁边。
 
 毕仪：“我不赞成。”
 
-阿若：“你又没试过。”
+阿若：“我排得很完整。”
 
-毕仪：“所以我还活得比较安静。”
+毕仪：“你把周末也排满了。”
 
-昆坤把盒子收起来。
+昆坤把计划折起来。
 
 昆坤：“这是我的事。”
 
@@ -440,14 +440,14 @@ local Events = {
 
 毕仪：“所以后果也是你的。”]], {
         Choice("biyi_cross_nobody_support_biyi", "支持毕仪",
-            "昆坤没有把盒子拿出来。药物事件至少延后一个完整月份。", 1, { extra = {
+            "昆坤决定先留出休息时间，下个月再讨论新计划。", 1, { extra = {
                 { type = "ADD_RELATION", npcId = KUN_ID, value = -1 },
                 { type = "ADD_NPC_FLAG", npcId = KUN_ID,
                     key = "drug_route_delayed_by_biyi", value = true },
                 { type = "SET_NPC_AVAILABILITY", npcId = KUN_ID,
                     temporarilyUnavailable = true, unavailableMonths = 2 },
                 { type = "SET_NPC_STATE", npcId = KUN_ID,
-                    value = "曾把没有标签的盒子收起来，关于药物的决定仍未结束。" },
+                    value = "把新训练计划暂时收好，还在想日程该怎么安排。" },
             } }),
         Choice("biyi_cross_nobody_support_kun", "支持昆坤",
             "昆坤点了一下头。毕仪没有再替他决定，也没有表示赞成。", -1, { extra = {
@@ -455,8 +455,8 @@ local Events = {
                 { type = "ADD_NPC_FLAG", npcId = KUN_ID,
                     key = "drug_choice_defended", value = true },
             } }),
-        Choice("biyi_cross_nobody_manual", "问阿若有没有说明书",
-            "阿若：“太屌利了，不需要。”毕仪把这句话记成了反对理由。", 0, { extra = {
+        Choice("biyi_cross_nobody_manual", "问阿若留了哪天休息",
+            "阿若指着表格最下面的一栏。那里原本写的是备注。", 0, { extra = {
                 { type = "ADD_RELATION", npcId = A_RUO_ID, value = 1 },
                 { type = "ADD_NPC_FLAG", npcId = A_RUO_ID,
                     key = "drug_manual_requested", value = true },
@@ -477,7 +477,7 @@ local Events = {
 毕仪：“静态以前拿这种事开玩笑。”
 
 毕仪：“真的发生以后，就不太好笑了。”]], {
-        Choice("biyi_friend_warn_kun", "去提醒昆坤", "毕仪和你一起追了过去。昆坤的药物问题被提前放进待处理列表。", 1, { extra = {
+        Choice("biyi_friend_warn_kun", "去问昆坤的新计划", "毕仪和你一起走过去，问他有没有给自己留休息日。", 1, { extra = {
             { type = "ADD_RELATION", npcId = KUN_ID, value = 1 },
             { type = "QUEUE_NPC_EVENT", npcId = KUN_ID, eventId = "kunkun_friend_ask_source" },
             { type = "QUEUE_NPC_EVENT", npcId = KUN_ID, eventId = "kunkun_lover_which_one" },

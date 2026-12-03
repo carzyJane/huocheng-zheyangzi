@@ -391,6 +391,11 @@ function SaveSystem.Load(slotId)
         return nil
     end
     activeSlot_ = normalized
+    local monthEngine = require("simulation.MonthEngine")
+    monthEngine.RefreshRevisedContent(data)
+    if type(data.preDeathCheckpoint) == "table" then
+        monthEngine.RefreshRevisedContent(data.preDeathCheckpoint)
+    end
     local sourceModifiedAt = LastModifiedTime(sourcePath)
     if not ReadSummaryFile(SummaryFile(path), sourceModifiedAt) then
         WriteSummaryFile(path, data, sourceModifiedAt)

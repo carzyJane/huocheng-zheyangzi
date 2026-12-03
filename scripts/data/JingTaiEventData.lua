@@ -299,7 +299,7 @@ local Events = {
 
 静态：“中间可以推雪橇。”]], {
         Choice("jing_tai_hyrox_group_signup", "集体报名",
-            "Hyrox 训练点已解锁。项目说明仍然坚持累了可以休息。", 6, nil, {
+            "跑步负重馆已解锁。项目说明仍然坚持累了可以休息。", 6, nil, {
                 { type = "UNLOCK_TRAINING_LOCATION", value = "hyrox_point" },
                 { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = { "hyrox_point" } },
                 { type = "ADD_RELATION", npcId = BI_YI_ID, value = 1 },
@@ -307,7 +307,7 @@ local Events = {
                 { type = "ADD_RELATION", npcId = HAO_ID, value = 1 },
             }),
         Choice("jing_tai_hyrox_medal", "问有没有奖牌",
-            "浩天天立刻报名。Hyrox 训练点已解锁。", 3, nil, {
+            "浩天天立刻报名。跑步负重馆已解锁。", 3, nil, {
                 { type = "UNLOCK_TRAINING_LOCATION", value = "hyrox_point" },
                 { type = "SET_NPC_LOCATIONS", npcId = NPC_ID, value = { "hyrox_point" } },
                 { type = "ADD_RELATION", npcId = HAO_ID, value = 2 },
@@ -400,29 +400,29 @@ local Events = {
             requiredAvailableNpcIds = { NPC_ID, BI_YI_ID, LEVI_ID },
         } }),
 
-    Event("jing_cross_drug_joke_real", "《药梗落地以后》", [[静态和毕仪正在自动贩卖机附近说药梗。
+    Event("jing_cross_drug_joke_real", "《贩卖机新品试读》", [[静态和毕仪正在讨论为什么训练手账需要两页目录。
 
 阿若从机器后面探出头。
 
-阿若：“你们要高纯度的吗？”
+阿若：“还要看三页目录的版本吗？”
 
 空气突然安静。
 
-静态：“我们说的是蛋白粉。”
+静态：“我们想先看看正文。”
 
-阿若：“蛋白粉有什么好笑的？”
+阿若：“正文还在排版。”
 
 毕仪看着他。
 
 毕仪：“确实不好笑。”]], {
         Choice("jing_cross_drug_leave", "迅速离开",
-            "阿若：“怎么都不懂欣赏。”药梗重新退回不能购买的状态。", 0,
+            "你们把目录留给了还没印出来的正文。", 0,
             { "stress", -3 }, {
                 { type = "ADD_NPC_FLAG", npcId = A_RUO_ID,
                     key = "drug_joke_audience_left", value = true },
             }),
-        Choice("jing_cross_drug_purity", "询问纯度",
-            "毕仪轻微嫌弃。阿若认为你终于问到了产品重点。", 0, nil, {
+        Choice("jing_cross_drug_purity", "问能不能先看样页",
+            "阿若在空白纸上画了一格。毕仪指出，那就是空白纸。", 0, nil, {
                 { type = "ADD_RELATION", npcId = BI_YI_ID, value = -1 },
                 { type = "ADD_RELATION", npcId = A_RUO_ID, value = 1 },
             }),
@@ -464,7 +464,7 @@ local Events = {
 
 昆坤的脸更黑了。]], {
         Choice("jing_cross_cold_explain", "让静态解释有效期",
-            "静态：“练太大以后，受众会流失。”昆坤对药物路线的焦虑增加。", 1, nil, {
+            "静态：“跟着评论区练，计划就得天天改。”昆坤把手机扣到了桌上。", 1, nil, {
                 { type = "ADD_NPC_COUNTER", npcId = KUN_ID,
                     key = "drug_route_pressure", value = 1 },
                 { type = "ADD_NPC_FLAG", npcId = KUN_ID,

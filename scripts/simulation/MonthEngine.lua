@@ -9,6 +9,9 @@ local EventOriginService = require("simulation.EventOriginService")
 local HealthLocationEngine = require("simulation.HealthLocationEngine")
 local BodyComboEventEngine = require("simulation.BodyComboEventEngine")
 local BodyComboEventData = require("data.BodyComboEventData")
+local NpcEventData = require("data.NpcEventData")
+local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
+local CareerMajorEventData = require("data.CareerMajorEventData")
 local InjuryFeedbackService = require("simulation.InjuryFeedbackService")
 local CareerEventEngine = require("simulation.CareerEventEngine")
 local GameOverResult = require("simulation.GameOverResult")
@@ -33,7 +36,6 @@ local JingTaiService = require("simulation.JingTaiService")
 local NpcUnlockResult = require("simulation.NpcUnlockResult")
 local ZhouKaidanService = require("simulation.ZhouKaidanService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
-local TrainingProjectService = require("simulation.TrainingProjectService")
 local BodyInjurySystem = require("simulation.BodyInjurySystem")
 local SeriousInjuryService = require("simulation.SeriousInjuryService")
 local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
@@ -636,7 +638,6 @@ function MonthEngine.PrepareMonth(state, options)
     ledger.context.recoveryCondition = current.health
     CareerMajorEventService.ApplyModifiers(state, ledger)
     ledger.trainingPreview = CalculateTrainingPreview(state, ledger.context, ledger.plannedSessions)
-    TrainingProjectService.PrepareMonth(state, ledger)
     local hasGymVisitOpportunity = (ledger.trainingPreview.maximum or 0) > 0
     local forcedEvent = SeriousInjuryService.BuildPendingEvent(state)
         or DentalConditionService.BuildPendingEvent(state)
@@ -769,6 +770,59 @@ function MonthEngine.PrepareMonth(state, options)
     state.phase = "MONTH_ACTIVE"
     print(string.format("[MonthEngine] prepared year %d month %d", ledger.year, ledger.month))
     return true
+end
+
+local revisedCareerEvents = {
+    ["HS-M01"] = true, ["HS-M02"] = true, ["HS-M04"] = true, ["HS-M05"] = true,
+    ["EDU-M04"] = true, ["RID-M01"] = true, ["RID-M02"] = true, ["RID-M04"] = true,
+    ["FRE-M04"] = true,
+}
+
+local function RevisedEventDefinition(state, event)
+    if not event then return nil end
+    if NpcEventData.RevisedEventIds[event.id] then
+        return NpcEventService.Get(event.id)
+    end
+    if revisedCareerEvents[event.id] then return CareerMajorEventData.Get(event.id) end
+    if event.id == "SIN-M02" or event.id == "PET-M01" then
+        return LifeStatusMajorEventService.PersonalizeEvent(state, LifeStatusMajorEventData.Get(event.id))
+    end
+end
+
+-- Older saves store the full current event, including its executable choices.
+function MonthEngine.RefreshRevisedContent(state)
+    ActiveBuffSystem.Ensure(state)
+    local ledger = state.currentLedger
+    if not ledger or ledger.settlement then return end
+    local event = ledger.responseEvent
+    if event and not LifeStatusMajorEventService.IsAgeEligible(state, event) then
+        ledger.responseEvent = nil
+        MajorEventScheduler.CancelPending(state, event.id)
+        EventOriginService.Capture(state, nil)
+    else
+        local revised = RevisedEventDefinition(state, event)
+        if revised then
+            local current = CopyEvent(revised)
+            BodyInjurySystem.DecorateEvent(state, current)
+            ColdConditionService.DecorateEvent(state, current, ledger)
+            ledger.responseEvent = current
+            EventOriginService.Capture(state, current)
+        end
+    end
+    for _, locations in ipairs({ ledger.healthLocations or {}, ledger.trainingLocationEvents or {} }) do
+        for _, location in pairs(locations) do
+            for _, slot in ipairs({ "npcLocationEvent", "npcIntroEvent" }) do
+                local saved = location[slot]
+                local revised = saved and NpcEventData.RevisedEventIds[saved.id] and NpcEventService.Get(saved.id)
+                if revised then
+                    location[slot] = CopyEvent(revised)
+                    local prompt = slot == "npcLocationEvent" and "npcLocationPrompt" or "npcIntroPrompt"
+                    location[prompt] = revised.title
+                    ColdConditionService.DecorateEvent(state, location[slot], ledger)
+                end
+            end
+        end
+    end
 end
 
 function MonthEngine.ReconcileCurrentLedger(state)
@@ -969,10 +1023,6 @@ local function GenerateAnnualReport(state)
         endingText = "答案还没稳定。身体记得你开始过。"
     end
 
-    local trainingProjectSummary = TrainingProjectService.GetAnnualSummary(
-        state, state.time.year
-    )
-
     return {
         playerName = state.playerName or "本人",
         year = state.time.year,
@@ -988,8 +1038,6 @@ local function GenerateAnnualReport(state)
             or (ratio >= 0.4 and "生活反复重新排班" or "计划长期候场"),
         importantPerson = importantName,
         importantPersonText = importantText,
-        trainingProjects = trainingProjectSummary,
-        trainingProjectText = trainingProjectSummary and trainingProjectSummary.text or nil,
         endingTitle = endingTitle,
         endingText = endingText,
         unlocks = { "第二年专项安排", "新职业事件", "新地点互动" },
@@ -1571,6 +1619,7 @@ function MonthEngine.ResolveMonth(state, choiceId)
     local resolvedChoice = nil
 
     if ledger.responseEvent then
+        if not LifeStatusMajorEventService.IsAgeEligible(state, ledger.responseEvent) then return false end
         local selected = nil
         for _, choice in ipairs(ledger.responseEvent.choices or {}) do
             if choice.id == choiceId then
@@ -1889,7 +1938,6 @@ function MonthEngine.ResolveMonth(state, choiceId)
         HealthLocationEngine.SettleUnprocessed(state, ledger)
     end
     SimulateTraining(state, ledger)
-    TrainingProjectService.SettleMonth(state, ledger)
     local liveBeforeTrainingSettlement = UnifiedState.Ensure(state)
     if (ledger.training.actualVisits or 0) > 0
         and (liveBeforeTrainingSettlement.energy <= 0 or ledger.zeroEnergyAtDecision) then

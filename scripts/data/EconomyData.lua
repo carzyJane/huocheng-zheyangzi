@@ -452,31 +452,25 @@ EconomyData.ShopItems = {
         unlockCondition = { eventId = "zhou_intro" },
     },
     Item {
-        id = "npc_aruo_loose_powder", name = "写着“若”的散装粉",
-        shopType = "vending", poolType = "npc", price = 15,
-        effectText = "精力 +5 / 压力 -3 / 健康 -2",
-        description = "包装袋上只写了一个若字。",
-        effects = {
-            StateDelta("liveState.energy", 5), StateDelta("liveState.stress", -3),
-            StateDelta("liveState.health", -2),
-        },
+        id = "npc_aruo_loose_powder", name = "阿若的训练便签",
+        shopType = "vending", poolType = "npc", price = 5,
+        effectText = "整理本月安排 / 压力 -2",
+        description = "便签上印着一个若字。翻过来，还有一行：剩下的下次再练。",
+        effects = { StateDelta("liveState.stress", -2) },
         repeatable = true,
         unlockCondition = { npcId = "a_ruo", relationStage = "KNOWN" },
     },
     Item {
-        id = "high_purity_mystery_drug", name = "高纯度神秘药物",
-        shopType = "vending", poolType = "npc", price = 80,
-        effectText = "健康 -60 / 压力 -60 / 精力 +60 / 三个月高纯度增幅",
-        description = "纯度高得可以听见肝脏关门。每局最多使用两次。",
-        repeatable = true, maxOwned = 2, incompatibleTags = { "drug" },
+        id = "high_purity_mystery_drug", name = "阿若的训练手账",
+        shopType = "vending", poolType = "npc", price = 18,
+        effectText = "整理训练计划 / 压力 -4",
+        description = "记下训练、休息和取消的安排。每份都从空白页开始。每局最多购买两次。",
+        repeatable = true, maxOwned = 2,
         unlockCondition = {
             npcId = "a_ruo", eventId = "aruo_pure_vending",
             flag = "hiddenVendingUnlocked",
         },
-        effects = {
-            StateDelta("liveState.health", -60), StateDelta("liveState.stress", -60),
-            StateDelta("liveState.energy", 60),
-        },
+        effects = { StateDelta("liveState.stress", -4) },
     },
 }
 

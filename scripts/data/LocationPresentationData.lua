@@ -36,13 +36,13 @@ LocationPresentationData.TrainingLocations = {
         unlockCondition = "触发一次低冲击训练建议",
     },
     {
-        id = "crossfit_box", title = "CrossFit Box", icon = "×",
+        id = "crossfit_box", title = "综合体能馆", icon = "×",
         traits = { "爆发", "混合体能", "集体受苦" },
         npcPoolIds = { "he_zu", "levi", "kun_kun", "zhou_kai_dan" },
         unlockCondition = "完成功能性训练体验",
     },
     {
-        id = "hyrox_point", title = "Hyrox 训练点", icon = "↔",
+        id = "hyrox_point", title = "跑步负重馆", icon = "↔",
         traits = { "耐力", "力量", "不停折返" },
         npcPoolIds = { "chang_xie", "jing_tai", "hao_tiantian", "lu_si", "bi_yi" },
         unlockCondition = "接受静态的神秘运动邀请",

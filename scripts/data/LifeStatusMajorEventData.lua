@@ -87,6 +87,7 @@ local function E(id, dimension, requiredStatus, minStatusMonths, title, body, ch
         requiredCareStatus = options.requiredCareStatus,
         requiredNoChildPlan = options.requiredNoChildPlan == true,
         familyPlanningEvent = options.familyPlanningEvent == true,
+        adultOnly = options.adultOnly == true,
     }
 end
 
@@ -103,7 +104,7 @@ local Events = {
         C("加入群聊并自行修改资料", { energy = -5, stress = 8, tag = "took_over_family_matchmaking_profile" }),
         C("接受一次见面，换取半年安静", { stress = 6, money = -20, tag = "one_date_for_six_month_ceasefire" }),
         C("明确拒绝亲戚继续传播信息", { stress = 12, tag = "family_matchmaking_boundary" }),
-        C("提供一张训练时最狰狞的照片", { stress = -6, tag = "weaponized_profile_photo" }),
+        C("撤下照片，只保留自己同意公开的信息", { stress = -6, tag = "limited_matchmaking_profile" }),
     }),
     E("SIN-M03", "relationship", "single", 18, "婚礼座位表把你安排进机动区",
         "朋友结婚。\n\n婚礼策划反复调整座位表，最后把所有单身宾客放在同一桌。\n\n这一桌靠近音响、儿童区和备用出口。\n\n主持人说稍后会有“年轻人的互动环节”。\n\n你开始理解备用出口存在的意义。", {
@@ -163,7 +164,7 @@ local Events = {
         C("保持恋爱状态", { stress = 10, tag = "chose_long_term_dating" }),
         C("提出先共同生活一段时间", { stress = 6, tag = "trial_shared_life_before_marriage" }),
         C("发现目标不同，结束关系", { energy = -8, stress = 18, tag = "relationship_ended_over_future_plan", changeDimension = "relationship", changeValue = "single" }),
-    }),
+    }, { adultOnly = true }),
     E("MAR-M01", "relationship", "married", 6, "家庭预算里出现了“你那个爱好”",
         "你们整理家庭开支。\n\n房租、水电、吃饭都拥有正式名称。\n\n轮到训练、比赛、摄影或其他个人兴趣时，表格里只写了四个字：你那个爱好。\n\n家庭财务系统认为人格可以归入杂项。", {
         C("接受压缩个人预算", { stress = 8, money = 30, tag = "personal_interest_budget_cut" }),
@@ -543,8 +544,8 @@ local Events = {
         "凌晨两点，宠物突然出现一个你无法判断严重程度的症状。\n\n搜索结果同时告诉你：可能没事，也可能必须立刻去医院。\n\n附近的夜间医院收费表很清醒。\n\n你没有。", {
         C("立刻去夜间医院", { energy = -12, stress = -8, money = -100, tag = "emergency_pet_hospital_visit" }),
         C("联系线上兽医咨询", { energy = -6, stress = 4, money = -30, tag = "online_pet_medical_consult" }),
-        C("观察到天亮", { energy = -10, stress = 10, tag = "overnight_pet_observation" }),
-        C("先按网络经验处理", { stress = 12, money = -10, tag = "internet_pet_first_aid" }),
+        C("按夜间医院建议观察并记录变化", { energy = -10, stress = 10, tag = "overnight_pet_observation" }),
+        C("联系值班医院，请朋友协助接送", { stress = 12, money = -10, tag = "arranged_pet_hospital_transport" }),
     }),
     E("PET-M02", "pet", "has_pet", 12, "出门计划需要先获得宠物安置许可",
         "你获得一次旅行、比赛、出差或长期离家的机会。\n\n行程本身已经确定。\n\n真正复杂的是宠物由谁照顾。\n\n寄养机构需要提前预约，朋友的热情只覆盖三天，宠物对陌生环境持有明确意见。", {

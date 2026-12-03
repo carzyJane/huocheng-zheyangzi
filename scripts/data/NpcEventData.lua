@@ -253,8 +253,8 @@ local Events = {
 你：“失败不是过程吗？”
 “过程不一定要有证据。”]], {
         Choice("levi_failure_delete", "删除", "他确认了三遍回收站。", 4, { "romance", 1 }),
-        Choice("levi_failure_review", "保留，仅供复盘", "“只在你手机里？”", 6, { "friend", 1 }),
-        Choice("levi_failure_name", "命名为《尽吾志》", "“你早就想好了吧？”", 5, nil, { "stress", -2 }),
+        Choice("levi_failure_review", "问他愿不愿意一起复盘", "莱维点头：“那就一起看一遍，看完删掉。”", 6, { "friend", 1 }),
+        Choice("levi_failure_name", "删掉录像，给训练写个标题", "莱维看到《尽吾志》：“你早就想好了吧？”", 5, nil, { "stress", -2 }),
     }, { earliestMonth = 15, conditions = { minTrust = 60, requiredEvents = { "levi_jiahao_video" } } }),
 
     Event("levi_you_remember", "《你居然记得》", [[你提起莱维几个月前失败过的重量。
@@ -342,7 +342,7 @@ local Events = {
     Event("levi_lover_only_you", "《今天这组只给你看》", [[清晨的健身房没人。莱维完成新重量，没有看手机。
 他只看向你：“怎么样？”]], {
         Choice("levi_only_great", "很厉害", "“具体一点。”", 6, { "romance", 1 }),
-        Choice("levi_only_hug", "指出问题后抱他", "“你的反馈体系很复杂。”", 8, { "romance", 1 }, { "health", 2 }),
+        Choice("levi_only_hug", "指出问题，再问他要不要拥抱", "莱维点头：“你的反馈体系很复杂。”", 8, { "romance", 1 }, { "health", 2 }),
         Choice("levi_only_post", "你不发吗？", "“明天再发，今天算内部消息。”", 7, { "romance", 1 }),
     }, { earliestMonth = 24, conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "levi_lover_private" } } }),
 
@@ -540,4 +540,69 @@ for _, event in ipairs(VenueShortNpcEventData.Events) do
     table.insert(Events, event)
 end
 
-return { Events = Events }
+-- Earlier versions saved event text inside the monthly ledger and review records.
+-- Use the current definitions for these events without replaying their effects.
+local RevisedEventIds = {
+    lusi_office_intro = true,
+    lusi_cutting_silence = true,
+    lusi_product_is_anus = true,
+    lusi_lover_friday_defense = true,
+    lusi_friend_ending = true,
+    levi_failure_video = true,
+    levi_lover_only_you = true,
+    tang_friend_delete_dm = true,
+    tang_lover_no_pose = true,
+    tang_lover_ex_like = true,
+    zhou_old_abs = true,
+    zhou_cross_aruo_success_case = true,
+    linwen_aruo_insight = true,
+    relationship_post_a_ruo_water_only = true,
+    relationship_post_a_ruo_refuse_sale = true,
+    relationship_post_a_ruo_low_tide = true,
+    relationship_post_a_ruo_normal_manual = true,
+    relationship_post_lu_si_lose_then_eat = true,
+    relationship_post_lu_si_awkward_praise = true,
+    hezu_intro_twenty_eighth = true,
+    changxie_intro_low_speed = true,
+    hyrox_jingtai_eight_km = true,
+    aruo_head_arrived = true,
+    aruo_vest_history = true,
+    aruo_thursday_back = true,
+    aruo_liver_muscle = true,
+    aruo_androgen_weather = true,
+    aruo_not_joking = true,
+    aruo_recovery_thing = true,
+    aruo_stopped_hesitation = true,
+    aruo_blood_vessel_map = true,
+    aruo_other_effort = true,
+    aruo_impure_not_fake = true,
+    aruo_body_remembers = true,
+    aruo_not_persuading = true,
+    aruo_rest_one_day = true,
+    aruo_pure_vending = true,
+    aruo_you_bought = true,
+    aruo_you_didnt_buy = true,
+    aruo_second_use = true,
+    aruo_not_same_batch = true,
+    aruo_cross_not_juice = true,
+    aruo_cross_public_fridge = true,
+    aruo_cross_precise_growth = true,
+    aruo_cross_asking_for_friend = true,
+    aruo_body_opinion = true,
+    kunkun_aruo_intro = true,
+    kunkun_progress = true,
+    kunkun_effort_contains = true,
+    kunkun_pure_discipline = true,
+    kunkun_you_knew = true,
+    kunkun_friend_ask_source = true,
+    kunkun_lover_not_post_you = true,
+    kunkun_lover_which_one = true,
+    kunkun_together = true,
+    biyi_friend_slight_disagreement = true,
+    biyi_lover_not_smaller = true,
+    biyi_lover_no_scale = true,
+    jing_tai_unlock_hyrox = true,
+    jing_cross_drug_joke_real = true,
+}
+
+return { Events = Events, RevisedEventIds = RevisedEventIds }

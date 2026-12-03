@@ -88,7 +88,7 @@ RegistrationData.EntryReasons = {
 
 RegistrationData.SpecializationEntryReasons = {
     high_school_student = {
-        "体育课跑完八百米以后，你开始怀疑操场是否偷偷变长了。<br><br>你觉得自己确实需要锻炼。<br>先从学校附近的健身房开始吧。<br><br>销售说学生恢复快，完全没有提到早八和晚自习。<br>你一口气办了年卡。",
+        "体育课跑完八百米以后，你开始怀疑操场是否偷偷变长了。<br><br>你想试试规律运动，便和家长一起去学校附近的健身房了解学生开放时段。<br><br>前台介绍完开放时间。<br>真正难排的还是晚自习。",
     },
     graduate_student = {
         "实验再次失败。你搬仪器时发现，数据和手臂都不愿意配合。<br><br>你觉得自己确实需要锻炼。<br>先从实验室附近的健身房开始吧。<br><br>销售说训练至少会稳定复现。<br>你一口气办了年卡。",

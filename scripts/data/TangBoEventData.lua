@@ -291,7 +291,7 @@ local Events = {
         Choice("tang_delete_close", "教她关闭陌生人私信", "账号状态已更新：停止接收人体简历。", 8, { affinity = { "friend", 1 }, extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "dm_closed", value = true },
         } }),
-        Choice("tang_delete_levi", "转发给莱维处理", "莱维回复：“这些男的一看就不练腿。”", 5),
+        Choice("tang_delete_levi", "问莱维怎么关陌生人私信", "莱维把设置入口发了过来，没问私信里写了什么。", 5),
     }, { conditions = { requiredRelationshipResult = "BEST_FRIEND", requiredEvents = { "tang_friend_no_post" } } }),
 
     Event("tang_friend_normal_meal", "《一顿正常的饭》", [[训练结束后，唐薄说饿了。她又立刻补充：“但是晚上吃东西会肿。”
@@ -321,9 +321,9 @@ local Events = {
 
     Event("tang_lover_no_pose", "《第一次没有摆姿势》", [[唐薄站在镜子前。她本能地收腹、侧身、夹肩。
 然后看见你。她慢慢把身体放松下来：“这样是不是很丑？”]], {
-        Choice("tang_pose_hug", "抱住她", "她嘴上说热，没有躲开。", 8, { affinity = { "romance", 1 } }),
+        Choice("tang_pose_hug", "问她要不要拥抱", "她点点头：“一会儿就行，这儿有点热。”", 8, { affinity = { "romance", 1 } }),
         Choice("tang_pose_real", "说这才是她真正的样子", "她：“之前那些也是真的，只是比较累。”", 9, { affinity = { "romance", 1 } }),
-        Choice("tang_pose_camera", "拿出手机拍照", "她立刻恢复标准营业姿势。", 2),
+        Choice("tang_pose_camera", "问她想不想拍照", "她摇头。你把手机收起来，两人不用再找角度。", 2),
     }, { conditions = { requiredRelationshipResult = "LOVER",
         requiredEvents = { "tang_lover_like_thin" }, excludedFlags = { lover_route_broken = true } } }),
 
@@ -331,7 +331,7 @@ local Events = {
 她盯着那个头像：“他以前说我腿粗。现在又点赞，是什么意思？”]], {
         Choice("tang_ex_regret", "说明他后悔了", "她开始分析前男友心理，分析长度超过了当年的关系。", 5),
         Choice("tang_ex_cheap", "说明点赞不值钱", "她把手机放下。", 8, { affinity = { "romance", 1 } }),
-        Choice("tang_ex_levi", "让莱维发私信警告他", "莱维已经写了八百字力量训练宣言。", 6),
+        Choice("tang_ex_levi", "问莱维怎么停止刷通知", "莱维找到了静音入口，顺便写了八百字离线训练宣言。", 6),
     }, { conditions = { requiredRelationshipResult = "LOVER", requiredEvents = { "tang_lover_no_pose" } } }),
 
     Event("tang_lover_no_training", "《今天没有练》", [[唐薄某天没有去健身房。没有补偿有氧，没有少吃晚饭，也没有发布库存照片。

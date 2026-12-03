@@ -166,6 +166,7 @@ function EffectExecutor.ApplyAll(effects, state, ledger, sourceId)
     local pendingBuffCategories = {}
     for _, effect in ipairs(effects or {}) do
         if effect.type == "ADD_ACTIVE_BUFF" and effect.value then
+            if ActiveBuffSystem.IsRetired(effect.value.id) then return false end
             local category = effect.value.category or "other"
             if pendingBuffCategories[category] or ActiveBuffSystem.HasCategory(state, category) then
                 print("[EffectExecutor] blocked overlapping active buff: " .. tostring(category))

@@ -76,11 +76,11 @@ local Events = {
 她也看见了你。
 
 “你也在这？”
-“白天看产品围着一滩屎飞来飞去。”
+“白天看需求在会议室里绕圈。”
 她看了一眼旁边抢哑铃的人。
-“晚上看果蝇围着哑铃飞来飞去。”]], {
+“晚上看人围着一对哑铃绕圈。至少这里知道在等什么。”]], {
         Choice("lusi_intro_no_work", "别在健身房聊工作", "“行。算你还有下班的能力。”", 5),
-        Choice("lusi_intro_bad_project", "那个项目确实做得挺烂", "“不是挺烂。领导是肛门。”", 8),
+        Choice("lusi_intro_bad_project", "那个项目的需求一直在变", "“需求当然会变。我们开会就是为了让它变得更快。”", 8),
         Choice("lusi_intro_forget", "假装不认识她", "“明天开会我会提醒大家，你出现了轻度失忆。”", -4),
     }, { type = "INTRO", priority = 210, earliestMonth = 1, expireMonth = 8,
         openingCandidate = true,
@@ -102,8 +102,8 @@ local Events = {
 “本人正在减脂。你接下来说的每个字，都可能成为呈堂证供。”]], {
         Choice("lusi_cut_sit", "安静坐下", "你们沉默地看着别人吃香蕉。", 5,
             { stateDelta = { "stress", -2 } }),
-        Choice("lusi_cut_banana", "递给她一根香蕉", "“你递的是碳水，还是遗书？”她最后还是接了。", 5),
-        Choice("lusi_cut_weight", "问她减了多少斤", "“你的体重已经不重要了。重要的是你的存活率。”", -4),
+        Choice("lusi_cut_banana", "递给她一根香蕉", "“这算补给还是临时需求？”她最后还是接了。", 5),
+        Choice("lusi_cut_weight", "问她减了多少斤", "“我的体重不在本次会议议程里。”", -4),
     }, { earliestMonth = 3, conditions = { requiredEvents = { "lusi_split_annoyed" } } }),
 
     Event("lusi_mirror_review", "《根据镜子意见修改自己》", [[露斯完成一组侧平举，又看了一眼镜子。
@@ -126,14 +126,14 @@ local Events = {
     }, { type = "CROSS", npcIds = { NPC_ID, TANG_BO_ID }, earliestMonth = 5,
         conditions = { minTrust = 5 } }),
 
-    Event("lusi_product_is_anus", "《领导是肛门》", [[露斯盯着手机。
+    Event("lusi_product_is_anus", "《按钮的紧急迭代》", [[露斯盯着手机。
 “产品说按钮要再圆一点。”
 一分钟后：“现在又说不要那么圆。”
 她把手机倒扣。
-“领导是肛门。所有人围着一滩屎飞来飞去。”]], {
-        Choice("lusi_product_flies", "你们是在养果蝇", "“你很有天赋。考虑转行吗？”", 5),
-        Choice("lusi_product_reason", "领导也有自己的考虑", "“你被夺舍了？”", -5),
-        Choice("lusi_product_train", "先练，练完再骂", "“可以。分组处理屎。”", 5, { stateDelta = { "health", 2 } }),
+“需求绕了一整圈。按钮回到原地，人还在加班。”]], {
+        Choice("lusi_product_flies", "建议给按钮颁个全勤奖", "“同意。它是唯一一个没离开工位的。”", 5),
+        Choice("lusi_product_reason", "问问大家想解决什么", "“这个问题将在下一个会议上被再次提出。”", -5),
+        Choice("lusi_product_train", "先练，练完再看消息", "“可以。一组动作只处理一个需求。”", 5, { stateDelta = { "health", 2 } }),
     }, { earliestMonth = 6, storyStage = 2,
         conditions = { requiredEvents = { "lusi_mirror_review" } } }),
 
@@ -328,7 +328,7 @@ local Events = {
 
     Event("lusi_lover_friday_defense", "《周五保卫战》", [[周五晚上，公司群再次弹出消息。
 露斯看了一眼，直接把手机关机。
-“今天不处理。领导可以暂时保留肛门状态。”
+“今天不处理。需求可以先留在未读状态。”
 她拉着你离开。]], {
         Choice("lusi_lover_leave", "一起离开", "本月的加班消息暂时失去管辖权。", 8, { affinity = { "romance", 1 }, stateDelta = { "stress", -8 }, extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friday_overtime_immunity", value = true },
@@ -454,11 +454,11 @@ local Events = {
             requiredAvailableNpcIds = { NPC_ID, KUN_ID },
         } }),
 
-    Event("lusi_friend_ending", "《长期互相攻击》", [[多年后，你们已经不再频繁出现在健身房。
+    Event("lusi_friend_ending", "《长期互相复盘》", [[多年后，你们已经不再频繁出现在健身房。
 露斯仍然打网球。每次结束，她都会说：“你退步了。”
-你提醒她：“你还是纸包鸡。”
+你提醒她：“你的发球也还在测试阶段。”
 两个人都没有否认。]], {
-        Choice("lusi_friend_ending_attack", "保持稳定攻击", "长期互相攻击，未发现恶意。", 10, { affinity = { "friend", 1 }, extra = {
+        Choice("lusi_friend_ending_attack", "继续约下次打球", "球技暂未稳定，约球服务长期运行。", 10, { affinity = { "friend", 1 }, extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "friend_ending_completed", value = true },
         } }),
     }, { type = "DEEP", earliestMonth = 23, priority = 115,

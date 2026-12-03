@@ -48,7 +48,7 @@ function TutorialUnlockService.PrepareAruoDrugGuideStep(state, guide)
     end
     if changed then
         print(string.format(
-            "[Tutorial] mystery-drug step %d prepared on %s",
+            "[Tutorial] training journal step %d prepared on %s",
             step, tostring(state.currentPage)
         ))
     end

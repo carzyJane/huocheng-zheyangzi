@@ -86,15 +86,15 @@ local Events = {
         "你独自把饮水机搬上三楼。第二天，名字已经出现在校运动队报名表上。老师说这叫集体荣誉感。", {
         Choice("加入校队", 6, -8, 4, 0, "school_team_member"),
         Choice("说自己只是渴了", 0, 0, 6),
-        Choice("把训练当作逃离晚自习的合法通道", 4, 4, -8, 0, "legal_escape_from_evening_study"),
+        Choice("请老师协调训练和晚自习", 4, 4, -8, 0, "coordinated_school_training"),
         Choice("让家长出面拒绝", 0, 0, 8, 0, "family_intervenes_at_school"),
     }),
-    E("HS-M02", "high_school_student", 9, "蛋白粉进入家长会",
-        "家长在书包里发现蛋白粉。家庭会议连夜召开，蛋白粉被依次判断为激素、减肥药和神秘组织入口。", {
-        Choice("交出蛋白粉，暂时停止训练", -3, 5, 8, 0, "training_suspended_by_family", { Modifier("family_training_suspension", 3, { trainingGainMultiplier = 0.7 }) }),
-        Choice("把成分表逐字念完", 0, -4, 5, 0, "family_health_lecture"),
+    E("HS-M02", "high_school_student", 9, "训练计划进入家长会",
+        "家长在书包里发现一张训练计划。家庭会议连夜召开，大家围着同一张课表，试图找到一格既不耽误上课也不耽误睡觉的时间。", {
+        Choice("暂停课外训练，先调整作息", -3, 5, 8, 0, "training_suspended_by_family", { Modifier("family_training_suspension", 3, { trainingGainMultiplier = 0.7 }) }),
+        Choice("把课表和训练计划逐项核对", 0, -4, 5, 0, "family_health_lecture"),
         Choice("让体育老师解释", 0, 0, -5, 0, "teacher_backed_training"),
-        Choice("把蛋白粉装进奶粉罐继续喝", 2, 0, -3, 0, "secret_training_supplies"),
+        Choice("和家长约好在周末轻量活动", 2, 0, -3, 0, "agreed_weekend_activity"),
     }),
     E("HS-M03", "high_school_student", 18, "百日冲刺没收了夜晚",
         "体育课改成自习，放学向后延迟两小时。宣传片里所有人都在奔跑，现实里不允许跑。", {
@@ -104,15 +104,15 @@ local Events = {
         Choice("学习和训练一起停止", -4, 8, -10, 0, "temporary_shutdown"),
     }),
     E("HS-M04", "high_school_student", 6, "学校需要一名看起来很健康的学生",
-        "学校要拍招生宣传片，让你在被取消的体育课上奔跑，并说学校每天都有充分运动时间。", {
+        "学校要拍一段社团招新短片，邀请你展示一项平时真的会做的运动。拍摄时段却和原定的训练时间重叠了。", {
         Choice("配合拍摄", 0, 0, 5, 10, "school_publicity_face"),
-        Choice("要求恢复体育课作为交换", 5, 0, 6, 0, "publicity_for_sports", { Modifier("school_event_immunity", 2) }),
-        Choice("照稿念，但语气毫无生命", 0, 0, -4, 0, "publicity_hostage"),
+        Choice("商量在原训练时段之外拍摄", 5, 0, 6, 0, "publicity_for_sports", { Modifier("school_event_immunity", 2) }),
+        Choice("用自己的话讲讲平时怎么练", 0, 0, -4, 0, "shared_actual_school_training"),
         Choice("拒绝出演", 0, 0, 8, 0, "refused_school_publicity"),
     }, { extraTrigger = "body_growth" }),
-    E("HS-M05", "high_school_student", 0, "体测受伤后，学校请你证明自己自愿受伤",
-        "旧伤在体测时发作。校医建议休息，班主任递来《学生自愿参加体育活动情况说明》。", {
-        Choice("签字并完成体测", -12, -8, 5, 0, "completed_test_while_injured"),
+    E("HS-M05", "high_school_student", 0, "体测和旧伤需要两个不同的日程",
+        "旧伤在体测前发作。校医建议暂停，老师打开排期表，给你留出申请免测或延期的时间。", {
+        Choice("暂停体测，和老师约定补测日期", 0, 0, 5, 0, "rescheduled_physical_test"),
         Choice("申请免测", 5, 0, 10, 0, "physical_test_exemption"),
         Choice("去医院开正式证明", 7, 0, -5, -20),
         Choice("让家长和学校处理", 0, 0, 6, 0, "family_school_conflict"),
@@ -286,9 +286,9 @@ local Events = {
     E("EDU-M04", "education_role", 24, "学校决定用晨跑改善教学质量",
         "教师每天必须上传运动截图，步数不足要说明情况。体育老师被安排统计 Excel。", {
         Choice("每天参加晨跑", 5, -8, 4, 0, "mandatory_teacher_morning_run"),
-        Choice("上传通勤步数", 0, 0, -3, 0, "commute_steps_reclassified"),
+        Choice("建议将实际通勤步数纳入统计", 0, 0, -3, 0, "commute_steps_reclassified"),
         Choice("反对运动绑定考核", 0, 0, 12, 0, "challenged_wellness_metric"),
-        Choice("借同事手表截图", 0, 0, -5, 0, "borrowed_steps"),
+        Choice("说明情况，申请改做轻量活动", 0, 0, -5, 0, "requested_lower_intensity_activity"),
     }),
     E("EDU-M05", "education_role", 36, "一个更轻松的岗位需要你放弃课堂",
         "行政岗不用带班和处理家长群，但负责材料、检查、活动和所有临时通知。领导说主要就是协调。", {
@@ -301,15 +301,15 @@ local Events = {
     E("RID-M01", "delivery_rider", 6, "平台要求电动车突然不再符合昨天的标准",
         "昨天还能接单的车今天被标记为车型不合规。客服附上新车购买链接并感谢你重视安全。", {
         Choice("购买平台推荐新车", 0, 0, -4, -80, "platform_approved_vehicle"),
-        Choice("继续使用旧车", 0, 0, 8, 0, "noncompliant_vehicle"),
-        Choice("租车接单", 0, 0, 0, 0, "rented_delivery_vehicle", { Income(-15) }),
+        Choice("提交车辆资料，等待复核后再接单", 0, 0, 8, 0, "requested_vehicle_review"),
+        Choice("租用符合要求的车辆接单", 0, 0, 0, 0, "rented_delivery_vehicle", { Income(-15) }),
         Choice("暂停接单攒钱", 5, 0, 10, 0, "paused_for_vehicle_cost", { Modifier("vehicle_pause", 1, { incomeMultiplier = 0 }) }),
     }),
     E("RID-M02", "delivery_rider", 12, "人脸识别认为你不像你",
         "摘下头盔、口罩和雨衣后验证仍然失败。客服要求确保由本人操作。", {
         Choice("反复验证直到通过", 0, -8, 10, 0, "proved_identity_to_algorithm"),
         Choice("联系客服申诉", 0, 0, 12, 0, "account_under_manual_review", { Income(-10) }),
-        Choice("借用其他平台注册", 0, 0, 8, 0, "multi_platform_rider"),
+        Choice("用本人资料申请其他平台账号", 0, 0, 8, 0, "multi_platform_rider"),
         Choice("暂停一天不证明自己", 0, 6, -5, 0, "took_identity_day_off", { Income(-5) }),
     }),
     E("RID-M03", "delivery_rider", 18, "导航把一堵墙当成了道路",
@@ -321,10 +321,10 @@ local Events = {
     }),
     E("RID-M04", "delivery_rider", 0, "医生建议休息，平台建议继续保持活跃",
         "医生建议暂停高强度工作一个月，平台同时提醒长时间不接单会影响活跃度。", {
-        Choice("继续高强度接单", -15, -12, -3, 40, "worked_through_medical_advice"),
+        Choice("暂停重体力配送，咨询线下服务岗位", 0, -4, -3, 0, "sought_temporary_lighter_work"),
         Choice("休息一个月", 12, 10, 8, 0, "medical_rest_month", { Modifier("medical_rest", 1, { incomeMultiplier = 0 }) }),
-        Choice("减少一半接单量", 5, 4, 0, 0, "reduced_delivery_load", { Modifier("reduced_delivery", 1, { incomeMultiplier = 0.5 }) }),
-        Choice("花钱治疗并轻量工作", 8, 0, -5, -50, "treated_while_working"),
+        Choice("复诊确认可以工作后减少接单", 5, 4, 0, 0, "reduced_delivery_load", { Modifier("reduced_delivery", 1, { incomeMultiplier = 0.5 }) }),
+        Choice("安排复诊，按医生建议调整工作", 8, 0, -5, -50, "treated_while_working"),
     }, { extraTrigger = "any_anomaly", priority = 46 }),
     E("RID-M05", "delivery_rider", 30, "你得到一份固定工作，因为你每天都来",
         "一家常送餐的单位认为你每天都来、路线熟悉，问你要不要直接来上班。", {
@@ -394,7 +394,7 @@ local Events = {
     E("FRE-M04", "freelancer", 24, "客户需要公司抬头来证明你不是一个人",
         "客户认可能力，但财务只和公司合作。你需要先证明自己不是一个人，才能以一个人完成项目。", {
         Choice("注册工作室", 0, 0, 10, -60, "registered_studio", { Income(20) }),
-        Choice("通过第三方代签", 0, 0, 5, -20, "used_third_party_billing"),
+        Choice("委托合规服务机构协助办理合同", 0, 0, 5, -20, "used_third_party_billing"),
         Choice("要求个人合作", 0, 0, 8, 0, "requested_direct_contract"),
         Choice("放弃客户", 0, 4, -5, 0, "lost_client_to_entity_requirement"),
     }),

@@ -94,21 +94,8 @@ function EconomySystem.Ensure(state)
     enhancement.mysteryDrugUses = enhancement.mysteryDrugUses or 0
     enhancement.hiddenVendingUnlocked = enhancement.hiddenVendingUnlocked == true
     enhancement.bodyStartsAccounting = enhancement.bodyStartsAccounting == true
-    if enhancement.buffUntilMonth and not enhancement.activeBuffMigrated then
-        local currentMonth = state.time and (state.time.absoluteMonth or state.time.month) or 1
-        local remainingMonths = enhancement.buffUntilMonth - currentMonth + 1
-        if remainingMonths > 0 and not ActiveBuffSystem.GetById(state, "drug_aru_high_purity") then
-            table.insert(ActiveBuffSystem.Ensure(state), {
-                id = "drug_aru_high_purity", name = "高纯度神秘药物",
-                category = "drug", source = "aru vending machine",
-                remainingMonths = remainingMonths,
-                trainingGrowthModifier = 1.8,
-                trainingEnergyCostMultiplier = 0.55,
-                preventDietFatGain = true,
-            })
-        end
-        enhancement.activeBuffMigrated = true
-    end
+    -- Retire the legacy timestamp rather than recreating a removed effect.
+    enhancement.buffUntilMonth = nil
     return economy
 end
 
@@ -818,18 +805,8 @@ function EconomySystem.PurchaseVending(state, ledger, itemId)
         return { ok = false, message = "这条货道暂时没有响应。" }
     end
     local enhancement = Enhancement(state)
-    for _, tag in ipairs(item.incompatibleTags or {}) do
-        local activeBuff = ActiveBuffSystem.GetByCategory(state, tag)
-        if activeBuff then
-            return {
-                ok = false,
-                message = "太屌利了。你身体里已经有人上班了，别再塞一个。",
-                activeBuff = activeBuff,
-            }
-        end
-    end
     if item.id == "high_purity_mystery_drug" and enhancement.mysteryDrugUses >= 2 then
-        return { ok = false, message = "这局已经用过两次。身体拒绝继续提供赊账额度。" }
+        return { ok = false, message = "本局已经购入两份手账。先把手头的空白页写完吧。" }
     end
     local price = EconomySystem.VendingPrice(state, item)
     if not EconomySystem.Spend(state, ledger, price, "vending:" .. item.id) then
@@ -845,16 +822,6 @@ function EconomySystem.PurchaseVending(state, ledger, itemId)
         enhancement.mysteryDrugUses = enhancement.mysteryDrugUses + 1
         enhancement.lastUseMonth = state.time
             and (state.time.absoluteMonth or state.time.month) or 1
-        ActiveBuffSystem.Add(state, ledger, {
-            id = "drug_aru_high_purity", name = "高纯度神秘药物",
-            category = "drug", source = "aru vending machine", remainingMonths = 3,
-            trainingGrowthModifier = 1.8,
-            trainingEnergyCostMultiplier = 0.55,
-            preventDietFatGain = true,
-        })
-        if enhancement.mysteryDrugUses >= 2 then
-            enhancement.bodyStartsAccounting = true
-        end
     end
     local displayItem = EconomySystem.ResolveItemForState(state, item)
     return {

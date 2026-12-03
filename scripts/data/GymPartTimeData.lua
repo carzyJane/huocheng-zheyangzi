@@ -93,7 +93,7 @@ GymPartTimeData.JournalEntries = {
       journalImage="image/ui/gym-part-time/regulars/linwen-folded-towel.png",
       npcId="lin_wen", weight=7, description="林稳把它叠得像新的一样，然后承认整齐不代表干净。" },
     { id="jingtai_first_aid", category="regulars", title="失去行医资格的薄荷糖", icon="gymFirstAid",
-      journalImage="image/ui/gym-part-time/regulars/jingtai-first-aid.png",
+      journalImage="image/ui/profile-icons/first-aid.png",
       npcId="jing_tai", weight=7, description="急救箱里有绷带和薄荷糖。后者刚被静态取消医疗器械资格。" },
     { id="sp_power", category="special", title="突然停电", icon="warning", journalImage="image/ui/gym-part-time/journal/special-power-outage.png", weight=3 },
     { id="sp_rain", category="special", title="下暴雨没人走", icon="warning", journalImage="image/ui/gym-part-time/journal/special-heavy-rain.png", weight=3 },
@@ -138,8 +138,8 @@ GymPartTimeData.DecorativeStickers = {
         asset = "image/ui/gym-part-time/tangbo-sticker.png",
     },
     {
-        id = "staff_money",
-        asset = "image/ui/gym-part-time/staff-money-sticker.png",
+        id = "staff_levi",
+        asset = "image/levi_avatar_20260729070114.png",
     },
 }
 
@@ -308,9 +308,8 @@ GymPartTimeData.NpcEvents = {
 }
 
 GymPartTimeData.NpcStickers = {
-    -- 这两张历史切图的文件名与人物内容相反；这里按实际画面绑定，避免改动 Maker 资源映射。
-    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。", asset = "image/ui/gym-part-time/npc-dialogue/levi.png" },
-    { npcId = "levi", text = "你这么缺钱吗？", asset = "image/ui/gym-part-time/npc-dialogue/zhou-xu.png" },
+    { npcId = "zhou_xu", text = "加油。计划里允许你喘口气。", asset = "image/npc_zhou_xu_avatar.png" },
+    { npcId = "levi", text = "今天轮到你值班？", asset = "image/levi_avatar_20260729070114.png" },
     { npcId = "tang_bo", text = "你怎么也变成 NPC 了。", asset = "image/ui/gym-part-time/npc-dialogue/tang-bo.png" },
     { npcId = "bi_yi", text = "上岗，也要标准。", asset = "image/ui/gym-part-time/npc-dialogue/bi-yi.png" },
     { npcId = "hao_tiantian", text = "诶？你在这里上班呀！", asset = "image/ui/gym-part-time/npc-dialogue/hao-tiantian.png" },
@@ -356,8 +355,8 @@ GymPartTimeData.NpcStoryEvents = {
         { at=24, text="哑铃通过了第二次部署。" },
       } },
     { id="hao_first_shift_photo", npcId="hao_tiantian", weight=7, signatureItem="手机", stages={
-        { at=6, text="浩天天发现你戴着工牌。" }, { at=13, text="他绕到前台外面拍了一张。" },
-        { at=21, text="浩天天：‘打工仙女，完全职业照。’" },
+        { at=6, text="浩天天发现你戴着工牌。" }, { at=13, text="征得你同意后，他在前台外面拍了一张。" },
+        { at=21, text="浩天天：‘这张像正规的工牌照。’" },
       } },
     { id="hao_cup_tower", npcId="hao_tiantian", weight=5, journalId="hao_cup_tower", signatureItem="纸杯", stages={
         { at=7, text="浩天天帮你补纸杯。" }, { at=15, text="纸杯被摆成了一座婚礼蛋糕。" },

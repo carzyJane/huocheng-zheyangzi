@@ -164,6 +164,18 @@ end
 function NpcEventReviewService.ResolveRecord(record)
     local event = record and EVENTS_BY_ID[record.eventId] or nil
     local choice = event and FindChoice(event, record.choiceId) or nil
+    if record and NpcEventData.RevisedEventIds[record.eventId] then
+        return {
+            eventId = record.eventId,
+            absoluteMonth = record.absoluteMonth or 1,
+            eventType = record.eventType or (event and event.type) or "STORY",
+            title = event and event.title or "已归档的人物事件",
+            body = event and event.body or "这段人物经历已归档。",
+            choiceText = choice and choice.text or "已归档的选择",
+            resultText = choice and CopyResultText(choice.resultText)
+                or { "已有的人物经历继续保留。" },
+        }
+    end
     return {
         eventId = record and record.eventId,
         absoluteMonth = record and record.absoluteMonth or 1,

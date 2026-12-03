@@ -46,7 +46,6 @@ local SmallBodyAccidentService = require("simulation.SmallBodyAccidentService")
 local DentalConditionService = require("simulation.DentalConditionService")
 local CarAccidentView = require("ui.CarAccidentView")
 local GymPartTimePanel = require("ui.GymPartTimePanel")
-local TrainingProjectPanel = require("ui.TrainingProjectPanel")
 local ProfileOverview = require("ui.ProfileOverview")
 local ProfileBody = require("ui.ProfileBody")
 local ProfileHistory = require("ui.ProfileHistory")
@@ -513,7 +512,7 @@ local function ResolveEventIcon(event)
     local text = table.concat({ event.id or "", event.title or "", event.body or "" }, " ")
     if text:find("偷拍", 1, true) or text:find("闪光", 1, true) then return PixelIcon.Paths.cameraFlash end
     if text:find("拍", 1, true) or text:find("镜头", 1, true) then return PixelIcon.Paths.camera end
-    if text:find("视频", 1, true) or text:find("博主", 1, true) then return PixelIcon.Paths.youtube end
+    if text:find("视频", 1, true) or text:find("博主", 1, true) then return PixelIcon.Paths.camera end
     if text:find("钥匙", 1, true) then return PixelIcon.Paths.key end
     if text:find("纪录", 1, true) or text:find("比赛", 1, true) or text:find("奖牌", 1, true) then return PixelIcon.Paths.ribbon end
     if text:find("毕业", 1, true) or text:find("学生", 1, true) or text:find("论文", 1, true) or text:find("科研", 1, true) then return PixelIcon.Paths.graduation end
@@ -2172,7 +2171,7 @@ local function BuildAnnualReportPage(state, callbacks)
     local commitment = Definitions.AnnualCommitmentLabels[report.commitment] or "未登记"
     local annualUnlocks = {}
     for _, unlock in ipairs(report.unlocks or {}) do table.insert(annualUnlocks, unlock) end
-    table.insert(annualUnlocks, "结束人生")
+    table.insert(annualUnlocks, "归档本局")
     local function ReportEntry(label, primary, secondary, divider)
         local primaryText = primary or "未记录"
         local primaryHeight = TextLayout.EstimateMinHeight(primaryText, {
@@ -2234,6 +2233,7 @@ local function BuildAnnualReportPage(state, callbacks)
     AddEntry("实际发生", report.actualText, nil, false)
     AddEntry("身体结果", report.bodyText, nil, false)
     AddEntry("生活状态", report.lifeState or "仍在运行", nil, false)
+    -- Older saves may already contain a generated training-project annual summary.
     if report.trainingProjectText then
         AddEntry("训练课题", report.trainingProjectText, nil, false)
     end
@@ -2260,7 +2260,7 @@ local function BuildAnnualReportPage(state, callbacks)
             callbacks.onBeginNextYearPlan()
         end, false))
     table.insert(reportChildren, UI.Button {
-        text = "结束这一生", width = "100%", height = 38,
+        text = "归档本局", width = "100%", height = 38,
         fontSize = 11, fontWeight = "bold",
         backgroundColor = Theme.danger,
         hoverBackgroundColor = { 148, 48, 42, 255 },
@@ -2312,8 +2312,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
             BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus),
             liveStatus,
         }
-        local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
-        if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
         table.insert(children, BuildResponseResultSection(state, ledger, callbacks))
         return children
     end
@@ -2322,8 +2320,6 @@ local function BuildMonthPage(state, callbacks, buildAnomalySummary, sceneAction
     local children = {}
     table.insert(children, BuildPixelScenePanel(state, callbacks, sceneActions, liveStatus))
     table.insert(children, liveStatus)
-    local trainingProjectPanel = TrainingProjectPanel.Build(state, ledger, callbacks)
-    if trainingProjectPanel then table.insert(children, trainingProjectPanel) end
     if state.phase == "MONTH_ACTIVE" and ledger.responseEvent then
         table.insert(children, BuildResponseSection(state, ledger, ledger.responseEvent, callbacks))
     elseif state.phase == "MONTH_ACTIVE" then

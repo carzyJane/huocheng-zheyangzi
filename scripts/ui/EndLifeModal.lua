@@ -13,7 +13,7 @@ end
 
 function EndLifeModal.Build(onConfirm)
     local modal = UI.Modal {
-        title = "结束这一生",
+        title = "归档本局",
         size = "sm",
         isOpen = false,
         closeOnOverlay = false,
@@ -29,11 +29,11 @@ function EndLifeModal.Build(onConfirm)
         contentPadding = { 18, 20, 16, 20 },
         contentGap = 12,
         children = {
-            Label("你决定不再继续往后走。", {
+            Label("在本年结算这份游戏档案？", {
                 width = "100%", fontSize = 16, fontWeight = "bold",
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
-            Label("这一生将停在这里，并生成最终报告。", {
+            Label("本局将停止推进月份，并生成最终报告。", {
                 width = "100%", fontSize = 11, lineHeight = 1.5,
                 whiteSpace = "normal", wordBreak = "break-word",
             }),
@@ -47,7 +47,7 @@ function EndLifeModal.Build(onConfirm)
         gap = 8,
         children = {
             UI.Button {
-                text = "再活一阵",
+                text = "继续本局",
                 width = 112, height = 38, fontSize = 10,
                 backgroundColor = Theme.surface,
                 hoverBackgroundColor = Theme.surfaceRaised,
@@ -57,7 +57,7 @@ function EndLifeModal.Build(onConfirm)
                 onClick = function() modal:Close() end,
             },
             UI.Button {
-                text = "结束这一生",
+                text = "确认归档",
                 width = 112, height = 38, fontSize = 10, fontWeight = "bold",
                 backgroundColor = Theme.danger,
                 hoverBackgroundColor = { 148, 48, 42, 255 },

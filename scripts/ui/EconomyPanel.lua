@@ -3,7 +3,6 @@ local Theme = require("ui.Theme")
 local EconomySystem = require("simulation.EconomySystem")
 local SpendingComponents = require("ui.SpendingComponents")
 local MoneyDisplay = require("ui.MoneyDisplay")
-local ActiveBuffSystem = require("simulation.ActiveBuffSystem")
 
 local EconomyPanel = {}
 
@@ -156,22 +155,13 @@ function EconomyPanel.Build(state, callbacks)
         for _, item in ipairs(EconomySystem.VendingItemsForState(state, ledger)) do
             local price = EconomySystem.VendingPrice(state, item)
             local affordable = EconomySystem.CanAfford(state, price)
-            local activeDrug = item.id == "high_purity_mystery_drug"
-                and ActiveBuffSystem.GetByCategory(state, "drug") or nil
-            local drugBlocked = activeDrug ~= nil
             local useLimitReached = item.id == "high_purity_mystery_drug"
                 and (state.enhancementSystem.mysteryDrugUses or 0) >= 2
-            local enabled = not purchased and affordable and not drugBlocked
-                and not useLimitReached
+            local enabled = not purchased and affordable and not useLimitReached
             local buttonText = month.vendingPurchased and "本月已购买"
                 or (monthClosed and "本月已结束"
-                    or (drugBlocked and "当前已有药物作用"
-                        or (useLimitReached and "本局已使用两次"
-                            or (affordable and "购买" or "活钱不足"))))
-            local statusText = drugBlocked and string.format(
-                "当前已有药物作用\n剩余：%d 个月\n暂不可再次使用",
-                activeDrug.remainingMonths or 0
-            ) or nil
+                    or (useLimitReached and "本局已购买两次"
+                        or (affordable and "购买" or "活钱不足")))
             vendingList:AddChild(ProductCard(item, price, buttonText, enabled, function()
                 local result = callbacks.onPurchaseVendingItem(item.id)
                 vendingMessage:SetText(result and result.message or "机器没有响应。可能也在等活钱到账。")
@@ -186,15 +176,8 @@ function EconomyPanel.Build(state, callbacks)
                     and callbacks.onPrepareAutomaticMoneyGuide() then
                     vendingModal:Close()
                 end
-            end, statusText))
+            end))
         end
-    end
-
-    local function HighPurityDrugStocked()
-        for _, item in ipairs(EconomySystem.VendingItemsForState(state, ledger)) do
-            if item.id == "high_purity_mystery_drug" then return true end
-        end
-        return false
     end
 
     local function RefreshTabs()
@@ -272,10 +255,6 @@ function EconomyPanel.Build(state, callbacks)
 
     local function EnsureVendingModal()
         if vendingModal then return vendingModal end
-        local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
-        if activeDrug and HighPurityDrugStocked() then
-            vendingMessage:SetText("太屌利了。你身体里已经有人上班了，别再塞一个。")
-        end
         local vendingScroll = UI.ScrollView {
             width = "100%", height = SHOP_MODAL_LIST_HEIGHT, scrollY = true,
             showScrollbar = false, children = { vendingList },
@@ -380,12 +359,6 @@ function EconomyPanel.Build(state, callbacks)
             onClick = function()
                 EnsureVendingModal()
                 RefreshVending()
-                local activeDrug = ActiveBuffSystem.GetByCategory(state, "drug")
-                if activeDrug and HighPurityDrugStocked() then
-                    vendingMessage:SetText(
-                        "太屌利了。你身体里已经有人上班了，别再塞一个。"
-                    )
-                end
                 vendingModal:Open()
             end,
         },

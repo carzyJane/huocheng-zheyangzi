@@ -110,9 +110,9 @@ Story("chizhou_explain_again", "再讲一次", [[池舟向你讲解高肘抱水�
     Choice("chizhou_enter_water", "提醒她下次先下水", "池舟同意把实践加入课程。", CHI, 6),
 })
 
--- 贺组｜CrossFit Box
+-- 贺组｜综合体能馆
 local HE, CROSSFIT = "he_zu", "crossfit_box"
-Intro("hezu_intro_twenty_eighth", "第一次体验课", [[你第一次参加 CrossFit 体验课。
+Intro("hezu_intro_twenty_eighth", "第一次体验课", [[你第一次参加综合体能体验课。
 
 教练要求所有人完成二十五次深蹲。贺组在你旁边大声计数。
 
@@ -147,9 +147,9 @@ Story("hezu_board_maintenance", "排行榜维护", [[贺组站在白板前擦掉
     Choice("hezu_board_mark", "标注动作有效性存疑", "贺组接受了这条脚注。", HE, 6),
 })
 
--- 常歇｜Hyrox 训练点
+-- 常歇｜跑步负重馆
 local CHANG, HYROX = "chang_xie", "hyrox_point"
-Intro("changxie_intro_low_speed", "低速推进", [[你第一次来到 Hyrox 训练点。
+Intro("changxie_intro_low_speed", "低速推进", [[你第一次来到跑步负重馆。
 
 常歇坐在器械旁喝水。
 

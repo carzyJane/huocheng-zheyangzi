@@ -2,6 +2,7 @@ local LifeStatusMajorEventData = require("data.LifeStatusMajorEventData")
 local LifeBackgroundData = require("data.LifeBackgroundData")
 local MajorEventScheduler = require("simulation.MajorEventScheduler")
 local NpcRelationshipService = require("simulation.NpcRelationshipService")
+local StudentCareerSystem = require("simulation.StudentCareerSystem")
 
 local LifeStatusMajorEventService = {}
 
@@ -159,7 +160,8 @@ end
 local function Eligible(state, progress, event)
     local dimensionProgress = progress.dimensions[event.dimension]
     if not dimensionProgress then return false end
-    return CurrentStatus(state, event.dimension) == event.requiredStatus
+    return LifeStatusMajorEventService.IsAgeEligible(state, event)
+        and CurrentStatus(state, event.dimension) == event.requiredStatus
         and (not event.requiredCareStatus
             or CurrentStatus(state, "care") == event.requiredCareStatus)
         and (not event.requiredNoChildPlan
@@ -167,6 +169,14 @@ local function Eligible(state, progress, event)
             or progress.familyPlanning.status ~= "WAITING")
         and dimensionProgress.monthsInStatus >= (event.minStatusMonths or 0)
         and not progress.completedEventIds[event.id]
+end
+
+function LifeStatusMajorEventService.IsAgeEligible(state, event)
+    local definition = event and LifeStatusMajorEventData.Get(event.id)
+    local adultOnly = definition and (definition.adultOnly
+        or definition.requiredStatus == "married"
+        or definition.requiredStatus == "divorced")
+    return not adultOnly or not StudentCareerSystem.IsHighSchoolStudent(state)
 end
 
 local function DimensionReady(progress, event, now)
@@ -284,7 +294,8 @@ end
 function LifeStatusMajorEventService.StartChildPlan(state, route, months)
     if not state or not state.lifeBackground
         or state.lifeBackground.relationship ~= "married"
-        or state.lifeBackground.care ~= "none" then return false end
+        or state.lifeBackground.care ~= "none"
+        or StudentCareerSystem.IsHighSchoolStudent(state) then return false end
     local progress = LifeStatusMajorEventService.Ensure(state)
     if progress.familyPlanning and progress.familyPlanning.status == "WAITING" then
         return false
@@ -304,6 +315,10 @@ CompleteDueChildPlan = function(state, ledger, progress)
     local plan = progress.familyPlanning
     if not plan or plan.status ~= "WAITING"
         or CurrentMonth(state) < (plan.dueMonth or math.huge) then return false end
+    if StudentCareerSystem.IsHighSchoolStudent(state) then
+        plan.status = "CANCELLED"
+        return false
+    end
     plan.status = "COMPLETED"
     plan.completedMonth = CurrentMonth(state)
     LifeStatusMajorEventService.ChangeStatus(state, "care", "children")
@@ -320,6 +335,12 @@ end
 
 function LifeStatusMajorEventService.ChangeStatus(state, dimension, value, options)
     if not dimension or not value then return false end
+    if StudentCareerSystem.IsHighSchoolStudent(state)
+        and ((dimension == "relationship" and (value == "married" or value == "divorced"))
+            or (dimension == "residence" and value == "with_partner")
+            or (dimension == "care" and value == "children")) then
+        return false
+    end
     options = options or {}
     state.lifeBackground = state.lifeBackground or {
         relationship = "single", residence = "alone", care = "none", pet = "none",

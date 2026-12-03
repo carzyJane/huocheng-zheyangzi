@@ -21,7 +21,6 @@ local LifeStatusMajorEventService = require("simulation.LifeStatusMajorEventServ
 local NpcBreakupService = require("simulation.NpcBreakupService")
 local NpcEventService = require("simulation.NpcEventService")
 local TrainingLocationService = require("simulation.TrainingLocationService")
-local TrainingProjectService = require("simulation.TrainingProjectService")
 local TutorialUnlockService = require("simulation.TutorialUnlockService")
 local GymPartTimeIntroService = require("simulation.GymPartTimeIntroService")
 local BodyAgentService = require("simulation.BodyAgentService")
@@ -192,7 +191,6 @@ local MAIN_VIEW_ASSETS = {
     "image/ui/observation-icons/message.png",
     "image/ui/gym-part-time/staff-cheer-sticker.png",
     "image/ui/gym-part-time/tangbo-sticker.png",
-    "image/ui/gym-part-time/staff-money-sticker.png",
     "image/levi_avatar_20260729070114.png",
     "image/levi_portrait_smile_20260729070230.png",
     "image/levi_portrait_explain_20260729070143.png",
@@ -1482,27 +1480,6 @@ Render = function()
                 Save()
             end
             return result
-        end,
-        onStartTrainingProject = function(projectId)
-            DismissAutoEventNotice()
-            if CareerActionBlocked() then return false end
-            local started = TrainingProjectService.Start(state_, state_.currentLedger, projectId)
-            if not started then return false end
-            Save()
-            Render()
-            return true
-        end,
-        onChooseTrainingProjectAction = function(actionId)
-            DismissAutoEventNotice()
-            if CareerActionBlocked() then return false end
-            local result = TrainingProjectService.ChooseAction(
-                state_, state_.currentLedger, actionId
-            )
-            if not result then return false end
-            SyncSceneObservationState()
-            Save()
-            Render()
-            return true
         end,
         onPurchaseVendingItem = function(itemId)
             DismissAutoEventNotice()

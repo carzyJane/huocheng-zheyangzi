@@ -241,7 +241,7 @@ local Events = {
 
 静态：“可以走。”]], "hyrox_point", { "jing_tai" }, {
         Choice("hyrox_eight_signup", "正式报名",
-            "Hyrox 限定事件已解锁。八公里没有因此缩短。", {
+            "跑步负重馆限定事件已解锁。八公里没有因此缩短。", {
                 Relation("jing_tai", 2), Flag("jing_tai", "hyrox_story_joined"),
             }),
         Choice("hyrox_eight_sled", "申请只推雪橇",

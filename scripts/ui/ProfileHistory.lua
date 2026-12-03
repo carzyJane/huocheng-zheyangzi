@@ -71,6 +71,7 @@ local function Collect(state)
             Add(groups, { absoluteMonth = absoluteMonth, type = "重大事件",
                 title = event.title, detail = event.description, priority = 45 })
         end
+        -- Read-only compatibility for records from the retired training-project demo.
         local project = ledger.trainingProject
         if project and project.id then
             local detail = project.completed

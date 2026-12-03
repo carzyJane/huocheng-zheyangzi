@@ -129,7 +129,7 @@ TrainingLocationEventData.NormalEvents = {
         body = "白板列出动作、次数和时间。它没有说明为什么所有人都同意这样受苦。",
         trainingPlan = "功能性混合训练",
         choices = {
-            Choice("crossfit_wod", "按标准完成 WOD", "健康上升 / 耐力上升 / 精力明显下降",
+            Choice("crossfit_wod", "按标准完成当日体能训练", "健康上升 / 耐力上升 / 精力明显下降",
                 { "你按白板完成了整套内容。", "计时器停止后，呼吸还没有。" }, {
                     State("liveState.health", 3), State("liveState.energy", -8),
                     State("liveState.stress", -4), State("playerStats.endurance", 1),
@@ -266,7 +266,7 @@ TrainingLocationEventData.UnlockEvents = {
         "unlock_crossfit_box", "crossfit_box", "有人把杠铃扔到了地上",
         "一群人围着白板喘气。白板上写着一串像服务器报错的内容。杠铃落地的声音替所有人完成了开场说明。", {
             UnlockChoice("unlock_crossfit_trial", "参加一次体验课",
-                { "CrossFit Box 已解锁。", "白板没有解释，但你已经完成了第一次体验。" }, {
+                { "综合体能馆已解锁。", "白板没有解释，但你已经完成了第一次体验。" }, {
                     { type = "STATE_DELTA", target = "liveState.health", delta = 2 },
                     { type = "STATE_DELTA", target = "liveState.energy", delta = -5 },
                     { type = "STATE_DELTA", target = "liveState.stress", delta = -3 },

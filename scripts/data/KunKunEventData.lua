@@ -309,16 +309,16 @@ local Events = {
 
 你抬头看他。
 
-他的训练包里多了一个没有标签的盒子。]], {
-        Choice("kunkun_source_unreliable", "不靠谱", "昆坤把盒子放回包里。共同用药终局暂缓。", 0, {
+他的训练包里多了一本阿若编的训练手账。]], {
+        Choice("kunkun_source_unreliable", "先看看适不适合你", "昆坤合上手账，决定先想清楚自己的目标。", 0, {
             deferEventCompletion = true,
             extra = {
                 { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_delayed", value = true },
                 { type = "SET_NPC_STATE", npcId = NPC_ID,
-                    value = "一个没有标签的盒子仍然留在训练包里，暂时没有打开。" },
+                    value = "先把训练手账收好，还没决定接下来练什么。" },
             },
         }),
-        Choice("kunkun_source_decided", "你已经决定了", "昆坤没有否认。药物路线前置完成。", 1, { extra = {
+        Choice("kunkun_source_decided", "你已经决定了", "昆坤没有否认。他想找个人一起记下接下来的训练。", 1, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
         } }),
         Choice("kunkun_source_what", "先告诉我你想变成什么", "昆坤：“不知道。反正不是现在这样。”", 2, { extra = {
@@ -424,7 +424,7 @@ local Events = {
         Choice("kunkun_version_not_one", "我喜欢的不是某一个版本", "昆坤：“这种话没有数据支持。”", 2, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
         } }),
-        Choice("kunkun_version_self", "你现在还喜欢自己吗", "昆坤没有回答。药物终局前置事件已经解锁。", 1, { extra = {
+        Choice("kunkun_version_self", "你现在还喜欢自己吗", "昆坤没有回答，只问下次能不能一起训练。", 1, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "drug_route_ready", value = true },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "self_image_questioned", value = true },
         } }),
@@ -439,59 +439,40 @@ local Events = {
     Event("kunkun_together", "《一起吗》", [[昆坤坐在更衣室里。手机屏幕上，是他两年前的照片。
 那时他很瘦，很干，穿着紧身黑色上衣，肩膀还没有把袖口完全撑开。
 现在，他已经大了很多。
-昆坤：“阿若那里还有。”
-你没有问是什么。
+昆坤把阿若编的训练手账摊在长椅上。最后一格写着“同行人”。
 昆坤抬头看着你。
 昆坤：“我不想一个人继续。”
 昆坤：“你要不要一起？”]], {
-        Choice("kunkun_together_use", "和昆坤一起打药", "“那以后别骗我。”你们一起去了阿若那里。", 12, {
-            blockedByActiveBuffCategory = "drug",
-            blockedText = "当前已有药物作用，不能重复使用",
-            blockedNpcText = "昆坤：“你身上的还没结束。叠加不是进步，是事故。”",
+        Choice("kunkun_together_use", "和昆坤一起训练，记录各自的进展", "昆坤把训练分成两栏。最后一格仍然写着两个人的名字。", 12, {
             resultTextByRelationshipResult = {
                 BEST_FRIEND = {
-                    "健康 -40｜精力 +30｜压力 -30｜获得共同用药 Buff（2 个月）",
-                    "你们开始共享训练计划、饭盒和药物使用时间。你们谁也没有劝谁回头。",
-                    "这可能是信任，也可能只是两个人共同保管一个不能公开的答案。",
-                    "昆坤关系锁定：挚友｜阿若成为固定关联人物",
-                    "药物只作用了两个月。那次共同选择留下的东西，比两个月久得多。",
+                    "你们开始结伴训练，各记各的重量。状态欠佳的那天也照样留一页。",
+                    "这份共同训练记录留在了你们的档案里。",
                 },
                 LOVER = {
-                    "健康 -40｜精力 +30｜压力 -30｜获得共同用药 Buff（2 个月）",
-                    "昆坤会替你称米饭、记录训练，确认你有没有按时休息。",
-                    "“药效正常。”过了一会儿，他又补充：“你也挺好看。”",
-                    "昆坤关系锁定：恋人｜阿若成为固定关联人物",
-                    "药物只作用了两个月。那次共同选择留下的东西，比两个月久得多。",
+                    "昆坤在自己的训练记录旁留了一行，问你下次什么时候有空。",
+                    "他把日期写错了两回。最后干脆画了个圈，说这天留给你。",
                 },
             },
             extra = {
-            { type = "STATE_DELTA", target = "liveState.health", delta = -40 },
-            { type = "STATE_DELTA", target = "liveState.energy", delta = 30,
-                ignoreStressRecoveryPenalty = true },
-            { type = "STATE_DELTA", target = "liveState.stress", delta = -30 },
-            { type = "ADD_ACTIVE_BUFF", value = {
-                id = "drug_kunkun_shared", name = "共同用药", category = "drug",
-                source = "kunkun event", remainingMonths = 2,
-                strengthGrowthMultiplier = 1.5,
-                muscleGrowthMultiplier = 1.5,
-                fatLossMultiplier = 1.25,
-                trainingEnergyCostMultiplier = 0.7,
-                preventDietFatGain = true,
+            { type = "ADD_SHARED_EXPERIENCE", npcId = NPC_ID, value = {
+                id = "kunkun_shared_training_record", type = "STORY",
+                text = "你和昆坤约好结伴训练，各自记录真实的进展。",
             } },
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "shared_enhancement_route", value = true },
             { type = "SET_NPC_AWARENESS", npcId = A_RUO_ID, value = "INTRODUCED" },
             { type = "ADD_NPC_FLAG", npcId = A_RUO_ID, key = "fixed_kunkun_association", value = true },
             { type = "SET_NPC_LOCATIONS", npcId = A_RUO_ID, value = { "gym", "commercial_gym" } },
             { type = "SET_NPC_STATE_BY_RELATIONSHIP", npcId = NPC_ID, values = {
-                BEST_FRIEND = "与你共享训练计划、饭盒和药物使用时间。谁也没有劝谁回头。",
-                LOVER = "会替你称米饭、记录训练，也会在确认药效后补一句你挺好看。",
+                BEST_FRIEND = "会问你下次什么时候一起训练，也记得给两个人留出休息时间。",
+                LOVER = "在训练日历上给你们留出见面的时间。",
             } },
         } }),
-        Choice("kunkun_together_stay", "拒绝，但陪着他", "“劝你和离开，是两件事。”隐藏路线：人设之外。", 15, { extra = {
+        Choice("kunkun_together_stay", "各练各的，练完一起吃饭", "他想了一会儿，把同行人那栏改成了‘饭搭子’。", 15, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "outside_persona_route", value = true },
             { type = "SET_NPC_STATE", npcId = NPC_ID, value = "开始允许一部分生活不被账号验收。" },
         } }),
-        Choice("kunkun_together_public", "要求他公开", "他停在编辑页面很久：“我还没准备好。”", -8, { extra = {
+        Choice("kunkun_together_public", "问他想不想公开记录", "他停在编辑页面很久：“我还没准备好。”你们把草稿留了下来。", 0, { extra = {
             { type = "ADD_NPC_FLAG", npcId = NPC_ID, key = "public_truth_route", value = true },
         } }),
         Choice("kunkun_together_levi", "加入，成为莱维", "你提到那个深蹲一百八的人。昆坤：“出去。”", 1),

@@ -25,7 +25,6 @@ return {
     key = STREAMLINE .. "Interface-Essential-Key-1--Streamline-Pixel.png",
     camera = STREAMLINE .. "Photography-Camera-1--Streamline-Pixel.png",
     cameraFlash = STREAMLINE .. "Photography-Light-Mode-Flash-On--Streamline-Pixel.png",
-    youtube = STREAMLINE .. "Logo-Social-Media-Youtube-Circle--Streamline-Pixel.png",
     ribbon = STREAMLINE .. "Social-Rewards-Certified-Ribbon--Streamline-Pixel.png",
     graduation = STREAMLINE .. "School-Science-Graduation-Cap--Streamline-Pixel.png",
     memory = STREAMLINE .. "Computers-Devices-Electronics-Memory--Streamline-Pixel.png",

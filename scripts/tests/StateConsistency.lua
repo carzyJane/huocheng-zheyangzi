@@ -47,7 +47,6 @@ local NpcBreakupService = require("simulation.NpcBreakupService")
 local TrainingLocationEventData = require("data.TrainingLocationEventData")
 local TrainingLocationService = require("simulation.TrainingLocationService")
 local TrainingLocationEventService = require("simulation.TrainingLocationEventService")
-local TrainingProjectService = require("simulation.TrainingProjectService")
 local StateTransaction = require("core.StateTransaction")
 local MajorMedicalEventPolicy = require("simulation.MajorMedicalEventPolicy")
 local SaveCodec = require("core.SaveCodec")
@@ -2686,74 +2685,17 @@ function StateConsistency.Run()
         "both spending-entry guide steps must keep special locations collapsed")
     assert(TutorialUnlockService.PrepareAruoDrugGuideStep(
             legacyAruoGuideState, { kind = "ARUO_DRUG", step = 5 }
-        ) and legacyAruoGuideState.currentPage == "PROFILE"
-        and legacyAruoGuideState.profileTabId == "RECORDS",
-        "the final mystery-drug guide step must open profile records")
-    aRuoEconomyState.time = { absoluteMonth = 21, year = 2, month = 9 }
-    local firstDrugLedger = { year = 2, month = 8, facts = {}, statChanges = {}, stateHistory = {} }
-    firstDrugLedger.month = 9
-    ForceVendingItem(aRuoEconomyState, firstDrugLedger, "high_purity_mystery_drug")
-    local firstDrugPurchase = EconomySystem.PurchaseVending(
-        aRuoEconomyState, firstDrugLedger, "high_purity_mystery_drug"
-    )
-    assert(firstDrugPurchase.ok and aRuoEconomyState.enhancementSystem.mysteryDrugUses == 1
-        and ActiveBuffSystem.GetById(aRuoEconomyState, "drug_aru_high_purity").remainingMonths == 3
-        and firstDrugLedger.trainingGrowthModifier == 1.8
-        and firstDrugLedger.trainingEnergyCostMultiplier == 0.55
-        and firstDrugLedger.preventDietFatGain == true,
-        "the first hidden purchase must apply its three-month enhancement immediately")
-    aRuoEconomyState.time = { absoluteMonth = 22, year = 2, month = 10 }
-    local overlapDrugLedger = { year = 2, month = 9, facts = {}, statChanges = {}, stateHistory = {} }
-    overlapDrugLedger.month = 10
-    ForceVendingItem(aRuoEconomyState, overlapDrugLedger, "high_purity_mystery_drug")
-    assert(not EconomySystem.PurchaseVending(
-        aRuoEconomyState, overlapDrugLedger, "high_purity_mystery_drug"
-    ).ok, "an active drug buff must block another purchase before money or health changes")
-    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, firstDrugLedger)
-    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, overlapDrugLedger)
-    local finalAruoBuffLedger = {
-        year = 2, month = 10, facts = {}, statChanges = {}, stateHistory = {},
-    }
-    ActiveBuffSystem.AdvanceMonth(aRuoEconomyState, finalAruoBuffLedger)
-    assert(not ActiveBuffSystem.HasCategory(aRuoEconomyState, "drug"),
-        "A Ruo's drug buff must expire after exactly three settled months")
-    aRuoEconomyState.time = { absoluteMonth = 24, year = 2, month = 12 }
-    local secondDrugLedger = { year = 2, month = 11, facts = {}, statChanges = {}, stateHistory = {} }
-    secondDrugLedger.month = 12
-    ForceVendingItem(aRuoEconomyState, secondDrugLedger, "high_purity_mystery_drug")
-    local secondDrugPurchase = EconomySystem.PurchaseVending(
-        aRuoEconomyState, secondDrugLedger, "high_purity_mystery_drug"
-    )
-    assert(secondDrugPurchase.ok and aRuoEconomyState.enhancementSystem.mysteryDrugUses == 2
-        and aRuoEconomyState.enhancementSystem.bodyStartsAccounting == true,
-        "the second purchase must start body accounting")
-    aRuoEconomyState.time = { absoluteMonth = 25, year = 3, month = 1 }
-    local thirdDrugLedger = { year = 3, month = 1, facts = {}, statChanges = {}, stateHistory = {} }
-    ForceVendingItem(aRuoEconomyState, thirdDrugLedger, "high_purity_mystery_drug")
-    assert(not EconomySystem.PurchaseVending(
-        aRuoEconomyState, thirdDrugLedger, "high_purity_mystery_drug"
-    ).ok, "the hidden drug must never be usable more than twice per run")
-    local loosePowderState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    loosePowderState.economy.balance = 100
-    NpcRelationshipService.CompleteIntroduction(loosePowderState, "a_ruo")
-    local loosePowderLedger = {
-        year = 1, month = 1, facts = {}, statChanges = {}, stateHistory = {},
-    }
-    local looseBefore = {
-        health = loosePowderState.liveState.health,
-        energy = loosePowderState.liveState.energy,
-        stress = loosePowderState.liveState.stress,
-    }
-    ForceVendingItem(loosePowderState, loosePowderLedger, "npc_aruo_loose_powder")
-    local loosePowderResult = EconomySystem.PurchaseVending(
-        loosePowderState, loosePowderLedger, "npc_aruo_loose_powder"
-    )
-    assert(loosePowderResult.ok
-        and loosePowderState.liveState.health == looseBefore.health - 2
-        and loosePowderState.liveState.energy == math.min(100, looseBefore.energy + 5)
-        and loosePowderState.liveState.stress == math.max(0, looseBefore.stress - 3)
-        and not ActiveBuffSystem.HasCategory(loosePowderState, "drug"),
-        "A Ruo's loose powder must apply only its instant values and never create a drug buff")
+    for purchase = 1, 3 do
+        aRuoEconomyState.time = { absoluteMonth = 20 + purchase, year = 2, month = 8 + purchase }
+        local ledger = NewLedger()
+        ledger.year, ledger.month = 2, 8 + purchase
+        ForceVendingItem(aRuoEconomyState, ledger, "high_purity_mystery_drug")
+        local result = EconomySystem.PurchaseVending(aRuoEconomyState, ledger, "high_purity_mystery_drug")
+        assert(result.ok == (purchase <= 2))
+        assert(not ActiveBuffSystem.HasCategory(aRuoEconomyState, "drug")
+            and not aRuoEconomyState.enhancementSystem.bodyStartsAccounting)
+    end
+    assert(aRuoEconomyState.enhancementSystem.mysteryDrugUses == 2)
     local bodyAccountingChanceState = NewState()
     bodyAccountingChanceState.enhancementSystem = { bodyStartsAccounting = true }
     assert(MonthEngine.BodyEventChance(bodyAccountingChanceState) == 20,
@@ -3024,126 +2966,17 @@ function StateConsistency.Run()
     NpcEventService.QueueDueEvents(kunPublicState)
     assert(NpcEventService.SelectStoryEvent(kunPublicState).id == "kunkun_lover_public_reaction",
         "requesting a public relationship must schedule the actual account-reaction event")
-    assert(leviEvents.kunkun_together.conditions.requiredFlags.drug_route_ready == true,
-        "the shared-drug ending must wait for the selected route's new prelude")
-    local delayedSourceChoice = leviEvents.kunkun_friend_ask_source.choices[1]
-    assert(delayedSourceChoice.deferEventCompletion == true,
-        "calling A Ruo unreliable must delay rather than complete the drug prelude")
-    local sharedEnhancementFound = false
-    local sharedDrugBuffFound = false
-    local sharedRouteStateFound = false
-    local sharedHealthDelta, sharedEnergyDelta, sharedStressDelta = nil, nil, nil
-    for _, effect in ipairs(leviEvents.kunkun_together.choices[1].effects or {}) do
-        if effect.type == "ADD_NPC_FLAG" and effect.key == "shared_enhancement_route" then
-            sharedEnhancementFound = true
-        elseif effect.type == "ADD_ACTIVE_BUFF" and effect.value
-            and effect.value.id == "drug_kunkun_shared" then
-            sharedDrugBuffFound = effect.value.category == "drug"
-                and effect.value.remainingMonths == 2
-        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.health" then
-            sharedHealthDelta = effect.delta
-        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.energy" then
-            sharedEnergyDelta = effect.delta
-        elseif effect.type == "STATE_DELTA" and effect.target == "liveState.stress" then
-            sharedStressDelta = effect.delta
-        elseif effect.type == "SET_NPC_STATE_BY_RELATIONSHIP" and effect.values then
-            sharedRouteStateFound = effect.values.BEST_FRIEND ~= nil
-                and effect.values.LOVER ~= nil
+    do
+        local sharedEvent = leviEvents.kunkun_together
+        assert(sharedEvent.conditions.requiredFlags.drug_route_ready == true)
+        local sharedChoice = sharedEvent.choices[1]
+        assert(sharedChoice.resultTextByRelationshipResult.BEST_FRIEND
+            and sharedChoice.resultTextByRelationshipResult.LOVER)
+        for _, effect in ipairs(sharedChoice.effects) do
+            assert(effect.type ~= "ADD_ACTIVE_BUFF" and effect.type ~= "STATE_DELTA",
+                "shared training must not grant drug effects or body changes")
         end
     end
-    assert(sharedEnhancementFound and sharedDrugBuffFound and sharedRouteStateFound
-        and sharedHealthDelta == -40 and sharedEnergyDelta == 30 and sharedStressDelta == -30,
-        "Kun Kun's max-level drug choice must apply the requested stats and two-month drug buff")
-    local sharedDrugChoice = leviEvents.kunkun_together.choices[1]
-    assert(sharedDrugChoice.blockedByActiveBuffCategory == "drug"
-        and sharedDrugChoice.resultTextByRelationshipResult.BEST_FRIEND
-        and sharedDrugChoice.resultTextByRelationshipResult.LOVER,
-        "Kun Kun's shared-drug choice must support mutual exclusion and both relationship texts")
-    local blockedKunkunDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    NpcRelationshipService.CompleteIntroduction(blockedKunkunDrugState, "kun_kun")
-    local blockedKunkunLedger = NewLedger()
-    ActiveBuffSystem.Add(blockedKunkunDrugState, blockedKunkunLedger, {
-        id = "drug_aru_high_purity", name = "高纯度神秘药物",
-        category = "drug", source = "aru vending machine", remainingMonths = 1,
-    })
-    local blockedKunkunLive = UnifiedState.Ensure(blockedKunkunDrugState)
-    local blockedKunkunBefore = {
-        health = blockedKunkunLive.health,
-        energy = blockedKunkunLive.energy,
-        stress = blockedKunkunLive.stress,
-        trust = NpcRelationshipService.GetState(blockedKunkunDrugState, "kun_kun").trust,
-    }
-    assert(EffectExecutor.ApplyAll(
-        sharedDrugChoice.effects, blockedKunkunDrugState, blockedKunkunLedger,
-        "test:kunkun_drug_overlap"
-    ) == false, "direct effect execution must also reject overlapping drug buffs")
-    assert(blockedKunkunLive.health == blockedKunkunBefore.health
-        and blockedKunkunLive.energy == blockedKunkunBefore.energy
-        and blockedKunkunLive.stress == blockedKunkunBefore.stress
-        and NpcRelationshipService.GetState(blockedKunkunDrugState, "kun_kun").trust
-            == blockedKunkunBefore.trust,
-        "a blocked drug choice must not change stats or relationship values")
-    local friendDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    NpcRelationshipService.CompleteIntroduction(friendDrugState, "kun_kun")
-    NpcRelationshipService.ResolveRelationshipResult(friendDrugState, "kun_kun", "BEST_FRIEND")
-    local friendDrugLedger = NewLedger()
-    local friendDrugLive = UnifiedState.Ensure(friendDrugState)
-    local friendBefore = {
-        health = friendDrugLive.health, energy = friendDrugLive.energy, stress = friendDrugLive.stress,
-    }
-    assert(EffectExecutor.ApplyAll(
-        sharedDrugChoice.effects, friendDrugState, friendDrugLedger, "test:kunkun_friend_drug"
-    ) == true)
-    local sharedBuff = ActiveBuffSystem.GetById(friendDrugState, "drug_kunkun_shared")
-    assert(friendDrugLive.health == math.max(0, friendBefore.health - 40)
-        and friendDrugLive.energy == math.min(100, friendBefore.energy + 30)
-        and friendDrugLive.stress == math.max(0, friendBefore.stress - 30)
-        and sharedBuff and sharedBuff.remainingMonths == 2
-        and friendDrugLedger.trainingStrengthGrowthMultiplier == 1.5
-        and friendDrugLedger.trainingMuscleGrowthMultiplier == 1.5
-        and friendDrugLedger.trainingEnergyCostMultiplier == 0.7,
-        "Kun Kun's friendship route must apply exact immediate values and active training modifiers")
-    assert(NpcRelationshipService.GetState(friendDrugState, "kun_kun").currentState
-        :find("共享训练计划", 1, true),
-        "Kun Kun's best-friend route must use its dedicated shared-drug text")
-    local sharedDrugReport = GameOverResult.Build(friendDrugState, NewLedger(), "energy_zero")
-    assert(table.concat(sharedDrugReport.specialRecords, " "):find("药物只作用了两个月", 1, true),
-        "Kun Kun's shared-drug route must leave its promised final settlement record")
-    friendDrugState.economy.balance = 500
-    EconomySystem.UnlockAruoVending(friendDrugState)
-    NpcRelationshipService.MarkEventCompleted(
-        friendDrugState, "a_ruo", "aruo_pure_vending"
-    )
-    local vendingOverlapLedger = {
-        year = 1, month = 4, facts = {}, statChanges = {}, stateHistory = {},
-    }
-    friendDrugState.time = { absoluteMonth = 4, year = 1, month = 4 }
-    ForceVendingItem(friendDrugState, vendingOverlapLedger, "high_purity_mystery_drug")
-    local vendingOverlapBalance = EconomySystem.Balance(friendDrugState)
-    local vendingOverlapHealth = friendDrugState.liveState.health
-    local vendingOverlapResult = EconomySystem.PurchaseVending(
-        friendDrugState, vendingOverlapLedger, "high_purity_mystery_drug"
-    )
-    assert(not vendingOverlapResult.ok
-        and EconomySystem.Balance(friendDrugState) == vendingOverlapBalance
-        and friendDrugState.liveState.health == vendingOverlapHealth,
-        "Kun Kun's active drug buff must block A Ruo's vending drug before charging or damage")
-    ActiveBuffSystem.AdvanceMonth(friendDrugState, {})
-    assert(ActiveBuffSystem.GetById(friendDrugState, "drug_kunkun_shared").remainingMonths == 1)
-    ActiveBuffSystem.AdvanceMonth(friendDrugState, {})
-    assert(not ActiveBuffSystem.HasCategory(friendDrugState, "drug"),
-        "Kun Kun's shared-drug buff must disappear after two settled months")
-
-    local loverDrugState = GameState.CreateNew("JUST_TRY", "KEEP_REGULAR", { 2, 2 })
-    NpcRelationshipService.CompleteIntroduction(loverDrugState, "kun_kun")
-    NpcRelationshipService.CompleteIntroduction(loverDrugState, "a_ruo")
-    NpcRelationshipService.ResolveRelationshipResult(loverDrugState, "kun_kun", "LOVER")
-    assert(EffectExecutor.ApplyAll(
-        sharedDrugChoice.effects, loverDrugState, NewLedger(), "test:kunkun_lover_drug"
-    ) == true)
-    assert(NpcRelationshipService.GetState(loverDrugState, "kun_kun").currentState
-        :find("你挺好看", 1, true),
-        "Kun Kun's lover route must use its dedicated shared-drug text")
 
     (function()
     local zhou = NpcData.Get("zhou_kai_dan")
@@ -6936,96 +6769,6 @@ function StateConsistency.Run()
             and #profile.important <= 3,
             "profile archive model must separate current temporary, long-term, permanent, and maintenance data")
     end)()
-
-    do
-        local function LedgerFor(state, month, effectiveSessions)
-            state.time.absoluteMonth = month
-            state.time.year = 1
-            state.time.month = month
-            local ledger = {
-                year = 1,
-                month = month,
-                facts = {},
-                statChanges = {},
-                trainingPreview = { minimum = 8, maximum = 8 },
-                training = {
-                    effectiveSessions = effectiveSessions,
-                    actualVisits = effectiveSessions,
-                    blocked = false,
-                },
-            }
-            state.currentLedger = ledger
-            return ledger
-        end
-
-        local function CompleteProject(secondAction, thirdAction, effectiveSessions, hookNpcId)
-            local projectState = GameState.CreateNew(
-                "JUST_TRY", "KEEP_REGULAR", { 2, 2 }, {}
-            )
-            local firstLedger = LedgerFor(projectState, 1, effectiveSessions[1])
-            assert(TrainingProjectService.Start(projectState, firstLedger, "restart_training"))
-            assert(TrainingProjectService.RecordLocationAction(
-                projectState, firstLedger, "swimming_pool", { text = "一次地点训练" }
-            ), "a training-location action must be recordable once per project month")
-            local beforeTraining = firstLedger.training.effectiveSessions
-            local firstSnapshot = assert(TrainingProjectService.SettleMonth(projectState, firstLedger))
-            assert(firstSnapshot.status == "MET"
-                and firstLedger.training.effectiveSessions == beforeTraining,
-                "a project location action may support the target but must not create a training session")
-
-            if hookNpcId then
-                NpcRelationshipService.CompleteIntroduction(projectState, hookNpcId)
-            end
-            local secondLedger = LedgerFor(projectState, 2, effectiveSessions[2])
-            assert(TrainingProjectService.PrepareMonth(projectState, secondLedger))
-            assert(TrainingProjectService.ChooseAction(projectState, secondLedger, secondAction))
-            assert(TrainingProjectService.SettleMonth(projectState, secondLedger))
-
-            local dto = assert(SaveCodec.ToPersistence(projectState, 1))
-            local restored = assert(SaveCodec.Restore(cjson.decode(cjson.encode(dto))))
-            projectState = restored
-
-            local thirdLedger = LedgerFor(projectState, 3, effectiveSessions[3])
-            assert(TrainingProjectService.PrepareMonth(projectState, thirdLedger))
-            assert(TrainingProjectService.ChooseAction(projectState, thirdLedger, thirdAction))
-            local finalSnapshot = assert(TrainingProjectService.SettleMonth(projectState, thirdLedger))
-            local projects = TrainingProjectService.Ensure(projectState)
-            assert(projects.active == nil and #projects.history == 1
-                and finalSnapshot.completed == true,
-                "the three-month training project must complete once and leave active state")
-            assert(TrainingProjectService.SettleMonth(projectState, thirdLedger) == finalSnapshot
-                and #projects.history == 1,
-                "training project settlement must be idempotent")
-            local compact = HistoryArchive.CompactLedger(thirdLedger)
-            assert(compact.trainingProject and compact.trainingProject.endingId,
-                "training project results must survive history compaction")
-            return projectState, projects.history[1]
-        end
-
-        local sustainedState, sustained = CompleteProject(
-            "restart_small_window", "restart_keep_rhythm", { 1, 2, 2 }, "zhou_xu"
-        )
-        assert(sustained.endingId == "SUSTAINED",
-            "small-window continuation must produce the sustained project ending")
-        local zhou = NpcRelationshipService.GetState(sustainedState, "zhou_xu")
-        assert(zhou and #zhou.sharedExperiences > 0,
-            "the Zhou Xu project hook must add a shared experience when introduced")
-
-        local adaptedState, adapted = CompleteProject(
-            "restart_adapt", "restart_keep_adapted", { 1, 1, 1 }, "jing_tai"
-        )
-        assert(adapted.endingId == "ADAPTED",
-            "adapted continuation must produce the adapted project ending")
-        assert(adaptedState.jingTaiSystem and adaptedState.jingTaiSystem.records
-            and adaptedState.jingTaiSystem.records.restart_training_adapted,
-            "the Jing Tai project hook must preserve its permanent record when introduced")
-
-        local _, deferred = CompleteProject(
-            "restart_defer", "restart_pause", { 0, 0, 0 }, nil
-        )
-        assert(deferred.endingId == "DEFERRED",
-            "leaving the project blank must produce the deferred project ending")
-    end
 
     print("[StateConsistency] all tests passed")
     return true

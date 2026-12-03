@@ -1,16 +1,48 @@
 local ActiveBuffSystem = {}
 
+local RETIRED_MULTIPLIERS = {
+    drug_aru_high_purity = {
+        trainingGrowthModifier = 1.8,
+        trainingEnergyCostMultiplier = 0.55,
+    },
+    drug_kunkun_shared = {
+        trainingStrengthGrowthMultiplier = 1.5,
+        trainingMuscleGrowthMultiplier = 1.5,
+        trainingFatLossMultiplier = 1.25,
+        trainingEnergyCostMultiplier = 0.7,
+    },
+}
+
 local function CopyTable(source)
     local result = {}
     for key, value in pairs(source or {}) do result[key] = value end
     return result
 end
 
+local function RemoveRetiredLedgerEffects(ledger)
+    if not ledger or ledger.settlement or not ledger.appliedActiveBuffIds then return end
+    for id, multipliers in pairs(RETIRED_MULTIPLIERS) do
+        if ledger.appliedActiveBuffIds[id] then
+            for field, factor in pairs(multipliers) do
+                if type(ledger[field]) == "number" then ledger[field] = ledger[field] / factor end
+            end
+            ledger.preventDietFatGain = nil
+            ledger.appliedActiveBuffIds[id] = nil
+        end
+    end
+end
+
+function ActiveBuffSystem.IsRetired(buffId)
+    return RETIRED_MULTIPLIERS[buffId] ~= nil
+end
+
 function ActiveBuffSystem.Ensure(state)
+    RemoveRetiredLedgerEffects(state.currentLedger)
     state.activeBuffs = state.activeBuffs or {}
     local normalized = {}
     for _, buff in ipairs(state.activeBuffs) do
-        if type(buff) == "table" and buff.id and (buff.remainingMonths or 0) > 0 then
+        if type(buff) == "table" and buff.id and not ActiveBuffSystem.IsRetired(buff.id)
+            and (buff.remainingMonths or 0) > 0 then
             buff.category = buff.category or "other"
             buff.source = buff.source or "unknown"
             buff.name = buff.name or buff.id
@@ -41,6 +73,7 @@ end
 
 function ActiveBuffSystem.ApplyToLedger(state, ledger)
     if not ledger then return end
+    RemoveRetiredLedgerEffects(ledger)
     ledger.appliedActiveBuffIds = ledger.appliedActiveBuffIds or {}
     for _, buff in ipairs(ActiveBuffSystem.Ensure(state)) do
         if not ledger.appliedActiveBuffIds[buff.id] then
@@ -64,7 +97,10 @@ end
 
 function ActiveBuffSystem.Add(state, ledger, definition)
     if not definition or not definition.id then
-        return { ok = false, message = "药物记录缺少编号。身体拒绝接收匿名作用。" }
+        return { ok = false, message = "阶段效果缺少编号，无法登记。" }
+    end
+    if ActiveBuffSystem.IsRetired(definition.id) then
+        return { ok = false, message = "这项旧版效果已结束。" }
     end
     local category = definition.category or "other"
     local active = ActiveBuffSystem.GetByCategory(state, category)

@@ -207,7 +207,7 @@ Add("lu_si", "friday_offline", "周五消息免打扰", [[周五晚上，工作�
     Choice("post_lusi_hide_phone", "把手机藏起来", "十分钟后，露斯停止寻找。"),
 })
 
-Add("lu_si", "lose_then_eat", "输了也去吃饭", [[露斯连续输球，嘴已经准备攻击整个世界。
+Add("lu_si", "lose_then_eat", "输了也去吃饭", [[露斯连续输球，已经准备对球拍做一次故障排查。
 
 她忍了几秒，先问：“晚饭吃什么？”]], {
     Choice("post_lusi_food", "先吃饭", "失败没有获得整晚使用权。", { "stress", -5 }),
@@ -221,7 +221,7 @@ Add("lu_si", "no_side", "今天不需要站队", [[你和露斯对一件小事�
     Choice("post_lusi_pause", "今天先停在这里", "话题延期，不等于被删除。", { "stress", -3 }),
 })
 
-Add("lu_si", "awkward_praise", "一句不难听的好话", [[露斯想夸你最近状态不错，连续说出三句像人身攻击的话。
+Add("lu_si", "awkward_praise", "一句不难听的好话", [[露斯想夸你最近状态不错，连续说出三句像测试报告的话。
 
 她自己也沉默了。]], {
     Choice("post_lusi_again", "重说一次", "露斯：“你最近挺好的。行了吧。”"),
@@ -308,23 +308,23 @@ Add("zhou_xu", "maintenance_window", "维护窗口", [[你和周序最近都很�
 })
 
 -- 阿若
-Add("a_ruo", "water_only", "今天只卖水", [[阿若把自动贩卖机里的神秘商品全部收了起来。
+Add("a_ruo", "water_only", "今天只喝水", [[阿若把写着追加训练的便签从白板上揭了下来。
 
-阿若：“今天只卖水。身体不接受复杂需求。”]], {
-    Choice("post_aruo_water", "买一瓶普通水", "交易普通得有一点不习惯。"),
-    Choice("post_aruo_two_water", "请他也喝一瓶", "两个人只补充了水分。太屌利了。", { "stress", -3 }),
+阿若：“今天补水就好。身体没有提交新需求。”]], {
+    Choice("post_aruo_water", "去接一杯水", "计划简单得有一点不习惯。"),
+    Choice("post_aruo_two_water", "请他也喝一杯", "两个人只补充了水分。太顺利了。", { "stress", -3 }),
 })
 
-Add("a_ruo", "refuse_sale", "不卖给你", [[你状态很差时，阿若明确挡住了贩卖机。
+Add("a_ruo", "refuse_sale", "今天不加练", [[你状态很差时，阿若把新的训练计划合上了。
 
-阿若：“能付钱，不代表能承担。”]], {
-    Choice("post_aruo_accept_no", "接受拒绝", "关注保证没有被商品兑现，身体意见得到保留。", { "health", 2 }),
-    Choice("post_aruo_rest", "那就回去休息", "阿若：“这个也屌利。今天更屌利。”", { "energy", 3 }),
+阿若：“能写进计划，不代表今天就做得完。”]], {
+    Choice("post_aruo_accept_no", "把加练留到下次", "计划少了一行，身体的意见留了下来。", { "health", 2 }),
+    Choice("post_aruo_rest", "那就回去休息", "阿若：“这个也顺利。今天尤其顺利。”", { "energy", 3 }),
 })
 
-Add("a_ruo", "low_tide", "太屌利了的低潮", [[阿若难得承认最近状态不好。
+Add("a_ruo", "low_tide", "不太顺利的日子", [[阿若难得承认最近状态不好。
 
-阿若：“今天不太屌利。”]], {
+阿若：“今天不太顺利。”]], {
     Choice("post_aruo_sit", "陪他坐一会儿", "低潮没有被包装成训练机会。", { "stress", -5 }),
     Choice("post_aruo_recovery", "一起做恢复训练", "今天的目标只是让身体继续参与。"),
 })
@@ -336,10 +336,10 @@ Add("a_ruo", "body_read", "身体今天已读", [[阿若训练到一半主动停
     Choice("post_aruo_food", "先去吃点东西", "训练没有完成，补给完成了。"),
 })
 
-Add("a_ruo", "normal_manual", "普通说明书", [[阿若试图给普通补剂写说明，最后写成一篇无法理解的抽象文学。
+Add("a_ruo", "normal_manual", "普通说明书", [[阿若试图给训练记录表写说明，最后写成一篇无法理解的抽象文学。
 
 最后一行是：“不舒服就不要继续舒服。”]], {
-    Choice("post_aruo_translate", "翻译成用量和风险", "说明书终于可以被正常人使用。"),
+    Choice("post_aruo_translate", "改成简短的填写提示", "说明书终于不用再配一本说明书。"),
     Choice("post_aruo_last_line", "保留最后一句", "安全说明仍然混入了少量阿若。", { "stress", -3 }),
 })
 

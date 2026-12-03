@@ -374,13 +374,25 @@ function GymPartTimeService.Ensure(state)
         partTime.legacyShiftMigrated = true
     end
     local shift = partTime.currentShift
-    if shift and shift.npcMainEventTriggered and not shift.npcDisplaySticker then
-        for _, chain in ipairs(shift.activeChains or {}) do
-            if chain.kind == "npc" and chain.npcId then
-                shift.npcId = chain.npcId
-                shift.npcDisplaySticker = StickerForNpc(chain.npcId)
-                break
+    for _, discovery in ipairs(shift and shift.discoveries or {}) do
+        if discovery.journalImage == "image/ui/gym-part-time/regulars/jingtai-first-aid.png" then
+            local entry = EntryById(discovery.id)
+            discovery.journalImage = entry and entry.journalImage or nil
+        end
+    end
+    if shift and shift.npcMainEventTriggered then
+        if not shift.npcId then
+            for _, chain in ipairs(shift.activeChains or {}) do
+                if chain.kind == "npc" and chain.npcId then
+                    shift.npcId = chain.npcId
+                    break
+                end
             end
+        end
+        local sticker = shift.npcDisplaySticker
+        if not sticker or sticker.asset == "image/ui/gym-part-time/npc-dialogue/levi.png"
+            or sticker.asset == "image/ui/gym-part-time/npc-dialogue/zhou-xu.png" then
+            shift.npcDisplaySticker = StickerForNpc(shift.npcId)
         end
     end
     if shift and not shift.completed

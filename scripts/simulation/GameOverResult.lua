@@ -60,9 +60,9 @@ local VERDICTS = {
     },
     voluntary_end = {
         title = "本人决定在这里合上档案",
-        description = "这一生不是被系统判定终止，而是由本人主动结束。",
+        description = "玩家选择在本年归档，月份停止推进。",
         finalTitle = "活成这个样子",
-        finalReason = "{subject}主动结束了本次人生。",
+        finalReason = "{subject}的游戏档案已在本年归档。",
         systemNote = "最终报告保留了结束前已经发生的全部记录。",
     },
 }
@@ -528,8 +528,7 @@ local function BuildSpecialRecords(state)
     if kunState and kunState.revealedFlags
         and kunState.revealedFlags.shared_enhancement_route then
         table.insert(records,
-            "你们一起变得更大、更强，也更接近身体拒绝继续担保的边缘。"
-            .. "药物只作用了两个月，那次共同选择留下的东西更久。"
+            "你和昆坤曾一起做过关于训练的决定。这段经历留在你们的档案里。"
         )
     end
     local jingTai = state.jingTaiSystem or {}

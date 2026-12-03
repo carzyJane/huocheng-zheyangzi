@@ -41,6 +41,7 @@ local function CompactTraining(training)
     }
 end
 
+-- Preserve records already written by the retired training-project demo.
 local function CompactTrainingProject(project)
     if type(project) ~= "table" then return nil end
     return {
