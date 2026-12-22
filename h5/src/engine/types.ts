@@ -49,6 +49,17 @@ export interface EngineMeta {
   pendingSince?: Record<string, number>;
   /** Primary NPC of last month's NPC event (jam chain-continuation pacing). */
   lastNpcEventNpcId?: string;
+  /** Places page (原版 LOCATIONS): actions spent in `placesMonth`. */
+  placesMonth?: number;
+  placesUsed?: number;
+  /** Log of place actions / purchases for the profile records. */
+  placeLog?: Array<{ month: number; id: string }>;
+  /** Vending machine: one item per month (原版 EconomyPanel). */
+  vendingMonth?: number;
+  /** Cat hotspot: once per month. */
+  catMonth?: number;
+  /** Owned store equipment ids (permanent bonuses). */
+  ownedItems?: string[];
 }
 
 export type EngineGameState = GameState & { engineMeta?: EngineMeta };

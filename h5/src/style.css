@@ -47,23 +47,18 @@ button { font: inherit; cursor: pointer; }
   right: -22px; bottom: 210px; border-radius: 50%; border: 4px solid #fff6f9;
   outline: 3px solid #284b40; transform: rotate(8deg); pointer-events: none;
   box-shadow: 3px 4px 0 rgba(40,75,64,.45); }
-.case-charm { position: absolute; right: -34px; top: 330px; z-index: 6; pointer-events: none;
+.case-charm { position: absolute; right: -20px; top: 330px; z-index: 6; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; transform-origin: top center;
   animation: charm-sway 7s ease-in-out infinite; }
-.charm-string { width: 10px; height: 54px;
-  background:
-    radial-gradient(circle at 50% 6px, #f3d98b 4px, #284b40 4.5px, transparent 5.5px),
-    radial-gradient(circle at 50% 20px, #f6c7d6 4px, #284b40 4.5px, transparent 5.5px),
-    radial-gradient(circle at 50% 34px, #a9d8bc 4px, #284b40 4.5px, transparent 5.5px),
-    linear-gradient(#284b40, #284b40) center/2px 100% no-repeat; }
-.charm-heart { position: relative; font-size: 38px; line-height: 1; color: #f28bb4;
-  text-shadow: 2px 2px 0 #284b40, -1px -1px 0 #fff6f9, 1px -1px 0 #fff6f9, -1px 1px 0 #fff6f9;
-  filter: drop-shadow(2px 3px 0 rgba(40,75,64,.35)); }
-.charm-heart::before { content: ""; position: absolute; left: 7px; top: 6px; width: 8px; height: 8px;
-  background: #fff6f9; border-radius: 2px; transform: rotate(45deg); opacity: .9; }
-.charm-heart::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 11px; height: 11px;
-  transform: translateX(-50%); border-radius: 50%; border: 2px solid #284b40;
-  background: radial-gradient(circle at 35% 30%, #fff3c9, #f3d98b 65%); }
+/* One string, beads evenly threaded on it, small heart at the end. */
+.charm-string { position: relative; width: 2px; height: 34px; background: #284b40; }
+.charm-string::before { content: ""; position: absolute; left: 50%; top: 3px; width: 7px; height: 7px;
+  transform: translateX(-50%); border-radius: 50%; border: 2px solid #284b40; background: #f3d98b;
+  box-shadow: 0 11px 0 -2px #f6c7d6, 0 11px 0 0 #284b40, 0 22px 0 -2px #a9d8bc, 0 22px 0 0 #284b40; }
+.charm-heart { position: relative; margin-top: 3px; font-size: 19px; line-height: 1; color: #f28bb4;
+  text-shadow: 1px 1px 0 #284b40, -1px 0 0 #284b40, 0 -1px 0 #284b40, 0 1px 0 #284b40; }
+.charm-heart::before { content: ""; position: absolute; left: 4px; top: 3px; width: 4px; height: 4px;
+  background: #fff6f9; transform: rotate(45deg); }
 @keyframes charm-sway { 0%,55%,100% { transform: rotate(0deg); } 62% { transform: rotate(7deg); } 70% { transform: rotate(-6deg); } 78% { transform: rotate(4deg); } 86% { transform: rotate(-2deg); } 92% { transform: rotate(0deg); } }
 @media (prefers-reduced-motion: reduce) { .case-charm { animation: none; } }
 .phone-notch { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 104px; height: 24px; background: #284b40; border-radius: 0 0 16px 16px; z-index: 5; }
@@ -119,6 +114,7 @@ p { margin: 0; line-height: 1.65; }
 .bar .hp { background: #7fae7a; } .bar .en { background: var(--accent); }
 .bar .st { background: #c46a5e; } .bar .trust { background: var(--accent); }
 .tabs { display: flex; gap: 8px; }
+.tabs button.active { background: var(--accent); color: #fff; }
 .tabs button { flex: 1; background: var(--header2); color: var(--text-dark); border: 2px solid var(--line); padding: 6px; font-size: 14px; }
 .scene { position: relative; border: 2px solid var(--line-strong); overflow: hidden; flex: none; }
 .scene-layer { width: 100%; display: block; }
@@ -153,3 +149,5 @@ p { margin: 0; line-height: 1.65; }
   .screen { padding-top: 18px; }
   .status { margin-top: -18px; padding-top: 18px; }
 }
+
+.places-cta { width: 100%; font-size: 15px; }
