@@ -21,11 +21,14 @@ import zhLocale from "../locales/zh.json";
 import { UI_STRINGS, type Lang, type UiKey } from "./strings.js";
 import {
   PLACES, VENDING_ITEMS, STORE_ITEMS, doPlaceAction, placeActionsLeft,
-  engineMeta,
+  engineMeta, resolveTheatre, theatreMarkerVisible, markTheatreViewed,
+  type TheatreHotspot,
 } from "../engine/index.js";
+import theatreContent from "../content/theatre.json";
 
 const SAVE_KEY = "live-like-this-save-v1";
 const LANG_KEY = "live-like-this-lang";
+const SETTINGS_KEY = "live-like-this-settings-v1";
 const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
 
 type Screen = "title" | "setup" | "month" | "places" | "result" | "plan" | "people" | "profile" | "ending";
@@ -62,6 +65,51 @@ let setup = {
   commitment: "KEEP_REGULAR",
 };
 let planChoice = "KEEP_REGULAR";
+/* Settings (原版 StartPage/InGameInfoModals 设置): sound, music volume,
+   language (luo: language lives in settings), tutorial replay, to-title. */
+interface Settings { soundEnabled: boolean; musicVolume: number }
+let settings: Settings = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}") as Partial<Settings>;
+    return {
+      soundEnabled: raw.soundEnabled !== false,
+      musicVolume: Math.max(0, Math.min(100, raw.musicVolume ?? 65)),
+    };
+  } catch { return { soundEnabled: true, musicVolume: 65 }; }
+})();
+let settingsOpen = false;
+let tutorialStep = 0; // 0 = closed, 1..6 = MainPageTutorial steps
+let theatreNarration: string | null = null; // locale key, null = default narration
+let theatreNarrationMonth = -1;
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* ignore */ }
+}
+/* Original audio: BGM loop (parts reassembled) + click sound. */
+let bgm: HTMLAudioElement | null = null;
+let clickAudio: HTMLAudioElement | null = null;
+async function startBgm() {
+  if (bgm) { bgm.volume = settings.musicVolume / 100; return; }
+  try {
+    const bufs: ArrayBuffer[] = [];
+    for (let i = 0; ; i++) {
+      const r = await fetch(asset(`audio/bgm.mp3.part${i}`));
+      if (!r.ok) break;
+      bufs.push(await r.arrayBuffer());
+    }
+    if (!bufs.length) return;
+    bgm = new Audio(URL.createObjectURL(new Blob(bufs, { type: "audio/mpeg" })));
+    bgm.loop = true;
+    bgm.volume = settings.musicVolume / 100;
+    await bgm.play();
+  } catch { /* autoplay blocked until next gesture */ }
+}
+function playClick() {
+  if (!settings.soundEnabled) return;
+  clickAudio ??= new Audio(asset("audio/click.mp3"));
+  clickAudio.volume = 0.65;
+  clickAudio.currentTime = 0;
+  void clickAudio.play().catch(() => {});
+}
 
 const t = (key: string): string => locales[lang][key] ?? locales.en[key] ?? key;
 const u = (key: UiKey): string => UI_STRINGS[lang][key];
@@ -200,35 +248,79 @@ function statusBar(): string {
       <button data-act="places" class="${screen === "places" ? "active" : ""}">${u("places")}${prepared ? `(${placeActionsLeft(state)})` : ""}</button>
       <button data-act="people" class="${screen === "people" ? "active" : ""}">${u("people")}</button>
       <button data-act="profile" class="${screen === "profile" ? "active" : ""}">${u("profile")}</button>
-      <button data-act="lang">${u("language")}</button>
+      <button data-act="settings">⚙ ${u("settings")}</button>
     </nav>
   </header>`;
 }
 
-function characterArt(): string {
-  if (!state) return "character-neutral";
-  const waist = state.activeAnomalies.waist?.level ?? 0;
-  const { health, energy, stress } = state.liveState;
-  if (waist >= 2) return "character-waist-pain";
-  if (health <= 35) return "character-unwell";
-  if (energy <= 20) return "character-exhausted";
-  if (energy <= 45 || stress >= 75) return "character-tired";
-  if (energy >= 75 && stress <= 40) return "character-energetic";
-  return "character-neutral";
-}
-function windowArt(): string {
-  if (!state) return "window-sunny";
-  const s = state.liveState.stress;
-  return s >= 80 ? "window-rainy" : s >= 60 ? "window-overcast" : s <= 30 ? "window-sunny" : "window-night";
-}
 function sceneHtml(): string {
-  // Original scene only — no NPC fullbody overlay (luo, 2026-12-22).
-  return `<div class="scene">
+  // 颅内剧场: original MonthlyScene layers/stickers + clickable hotspots
+  // (equipment / window / body-agent character / cat / vending machine),
+  // observation markers, narration bar. No NPC fullbody overlay.
+  if (!state) return "";
+  const scene = resolveTheatre(state, theatreContent.gymObservations);
+  if (theatreNarrationMonth !== state.time.absoluteMonth) {
+    theatreNarrationMonth = state.time.absoluteMonth;
+    theatreNarration = null;
+  }
+  const narrationKey = theatreNarration ?? scene.narrationKey;
+  const narration = theatreNarration?.startsWith("theatre.gym.") &&
+      !theatreNarration.startsWith("theatre.gym.prefix")
+    ? t("theatre.gym.prefix") + t(narrationKey)
+    : t(narrationKey);
+  const marker = (hotspot: TheatreHotspot, left: string, top: string) =>
+    theatreMarkerVisible(state!, hotspot)
+      ? `<img class="scene-marker" style="left:${left};top:${top}" src="${asset("image/ui/observation-icons/message.png")}" alt="">`
+      : "";
+  const hotspot = (id: string, label: string, style: string) =>
+    `<button class="scene-hotspot" data-hotspot="${id}" style="${style}" aria-label="${esc(label)}" title="${esc(label)}"></button>`;
+  return `<div class="scene"><div class="scene-stage">
+    <img class="scene-layer" src="${asset(`image/ui/scene/${scene.windowArt}.webp`)}" alt="">
     <img class="scene-layer" src="${asset("image/ui/scene/scene-base.webp")}" alt="">
-    <img class="scene-layer" src="${asset(`image/ui/scene/${windowArt()}.webp`)}" alt="">
-    <img class="scene-layer" src="${asset("image/ui/scene/equipment-default.webp")}" alt="">
-    <img class="scene-char" src="${asset(`image/ui/scene/${characterArt()}.webp`)}" alt="">
+    <img class="scene-layer" src="${asset(`image/ui/scene/${scene.equipmentArt}.webp`)}" alt="">
+    <img class="scene-cat" src="${asset("image/ui/scene/cat-fat-black.webp")}" alt="">
+    <img class="scene-layer" src="${asset(`image/ui/scene/${scene.characterArt}.webp`)}" alt="">
+    ${hotspot("window", u("hotspotWindow"), "left:31%;top:8%;width:57%;height:58%")}
+    ${hotspot("equipment", u("hotspotEquipment"), "left:2%;top:10%;width:28%;height:64%")}
+    ${hotspot("character", u("hotspotCharacter"), "left:43%;top:38%;width:15%;height:43%")}
+    ${hotspot("cat", u("hotspotCat"), "left:60.5%;top:58%;width:21%;height:29%")}
+    ${hotspot("vending", u("hotspotVending"), "left:89.5%;top:12%;width:10.5%;height:68%")}
+    ${marker("equipment", "21%", "18%")}
+    ${marker("window", "84%", "21%")}
+    ${marker("character", "54%", "51%")}
+    </div>
+    <div class="scene-narration">${esc(narration)}</div>
   </div>`;
+}
+
+function settingsModal(): string {
+  if (!settingsOpen) return "";
+  const inGame = screen !== "title" && !!state;
+  const row = (icon: string, label: string, value: string, act: string) =>
+    `<button class="setting-row" data-act="${act}"><span class="setting-icon">${icon}</span><span class="setting-label">${esc(label)}</span><span class="setting-value">${esc(value)}</span></button>`;
+  return `<div class="modal-backdrop" data-act="close-settings">
+    <div class="modal" role="dialog" aria-label="${u("settings")}">
+      <div class="modal-head"><b>${u("settings")}</b><button class="btn small" data-act="close-settings">✕</button></div>
+      ${row("文", u("languageLabel"), lang === "en" ? "English" : "中文", "lang")}
+      ${row("♪", u("sound"), settings.soundEnabled ? u("on") : u("off"), "toggle-sound")}
+      <div class="setting-row static"><span class="setting-icon">♫</span>
+        <span class="setting-label">${u("musicVolume")}<input type="range" min="0" max="100" step="1" value="${settings.musicVolume}" data-setting="music"></span>
+        <span class="setting-value" id="music-value">${settings.musicVolume}%</span></div>
+      ${readSave() ? row("↺", u("replayTutorial"), u("replayTutorialHint"), "replay-tutorial") : ""}
+      ${inGame ? row("←", u("returnToTitle"), u("returnToTitleHint"), "to-title") : ""}
+    </div></div>`;
+}
+
+function tutorialModal(): string {
+  if (!tutorialStep) return "";
+  const title = u(`tut${tutorialStep}Title` as UiKey);
+  const body = u(`tut${tutorialStep}Body` as UiKey);
+  return `<div class="modal-backdrop">
+    <div class="modal" role="dialog" aria-label="${u("tutorialTitle")}">
+      <div class="modal-head"><b>${u("tutorialTitle")} · ${tutorialStep}/6</b></div>
+      <h3>${esc(title)}</h3><p>${esc(body)}</p>
+      <button class="btn primary big" data-act="tutorial-next">${tutorialStep < 6 ? u("tutorialNext") : u("tutorialDone")}</button>
+    </div></div>`;
 }
 
 /* ---------------- screens ---------------- */
@@ -243,7 +335,7 @@ function titleScreen(): string {
       ${save ? `<button class="btn primary" data-act="continue">${u("continue")} · ${esc(save.state.playerName)} · ${u("year")} ${save.state.time.year} ${u("month")} ${save.state.time.month}</button>` : ""}
       <button class="btn ${save ? "" : "primary"}" data-act="new">${u("newLife")}</button>
       <div class="row">
-        <button class="btn small" data-act="lang">${u("language")}</button>
+        <button class="btn small" data-act="settings">⚙ ${u("settings")}</button>
         <button class="btn small" data-act="export" ${save ? "" : "disabled"}>${u("exportSave")}</button>
         <label class="btn small file-btn">${u("importSave")}<input type="file" accept="application/json" data-act-file="import" hidden></label>
       </div>
@@ -548,16 +640,45 @@ export function mount(root: HTMLElement) {
         <div class="phone-notch"></div>
         <div class="phone-status"><span>${esc(clock)}</span><span class="phone-icons">▂▄▆ ▰</span></div>
         <main class="game">${body}</main>
+        ${settingsModal()}${tutorialModal()}
         ${notice ? `<div class="toast" role="status">${esc(notice)}</div>` : ""}
       </div>
     </div>`;
     notice = "";
     bind(root, render);
   };
+  root.addEventListener("pointerdown", () => { void startBgm(); }, { once: true });
   render();
 }
 
 function bind(root: HTMLElement, render: () => void) {
+  root.querySelectorAll<HTMLElement>("[data-hotspot]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (!state) return;
+      playClick();
+      const id = el.dataset.hotspot!;
+      if (id === "vending") { screen = "places"; render(); return; }
+      const hotspot = id as TheatreHotspot;
+      const scene = resolveTheatre(state, theatreContent.gymObservations);
+      if (hotspot === "cat") {
+        const r = doPlaceAction(state, "cat");
+        theatreNarration = r.ok ? "theatre.cat.first" : "theatre.cat.repeat";
+      } else {
+        theatreNarration = scene.observationKeys[hotspot];
+      }
+      markTheatreViewed(state, hotspot);
+      render();
+    });
+  });
+  const musicSlider = root.querySelector<HTMLInputElement>("[data-setting='music']");
+  musicSlider?.addEventListener("input", () => {
+    settings.musicVolume = Number(musicSlider.value);
+    saveSettings();
+    const label = root.querySelector("#music-value");
+    if (label) label.textContent = `${settings.musicVolume}%`;
+    if (bgm) bgm.volume = settings.musicVolume / 100;
+    else void startBgm();
+  });
   root.querySelectorAll<HTMLElement>("[data-set]").forEach((el) => {
     el.addEventListener("click", () => {
       const [group, value] = el.dataset.set!.split(":");
@@ -611,9 +732,18 @@ function bind(root: HTMLElement, render: () => void) {
     });
   });
   root.querySelectorAll<HTMLElement>("[data-act]").forEach((el) => {
-    el.addEventListener("click", () => {
+    el.addEventListener("click", (ev) => {
       const act = el.dataset.act;
-      if (act === "lang") {
+      playClick();
+      if (act === "settings") settingsOpen = true;
+      else if (act === "close-settings") {
+        if (el.classList.contains("modal-backdrop") && ev.target !== el) return;
+        settingsOpen = false;
+      }
+      else if (act === "toggle-sound") { settings.soundEnabled = !settings.soundEnabled; saveSettings(); }
+      else if (act === "replay-tutorial") { settingsOpen = false; tutorialStep = 1; }
+      else if (act === "tutorial-next") tutorialStep = tutorialStep >= 6 ? 0 : tutorialStep + 1;
+      else if (act === "lang") {
         lang = lang === "en" ? "zh" : "en";
         localStorage.setItem(LANG_KEY, lang);
         document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
@@ -636,7 +766,7 @@ function bind(root: HTMLElement, render: () => void) {
       } else if (act === "places") screen = "places";
       else if (act === "month") { if (prepared) screen = "month"; }
       else if (act === "back") screen = returnScreen;
-      else if (act === "to-title") screen = "title";
+      else if (act === "to-title") { settingsOpen = false; screen = "title"; }
       else if (act === "export") {
         const save = readSave();
         if (save) {

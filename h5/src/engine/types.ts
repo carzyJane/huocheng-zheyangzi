@@ -60,6 +60,10 @@ export interface EngineMeta {
   catMonth?: number;
   /** Owned store equipment ids (permanent bonuses). */
   ownedItems?: string[];
+  /** 颅内剧场 observation markers (Lua sceneObservationProgress). */
+  theatreDiscovered?: string[];
+  theatreViewedMonth?: number;
+  theatreViewed?: string[];
 }
 
 export type EngineGameState = GameState & { engineMeta?: EngineMeta };

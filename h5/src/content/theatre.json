@@ -1,0 +1,214 @@
+{
+  "gymObservations": [
+    {
+      "id": "levi_empty_bar_photo",
+      "text": "theatre.gym.levi_empty_bar_photo",
+      "npcIds": [
+        "levi"
+      ]
+    },
+    {
+      "id": "tang_mirror_waist",
+      "text": "theatre.gym.tang_mirror_waist",
+      "npcIds": [
+        "tang_bo"
+      ]
+    },
+    {
+      "id": "lusi_equipment_chat",
+      "text": "theatre.gym.lusi_equipment_chat",
+      "npcIds": [
+        "lu_si"
+      ]
+    },
+    {
+      "id": "zhou_twenty_four_lessons",
+      "text": "theatre.gym.zhou_twenty_four_lessons",
+      "npcIds": [
+        "zhou_kai_dan"
+      ]
+    },
+    {
+      "id": "kun_suspicious_drink",
+      "text": "theatre.gym.kun_suspicious_drink",
+      "npcIds": [
+        "kun_kun"
+      ]
+    },
+    {
+      "id": "aru_explains_sediment",
+      "text": "theatre.gym.aru_explains_sediment",
+      "npcIds": [
+        "a_ruo",
+        "kun_kun"
+      ]
+    },
+    {
+      "id": "biyi_sort_dumbbells",
+      "text": "theatre.gym.biyi_sort_dumbbells",
+      "npcIds": [
+        "bi_yi"
+      ]
+    },
+    {
+      "id": "hao_mirror_socialite",
+      "text": "theatre.gym.hao_mirror_socialite",
+      "npcIds": [
+        "hao_tiantian"
+      ]
+    },
+    {
+      "id": "jingtai_potato_life_check",
+      "text": "theatre.gym.jingtai_potato_life_check",
+      "npcIds": [
+        "jing_tai"
+      ]
+    },
+    {
+      "id": "lin_broken_machine",
+      "text": "theatre.gym.lin_broken_machine",
+      "npcIds": [
+        "lin_wen"
+      ]
+    },
+    {
+      "id": "tang_waits_for_kun",
+      "text": "theatre.gym.tang_waits_for_kun",
+      "npcIds": [
+        "tang_bo",
+        "kun_kun"
+      ]
+    },
+    {
+      "id": "kun_passes_tang",
+      "text": "theatre.gym.kun_passes_tang",
+      "npcIds": [
+        "kun_kun",
+        "tang_bo"
+      ]
+    },
+    {
+      "id": "biyi_jingtai_purity",
+      "text": "theatre.gym.biyi_jingtai_purity",
+      "npcIds": [
+        "bi_yi",
+        "jing_tai"
+      ]
+    },
+    {
+      "id": "levi_tang_kun_record",
+      "text": "theatre.gym.levi_tang_kun_record",
+      "npcIds": [
+        "levi",
+        "tang_bo",
+        "kun_kun"
+      ]
+    },
+    {
+      "id": "aru_vending_conversation",
+      "text": "theatre.gym.aru_vending_conversation",
+      "npcIds": [
+        "a_ruo"
+      ]
+    },
+    {
+      "id": "zhou_corrects_levi",
+      "text": "theatre.gym.zhou_corrects_levi",
+      "npcIds": [
+        "zhou_kai_dan",
+        "levi"
+      ]
+    },
+    {
+      "id": "jingtai_rest_sport",
+      "text": "theatre.gym.jingtai_rest_sport",
+      "npcIds": [
+        "jing_tai"
+      ]
+    },
+    {
+      "id": "lin_lowers_levi_volume",
+      "text": "theatre.gym.lin_lowers_levi_volume",
+      "npcIds": [
+        "lin_wen",
+        "levi"
+      ]
+    },
+    {
+      "id": "cat_between_sets",
+      "text": "theatre.gym.cat_between_sets",
+      "npcIds": []
+    },
+    {
+      "id": "levi_wrist_wrap_powder",
+      "text": "theatre.gym.levi_wrist_wrap_powder",
+      "npcIds": [
+        "levi"
+      ]
+    },
+    {
+      "id": "tang_before_photo",
+      "text": "theatre.gym.tang_before_photo",
+      "npcIds": [
+        "tang_bo"
+      ]
+    },
+    {
+      "id": "lusi_warning_on_levi",
+      "text": "theatre.gym.lusi_warning_on_levi",
+      "npcIds": [
+        "lu_si",
+        "levi"
+      ]
+    },
+    {
+      "id": "zhou_posture_renewal",
+      "text": "theatre.gym.zhou_posture_renewal",
+      "npcIds": [
+        "zhou_kai_dan"
+      ]
+    },
+    {
+      "id": "kun_mirror_nervous",
+      "text": "theatre.gym.kun_mirror_nervous",
+      "npcIds": [
+        "kun_kun"
+      ]
+    },
+    {
+      "id": "aru_lychee_powder",
+      "text": "theatre.gym.aru_lychee_powder",
+      "npcIds": [
+        "a_ruo"
+      ]
+    },
+    {
+      "id": "biyi_machine_noise",
+      "text": "theatre.gym.biyi_machine_noise",
+      "npcIds": [
+        "bi_yi"
+      ]
+    },
+    {
+      "id": "hao_lat_pulldown_scream",
+      "text": "theatre.gym.hao_lat_pulldown_scream",
+      "npcIds": [
+        "hao_tiantian"
+      ]
+    },
+    {
+      "id": "jingtai_helmet_potato",
+      "text": "theatre.gym.jingtai_helmet_potato",
+      "npcIds": [
+        "jing_tai"
+      ]
+    },
+    {
+      "id": "lin_quiet_warmup",
+      "text": "theatre.gym.lin_quiet_warmup",
+      "npcIds": [
+        "lin_wen"
+      ]
+    }
+  ]
+}
