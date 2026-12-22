@@ -1,0 +1,62 @@
+{
+  "annualCommitments": [
+    {
+      "description": "definitions.annualCommitments.APPEAR_IN_LIFE.description",
+      "hiddenWeeklyTargetRange": {
+        "max": 1,
+        "min": 1
+      },
+      "id": "APPEAR_IN_LIFE",
+      "label": "definitions.annualCommitments.APPEAR_IN_LIFE.label"
+    },
+    {
+      "description": "definitions.annualCommitments.KEEP_REGULAR.description",
+      "hiddenWeeklyTargetRange": {
+        "max": 2,
+        "min": 2
+      },
+      "id": "KEEP_REGULAR",
+      "label": "definitions.annualCommitments.KEEP_REGULAR.label"
+    },
+    {
+      "description": "definitions.annualCommitments.RESERVE_SPACE.description",
+      "hiddenWeeklyTargetRange": {
+        "max": 3,
+        "min": 3
+      },
+      "id": "RESERVE_SPACE",
+      "label": "definitions.annualCommitments.RESERVE_SPACE.label"
+    },
+    {
+      "description": "definitions.annualCommitments.YEAR_PRIORITY.description",
+      "hiddenWeeklyTargetRange": {
+        "max": 5,
+        "min": 4
+      },
+      "id": "YEAR_PRIORITY",
+      "label": "definitions.annualCommitments.YEAR_PRIORITY.label"
+    }
+  ],
+  "wishes": [
+    {
+      "id": "FEEL_BETTER",
+      "label": "definitions.wishes.FEEL_BETTER.label"
+    },
+    {
+      "id": "GET_STRONGER",
+      "label": "definitions.wishes.GET_STRONGER.label"
+    },
+    {
+      "id": "LOOK_BETTER",
+      "label": "definitions.wishes.LOOK_BETTER.label"
+    },
+    {
+      "id": "PROVE_CONSISTENCY",
+      "label": "definitions.wishes.PROVE_CONSISTENCY.label"
+    },
+    {
+      "id": "JUST_TRY",
+      "label": "definitions.wishes.JUST_TRY.label"
+    }
+  ]
+}

@@ -1,0 +1,1111 @@
+{
+  "events": [
+    {
+      "body": "event.health_zero_warning.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "health_zero_stop",
+          "resultText": [
+            "event.health_zero_warning.choice.health_zero_stop.feedback.1",
+            "event.health_zero_warning.choice.health_zero_stop.feedback.2"
+          ],
+          "text": "event.health_zero_warning.choice.health_zero_stop.label",
+          "trainingDecision": {
+            "absenceReason": "health_zero_emergency",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "cost": 100,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 35,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "health_zero_hospital",
+          "resultText": [
+            "event.health_zero_warning.choice.health_zero_hospital.feedback.1",
+            "event.health_zero_warning.choice.health_zero_hospital.feedback.2"
+          ],
+          "text": "event.health_zero_warning.choice.health_zero_hospital.label",
+          "trainingDecision": {
+            "absenceReason": "health_zero_hospital",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": {},
+          "gameOver": true,
+          "gameOverReason": "health_zero_continue_training",
+          "id": "health_zero_keep_training",
+          "resultText": [
+            "event.health_zero_warning.choice.health_zero_keep_training.feedback.1",
+            "event.health_zero_warning.choice.health_zero_keep_training.feedback.2"
+          ],
+          "text": "event.health_zero_warning.choice.health_zero_keep_training.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "health_zero_warning",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 110,
+      "source": "body",
+      "title": "event.health_zero_warning.title"
+    },
+    {
+      "body": "event.energy_zero_warning.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "energy_zero_rest",
+          "resultText": [
+            "event.energy_zero_warning.choice.energy_zero_rest.feedback.1",
+            "event.energy_zero_warning.choice.energy_zero_rest.feedback.2"
+          ],
+          "text": "event.energy_zero_warning.choice.energy_zero_rest.label",
+          "trainingDecision": {
+            "absenceReason": "energy_zero_rest",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "cost": 100,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 35,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 18,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "energy_zero_hospital",
+          "resultText": [
+            "event.energy_zero_warning.choice.energy_zero_hospital.feedback.1",
+            "event.energy_zero_warning.choice.energy_zero_hospital.feedback.2"
+          ],
+          "text": "event.energy_zero_warning.choice.energy_zero_hospital.label",
+          "trainingDecision": {
+            "absenceReason": "energy_zero_hospital",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": {},
+          "gameOver": true,
+          "gameOverReason": "energy_zero",
+          "id": "energy_zero_keep_training",
+          "resultText": [
+            "event.energy_zero_warning.choice.energy_zero_keep_training.feedback.1",
+            "event.energy_zero_warning.choice.energy_zero_keep_training.feedback.2"
+          ],
+          "text": "event.energy_zero_warning.choice.energy_zero_keep_training.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "energy_zero_warning",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 109,
+      "source": "body",
+      "title": "event.energy_zero_warning.title"
+    },
+    {
+      "body": "event.stress_overload_warning.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -18,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "stress_overload_rest",
+          "resultText": [
+            "event.stress_overload_warning.choice.stress_overload_rest.feedback.1",
+            "event.stress_overload_warning.choice.stress_overload_rest.feedback.2"
+          ],
+          "text": "event.stress_overload_warning.choice.stress_overload_rest.label",
+          "trainingDecision": {
+            "absenceReason": "stress_overload_rest",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "cost": 100,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 35,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -20,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "stress_overload_hospital",
+          "resultText": [
+            "event.stress_overload_warning.choice.stress_overload_hospital.feedback.1",
+            "event.stress_overload_warning.choice.stress_overload_hospital.feedback.2"
+          ],
+          "text": "event.stress_overload_warning.choice.stress_overload_hospital.label",
+          "trainingDecision": {
+            "absenceReason": "stress_overload_hospital",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": {},
+          "gameOver": true,
+          "gameOverReason": "stress_overload",
+          "id": "stress_overload_continue",
+          "resultText": [
+            "event.stress_overload_warning.choice.stress_overload_continue.feedback.1",
+            "event.stress_overload_warning.choice.stress_overload_continue.feedback.2"
+          ],
+          "text": "event.stress_overload_warning.choice.stress_overload_continue.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "stress_overload_warning",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 108,
+      "source": "body",
+      "title": "event.stress_overload_warning.title"
+    },
+    {
+      "body": "event.serious_injury_warning.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "serious_injury_rehab",
+          "resultText": [
+            "event.serious_injury_warning.choice.serious_injury_rehab.feedback.1",
+            "event.serious_injury_warning.choice.serious_injury_rehab.feedback.2"
+          ],
+          "text": "event.serious_injury_warning.choice.serious_injury_rehab.label",
+          "trainingDecision": {
+            "absenceReason": "serious_injury_rehab",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "cost": 100,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 35,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "serious_injury_hospital",
+          "resultText": [
+            "event.serious_injury_warning.choice.serious_injury_hospital.feedback.1",
+            "event.serious_injury_warning.choice.serious_injury_hospital.feedback.2"
+          ],
+          "text": "event.serious_injury_warning.choice.serious_injury_hospital.label",
+          "trainingDecision": {
+            "absenceReason": "serious_injury_hospital",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "serious_injury_continue",
+          "resultText": [
+            "event.serious_injury_warning.choice.serious_injury_continue.feedback.1",
+            "event.serious_injury_warning.choice.serious_injury_continue.feedback.2"
+          ],
+          "text": "event.serious_injury_warning.choice.serious_injury_continue.label",
+          "trainingDecision": {
+            "absenceReason": "serious_injury_created",
+            "finalVisits": 0
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "serious_injury_warning",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 107,
+      "source": "body",
+      "title": "event.serious_injury_warning.title"
+    },
+    {
+      "body": "event.body_shutdown.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 18,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -15,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "stop_training",
+          "resultText": [
+            "event.body_shutdown.choice.stop_training.feedback.1"
+          ],
+          "text": "event.body_shutdown.choice.stop_training.label",
+          "trainingDecision": {
+            "absenceReason": "exhaustion_choice",
+            "finalVisits": 0
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "visit_once",
+          "resultText": [
+            "event.body_shutdown.choice.visit_once.feedback.1"
+          ],
+          "text": "event.body_shutdown.choice.visit_once.label",
+          "trainingDecision": {
+            "finalVisits": 1
+          },
+          "trainingGrowthModifier": 0.25
+        },
+        {
+          "allowsMedicalDebt": true,
+          "bodyEventChanceBonus": 15,
+          "bodyEventChanceBonusMonths": 2,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "continue_normally",
+          "resultText": [
+            "event.body_shutdown.choice.continue_normally.feedback.1"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.body_shutdown.choice.continue_normally.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "body_shutdown",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 100,
+      "source": "body",
+      "title": "event.body_shutdown.title"
+    },
+    {
+      "body": "event.continue_this_month.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "keep_remaining_training",
+          "resultText": [
+            "event.continue_this_month.choice.keep_remaining_training.feedback.1"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.continue_this_month.choice.keep_remaining_training.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "reduce_by_half",
+          "resultText": [
+            "event.continue_this_month.choice.reduce_by_half.feedback.1"
+          ],
+          "text": "event.continue_this_month.choice.reduce_by_half.label",
+          "trainingDecision": {
+            "finalVisits": "half"
+          },
+          "trainingGrowthModifier": 0.5
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -7,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "skip_this_month",
+          "resultText": [
+            "event.continue_this_month.choice.skip_this_month.feedback.1"
+          ],
+          "text": "event.continue_this_month.choice.skip_this_month.label",
+          "trainingDecision": {
+            "absenceReason": "fatigue_choice",
+            "finalVisits": 0
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "continue_this_month",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 90,
+      "source": "body",
+      "title": "event.continue_this_month.title"
+    },
+    {
+      "body": "event.false_health.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "minimum_effective_training",
+          "resultText": [
+            "event.false_health.choice.minimum_effective_training.feedback.1"
+          ],
+          "text": "event.false_health.choice.minimum_effective_training.label",
+          "trainingDecision": {
+            "finalVisits": "half"
+          },
+          "trainingGrowthModifier": 0.5
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "reduce_other_commitments",
+          "resultText": [
+            "event.false_health.choice.reduce_other_commitments.feedback.1"
+          ],
+          "text": "event.false_health.choice.reduce_other_commitments.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "bodyEventChanceBonus": 10,
+          "bodyEventChanceBonusMonths": 2,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "train_against_stress",
+          "resultText": [
+            "event.false_health.choice.train_against_stress.feedback.1"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.false_health.choice.train_against_stress.label",
+          "trainingDecision": {
+            "finalVisits": "planned_plus_one"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "false_health",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 80,
+      "source": "body",
+      "title": "event.false_health.title"
+    },
+    {
+      "body": "event.energy_without_health.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "lower_intensity",
+          "resultText": [
+            "event.energy_without_health.choice.lower_intensity.feedback.1"
+          ],
+          "text": "event.energy_without_health.choice.lower_intensity.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          },
+          "trainingGrowthModifier": 0.5
+        },
+        {
+          "allowsMedicalDebt": true,
+          "bodyEventChanceBonus": 8,
+          "bodyEventChanceBonusMonths": 2,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "follow_original_plan",
+          "resultText": [
+            "event.energy_without_health.choice.follow_original_plan.feedback.1"
+          ],
+          "text": "event.energy_without_health.choice.follow_original_plan.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "bodyEventChanceBonus": 15,
+          "bodyEventChanceBonusMonths": 2,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "add_more_training",
+          "resultText": [
+            "event.energy_without_health.choice.add_more_training.feedback.1"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.energy_without_health.choice.add_more_training.label",
+          "trainingDecision": {
+            "finalVisits": "planned_plus_one"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "energy_without_health",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 70,
+      "source": "body",
+      "title": "event.energy_without_health.title"
+    },
+    {
+      "body": "event.high_pressure_alertness.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "keep_plan_without_extra",
+          "resultText": [
+            "event.high_pressure_alertness.choice.keep_plan_without_extra.feedback.1"
+          ],
+          "text": "event.high_pressure_alertness.choice.keep_plan_without_extra.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "actively_slow_down",
+          "resultText": [
+            "event.high_pressure_alertness.choice.actively_slow_down.feedback.1"
+          ],
+          "text": "event.high_pressure_alertness.choice.actively_slow_down.label",
+          "trainingDecision": {
+            "finalVisits": "half"
+          },
+          "trainingGrowthModifier": 0.5
+        },
+        {
+          "allowsMedicalDebt": true,
+          "bodyEventChanceBonus": 10,
+          "bodyEventChanceBonusMonths": 2,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "push_during_alertness",
+          "resultText": [
+            "event.high_pressure_alertness.choice.push_during_alertness.feedback.1"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.high_pressure_alertness.choice.push_during_alertness.label",
+          "trainingDecision": {
+            "finalVisits": "planned_plus_one"
+          },
+          "trainingGrowthModifier": 1.15
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "high_pressure_alertness",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 60,
+      "source": "body",
+      "title": "event.high_pressure_alertness.title"
+    },
+    {
+      "body": "event.golden_window.body",
+      "category": "body_combo",
+      "choices": [
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "attempt_breakthrough",
+          "resultText": [
+            "event.golden_window.choice.attempt_breakthrough.feedback.1"
+          ],
+          "text": "event.golden_window.choice.attempt_breakthrough.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          },
+          "trainingGrowthModifier": 1.2
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": {},
+          "gameOver": true,
+          "id": "continue_steady_growth",
+          "resultText": [
+            "event.golden_window.choice.continue_steady_growth.feedback.1"
+          ],
+          "text": "event.golden_window.choice.continue_steady_growth.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          },
+          "trainingGrowthModifier": 1.1
+        },
+        {
+          "allowsMedicalDebt": true,
+          "createsSeriousInjury": true,
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "gameOver": true,
+          "id": "try_new_training_route",
+          "resultText": [
+            "event.golden_window.choice.try_new_training_route.feedback.1"
+          ],
+          "text": "event.golden_window.choice.try_new_training_route.label",
+          "trainingDecision": {
+            "finalVisits": "planned"
+          }
+        }
+      ],
+      "decisionSignalKeys": [
+        "MONTH_EXECUTION",
+        "BODY_ADVICE"
+      ],
+      "handlingPriority": "major",
+      "id": "golden_window",
+      "kind": "BODY_COMBO_IMPORTANT_EVENT",
+      "priority": 50,
+      "source": "body",
+      "title": "event.golden_window.title"
+    }
+  ],
+  "waistLevelFourEmergency": {
+    "body": "event.waist_level_four_emergency.body",
+    "category": "body_combo",
+    "choices": [
+      {
+        "allowsMedicalDebt": true,
+        "cost": 2000,
+        "createsSeriousInjury": true,
+        "effects": [
+          {
+            "delta": -8,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 6,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -12,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "gameOver": true,
+        "id": "waist_level_four_surgery",
+        "resultText": [
+          "event.waist_level_four_emergency.choice.waist_level_four_surgery.feedback.1",
+          "event.waist_level_four_emergency.choice.waist_level_four_surgery.feedback.2"
+        ],
+        "seriousInjuryPartId": "waist",
+        "seriousInjuryTreatment": "surgery",
+        "text": "event.waist_level_four_emergency.choice.waist_level_four_surgery.label",
+        "trainingDecision": {
+          "absenceReason": "waist_emergency_surgery",
+          "finalVisits": 0
+        }
+      },
+      {
+        "allowsMedicalDebt": true,
+        "createsSeriousInjury": true,
+        "effects": {},
+        "gameOver": true,
+        "gameOverReason": "waist_paralysis",
+        "id": "waist_level_four_refuse_surgery",
+        "resultText": [
+          "event.waist_level_four_emergency.choice.waist_level_four_refuse_surgery.feedback.1",
+          "event.waist_level_four_emergency.choice.waist_level_four_refuse_surgery.feedback.2"
+        ],
+        "text": "event.waist_level_four_emergency.choice.waist_level_four_refuse_surgery.label",
+        "trainingDecision": {
+          "finalVisits": 0
+        }
+      }
+    ],
+    "decisionSignalKeys": [
+      "MONTH_EXECUTION",
+      "BODY_ADVICE"
+    ],
+    "forcedEventImage": "image/ui/major-events/emergency-surgery.png",
+    "handlingPriority": "forced",
+    "id": "waist_level_four_emergency",
+    "kind": "BODY_COMBO_IMPORTANT_EVENT",
+    "priority": 111,
+    "source": "body",
+    "title": "event.waist_level_four_emergency.title"
+  }
+}

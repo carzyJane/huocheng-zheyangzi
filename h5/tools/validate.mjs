@@ -1,0 +1,314 @@
+// Validation for the extracted jam content (src/content + src/locales).
+//
+// Checks:
+//  (a) effect-type and condition inventory, classified against the jam
+//      subset (core-inventory §2/§4): core / review / out-of-scope.
+//      Out-of-scope references are reported, never silently removed.
+//  (b) npcId / eventId references that point outside the extracted subset.
+//  (c) en.json missing keys and empty placeholders.
+//  (d) zh.json keys vs keys actually referenced from content, and any
+//      Chinese copy left behind in content JSON.
+//
+// Writes tools/validation-report.md and prints a JSON summary.
+// Exit code 1 only on hard errors (Chinese left in content, duplicate
+// event ids, zh/content key mismatch, en missing keys). Empty en
+// placeholders and out-of-scope references are warnings by design.
+//
+// Usage: node tools/validate.mjs   (from h5/)
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
+const H5_DIR = path.resolve(TOOLS_DIR, "..");
+const CONTENT_DIR = path.join(H5_DIR, "src", "content");
+const LOCALES_DIR = path.join(H5_DIR, "src", "locales");
+
+const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"];
+const HAS_HANZI = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+const HAS_CJK_PUNCT = /[\u3000-\u303f\uff00-\uffef]/;
+
+// --- Jam classification (core-inventory §2 EffectExecutor row, §4 scope) ---
+const EFFECT_TIERS = {
+  core: [
+    "STATE_DELTA", "ADD_RELATION", "ADD_NPC_FLAG", "ADD_FACT",
+    "ADD_TENDENCY", "SET_NPC_STATE", "SET_RELATIONSHIP_RESULT",
+    "ADD_MONEY", "ABNORMAL_PART", // anomaly level 0-3 is kept (§4)
+  ],
+  review: [
+    // Small relation-system effects; cheap to implement, decision needed.
+    "ADD_NPC_COUNTER", "ADD_NPC_AFFINITY", "SET_NPC_TRUST",
+    "SET_NPC_AWARENESS", "SET_NPC_AVAILABILITY", "SET_NPC_STATE_BY_RELATIONSHIP",
+    "QUEUE_NPC_EVENT", "ADD_SHARED_EXPERIENCE",
+    // jing_tai is kept, but her record/body-agent subsystem may not be.
+    "ADD_JING_TAI_RECORD", "UNLOCK_BODY_AGENT_READER", "SET_BODY_AGENT_EXPRESSION",
+  ],
+  out: [
+    // Systems cut for jam: training locations, injury-risk charges, shop.
+    "UNLOCK_TRAINING_LOCATION", "DEFER_TRAINING_LOCATION_UNLOCK",
+    "MARK_TRAINING_LOCATION_CONDITION", "SET_NPC_LOCATIONS",
+    "ADD_INJURY_RISK_REDUCTION_CHARGE", "ADD_INJURY_RISK_INCREASE_CHARGE",
+    "UNLOCK_ARUO_VENDING",
+  ],
+};
+const CONDITION_KEY_TIERS = {
+  core: [
+    "minTrust", "maxTrust", "minInteractions", "minMonthsSinceIntroduction",
+    "introCompleted", "requiredEvents", "excludedEvents", "requiredFlags",
+    "requiredRelationshipResult", "anomalyLevelAtLeast", "healthAtMost",
+  ],
+  review: [
+    // Reference NPCs / global events outside the 4-NPC subset; the engine
+    // must decide whether unmet-by-construction means "never fires".
+    "requiredIntroducedNpcIds", "requiredUnintroducedNpcIds",
+    "requiredAvailableNpcIds", "requiredNpcRelationshipResults",
+    "requiredGlobalEvents", "requiredAnyGlobalEvents",
+    "minMonthsSinceGlobalEvent", "minMonthsSinceAnyGlobalEvent",
+  ],
+  out: [
+    "requiredTrainingLocationCondition",
+    "requiredBodyAgentGuideCompleted", "requiredBodyAgentReader",
+  ],
+};
+// ConditionEvaluator typed conditions (core/ConditionEvaluator.lua).
+const TYPED_CONDITIONS = [
+  "IDENTITY_SUBTYPE", "IDENTITY_CATEGORY", "LIFE_TAG", "LIFE_BACKGROUND",
+  "MONTH_AT_LEAST", "MONTH_EQUALS", "YEAR_EQUALS", "FACT", "NPC_STAGE",
+  "TENDENCY_AT_LEAST",
+];
+
+const tierOf = (tiers, name) =>
+  Object.entries(tiers).find(([, list]) => list.includes(name))?.[0] ?? "unclassified";
+
+// ---------------------------------------------------------------------------
+
+const contentFiles = fs.readdirSync(CONTENT_DIR).filter((f) => f.endsWith(".json")).sort();
+const content = Object.fromEntries(
+  contentFiles.map((f) => [f, JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, f), "utf8"))]),
+);
+const zh = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, "zh.json"), "utf8"));
+const en = JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, "en.json"), "utf8"));
+
+const hardErrors = [];
+const bump = (map, key, example) => {
+  if (!map.has(key)) map.set(key, { count: 0, examples: [] });
+  const e = map.get(key);
+  e.count++;
+  if (example && e.examples.length < 6 && !e.examples.includes(example)) e.examples.push(example);
+};
+
+const effectTypes = new Map();
+const conditionKeys = new Map();
+const typedConditions = new Map();
+const npcRefs = new Map(); // npcId -> {count, examples}
+const eventRefs = new Map(); // referenced eventId -> {count, examples}
+const locationRefs = new Map();
+const referencedKeys = new Map(); // i18n key -> count in content
+const hanziLeftovers = [];
+const cjkPunctOnly = new Map();
+const emptyListLikeFields = new Map();
+const eventIds = new Map(); // id -> file
+const duplicateChoiceIds = [];
+
+const LIST_LIKE_FIELDS = new Set([
+  "npcIds", "participants", "locationIds", "effects", "choices",
+  "requiredEvents", "excludedEvents", "homeLocations", "tags", "facts",
+]);
+
+function noteNpcRef(id, where) {
+  if (typeof id === "string") bump(npcRefs, id, where);
+}
+function noteEventRef(id, where) {
+  if (typeof id === "string") bump(eventRefs, id, where);
+}
+
+// Walk everything; `eventId` tracks the enclosing event for examples.
+function walk(node, file, atPath, eventId) {
+  if (typeof node === "string") {
+    if (HAS_HANZI.test(node)) hanziLeftovers.push({ file, atPath, text: node.slice(0, 60) });
+    else if (HAS_CJK_PUNCT.test(node)) bump(cjkPunctOnly, node, `${file}:${atPath}`);
+    if (node in zh) bump(referencedKeys, node, null);
+    return;
+  }
+  if (Array.isArray(node)) {
+    node.forEach((item, i) => walk(item, file, `${atPath}[${i}]`, eventId));
+    return;
+  }
+  if (!node || typeof node !== "object") return;
+
+  const isEvent =
+    typeof node.id === "string" && typeof node.title === "string" && typeof node.body === "string";
+  if (isEvent) {
+    if (eventIds.has(node.id)) {
+      hardErrors.push(`duplicate event id ${node.id} in ${file} and ${eventIds.get(node.id)}`);
+    }
+    eventIds.set(node.id, file);
+    eventId = node.id;
+    const seen = new Set();
+    for (const c of node.choices ?? []) {
+      if (seen.has(c.id)) duplicateChoiceIds.push(`${node.id}/${c.id}`);
+      seen.add(c.id);
+    }
+  }
+  const where = eventId ?? `${file}:${atPath}`;
+
+  // Effects live in `effects` arrays; typed conditions in `conditions` arrays.
+  if (Array.isArray(node.effects)) {
+    for (const eff of node.effects) {
+      if (eff && typeof eff.type === "string") bump(effectTypes, eff.type, where);
+      if (eff?.type === "QUEUE_NPC_EVENT") noteEventRef(eff.eventId, where);
+    }
+  }
+  if (Array.isArray(node.conditions)) {
+    for (const cond of node.conditions) {
+      if (cond && typeof cond.type === "string") bump(typedConditions, cond.type, where);
+    }
+  } else if (node.conditions && typeof node.conditions === "object") {
+    for (const k of Object.keys(node.conditions)) bump(conditionKeys, k, where);
+  }
+
+  noteNpcRef(node.npcId, where);
+  noteNpcRef(node.eventNpcId, where);
+  noteNpcRef(node.conditionNpcId, where);
+  noteNpcRef(node.requiredBodyAgentReader, where);
+  for (const f of ["npcIds", "participants", "requiredIntroducedNpcIds",
+    "requiredUnintroducedNpcIds", "requiredAvailableNpcIds"]) {
+    if (Array.isArray(node[f])) node[f].forEach((id) => noteNpcRef(id, where));
+  }
+  if (node.requiredNpcRelationshipResults && typeof node.requiredNpcRelationshipResults === "object") {
+    Object.keys(node.requiredNpcRelationshipResults).forEach((id) => noteNpcRef(id, where));
+  }
+  for (const f of ["requiredEvents", "excludedEvents", "requiredGlobalEvents", "requiredAnyGlobalEvents"]) {
+    if (Array.isArray(node[f])) node[f].forEach((id) => noteEventRef(id, where));
+  }
+  if (typeof node.locationId === "string") bump(locationRefs, node.locationId, where);
+  if (Array.isArray(node.locationIds)) node.locationIds.forEach((id) => bump(locationRefs, id, where));
+  if (Array.isArray(node.homeLocations)) node.homeLocations.forEach((id) => bump(locationRefs, id, where));
+
+  for (const [field, value] of Object.entries(node)) {
+    if (LIST_LIKE_FIELDS.has(field) && value && typeof value === "object" &&
+        !Array.isArray(value) && Object.keys(value).length === 0) {
+      bump(emptyListLikeFields, field, where);
+    }
+    walk(value, file, `${atPath}.${field}`, eventId);
+  }
+}
+
+for (const [file, data] of Object.entries(content)) walk(data, file, "$", null);
+
+// --- i18n consistency ---
+const orphanZhKeys = Object.keys(zh).filter((k) => !referencedKeys.has(k));
+const enMissing = Object.keys(zh).filter((k) => !(k in en));
+const enEmpty = Object.keys(en).filter((k) => en[k] === "");
+const enStale = Object.keys(en).filter((k) => !(k in zh));
+if (hanziLeftovers.length) hardErrors.push(`${hanziLeftovers.length} Chinese strings left in content`);
+if (orphanZhKeys.length) hardErrors.push(`${orphanZhKeys.length} zh keys not referenced from content`);
+if (enMissing.length) hardErrors.push(`${enMissing.length} zh keys missing from en.json`);
+if (duplicateChoiceIds.length) hardErrors.push(`duplicate choice ids: ${duplicateChoiceIds.join(", ")}`);
+
+const missingNpcRefs = [...npcRefs.entries()].filter(([id]) => !JAM_NPCS.includes(id));
+const missingEventRefs = [...eventRefs.entries()].filter(([id]) => !eventIds.has(id));
+
+// ---------------------------------------------------------------------------
+// Report
+// ---------------------------------------------------------------------------
+
+const table = (headers, rows) =>
+  [`| ${headers.join(" | ")} |`, `| ${headers.map(() => "---").join(" | ")} |`,
+   ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+
+const tierRows = (map, tiers) =>
+  [...map.entries()]
+    .sort((a, b) => b[1].count - a[1].count)
+    .map(([name, e]) => [name, tierOf(tiers, name), e.count, e.examples.join(", ")]);
+
+const lines = [];
+lines.push("# Jam content validation report", "");
+lines.push(`Generated by \`node tools/validate.mjs\` from \`src/content/*.json\` + \`src/locales/*.json\`.`, "");
+lines.push(`- Content files: ${contentFiles.join(", ")}`);
+lines.push(`- Events: ${eventIds.size}`);
+lines.push(`- i18n keys: zh ${Object.keys(zh).length}, en ${Object.keys(en).length}, ` +
+  `en empty placeholders ${enEmpty.length}, en missing ${enMissing.length}, en stale ${enStale.length}`);
+lines.push(`- Hard errors: ${hardErrors.length ? hardErrors.join("; ") : "none"}`, "");
+
+lines.push("## Effect types in extracted data", "");
+lines.push("Tier: `core` = jam subset (inventory §2 + ABNORMAL_PART), " +
+  "`review` = cheap relation/jing_tai effects needing a decision, " +
+  "`out` = belongs to a cut system (degrade to no-op or drop the choice), " +
+  "`unclassified` = not in any list, needs triage.", "");
+lines.push(table(["effect type", "tier", "count", "example events"], tierRows(effectTypes, EFFECT_TIERS)), "");
+
+lines.push("## Condition fields (dict-style `conditions`)", "");
+lines.push(table(["condition key", "tier", "count", "example events"], tierRows(conditionKeys, CONDITION_KEY_TIERS)), "");
+
+lines.push("## Typed conditions (ConditionEvaluator)", "");
+lines.push(typedConditions.size
+  ? table(["type", "known", "count", "examples"],
+      [...typedConditions.entries()].map(([t, e]) =>
+        [t, TYPED_CONDITIONS.includes(t) ? "yes" : "NO", e.count, e.examples.join(", ")]))
+  : "None in the extracted subset (all conditions are dict-style).", "");
+
+lines.push("## npcId references outside the 4-NPC subset", "");
+lines.push(missingNpcRefs.length
+  ? table(["npcId", "refs", "referenced from"],
+      missingNpcRefs.sort((a, b) => b[1].count - a[1].count)
+        .map(([id, e]) => [id, e.count, e.examples.join(", ")]))
+  : "None.", "");
+
+lines.push("## eventId references not in the extracted subset", "");
+lines.push("Includes global-event ids owned by cut NPCs; events gated on them " +
+  "can never fire unless the engine treats missing globals specially.", "");
+lines.push(missingEventRefs.length
+  ? table(["eventId", "refs", "referenced from"],
+      missingEventRefs.sort((a, b) => b[1].count - a[1].count)
+        .map(([id, e]) => [id, e.count, e.examples.join(", ")]))
+  : "None.", "");
+
+lines.push("## Location ids referenced", "");
+lines.push(table(["locationId", "refs", "examples"],
+  [...locationRefs.entries()].sort((a, b) => b[1].count - a[1].count)
+    .map(([id, e]) => [id, e.count, e.examples.join(", ")])), "");
+
+lines.push("## i18n consistency", "");
+lines.push(`- zh keys referenced from content: ${referencedKeys.size} / ${Object.keys(zh).length}`);
+lines.push(`- orphan zh keys: ${orphanZhKeys.length}${orphanZhKeys.length ? " — " + orphanZhKeys.slice(0, 20).join(", ") : ""}`);
+lines.push(`- en missing keys: ${enMissing.length}, en empty placeholders: ${enEmpty.length}, en stale keys: ${enStale.length}`);
+lines.push(`- Chinese strings left in content: ${hanziLeftovers.length}` +
+  (hanziLeftovers.length ? "\n" + hanziLeftovers.map((h) => `  - ${h.file} ${h.atPath}: ${h.text}`).join("\n") : ""));
+lines.push(`- Non-Chinese strings containing CJK punctuation (kept as-is): ${cjkPunctOnly.size}` +
+  (cjkPunctOnly.size ? " — " + [...cjkPunctOnly.keys()].slice(0, 20).join(" / ") : ""));
+
+lines.push("", "## Empty Lua tables serialized as {} in list-like fields", "");
+lines.push("Lua cannot distinguish [] from {}; the domain layer must normalize " +
+  "these fields (treat {} as empty list / empty condition set).", "");
+lines.push(emptyListLikeFields.size
+  ? table(["field", "occurrences", "examples"],
+      [...emptyListLikeFields.entries()].map(([f, e]) => [f, e.count, e.examples.join(", ")]))
+  : "None.", "");
+
+fs.writeFileSync(path.join(TOOLS_DIR, "validation-report.md"), lines.join("\n") + "\n");
+
+console.log(JSON.stringify({
+  events: eventIds.size,
+  effectTypes: Object.fromEntries([...effectTypes.entries()].map(([t, e]) =>
+    [t, { tier: tierOf(EFFECT_TIERS, t), count: e.count }])),
+  conditionKeys: Object.fromEntries([...conditionKeys.entries()].map(([t, e]) =>
+    [t, { tier: tierOf(CONDITION_KEY_TIERS, t), count: e.count }])),
+  typedConditions: Object.fromEntries([...typedConditions.entries()].map(([t, e]) => [t, e.count])),
+  npcRefsOutsideSubset: Object.fromEntries(missingNpcRefs.map(([id, e]) => [id, e.count])),
+  eventRefsMissing: Object.fromEntries(missingEventRefs.map(([id, e]) => [id, e.count])),
+  locationRefs: Object.fromEntries([...locationRefs.entries()].map(([id, e]) => [id, e.count])),
+  i18n: {
+    zhKeys: Object.keys(zh).length,
+    referencedFromContent: referencedKeys.size,
+    orphanZhKeys: orphanZhKeys.length,
+    enMissing: enMissing.length,
+    enEmptyPlaceholders: enEmpty.length,
+    enStale: enStale.length,
+    hanziLeftInContent: hanziLeftovers.length,
+  },
+  hardErrors,
+}, null, 2));
+
+if (hardErrors.length) process.exitCode = 1;

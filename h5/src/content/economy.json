@@ -1,0 +1,32 @@
+{
+  "consumerPriceMultiplier": 0.3333333333333333,
+  "currencyIcon": "image/ui/gym-part-time/shift-stats/income.png",
+  "currencyName": "economy.currencyName",
+  "gymJournalPurchaseMultiplier": 0.85,
+  "housing": {
+    "alone": 40,
+    "partnerDatingRent": 10,
+    "partnerMarriedMortgage": 20,
+    "partnerMortgageTotalMonths": 120,
+    "shared": 20
+  },
+  "initialBalance": 80,
+  "livingCosts": {
+    "alimony": 10,
+    "childEstimate": 20,
+    "childMaximum": 30,
+    "childMinimum": 10,
+    "elderEstimate": 20,
+    "elderMaximum": 30,
+    "elderMinimum": 10,
+    "pet": 5
+  },
+  "monthlyIncome": {
+    "family_caregiver": 60,
+    "freelancer": 87,
+    "office_worker": 100,
+    "platform_worker": 100,
+    "public_institution": 100,
+    "student": 20
+  }
+}

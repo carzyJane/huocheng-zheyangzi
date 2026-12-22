@@ -1,0 +1,2057 @@
+[
+  {
+    "body": "event.jing_tai_lost_first_aid_card.body",
+    "canDefer": true,
+    "category": "random",
+    "chancePercent": 24,
+    "choices": [
+      {
+        "effects": {},
+        "id": "jing_tai_card_turn_over",
+        "resultText": [
+          "event.jing_tai_lost_first_aid_card.choice.jing_tai_card_turn_over.feedback.1"
+        ],
+        "text": "event.jing_tai_lost_first_aid_card.choice.jing_tai_card_turn_over.label"
+      },
+      {
+        "effects": {},
+        "id": "jing_tai_card_ignore",
+        "resultText": [
+          "event.jing_tai_lost_first_aid_card.choice.jing_tai_card_ignore.feedback.1"
+        ],
+        "text": "event.jing_tai_lost_first_aid_card.choice.jing_tai_card_ignore.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.systemAnomaly",
+    "eventCategory": "SYSTEM_ANOMALY",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 12,
+    "foreshadowOnly": true,
+    "guaranteedFromMonth": 3,
+    "handlingPriority": "normal",
+    "id": "jing_tai_lost_first_aid_card",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": {},
+    "occupiesMajorSlot": true,
+    "participants": {},
+    "preferredMonth": 1,
+    "priority": 164,
+    "retainPendingWhenConditionsChange": true,
+    "schedulerManagedPending": true,
+    "source": "random",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_lost_first_aid_card.title",
+    "type": "COMMON"
+  },
+  {
+    "awarenessReveals": {
+      "jing_tai": "INTRODUCED"
+    },
+    "body": "event.jing_tai_intro_missing_button.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "jing_tai_intro_ask",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_intro_missing_button.choice.jing_tai_intro_ask.feedback.1"
+        ],
+        "text": "event.jing_tai_intro_missing_button.choice.jing_tai_intro_ask.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "jing_tai_intro_button",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_intro_missing_button.choice.jing_tai_intro_button.feedback.1"
+        ],
+        "text": "event.jing_tai_intro_missing_button.choice.jing_tai_intro_button.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "minMonthsSinceAnyGlobalEvent": {
+        "eventIds": [
+          "hao_departure",
+          "hao_lover_departure"
+        ],
+        "months": 2
+      },
+      "requiredAnyGlobalEvents": [
+        "hao_jing_tai_reveal",
+        "hao_lover_jing_tai_reveal"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_intro_missing_button",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 220,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 1,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_intro_missing_button.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.jing_tai_not_competing.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "jing_tai_compete_record",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_not_competing.choice.jing_tai_compete_record.feedback.1"
+        ],
+        "text": "event.jing_tai_not_competing.choice.jing_tai_compete_record.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "jing_tai_compete_question",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_not_competing.choice.jing_tai_compete_question.feedback.1"
+        ],
+        "text": "event.jing_tai_not_competing.choice.jing_tai_compete_question.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "minMonthsSinceIntroduction": 1,
+      "requiredEvents": [
+        "jing_tai_intro_missing_button"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_not_competing",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 2,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_not_competing.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_body_agent_meeting.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 15,
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": 2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_JING_TAI_RECORD",
+            "value": {
+              "id": "inner_meeting_room",
+              "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_stop.effects.3.value.text"
+            }
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "UNLOCK_BODY_AGENT_READER"
+          }
+        ],
+        "id": "jing_tai_body_agent_stop",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_stop.feedback.1"
+        ],
+        "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_stop.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_JING_TAI_RECORD",
+            "value": {
+              "id": "fully_read",
+              "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_more.effects.3.value.text"
+            }
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "UNLOCK_BODY_AGENT_READER"
+          }
+        ],
+        "id": "jing_tai_body_agent_more",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_more.feedback.1"
+        ],
+        "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_more.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 2,
+            "ignoreStressRecoveryPenalty": true,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "SET_BODY_AGENT_EXPRESSION",
+            "value": "BLACK_FACE"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "UNLOCK_BODY_AGENT_READER"
+          }
+        ],
+        "id": "jing_tai_body_agent_mock",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_mock.feedback.1"
+        ],
+        "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_mock.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "minInteractions": 3,
+      "minTrust": 15,
+      "requiredBodyAgentGuideCompleted": true
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_body_agent_meeting",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 54,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 2,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_body_agent_meeting.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_body_agent_echo.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 10,
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "jing_tai_body_agent_echo_accept",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_agent_echo.choice.jing_tai_body_agent_echo_accept.feedback.1"
+        ],
+        "text": "event.jing_tai_body_agent_echo.choice.jing_tai_body_agent_echo_accept.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "minInteractions": 4,
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "jing_tai_body_agent_meeting",
+        "months": 1
+      },
+      "minTrust": 15,
+      "requiredBodyAgentReader": "jing_tai",
+      "requiredGlobalEvents": [
+        "jing_tai_body_agent_meeting"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_tai_body_agent_echo",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 18,
+    "repeatable": true,
+    "retainPendingWhenConditionsChange": true,
+    "schedulerManagedPending": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_body_agent_echo.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.jing_tai_unlock_hyrox.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "type": "UNLOCK_TRAINING_LOCATION",
+            "value": "hyrox_point"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_LOCATIONS",
+            "value": [
+              "hyrox_point"
+            ]
+          },
+          {
+            "npcId": "bi_yi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_tai_hyrox_group_signup",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_group_signup.feedback.1"
+        ],
+        "text": "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_group_signup.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "type": "UNLOCK_TRAINING_LOCATION",
+            "value": "hyrox_point"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_LOCATIONS",
+            "value": [
+              "hyrox_point"
+            ]
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "jing_tai_hyrox_medal",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_medal.feedback.1"
+        ],
+        "text": "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_medal.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "months": 2,
+            "type": "DEFER_TRAINING_LOCATION_UNLOCK",
+            "value": "hyrox_point"
+          }
+        ],
+        "id": "jing_tai_hyrox_rest_only",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_rest_only.feedback.1"
+        ],
+        "text": "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_rest_only.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "bi_yi",
+        "lu_si"
+      ],
+      "requiredEvents": [
+        "jing_tai_not_competing"
+      ],
+      "requiredTrainingLocationCondition": "hyrox_point"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_unlock_hyrox",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "bi_yi",
+      "lu_si",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "bi_yi",
+      "lu_si",
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 94,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 2,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_unlock_hyrox.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_ed_fairy.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_ed_banana",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_ed_fairy.choice.jing_cross_ed_banana.feedback.1"
+        ],
+        "text": "event.jing_cross_ed_fairy.choice.jing_cross_ed_banana.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "key": "explained_ed_as_internet_injury",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_ed_explain",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_ed_fairy.choice.jing_cross_ed_explain.feedback.1"
+        ],
+        "text": "event.jing_cross_ed_fairy.choice.jing_cross_ed_explain.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_ed_join",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_ed_fairy.choice.jing_cross_ed_join.feedback.1"
+        ],
+        "text": "event.jing_cross_ed_fairy.choice.jing_cross_ed_join.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "lu_si"
+      ],
+      "requiredGlobalEvents": [
+        "hao_free_photographer"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "hao_tiantian",
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_ed_fairy",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 32,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_ed_fairy.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_cycling_judgment.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 25,
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "cycling_wrong_gear",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_cycling_gears",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_gears.feedback.1"
+        ],
+        "text": "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_gears.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_cycling_lead",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_lead.feedback.1"
+        ],
+        "text": "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_lead.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "bi_yi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_cycling_leave",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_leave.feedback.1"
+        ],
+        "text": "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_leave.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "bi_yi",
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "bi_yi",
+        "levi"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_cycling_judgment",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "bi_yi",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "bi_yi",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 30,
+    "repeatable": true,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_cycling_judgment.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_drug_joke_real.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "drug_joke_audience_left",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_drug_leave",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_drug_joke_real.choice.jing_cross_drug_leave.feedback.1"
+        ],
+        "text": "event.jing_cross_drug_joke_real.choice.jing_cross_drug_leave.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "bi_yi",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_drug_purity",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_drug_joke_real.choice.jing_cross_drug_purity.feedback.1"
+        ],
+        "text": "event.jing_cross_drug_joke_real.choice.jing_cross_drug_purity.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "drug_joke_stopped_being_funny",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_drug_continue",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_drug_joke_real.choice.jing_cross_drug_continue.feedback.1"
+        ],
+        "text": "event.jing_cross_drug_joke_real.choice.jing_cross_drug_continue.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "bi_yi",
+        "a_ruo"
+      ],
+      "requiredGlobalEvents": [
+        "aruo_recovery_thing"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "bi_yi",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_drug_joke_real",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "bi_yi",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "bi_yi",
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 31,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_drug_joke_real.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_cold_handsome_invalid.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "drug_route_pressure",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          },
+          {
+            "key": "audience_loss_warning",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "SET_NPC_STATE",
+            "value": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_explain.effects.4.value"
+          }
+        ],
+        "id": "jing_cross_cold_explain",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_explain.feedback.1"
+        ],
+        "text": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_explain.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "jing_cross_cold_now",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_now.feedback.1"
+        ],
+        "text": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_now.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "key": "mirror_checked_after_expiry_comment",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_cold_ignore",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_ignore.feedback.1"
+        ],
+        "text": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_ignore.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "kun_kun",
+        "tang_bo"
+      ],
+      "requiredGlobalEvents": [
+        "kunkun_progress"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "kun_kun",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_cold_handsome_invalid",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "kun_kun",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "kun_kun",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 30,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_cold_handsome_invalid.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_same_beginner_coach.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "old_beginner_coach_remembered",
+            "npcId": "lin_wen",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_coach_where",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_where.feedback.1"
+        ],
+        "text": "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_where.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "type": "ADD_INJURY_RISK_REDUCTION_CHARGE",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_coach_reteach",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_reteach.feedback.1"
+        ],
+        "text": "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_reteach.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_coach_copy",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_copy.feedback.1"
+        ],
+        "text": "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_copy.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "lin_wen"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "lin_wen"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_same_beginner_coach",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "lin_wen"
+    ],
+    "preferredMonth": 1,
+    "priority": 29,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_same_beginner_coach.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_first_aid_holder.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "first_aid_checked_after_bench",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_first_aid_check",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_check.feedback.1"
+        ],
+        "text": "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_check.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_first_aid_zhou_certificate",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_zhou_certificate.feedback.1"
+        ],
+        "text": "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_zhou_certificate.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "key": "refused_lower_weight_after_rescue",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_first_aid_lower",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_lower.feedback.1"
+        ],
+        "text": "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_lower.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "zhou_kai_dan",
+        "levi"
+      ],
+      "requiredEvents": [
+        "jing_tai_human_plugins"
+      ],
+      "requiredFlags": {
+        "first_aid_registered": true
+      },
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "zhou_kai_dan",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_first_aid_holder",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "zhou_kai_dan",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "zhou_kai_dan",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 28,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_first_aid_holder.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_buys_card.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "jing_tai_high_intent_lead",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_card_zhou",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_buys_card.choice.jing_cross_card_zhou.feedback.1"
+        ],
+        "text": "event.jing_cross_buys_card.choice.jing_cross_card_zhou.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "rejected_survival_kpi",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_card_jing",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_buys_card.choice.jing_cross_card_jing.feedback.1"
+        ],
+        "text": "event.jing_cross_buys_card.choice.jing_cross_card_jing.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "first_aid_training_lead",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_card_first_aid",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_buys_card.choice.jing_cross_card_first_aid.feedback.1"
+        ],
+        "text": "event.jing_cross_buys_card.choice.jing_cross_card_first_aid.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "zhou_kai_dan"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "zhou_kai_dan"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_buys_card",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "zhou_kai_dan"
+    ],
+    "preferredMonth": 1,
+    "priority": 27,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_buys_card.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_cross_designer_after_work.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "jing_cross_designer_lusi",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_designer_after_work.choice.jing_cross_designer_lusi.feedback.1"
+        ],
+        "text": "event.jing_cross_designer_after_work.choice.jing_cross_designer_lusi.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "levi_cropped_from_photo",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_designer_jing",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_designer_after_work.choice.jing_cross_designer_jing.feedback.1"
+        ],
+        "text": "event.jing_cross_designer_after_work.choice.jing_cross_designer_jing.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "key": "refused_original_photo",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_cross_designer_original",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_cross_designer_after_work.choice.jing_cross_designer_original.feedback.1"
+        ],
+        "text": "event.jing_cross_designer_after_work.choice.jing_cross_designer_original.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "lu_si",
+        "tang_bo"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "lu_si",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "normal",
+    "id": "jing_cross_designer_after_work",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "lu_si",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "lu_si",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 26,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_cross_designer_after_work.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.jing_tai_human_plugins.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "first_aid_registered",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_tai_plugins_certificate",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_human_plugins.choice.jing_tai_plugins_certificate.feedback.1"
+        ],
+        "text": "event.jing_tai_human_plugins.choice.jing_tai_plugins_certificate.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "first_aid_registered",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_tai_plugins_bag",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_human_plugins.choice.jing_tai_plugins_bag.feedback.1"
+        ],
+        "text": "event.jing_tai_human_plugins.choice.jing_tai_plugins_bag.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "minMonthsSinceIntroduction": 3,
+      "requiredEvents": [
+        "jing_tai_not_competing"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_human_plugins",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 3,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_human_plugins.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_passing_green.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "jing_tai_green_keep",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_passing_green.choice.jing_tai_green_keep.feedback.1"
+        ],
+        "text": "event.jing_tai_passing_green.choice.jing_tai_green_keep.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "jing_tai_green_route",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_passing_green.choice.jing_tai_green_route.feedback.1"
+        ],
+        "text": "event.jing_tai_passing_green.choice.jing_tai_green_route.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "requiredEvents": [
+        "jing_tai_human_plugins"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_passing_green",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 4,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_passing_green.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_body_not_spec.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "type": "ADD_FACT",
+            "value": "CHOSE_REST"
+          }
+        ],
+        "id": "jing_tai_spec_rest",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_not_spec.choice.jing_tai_spec_rest.feedback.1"
+        ],
+        "text": "event.jing_tai_body_not_spec.choice.jing_tai_spec_rest.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "jing_tai_spec_reduce",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_not_spec.choice.jing_tai_spec_reduce.feedback.1"
+        ],
+        "text": "event.jing_tai_body_not_spec.choice.jing_tai_spec_reduce.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": -2
+          }
+        ],
+        "id": "jing_tai_spec_push",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_body_not_spec.choice.jing_tai_spec_push.feedback.1"
+        ],
+        "text": "event.jing_tai_body_not_spec.choice.jing_tai_spec_push.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "anomalyLevelAtLeast": 1,
+      "minMonthsSinceIntroduction": 7,
+      "requiredEvents": [
+        "jing_tai_passing_green"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_body_not_spec",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 76,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 5,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_body_not_spec.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_cat_hair.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_STATE",
+            "value": "event.jing_tai_cat_hair.choice.jing_tai_hair_record.effects.2.value"
+          }
+        ],
+        "id": "jing_tai_hair_record",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_cat_hair.choice.jing_tai_hair_record.feedback.1"
+        ],
+        "text": "event.jing_tai_cat_hair.choice.jing_tai_hair_record.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "minMonthsSinceIntroduction": 9,
+      "requiredEvents": [
+        "jing_tai_body_not_spec"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_cat_hair",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 6,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_cat_hair.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.jing_tai_alive_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "type": "ADD_JING_TAI_RECORD",
+            "value": {
+              "id": "alive_photo",
+              "text": "event.jing_tai_alive_photo.choice.jing_tai_photo_take.effects.2.value.text"
+            }
+          },
+          {
+            "key": "outside_relationship_system",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "jing_tai_alive_photo",
+              "text": "event.jing_tai_alive_photo.choice.jing_tai_photo_take.effects.4.value.text",
+              "type": "RELATIONSHIP"
+            }
+          }
+        ],
+        "id": "jing_tai_photo_take",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_alive_photo.choice.jing_tai_photo_take.feedback.1"
+        ],
+        "text": "event.jing_tai_alive_photo.choice.jing_tai_photo_take.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "minMonthsSinceIntroduction": 10,
+      "minTrust": 38,
+      "requiredEvents": [
+        "jing_tai_cat_hair"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_alive_photo",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 90,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "storyStage": 7,
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_alive_photo.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.jing_tai_knows_hao_lover.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "knows_hao_tiantian",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "jing_tai_knows_hao_confirm",
+        "resultText": [
+          "event.relationRecord.jing_tai",
+          "event.jing_tai_knows_hao_lover.choice.jing_tai_knows_hao_confirm.feedback.1"
+        ],
+        "text": "event.jing_tai_knows_hao_lover.choice.jing_tai_knows_hao_confirm.label"
+      }
+    ],
+    "conditionNpcId": "jing_tai",
+    "conditions": {
+      "introCompleted": true,
+      "requiredGlobalEvents": [
+        "hao_lover_jing_tai_reveal"
+      ],
+      "requiredNpcRelationshipResults": {
+        "hao_tiantian": "LOVER"
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "expireMonth": 2400,
+    "foreshadowOnly": true,
+    "handlingPriority": "major",
+    "id": "jing_tai_knows_hao_lover",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "jing_tai",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "jing_tai",
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 45,
+    "retainPendingWhenConditionsChange": true,
+    "source": "npc",
+    "systemFlavour": true,
+    "systemTriggered": true,
+    "title": "event.jing_tai_knows_hao_lover.title",
+    "type": "CROSS"
+  }
+]

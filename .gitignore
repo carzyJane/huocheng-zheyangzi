@@ -35,6 +35,8 @@ schemas/
 skills/
 templates/
 tools/
+!h5/tools/
+!h5/tools/**
 urhox-libs/
 AGENTS.md
 CLAUDE.md
