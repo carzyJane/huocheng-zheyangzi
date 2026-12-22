@@ -197,6 +197,25 @@ function walk(node, file, atPath, eventId) {
 
 for (const [file, data] of Object.entries(content)) walk(data, file, "$", null);
 
+// Engine-authored copy (quiet-month fallback, jing_tai rescue) lives in
+// TS string literals, not content JSON; count those keys as referenced.
+const ENGINE_DIR = path.join(H5_DIR, "src", "engine");
+if (fs.existsSync(ENGINE_DIR)) {
+  const scan = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) scan(p);
+      else if (entry.name.endsWith(".ts")) {
+        const src = fs.readFileSync(p, "utf8");
+        for (const m of src.matchAll(/"([a-zA-Z0-9_.]+)"/g)) {
+          if (m[1] in zh) bump(referencedKeys, m[1], null);
+        }
+      }
+    }
+  };
+  scan(ENGINE_DIR);
+}
+
 // --- i18n consistency ---
 const orphanZhKeys = Object.keys(zh).filter((k) => !referencedKeys.has(k));
 const enMissing = Object.keys(zh).filter((k) => !(k in en));

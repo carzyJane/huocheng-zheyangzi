@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "extract": "node tools/extract.mjs",
     "validate": "node tools/validate.mjs",
-    "test": "tsc src/domain/index.ts src/domain/__tests__/*.test.ts --outDir /tmp/domain-test --module nodenext --target es2022 --moduleResolution nodenext --skipLibCheck && node --test \"/tmp/domain-test/__tests__/*.test.js\""
+    "test": "tsc src/domain/index.ts src/engine/index.ts src/engine/node-content.ts src/domain/__tests__/*.test.ts src/engine/__tests__/*.test.ts --outDir /tmp/jam-test --module nodenext --target es2022 --moduleResolution nodenext --skipLibCheck && node --test \"/tmp/jam-test/domain/__tests__/*.test.js\" \"/tmp/jam-test/engine/__tests__/*.test.js\"",
+    "sim": "tsc src/engine/sim.ts --outDir /tmp/jam-sim --module nodenext --target es2022 --moduleResolution nodenext --skipLibCheck && node /tmp/jam-sim/engine/sim.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
