@@ -476,6 +476,12 @@ export function mount(root: HTMLElement) {
       : "Live Like This";
     root.innerHTML = `<div class="desk">
       <div class="phone">
+        <div class="case-ear left"></div><div class="case-ear right"></div>
+        <div class="case-sticker s1">♥</div><div class="case-sticker s2">★</div>
+        <div class="case-sticker s3">✿</div><div class="case-sticker s4">♥</div>
+        <div class="case-sticker s5">★</div>
+        <img class="case-cat-sticker" src="${asset("image/npc_jing_tai_avatar.webp")}" alt="">
+        <div class="case-charm"><span class="charm-string"></span><span class="charm-heart">♥</span></div>
         <div class="phone-notch"></div>
         <div class="phone-status"><span>${esc(clock)}</span><span class="phone-icons">▂▄▆ ▰</span></div>
         <main class="game">${body}</main>
