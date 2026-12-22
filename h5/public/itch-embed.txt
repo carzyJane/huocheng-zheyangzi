@@ -1,0 +1,2 @@
+Set the itch.io project's kind to HTML and upload a ZIP of the contents of dist/.
+Keep index.html at the ZIP root. Enable browser play and optionally fullscreen.
