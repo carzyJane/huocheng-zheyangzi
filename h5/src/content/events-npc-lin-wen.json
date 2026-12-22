@@ -1,0 +1,1102 @@
+[
+  {
+    "body": "event.linwen_intro.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "linwen_intro_quiet",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_intro.choice.linwen_intro_quiet.feedback.1"
+        ],
+        "text": "event.linwen_intro.choice.linwen_intro_quiet.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "linwen_intro_year",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_intro.choice.linwen_intro_year.feedback.1"
+        ],
+        "text": "event.linwen_intro.choice.linwen_intro_year.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "linwen_intro_watch",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_intro.choice.linwen_intro_watch.feedback.1"
+        ],
+        "text": "event.linwen_intro.choice.linwen_intro_watch.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredIntroducedNpcIds": [
+        "levi"
+      ],
+      "requiredUnintroducedNpcIds": [
+        "lin_wen"
+      ]
+    },
+    "earliestMonth": 60,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_intro",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 60,
+    "priority": 42,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_intro.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.linwen_no_unsolicited_advice.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "linwen_advice_ready",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_no_unsolicited_advice.choice.linwen_advice_ready.feedback.1"
+        ],
+        "text": "event.linwen_no_unsolicited_advice.choice.linwen_advice_ready.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "linwen_advice_scale",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_no_unsolicited_advice.choice.linwen_advice_scale.feedback.1"
+        ],
+        "text": "event.linwen_no_unsolicited_advice.choice.linwen_advice_scale.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minMonthsSinceIntroduction": 1,
+      "requiredEvents": [
+        "linwen_intro"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_no_unsolicited_advice",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.linwen_no_unsolicited_advice.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.linwen_regression.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "linwen_regression_return",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_regression.choice.linwen_regression_return.feedback.1"
+        ],
+        "text": "event.linwen_regression.choice.linwen_regression_return.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "linwen_regression_exam",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_regression.choice.linwen_regression_exam.feedback.1"
+        ],
+        "text": "event.linwen_regression.choice.linwen_regression_exam.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 2,
+      "requiredEvents": [
+        "linwen_no_unsolicited_advice"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_regression",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.linwen_regression.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.linwen_record_happened.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 11
+          },
+          {
+            "key": "national_record_revealed",
+            "npcId": "lin_wen",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "SET_NPC_STATE",
+            "value": "event.linwen_record_happened.choice.linwen_record_keep.effects.3.value"
+          }
+        ],
+        "id": "linwen_record_keep",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_record_happened.choice.linwen_record_keep.feedback.1"
+        ],
+        "text": "event.linwen_record_happened.choice.linwen_record_keep.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "linwen_record_video",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_record_happened.choice.linwen_record_video.feedback.1"
+        ],
+        "text": "event.linwen_record_happened.choice.linwen_record_video.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 3,
+      "minTrust": 20,
+      "requiredEvents": [
+        "linwen_regression"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_record_happened",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 105,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.linwen_record_happened.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.linwen_everyone_trains_other.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 12
+          }
+        ],
+        "id": "linwen_other_answer",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_everyone_trains_other.choice.linwen_other_answer.feedback.1"
+        ],
+        "text": "event.linwen_everyone_trains_other.choice.linwen_other_answer.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "linwen_other_training",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_everyone_trains_other.choice.linwen_other_training.feedback.1"
+        ],
+        "text": "event.linwen_everyone_trains_other.choice.linwen_other_training.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 4,
+      "minTrust": 30,
+      "requiredEvents": [
+        "linwen_record_happened"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_everyone_trains_other",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 112,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.linwen_everyone_trains_other.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.linwen_breakfast.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.linwen_breakfast.choice.linwen_breakfast_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 14
+          },
+          {
+            "key": "friend",
+            "npcId": "lin_wen",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "SET_NPC_TRUST",
+            "value": 75
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "SET_NPC_STATE",
+            "value": "event.linwen_breakfast.choice.linwen_breakfast_friend.effects.5.value"
+          }
+        ],
+        "id": "linwen_breakfast_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_breakfast.choice.linwen_breakfast_friend.feedback.1"
+        ],
+        "text": "event.linwen_breakfast.choice.linwen_breakfast_friend.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 40,
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_breakfast",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 135,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.linwen_breakfast.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.linwen_breakfast.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.linwen_levi_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_levi_quiet",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_levi_insight.choice.linwen_levi_quiet.feedback.1"
+        ],
+        "text": "event.linwen_levi_insight.choice.linwen_levi_quiet.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_levi_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 7,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_levi_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_tang_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_tang_breathe",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_tang_insight.choice.linwen_tang_breathe.feedback.1"
+        ],
+        "text": "event.linwen_tang_insight.choice.linwen_tang_breathe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_tang_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 6,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_tang_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_lusi_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_lusi_court",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_lusi_insight.choice.linwen_lusi_court.feedback.1"
+        ],
+        "text": "event.linwen_lusi_insight.choice.linwen_lusi_court.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_lusi_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 5,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_lusi_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_kun_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_kun_camera",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_kun_insight.choice.linwen_kun_camera.feedback.1"
+        ],
+        "text": "event.linwen_kun_insight.choice.linwen_kun_camera.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_kun_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 4,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_kun_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_biyi_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_biyi_power",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_biyi_insight.choice.linwen_biyi_power.feedback.1"
+        ],
+        "text": "event.linwen_biyi_insight.choice.linwen_biyi_power.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "bi_yi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_biyi_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 3,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_biyi_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_aruo_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_aruo_ledger",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_aruo_insight.choice.linwen_aruo_ledger.feedback.1"
+        ],
+        "text": "event.linwen_aruo_insight.choice.linwen_aruo_ledger.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_aruo_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 2,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_aruo_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_hao_insight.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "linwen_hao_signal",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_hao_insight.choice.linwen_hao_signal.feedback.1"
+        ],
+        "text": "event.linwen_hao_insight.choice.linwen_hao_signal.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "hao_tiantian"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_hao_insight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 1,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_hao_insight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.linwen_no_answer_health.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "linwen_no_answer_walk",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_no_answer_health.choice.linwen_no_answer_walk.feedback.1"
+        ],
+        "text": "event.linwen_no_answer_health.choice.linwen_no_answer_walk.label"
+      }
+    ],
+    "conditions": {
+      "excludedEvents": [
+        "linwen_no_answer_injury"
+      ],
+      "healthAtMost": 45,
+      "requiredEvents": [
+        "linwen_breakfast"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_no_answer_health",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 145,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.linwen_no_answer_health.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.linwen_no_answer_injury.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "linwen_no_answer_rest",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_no_answer_injury.choice.linwen_no_answer_rest.feedback.1"
+        ],
+        "text": "event.linwen_no_answer_injury.choice.linwen_no_answer_rest.label"
+      }
+    ],
+    "conditions": {
+      "anomalyLevelAtLeast": 3,
+      "excludedEvents": [
+        "linwen_no_answer_health"
+      ],
+      "requiredEvents": [
+        "linwen_breakfast"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_no_answer_injury",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 145,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.linwen_no_answer_injury.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.linwen_quote_scene.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "linwen_quote_scene_keep",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_quote_scene.choice.linwen_quote_scene_keep.feedback.1"
+        ],
+        "text": "event.linwen_quote_scene.choice.linwen_quote_scene_keep.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_breakfast"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_quote_scene",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 4,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_quote_scene.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.linwen_quote_acceptance.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "linwen_quote_accept",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_quote_acceptance.choice.linwen_quote_accept.feedback.1"
+        ],
+        "text": "event.linwen_quote_acceptance.choice.linwen_quote_accept.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_quote_scene"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_quote_acceptance",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 3,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_quote_acceptance.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.linwen_quote_witness.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "linwen_quote_witness_keep",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_quote_witness.choice.linwen_quote_witness_keep.feedback.1"
+        ],
+        "text": "event.linwen_quote_witness.choice.linwen_quote_witness_keep.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_quote_acceptance"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_quote_witness",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 2,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_quote_witness.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.linwen_quote_where.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "linwen_quote_where_breakfast",
+        "resultText": [
+          "event.relationRecord.lin_wen",
+          "event.linwen_quote_where.choice.linwen_quote_where_breakfast.feedback.1"
+        ],
+        "text": "event.linwen_quote_where.choice.linwen_quote_where_breakfast.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "linwen_quote_witness"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "linwen_quote_where",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 1,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.linwen_quote_where.title",
+    "type": "COMMON"
+  }
+]

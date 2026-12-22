@@ -1,0 +1,575 @@
+{
+  "npcs": {
+    "bi_yi": {
+      "avatarText": "npc.bi_yi.avatarText",
+      "catchphrases": [
+        "npc.bi_yi.catchphrases.1",
+        "npc.bi_yi.catchphrases.2",
+        "npc.bi_yi.catchphrases.3",
+        "npc.bi_yi.catchphrases.4"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.bi_yi.defaultStateText",
+      "description": "npc.bi_yi.description",
+      "endingComments": [
+        {
+          "id": "biyi_valid",
+          "text": "npc.bi_yi.endingComments.biyi_valid.text",
+          "weight": 10
+        },
+        {
+          "id": "biyi_health_zero",
+          "reason": "HEALTH_ZERO_CONTINUE",
+          "text": "npc.bi_yi.endingComments.biyi_health_zero.text",
+          "weight": 10
+        },
+        {
+          "id": "biyi_serious_injury",
+          "reason": "SEVERE_INJURY",
+          "text": "npc.bi_yi.endingComments.biyi_serious_injury.text",
+          "weight": 10
+        },
+        {
+          "id": "biyi_lover_ending",
+          "relationship": "lover",
+          "text": "npc.bi_yi.endingComments.biyi_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "biyi_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.bi_yi.endingComments.biyi_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "hasAnomaly": true,
+          "id": "biyi_anomaly",
+          "text": "npc.bi_yi.endingComments.biyi_anomaly.text",
+          "weight": 8
+        },
+        {
+          "id": "biyi_low_relation",
+          "maxRelationship": 30,
+          "text": "npc.bi_yi.endingComments.biyi_low_relation.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_bi_yi_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.bi_yi.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym",
+        "climbing_gym",
+        "cycling_route"
+      ],
+      "id": "bi_yi",
+      "identity": "npc.bi_yi.identity",
+      "name": "npc.bi_yi.name",
+      "number": "NPC-009",
+      "personalityTags": [
+        "npc.bi_yi.personalityTags.1",
+        "npc.bi_yi.personalityTags.2",
+        "npc.bi_yi.personalityTags.3",
+        "npc.bi_yi.personalityTags.4",
+        "npc.bi_yi.personalityTags.5"
+      ],
+      "portrait": "image/npc_bi_yi_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.bi_yi.profileFields.publicIdentity.value"
+        },
+        "record": {
+          "requiredAwareness": "CLOSE",
+          "value": "npc.bi_yi.profileFields.record.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.bi_yi.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.bi_yi.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_bi_yi_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.bi_yi.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.bi_yi.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.bi_yi.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.bi_yi.relationshipStages.CLOSE.label",
+          "minInteractions": 12,
+          "minTrust": 55
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.bi_yi.relationshipStages.LOVER.label",
+          "minTrust": 70,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.bi_yi.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 70,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.bi_yi.schedule",
+      "shortDescription": "npc.bi_yi.shortDescription",
+      "subtitle": "npc.bi_yi.subtitle",
+      "unknownDescription": "npc.bi_yi.unknownDescription"
+    },
+    "jing_tai": {
+      "avatarText": "npc.jing_tai.avatarText",
+      "catchphrases": [
+        "npc.jing_tai.catchphrases.1",
+        "npc.jing_tai.catchphrases.2",
+        "npc.jing_tai.catchphrases.3"
+      ],
+      "category": "system",
+      "defaultStateText": "npc.jing_tai.defaultStateText",
+      "description": "npc.jing_tai.description",
+      "endingComments": [
+        {
+          "id": "jing_tai_health_zero",
+          "reason": "HEALTH_ZERO_CONTINUE",
+          "text": "npc.jing_tai.endingComments.jing_tai_health_zero.text",
+          "weight": 10
+        },
+        {
+          "id": "jing_tai_rescued",
+          "requiredFlags": [
+            "rescued_player_once"
+          ],
+          "text": "npc.jing_tai.endingComments.jing_tai_rescued.text",
+          "weight": 12
+        },
+        {
+          "excludedFlags": [
+            "rescued_player_once"
+          ],
+          "id": "jing_tai_not_rescued",
+          "text": "npc.jing_tai.endingComments.jing_tai_not_rescued.text",
+          "weight": 10
+        },
+        {
+          "id": "jing_tai_fallback",
+          "text": "npc.jing_tai.endingComments.jing_tai_fallback.text",
+          "weight": 8
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_jing_tai_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.jing_tai.genderLabel",
+      "hideRelationshipTrack": true,
+      "homeLocations": {},
+      "id": "jing_tai",
+      "identity": "npc.jing_tai.identity",
+      "name": "npc.jing_tai.name",
+      "number": "NPC-000",
+      "personalityTags": [
+        "npc.jing_tai.personalityTags.1",
+        "npc.jing_tai.personalityTags.2",
+        "npc.jing_tai.personalityTags.3",
+        "npc.jing_tai.personalityTags.4",
+        "npc.jing_tai.personalityTags.5"
+      ],
+      "portrait": "image/npc_jing_tai_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.jing_tai.profileFields.publicIdentity.value"
+        },
+        "record": {
+          "requiredFlag": "rescued_player_once",
+          "value": "npc.jing_tai.profileFields.record.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.jing_tai.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredFlag": "first_aid_registered",
+          "value": "npc.jing_tai.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_jing_tai_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "SYSTEM_ANOMALY",
+          "label": "npc.jing_tai.relationshipStages.SYSTEM_ANOMALY.label",
+          "minTrust": -100
+        },
+        {
+          "id": "SEEN_PERSON",
+          "label": "npc.jing_tai.relationshipStages.SEEN_PERSON.label",
+          "minInteractions": 2,
+          "minTrust": 5
+        },
+        {
+          "id": "UNSTABLE_ACQUAINTANCE",
+          "label": "npc.jing_tai.relationshipStages.UNSTABLE_ACQUAINTANCE.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "MUTUAL_CONTEXT",
+          "label": "npc.jing_tai.relationshipStages.MUTUAL_CONTEXT.label",
+          "minInteractions": 4,
+          "minTrust": 25
+        },
+        {
+          "id": "SURVIVAL_PARTNER",
+          "label": "npc.jing_tai.relationshipStages.SURVIVAL_PARTNER.label",
+          "minInteractions": 6,
+          "minTrust": 38
+        },
+        {
+          "id": "ACCOMPLICE",
+          "label": "npc.jing_tai.relationshipStages.ACCOMPLICE.label",
+          "minInteractions": 7,
+          "minTrust": 55
+        },
+        {
+          "id": "OUTSIDE_RELATIONSHIP_SYSTEM",
+          "label": "npc.jing_tai.relationshipStages.OUTSIDE_RELATIONSHIP_SYSTEM.label",
+          "minTrust": 0,
+          "requiredEvents": [
+            "jing_tai_alive_photo"
+          ]
+        }
+      ],
+      "relationshipType": "special",
+      "romanceAvailable": true,
+      "schedule": "npc.jing_tai.schedule",
+      "shortDescription": "npc.jing_tai.shortDescription",
+      "subtitle": "npc.jing_tai.subtitle",
+      "unknownDescription": "npc.jing_tai.unknownDescription"
+    },
+    "kun_kun": {
+      "avatarText": "npc.kun_kun.avatarText",
+      "catchphrases": [
+        "npc.kun_kun.catchphrases.1",
+        "npc.kun_kun.catchphrases.2",
+        "npc.kun_kun.catchphrases.3"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.kun_kun.defaultStateText",
+      "description": "npc.kun_kun.description",
+      "endingComments": [
+        {
+          "endReasons": {
+            "health_zero_continue_training": true
+          },
+          "id": "kunkun_health_zero",
+          "text": "npc.kun_kun.endingComments.kunkun_health_zero.text",
+          "weight": 10
+        },
+        {
+          "id": "kunkun_serious_injury",
+          "reason": "SEVERE_INJURY",
+          "text": "npc.kun_kun.endingComments.kunkun_serious_injury.text",
+          "weight": 10
+        },
+        {
+          "id": "kunkun_lover_ending",
+          "relationship": "lover",
+          "text": "npc.kun_kun.endingComments.kunkun_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "kunkun_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.kun_kun.endingComments.kunkun_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "kunkun_high_workout",
+          "minWorkoutCount": 80,
+          "text": "npc.kun_kun.endingComments.kunkun_high_workout.text",
+          "weight": 8
+        },
+        {
+          "id": "kunkun_low_relation",
+          "maxRelationship": 30,
+          "text": "npc.kun_kun.endingComments.kunkun_low_relation.text",
+          "weight": 5
+        },
+        {
+          "id": "kunkun_general",
+          "text": "npc.kun_kun.endingComments.kunkun_general.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_kun_kun_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.kun_kun.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "kun_kun",
+      "identity": "npc.kun_kun.identity",
+      "name": "npc.kun_kun.name",
+      "number": "NPC-002",
+      "personalityTags": [
+        "npc.kun_kun.personalityTags.1",
+        "npc.kun_kun.personalityTags.2",
+        "npc.kun_kun.personalityTags.3",
+        "npc.kun_kun.personalityTags.4",
+        "npc.kun_kun.personalityTags.5"
+      ],
+      "portrait": "image/npc_kun_kun_avatar.png",
+      "profileFields": {
+        "occupation": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.kun_kun.profileFields.occupation.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.kun_kun.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.kun_kun.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_kun_kun_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.kun_kun.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.kun_kun.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.kun_kun.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.kun_kun.relationshipStages.CLOSE.label",
+          "minInteractions": 11,
+          "minTrust": 55
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.kun_kun.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.kun_kun.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.kun_kun.schedule",
+      "shortDescription": "npc.kun_kun.shortDescription",
+      "subtitle": "npc.kun_kun.subtitle",
+      "unknownDescription": "npc.kun_kun.unknownDescription"
+    },
+    "lin_wen": {
+      "avatarText": "npc.lin_wen.avatarText",
+      "catchphrases": [
+        "npc.lin_wen.catchphrases.1",
+        "npc.lin_wen.catchphrases.2",
+        "npc.lin_wen.catchphrases.3",
+        "npc.lin_wen.catchphrases.4"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.lin_wen.defaultStateText",
+      "description": "npc.lin_wen.description",
+      "endingComments": [
+        {
+          "id": "linwen_health_zero",
+          "reason": "HEALTH_ZERO_CONTINUE",
+          "text": "npc.lin_wen.endingComments.linwen_health_zero.text",
+          "weight": 12
+        },
+        {
+          "id": "linwen_energy",
+          "reason": "ENERGY_EXHAUSTED",
+          "text": "npc.lin_wen.endingComments.linwen_energy.text",
+          "weight": 12
+        },
+        {
+          "id": "linwen_hundred",
+          "minSurvivalMonths": 1200,
+          "text": "npc.lin_wen.endingComments.linwen_hundred.text",
+          "weight": 10
+        },
+        {
+          "id": "linwen_best_friend",
+          "maxSurvivalMonths": 1199,
+          "requiredRelationshipResult": "BEST_FRIEND",
+          "text": "npc.lin_wen.endingComments.linwen_best_friend.text",
+          "weight": 14
+        },
+        {
+          "id": "linwen_normal",
+          "maxRelationship": 69,
+          "maxSurvivalMonths": 1199,
+          "minRelationship": 30,
+          "text": "npc.lin_wen.endingComments.linwen_normal.text",
+          "weight": 8
+        },
+        {
+          "id": "linwen_low",
+          "maxRelationship": 29,
+          "maxSurvivalMonths": 1199,
+          "text": "npc.lin_wen.endingComments.linwen_low.text",
+          "weight": 8
+        },
+        {
+          "id": "linwen_general",
+          "text": "npc.lin_wen.endingComments.linwen_general.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "eventPortraitOffsetX": 2,
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_lin_wen_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.lin_wen.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "lin_wen",
+      "identity": "npc.lin_wen.identity",
+      "name": "npc.lin_wen.name",
+      "number": "NPC-010",
+      "personalityTags": [
+        "npc.lin_wen.personalityTags.1",
+        "npc.lin_wen.personalityTags.2",
+        "npc.lin_wen.personalityTags.3",
+        "npc.lin_wen.personalityTags.4",
+        "npc.lin_wen.personalityTags.5"
+      ],
+      "portrait": "image/npc_lin_wen_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.lin_wen.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.lin_wen.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredEvent": "linwen_record_happened",
+          "value": "npc.lin_wen.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_lin_wen_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.lin_wen.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.lin_wen.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.lin_wen.relationshipStages.FAMILIAR.label",
+          "minInteractions": 6,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.lin_wen.relationshipStages.CLOSE.label",
+          "minInteractions": 10,
+          "minTrust": 55
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.lin_wen.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 70,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.lin_wen.schedule",
+      "shortDescription": "npc.lin_wen.shortDescription",
+      "subtitle": "npc.lin_wen.subtitle",
+      "unknownDescription": "npc.lin_wen.unknownDescription"
+    }
+  },
+  "order": [
+    "jing_tai",
+    "lin_wen",
+    "bi_yi",
+    "kun_kun"
+  ]
+}

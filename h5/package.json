@@ -6,9 +6,14 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "extract": "node tools/extract.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "tsc src/domain/index.ts src/domain/__tests__/*.test.ts --outDir /tmp/domain-test --module nodenext --target es2022 --moduleResolution nodenext --skipLibCheck && node --test \"/tmp/domain-test/__tests__/*.test.js\""
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fengari": "^0.1.5",
     "typescript": "^5.7.2",
     "vite": "^6.0.5"
   }

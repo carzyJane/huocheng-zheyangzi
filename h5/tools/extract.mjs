@@ -1,0 +1,456 @@
+// Data extraction pipeline for the Live Like This H5 jam build.
+//
+// Executes the original Lua data files (scripts/data/*.lua) in fengari
+// (pure-JS Lua VM), selects the jam subset (core-inventory §4), replaces
+// every Chinese string with an i18n key, and writes:
+//   src/content/*.json   structure + keys, no Chinese copy
+//   src/locales/zh.json  key -> original Chinese text
+//   src/locales/en.json  key -> English text ("" placeholder; existing
+//                        translations are preserved across re-runs)
+//
+// Usage: node tools/extract.mjs   (from h5/)
+// Output is deterministic: object keys sorted, arrays keep source order.
+
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { lua, lauxlib, lualib, to_luastring, to_jsstring } = require("fengari");
+
+const TOOLS_DIR = path.dirname(fileURLToPath(import.meta.url));
+const H5_DIR = path.resolve(TOOLS_DIR, "..");
+const REPO_DIR = path.resolve(H5_DIR, "..");
+const SCRIPTS_DIR = path.join(REPO_DIR, "scripts");
+const CONTENT_DIR = path.join(H5_DIR, "src", "content");
+const LOCALES_DIR = path.join(H5_DIR, "src", "locales");
+
+const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"];
+
+// ---------------------------------------------------------------------------
+// Lua execution
+// ---------------------------------------------------------------------------
+
+const stats = {
+  requiredModules: new Set(),
+  stubbedModules: new Set(),
+  functionsSkipped: [], // {file, path}
+  emptyTables: 0,
+  mixedTables: [], // {file, path, keys}
+  arrayHoles: 0,
+};
+
+// Run one Lua file in a fresh VM. `require("a.b")` resolves to
+// scripts/a/b.lua and executes it for real; only if the file does not
+// exist do we hand back an empty-table stub (recorded in stats).
+function runLuaFile(relPath) {
+  const L = lauxlib.luaL_newstate();
+  lualib.luaL_openlibs(L);
+
+  const loadAndRun = (absPath, label) => {
+    const src = fs.readFileSync(absPath, "utf8");
+    let st = lauxlib.luaL_loadstring(L, to_luastring(src));
+    if (st !== lua.LUA_OK) throw new Error(`load ${label}: ${to_jsstring(lua.lua_tostring(L, -1))}`);
+    st = lua.lua_pcall(L, 0, 1, 0);
+    if (st !== lua.LUA_OK) throw new Error(`run ${label}: ${to_jsstring(lua.lua_tostring(L, -1))}`);
+  };
+
+  lua.lua_pushjsfunction(L, (L2) => {
+    const mod = to_jsstring(lua.lua_tostring(L2, 1));
+    stats.requiredModules.add(mod);
+    const abs = path.join(SCRIPTS_DIR, mod.replace(/\./g, "/") + ".lua");
+    if (!fs.existsSync(abs)) {
+      stats.stubbedModules.add(mod);
+      lua.lua_newtable(L2);
+      return 1;
+    }
+    loadAndRun(abs, mod);
+    return 1;
+  });
+  lua.lua_setglobal(L, to_luastring("require"));
+
+  loadAndRun(path.join(SCRIPTS_DIR, relPath), relPath);
+  const value = luaToJs(L, -1, relPath, "$");
+  lua.lua_close(L);
+  return value;
+}
+
+// Serialize the Lua value at stack index `idx` to plain JS.
+// - Pure 1..n integer-keyed tables -> arrays (0-based).
+// - Other tables -> objects (numeric keys stringified; counted as mixed).
+// - Empty tables -> {} (Lua cannot distinguish [] from {}; consumers
+//   must normalize fields they know are lists, e.g. npcIds/conditions).
+// - Functions -> dropped (undefined), recorded in stats.
+// - nil fields simply do not exist in Lua tables, so they vanish.
+function luaToJs(L, idx, file, atPath) {
+  const t = lua.lua_type(L, idx);
+  switch (t) {
+    case lua.LUA_TNIL:
+      return undefined;
+    case lua.LUA_TBOOLEAN:
+      return lua.lua_toboolean(L, idx) !== 0;
+    case lua.LUA_TNUMBER:
+      return lua.lua_tonumber(L, idx);
+    case lua.LUA_TSTRING:
+      return to_jsstring(lua.lua_tostring(L, idx));
+    case lua.LUA_TFUNCTION:
+      stats.functionsSkipped.push({ file, path: atPath });
+      return undefined;
+    case lua.LUA_TTABLE: {
+      const abs = lua.lua_absindex(L, idx);
+      const entries = [];
+      lua.lua_pushnil(L);
+      while (lua.lua_next(L, abs) !== 0) {
+        const k = luaToJs(L, -2, file, atPath);
+        const v = luaToJs(L, -1, file, `${atPath}.${String(k)}`);
+        entries.push([k, v]);
+        lua.lua_pop(L, 1);
+      }
+      if (entries.length === 0) {
+        stats.emptyTables++;
+        return {};
+      }
+      const isArray = entries.every(
+        ([k]) => Number.isInteger(k) && k >= 1 && k <= entries.length,
+      );
+      if (isArray) {
+        const arr = new Array(entries.length).fill(null);
+        for (const [k, v] of entries) {
+          if (v === undefined) stats.arrayHoles++;
+          else arr[k - 1] = v;
+        }
+        return arr;
+      }
+      if (entries.some(([k]) => typeof k === "number")) {
+        stats.mixedTables.push({ file, path: atPath, keys: entries.map(([k]) => String(k)) });
+      }
+      const obj = {};
+      for (const [k, v] of entries) if (v !== undefined) obj[String(k)] = v;
+      return obj;
+    }
+    default:
+      stats.functionsSkipped.push({ file, path: `${atPath} (lua type ${t})` });
+      return undefined;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Jam subset selection (core-inventory §4)
+// ---------------------------------------------------------------------------
+
+function selectSubsets() {
+  const npcEventFiles = {
+    jing_tai: "data/JingTaiEventData.lua",
+    lin_wen: "data/LinWenEventData.lua",
+    bi_yi: "data/BiYiEventData.lua",
+    kun_kun: "data/KunKunEventData.lua",
+  };
+  const out = {};
+
+  for (const [npcId, file] of Object.entries(npcEventFiles)) {
+    out[`events-npc-${npcId.replace(/_/g, "-")}.json`] = {
+      rootKey: null, // events key themselves by id
+      data: runLuaFile(file).Events,
+    };
+  }
+
+  const body = runLuaFile("data/BodyEventData.lua");
+  out["events-body.json"] = {
+    rootKey: "body",
+    data: {
+      events: body.Events,
+      followupEvents: body.FollowupEvents,
+      waistBlockEvent: body.WaistBlockEvent,
+      partLabels: body.PartLabels,
+    },
+  };
+
+  const combo = runLuaFile("data/BodyComboEventData.lua");
+  out["events-body-combo.json"] = {
+    rootKey: "bodyCombo",
+    data: { events: combo.Events, waistLevelFourEmergency: combo.WaistLevelFourEmergency },
+  };
+
+  // OFF pool = office_common + technical_role + administrative_role (22),
+  // FRE pool = freelancer (16). Group structure kept so the engine can
+  // pick common+subtype like CareerEventData.PoolFor did.
+  const career = runLuaFile("data/CareerEventData.lua");
+  out["events-career.json"] = {
+    rootKey: "career",
+    data: {
+      groups: {
+        office_common: career.Groups.office_common,
+        technical_role: career.Groups.technical_role,
+        administrative_role: career.Groups.administrative_role,
+        freelancer: career.Groups.freelancer,
+      },
+    },
+  };
+
+  const npcData = runLuaFile("data/NpcData.lua");
+  const npcs = {};
+  for (const id of JAM_NPCS) npcs[id] = npcData.Npcs[id];
+  // rootKey applies to the npcs map itself so keys read npc.lin_wen.name,
+  // not npc.npcs.lin_wen.name; `order` carries no copy.
+  out["npcs.json"] = {
+    rootKey: "npc",
+    data: npcs,
+    wrap: (transformed) => ({ order: [...JAM_NPCS], npcs: transformed }),
+  };
+
+  const reg = runLuaFile("data/RegistrationData.lua");
+  const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
+  out["registration.json"] = {
+    rootKey: "registration",
+    data: {
+      genders: reg.Genders,
+      randomNames: reg.RandomNames,
+      identities: reg.Identities.filter((i) => ["office_worker", "freelancer"].includes(i.value)),
+      baseStats: pick(reg.BaseStats, ["office_worker", "freelancer"]),
+      specializationAdjustments: pick(reg.SpecializationAdjustments, ["technical_role"]),
+      entryReasons: pick(reg.EntryReasons, ["office_worker", "freelancer"]),
+      specializationEntryReasons: pick(reg.SpecializationEntryReasons, ["technical_role"]),
+    },
+  };
+
+  const defs = runLuaFile("data/Definitions.lua");
+  out["definitions.json"] = {
+    rootKey: "definitions",
+    data: {
+      wishes: defs.Wishes,
+      // 1-based Lua tuple {min, max} -> named object.
+      annualCommitments: defs.AnnualCommitments.map((c) => ({
+        ...c,
+        hiddenWeeklyTargetRange: {
+          min: c.hiddenWeeklyTargetRange[0],
+          max: c.hiddenWeeklyTargetRange[1],
+        },
+      })),
+    },
+  };
+
+  // Income / housing / living-cost constants only; shop items deferred.
+  const eco = runLuaFile("data/EconomyData.lua");
+  out["economy.json"] = {
+    rootKey: "economy",
+    data: {
+      currencyName: eco.CurrencyName,
+      currencyIcon: eco.CurrencyIcon,
+      initialBalance: eco.InitialBalance,
+      consumerPriceMultiplier: eco.ConsumerPriceMultiplier,
+      gymJournalPurchaseMultiplier: eco.GymJournalPurchaseMultiplier,
+      housing: eco.Housing,
+      livingCosts: eco.LivingCosts,
+      monthlyIncome: eco.MonthlyIncome,
+    },
+  };
+
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// i18n transform: Chinese string -> key, original text -> zh locale
+// ---------------------------------------------------------------------------
+
+const HAS_HANZI = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+// Builder-generated relation line, e.g. "林稳关系 +3" / "静态记录 -1".
+// The numeric value also lives in the choice's ADD_RELATION effect, so the
+// copy becomes a shared template with a {value} placeholder.
+const RELATION_RECORD = /^(.+?(?:关系|记录)) ([+-]?\d+)$/;
+
+// Repeated builder-injected strings that should share one key instead of
+// one key per occurrence.
+const SHARED_KEYS = new Map([
+  ["♟ 人物事件", "event.badge.npc"],
+  ["◈ 异常事件", "event.badge.systemAnomaly"],
+  ["正面", "career.polarity.positive"],
+  ["负面", "career.polarity.negative"],
+  ["已发生", "career.status.occurred"],
+  // BodyEventData.Choice builder defaults.
+  ["身体留下了一点不舒服。", "event.body.defaultFeedback.anomaly"],
+  ["你在身体把话说完以前调整了安排。", "event.body.defaultFeedback.adjusted"],
+  // KunKunEventData.IntroChoice builder line.
+  ["解锁人物：昆坤", "event.kun_kun.unlockNotice"],
+]);
+
+const zh = new Map(); // key -> Chinese text
+const keyConflicts = [];
+const zhByText = new Map(); // text -> Set of keys (duplicate-copy stats)
+
+function registerKey(key, text) {
+  if (zh.has(key) && zh.get(key) !== text) {
+    keyConflicts.push({ key, a: zh.get(key), b: text });
+  }
+  zh.set(key, text);
+  if (!zhByText.has(text)) zhByText.set(text, new Set());
+  zhByText.get(text).add(key);
+  return key;
+}
+
+const isEvent = (o) =>
+  o && typeof o === "object" && !Array.isArray(o) &&
+  typeof o.id === "string" && typeof o.title === "string" && typeof o.body === "string";
+
+// ctx: { npcId } inherited from the enclosing event, for relation records.
+function transform(node, keyPath, ctx) {
+  if (typeof node === "string") {
+    if (!HAS_HANZI.test(node)) return node;
+    if (SHARED_KEYS.has(node)) return registerKey(SHARED_KEYS.get(node), node);
+    const m = node.match(RELATION_RECORD);
+    if (m && ctx.npcId) {
+      return registerKey(`event.relationRecord.${ctx.npcId}`, `${m[1]} {value}`);
+    }
+    return registerKey(keyPath, node);
+  }
+  if (Array.isArray(node)) {
+    return node.map((item, i) => {
+      // Segment by id/value only when it is a slug (effect `value` fields
+      // can be Chinese copy and must never leak into a key).
+      const candidate =
+        item && typeof item === "object" ? (item.id ?? item.value) : undefined;
+      const seg =
+        typeof candidate === "string" && /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(candidate)
+          ? candidate
+          : String(i + 1); // 1-based in keys, matching locale examples
+      return transform(item, keyPath ? `${keyPath}.${seg}` : seg, ctx);
+    });
+  }
+  if (node && typeof node === "object") {
+    if (isEvent(node)) {
+      const base = `event.${node.id}`;
+      const evCtx = { npcId: node.eventNpcId ?? ctx.npcId };
+      const out = {};
+      for (const [field, value] of Object.entries(node)) {
+        if (field === "choices" && Array.isArray(value)) {
+          out.choices = value.map((choice) => transformChoice(choice, base, evCtx));
+        } else {
+          out[field] = transform(value, `${base}.${field}`, evCtx);
+        }
+      }
+      return out;
+    }
+    const out = {};
+    for (const [field, value] of Object.entries(node)) {
+      // ABNORMAL_PART effect label duplicates body.partLabels[partId].
+      if (node.type === "ABNORMAL_PART" && field === "label" && typeof value === "string") {
+        out[field] = registerKey(`body.partLabels.${node.partId}`, value);
+      } else {
+        out[field] = transform(value, keyPath ? `${keyPath}.${field}` : field, ctx);
+      }
+    }
+    return out;
+  }
+  return node; // number / boolean / null
+}
+
+function transformChoice(choice, eventBase, ctx) {
+  const base = `${eventBase}.choice.${choice.id}`;
+  const out = {};
+  for (const [field, value] of Object.entries(choice)) {
+    if (field === "text") {
+      out[field] = transform(value, `${base}.label`, ctx);
+    } else if (field === "resultText" && Array.isArray(value)) {
+      // Shared/template lines (relation record, builder defaults) do not
+      // consume a feedback number, so feedback.1 is the first real line.
+      let n = 0;
+      out[field] = value.map((line) => {
+        const shared =
+          typeof line === "string" &&
+          (SHARED_KEYS.has(line) || (RELATION_RECORD.test(line) && ctx.npcId));
+        return transform(line, `${base}.feedback.${shared ? 0 : ++n}`, ctx);
+      });
+    } else {
+      out[field] = transform(value, `${base}.${field}`, ctx);
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic JSON output
+// ---------------------------------------------------------------------------
+
+function sortDeep(value) {
+  if (Array.isArray(value)) return value.map(sortDeep);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value).sort().map((k) => [k, sortDeep(value[k])]),
+    );
+  }
+  return value;
+}
+
+function writeJson(absPath, value) {
+  fs.mkdirSync(path.dirname(absPath), { recursive: true });
+  fs.writeFileSync(absPath, JSON.stringify(sortDeep(value), null, 2) + "\n");
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+function main() {
+  const subsets = selectSubsets();
+
+  const fileSummaries = [];
+  for (const [file, { rootKey, data, wrap }] of Object.entries(subsets)) {
+    const transformed = wrap ? wrap(transform(data, rootKey, {})) : transform(data, rootKey, {});
+    writeJson(path.join(CONTENT_DIR, file), transformed);
+    fileSummaries.push(file);
+  }
+
+  if (keyConflicts.length > 0) {
+    console.error("i18n key conflicts (same key, different text):", keyConflicts);
+    process.exitCode = 1;
+  }
+
+  writeJson(path.join(LOCALES_DIR, "zh.json"), Object.fromEntries(zh));
+
+  // en.json: keep existing translations, add "" placeholders for new keys.
+  const enPath = path.join(LOCALES_DIR, "en.json");
+  const existingEn = fs.existsSync(enPath) ? JSON.parse(fs.readFileSync(enPath, "utf8")) : {};
+  const en = {};
+  let preserved = 0;
+  for (const key of zh.keys()) {
+    en[key] = typeof existingEn[key] === "string" ? existingEn[key] : "";
+    if (en[key] !== "") preserved++;
+  }
+  const droppedEn = Object.keys(existingEn).filter((k) => !zh.has(k)).length;
+  writeJson(enPath, en);
+
+  const hanziCount = [...zh.values()].join("").match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g)?.length ?? 0;
+  const duplicatedTexts = [...zhByText.entries()].filter(([, keys]) => keys.size > 1);
+
+  const countEvents = (file) => {
+    const d = JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, file), "utf8"));
+    if (Array.isArray(d)) return d.length;
+    if (d.groups) return Object.values(d.groups).reduce((n, g) => n + g.length, 0);
+    if (d.events) return d.events.length + (d.followupEvents?.length ?? 0) +
+      (d.waistBlockEvent ? 1 : 0) + (d.waistLevelFourEmergency ? 1 : 0);
+    return null;
+  };
+
+  console.log(JSON.stringify({
+    contentFiles: fileSummaries.map((f) => ({ file: f, events: countEvents(f) })),
+    totalEvents: fileSummaries.reduce((n, f) => n + (countEvents(f) ?? 0), 0),
+    i18nKeys: zh.size,
+    hanziInZh: hanziCount,
+    enPreservedTranslations: preserved,
+    enDroppedStaleKeys: droppedEn,
+    duplicatedZhTexts: duplicatedTexts.length,
+    topDuplicatedZh: duplicatedTexts
+      .sort((a, b) => b[1].size - a[1].size)
+      .slice(0, 10)
+      .map(([text, keys]) => ({ text: text.slice(0, 40), keys: keys.size })),
+    requiredModules: [...stats.requiredModules].sort(),
+    stubbedModules: [...stats.stubbedModules],
+    functionsSkipped: stats.functionsSkipped,
+    emptyTablesAsObject: stats.emptyTables,
+    mixedTables: stats.mixedTables,
+    arrayHolesAsNull: stats.arrayHoles,
+    keyConflicts: keyConflicts.length,
+  }, null, 2));
+}
+
+main();

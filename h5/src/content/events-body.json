@@ -1,0 +1,2506 @@
+{
+  "events": [
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_repetition_warning.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_skip_overhead",
+          "resultText": [
+            "event.shoulder_repetition_warning.choice.shoulder_skip_overhead.feedback.1"
+          ],
+          "text": "event.shoulder_repetition_warning.choice.shoulder_skip_overhead.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_machine_light",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_repetition_warning.choice.shoulder_machine_light.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_train_normally",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_repetition_warning.choice.shoulder_train_normally.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_repetition_warning",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_repetition_warning.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_sleep_stiffness.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "boost": {
+        "energyBelow": 40,
+        "stressAtLeast": 65
+      },
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_delay_training",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.shoulder_sleep_stiffness.choice.shoulder_delay_training.label",
+          "trainingGrowthModifier": 0.75,
+          "trainingSessionDelta": -1
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_low_intensity",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_sleep_stiffness.choice.shoulder_low_intensity.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_train_it_open",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_sleep_stiffness.choice.shoulder_train_it_open.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_sleep_stiffness",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_sleep_stiffness.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_single_bag_load.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_split_bag",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.shoulder_single_bag_load.choice.shoulder_split_bag.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_switch_side",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_single_bag_load.choice.shoulder_switch_side.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_carry_then_train",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_single_bag_load.choice.shoulder_carry_then_train.label"
+        }
+      ],
+      "contexts": [
+        "student",
+        "office_worker",
+        "platform_worker",
+        "freelancer"
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_single_bag_load",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_single_bag_load.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_overhead_reach.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_get_help",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.shoulder_overhead_reach.choice.shoulder_get_help.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_reach_slowly",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_overhead_reach.choice.shoulder_reach_slowly.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_pull_suddenly",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_overhead_reach.choice.shoulder_pull_suddenly.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_overhead_reach",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_overhead_reach.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_door_hold.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_door_release",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.shoulder_door_hold.choice.shoulder_door_release.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_door_switch",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_door_hold.choice.shoulder_door_switch.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_door_endure",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_door_hold.choice.shoulder_door_endure.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_door_hold",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_door_hold.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.shoulder_group_photo.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_photo_tripod",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.shoulder_group_photo.choice.shoulder_photo_tripod.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.shoulder",
+              "level": 1,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_photo_lower",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.shoulder_group_photo.choice.shoulder_photo_lower.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.shoulder",
+              "level": 2,
+              "partId": "shoulder",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "shoulder_photo_perfect",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.shoulder_group_photo.choice.shoulder_photo_perfect.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "shoulder_group_photo",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "shoulder",
+      "source": "body",
+      "title": "event.shoulder_group_photo.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_squat_depth_warning.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_train_upper",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_squat_depth_warning.choice.knee_train_upper.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_reduce_depth",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_squat_depth_warning.choice.knee_reduce_depth.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_follow_plan",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_squat_depth_warning.choice.knee_follow_plan.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_squat_depth_warning",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_squat_depth_warning.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_stairs_warning.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "boost": {
+        "energyBelow": 40,
+        "healthBelow": 60
+      },
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_cancel_leg_day",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_stairs_warning.choice.knee_cancel_leg_day.label",
+          "trainingGrowthModifier": 0.75,
+          "trainingSessionDelta": -1
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_low_impact",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_stairs_warning.choice.knee_low_impact.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_move_it_open",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_stairs_warning.choice.knee_move_it_open.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_stairs_warning",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_stairs_warning.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_unstable_landing.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_stop_activity",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_unstable_landing.choice.knee_stop_activity.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_walk_slowly",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_unstable_landing.choice.knee_walk_slowly.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_continue_landing",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_unstable_landing.choice.knee_continue_landing.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_unstable_landing",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_unstable_landing.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_long_standing_leg_day.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_clock_out",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_long_standing_leg_day.choice.knee_clock_out.label",
+          "trainingGrowthModifier": 0.75,
+          "trainingSessionDelta": -1
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_fixed_machine",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_long_standing_leg_day.choice.knee_fixed_machine.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_work_cannot_win",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_long_standing_leg_day.choice.knee_work_cannot_win.label"
+        }
+      ],
+      "contexts": [
+        "public_institution",
+        "platform_worker",
+        "family_caregiver"
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_long_standing_leg_day",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_long_standing_leg_day.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_low_stool.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_stool_decline",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_low_stool.choice.knee_stool_decline.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_stool_support",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_low_stool.choice.knee_stool_support.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_stool_reps",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_low_stool.choice.knee_stool_reps.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_low_stool",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_low_stool.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.knee_escalator.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_escalator_lift",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.knee_escalator.choice.knee_escalator_lift.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.knee",
+              "level": 1,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_escalator_slow",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.knee_escalator.choice.knee_escalator_slow.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.knee",
+              "level": 2,
+              "partId": "knee",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "knee_escalator_race",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.knee_escalator.choice.knee_escalator_race.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "knee_escalator",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "knee",
+      "source": "body",
+      "title": "event.knee_escalator.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_double_shift.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_reduce_load",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_double_shift.choice.wrist_reduce_load.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_neutral_grip",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_double_shift.choice.wrist_neutral_grip.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_training_wont_yield",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_double_shift.choice.wrist_training_wont_yield.label"
+        }
+      ],
+      "contexts": [
+        "student",
+        "office_worker",
+        "freelancer"
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_double_shift",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_double_shift.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_pressing_angle.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_stable_machine",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_pressing_angle.choice.wrist_stable_machine.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_wrap_and_reduce",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_pressing_angle.choice.wrist_wrap_and_reduce.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_next_set_attention",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_pressing_angle.choice.wrist_next_set_attention.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_pressing_angle",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_pressing_angle.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_grocery_bags.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_two_trips",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_grocery_bags.choice.wrist_two_trips.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_redistribute",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_grocery_bags.choice.wrist_redistribute.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_one_trip_train",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_grocery_bags.choice.wrist_one_trip_train.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_grocery_bags",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_grocery_bags.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_fall_support.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_stop_and_treat",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_fall_support.choice.wrist_stop_and_treat.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_observe",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_fall_support.choice.wrist_observe.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_can_move",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_fall_support.choice.wrist_can_move.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_fall_support",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_fall_support.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_jar.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_jar_tool",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_jar.choice.wrist_jar_tool.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_jar_towel",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_jar.choice.wrist_jar_towel.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_jar_duel",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_jar.choice.wrist_jar_duel.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_jar",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_jar.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.wrist_phone_catch.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_phone_rest",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.wrist_phone_catch.choice.wrist_phone_rest.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.wrist",
+              "level": 1,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_phone_other_hand",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.wrist_phone_catch.choice.wrist_phone_other_hand.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.wrist",
+              "level": 2,
+              "partId": "wrist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "wrist_phone_training",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.wrist_phone_catch.choice.wrist_phone_training.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "wrist_phone_catch",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "wrist",
+      "source": "body",
+      "title": "event.wrist_phone_catch.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_after_long_sitting.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "boost": {
+        "energyBelow": 40,
+        "stressAtLeast": 60
+      },
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_walk_and_cancel",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_after_long_sitting.choice.waist_walk_and_cancel.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_avoid_angle",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_after_long_sitting.choice.waist_avoid_angle.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_warmup_fix",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_after_long_sitting.choice.waist_warmup_fix.label"
+        }
+      ],
+      "contexts": [
+        "student",
+        "office_worker",
+        "freelancer"
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_after_long_sitting",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_after_long_sitting.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_carrying_boxes.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_multiple_trips",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_carrying_boxes.choice.waist_multiple_trips.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_stop_halfway",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_carrying_boxes.choice.waist_stop_halfway.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_one_trip",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_carrying_boxes.choice.waist_one_trip.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_carrying_boxes",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_carrying_boxes.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_bracing_lost.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_end_set",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_bracing_lost.choice.waist_end_set.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_supported_machine",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_bracing_lost.choice.waist_supported_machine.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_finish_lighter",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_bracing_lost.choice.waist_finish_lighter.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_bracing_lost",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_bracing_lost.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_bend_and_twist.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_reset_posture",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_bend_and_twist.choice.waist_reset_posture.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_reduce_bending",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_bend_and_twist.choice.waist_reduce_bending.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_only_twisted",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_bend_and_twist.choice.waist_only_twisted.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_bend_and_twist",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_bend_and_twist.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_sofa_gap.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_sofa_move",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_sofa_gap.choice.waist_sofa_move.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_sofa_kneel",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_sofa_gap.choice.waist_sofa_kneel.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_sofa_reach",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_sofa_gap.choice.waist_sofa_reach.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_sofa_gap",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_sofa_gap.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.waist_water_case.body",
+      "bodyEventType": "NEW_ANOMALY",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_water_split",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.waist_water_case.choice.waist_water_split.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 1,
+              "label": "body.partLabels.waist",
+              "level": 1,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_water_close",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "text": "event.waist_water_case.choice.waist_water_close.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "duration": 2,
+              "label": "body.partLabels.waist",
+              "level": 2,
+              "partId": "waist",
+              "type": "ABNORMAL_PART"
+            }
+          ],
+          "highConsumption": true,
+          "id": "waist_water_one_go",
+          "resultText": [
+            "event.body.defaultFeedback.anomaly"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.waist_water_case.choice.waist_water_one_go.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "waist_water_case",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "partId": "waist",
+      "source": "body",
+      "title": "event.waist_water_case.title"
+    }
+  ],
+  "followupEvents": [
+    {
+      "baseWeight": 14,
+      "body": "event.existing_anomaly_warning.body",
+      "bodyEventType": "FOLLOWUP",
+      "category": "body",
+      "choices": [
+        {
+          "anomalyAdjustment": {
+            "monthsDelta": -1,
+            "target": "highest"
+          },
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "anomaly_accept_rehab",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.existing_anomaly_warning.choice.anomaly_accept_rehab.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "anomaly_reduce_training",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.existing_anomaly_warning.choice.anomaly_reduce_training.label",
+          "trainingGrowthModifier": 0.75
+        },
+        {
+          "anomalyAdjustment": {
+            "levelDelta": 1,
+            "resetMonths": 2,
+            "target": "highest"
+          },
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "anomaly_continue_normally",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.existing_anomaly_warning.choice.anomaly_continue_normally.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "existing_anomaly_warning",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "source": "body",
+      "title": "event.existing_anomaly_warning.title"
+    },
+    {
+      "baseWeight": 12,
+      "body": "event.anomaly_compensation_warning.body",
+      "bodyEventType": "FOLLOWUP",
+      "category": "body",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "compensation_lower_load",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.anomaly_compensation_warning.choice.compensation_lower_load.label",
+          "trainingGrowthModifier": 0.7
+        },
+        {
+          "dynamicAnomaly": {
+            "duration": 1,
+            "level": 1,
+            "target": "other"
+          },
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "compensation_adjust",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.anomaly_compensation_warning.choice.compensation_adjust.label"
+        },
+        {
+          "dynamicAnomaly": {
+            "duration": 2,
+            "level": 2,
+            "target": "other"
+          },
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "compensation_ignore",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "tags": [
+            "high_consumption"
+          ],
+          "text": "event.anomaly_compensation_warning.choice.compensation_ignore.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "anomaly_compensation_warning",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "source": "body",
+      "title": "event.anomaly_compensation_warning.title"
+    },
+    {
+      "baseWeight": 10,
+      "body": "event.anomaly_false_recovery.body",
+      "bodyEventType": "FOLLOWUP",
+      "category": "body",
+      "choices": [
+        {
+          "anomalyAdjustment": {
+            "monthsDelta": -1,
+            "target": "level_one"
+          },
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "false_recovery_conservative",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.anomaly_false_recovery.choice.false_recovery_conservative.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "false_recovery_half",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.anomaly_false_recovery.choice.false_recovery_half.label",
+          "trainingSessionMultiplier": 0.5
+        },
+        {
+          "anomalyAdjustment": {
+            "levelDelta": 1,
+            "resetMonths": 2,
+            "target": "level_one"
+          },
+          "effects": [
+            {
+              "delta": -2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "highConsumption": true,
+          "id": "false_recovery_full",
+          "resultText": [
+            "event.body.defaultFeedback.adjusted"
+          ],
+          "text": "event.anomaly_false_recovery.choice.false_recovery_full.label"
+        }
+      ],
+      "cooldownMonths": 3,
+      "handlingPriority": "normal",
+      "id": "anomaly_false_recovery",
+      "kind": "BODY_RANDOM",
+      "partCooldownMonths": 2,
+      "source": "body",
+      "title": "event.anomaly_false_recovery.title"
+    }
+  ],
+  "partLabels": {
+    "knee": "body.partLabels.knee",
+    "shoulder": "body.partLabels.shoulder",
+    "waist": "body.partLabels.waist",
+    "wrist": "body.partLabels.wrist"
+  },
+  "waistBlockEvent": {
+    "baseWeight": 100,
+    "body": "event.waist_level_3_training_block.body",
+    "bodyEventType": "FORCED_BLOCK",
+    "category": "body",
+    "choices": [
+      {
+        "absenceReason": "waist_injury_lv3",
+        "effects": {},
+        "highConsumption": true,
+        "id": "waist_block_accept",
+        "resultText": [
+          "event.waist_level_3_training_block.choice.waist_block_accept.feedback.1",
+          "event.waist_level_3_training_block.choice.waist_block_accept.feedback.2"
+        ],
+        "text": "event.waist_level_3_training_block.choice.waist_block_accept.label",
+        "trainingBlocked": true,
+        "trainingSessionMultiplier": 0
+      }
+    ],
+    "cooldownMonths": 3,
+    "handlingPriority": "forced",
+    "id": "waist_level_3_training_block",
+    "kind": "BODY_RANDOM",
+    "partCooldownMonths": 2,
+    "partId": "waist",
+    "source": "body",
+    "title": "event.waist_level_3_training_block.title"
+  }
+}

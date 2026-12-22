@@ -1,0 +1,84 @@
+{
+  "baseStats": {
+    "freelancer": {
+      "energy": 66,
+      "health": 62,
+      "stress": 54
+    },
+    "office_worker": {
+      "energy": 48,
+      "health": 56,
+      "stress": 68
+    }
+  },
+  "entryReasons": {
+    "freelancer": [
+      "registration.entryReasons.freelancer.1",
+      "registration.entryReasons.freelancer.2"
+    ],
+    "office_worker": [
+      "registration.entryReasons.office_worker.1",
+      "registration.entryReasons.office_worker.2"
+    ]
+  },
+  "genders": [
+    {
+      "label": "registration.genders.male.label",
+      "value": "male"
+    },
+    {
+      "label": "registration.genders.female.label",
+      "value": "female"
+    },
+    {
+      "label": "registration.genders.nonbinary.label",
+      "value": "nonbinary"
+    }
+  ],
+  "identities": [
+    {
+      "label": "registration.identities.office_worker.label",
+      "specializations": [
+        {
+          "label": "registration.identities.office_worker.specializations.technical_role.label",
+          "value": "technical_role"
+        },
+        {
+          "label": "registration.identities.office_worker.specializations.administrative_role.label",
+          "value": "administrative_role"
+        }
+      ],
+      "value": "office_worker"
+    },
+    {
+      "label": "registration.identities.freelancer.label",
+      "specializations": {},
+      "value": "freelancer"
+    }
+  ],
+  "randomNames": [
+    "registration.randomNames.1",
+    "registration.randomNames.2",
+    "registration.randomNames.3",
+    "registration.randomNames.4",
+    "registration.randomNames.5",
+    "registration.randomNames.6",
+    "registration.randomNames.7",
+    "registration.randomNames.8",
+    "registration.randomNames.9",
+    "registration.randomNames.10",
+    "registration.randomNames.11",
+    "registration.randomNames.12"
+  ],
+  "specializationAdjustments": {
+    "technical_role": {
+      "energy": -5,
+      "stress": 6
+    }
+  },
+  "specializationEntryReasons": {
+    "technical_role": [
+      "registration.specializationEntryReasons.technical_role.1"
+    ]
+  }
+}
