@@ -1,4 +1,4 @@
--- Generated from major_life_status_events_v1.md.
+-- Generated from doc/systems/major_life_status_events_v1.md.
 -- Keep IDs stable because completed events are persisted in saves.
 local LifeStatusMajorEventData = {}
 
