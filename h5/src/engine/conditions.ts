@@ -185,9 +185,13 @@ export function npcConditionsMet(
     if (!eligible) return false;
   }
   if (typeof conditions.minMonthsSinceIntroduction === "number") {
+    // Jam tuning (luo, 2026-12-22): NPC chain pacing halved so a main
+    // storyline can complete inside the 24-month jam cap. Difficulty
+    // formulas elsewhere stay at original values.
+    const requiredMonths = Math.ceil(conditions.minMonthsSinceIntroduction / 2);
     if (
       primary.introducedMonth === undefined ||
-      now - primary.introducedMonth < conditions.minMonthsSinceIntroduction
+      now - primary.introducedMonth < requiredMonths
     ) {
       return false;
     }

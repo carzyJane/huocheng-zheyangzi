@@ -1,0 +1,562 @@
+/**
+ * Live Like This — H5 UI (phase 3).
+ * Original art + original flow (StartPage -> SetupView -> MONTH/PROFILE),
+ * slim engine underneath. Pixel phone case is a desktop-only outer frame;
+ * inside is the original portrait game. Old toy slice UI is discarded.
+ */
+import { createNewGame, type GameState } from "../domain/index.js";
+import {
+  MonthEngine,
+  JAM_NPC_IDS,
+  type PreparedMonth,
+  type MonthResult,
+  type Ending,
+} from "../engine/index.js";
+import { loadDefaultContent } from "../engine/content-default.js";
+import registration from "../content/registration.json";
+import definitions from "../content/definitions.json";
+import npcsData from "../content/npcs.json";
+import enLocale from "../locales/en.json";
+import zhLocale from "../locales/zh.json";
+import { UI_STRINGS, type Lang, type UiKey } from "./strings.js";
+
+const SAVE_KEY = "live-like-this-save-v1";
+const LANG_KEY = "live-like-this-lang";
+const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
+
+type Screen = "title" | "setup" | "month" | "result" | "plan" | "people" | "profile" | "ending";
+
+interface SaveFile {
+  version: 1;
+  savedAt: string;
+  stage: "month-start" | "result" | "ending";
+  state: GameState;
+  result?: MonthResult;
+}
+
+const engine = new MonthEngine(loadDefaultContent());
+const locales: Record<Lang, Record<string, string>> = {
+  en: enLocale as Record<string, string>,
+  zh: zhLocale as Record<string, string>,
+};
+
+let lang: Lang = (localStorage.getItem(LANG_KEY) as Lang) || "en";
+let screen: Screen = "title";
+let returnScreen: Screen = "month";
+let state: GameState | null = null;
+let prepared: PreparedMonth | null = null;
+let result: MonthResult | null = null;
+let ending: Ending | null = null;
+let notice = "";
+let setup = {
+  name: "",
+  gender: "female",
+  identity: "office_worker",
+  subtype: "technical_role",
+  residence: "shared",
+  wish: "GET_STRONGER",
+  commitment: "KEEP_REGULAR",
+};
+let planChoice = "KEEP_REGULAR";
+
+const t = (key: string): string => locales[lang][key] ?? locales.en[key] ?? key;
+const u = (key: UiKey): string => UI_STRINGS[lang][key];
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/* ---------------- save ---------------- */
+function readSave(): SaveFile | null {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SaveFile;
+    return parsed?.state?.time ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+function writeSave(stage: SaveFile["stage"]) {
+  if (!state) return;
+  const save: SaveFile = {
+    version: 1,
+    savedAt: new Date().toISOString(),
+    stage,
+    state,
+    ...(stage === "result" && result ? { result } : {}),
+  };
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  } catch {
+    /* storage full/blocked: game continues unsaved */
+  }
+}
+
+/* ---------------- flow ---------------- */
+function startMonth() {
+  if (!state) return;
+  prepared = engine.prepareMonth(state);
+  result = null;
+  screen = "month";
+}
+function choose(choiceId: string) {
+  if (!state || !prepared) return;
+  result = engine.resolveMonth(state, prepared, choiceId);
+  prepared = null;
+  if (result.ending) {
+    ending = result.ending;
+    writeSave("ending");
+    screen = "ending";
+  } else {
+    // Save point: after month settlement, before next month starts.
+    writeSave("result");
+    screen = "result";
+  }
+}
+function nextMonth() {
+  if (!state) return;
+  const prevYear = state.time.year;
+  engine.nextMonth(state);
+  writeSave("month-start");
+  if (state.time.year !== prevYear) {
+    planChoice = state.annualPlans[state.annualPlans.length - 1]?.commitment ?? "KEEP_REGULAR";
+    screen = "plan";
+  } else {
+    startMonth();
+  }
+}
+function confirmPlan() {
+  if (!state) return;
+  const plan = state.annualPlans[state.annualPlans.length - 1];
+  const def = definitions.annualCommitments.find((c) => c.id === planChoice);
+  if (plan && def) {
+    plan.commitment = def.id;
+    plan.hiddenWeeklyTargetRange = { ...def.hiddenWeeklyTargetRange };
+  }
+  writeSave("month-start");
+  startMonth();
+}
+function continueSave() {
+  const save = readSave();
+  if (!save) return;
+  state = save.state;
+  result = save.result ?? null;
+  ending = engine.evaluateEnding(state) ?? null;
+  if (save.stage === "ending" && ending) screen = "ending";
+  else if (save.stage === "result" && result) screen = "result";
+  else startMonth(); // month-start (or mid-month legacy): re-prepare
+}
+function newGame() {
+  const name = setup.name.trim();
+  if (!name) {
+    notice = u("needName");
+    return;
+  }
+  state = createNewGame({
+    name,
+    identityId: setup.identity,
+    wish: setup.wish,
+    commitment: setup.commitment,
+    seed: Math.floor(Math.random() * 2 ** 31),
+    subtype: setup.identity === "office_worker" ? setup.subtype : undefined,
+    gender: setup.gender,
+  });
+  const base = (registration.baseStats as Record<string, { health: number; energy: number; stress: number }>)[
+    setup.identity
+  ];
+  if (base) state.liveState = { ...state.liveState, ...base };
+  state.lifeBackground = { residence: setup.residence };
+  ending = null;
+  writeSave("month-start");
+  startMonth();
+}
+
+/* ---------------- shared bits ---------------- */
+function statusBar(): string {
+  if (!state) return "";
+  const live = state.liveState;
+  const bar = (label: string, value: number, cls: string) => `
+    <div class="stat"><span>${label}</span>
+      <div class="bar"><i class="${cls}" style="width:${Math.max(0, Math.min(100, value))}%"></i></div>
+      <b>${Math.round(value)}</b></div>`;
+  return `<header class="status">
+    <div class="status-top">
+      <span class="date">${u("year")} ${state.time.year} · ${u("month")} ${state.time.month}</span>
+      <span class="month-count">${state.time.absoluteMonth}/24</span>
+      <span class="money"><img src="${asset("image/ui/living-money-icon.png")}" alt="">¥${state.economy.balance}</span>
+    </div>
+    <div class="stats">
+      ${bar(u("health"), live.health, "hp")}${bar(u("energy"), live.energy, "en")}${bar(u("stress"), live.stress, "st")}
+    </div>
+    <nav class="tabs">
+      <button data-act="people">${u("people")}</button>
+      <button data-act="profile">${u("profile")}</button>
+      <button data-act="lang">${u("language")}</button>
+    </nav>
+  </header>`;
+}
+
+function characterArt(): string {
+  if (!state) return "character-neutral";
+  const waist = state.activeAnomalies.waist?.level ?? 0;
+  const { health, energy, stress } = state.liveState;
+  if (waist >= 2) return "character-waist-pain";
+  if (health <= 35) return "character-unwell";
+  if (energy <= 20) return "character-exhausted";
+  if (energy <= 45 || stress >= 75) return "character-tired";
+  if (energy >= 75 && stress <= 40) return "character-energetic";
+  return "character-neutral";
+}
+function windowArt(): string {
+  if (!state) return "window-sunny";
+  const s = state.liveState.stress;
+  return s >= 80 ? "window-rainy" : s >= 60 ? "window-overcast" : s <= 30 ? "window-sunny" : "window-night";
+}
+function sceneHtml(npcId?: string): string {
+  const npc = npcId
+    ? `<img class="scene-npc" src="${asset(`image/npc_${npcId}_fullbody.webp`)}" alt="${esc(t(`npc.${npcId}.name`))}">`
+    : `<img class="scene-char" src="${asset(`image/ui/scene/${characterArt()}.webp`)}" alt="">`;
+  return `<div class="scene">
+    <img class="scene-layer" src="${asset("image/ui/scene/scene-base.webp")}" alt="">
+    <img class="scene-layer" src="${asset(`image/ui/scene/${windowArt()}.webp`)}" alt="">
+    <img class="scene-layer" src="${asset("image/ui/scene/equipment-default.webp")}" alt="">
+    ${npc}
+  </div>`;
+}
+
+/* ---------------- screens ---------------- */
+function titleScreen(): string {
+  const save = readSave();
+  return `<section class="screen title-screen">
+    <img class="cover" src="${asset("image/ui/start-page-cover.webp")}" alt="">
+    <div class="title-block">
+      <h1>${u("title")}</h1>
+      <p class="subtitle">${u("subtitle")}</p>
+      <p class="scene-line">「${u("sceneLine")}」</p>
+      ${save ? `<button class="btn primary" data-act="continue">${u("continue")} · ${esc(save.state.playerName)} · ${u("year")} ${save.state.time.year} ${u("month")} ${save.state.time.month}</button>` : ""}
+      <button class="btn ${save ? "" : "primary"}" data-act="new">${u("newLife")}</button>
+      <div class="row">
+        <button class="btn small" data-act="lang">${u("language")}</button>
+        <button class="btn small" data-act="export" ${save ? "" : "disabled"}>${u("exportSave")}</button>
+        <label class="btn small file-btn">${u("importSave")}<input type="file" accept="application/json" data-act-file="import" hidden></label>
+      </div>
+      <p class="fine">${u("jamNote")}<br>${u("saveNote")}</p>
+    </div>
+  </section>`;
+}
+
+function optionCards(
+  group: string,
+  options: Array<{ value: string; label: string; hint?: string }>,
+  selected: string,
+): string {
+  return `<div class="cards">${options
+    .map(
+      (o) => `<button class="card ${o.value === selected ? "sel" : ""}" data-set="${group}:${o.value}">
+        <b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ""}</button>`,
+    )
+    .join("")}</div>`;
+}
+
+function setupScreen(): string {
+  const identities = registration.identities.map((i) => ({ value: i.value, label: t(i.label) }));
+  const office = registration.identities.find((i) => i.value === "office_worker");
+  const specs = (Array.isArray(office?.specializations) ? office.specializations : []).map((s) => ({
+    value: s.value,
+    label: t(s.label),
+  }));
+  const entryReasons =
+    (registration.entryReasons as Record<string, string[]>)[setup.identity] ?? [];
+  return `<section class="screen scroll">
+    <img class="header-city" src="${asset("image/ui/header-city.webp")}" alt="">
+    <h2>${u("setupTitle")}</h2>
+    <h3>${u("secIdentity")}</h3>
+    <label class="field"><span>${u("name")}</span>
+      <span class="name-row"><input id="setup-name" maxlength="24" placeholder="${u("namePlaceholder")}" value="${esc(setup.name)}">
+      <button class="btn small" data-act="random-name">${u("randomName")}</button></span></label>
+    <label class="field"><span>${u("gender")}</span></label>
+    ${optionCards("gender", registration.genders.map((g) => ({ value: g.value, label: t(g.label) })), setup.gender)}
+    <label class="field"><span>${u("identity")}</span></label>
+    ${optionCards("identity", identities, setup.identity)}
+    ${setup.identity === "office_worker" ? `<label class="field"><span>${u("specialization")}</span></label>${optionCards("subtype", specs, setup.subtype)}` : ""}
+    <label class="field"><span>${u("residence")}</span></label>
+    ${optionCards("residence", [
+      { value: "alone", label: u("residenceAlone"), hint: u("residenceAloneHint") },
+      { value: "shared", label: u("residenceShared"), hint: u("residenceSharedHint") },
+    ], setup.residence)}
+    <h3>${u("secEntry")}</h3>
+    <div class="panel">${entryReasons.map((k) => `<p>${esc(t(k))}</p>`).join("")}</div>
+    <h3>${u("secWish")}</h3>
+    ${optionCards("wish", definitions.wishes.map((w) => ({ value: w.id, label: t(w.label) })), setup.wish)}
+    <h3>${u("secPlan")}</h3>
+    <p class="hint">${u("planHint")}</p>
+    ${optionCards("commitment", definitions.annualCommitments.map((c) => ({ value: c.id, label: t(c.label), hint: t(c.description) })), setup.commitment)}
+    <button class="btn primary big" data-act="start">${u("start")}</button>
+    <button class="btn" data-act="to-title">${u("back")}</button>
+  </section>`;
+}
+
+function monthScreen(): string {
+  if (!state || !prepared) return "";
+  const ev = prepared.event;
+  const npcId = ev.eventNpcId && (JAM_NPC_IDS as readonly string[]).includes(ev.eventNpcId)
+    ? ev.eventNpcId
+    : undefined;
+  return `<section class="screen scroll">
+    ${statusBar()}
+    ${sceneHtml(npcId)}
+    <div class="month-meta">
+      <span>${u("planned")} ${prepared.plannedSessions}</span>
+      <span>${u("trainingPreview")} ${prepared.trainingPreview.minimum}–${prepared.trainingPreview.maximum}</span>
+      ${prepared.trainingBlocked ? `<span class="warn">${u("trainingBlocked")}</span>` : ""}
+    </div>
+    ${prepared.careerEvent ? `<div class="panel career"><small>${u("careerNote")}</small><b>${esc(t(prepared.careerEvent.title))}</b><p>${esc(t(prepared.careerEvent.body))}</p></div>` : ""}
+    <article class="panel event">
+      ${npcId ? `<div class="event-npc"><img src="${asset(`image/npc_${npcId}_avatar.webp`)}" alt=""><span>${esc(t(`npc.${npcId}.name`))}</span></div>` : ""}
+      <h2>${esc(t(ev.title))}</h2>
+      <p class="event-body">${esc(t(ev.body))}</p>
+    </article>
+    <div class="choices">
+      ${ev.choices.map((c) => `<button class="btn choice" data-choice="${esc(c.id)}">${esc(t(c.text))}${typeof c.cost === "number" && c.cost > 0 ? `<small>${u("cost")} ¥${c.cost}</small>` : ""}</button>`).join("")}
+    </div>
+  </section>`;
+}
+
+function resultScreen(): string {
+  if (!state || !result) return "";
+  const agg = new Map<string, number>();
+  for (const ch of result.ledger.statChanges) {
+    agg.set(ch.target, (agg.get(ch.target) ?? 0) + ch.delta);
+  }
+  const labelFor = (target: string) => {
+    const map: Record<string, string> = {
+      "liveState.health": u("health"), "liveState.energy": u("energy"), "liveState.stress": u("stress"),
+      "playerStats.weight": u("weight"), "playerStats.bodyFat": u("bodyFat"),
+      "playerStats.muscleMass": u("muscle"), "playerStats.strength": u("strength"),
+      "playerStats.endurance": u("endurance"),
+    };
+    return map[target] ?? target.split(".").pop() ?? target;
+  };
+  const changes = [...agg.entries()]
+    .filter(([, v]) => Math.abs(v) >= 0.05)
+    .map(([k, v]) => `<li><span>${esc(labelFor(k))}</span><b class="${v > 0 ? "up" : "down"}">${v > 0 ? "+" : ""}${Math.round(v * 10) / 10}</b></li>`)
+    .join("");
+  return `<section class="screen scroll">
+    ${statusBar()}
+    <h2>${u("resultTitle")} · ${u("year")} ${state.time.year} ${u("month")} ${state.time.month}</h2>
+    ${result.rescued ? `<div class="panel rescue">${u("rescued")}</div>` : ""}
+    <div class="panel feedback">${result.resultText.map((k) => `<p>${esc(t(k))}</p>`).join("")}</div>
+    <div class="panel">
+      <h3>${u("changes")}</h3>
+      <ul class="changes">${changes || `<li>${u("none")}</li>`}</ul>
+      <ul class="changes">
+        <li><span>${u("training")}</span><b>${result.training.actualVisits} ${u("visits")}</b></li>
+        <li><span>${u("income")}</span><b class="up">+¥${result.economy.income}</b></li>
+        <li><span>${u("housing")}</span><b class="down">-¥${result.economy.housingCost}</b></li>
+        <li><span>${u("balance")}</span><b>¥${result.economy.balance}</b></li>
+      </ul>
+    </div>
+    <button class="btn primary big" data-act="next">${u("nextMonth")}</button>
+  </section>`;
+}
+
+function planScreen(): string {
+  return `<section class="screen scroll">
+    ${statusBar()}
+    <img class="header-city" src="${asset("image/ui/header-city.webp")}" alt="">
+    <h2>${u("annualPlanTitle")} · ${u("year")} ${state?.time.year}</h2>
+    <p class="hint">${u("annualPlanBody")}</p>
+    ${optionCards("plan", definitions.annualCommitments.map((c) => ({ value: c.id, label: t(c.label), hint: t(c.description) })), planChoice)}
+    <button class="btn primary big" data-act="confirm-plan">${u("confirmPlan")}</button>
+  </section>`;
+}
+
+function peopleScreen(): string {
+  if (!state) return "";
+  const cards = JAM_NPC_IDS.map((id) => {
+    const rel = state!.npcRelations[id];
+    const met = !!rel && (rel.introducedMonth !== undefined || rel.discovered);
+    const stageLabel = rel ? t(`npc.${id}.relationshipStages.${rel.stage}.label`) : "";
+    return `<article class="panel person">
+      <img src="${asset(`image/npc_${id}_avatar.webp`)}" alt="">
+      <div>
+        <b>${met ? esc(t(`npc.${id}.name`)) : "???"}</b>
+        ${met ? `<small>${esc(t(`npc.${id}.subtitle`))}</small>
+        <div class="stat"><span>${u("trust")}</span><div class="bar"><i class="trust" style="width:${Math.max(0, Math.min(100, rel!.trust))}%"></i></div><b>${Math.round(rel!.trust)}</b></div>
+        <small>${esc(stageLabel.startsWith("npc.") ? rel!.stage : stageLabel)} · ${u("interactions")} ${rel!.interactionCount}</small>
+        <p>${esc(t(`npc.${id}.description`))}</p>
+        <p class="quote">「${esc(t(`npc.${id}.catchphrases.1`))}」</p>`
+        : `<p>${u("notMet")}</p>`}
+      </div></article>`;
+  }).join("");
+  return `<section class="screen scroll">${statusBar()}<h2>${u("people")}</h2>${cards}
+    <button class="btn" data-act="back">${u("back")}</button></section>`;
+}
+
+function profileScreen(): string {
+  if (!state) return "";
+  const s = state.playerStats;
+  const anomalies = Object.values(state.activeAnomalies).filter((a) => a.level > 0);
+  const rows: Array<[string, string]> = [
+    [u("weight"), `${s.weight} kg`], [u("bodyFat"), `${s.bodyFat}%`],
+    [u("muscle"), `${s.muscleMass} kg`], [u("strength"), `${Math.round(s.strength)}`],
+    [u("endurance"), `${Math.round(s.endurance)}`],
+    [u("wish"), t(`definitions.wishes.${state.initialWish}.label`)],
+    [u("plan"), t(`definitions.annualCommitments.${state.annualPlans[state.annualPlans.length - 1]?.commitment}.label`)],
+  ];
+  return `<section class="screen scroll">${statusBar()}
+    <h2>${esc(state.playerName)} · ${u("profile")}</h2>
+    ${sceneHtml()}
+    <div class="panel"><h3>${u("bodyData")}</h3>
+      <ul class="changes">${rows.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>
+      <h3>${u("anomalies")}</h3>
+      <ul class="changes">${anomalies.length
+        ? anomalies.map((a) => `<li><span>${esc(t(`body.partLabels.${a.part}`))}</span><b>${u("level")}${a.level}</b></li>`).join("")
+        : `<li>${u("none")}</li>`}</ul>
+    </div>
+    <button class="btn" data-act="back">${u("back")}</button></section>`;
+}
+
+function endingScreen(): string {
+  if (!state || !ending) return "";
+  const sum = ending.summary;
+  const comments = JAM_NPC_IDS.map((id) => {
+    const rel = state!.npcRelations[id];
+    if (!rel || rel.introducedMonth === undefined) return "";
+    const list = (npcsData.npcs as Record<string, { endingComments?: Array<Record<string, unknown>> }>)[id]
+      ?.endingComments ?? [];
+    const pick =
+      list.find((c) => rel.relationshipResult === "LOVER" && c.relationship === "lover") ??
+      list.find((c) => rel.relationshipResult === "BEST_FRIEND" && c.relationship === "bestFriend") ??
+      list.find((c) => typeof c.maxRelationship === "number" && rel.trust <= (c.maxRelationship as number)) ??
+      list.find((c) => !c.relationship && !c.reason && !c.hasAnomaly && c.maxRelationship === undefined) ??
+      list[0];
+    if (!pick) return "";
+    return `<article class="panel person"><img src="${asset(`image/npc_${id}_avatar.webp`)}" alt="">
+      <div><b>${esc(t(`npc.${id}.name`))}</b><p>${esc(t(String(pick.text)))}</p></div></article>`;
+  }).join("");
+  return `<section class="screen scroll ending">
+    <img class="cover dim" src="${asset("image/ui/start-page-cover.webp")}" alt="">
+    <h2>${ending.kind === "COMPLETED_24" ? u("endingCompleted") : u("endingGameOver")}</h2>
+    <div class="panel"><ul class="changes">
+      <li><span>${u("monthsPlayed")}</span><b>${sum.monthsPlayed}</b></li>
+      <li><span>${u("health")} / ${u("energy")} / ${u("stress")}</span><b>${Math.round(sum.health)} / ${Math.round(sum.energy)} / ${Math.round(sum.stress)}</b></li>
+      <li><span>${u("weight")} / ${u("bodyFat")} / ${u("muscle")}</span><b>${sum.weight}kg / ${sum.bodyFat}% / ${sum.muscleMass}kg</b></li>
+      <li><span>${u("balance")}</span><b>¥${sum.balance}</b></li>
+      <li><span>${u("totalEarned")} / ${u("totalSpent")}</span><b>¥${sum.totalEarned} / ¥${sum.totalSpent}</b></li>
+      <li><span>${u("eventsSeen")}</span><b>${sum.eventsTriggered}</b></li>
+      ${sum.jingTaiRescued ? `<li><span>${u("rescuedOnce")}</span><b>✓</b></li>` : ""}
+    </ul></div>
+    ${comments}
+    <button class="btn primary big" data-act="new">${u("playAgain")}</button>
+    <div class="row">
+      <button class="btn small" data-act="export">${u("exportSave")}</button>
+      <button class="btn small" data-act="to-title">${u("toTitle")}</button>
+    </div>
+  </section>`;
+}
+
+/* ---------------- render / events ---------------- */
+export function mount(root: HTMLElement) {
+  document.documentElement.style.setProperty(
+    "--pixel-font-url",
+    `url("${asset("fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.woff2")}")`,
+  );
+  const render = () => {
+    const body =
+      screen === "title" ? titleScreen()
+      : screen === "setup" ? setupScreen()
+      : screen === "month" ? monthScreen()
+      : screen === "result" ? resultScreen()
+      : screen === "plan" ? planScreen()
+      : screen === "people" ? peopleScreen()
+      : screen === "profile" ? profileScreen()
+      : endingScreen();
+    const clock = state
+      ? `${u("year")} ${state.time.year} · ${u("month")} ${state.time.month}`
+      : "Live Like This";
+    root.innerHTML = `<div class="desk">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-status"><span>${esc(clock)}</span><span class="phone-icons">▂▄▆ ▰</span></div>
+        <main class="game">${body}</main>
+        ${notice ? `<div class="toast" role="status">${esc(notice)}</div>` : ""}
+      </div>
+    </div>`;
+    notice = "";
+    bind(root, render);
+  };
+  render();
+}
+
+function bind(root: HTMLElement, render: () => void) {
+  root.querySelectorAll<HTMLElement>("[data-set]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const [group, value] = el.dataset.set!.split(":");
+      if (group === "plan") planChoice = value!;
+      else (setup as Record<string, string>)[group!] = value!;
+      const nameInput = root.querySelector<HTMLInputElement>("#setup-name");
+      if (nameInput) setup.name = nameInput.value;
+      render();
+    });
+  });
+  root.querySelectorAll<HTMLElement>("[data-choice]").forEach((el) => {
+    el.addEventListener("click", () => {
+      choose(el.dataset.choice!);
+      render();
+    });
+  });
+  const fileInput = root.querySelector<HTMLInputElement>("[data-act-file='import']");
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as SaveFile;
+      if (!parsed?.state?.time) throw new Error("bad save");
+      localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+      notice = u("importOk");
+    } catch {
+      notice = u("importFail");
+    }
+    render();
+  });
+  root.querySelectorAll<HTMLElement>("[data-act]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const act = el.dataset.act;
+      if (act === "lang") {
+        lang = lang === "en" ? "zh" : "en";
+        localStorage.setItem(LANG_KEY, lang);
+        document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+      } else if (act === "continue") continueSave();
+      else if (act === "new") {
+        if (screen === "title" && readSave() && !confirm(u("confirmOverwrite"))) return;
+        screen = "setup";
+      } else if (act === "random-name") {
+        const names = registration.randomNames;
+        setup.name = t(names[Math.floor(Math.random() * names.length)]!);
+      } else if (act === "start") {
+        const nameInput = root.querySelector<HTMLInputElement>("#setup-name");
+        if (nameInput) setup.name = nameInput.value;
+        newGame();
+      } else if (act === "next") nextMonth();
+      else if (act === "confirm-plan") confirmPlan();
+      else if (act === "people" || act === "profile") {
+        returnScreen = screen;
+        screen = act;
+      } else if (act === "back") screen = returnScreen;
+      else if (act === "to-title") screen = "title";
+      else if (act === "export") {
+        const save = readSave();
+        if (save) {
+          const blob = new Blob([JSON.stringify(save, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "live-like-this-save.json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          notice = u("exported");
+        }
+      }
+      render();
+    });
+  });
+}
