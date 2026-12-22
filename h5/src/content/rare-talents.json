@@ -1,0 +1,101 @@
+{
+  "items": [
+    {
+      "description": "rareTalent.items.muscle_local_cache.description",
+      "effect": "rareTalent.items.muscle_local_cache.effect",
+      "id": "muscle_local_cache",
+      "name": "rareTalent.items.muscle_local_cache.name",
+      "rarity": "rareTalent.items.muscle_local_cache.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.ancestral_durability.description",
+      "effect": "rareTalent.items.ancestral_durability.effect",
+      "id": "ancestral_durability",
+      "name": "rareTalent.items.ancestral_durability.name",
+      "rarity": "rareTalent.items.ancestral_durability.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.sleep_fast_charge.description",
+      "effect": "rareTalent.items.sleep_fast_charge.effect",
+      "id": "sleep_fast_charge",
+      "name": "rareTalent.items.sleep_fast_charge.name",
+      "rarity": "rareTalent.items.sleep_fast_charge.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.lowest_stat_patch.description",
+      "effect": "rareTalent.items.lowest_stat_patch.effect",
+      "id": "lowest_stat_patch",
+      "name": "rareTalent.items.lowest_stat_patch.name",
+      "rarity": "rareTalent.items.lowest_stat_patch.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.cortisol_firewall.description",
+      "effect": "rareTalent.items.cortisol_firewall.effect",
+      "id": "cortisol_firewall",
+      "name": "rareTalent.items.cortisol_firewall.name",
+      "rarity": "rareTalent.items.cortisol_firewall.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.corporate_soundproofing.description",
+      "effect": "rareTalent.items.corporate_soundproofing.effect",
+      "id": "corporate_soundproofing",
+      "name": "rareTalent.items.corporate_soundproofing.name",
+      "rarity": "rareTalent.items.corporate_soundproofing.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.social_autopilot.description",
+      "effect": "rareTalent.items.social_autopilot.effect",
+      "id": "social_autopilot",
+      "name": "rareTalent.items.social_autopilot.name",
+      "rarity": "rareTalent.items.social_autopilot.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.hot_meal_at_home.description",
+      "effect": "rareTalent.items.hot_meal_at_home.effect",
+      "id": "hot_meal_at_home",
+      "name": "rareTalent.items.hot_meal_at_home.name",
+      "rarity": "rareTalent.items.hot_meal_at_home.rarity",
+      "weight": 9
+    },
+    {
+      "description": "rareTalent.items.misfortune_aftercare.description",
+      "effect": "rareTalent.items.misfortune_aftercare.effect",
+      "id": "misfortune_aftercare",
+      "name": "rareTalent.items.misfortune_aftercare.name",
+      "rarity": "rareTalent.items.misfortune_aftercare.rarity",
+      "weight": 8
+    },
+    {
+      "description": "rareTalent.items.two_secret_hours.description",
+      "effect": "rareTalent.items.two_secret_hours.effect",
+      "id": "two_secret_hours",
+      "name": "rareTalent.items.two_secret_hours.name",
+      "rarity": "rareTalent.items.two_secret_hours.rarity",
+      "weight": 8
+    },
+    {
+      "description": "rareTalent.items.life_allows_undo.description",
+      "effect": "rareTalent.items.life_allows_undo.effect",
+      "id": "life_allows_undo",
+      "name": "rareTalent.items.life_allows_undo.name",
+      "rarity": "rareTalent.items.life_allows_undo.rarity",
+      "weight": 6
+    },
+    {
+      "description": "rareTalent.items.emergency_body_battery.description",
+      "effect": "rareTalent.items.emergency_body_battery.effect",
+      "id": "emergency_body_battery",
+      "name": "rareTalent.items.emergency_body_battery.name",
+      "rarity": "rareTalent.items.emergency_body_battery.rarity",
+      "weight": 6
+    }
+  ],
+  "maxDraws": 10
+}

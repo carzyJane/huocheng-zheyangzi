@@ -17,12 +17,15 @@ export function loadContentFromDisk(contentDir?: string): ContentPack {
     ...(read("events-npc-lin-wen.json") as unknown[]),
     ...(read("events-npc-bi-yi.json") as unknown[]),
     ...(read("events-npc-kun-kun.json") as unknown[]),
+    ...(read("events-npc-levi.json") as unknown[]),
+    ...(read("events-npc-zhou-kai-dan.json") as unknown[]),
   ];
   return buildContentPack({
     npcEvents,
     body: read("events-body.json"),
     bodyCombo: read("events-body-combo.json"),
     career: read("events-career.json"),
+    careerMajor: read("events-career-major.json"),
     npcs: read("npcs.json"),
     economy: read("economy.json"),
   });

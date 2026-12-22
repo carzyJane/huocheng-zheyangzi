@@ -13,12 +13,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent  # repo root
 SRC = ROOT / "assets"
 DST = ROOT / "h5" / "public" / "assets"
 
-NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"]
+NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "zhou_kai_dan"]
 # (source rel path, max width or None=keep png as-is)
 JOBS = []
 for npc in NPCS:
     JOBS.append((f"image/npc_{npc}_avatar.png", 256))
     JOBS.append((f"image/npc_{npc}_fullbody.png", 512))
+# Levi's source files carry timestamped names; dest keeps npc_levi_* shape.
+JOBS += [
+    ("image/levi_avatar_20260729070114.png", 256, "image/npc_levi_avatar.png"),
+    ("image/levi_fullbody_whey_20260729070333.png", 512, "image/npc_levi_fullbody.png"),
+]
 JOBS += [
     # Jam cover: regenerated from the original without the v3.0 update banner
     # (source kept in h5/cover-candidates/); falls back to the original cover.
@@ -42,12 +47,22 @@ for name in ["health", "body", "body-shape", "calendar", "dumbbell", "money",
     JOBS.append((f"image/ui/profile-icons/{name}.png", 96))
 for name in ["Health-Monitor-Heart-Beat", "Interface-Essential-Calendar-Appointment",
              "Interface-Essential-Home-2", "Interface-Essential-Flash",
-             "Interface-Essential-Clock", "Hand-Love"]:
+             "Interface-Essential-Clock", "Hand-Love",
+             # PixelIconData paths used by setup / home / locations chrome
+             "Interface-Essential-Heart-Favorite", "Health-Brain-2",
+             "Entertainment-Events-Hobbies-Board-Game-Dice",
+             "Business-Prodect-Diamond", "Health-Drug-Medicine-Bag-Aid-1",
+             "Hand-Like", "Food-Drink-Pizza",
+             "Building-Real-Eastate-House-2", "Ecology-Tree"]:
     JOBS.append((f"image/ui/pixel-icons/streamline/{name}--Streamline-Pixel.png", None))
+for name in ["gym", "body-type", "strength"]:
+    JOBS.append((f"image/ui/pixel-icons/generated/{name}.png", None))
 
 def main():
     total = 0
-    for rel, max_w in JOBS:
+    for job in JOBS:
+        rel, max_w = job[0], job[1]
+        dest_rel = job[2] if len(job) > 2 else rel
         src = SRC / rel
         if rel == "image/ui/start-page-cover.png":
             jam_cover = ROOT / "h5" / "cover-candidates" / "start-page-cover-jam.webp"
@@ -56,11 +71,11 @@ def main():
         if not src.exists():
             raise SystemExit(f"missing source asset: {src}")
         if max_w is None:
-            dst = DST / rel
+            dst = DST / dest_rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dst)
         else:
-            dst = (DST / rel).with_suffix(".webp")
+            dst = (DST / dest_rel).with_suffix(".webp")
             dst.parent.mkdir(parents=True, exist_ok=True)
             im = Image.open(src)
             if im.width > max_w:
@@ -70,6 +85,16 @@ def main():
         size = dst.stat().st_size
         total += size
         print(f"{dst.relative_to(DST)}  {size/1024:.0f} KB")
+    # Generated kawaii charm sticker (source in h5/cover-candidates/,
+    # transparent 200x640); copied as-is, binary cannot enter git via
+    # the connector, so a fresh clone needs the source file present.
+    charm_src = ROOT / "h5" / "cover-candidates" / "charm-sticker.webp"
+    if charm_src.exists():
+        charm_dst = DST / "image/ui/charm-sticker.webp"
+        charm_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(charm_src, charm_dst)
+        total += charm_dst.stat().st_size
+        print(f"image/ui/charm-sticker.webp  {charm_dst.stat().st_size/1024:.0f} KB")
     # Original audio: BGM loop + click. BGM transcoded mono 40kbps and split
     # into <=80KB parts (app reassembles; keeps every file uploadable).
     audio_dst = DST / "audio"

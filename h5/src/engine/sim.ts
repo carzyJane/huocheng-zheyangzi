@@ -2,6 +2,7 @@ import { Rng, createNewGame, type GameState } from "../domain/index.js";
 import { blockedByOutsideParticipant } from "./conditions.js";
 import { MonthEngine } from "./engine.js";
 import { loadContentFromDisk } from "./node-content.js";
+import { doPlaceAction } from "./places.js";
 
 /**
  * Simulation harness: seeded random-choice playthroughs (half office_worker,
@@ -42,7 +43,7 @@ function assertBounds(state: GameState, where: string): void {
     fail(`balance=${state.economy.balance}`);
   }
   for (const [npcId, relation] of Object.entries(state.npcRelations)) {
-    if (!["jing_tai", "lin_wen", "bi_yi", "kun_kun"].includes(npcId)) {
+    if (!["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"].includes(npcId)) {
       fail(`cut NPC relation created: ${npcId}`);
     }
     if (!(relation.trust >= -100 && relation.trust <= 100)) {
@@ -73,6 +74,10 @@ export function runSim(runs: number): void {
   const npcIntroduced = new Map<string, number>();
   const npcResults = new Map<string, number>();
   let totalMonths = 0;
+  let majorFired = 0;
+  let majorAt12 = 0;
+  let reached12 = 0;
+  const chainDone = new Map<string, number>();
   let rescues = 0;
   let finalHealth = 0;
   let finalEnergy = 0;
@@ -85,7 +90,21 @@ export function runSim(runs: number): void {
     const picker = new Rng(5000 + run * 131);
     let ending;
     for (let month = 1; month <= 24 && !ending; month++) {
+      // Engaged-player sim: spend place actions visiting Levi / Zhou Kai
+      // Dan (the fixed cast) once introduced, as a real player would.
+      const visitTarget = month % 2 === 0 ? "levi" : "zhou_kai_dan";
+      if (
+        state.npcRelations[visitTarget]?.introCompleted &&
+        state.liveState.energy > 35
+      ) {
+        doPlaceAction(state, `npc_visit:${visitTarget}`);
+      }
       const prepared = engine.prepareMonth(state);
+      if (month === 12) reached12 += 1;
+      if (prepared.eventSource === "career_major") {
+        majorFired += 1;
+        if (month === 12) majorAt12 += 1;
+      }
       assertBounds(state, `run ${run} month ${month} prepare`);
       if (blockedIds.has(prepared.event.id)) {
         throw new Error(`sim: blocked cross event fired: ${prepared.event.id}`);
@@ -115,6 +134,9 @@ export function runSim(runs: number): void {
     finalEnergy += ending.summary.energy;
     finalStress += ending.summary.stress;
     finalBalance += ending.summary.balance;
+    for (const id of ["levi_questioned","levi_no_audience","levi_chest_news","levi_past_name","levi_final_route","levi_lover_ending","levi_friend_ending","zhou_relationship_route","zhou_friend_final_no_sale","zhou_last_sale","zhou_last_photo"]) {
+      if (state.triggeredEvents[id]) chainDone.set(id, (chainDone.get(id) ?? 0) + 1);
+    }
     for (const npc of ending.summary.npcs) {
       if (npc.introduced) {
         npcIntroduced.set(npc.npcId, (npcIntroduced.get(npc.npcId) ?? 0) + 1);
@@ -152,8 +174,11 @@ export function runSim(runs: number): void {
   );
   console.log(`never fired (not participant-blocked): ${neverFired.length}`);
   if (neverFired.length > 0) console.log(`  ${neverFired.join(", ")}`);
+  console.log(`career major: fired ${majorFired}/${runs} runs, at month12 ${majorAt12}, reached month12 ${reached12}, rate among reached ${reached12 ? ((majorAt12/reached12)*100).toFixed(1) : 0}%`);
+  console.log("chain completion:");
+  for (const [id, count] of chainDone) console.log(`  ${id}: ${count} (${pct(count)})`);
   console.log("npc introduced rate:");
-  for (const npcId of ["jing_tai", "lin_wen", "bi_yi", "kun_kun"]) {
+  for (const npcId of ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"]) {
     console.log(`  ${npcId}: ${pct(npcIntroduced.get(npcId) ?? 0)}`);
   }
   console.log("relationship results:");

@@ -1,0 +1,3438 @@
+[
+  {
+    "body": "event.zhou_intro.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhou_intro_free_assess",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_intro.choice.zhou_intro_free_assess.feedback.1"
+        ],
+        "text": "event.zhou_intro.choice.zhou_intro_free_assess.label"
+      },
+      {
+        "cost": 10,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 10
+          }
+        ],
+        "id": "zhou_intro_paid_analysis",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_intro.choice.zhou_intro_paid_analysis.feedback.1"
+        ],
+        "text": "event.zhou_intro.choice.zhou_intro_paid_analysis.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhou_intro_name",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_intro.choice.zhou_intro_name.feedback.1"
+        ],
+        "text": "event.zhou_intro.choice.zhou_intro_name.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "zhou_intro_decline",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_intro.choice.zhou_intro_decline.feedback.1"
+        ],
+        "text": "event.zhou_intro.choice.zhou_intro_decline.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_intro",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 205,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_intro.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.zhou_trial_coupon_sales.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_coupon_take_first_class",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_trial_coupon_sales.choice.zhou_coupon_take_first_class.feedback.1"
+        ],
+        "text": "event.zhou_trial_coupon_sales.choice.zhou_coupon_take_first_class.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_coupon_keep_paper",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_trial_coupon_sales.choice.zhou_coupon_keep_paper.feedback.1"
+        ],
+        "text": "event.zhou_trial_coupon_sales.choice.zhou_coupon_keep_paper.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhou_intro"
+      ],
+      "requiredFlags": {
+        "trial_coupon_claimed": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "major",
+    "id": "zhou_trial_coupon_sales",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 420,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_trial_coupon_sales.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_old_abs.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhou_abs_stage",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_old_abs.choice.zhou_abs_stage.feedback.1"
+        ],
+        "text": "event.zhou_old_abs.choice.zhou_abs_stage.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhou_abs_rice",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_old_abs.choice.zhou_abs_rice.feedback.1"
+        ],
+        "text": "event.zhou_old_abs.choice.zhou_abs_rice.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minMonthsSinceIntroduction": 1,
+      "requiredEvents": [
+        "zhou_intro"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_old_abs",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 1,
+    "systemTriggered": true,
+    "title": "event.zhou_old_abs.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_not_too_heavy.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 15,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 11
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 15
+          }
+        ],
+        "id": "zhou_heavy_correction",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_not_too_heavy.choice.zhou_heavy_correction.feedback.1"
+        ],
+        "text": "event.zhou_not_too_heavy.choice.zhou_heavy_correction.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhou_heavy_listen",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_not_too_heavy.choice.zhou_heavy_listen.feedback.1"
+        ],
+        "text": "event.zhou_not_too_heavy.choice.zhou_heavy_listen.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_heavy_keep",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_not_too_heavy.choice.zhou_heavy_keep.feedback.1"
+        ],
+        "text": "event.zhou_not_too_heavy.choice.zhou_heavy_keep.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 2,
+      "requiredEvents": [
+        "zhou_old_abs"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_not_too_heavy",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 2,
+    "systemTriggered": true,
+    "title": "event.zhou_not_too_heavy.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_class_is_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 15,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 15
+          }
+        ],
+        "id": "zhou_class_plan_review",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_class_is_training.choice.zhou_class_plan_review.feedback.1"
+        ],
+        "text": "event.zhou_class_is_training.choice.zhou_class_plan_review.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhou_class_watch",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_class_is_training.choice.zhou_class_watch.feedback.1"
+        ],
+        "text": "event.zhou_class_is_training.choice.zhou_class_watch.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_class_rest",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_class_is_training.choice.zhou_class_rest.feedback.1"
+        ],
+        "text": "event.zhou_class_is_training.choice.zhou_class_rest.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 3,
+      "requiredEvents": [
+        "zhou_not_too_heavy"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_class_is_training",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 3,
+    "systemTriggered": true,
+    "title": "event.zhou_class_is_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_best_angle.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 25,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 25
+          }
+        ],
+        "id": "zhou_angle_portrait",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_best_angle.choice.zhou_angle_portrait.feedback.1"
+        ],
+        "text": "event.zhou_best_angle.choice.zhou_angle_portrait.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_angle_case",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_best_angle.choice.zhou_angle_case.feedback.1"
+        ],
+        "text": "event.zhou_best_angle.choice.zhou_angle_case.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_angle_refuse",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_best_angle.choice.zhou_angle_refuse.feedback.1"
+        ],
+        "text": "event.zhou_best_angle.choice.zhou_angle_refuse.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 4,
+      "requiredEvents": [
+        "zhou_class_is_training"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_best_angle",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 4,
+    "systemTriggered": true,
+    "title": "event.zhou_best_angle.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_just_persist.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 20,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 20
+          }
+        ],
+        "id": "zhou_persist_diet",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_just_persist.choice.zhou_persist_diet.feedback.1"
+        ],
+        "text": "event.zhou_just_persist.choice.zhou_persist_diet.label"
+      },
+      {
+        "cost": 50,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 14
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": -2,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 50
+          }
+        ],
+        "id": "zhou_persist_coaching",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_just_persist.choice.zhou_persist_coaching.feedback.1"
+        ],
+        "text": "event.zhou_just_persist.choice.zhou_persist_coaching.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhou_persist_self",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_just_persist.choice.zhou_persist_self.feedback.1"
+        ],
+        "text": "event.zhou_just_persist.choice.zhou_persist_self.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "requiredEvents": [
+        "zhou_best_angle"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_just_persist",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 5,
+    "systemTriggered": true,
+    "title": "event.zhou_just_persist.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_success_case.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 30,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 13
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 30
+          }
+        ],
+        "id": "zhou_case_four_classes",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_success_case.choice.zhou_case_four_classes.feedback.1"
+        ],
+        "text": "event.zhou_success_case.choice.zhou_case_four_classes.label"
+      },
+      {
+        "cost": 70,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 18
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 70
+          }
+        ],
+        "id": "zhou_case_twelve_classes",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_success_case.choice.zhou_case_twelve_classes.feedback.1"
+        ],
+        "text": "event.zhou_success_case.choice.zhou_case_twelve_classes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_case_photo_only",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_success_case.choice.zhou_case_photo_only.feedback.1"
+        ],
+        "text": "event.zhou_success_case.choice.zhou_case_photo_only.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhou_case_remove",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_success_case.choice.zhou_case_remove.feedback.1"
+        ],
+        "text": "event.zhou_success_case.choice.zhou_case_remove.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 6,
+      "minTrust": 25,
+      "requiredEvents": [
+        "zhou_just_persist"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_success_case",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 92,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 6,
+    "systemTriggered": true,
+    "title": "event.zhou_success_case.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_stopped_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhou_stopped_together",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_stopped_training.choice.zhou_stopped_together.feedback.1"
+        ],
+        "text": "event.zhou_stopped_training.choice.zhou_stopped_together.label"
+      },
+      {
+        "cost": 50,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 15
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 50
+          }
+        ],
+        "id": "zhou_stopped_small_package",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_stopped_training.choice.zhou_stopped_small_package.feedback.1"
+        ],
+        "text": "event.zhou_stopped_training.choice.zhou_stopped_small_package.label"
+      },
+      {
+        "cost": 120,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 22
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 4
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 120
+          }
+        ],
+        "id": "zhou_stopped_annual",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_stopped_training.choice.zhou_stopped_annual.feedback.1"
+        ],
+        "text": "event.zhou_stopped_training.choice.zhou_stopped_annual.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_stopped_rest",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_stopped_training.choice.zhou_stopped_rest.feedback.1"
+        ],
+        "text": "event.zhou_stopped_training.choice.zhou_stopped_rest.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 7,
+      "minTrust": 35,
+      "requiredEvents": [
+        "zhou_success_case"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_stopped_training",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 94,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 7,
+    "systemTriggered": true,
+    "title": "event.zhou_stopped_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_old_weight.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 11
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhou_weight_no_proof",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_old_weight.choice.zhou_weight_no_proof.feedback.1"
+        ],
+        "text": "event.zhou_old_weight.choice.zhou_weight_no_proof.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_weight_restart",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_old_weight.choice.zhou_weight_restart.feedback.1"
+        ],
+        "text": "event.zhou_old_weight.choice.zhou_weight_restart.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 8,
+      "minTrust": 45,
+      "requiredEvents": [
+        "zhou_stopped_training"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_old_weight",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 102,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 8,
+    "systemTriggered": true,
+    "title": "event.zhou_old_weight.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_relationship_route.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.zhou_relationship_route.choice.zhou_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_TRUST",
+            "value": 70
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "key": "romance_confession_accepted",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "eventId": "zhou_last_sale",
+            "npcId": "zhou_kai_dan",
+            "type": "QUEUE_NPC_EVENT"
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_relationship_route.choice.zhou_route_lover.effects.7.value"
+          }
+        ],
+        "id": "zhou_route_lover",
+        "relationshipRoute": "lover",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_relationship_route.choice.zhou_route_lover.feedback.1",
+          "event.zhou_relationship_route.choice.zhou_route_lover.feedback.2"
+        ],
+        "text": "event.zhou_relationship_route.choice.zhou_route_lover.label"
+      },
+      {
+        "consequenceHint": "event.zhou_relationship_route.choice.zhou_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "key": "friend_route_seeded",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_relationship_route.choice.zhou_route_friend.effects.4.value"
+          }
+        ],
+        "id": "zhou_route_friend",
+        "relationshipRoute": "friend",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_relationship_route.choice.zhou_route_friend.feedback.1",
+          "event.zhou_relationship_route.choice.zhou_route_friend.feedback.2"
+        ],
+        "text": "event.zhou_relationship_route.choice.zhou_route_friend.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_TRUST",
+            "value": 57
+          }
+        ],
+        "id": "zhou_route_question",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_relationship_route.choice.zhou_route_question.feedback.1"
+        ],
+        "text": "event.zhou_relationship_route.choice.zhou_route_question.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 9,
+      "minTrust": 55,
+      "requiredEvents": [
+        "zhou_old_weight"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_relationship_route",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 130,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.zhou_relationship_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 9,
+    "systemTriggered": true,
+    "title": "event.zhou_relationship_route.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhou_friend_permanent_no_convert.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_TRUST",
+            "value": 70
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "key": "permanent_no_conversion",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.effects.6.value"
+          }
+        ],
+        "id": "zhou_permanent_chat_free",
+        "relationshipRoute": "friend",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.feedback.1",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.feedback.2",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.feedback.3"
+        ],
+        "text": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_chat_free.label"
+      },
+      {
+        "consequenceHint": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_TRUST",
+            "value": 70
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "key": "permanent_no_conversion",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "key": "non_sales_dialogue",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.effects.7.value"
+          }
+        ],
+        "id": "zhou_permanent_no_sales",
+        "relationshipRoute": "friend",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.feedback.1",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.feedback.2",
+          "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.feedback.3"
+        ],
+        "text": "event.zhou_friend_permanent_no_convert.choice.zhou_permanent_no_sales.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "romance_confession_accepted": true
+      },
+      "requiredEvents": [
+        "zhou_relationship_route"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_permanent_no_convert",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 132,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.zhou_friend_permanent_no_convert.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 10,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_permanent_no_convert.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_friend_no_value.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "route_followup_complete",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_friend_stay",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_no_value.choice.zhou_friend_stay.feedback.1"
+        ],
+        "text": "event.zhou_friend_no_value.choice.zhou_friend_stay.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_permanent_no_convert"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_no_value",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 118,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 11,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_no_value.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_friend_sales_review.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_review_people",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_sales_review.choice.zhou_review_people.feedback.1"
+        ],
+        "text": "event.zhou_friend_sales_review.choice.zhou_review_people.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "friend_helped_sales_script",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_review_script",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_sales_review.choice.zhou_review_script.feedback.1"
+        ],
+        "text": "event.zhou_friend_sales_review.choice.zhou_review_script.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhou_review_legs",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_sales_review.choice.zhou_review_legs.feedback.1"
+        ],
+        "text": "event.zhou_friend_sales_review.choice.zhou_review_legs.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_no_value"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_sales_review",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 116,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 12,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_sales_review.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_friend_no_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhou_friend_two_sets",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_no_training.choice.zhou_friend_two_sets.feedback.1"
+        ],
+        "text": "event.zhou_friend_no_training.choice.zhou_friend_two_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "friend_rest_witnessed",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_friend_rest",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_no_training.choice.zhou_friend_rest.feedback.1"
+        ],
+        "text": "event.zhou_friend_no_training.choice.zhou_friend_rest.label"
+      },
+      {
+        "cost": 20,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "hasAnnualPackage": true,
+            "type": "ZHOU_RECORD_SPEND",
+            "value": 20
+          }
+        ],
+        "id": "zhou_friend_buy_trial",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_no_training.choice.zhou_friend_buy_trial.feedback.1"
+        ],
+        "text": "event.zhou_friend_no_training.choice.zhou_friend_buy_trial.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_sales_review"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_no_training",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 114,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 13,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_no_training.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_friend_price.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "cost": 10,
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -8,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhou_friend_eat",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_price.choice.zhou_friend_eat.feedback.1"
+        ],
+        "text": "event.zhou_friend_price.choice.zhou_friend_eat.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_friend_treat",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_price.choice.zhou_friend_treat.feedback.1"
+        ],
+        "text": "event.zhou_friend_price.choice.zhou_friend_treat.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhou_friend_installments",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_price.choice.zhou_friend_installments.feedback.1"
+        ],
+        "text": "event.zhou_friend_price.choice.zhou_friend_installments.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_no_training"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_price",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 112,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 14,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_price.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_friend_final_no_sale.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "friend_sales_closed",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "zhou_not_a_customer",
+              "text": "event.zhou_friend_final_no_sale.choice.zhou_friend_clock_out.effects.3.value.text",
+              "type": "RELATIONSHIP"
+            }
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_friend_final_no_sale.choice.zhou_friend_clock_out.effects.4.value"
+          }
+        ],
+        "id": "zhou_friend_clock_out",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_friend_final_no_sale.choice.zhou_friend_clock_out.feedback.1"
+        ],
+        "text": "event.zhou_friend_final_no_sale.choice.zhou_friend_clock_out.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_price"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_friend_final_no_sale",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 122,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 15,
+    "systemTriggered": true,
+    "title": "event.zhou_friend_final_no_sale.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhou_cross_aruo_success_case.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_cross_aruo_share",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_share.feedback.1"
+        ],
+        "text": "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_share.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_aruo_buy_success",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_buy_success.feedback.1"
+        ],
+        "text": "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_buy_success.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_cross_aruo_no_class",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_no_class.feedback.1"
+        ],
+        "text": "event.zhou_cross_aruo_success_case.choice.zhou_cross_aruo_no_class.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "romance_route_closed": true
+      },
+      "requiredAvailableNpcIds": [
+        "zhou_kai_dan",
+        "a_ruo"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_aruo_success_case",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "a_ruo"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 25,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_aruo_success_case.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_hao_leaving_abroad.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "zhou_cross_hao_admire",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_admire.feedback.1"
+        ],
+        "text": "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_admire.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_cross_hao_escape",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_escape.feedback.1"
+        ],
+        "text": "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_escape.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_hao_airport",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_airport.feedback.1"
+        ],
+        "text": "event.zhou_cross_hao_leaving_abroad.choice.zhou_cross_hao_airport.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "romance_route_closed": true
+      },
+      "requiredAvailableNpcIds": [
+        "zhou_kai_dan",
+        "hao_tiantian"
+      ],
+      "requiredGlobalEvents": [
+        "hao_luggage_limit"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "hao_tiantian"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_hao_leaving_abroad",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "hao_tiantian"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 24,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_hao_leaving_abroad.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_lusi_emotion_course.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhou_cross_lusi_block_qr",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_block_qr.feedback.1"
+        ],
+        "text": "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_block_qr.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "zhou_cross_lusi_scan",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_scan.feedback.1"
+        ],
+        "text": "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_scan.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_lusi_stress_package",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_stress_package.feedback.1"
+        ],
+        "text": "event.zhou_cross_lusi_emotion_course.choice.zhou_cross_lusi_stress_package.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "romance_route_closed": true
+      },
+      "requiredAvailableNpcIds": [
+        "zhou_kai_dan",
+        "lu_si"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_lusi_emotion_course",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "lu_si"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 23,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_lusi_emotion_course.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_free_assessment_end.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "tried_selling_own_plan",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_assessment_sell",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_sell.feedback.1"
+        ],
+        "text": "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_sell.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "type": "ADD_INJURY_RISK_INCREASE_CHARGE",
+            "value": 1
+          },
+          {
+            "key": "sales_dare_overload",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_assessment_show",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_show.feedback.1"
+        ],
+        "text": "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_show.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_assessment_passing",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_passing.feedback.1"
+        ],
+        "text": "event.zhou_cross_free_assessment_end.choice.zhou_cross_assessment_passing.label"
+      }
+    ],
+    "conditions": {
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_free_assessment_end",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "levi"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 30,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_free_assessment_end.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_thin_lead.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_thin_warn",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_thin_lead.choice.zhou_cross_thin_warn.feedback.1"
+        ],
+        "text": "event.zhou_cross_thin_lead.choice.zhou_cross_thin_warn.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhou_cross_thin_shape",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_thin_lead.choice.zhou_cross_thin_shape.feedback.1"
+        ],
+        "text": "event.zhou_cross_thin_lead.choice.zhou_cross_thin_shape.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "zhou_publicity_photo_deleted",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_thin_photo",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_thin_lead.choice.zhou_cross_thin_photo.feedback.1"
+        ],
+        "text": "event.zhou_cross_thin_lead.choice.zhou_cross_thin_photo.label"
+      }
+    ],
+    "conditions": {
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_thin_lead",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "tang_bo"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 29,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_thin_lead.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_influencer_rate.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "filmed_with_kunkun",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "key": "filmed_with_zhou",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_influencer_mutual",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_mutual.feedback.1"
+        ],
+        "text": "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_mutual.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY",
+            "unavailableMonths": 2
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_train.effects.4.value"
+          }
+        ],
+        "id": "zhou_cross_influencer_train",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_train.feedback.1"
+        ],
+        "text": "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_train.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "image_business_called_out",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_influencer_image",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_image.feedback.1"
+        ],
+        "text": "event.zhou_cross_influencer_rate.choice.zhou_cross_influencer_image.label"
+      }
+    ],
+    "conditions": {
+      "requiredGlobalEvents": [
+        "kunkun_unpublished_set"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_influencer_rate",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "kun_kun"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_influencer_rate.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_package_not_fracture.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "started_sun_exposure",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_calcium.effects.4.value"
+          }
+        ],
+        "id": "zhou_cross_fracture_calcium",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_calcium.feedback.1"
+        ],
+        "text": "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_calcium.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "pitched_fracture_rehab_package",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_fracture_price",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_price.feedback.1"
+        ],
+        "text": "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_price.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_fracture_leave",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_leave.feedback.1"
+        ],
+        "text": "event.zhou_cross_package_not_fracture.choice.zhou_cross_fracture_leave.label"
+      }
+    ],
+    "conditions": {
+      "requiredGlobalEvents": [
+        "tang_bulk_alarm"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "tang_bo",
+        "bi_yi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_package_not_fracture",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "tang_bo",
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "tang_bo",
+      "bi_yi"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 27,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_package_not_fracture.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_cross_unconvertible.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "tried_recruiting_linwen",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_cross_unconvertible_record",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_record.feedback.1"
+        ],
+        "text": "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_record.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhou_cross_unconvertible_silent",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_silent.feedback.1"
+        ],
+        "text": "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_silent.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "stopped_unsolicited_corrections",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "SET_NPC_STATE",
+            "value": "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_reverse.effects.4.value"
+          }
+        ],
+        "id": "zhou_cross_unconvertible_reverse",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_reverse.feedback.1"
+        ],
+        "text": "event.zhou_cross_unconvertible.choice.zhou_cross_unconvertible_reverse.label"
+      }
+    ],
+    "conditions": {
+      "requiredIntroducedNpcIds": [
+        "zhou_kai_dan",
+        "lin_wen"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_cross_unconvertible",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan",
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan",
+      "lin_wen"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 26,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_cross_unconvertible.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhou_last_sale.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": 8,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "mode": "expel",
+            "type": "ZHOU_CLOSE_ROMANCE"
+          }
+        ],
+        "id": "zhou_last_sale_expel",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_last_sale.choice.zhou_last_sale_expel.feedback.1",
+          "event.zhou_last_sale.choice.zhou_last_sale_expel.feedback.2",
+          "event.zhou_last_sale.choice.zhou_last_sale_expel.feedback.3"
+        ],
+        "text": "event.zhou_last_sale.choice.zhou_last_sale_expel.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": 4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "mode": "refund",
+            "type": "ZHOU_CLOSE_ROMANCE"
+          }
+        ],
+        "id": "zhou_last_sale_refund",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_last_sale.choice.zhou_last_sale_refund.feedback.1",
+          "event.zhou_last_sale.choice.zhou_last_sale_refund.feedback.2",
+          "event.zhou_last_sale.choice.zhou_last_sale_refund.feedback.3"
+        ],
+        "text": "event.zhou_last_sale.choice.zhou_last_sale_refund.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": 6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "mode": "ask",
+            "type": "ZHOU_CLOSE_ROMANCE"
+          }
+        ],
+        "id": "zhou_last_sale_ask",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_last_sale.choice.zhou_last_sale_ask.feedback.1",
+          "event.zhou_last_sale.choice.zhou_last_sale_ask.feedback.2",
+          "event.zhou_last_sale.choice.zhou_last_sale_ask.feedback.3"
+        ],
+        "text": "event.zhou_last_sale.choice.zhou_last_sale_ask.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "romance_route_closed": true
+      },
+      "requiredEvents": [
+        "zhou_relationship_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "forced",
+    "id": "zhou_last_sale",
+    "ignoreLocationAvailability": true,
+    "locationIds": {},
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 1000,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 10,
+    "systemTriggered": true,
+    "title": "event.zhou_last_sale.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhou_everyone_cuts.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "zhou_cuts_question",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_everyone_cuts.choice.zhou_cuts_question.feedback.1"
+        ],
+        "text": "event.zhou_everyone_cuts.choice.zhou_cuts_question.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "zhou_cuts_leave",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_everyone_cuts.choice.zhou_cuts_leave.feedback.1"
+        ],
+        "text": "event.zhou_everyone_cuts.choice.zhou_cuts_leave.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_friend_final_no_sale"
+      ],
+      "requiredFlags": {
+        "route_followup_complete": true
+      },
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_everyone_cuts",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 98,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 16,
+    "systemTriggered": true,
+    "title": "event.zhou_everyone_cuts.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhou_coach_body.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_body_breathe",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_coach_body.choice.zhou_body_breathe.feedback.1"
+        ],
+        "text": "event.zhou_coach_body.choice.zhou_body_breathe.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "zhou_body_uniform",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_coach_body.choice.zhou_body_uniform.feedback.1"
+        ],
+        "text": "event.zhou_coach_body.choice.zhou_body_uniform.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 65,
+      "requiredEvents": [
+        "zhou_everyone_cuts"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_coach_body",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 105,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 17,
+    "systemTriggered": true,
+    "title": "event.zhou_coach_body.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_no_longer_needed.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 13
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_needed_person",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_no_longer_needed.choice.zhou_needed_person.feedback.1"
+        ],
+        "text": "event.zhou_no_longer_needed.choice.zhou_needed_person.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 11
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhou_needed_thanks",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_no_longer_needed.choice.zhou_needed_thanks.feedback.1"
+        ],
+        "text": "event.zhou_no_longer_needed.choice.zhou_needed_thanks.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 70,
+      "requiredEvents": [
+        "zhou_coach_body"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_no_longer_needed",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 112,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 18,
+    "systemTriggered": true,
+    "title": "event.zhou_no_longer_needed.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhou_career_upgrade.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "key": "left_old_gym",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_upgrade_notice",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_career_upgrade.choice.zhou_upgrade_notice.feedback.1"
+        ],
+        "text": "event.zhou_career_upgrade.choice.zhou_upgrade_notice.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_last_sale"
+      ],
+      "requiredFlags": {
+        "romance_fraud_revealed": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_career_upgrade",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_career_upgrade.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhou_new_feed.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhou_feed_like",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_new_feed.choice.zhou_feed_like.feedback.1"
+        ],
+        "text": "event.zhou_new_feed.choice.zhou_feed_like.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_career_upgrade"
+      ],
+      "requiredFlags": {
+        "left_old_gym": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_new_feed",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_new_feed.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhou_old_member.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhou_member_remember",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_old_member.choice.zhou_member_remember.feedback.1"
+        ],
+        "text": "event.zhou_old_member.choice.zhou_member_remember.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_new_feed"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_old_member",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 76,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_old_member.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhou_last_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "last_photo_kept",
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhou_photo_keep",
+        "requiresZhouRomanceEligibility": true,
+        "resultText": [
+          "event.relationRecord.zhou_kai_dan",
+          "event.zhou_last_photo.choice.zhou_photo_keep.feedback.1"
+        ],
+        "text": "event.zhou_last_photo.choice.zhou_photo_keep.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhou_old_member"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_kai_dan",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhou_last_photo",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "participants": [
+      "zhou_kai_dan"
+    ],
+    "postExitEvent": true,
+    "preferredMonth": 1,
+    "priority": 96,
+    "relationshipNode": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.zhou_last_photo.title",
+    "type": "DEEP"
+  }
+]

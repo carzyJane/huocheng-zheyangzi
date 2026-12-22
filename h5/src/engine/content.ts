@@ -43,6 +43,8 @@ const INTRO_COMPLETED_FALSE_IDS = new Set([
   "biyi_intro",
   "kunkun_intro",
   "linwen_intro",
+  "levi_intro",
+  "zhou_intro",
   "jing_tai_intro_missing_button",
   "jing_tai_lost_first_aid_card",
 ]);
@@ -85,6 +87,16 @@ function normalizeEvent(raw: unknown, warnings: string[]): GameEvent {
   const e = { ...asRecord(raw) } as unknown as GameEvent & Record<string, unknown>;
   e.choices = asArray(e.choices).map(normalizeChoice);
   e.foreshadowOnly = FORESHADOW_ONLY_IDS.has(e.id);
+  // repeatable=false flips to true (SpecialLocation builder:
+  // `repeatable = options.repeatable == true`). Genuine repeatables in
+  // the subset carry a cooldownMonths, are priority-1 gym echoes, or
+  // former-lover events with their own cooldown field.
+  if (e.repeatable === true) {
+    e.repeatable =
+      typeof e.cooldownMonths === "number" ||
+      (e.priority ?? 60) <= 1 ||
+      typeof e.formerLoverCooldownMonths === "number";
+  }
   e.npcIds = asArray<string>(e.npcIds);
   e.participants = asArray<string>(e.participants);
   e.locationIds = asArray<string>(e.locationIds);
@@ -94,6 +106,29 @@ function normalizeEvent(raw: unknown, warnings: string[]): GameEvent {
       conditions.introCompleted = false;
     }
     e.conditions = conditions;
+  }
+  // tang_bo is cut; levi_no_audience was gated on tang_bo_intro (his
+  // introduction of Tang Bo). Waive that single requiredEvent so Levi's
+  // main chain stays completable (chain-critical, like linwen_intro).
+  if (e.id === "levi_no_audience" && e.conditions && !Array.isArray(e.conditions)) {
+    const conditions = { ...(e.conditions as Record<string, unknown>) };
+    conditions.requiredEvents = asArray<string>(conditions.requiredEvents).filter(
+      (id) => id !== "tang_bo_intro",
+    );
+    e.conditions = conditions;
+  }
+  // Jam pacing (luo, 2026-12-22): Levi's chain is earliestMonth-paced to
+  // month 28 in the full game; compress to 75% so the route finale and
+  // lover/friend endings can land inside the 24-month cap.
+  if (
+    e.eventNpcId === "levi" &&
+    typeof e.earliestMonth === "number" &&
+    e.earliestMonth > 1
+  ) {
+    e.earliestMonth = Math.max(2, Math.ceil(e.earliestMonth * 0.75));
+    if (typeof e.preferredMonth === "number" && e.preferredMonth > 1) {
+      e.preferredMonth = Math.max(2, Math.ceil(e.preferredMonth * 0.75));
+    }
   }
   if (typeof e.earliestMonth === "number" && e.earliestMonth > JAM_MONTH_CAP) {
     warnings.push(
@@ -135,6 +170,9 @@ export function buildContentPack(raw: RawContent): ContentPack {
   // waistLevelFourEmergency (anomaly lv4) is intentionally not loaded:
   // jam anomalies clamp to level 3 (domain), so it can never match.
 
+  const majorEvents = asArray(asRecord(raw.careerMajor).events).map((e) =>
+    normalizeEvent(e, warnings),
+  );
   const careerGroups: Record<string, CareerEvent[]> = {};
   for (const [group, events] of Object.entries(asRecord(asRecord(raw.career).groups))) {
     careerGroups[group] = asArray(events).map(normalizeCareerEvent);
@@ -152,12 +190,15 @@ export function buildContentPack(raw: RawContent): ContentPack {
 
   const economyRaw = asRecord(raw.economy);
   const housing = asRecord(economyRaw.housing);
+  const livingCosts = asRecord(economyRaw.livingCosts);
+  const num = (v: unknown, fallback: number) => (typeof v === "number" ? v : fallback);
   const eventsById = new Map<string, GameEvent>();
   for (const event of [
     ...npcEvents,
     ...bodyEvents,
     ...bodyFollowupEvents,
     ...comboEvents,
+    ...majorEvents,
     ...(waistBlockEvent ? [waistBlockEvent] : []),
   ]) {
     if (eventsById.has(event.id)) warnings.push(`duplicate event id: ${event.id}`);
@@ -172,13 +213,24 @@ export function buildContentPack(raw: RawContent): ContentPack {
     comboEvents,
     waistBlockEvent,
     careerGroups,
+    majorEvents,
     npcs,
     npcOrder: asArray<string>(npcsRaw.order),
     economy: {
       monthlyIncome: asRecord(economyRaw.monthlyIncome) as Record<string, number>,
       housing: {
-        alone: typeof housing.alone === "number" ? housing.alone : 40,
-        shared: typeof housing.shared === "number" ? housing.shared : 20,
+        alone: num(housing.alone, 40),
+        shared: num(housing.shared, 20),
+        partnerDatingRent: num(housing.partnerDatingRent, 10),
+        partnerMarriedMortgage: num(housing.partnerMarriedMortgage, 20),
+      },
+      livingCosts: {
+        alimony: num(livingCosts.alimony, 10),
+        childMinimum: num(livingCosts.childMinimum, 10),
+        childMaximum: num(livingCosts.childMaximum, 30),
+        elderMinimum: num(livingCosts.elderMinimum, 10),
+        elderMaximum: num(livingCosts.elderMaximum, 30),
+        pet: num(livingCosts.pet, 5),
       },
       initialBalance:
         typeof economyRaw.initialBalance === "number" ? economyRaw.initialBalance : 80,

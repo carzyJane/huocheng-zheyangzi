@@ -226,6 +226,35 @@ if (orphanZhKeys.length) hardErrors.push(`${orphanZhKeys.length} zh keys not ref
 if (enMissing.length) hardErrors.push(`${enMissing.length} zh keys missing from en.json`);
 if (duplicateChoiceIds.length) hardErrors.push(`duplicate choice ids: ${duplicateChoiceIds.join(", ")}`);
 
+// Placeholder audit: every {xxx} in locale copy must have a known
+// interpolation path (relationRecord {value} via engine ResultTextLine
+// params; endingComments {subject} via player name in endingScreen).
+// UI strings placeholders must only be rendered through fmt().
+const KNOWN_LOCALE_PLACEHOLDERS = new Set(["value", "subject"]);
+for (const [name, dict] of [["zh", zh], ["en", en]]) {
+  for (const [k, v] of Object.entries(dict)) {
+    for (const m of String(v).matchAll(/\{(\w+)(?::\d+)?\}/g)) {
+      if (!KNOWN_LOCALE_PLACEHOLDERS.has(m[1])) {
+        hardErrors.push(`unknown placeholder {${m[1]}} in ${name}.json ${k}`);
+      }
+    }
+    if (/%[sd]|\{\d+\}/.test(String(v))) {
+      hardErrors.push(`unsupported placeholder style in ${name}.json ${k}`);
+    }
+  }
+}
+const stringsSrc = fs.readFileSync(path.join(H5_DIR, "src", "ui", "strings.ts"), "utf8");
+const appSrc = fs.readFileSync(path.join(H5_DIR, "src", "ui", "app.ts"), "utf8");
+const placeholderUiKeys = new Set(
+  [...stringsSrc.matchAll(/(\w+):\s*"[^"]*\{\w+/g)].map((m) => m[1]));
+for (const k of placeholderUiKeys) {
+  for (const m of appSrc.matchAll(new RegExp(`.{0,20}u\\("${k}"\\)`, "g"))) {
+    if (!m[0].includes("fmt(")) {
+      hardErrors.push(`UI string ${k} has placeholders but is rendered without fmt()`);
+    }
+  }
+}
+
 const missingNpcRefs = [...npcRefs.entries()].filter(([id]) => !JAM_NPCS.includes(id));
 const missingEventRefs = [...eventRefs.entries()].filter(([id]) => !eventIds.has(id));
 

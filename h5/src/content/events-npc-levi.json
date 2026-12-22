@@ -1,0 +1,4810 @@
+[
+  {
+    "body": "event.levi_intro.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_intro_three",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_intro.choice.levi_intro_three.feedback.1"
+        ],
+        "text": "event.levi_intro.choice.levi_intro_three.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "levi_intro_ninety",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_intro.choice.levi_intro_ninety.feedback.1"
+        ],
+        "text": "event.levi_intro.choice.levi_intro_ninety.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_intro_blank",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_intro.choice.levi_intro_blank.feedback.1"
+        ],
+        "text": "event.levi_intro.choice.levi_intro_blank.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_intro_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_intro.choice.levi_intro_join.feedback.1"
+        ],
+        "text": "event.levi_intro.choice.levi_intro_join.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_intro",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 1,
+    "priority": 200,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_intro.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.levi_vest.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_vest_notice",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_vest.choice.levi_vest_notice.feedback.1"
+        ],
+        "text": "event.levi_vest.choice.levi_vest_notice.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_vest_again",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_vest.choice.levi_vest_again.feedback.1"
+        ],
+        "text": "event.levi_vest.choice.levi_vest_again.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_vest_ignore",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_vest.choice.levi_vest_ignore.feedback.1"
+        ],
+        "text": "event.levi_vest.choice.levi_vest_ignore.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minTrust": 0,
+      "requiredEvents": [
+        "levi_intro"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_vest",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 2,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_vest.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_evidence.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "levi_evidence_film",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_evidence.choice.levi_evidence_film.feedback.1"
+        ],
+        "text": "event.levi_evidence.choice.levi_evidence_film.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_evidence_real",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_evidence.choice.levi_evidence_real.feedback.1"
+        ],
+        "text": "event.levi_evidence.choice.levi_evidence_real.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_evidence_tilt",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_evidence.choice.levi_evidence_tilt.feedback.1"
+        ],
+        "text": "event.levi_evidence.choice.levi_evidence_tilt.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "levi_vest"
+      ]
+    },
+    "earliestMonth": 3,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_evidence",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 3,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_evidence.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_press_conference.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_press_earth",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_press_conference.choice.levi_press_earth.feedback.1"
+        ],
+        "text": "event.levi_press_conference.choice.levi_press_earth.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "levi_press_reduce",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_press_conference.choice.levi_press_reduce.feedback.1"
+        ],
+        "text": "event.levi_press_conference.choice.levi_press_reduce.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_press_none",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_press_conference.choice.levi_press_none.feedback.1"
+        ],
+        "text": "event.levi_press_conference.choice.levi_press_none.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "levi_evidence"
+      ]
+    },
+    "earliestMonth": 4,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_press_conference",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 4,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_press_conference.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_did_you_see.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_see_praise",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_did_you_see.choice.levi_see_praise.feedback.1"
+        ],
+        "text": "event.levi_did_you_see.choice.levi_see_praise.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_see_form",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_did_you_see.choice.levi_see_form.feedback.1"
+        ],
+        "text": "event.levi_did_you_see.choice.levi_see_form.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "levi_see_other",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_did_you_see.choice.levi_see_other.feedback.1"
+        ],
+        "text": "event.levi_did_you_see.choice.levi_see_other.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 20,
+      "requiredEvents": [
+        "levi_press_conference"
+      ]
+    },
+    "earliestMonth": 5,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_did_you_see",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 5,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.levi_did_you_see.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_free_coaching.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_coach_listen",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_free_coaching.choice.levi_coach_listen.feedback.1"
+        ],
+        "text": "event.levi_free_coaching.choice.levi_coach_listen.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_coach_safe",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_free_coaching.choice.levi_coach_safe.feedback.1"
+        ],
+        "text": "event.levi_free_coaching.choice.levi_coach_safe.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_coach_reverse",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_free_coaching.choice.levi_coach_reverse.feedback.1"
+        ],
+        "text": "event.levi_free_coaching.choice.levi_coach_reverse.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 20,
+      "requiredEvents": [
+        "levi_did_you_see"
+      ]
+    },
+    "earliestMonth": 6,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_free_coaching",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 6,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_free_coaching.title",
+    "type": "STORY"
+  },
+  {
+    "awarenessReveals": {
+      "tang_bo": "HEARD_ABOUT"
+    },
+    "body": "event.levi_gym_situation.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_STATE",
+            "value": "event.levi_gym_situation.choice.levi_situation_listen.effects.4.value"
+          }
+        ],
+        "id": "levi_situation_listen",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_situation.choice.levi_situation_listen.feedback.1"
+        ],
+        "text": "event.levi_gym_situation.choice.levi_situation_listen.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_STATE",
+            "value": "event.levi_gym_situation.choice.levi_situation_boundary.effects.3.value"
+          }
+        ],
+        "id": "levi_situation_boundary",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_situation.choice.levi_situation_boundary.feedback.1"
+        ],
+        "text": "event.levi_gym_situation.choice.levi_situation_boundary.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_NPC_STATE",
+            "value": "event.levi_gym_situation.choice.levi_situation_tang.effects.3.value"
+          }
+        ],
+        "id": "levi_situation_tang",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_situation.choice.levi_situation_tang.feedback.1"
+        ],
+        "text": "event.levi_gym_situation.choice.levi_situation_tang.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 20,
+      "requiredEvents": [
+        "levi_free_coaching"
+      ]
+    },
+    "earliestMonth": 7,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_gym_situation",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 7,
+    "priority": 60,
+    "relationshipNode": true,
+    "revealedFlags": {
+      "tang_bo_name_heard": true
+    },
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.levi_gym_situation.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_questioned.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_question_smile",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_questioned.choice.levi_question_smile.feedback.1"
+        ],
+        "text": "event.levi_questioned.choice.levi_question_smile.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "levi_question_clear",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_questioned.choice.levi_question_clear.feedback.1"
+        ],
+        "text": "event.levi_questioned.choice.levi_question_clear.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_question_sets",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_questioned.choice.levi_question_sets.feedback.1"
+        ],
+        "text": "event.levi_questioned.choice.levi_question_sets.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 20,
+      "requiredEvents": [
+        "levi_gym_situation"
+      ]
+    },
+    "earliestMonth": 8,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_questioned",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 8,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_questioned.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_no_audience.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_audience_film",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_no_audience.choice.levi_audience_film.feedback.1"
+        ],
+        "text": "event.levi_no_audience.choice.levi_audience_film.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "levi_audience_real",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_no_audience.choice.levi_audience_real.feedback.1"
+        ],
+        "text": "event.levi_no_audience.choice.levi_audience_real.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_audience_stay",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_no_audience.choice.levi_audience_stay.feedback.1"
+        ],
+        "text": "event.levi_no_audience.choice.levi_audience_stay.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 40,
+      "requiredEvents": [
+        "tang_bo_intro"
+      ]
+    },
+    "earliestMonth": 10,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_no_audience",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 10,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.levi_no_audience.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_likes.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "levi_likes_comment",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_likes.choice.levi_likes_comment.feedback.1"
+        ],
+        "text": "event.levi_likes.choice.levi_likes_comment.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_likes_phone",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_likes.choice.levi_likes_phone.feedback.1"
+        ],
+        "text": "event.levi_likes.choice.levi_likes_phone.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_likes_analyse",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_likes.choice.levi_likes_analyse.feedback.1"
+        ],
+        "text": "event.levi_likes.choice.levi_likes_analyse.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 40,
+      "requiredEvents": [
+        "levi_no_audience"
+      ]
+    },
+    "earliestMonth": 10,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_likes",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 10,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_likes.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_louder_person.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_loud_talk",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_louder_person.choice.levi_loud_talk.feedback.1"
+        ],
+        "text": "event.levi_louder_person.choice.levi_loud_talk.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_loud_compete",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_louder_person.choice.levi_loud_compete.feedback.1"
+        ],
+        "text": "event.levi_louder_person.choice.levi_loud_compete.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_loud_leave",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_louder_person.choice.levi_loud_leave.feedback.1"
+        ],
+        "text": "event.levi_louder_person.choice.levi_loud_leave.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 40,
+      "requiredEvents": [
+        "levi_likes"
+      ]
+    },
+    "earliestMonth": 11,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_louder_person",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 11,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_louder_person.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_rescue.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "levi_rescue_thanks",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_rescue.choice.levi_rescue_thanks.feedback.1"
+        ],
+        "text": "event.levi_rescue.choice.levi_rescue_thanks.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "levi_rescue_watch",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_rescue.choice.levi_rescue_watch.feedback.1"
+        ],
+        "text": "event.levi_rescue.choice.levi_rescue_watch.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_rescue_public",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_rescue.choice.levi_rescue_public.feedback.1"
+        ],
+        "text": "event.levi_rescue.choice.levi_rescue_public.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_rescue_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_rescue.choice.levi_rescue_join.feedback.1"
+        ],
+        "text": "event.levi_rescue.choice.levi_rescue_join.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 40,
+      "requiredEvents": [
+        "levi_louder_person"
+      ]
+    },
+    "earliestMonth": 12,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_rescue",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 12,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_rescue.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_chest_news.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "levi_chest_clothes",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_chest_news.choice.levi_chest_clothes.feedback.1"
+        ],
+        "text": "event.levi_chest_news.choice.levi_chest_clothes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_chest_legs",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_chest_news.choice.levi_chest_legs.feedback.1"
+        ],
+        "text": "event.levi_chest_news.choice.levi_chest_legs.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_chest_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_chest_news.choice.levi_chest_join.feedback.1"
+        ],
+        "text": "event.levi_chest_news.choice.levi_chest_join.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 40,
+      "requiredEvents": [
+        "levi_rescue"
+      ]
+    },
+    "earliestMonth": 13,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_chest_news",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 13,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_chest_news.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_not_protagonist.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_protagonist_unload",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_not_protagonist.choice.levi_protagonist_unload.feedback.1"
+        ],
+        "text": "event.levi_not_protagonist.choice.levi_protagonist_unload.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_protagonist_spot",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_not_protagonist.choice.levi_protagonist_spot.feedback.1"
+        ],
+        "text": "event.levi_not_protagonist.choice.levi_protagonist_spot.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_protagonist_blank",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_not_protagonist.choice.levi_protagonist_blank.feedback.1"
+        ],
+        "text": "event.levi_not_protagonist.choice.levi_protagonist_blank.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -5,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_protagonist_will",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_not_protagonist.choice.levi_protagonist_will.feedback.1"
+        ],
+        "text": "event.levi_not_protagonist.choice.levi_protagonist_will.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "levi_chest_news"
+      ]
+    },
+    "earliestMonth": 14,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_not_protagonist",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 14,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.levi_not_protagonist.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_score_inflation.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_inflation_audit",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_score_inflation.choice.levi_inflation_audit.feedback.1"
+        ],
+        "text": "event.levi_score_inflation.choice.levi_inflation_audit.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_inflation_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_score_inflation.choice.levi_inflation_join.feedback.1"
+        ],
+        "text": "event.levi_score_inflation.choice.levi_inflation_join.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_inflation_blank",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_score_inflation.choice.levi_inflation_blank.feedback.1"
+        ],
+        "text": "event.levi_score_inflation.choice.levi_inflation_blank.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "levi_not_protagonist"
+      ]
+    },
+    "earliestMonth": 15,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_score_inflation",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 15,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_score_inflation.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_jiahao_video.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_jiahao_admit",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_jiahao_video.choice.levi_jiahao_admit.feedback.1"
+        ],
+        "text": "event.levi_jiahao_video.choice.levi_jiahao_admit.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_jiahao_defend",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_jiahao_video.choice.levi_jiahao_defend.feedback.1"
+        ],
+        "text": "event.levi_jiahao_video.choice.levi_jiahao_defend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -5
+          },
+          {
+            "npcId": "levi",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY",
+            "unavailableMonths": 1
+          }
+        ],
+        "id": "levi_jiahao_quiet",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_jiahao_video.choice.levi_jiahao_quiet.feedback.1"
+        ],
+        "text": "event.levi_jiahao_video.choice.levi_jiahao_quiet.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "levi_score_inflation"
+      ]
+    },
+    "earliestMonth": 16,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_jiahao_video",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 16,
+    "priority": 90,
+    "relationshipNode": true,
+    "revealedFlags": {
+      "jiahao_name_seen": true
+    },
+    "source": "npc",
+    "title": "event.levi_jiahao_video.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_failure_video.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_failure_delete",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_failure_video.choice.levi_failure_delete.feedback.1"
+        ],
+        "text": "event.levi_failure_video.choice.levi_failure_delete.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_failure_review",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_failure_video.choice.levi_failure_review.feedback.1"
+        ],
+        "text": "event.levi_failure_video.choice.levi_failure_review.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_failure_name",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_failure_video.choice.levi_failure_name.feedback.1"
+        ],
+        "text": "event.levi_failure_video.choice.levi_failure_name.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "levi_jiahao_video"
+      ]
+    },
+    "earliestMonth": 15,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_failure_video",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 15,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_failure_video.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_you_remember.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "levi_remember_words",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_you_remember.choice.levi_remember_words.feedback.1"
+        ],
+        "text": "event.levi_you_remember.choice.levi_remember_words.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "levi_remember_loud",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_you_remember.choice.levi_remember_loud.feedback.1"
+        ],
+        "text": "event.levi_you_remember.choice.levi_remember_loud.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "levi_remember_all",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_you_remember.choice.levi_remember_all.feedback.1"
+        ],
+        "text": "event.levi_you_remember.choice.levi_remember_all.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "levi_failure_video"
+      ]
+    },
+    "earliestMonth": 16,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_you_remember",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 16,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_you_remember.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_past_name.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_past_why",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_name.choice.levi_past_why.feedback.1"
+        ],
+        "text": "event.levi_past_name.choice.levi_past_why.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_past_quiet",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_name.choice.levi_past_quiet.feedback.1"
+        ],
+        "text": "event.levi_past_name.choice.levi_past_quiet.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_past_call",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_name.choice.levi_past_call.feedback.1"
+        ],
+        "text": "event.levi_past_name.choice.levi_past_call.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 75,
+      "requiredEvents": [
+        "levi_you_remember"
+      ]
+    },
+    "earliestMonth": 17,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_past_name",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 17,
+    "priority": 100,
+    "relationshipNode": true,
+    "revealedFlags": {
+      "real_name_revealed": true
+    },
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.levi_past_name.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_past_middle.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "levi_middle_loud",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_middle.choice.levi_middle_loud.feedback.1"
+        ],
+        "text": "event.levi_past_middle.choice.levi_middle_loud.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_middle_hurt",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_middle.choice.levi_middle_hurt.feedback.1"
+        ],
+        "text": "event.levi_past_middle.choice.levi_middle_hurt.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "levi_middle_seen",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_middle.choice.levi_middle_seen.feedback.1"
+        ],
+        "text": "event.levi_past_middle.choice.levi_middle_seen.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 75,
+      "requiredEvents": [
+        "levi_past_name"
+      ]
+    },
+    "earliestMonth": 18,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_past_middle",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 18,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_past_middle.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_past_center.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_center_both",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_center.choice.levi_center_both.feedback.1"
+        ],
+        "text": "event.levi_past_center.choice.levi_center_both.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_center_gear",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_center.choice.levi_center_gear.feedback.1"
+        ],
+        "text": "event.levi_past_center.choice.levi_center_gear.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "key": "private_name_unlocked",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "levi_center_private",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_past_center.choice.levi_center_private.feedback.1"
+        ],
+        "text": "event.levi_past_center.choice.levi_center_private.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 75,
+      "requiredEvents": [
+        "levi_past_middle"
+      ]
+    },
+    "earliestMonth": 19,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_past_center",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 19,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_past_center.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_final_route.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.levi_final_route.choice.levi_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "levi",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "levi_lover_unlocked",
+              "text": "event.levi_final_route.choice.levi_route_lover.effects.4.value.text",
+              "type": "RELATIONSHIP"
+            }
+          }
+        ],
+        "id": "levi_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_final_route.choice.levi_route_lover.feedback.1"
+        ],
+        "text": "event.levi_final_route.choice.levi_route_lover.label"
+      },
+      {
+        "consequenceHint": "event.levi_final_route.choice.levi_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "levi",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "levi_friend_unlocked",
+              "text": "event.levi_final_route.choice.levi_route_friend.effects.4.value.text",
+              "type": "RELATIONSHIP"
+            }
+          }
+        ],
+        "id": "levi_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_final_route.choice.levi_route_friend.feedback.1"
+        ],
+        "text": "event.levi_final_route.choice.levi_route_friend.label"
+      },
+      {
+        "consequenceHint": "event.levi_final_route.choice.levi_route_wait.consequenceHint",
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "SET_NPC_TRUST",
+            "value": 79
+          }
+        ],
+        "id": "levi_route_wait",
+        "resultText": [
+          "event.levi_final_route.choice.levi_route_wait.feedback.1",
+          "event.levi_final_route.choice.levi_route_wait.feedback.2"
+        ],
+        "text": "event.levi_final_route.choice.levi_route_wait.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 80,
+      "requiredEvents": [
+        "levi_past_center"
+      ]
+    },
+    "earliestMonth": 20,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_final_route",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 20,
+    "priority": 120,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.levi_final_route.relationshipNodeText",
+    "source": "npc",
+    "title": "event.levi_final_route.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.levi_lover_public_take.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_public_finish",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_public_take.choice.levi_public_finish.feedback.1"
+        ],
+        "text": "event.levi_lover_public_take.choice.levi_public_finish.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_public_ad",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_public_take.choice.levi_public_ad.feedback.1"
+        ],
+        "text": "event.levi_lover_public_take.choice.levi_public_ad.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_public_natural",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_public_take.choice.levi_public_natural.feedback.1"
+        ],
+        "text": "event.levi_lover_public_take.choice.levi_public_natural.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_final_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 21,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_public_take",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 21,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_public_take.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_jealous.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_jealous_explain",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_jealous.choice.levi_jealous_explain.feedback.1"
+        ],
+        "text": "event.levi_lover_jealous.choice.levi_jealous_explain.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_jealous_name",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_jealous.choice.levi_jealous_name.feedback.1"
+        ],
+        "text": "event.levi_lover_jealous.choice.levi_jealous_name.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "levi_jealous_praise",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_jealous.choice.levi_jealous_praise.feedback.1"
+        ],
+        "text": "event.levi_lover_jealous.choice.levi_jealous_praise.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_public_take"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 22,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_jealous",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 22,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_jealous.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_private.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_private_respect",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_private.choice.levi_private_respect.feedback.1"
+        ],
+        "text": "event.levi_lover_private.choice.levi_private_respect.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_private_later",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_private.choice.levi_private_later.feedback.1"
+        ],
+        "text": "event.levi_lover_private.choice.levi_private_later.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -2
+          }
+        ],
+        "id": "levi_private_hide",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_private.choice.levi_private_hide.feedback.1"
+        ],
+        "text": "event.levi_lover_private.choice.levi_private_hide.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_jealous"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 23,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_private",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 23,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_private.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_only_you.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_only_great",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_only_you.choice.levi_only_great.feedback.1"
+        ],
+        "text": "event.levi_lover_only_you.choice.levi_only_great.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_only_hug",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_only_you.choice.levi_only_hug.feedback.1"
+        ],
+        "text": "event.levi_lover_only_you.choice.levi_only_hug.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_only_post",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_only_you.choice.levi_only_post.feedback.1"
+        ],
+        "text": "event.levi_lover_only_you.choice.levi_only_post.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_private"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 24,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_only_you",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 24,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_only_you.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_not_monitor.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -3
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_monitor_decide",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_not_monitor.choice.levi_monitor_decide.feedback.1"
+        ],
+        "text": "event.levi_lover_not_monitor.choice.levi_monitor_decide.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_monitor_risk",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_not_monitor.choice.levi_monitor_risk.feedback.1"
+        ],
+        "text": "event.levi_lover_not_monitor.choice.levi_monitor_risk.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_monitor_safe",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_not_monitor.choice.levi_monitor_safe.feedback.1"
+        ],
+        "text": "event.levi_lover_not_monitor.choice.levi_monitor_safe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_only_you"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 25,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_not_monitor",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 25,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_not_monitor.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_wall.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_wall_boundary",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_wall.choice.levi_wall_boundary.feedback.1"
+        ],
+        "text": "event.levi_lover_wall.choice.levi_wall_boundary.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_wall_blank",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_wall.choice.levi_wall_blank.feedback.1"
+        ],
+        "text": "event.levi_lover_wall.choice.levi_wall_blank.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_wall_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_wall.choice.levi_wall_join.feedback.1"
+        ],
+        "text": "event.levi_lover_wall.choice.levi_wall_join.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_not_monitor"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 26,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_wall",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 26,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_wall.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_honest_weight.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_honest_ninety",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_honest_weight.choice.levi_honest_ninety.feedback.1"
+        ],
+        "text": "event.levi_lover_honest_weight.choice.levi_honest_ninety.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_honest_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_honest_weight.choice.levi_honest_join.feedback.1"
+        ],
+        "text": "event.levi_lover_honest_weight.choice.levi_honest_join.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "levi_honest_silent",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_honest_weight.choice.levi_honest_silent.feedback.1"
+        ],
+        "text": "event.levi_lover_honest_weight.choice.levi_honest_silent.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_wall"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 27,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_honest_weight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 27,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_honest_weight.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_lover_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "lover_ending_completed",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "levi_lover_ending_stay",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_lover_ending.choice.levi_lover_ending_stay.feedback.1"
+        ],
+        "text": "event.levi_lover_ending.choice.levi_lover_ending_stay.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_lover_honest_weight"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 28,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_lover_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 28,
+    "priority": 110,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_lover_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.levi_friend_phone.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 4,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_phone_take",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_phone.choice.levi_phone_take.feedback.1"
+        ],
+        "text": "event.levi_friend_phone.choice.levi_phone_take.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_phone_safe",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_phone.choice.levi_phone_safe.feedback.1"
+        ],
+        "text": "event.levi_friend_phone.choice.levi_phone_safe.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -4,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_phone_normal",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_phone.choice.levi_phone_normal.feedback.1"
+        ],
+        "text": "event.levi_friend_phone.choice.levi_phone_normal.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_final_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 21,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_phone",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 21,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_phone.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_not_audience.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_friend_boundary",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_not_audience.choice.levi_friend_boundary.feedback.1"
+        ],
+        "text": "event.levi_friend_not_audience.choice.levi_friend_boundary.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "delta": -4,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_friend_reply",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_not_audience.choice.levi_friend_reply.feedback.1"
+        ],
+        "text": "event.levi_friend_not_audience.choice.levi_friend_reply.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_friend_failure",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_not_audience.choice.levi_friend_failure.feedback.1"
+        ],
+        "text": "event.levi_friend_not_audience.choice.levi_friend_failure.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_phone"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 22,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_not_audience",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 22,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_not_audience.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_broadcast.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_broadcast_ask",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_broadcast.choice.levi_broadcast_ask.feedback.1"
+        ],
+        "text": "event.levi_friend_broadcast.choice.levi_broadcast_ask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "levi_broadcast_enjoy",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_broadcast.choice.levi_broadcast_enjoy.feedback.1"
+        ],
+        "text": "event.levi_friend_broadcast.choice.levi_broadcast_enjoy.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_broadcast_gossip",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_broadcast.choice.levi_broadcast_gossip.feedback.1"
+        ],
+        "text": "event.levi_friend_broadcast.choice.levi_broadcast_gossip.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_not_audience"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 23,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_broadcast",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 23,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_broadcast.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_no_reason.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_reason_stay",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_no_reason.choice.levi_reason_stay.feedback.1"
+        ],
+        "text": "event.levi_friend_no_reason.choice.levi_reason_stay.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_reason_call",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_no_reason.choice.levi_reason_call.feedback.1"
+        ],
+        "text": "event.levi_friend_no_reason.choice.levi_reason_call.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -5,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_reason_heavy",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_no_reason.choice.levi_reason_heavy.feedback.1"
+        ],
+        "text": "event.levi_friend_no_reason.choice.levi_reason_heavy.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_broadcast"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 24,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_no_reason",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 24,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_no_reason.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_old_video.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_old_keep",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_old_video.choice.levi_old_keep.feedback.1"
+        ],
+        "text": "event.levi_friend_old_video.choice.levi_old_keep.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_old_compare",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_old_video.choice.levi_old_compare.feedback.1"
+        ],
+        "text": "event.levi_friend_old_video.choice.levi_old_compare.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_old_delete",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_old_video.choice.levi_old_delete.feedback.1"
+        ],
+        "text": "event.levi_friend_old_video.choice.levi_old_delete.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_no_reason"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 25,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_old_video",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 25,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_old_video.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_weight_audit.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_audit_truth",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_weight_audit.choice.levi_audit_truth.feedback.1"
+        ],
+        "text": "event.levi_friend_weight_audit.choice.levi_audit_truth.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_audit_brand",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_weight_audit.choice.levi_audit_brand.feedback.1"
+        ],
+        "text": "event.levi_friend_weight_audit.choice.levi_audit_brand.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_audit_notice",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_weight_audit.choice.levi_audit_notice.feedback.1"
+        ],
+        "text": "event.levi_friend_weight_audit.choice.levi_audit_notice.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_old_video"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 26,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_weight_audit",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 26,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_weight_audit.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_leg_court.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_leg_complete",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_leg_court.choice.levi_leg_complete.feedback.1"
+        ],
+        "text": "event.levi_friend_leg_court.choice.levi_leg_complete.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_leg_light",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_leg_court.choice.levi_leg_light.feedback.1"
+        ],
+        "text": "event.levi_friend_leg_court.choice.levi_leg_light.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_leg_join",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_leg_court.choice.levi_leg_join.feedback.1"
+        ],
+        "text": "event.levi_friend_leg_court.choice.levi_leg_join.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_weight_audit"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 27,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_leg_court",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 27,
+    "priority": 60,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_leg_court.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.levi_friend_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "friend_ending_completed",
+            "npcId": "levi",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "levi_friend_ending_spot",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_friend_ending.choice.levi_friend_ending_spot.feedback.1"
+        ],
+        "text": "event.levi_friend_ending.choice.levi_friend_ending_spot.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "levi_friend_leg_court"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 28,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_friend_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 28,
+    "priority": 110,
+    "relationshipNode": true,
+    "source": "npc",
+    "title": "event.levi_friend_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.levi_gym_echo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "levi_echo_notice",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_echo.choice.levi_echo_notice.feedback.1"
+        ],
+        "text": "event.levi_gym_echo.choice.levi_echo_notice.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "levi_echo_form",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_echo.choice.levi_echo_form.feedback.1"
+        ],
+        "text": "event.levi_gym_echo.choice.levi_echo_form.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "leviization",
+            "npcId": "levi",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "levi_echo_again",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.levi_gym_echo.choice.levi_echo_again.feedback.1"
+        ],
+        "text": "event.levi_gym_echo.choice.levi_echo_again.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "maxTrust": 79
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "levi_gym_echo",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": true,
+    "preferredMonth": 2,
+    "priority": 1,
+    "relationshipNode": true,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.levi_gym_echo.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_levi_weight_accounting.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_levi_one_number",
+        "resultText": [
+          "event.relationship_post_levi_weight_accounting.choice.post_levi_one_number.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_weight_accounting.choice.post_levi_one_number.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_levi_minutes",
+        "resultText": [
+          "event.relationship_post_levi_weight_accounting.choice.post_levi_minutes.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_weight_accounting.choice.post_levi_minutes.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "levi_friend_ending",
+        "levi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_levi_weight_accounting",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:levi",
+    "source": "npc",
+    "title": "event.relationship_post_levi_weight_accounting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_levi_quiet_set.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_levi_saw",
+        "resultText": [
+          "event.relationship_post_levi_quiet_set.choice.post_levi_saw.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_quiet_set.choice.post_levi_saw.label"
+      },
+      {
+        "effects": {},
+        "id": "post_levi_form",
+        "resultText": [
+          "event.relationship_post_levi_quiet_set.choice.post_levi_form.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_quiet_set.choice.post_levi_form.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "levi_friend_ending",
+        "levi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_levi_quiet_set",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:levi",
+    "source": "npc",
+    "title": "event.relationship_post_levi_quiet_set.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_levi_jiahao_rest.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_levi_rest",
+        "resultText": [
+          "event.relationship_post_levi_jiahao_rest.choice.post_levi_rest.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_jiahao_rest.choice.post_levi_rest.label"
+      },
+      {
+        "effects": {},
+        "id": "post_levi_recovery",
+        "resultText": [
+          "event.relationship_post_levi_jiahao_rest.choice.post_levi_recovery.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_jiahao_rest.choice.post_levi_recovery.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "levi_friend_ending",
+        "levi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_levi_jiahao_rest",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:levi",
+    "source": "npc",
+    "title": "event.relationship_post_levi_jiahao_rest.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_levi_cheer_for_you.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_levi_quiet_spot",
+        "resultText": [
+          "event.relationship_post_levi_cheer_for_you.choice.post_levi_quiet_spot.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_cheer_for_you.choice.post_levi_quiet_spot.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_levi_broadcast_you",
+        "resultText": [
+          "event.relationship_post_levi_cheer_for_you.choice.post_levi_broadcast_you.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_cheer_for_you.choice.post_levi_broadcast_you.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "levi_friend_ending",
+        "levi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_levi_cheer_for_you",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:levi",
+    "source": "npc",
+    "title": "event.relationship_post_levi_cheer_for_you.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_levi_failure_no_rename.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_levi_keep_record",
+        "resultText": [
+          "event.relationship_post_levi_failure_no_rename.choice.post_levi_keep_record.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_failure_no_rename.choice.post_levi_keep_record.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_levi_eat_first",
+        "resultText": [
+          "event.relationship_post_levi_failure_no_rename.choice.post_levi_eat_first.feedback.1"
+        ],
+        "text": "event.relationship_post_levi_failure_no_rename.choice.post_levi_eat_first.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "levi_friend_ending",
+        "levi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_levi_failure_no_rename",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:levi",
+    "source": "npc",
+    "title": "event.relationship_post_levi_failure_no_rename.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.crossfit_levi_light_weight.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "crossfit_levi_technique",
+        "resultText": [
+          "event.crossfit_levi_light_weight.choice.crossfit_levi_technique.feedback.1"
+        ],
+        "text": "event.crossfit_levi_light_weight.choice.crossfit_levi_technique.label"
+      },
+      {
+        "effects": {},
+        "id": "crossfit_levi_hundred",
+        "resultText": [
+          "event.crossfit_levi_light_weight.choice.crossfit_levi_hundred.feedback.1",
+          "event.crossfit_levi_light_weight.choice.crossfit_levi_hundred.feedback.2"
+        ],
+        "text": "event.crossfit_levi_light_weight.choice.crossfit_levi_hundred.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "crossfit_levi_record",
+        "resultText": [
+          "event.crossfit_levi_light_weight.choice.crossfit_levi_record.feedback.1"
+        ],
+        "text": "event.crossfit_levi_light_weight.choice.crossfit_levi_record.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "crossfit_levi_light_weight",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "once": true,
+    "participants": [
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.crossfit_levi_light_weight.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.crossfit_cross_voice.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "crossfit_voice_kun",
+        "resultText": [
+          "event.crossfit_cross_voice.choice.crossfit_voice_kun.feedback.1"
+        ],
+        "text": "event.crossfit_cross_voice.choice.crossfit_voice_kun.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "crossfit_voice_again",
+        "resultText": [
+          "event.crossfit_cross_voice.choice.crossfit_voice_again.feedback.1"
+        ],
+        "text": "event.crossfit_cross_voice.choice.crossfit_voice_again.label"
+      },
+      {
+        "effects": {},
+        "id": "crossfit_voice_empty",
+        "resultText": [
+          "event.crossfit_cross_voice.choice.crossfit_voice_empty.feedback.1"
+        ],
+        "text": "event.crossfit_cross_voice.choice.crossfit_voice_empty.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "levi",
+        "kun_kun"
+      ],
+      "requiredGlobalEvents": [
+        "crossfit_levi_light_weight"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "crossfit_cross_voice",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "levi",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "once": true,
+    "participants": [
+      "levi",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 70,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.crossfit_cross_voice.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.crossfit_cross_timer.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "crossfit_timer_continue",
+        "resultText": [
+          "event.crossfit_cross_timer.choice.crossfit_timer_continue.feedback.1"
+        ],
+        "text": "event.crossfit_cross_timer.choice.crossfit_timer_continue.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "crossfit_timer_ten",
+        "resultText": [
+          "event.crossfit_cross_timer.choice.crossfit_timer_ten.feedback.1"
+        ],
+        "text": "event.crossfit_cross_timer.choice.crossfit_timer_ten.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "crossfit_timer_price",
+        "resultText": [
+          "event.crossfit_cross_timer.choice.crossfit_timer_price.feedback.1",
+          "event.crossfit_cross_timer.choice.crossfit_timer_price.feedback.2"
+        ],
+        "text": "event.crossfit_cross_timer.choice.crossfit_timer_price.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "levi",
+        "zhou_kai_dan"
+      ],
+      "requiredGlobalEvents": [
+        "crossfit_levi_light_weight"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi",
+        "zhou_kai_dan"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "crossfit_cross_timer",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "levi",
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": true,
+    "once": true,
+    "participants": [
+      "levi",
+      "zhou_kai_dan"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.crossfit_cross_timer.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.crossfit_repeat_whiteboard.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 18,
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "crossfit_repeat_start",
+        "resultText": [
+          "event.crossfit_repeat_whiteboard.choice.crossfit_repeat_start.feedback.1"
+        ],
+        "text": "event.crossfit_repeat_whiteboard.choice.crossfit_repeat_start.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "levi"
+      ],
+      "requiredGlobalEvents": [
+        "crossfit_levi_light_weight"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "crossfit_repeat_whiteboard",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "once": true,
+    "participants": [
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 10,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.crossfit_repeat_whiteboard.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.rehab_cross_empty_bar.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "rehab_empty_with_levi",
+        "resultText": [
+          "event.rehab_cross_empty_bar.choice.rehab_empty_with_levi.feedback.1"
+        ],
+        "text": "event.rehab_cross_empty_bar.choice.rehab_empty_with_levi.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_empty_kun",
+        "resultText": [
+          "event.rehab_cross_empty_bar.choice.rehab_empty_kun.feedback.1"
+        ],
+        "text": "event.rehab_cross_empty_bar.choice.rehab_empty_kun.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "rehab_empty_clips",
+        "resultText": [
+          "event.rehab_cross_empty_bar.choice.rehab_empty_clips.feedback.1"
+        ],
+        "text": "event.rehab_cross_empty_bar.choice.rehab_empty_clips.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "levi",
+        "kun_kun"
+      ],
+      "requiredIntroducedNpcIds": [
+        "levi",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "rehab_cross_empty_bar",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "levi",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "once": true,
+    "participants": [
+      "levi",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 70,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": true,
+    "title": "event.rehab_cross_empty_bar.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.former_levi_awkward_equipment.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_levi_ask_sets",
+        "resultText": [
+          "event.former_levi_awkward_equipment.choice.former_levi_ask_sets.feedback.1"
+        ],
+        "text": "event.former_levi_awkward_equipment.choice.former_levi_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_levi_let_first",
+        "resultText": [
+          "event.former_levi_awkward_equipment.choice.former_levi_let_first.feedback.1"
+        ],
+        "text": "event.former_levi_awkward_equipment.choice.former_levi_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_levi_move_away",
+        "resultText": [
+          "event.former_levi_awkward_equipment.choice.former_levi_move_away.feedback.1"
+        ],
+        "text": "event.former_levi_awkward_equipment.choice.former_levi_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_levi_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "levi",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_levi_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": true,
+    "source": "npc",
+    "title": "event.former_levi_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_levi_settled_greeting.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_levi_share_equipment",
+        "resultText": [
+          "event.former_levi_settled_greeting.choice.former_levi_share_equipment.feedback.1"
+        ],
+        "text": "event.former_levi_settled_greeting.choice.former_levi_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_levi_brief_greeting",
+        "resultText": [
+          "event.former_levi_settled_greeting.choice.former_levi_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_levi_settled_greeting.choice.former_levi_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_levi_sets_only",
+        "resultText": [
+          "event.former_levi_settled_greeting.choice.former_levi_sets_only.feedback.1"
+        ],
+        "text": "event.former_levi_settled_greeting.choice.former_levi_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_levi_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "levi",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_levi_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": true,
+    "source": "npc",
+    "title": "event.former_levi_settled_greeting.title",
+    "type": "COMMON"
+  }
+]

@@ -1,6 +1,9 @@
 import biYiEvents from "../content/events-npc-bi-yi.json";
 import jingTaiEvents from "../content/events-npc-jing-tai.json";
 import kunKunEvents from "../content/events-npc-kun-kun.json";
+import leviEvents from "../content/events-npc-levi.json";
+import zhouEvents from "../content/events-npc-zhou-kai-dan.json";
+import careerMajor from "../content/events-career-major.json";
 import linWenEvents from "../content/events-npc-lin-wen.json";
 import body from "../content/events-body.json";
 import bodyCombo from "../content/events-body-combo.json";
@@ -23,10 +26,11 @@ import type { ContentPack } from "./types.js";
  */
 export function loadDefaultContent(): ContentPack {
   return buildContentPack({
-    npcEvents: [...jingTaiEvents, ...linWenEvents, ...biYiEvents, ...kunKunEvents],
+    npcEvents: [...jingTaiEvents, ...linWenEvents, ...biYiEvents, ...kunKunEvents, ...leviEvents, ...zhouEvents],
     body,
     bodyCombo,
     career,
+    careerMajor,
     npcs,
     economy,
   });
