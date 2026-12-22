@@ -16,14 +16,55 @@ html, body { margin: 0; height: 100%; }
 body { font-family: "Fusion Pixel", "PingFang SC", "Microsoft YaHei", monospace; color: var(--text); background: #101613; }
 img { image-rendering: pixelated; }
 button { font: inherit; cursor: pointer; }
-.desk { min-height: 100dvh; display: grid; place-items: center; padding: 18px 10px; background: radial-gradient(ellipse at 50% 30%, #22352c 0%, #101613 65%); }
-.phone { position: relative; width: min(430px, 96vw); height: min(932px, calc(100dvh - 36px)); background: #0c100e; border-radius: 44px; padding: 12px; border: 3px solid #2c3a34; box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 2px #1a2420; }
-.phone::before, .phone::after { content: ""; position: absolute; right: -6px; width: 4px; border-radius: 2px; background: #2c3a34; }
-.phone::before { top: 150px; height: 84px; }
-.phone::after { top: 250px; height: 52px; }
-.phone-notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 112px; height: 22px; background: #0c100e; border-radius: 0 0 14px 14px; z-index: 5; }
-.phone-status { position: absolute; top: 16px; left: 28px; right: 28px; z-index: 4; display: flex; justify-content: space-between; color: var(--text-dark); font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; }
-.game { height: 100%; overflow: hidden; border-radius: 34px; background: var(--bg); position: relative; }
+.desk { min-height: 100dvh; display: grid; place-items: center; padding: 26px 10px 18px;
+  background:
+    radial-gradient(circle, rgba(246,199,214,.16) 2px, transparent 2.5px) 0 0/46px 46px,
+    radial-gradient(circle, rgba(168,216,190,.14) 2px, transparent 2.5px) 23px 23px/46px 46px,
+    radial-gradient(ellipse at 50% 28%, #2b463a 0%, #14201b 68%); }
+/* Kawaii pixel case: chunky mint bumper, cat ears, stickers, charm. */
+.phone { position: relative; width: min(430px, 94vw); height: min(932px, calc(100dvh - 52px));
+  background:
+    repeating-conic-gradient(#bfe3cf 0% 25%, #a9d8bc 0% 50%) 0 0/18px 18px;
+  border-radius: 52px; padding: 16px; border: 4px solid #284b40;
+  box-shadow: 0 0 0 5px #f6c7d6, 0 0 0 9px #284b40, 0 26px 55px rgba(0,0,0,.55),
+    inset 0 0 0 3px rgba(255,255,255,.55); }
+.phone::before, .phone::after { content: ""; position: absolute; right: -13px; width: 7px;
+  border: 3px solid #284b40; border-left: none; background: #f6c7d6; }
+.phone::before { top: 168px; height: 74px; border-radius: 0 8px 8px 0; }
+.phone::after { top: 258px; height: 46px; border-radius: 0 8px 8px 0; background: #f3d98b; }
+.case-ear { position: absolute; top: -34px; width: 66px; height: 50px; z-index: 7; pointer-events: none;
+  background: #a9d8bc; border: 4px solid #284b40;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.case-ear::after { content: ""; position: absolute; inset: 16px 18px 4px;
+  background: #f6c7d6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.case-ear.left { left: 34px; transform: rotate(-9deg); }
+.case-ear.right { right: 34px; transform: rotate(9deg); }
+.case-sticker { position: absolute; z-index: 6; pointer-events: none; line-height: 1;
+  text-shadow: 2px 2px 0 #284b40, -1px -1px 0 #fff6f9, 1px -1px 0 #fff6f9, -1px 1px 0 #fff6f9; }
+.case-sticker.s1 { top: 26px; left: -14px; font-size: 34px; color: #f28bb4; transform: rotate(-14deg); }
+.case-sticker.s2 { top: 120px; right: -16px; font-size: 30px; color: #f3d98b; transform: rotate(16deg); }
+.case-sticker.s3 { bottom: 150px; left: -16px; font-size: 32px; color: #f6c7d6; transform: rotate(-10deg); }
+.case-sticker.s4 { bottom: 64px; right: -13px; font-size: 28px; color: #f28bb4; transform: rotate(12deg); }
+.case-sticker.s5 { top: 46%; left: -15px; font-size: 24px; color: #fff3c9; transform: rotate(-18deg); }
+.case-cat-sticker { position: absolute; z-index: 6; width: 58px; height: 58px; object-fit: cover;
+  right: -22px; bottom: 210px; border-radius: 50%; border: 4px solid #fff6f9;
+  outline: 3px solid #284b40; transform: rotate(8deg); pointer-events: none;
+  box-shadow: 3px 4px 0 rgba(40,75,64,.45); }
+.case-charm { position: absolute; right: -34px; top: 330px; z-index: 6; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; transform-origin: top center;
+  animation: charm-sway 7s ease-in-out infinite; }
+.charm-string { width: 4px; height: 52px;
+  background: repeating-linear-gradient(#f28bb4 0 6px, #fff6f9 6px 12px); }
+.charm-heart { font-size: 34px; line-height: 1; color: #f28bb4;
+  text-shadow: 2px 2px 0 #284b40, -1px -1px 0 #fff6f9, 1px -1px 0 #fff6f9, -1px 1px 0 #fff6f9; }
+@keyframes charm-sway { 0%,55%,100% { transform: rotate(0deg); } 62% { transform: rotate(7deg); } 70% { transform: rotate(-6deg); } 78% { transform: rotate(4deg); } 86% { transform: rotate(-2deg); } 92% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .case-charm { animation: none; } }
+.phone-notch { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); width: 104px; height: 24px; background: #284b40; border-radius: 0 0 16px 16px; z-index: 5; }
+.phone-notch::after { content: "♥"; position: absolute; inset: 0; display: grid; place-items: center;
+  color: #f6c7d6; font-size: 13px; }
+.phone-status { position: absolute; top: 21px; left: 34px; right: 34px; z-index: 4; display: flex; justify-content: space-between; color: var(--text-dark); font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.6); pointer-events: none; }
+.game { height: 100%; overflow: hidden; border-radius: 38px; background: var(--bg); position: relative;
+  box-shadow: inset 0 0 0 3px #284b40; }
 .screen { height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 44px 16px 20px; }
 .screen.scroll { overflow-y: auto; scrollbar-width: thin; }
 .toast { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--header); color: var(--text-dark); padding: 8px 14px; border: 2px solid var(--line-strong); z-index: 9; font-size: 14px; white-space: nowrap; }
@@ -99,7 +140,8 @@ p { margin: 0; line-height: 1.65; }
 @media (max-width: 600px) {
   .desk { padding: 0; background: var(--bg); }
   .phone { width: 100vw; height: 100dvh; border: none; border-radius: 0; padding: 0; box-shadow: none; }
-  .phone::before, .phone::after, .phone-notch, .phone-status { display: none; }
+  .phone::before, .phone::after, .phone-notch, .phone-status,
+  .case-ear, .case-sticker, .case-cat-sticker, .case-charm { display: none; }
   .game { border-radius: 0; }
   .screen { padding-top: 18px; }
   .status { margin-top: -18px; padding-top: 18px; }

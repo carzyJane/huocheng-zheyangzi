@@ -20,6 +20,8 @@ for npc in NPCS:
     JOBS.append((f"image/npc_{npc}_avatar.png", 256))
     JOBS.append((f"image/npc_{npc}_fullbody.png", 512))
 JOBS += [
+    # Jam cover: regenerated from the original without the v3.0 update banner
+    # (source kept in h5/cover-candidates/); falls back to the original cover.
     ("image/ui/start-page-cover.png", 720),
     ("image/ui/header-city.png", 720),
     ("image/ui/frame-outer-96.png", None),
@@ -44,6 +46,10 @@ def main():
     total = 0
     for rel, max_w in JOBS:
         src = SRC / rel
+        if rel == "image/ui/start-page-cover.png":
+            jam_cover = ROOT / "h5" / "cover-candidates" / "start-page-cover-jam.webp"
+            if jam_cover.exists():
+                src = jam_cover
         if not src.exists():
             raise SystemExit(f"missing source asset: {src}")
         if max_w is None:
