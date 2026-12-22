@@ -1,2 +1,5 @@
 node_modules/
 dist/
+tsconfig.tsbuildinfo
+# Generated from ../assets by tools/copy-assets.py (source art is in repo root)
+public/assets/image/
