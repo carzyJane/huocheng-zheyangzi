@@ -1,41 +1,81 @@
-# 活成这样子
+# Live Like This
 
-一款竖屏、按月推进的荒诞人生养成。玩家选一种当下的生活身份，带着一个最初的身体愿望过日子。工作、关系、睡眠和偶然事件会改写这个月能去几次健身房；身体则把这些月份记下来。
+### 活成这样子
 
-店内文案是：人生负责拖延，身体负责留下证据。游戏内标题写作「活成这个样子」。
+A portrait-mode, month-by-month absurdist life sim. You pick a present-day
+identity, carry one initial wish for your body into everyday life, and watch
+work, relationships, sleep, and chance rewrite how often you make it to the
+gym each month — while your body keeps the record.
 
-**这款游戏已经被审核下架。** 它在 TapTap 上线运营，之后没有通过平台审核，从商店下架，现在不能再从 TapTap 打开或下载。这个仓库是下架后的源码、设计和素材存档。
+> Life is in charge of procrastination. The body is in charge of leaving
+> evidence.
 
-## 时间
+## Status
+
+**This game has been taken down after platform review.** It was released and
+operated on TapTap, later failed to pass platform review, and was removed from
+the store. It can no longer be opened or downloaded from TapTap. This
+repository is the post-takedown archive of its source code, design documents,
+and assets.
 
 | | |
 |---|---|
-| 开发 | 大约两周 |
-| 运营 | 大约两个月 |
-| 现在 | 已下架，仅存档 |
+| Development | About two weeks to a shippable version |
+| Operation | About two months on TapTap, including a content and systems rework (the "2.0" update) |
+| Now | Taken down; archive only |
 
-两周做出可上线的版本，上线后又运营了大约两个月，期间做过内容与系统上的返工（店内说明里称为 2.0）。审核下架之后，商店入口不再可用。
+## How it plays
 
-## 玩的是什么
+One month is one turn. The game does not simulate every click in thirty days;
+instead, each month surfaces the things that actually changed the character:
+work or study, one piece of everyday life, one change in a relationship, one
+piece of feedback from the body, and — occasionally — a choice handed to the
+player.
 
-一个月是一个回合，不模拟三十天里的每一次点击。系统抽出这个月真正改变角色的事：工作或学业、一件生活琐事、一次人物变化、一次身体反馈，以及偶尔才交给玩家的选择。
+You cannot decide what happens in life. At a few key moments, you only decide
+how to respond. Absence, overtime, caregiving, and skipped training are
+themselves the facts of the month. Every twelve months produces an annual
+body report. School transitions, graduation, layoffs, moving house, illness,
+or a change in a relationship push life into its next chapter, replacing the
+events, character stages, and training conditions that follow.
 
-玩家决定不了人生发生什么，只能在少数关键时刻决定怎么回应。缺席、加班、照护、停训，本身就是这个月的事实。每过十二个月有一份年度身体报告。升学、毕业、裁员、搬家、伤病或关系变化会把人生推进到下一章，并换掉之后的事件、人物阶段和训练条件。
+It is not a fitness tutorial, a gym-management game, or a career simulator.
+Careers are written broadly; people are written in detail.
 
-它不是健身教程，也不是健身房经营或职业模拟。职业写得粗，人物写得细。
+## Repository layout
 
-## 仓库里有什么
+- [`scripts/`](scripts/) — the original UrhoX Lua game: monthly settlement,
+  body simulation, career and money, relationships, locations, and UI.
+  Entry point: `scripts/main.lua`.
+- [`assets/`](assets/) — UI art, character art, fonts, and audio.
+- [`doc/`](doc/) — design documents, organized as:
+  - [`doc/READEME.md`](doc/READEME.md) — the full product design document
+    (the filename is missing an "A"; kept as-is).
+  - [`doc/npc/`](doc/npc/) — character writing: the cast overview
+    ([`people.md`](doc/npc/people.md)) and per-character storylines for
+    林稳， 露思， 阿静， 阿若， 莱维， 浩天天， 毕仪， 昆坤， 唐薄， 周开单， 周序， and
+    cross-character events.
+  - [`doc/systems/`](doc/systems/) — system design: major career events,
+    major life-status events, rare talents (`tianfu.md`), and random/option
+    events.
+  - [`doc/TESTING.md`](doc/TESTING.md) — playtest record template.
+  - [`doc/H5_MIGRATION_PLAN.md`](doc/H5_MIGRATION_PLAN.md) — scope of the
+    browser migration.
+- [`h5/`](h5/) — a browser-playable slice started after the takedown,
+  covering the start screen, character creation, first-month choices, monthly
+  settlement, and local saves. It is not yet connected to the original Lua
+  simulation. See [`h5/README.md`](h5/README.md).
 
-- `scripts/`：UrhoX Lua 游戏。月结算、身体、职业与金钱、人物关系、地点和界面都在这里。入口是 `scripts/main.lua`。
-- `assets/`：界面、人物、字体和音频。
-- 根目录的人物与系统设计 Markdown：产品总说明在 [`READEME.md`](READEME.md)（文件名少了一个 A）。人物稿包括林稳、露思、阿静、阿若、莱维、浩天天、毕仪、昆坤、唐薄、周开单、周序等。
-- `h5/`：下架之后开始的浏览器试玩切片，覆盖开始页、建档、首月选择、月结算和本机存档。它还没有接上原来的 Lua 模拟。说明见 [`h5/README.md`](h5/README.md)，迁移范围见 [`H5_MIGRATION_PLAN.md`](H5_MIGRATION_PLAN.md)。
+The design documents under `doc/` are written in Chinese, as authored.
 
-## 怎么运行
+## Running it
 
-原版依赖 TapTap Maker / UrhoX 运行时，不能用普通 Lua 解释器直接跑。引擎文档、示例和 `urhox-libs` 由开发工具提供，不在这个仓库的用户源码里。
+The original game depends on the TapTap Maker / UrhoX runtime and cannot be
+run with a plain Lua interpreter. Engine documentation, examples, and
+`urhox-libs` are provided by the development tools and are not part of this
+repository's user source.
 
-浏览器切片需要 Node.js 20.19+ 或 22.12+：
+The browser slice requires Node.js 20.19+ or 22.12+:
 
 ```sh
 cd h5
@@ -43,4 +83,10 @@ npm install
 npm run dev
 ```
 
-`h5` 的存档在浏览器 `localStorage` 里。清站点数据会丢掉存档，换浏览器或设备也不会同步。
+Saves live in the browser's `localStorage`. Clearing site data deletes the
+save, and saves do not sync across browsers or devices.
+
+## Author
+
+Jing Luo ([@carzyJane](https://github.com/carzyJane)) —
+[portfolio](https://carzyjane.github.io/jing-history/)
