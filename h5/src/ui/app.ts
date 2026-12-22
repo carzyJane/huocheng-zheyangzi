@@ -62,7 +62,11 @@ let planChoice = "KEEP_REGULAR";
 const t = (key: string): string => locales[lang][key] ?? locales.en[key] ?? key;
 const u = (key: UiKey): string => UI_STRINGS[lang][key];
 const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  s
+    .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
+    // Locale text carries <br> / newlines as intended line breaks.
+    .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+    .replace(/\n/g, "<br>");
 
 /* ---------------- save ---------------- */
 function readSave(): SaveFile | null {
@@ -457,10 +461,14 @@ function endingScreen(): string {
 
 /* ---------------- render / events ---------------- */
 export function mount(root: HTMLElement) {
-  document.documentElement.style.setProperty(
-    "--pixel-font-url",
-    `url("${asset("fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.woff2")}")`,
-  );
+  // Built-in pixel font via FontFace API (var() inside @font-face src is
+  // not honoured by browsers). The Vercel preview loader may inject a blob
+  // URL for the same font file via __PIXEL_FONT_BLOB_URL__.
+  const fontUrl =
+    (window as unknown as { __PIXEL_FONT_BLOB_URL__?: string }).__PIXEL_FONT_BLOB_URL__ ??
+    asset("fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.woff2");
+  const pixelFont = new FontFace("Fusion Pixel", `url("${fontUrl}") format("woff2")`);
+  pixelFont.load().then((f) => document.fonts.add(f)).catch(() => {});
   const render = () => {
     const body =
       screen === "title" ? titleScreen()
