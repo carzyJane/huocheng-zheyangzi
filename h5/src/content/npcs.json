@@ -425,6 +425,141 @@
       "subtitle": "npc.kun_kun.subtitle",
       "unknownDescription": "npc.kun_kun.unknownDescription"
     },
+    "levi": {
+      "avatarText": "npc.levi.avatarText",
+      "catchphrases": [
+        "npc.levi.catchphrases.1",
+        "npc.levi.catchphrases.2",
+        "npc.levi.catchphrases.3",
+        "npc.levi.catchphrases.4"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.levi.defaultStateText",
+      "description": "npc.levi.description",
+      "displayName": "npc.levi.displayName",
+      "endingComments": [
+        {
+          "id": "levi_knew_it",
+          "text": "npc.levi.endingComments.levi_knew_it.text",
+          "weight": 10
+        },
+        {
+          "endReasons": {
+            "health_zero_continue_training": true
+          },
+          "id": "levi_health_zero",
+          "text": "npc.levi.endingComments.levi_health_zero.text",
+          "weight": 8
+        },
+        {
+          "id": "levi_serious_injury",
+          "reason": "SEVERE_INJURY",
+          "text": "npc.levi.endingComments.levi_serious_injury.text",
+          "weight": 10
+        },
+        {
+          "id": "levi_lover_ending",
+          "relationship": "lover",
+          "text": "npc.levi.endingComments.levi_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "levi_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.levi.endingComments.levi_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "levi_low_relation",
+          "maxRelationship": 30,
+          "text": "npc.levi.endingComments.levi_low_relation.text",
+          "weight": 5
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "eventPortraitSize": 76,
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/levi_fullbody_whey_20260729070333.png",
+      "fullBodyStateText": "npc.levi.fullBodyStateText",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "levi",
+      "identity": "npc.levi.identity",
+      "name": "npc.levi.name",
+      "number": "NPC-004",
+      "personalityTags": [
+        "npc.levi.personalityTags.1",
+        "npc.levi.personalityTags.2",
+        "npc.levi.personalityTags.3",
+        "npc.levi.personalityTags.4",
+        "npc.levi.personalityTags.5",
+        "npc.levi.personalityTags.6",
+        "npc.levi.personalityTags.7",
+        "npc.levi.personalityTags.8",
+        "npc.levi.personalityTags.9"
+      ],
+      "portrait": "image/levi_avatar_20260729070114.png",
+      "profilePortrait": "image/levi_portrait_smile_20260729070230.png",
+      "realName": "npc.levi.realName",
+      "realNameHidden": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.levi.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.levi.relationshipStages.FAMILIAR.label",
+          "minTrust": 20
+        },
+        {
+          "id": "ACQUAINTANCE",
+          "label": "npc.levi.relationshipStages.ACQUAINTANCE.label",
+          "minTrust": 40,
+          "stateText": "npc.levi.relationshipStages.ACQUAINTANCE.stateText"
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.levi.relationshipStages.CLOSE.label",
+          "minTrust": 60
+        },
+        {
+          "id": "PAST_REVEALED",
+          "label": "npc.levi.relationshipStages.PAST_REVEALED.label",
+          "minTrust": 75,
+          "requiredEvents": [
+            "levi_past_name"
+          ]
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.levi.relationshipStages.LOVER.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.levi.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.levi.schedule",
+      "shortDescription": "npc.levi.shortDescription",
+      "subtitle": "npc.levi.subtitle"
+    },
     "lin_wen": {
       "avatarText": "npc.lin_wen.avatarText",
       "catchphrases": [
@@ -564,12 +699,151 @@
       "shortDescription": "npc.lin_wen.shortDescription",
       "subtitle": "npc.lin_wen.subtitle",
       "unknownDescription": "npc.lin_wen.unknownDescription"
+    },
+    "zhou_kai_dan": {
+      "avatarText": "npc.zhou_kai_dan.avatarText",
+      "catchphrases": [
+        "npc.zhou_kai_dan.catchphrases.1",
+        "npc.zhou_kai_dan.catchphrases.2",
+        "npc.zhou_kai_dan.catchphrases.3",
+        "npc.zhou_kai_dan.catchphrases.4"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.zhou_kai_dan.defaultStateText",
+      "description": "npc.zhou_kai_dan.description",
+      "endingComments": [
+        {
+          "id": "zhou_card",
+          "text": "npc.zhou_kai_dan.endingComments.zhou_card.text",
+          "weight": 10
+        },
+        {
+          "endReasons": {
+            "health_zero_continue_training": true
+          },
+          "id": "zhou_refund",
+          "text": "npc.zhou_kai_dan.endingComments.zhou_refund.text",
+          "weight": 8
+        },
+        {
+          "id": "zhou_stress",
+          "reason": "STRESS_OVERLOAD",
+          "text": "npc.zhou_kai_dan.endingComments.zhou_stress.text",
+          "weight": 12
+        },
+        {
+          "id": "zhou_lost_contact",
+          "requiredFlags": [
+            "romance_route_closed"
+          ],
+          "text": "npc.zhou_kai_dan.endingComments.zhou_lost_contact.text",
+          "weight": 14
+        },
+        {
+          "id": "zhou_high_workout",
+          "minWorkoutCount": 80,
+          "text": "npc.zhou_kai_dan.endingComments.zhou_high_workout.text",
+          "weight": 8
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_zhou_kai_dan_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.zhou_kai_dan.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "zhou_kai_dan",
+      "identity": "npc.zhou_kai_dan.identity",
+      "name": "npc.zhou_kai_dan.name",
+      "number": "NPC-005",
+      "personalityTags": [
+        "npc.zhou_kai_dan.personalityTags.1",
+        "npc.zhou_kai_dan.personalityTags.2",
+        "npc.zhou_kai_dan.personalityTags.3",
+        "npc.zhou_kai_dan.personalityTags.4",
+        "npc.zhou_kai_dan.personalityTags.5"
+      ],
+      "portrait": "image/npc_zhou_kai_dan_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.zhou_kai_dan.profileFields.publicIdentity.value"
+        },
+        "record": {
+          "requiredAwareness": "CLOSE",
+          "value": "npc.zhou_kai_dan.profileFields.record.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.zhou_kai_dan.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.zhou_kai_dan.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_zhou_kai_dan_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.zhou_kai_dan.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.zhou_kai_dan.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.zhou_kai_dan.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.zhou_kai_dan.relationshipStages.CLOSE.label",
+          "minInteractions": 11,
+          "minTrust": 55
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.zhou_kai_dan.relationshipStages.LOVER.label",
+          "minTrust": 70,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.zhou_kai_dan.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 70,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.zhou_kai_dan.schedule",
+      "shortDescription": "npc.zhou_kai_dan.shortDescription",
+      "subtitle": "npc.zhou_kai_dan.subtitle",
+      "unknownDescription": "npc.zhou_kai_dan.unknownDescription"
     }
   },
   "order": [
     "jing_tai",
     "lin_wen",
     "bi_yi",
-    "kun_kun"
+    "kun_kun",
+    "levi",
+    "zhou_kai_dan"
   ]
 }

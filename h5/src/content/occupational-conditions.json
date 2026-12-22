@@ -1,0 +1,56 @@
+{
+  "family_caregiver": {
+    "conditionId": "caregiver_lumbosacral_strain",
+    "conditionName": "occupationalCondition.family_caregiver.conditionName",
+    "remarks": [
+      "occupationalCondition.family_caregiver.remarks.1",
+      "occupationalCondition.family_caregiver.remarks.2"
+    ],
+    "summary": "occupationalCondition.family_caregiver.summary"
+  },
+  "freelancer": {
+    "conditionId": "freelancer_circadian_drift",
+    "conditionName": "occupationalCondition.freelancer.conditionName",
+    "remarks": [
+      "occupationalCondition.freelancer.remarks.1",
+      "occupationalCondition.freelancer.remarks.2"
+    ],
+    "summary": "occupationalCondition.freelancer.summary"
+  },
+  "office_worker": {
+    "conditionId": "office_cervical_curve",
+    "conditionName": "occupationalCondition.office_worker.conditionName",
+    "remarks": [
+      "occupationalCondition.office_worker.remarks.1",
+      "occupationalCondition.office_worker.remarks.2"
+    ],
+    "summary": "occupationalCondition.office_worker.summary"
+  },
+  "platform_worker": {
+    "conditionId": "platform_knee_ankle_strain",
+    "conditionName": "occupationalCondition.platform_worker.conditionName",
+    "remarks": [
+      "occupationalCondition.platform_worker.remarks.1",
+      "occupationalCondition.platform_worker.remarks.2"
+    ],
+    "summary": "occupationalCondition.platform_worker.summary"
+  },
+  "public_institution": {
+    "conditionId": "public_lower_back_strain",
+    "conditionName": "occupationalCondition.public_institution.conditionName",
+    "remarks": [
+      "occupationalCondition.public_institution.remarks.1",
+      "occupationalCondition.public_institution.remarks.2"
+    ],
+    "summary": "occupationalCondition.public_institution.summary"
+  },
+  "student": {
+    "conditionId": "student_neck_stiffness",
+    "conditionName": "occupationalCondition.student.conditionName",
+    "remarks": [
+      "occupationalCondition.student.remarks.1",
+      "occupationalCondition.student.remarks.2"
+    ],
+    "summary": "occupationalCondition.student.summary"
+  }
+}

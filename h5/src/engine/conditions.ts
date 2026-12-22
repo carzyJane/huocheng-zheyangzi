@@ -13,8 +13,8 @@ import { JAM_NPC_IDS, type ContentPack } from "./types.js";
  * covering every key the extracted jam content uses (validation-report.md).
  *
  * Degradation rules for references to cut systems/NPCs (jam subset is
- * jing_tai/lin_wen/bi_yi/kun_kun; a_ruo/levi/lu_si/hao_tiantian/tang_bo/
- * zhou_kai_dan are cut):
+ * jing_tai/lin_wen/bi_yi/kun_kun/levi/zhou_kai_dan since 2026-12-22;
+ * a_ruo/lu_si/hao_tiantian/tang_bo are cut):
  *
  * - An event whose participants (npcIds) include a cut NPC never fires,
  *   with two chain-critical exceptions (see CHAIN_CRITICAL_EXCEPTIONS):
@@ -256,6 +256,23 @@ export function npcConditionsMet(
   }
   for (const eventId of asArray<string>(conditions.excludedEvents)) {
     if (primary.completedEvents.includes(eventId)) return false;
+  }
+  // Levi/Zhou chains (NpcEventService.ConditionsMet): any-of gates.
+  if (conditions.requiredAnyEvents !== undefined) {
+    const any = asArray<string>(conditions.requiredAnyEvents).some((eventId) =>
+      primary.completedEvents.includes(eventId),
+    );
+    if (!any) return false;
+  }
+  if (conditions.requiredAnyRelationshipResults !== undefined) {
+    const any = asArray<string>(conditions.requiredAnyRelationshipResults).includes(
+      primary.relationshipResult ?? "",
+    );
+    if (!any) return false;
+  }
+  const excludedFlags = (conditions.excludedFlags ?? {}) as Record<string, unknown>;
+  for (const [flag, expected] of Object.entries(excludedFlags)) {
+    if (primary.flags?.[flag] === expected) return false;
   }
   return true;
 }

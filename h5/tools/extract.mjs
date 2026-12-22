@@ -26,7 +26,7 @@ const SCRIPTS_DIR = path.join(REPO_DIR, "scripts");
 const CONTENT_DIR = path.join(H5_DIR, "src", "content");
 const LOCALES_DIR = path.join(H5_DIR, "src", "locales");
 
-const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"];
+const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"];
 
 // ---------------------------------------------------------------------------
 // Lua execution
@@ -155,6 +155,33 @@ function selectSubsets() {
     };
   }
 
+  // Levi's chain lives in NpcEventData.lua, which merges every NPC file;
+  // keep only his own events. Zhou Kai Dan has a dedicated file.
+  out["events-npc-levi.json"] = {
+    rootKey: null,
+    data: runLuaFile("data/NpcEventData.lua").Events.filter(
+      (e) => e && e.eventNpcId === "levi" && e.id !== "tang_bo_intro",
+    ),
+  };
+  out["events-npc-zhou-kai-dan.json"] = {
+    rootKey: null,
+    data: runLuaFile("data/ZhouKaidanEventData.lua").Events.filter(
+      (e) => e && e.eventNpcId === "zhou_kai_dan",
+    ),
+  };
+
+  // Career major events (CareerMajorEventData): the 24-month build fires
+  // exactly one, fixed at the end of month 12, so only events whose
+  // tenure gate is reachable by then are extracted.
+  out["events-career-major.json"] = {
+    rootKey: "careerMajor",
+    data: {
+      events: runLuaFile("data/CareerMajorEventData.lua").Events.filter(
+        (e) => e && (e.minCareerMonths ?? 0) <= 12,
+      ),
+    },
+  };
+
   const body = runLuaFile("data/BodyEventData.lua");
   out["events-body.json"] = {
     rootKey: "body",
@@ -172,20 +199,12 @@ function selectSubsets() {
     data: { events: combo.Events, waistLevelFourEmergency: combo.WaistLevelFourEmergency },
   };
 
-  // OFF pool = office_common + technical_role + administrative_role (22),
-  // FRE pool = freelancer (16). Group structure kept so the engine can
-  // pick common+subtype like CareerEventData.PoolFor did.
+  // All career groups (every identity PoolFor can reach). Group structure
+  // kept so the engine can pick common+subtype like CareerEventData.PoolFor.
   const career = runLuaFile("data/CareerEventData.lua");
   out["events-career.json"] = {
     rootKey: "career",
-    data: {
-      groups: {
-        office_common: career.Groups.office_common,
-        technical_role: career.Groups.technical_role,
-        administrative_role: career.Groups.administrative_role,
-        freelancer: career.Groups.freelancer,
-      },
-    },
+    data: { groups: career.Groups },
   };
 
   const npcData = runLuaFile("data/NpcData.lua");
@@ -200,18 +219,49 @@ function selectSubsets() {
   };
 
   const reg = runLuaFile("data/RegistrationData.lua");
-  const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
   out["registration.json"] = {
     rootKey: "registration",
     data: {
       genders: reg.Genders,
       randomNames: reg.RandomNames,
-      identities: reg.Identities.filter((i) => ["office_worker", "freelancer"].includes(i.value)),
-      baseStats: pick(reg.BaseStats, ["office_worker", "freelancer"]),
-      specializationAdjustments: pick(reg.SpecializationAdjustments, ["technical_role"]),
-      entryReasons: pick(reg.EntryReasons, ["office_worker", "freelancer"]),
-      specializationEntryReasons: pick(reg.SpecializationEntryReasons, ["technical_role"]),
+      identities: reg.Identities,
+      baseStats: reg.BaseStats,
+      specializationAdjustments: reg.SpecializationAdjustments,
+      entryReasons: reg.EntryReasons,
+      specializationEntryReasons: reg.SpecializationEntryReasons,
     },
+  };
+
+  const lifeBg = runLuaFile("data/LifeBackgroundData.lua");
+  out["life-background.json"] = {
+    rootKey: "lifeBackground",
+    data: {
+      relationships: lifeBg.Relationships,
+      residences: lifeBg.Residences,
+      careResponsibilities: lifeBg.CareResponsibilities,
+      pets: lifeBg.Pets,
+    },
+  };
+
+  const talents = runLuaFile("data/RareTalentData.lua");
+  out["rare-talents.json"] = {
+    rootKey: "rareTalent",
+    data: { maxDraws: talents.MaxFreeDraws, items: talents.Items },
+  };
+
+  const occ = runLuaFile("data/OccupationalConditionData.lua");
+  const occupationalConditions = {};
+  for (const [identity, cfg] of Object.entries(occ.Configs)) {
+    occupationalConditions[identity] = {
+      conditionId: cfg.conditionId,
+      conditionName: cfg.conditionName,
+      summary: cfg.summary,
+      remarks: cfg.remarks,
+    };
+  }
+  out["occupational-conditions.json"] = {
+    rootKey: "occupationalCondition",
+    data: occupationalConditions,
   };
 
   const defs = runLuaFile("data/Definitions.lua");
@@ -405,7 +455,14 @@ function main() {
     process.exitCode = 1;
   }
 
-  writeJson(path.join(LOCALES_DIR, "zh.json"), Object.fromEntries(zh));
+  // theatre.* keys are a hand-maintained pack (content/theatre.json is not
+  // generated here); preserve them across re-runs instead of dropping.
+  const zhPath = path.join(LOCALES_DIR, "zh.json");
+  const existingZh = fs.existsSync(zhPath) ? JSON.parse(fs.readFileSync(zhPath, "utf8")) : {};
+  for (const [key, text] of Object.entries(existingZh)) {
+    if (key.startsWith("theatre.") && !zh.has(key)) zh.set(key, text);
+  }
+  writeJson(zhPath, Object.fromEntries(zh));
 
   // en.json: keep existing translations, add "" placeholders for new keys.
   const enPath = path.join(LOCALES_DIR, "en.json");

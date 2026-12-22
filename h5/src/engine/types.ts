@@ -19,17 +19,15 @@ import type {
 export const JAM_MONTH_CAP = 24;
 
 /** NPCs in the jam subset. Everyone else is a cut-system reference. */
-export const JAM_NPC_IDS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"] as const;
+export const JAM_NPC_IDS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"] as const;
 export type JamNpcId = (typeof JAM_NPC_IDS)[number];
 
 /** NPC ids referenced by extracted content but cut from the jam build. */
 export const OUTSIDE_NPC_IDS = [
   "a_ruo",
-  "levi",
   "lu_si",
   "hao_tiantian",
   "tang_bo",
-  "zhou_kai_dan",
 ] as const;
 
 export interface EngineMeta {
@@ -64,6 +62,42 @@ export interface EngineMeta {
   theatreDiscovered?: string[];
   theatreViewedMonth?: number;
   theatreViewed?: string[];
+  /** Registration profile labels (RegistrationData.BuildProfile). */
+  profile?: {
+    bodyType: string;
+    strengthLabel: string;
+    enduranceLabel: string;
+    occupationalConditionId: string;
+    entryReasonKey?: string;
+  };
+  /** RareTalentData item id chosen at setup + draws left (10 per file). */
+  rareTalentId?: string;
+  rareTalentDrawsRemaining?: number;
+  /** emergency_body_battery: once per run. */
+  emergencyBatteryUsed?: boolean;
+  /** sleep_fast_charge / social_autopilot: absolute month last triggered. */
+  sleepFastChargeMonth?: number;
+  socialAutopilotMonth?: number;
+  /** MainPageTutorial (main_page_first_visit_v1): status/step persisted. */
+  tutorial?: { status: "active" | "completed"; step: number };
+  /** ResultCoachMark NPC guide: shown once on first NPC unlock. */
+  npcGuideShown?: boolean;
+  coachGuide?: { kind: "NPC"; targetId: string; step: number } | null;
+  /** NpcInterestService selected NPC (关注, one at a time). */
+  interestNpcId?: string;
+  /** Career major event: fixed once at end of month 12 (luo, 2026-12-22). */
+  majorEventFiredMonth?: number;
+  majorEventId?: string;
+  /** ADJUST_MONTHLY_INCOME cumulative delta (career major choices). */
+  monthlyIncomeDelta?: number;
+  /** ADD_CAREER_TAG records. */
+  careerTags?: string[];
+  /** ADD_CAREER_MODIFIER records (id -> expiry absolute month). */
+  careerModifiers?: Array<{ id: string; untilMonth: number }>;
+  /** ZHOU_RECORD_SPEND cumulative recorded spend. */
+  zhouSpendTotal?: number;
+  /** ADD_INJURY_RISK_INCREASE_CHARGE charges. */
+  injuryRiskIncreaseCharges?: number;
 }
 
 export type EngineGameState = GameState & { engineMeta?: EngineMeta };
@@ -114,11 +148,28 @@ export interface ContentPack {
   comboEvents: GameEvent[];
   waistBlockEvent?: GameEvent;
   careerGroups: Record<string, CareerEvent[]>;
+  /** CareerMajorEventData subset (minCareerMonths <= 12). */
+  majorEvents: GameEvent[];
   npcs: Record<string, NpcDefinition>;
   npcOrder: string[];
   economy: {
     monthlyIncome: Record<string, number>;
-    housing: { alone: number; shared: number; [key: string]: number };
+    housing: {
+      alone: number;
+      shared: number;
+      partnerDatingRent: number;
+      partnerMarriedMortgage: number;
+      [key: string]: number;
+    };
+    livingCosts: {
+      alimony: number;
+      childMinimum: number;
+      childMaximum: number;
+      elderMinimum: number;
+      elderMaximum: number;
+      pet: number;
+      [key: string]: number;
+    };
     initialBalance: number;
   };
   /** Non-fatal normalization notes (degraded references, flipped booleans). */
@@ -133,6 +184,7 @@ export interface RawContent {
   body: unknown; // events-body.json
   bodyCombo: unknown; // events-body-combo.json
   career: unknown; // events-career.json
+  careerMajor?: unknown; // events-career-major.json
   npcs: unknown; // npcs.json
   economy: unknown; // economy.json
 }
@@ -155,6 +207,7 @@ export interface MonthContext {
 }
 
 export type EventSource =
+  | "career_major"
   | "forced"
   | "body_combo"
   | "body"
@@ -208,6 +261,10 @@ export interface TrainingSummary {
 export interface EconomySummary {
   income: number;
   housingCost: number;
+  /** ChargeMonthlyFamilyObligation (children/elder random 10-30, alimony 10). */
+  careCost: number;
+  /** ChargeMonthlyPetCost. */
+  petCost: number;
   balance: number;
 }
 
@@ -249,12 +306,18 @@ export interface Ending {
   summary: EndingSummary;
 }
 
+/** Feedback line: i18n key, optionally with interpolation params
+ *  (e.g. event.relationRecord.<npc> carries {value}). */
+export type ResultTextLine =
+  | string
+  | { key: string; params: Record<string, string | number> };
+
 export interface MonthResult {
   absoluteMonth: number;
   eventId: string;
   choiceId: string;
   /** i18n keys (or literals) for the choice feedback lines. */
-  resultText: string[];
+  resultText: ResultTextLine[];
   ledger: MonthLedger;
   training: TrainingSummary;
   economy: EconomySummary;

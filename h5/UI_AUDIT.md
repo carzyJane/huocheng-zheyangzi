@@ -58,3 +58,44 @@
 健身房兼职小游戏、训练地点 8 个专属事件链、NPC 地点限定事件、父亲生病/车祸/
 债务/牙科等大系统、称号成就、多存档槽、音效。原因：jam 精简范围既定裁剪，
 内容数据未提取；本次先补能动层闭环。
+
+## 全量页面/子页面自查（2026-12-22 更新，luo 追加总任务）
+
+对照 `scripts/ui/*.lua` 全部 62 个文件逐项标注。状态：✅ 已有 / 🟡 部分 / ⛔ 依赖未搬系统（不做假页面）。
+
+| 原版文件 | 页面/子页面 | H5 现状 |
+|---|---|---|
+| StartPage | 开始页/菜单/存档弹窗/帮助 | ✅ 原版还原 |
+| SetupView + GenderSelector + EntryReasonPanel + InitialBodyCard + LifeBackgroundEditor + LivingCostDropdown + RareTalentEntry + OccupationalConditionTags | 建角全流程 | ✅ 原版还原（含生活背景编辑、天赋抽取） |
+| AppView（MONTH） | 本月页/CoverHeader/LiveStatus/事件卡 | ✅ 原版数值还原 |
+| MonthlyScene | 颅内剧场热点/贴纸/旁白 | ✅ 已有 |
+| LocationPage + LocationChrome + MonthlyHealthComponents + PermanentServiceComponents | 地点页/现场卡/常驻服务 | ✅ 原版还原（常驻服务次数语义待对齐） |
+| EconomyPanel + SpendingComponents + MoneyDisplay | 贩卖机弹窗 | ✅ 已恢复弹窗（常驻 5 商品原版价/效果）；商店为地点页格子 🟡（分类 Tab/随机库存未搬） |
+| ProfileOverview/Body/History/Components/ArchiveModel | 本人页四 tab | ✅ 原版还原 |
+| ProfileTitlesSection | 称号分区 | ⛔ 称号系统未提取 |
+| ProfileEffectsSection | 天赋与效果汇总 | 🟡 天赋卡已有，效果汇总未搬 |
+| NpcRelationshipDetail + Presentation + PreviewRow | NPC 详情页/未知卡/关注按钮 | ✅ 本轮补齐（4 NPC，关注接事件优先） |
+| NpcEventReviewModal | 重大事件回顾弹窗 | ✅ 本轮补齐（已完成事件+当时选择） |
+| EndLifeModal | 归档本局确认 | ✅ 本轮补齐（设置内入口→最终报告） |
+| BodyAnomalyPanel | 身体异常面板/医院入口 | ✅ 本轮补齐（身体 tab 顶部；原版医院确认弹窗费用模型不同，H5 走地点医院） |
+| AnnualPlanModal + PlanActionButton | 年度计划弹窗 | ✅ 已有 |
+| InGameInfoModals | 设置/帮助 7 主题 | ✅ 已有 |
+| MainPageTutorial + ResultCoachMark | 新手引导 6 步/NPC 解锁引导 | ✅ 已有（兼职/活钱/手账引导 ⛔） |
+| GameEntryLoadingPage | 入场加载 | ✅ 已有 |
+| AutoEventNotice | 自动事件提示 | 🟡 职业小事件以月度面板呈现 |
+| ForcedDecisionPage | 强制决策页 | 🟡 极端事件走月度事件卡，无独立强制页 |
+| GameOverPage | 结局/最终报告 | ✅ 已有（24 月/归档/GameOver 共用） |
+| Theme/GameUITheme/TextLayout/PixelIcon | 主题/排版/图标 | ✅ 色板逐值一致 |
+| TrainingLocationComponents | 8 训练地点专属页 | ⛔ 训练地点链未提取 |
+| GymPartTimeEntry/Panel/Games/JournalView/Components | 健身房兼职 | ⛔ 兼职系统未搬 |
+| FatherIllnessView/FatherRecoveryModal | 父亲生病 | ⛔ 大系统未搬 |
+| CarAccidentView | 车祸 | ⛔ 大系统未搬 |
+| EarlyDebtRepaymentModal | 债务提前还款 | ⛔ 债务系统未搬 |
+| AnnualMoneyReliefModal | 年度活钱救济 | ⛔ 依赖经济大系统 |
+| StudentCareerView | 学生生涯页 | 🟡 学生身份/职业事件已有，专属页未搬 |
+| SurgeryTransitionPage | 手术过渡页 | ⛔ 重伤手术未搬 |
+| NpcBreakupPage | 分手页 | ⛔ 关系分流大系统未搬 |
+| MoveOutModal / ResignationModal | 搬家/辞职弹窗 | ⛔ 生活背景变更操作未搬 |
+| DebugTestPanel | 调试面板 | ⛔ 非玩家页面，不搬 |
+
+结论：精简内容范围内可做的子页面已补齐；剩余 ⛔ 均为大系统依赖，投票期逐个系统扩充时连带页面一起搬。

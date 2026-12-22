@@ -39,6 +39,7 @@ import {
   type MonthContext,
   type MonthResult,
   type PreparedMonth,
+  type ResultTextLine,
 } from "./types.js";
 
 /**
@@ -465,9 +466,12 @@ function npcEventEligible(
   const primary = primaryId ? state.npcRelations[primaryId] : undefined;
   const completed = primary?.completedEvents.includes(event.id) ?? false;
   if (completed && event.repeatable !== true) return false;
-  if (completed && typeof event.cooldownMonths === "number") {
+  if (completed && event.repeatable === true) {
+    // NpcEventService.PassesRepeatSchedule: default repeat cooldown 6.
+    const cooldown =
+      typeof event.cooldownMonths === "number" ? event.cooldownMonths : 6;
     const last = state.triggeredEvents[event.id]?.lastMonth;
-    if (last !== undefined && now - last < event.cooldownMonths) return false;
+    if (last !== undefined && now - last < cooldown) return false;
   }
   if (!npcConditionsMet(state, content, event)) return false;
   const chance = event.chancePercent as number | undefined;
@@ -477,6 +481,21 @@ function npcEventEligible(
   }
   return true;
 }
+
+/**
+ * Jam priority tuning (luo, 2026-12-22): Levi and Zhou Kai Dan are fixed
+ * cast for the 24-month build, so their events are boosted; Lin Wen /
+ * Bi Yi / Kun Kun are damped; Jing Tai keeps her original weight. Applied
+ * like Lua's event.schedulerPriorityAdjustment in MajorEventScheduler.
+ */
+const NPC_PRIORITY_ADJUSTMENT: Record<string, number> = {
+  levi: 70,
+  zhou_kai_dan: 95,
+  jing_tai: 0,
+  lin_wen: -35,
+  bi_yi: -35,
+  kun_kun: -35,
+};
 
 function selectNpcEvent(
   state: GameState,
@@ -492,7 +511,8 @@ function selectNpcEvent(
   if (eligible.length === 0) return undefined;
   // MajorEventScheduler.Select: candidates that lose stay pending and age
   // (Lua +9/month urgency), which rotates NPC chains despite fixed
-  // priorities. Jam pacing tweak: aging is +5 and the NPC served last
+  // priorities. Aging restored to Lua +9 (2026-12-22 audit); the NPC
+  // served last
   // month gets a +18 continuation bonus, because the jam build has one
   // response event per month (Lua also had location-visit NPC events)
   // and pure aging starved every chain at step ~5 of 17. handlingPriority
@@ -510,9 +530,17 @@ function selectNpcEvent(
   };
   const scored = eligible.map((event) => {
     const queueAge = Math.max(0, now - (meta.pendingSince![event.id] ?? now));
-    let urgency = queueAge * 5;
+    let urgency = queueAge * 9;
     if (primaryNpcId(event) !== undefined && primaryNpcId(event) === meta.lastNpcEventNpcId) {
-      urgency += 18;
+      // Fixed-cast chains get a stronger continuation pull (luo tuning).
+      urgency +=
+        primaryNpcId(event) === "levi" || primaryNpcId(event) === "zhou_kai_dan"
+          ? 40
+          : 18;
+    }
+    // NpcInterestService: followed NPC's available event is prioritized.
+    if (primaryNpcId(event) !== undefined && primaryNpcId(event) === meta.interestNpcId) {
+      urgency += 30;
     }
     if (typeof event.expireMonth === "number" && event.expireMonth < 100) {
       const remaining = event.expireMonth - now;
@@ -520,11 +548,33 @@ function selectNpcEvent(
       else if (remaining <= 2) urgency += (3 - remaining) * 20;
     }
     if (event.handlingPriority === "major") urgency += 20;
+    if (event.type === "INTRO") urgency += 70; // meet the cast early
+    const primaryId = primaryNpcId(event);
+    const rawAdjustment =
+      primaryId !== undefined ? (NPC_PRIORITY_ADJUSTMENT[primaryId] ?? 0) : 0;
+    // Damping never applies to INTRO events: everyone should still be
+    // meetable inside 24 months, just not prioritized afterwards.
+    // Boost applies to the main chain only (INTRO/STORY/FINAL/DEEP), not
+    // CROSS/COMMON filler, so the storyline outruns its own side events.
+    // Damping never applies to INTRO: everyone stays meetable.
+    const npcAdjustment =
+      rawAdjustment > 0 &&
+      !["INTRO", "STORY", "FINAL", "DEEP"].includes(event.type ?? "")
+        ? 0
+        : rawAdjustment < 0 && event.type === "INTRO"
+          ? 0
+          : rawAdjustment;
+    const schedulerAdjustment =
+      typeof event.schedulerPriorityAdjustment === "number"
+        ? event.schedulerPriorityAdjustment
+        : 0;
     return {
       event,
       score:
         (event.priority ?? 60) +
         urgency +
+        npcAdjustment +
+        schedulerAdjustment +
         (isQueued(event) ? 1000 : 0) +
         rng.int(0, 12),
     };
@@ -542,15 +592,27 @@ function selectCareerEvent(
   rng: Rng,
 ): CareerEvent | undefined {
   const { category, subtype } = state.identity;
-  let pool: CareerEvent[] = [];
-  if (category === "freelancer") {
-    pool = content.careerGroups.freelancer ?? [];
+  // CareerEventData.ROLE_GROUPS: common pool + specialization pool
+  // (freelancer is standalone; caregiver defaults to caregiver_child;
+  // undergraduate/phd groups are empty in the original, common only).
+  const ROLE_GROUPS: Record<string, { common?: string; standalone?: string; default?: string }> = {
+    student: { common: "student_common", default: "graduate_student" },
+    office_worker: { common: "office_common", default: "technical_role" },
+    public_institution: { common: "public_common", default: "medical_care" },
+    platform_worker: { common: "platform_common", default: "delivery_rider" },
+    family_caregiver: { common: "caregiver_common", default: "caregiver_child" },
+    freelancer: { standalone: "freelancer" },
+  };
+  const mapping = ROLE_GROUPS[category] ?? ROLE_GROUPS.student!;
+  let pool: CareerEvent[];
+  if (mapping.standalone) {
+    pool = content.careerGroups[mapping.standalone] ?? [];
   } else {
+    const subtypeGroup =
+      subtype && content.careerGroups[subtype] ? subtype : mapping.default!;
     pool = [
-      ...(content.careerGroups.office_common ?? []),
-      ...(content.careerGroups[subtype ?? "technical_role"] ??
-        content.careerGroups.technical_role ??
-        []),
+      ...(content.careerGroups[mapping.common!] ?? []),
+      ...(content.careerGroups[subtypeGroup] ?? []),
     ];
   }
   if (pool.length === 0) return undefined;
@@ -596,6 +658,44 @@ const FALLBACK_EVENT: GameEvent = {
     },
   ],
 };
+
+/**
+ * CareerMajorEventService.JobKey (Lua), with two jam fallbacks so the
+ * fixed month-12 major event exists for every identity: undergraduate
+ * students use the graduate-academic pool and elder caregivers the
+ * caregiver-child pool (Lua returns nil for both).
+ */
+function majorJobKey(state: GameState): string {
+  const { category, subtype } = state.identity;
+  if (category === "student") {
+    if (subtype === "high_school_student") return "high_school_student";
+    return "graduate_academic";
+  }
+  if (category === "family_caregiver") return "caregiver_child";
+  if (category === "freelancer") return "freelancer";
+  return subtype ?? "technical_role";
+}
+
+/**
+ * The one career major event of the 24-month build (luo, 2026-12-22):
+ * fixed at the end of year 1 (month 12), exactly once. Picks the job's
+ * minCareerMonths=12 event (the M02), else the highest reachable gate.
+ */
+function selectMajorEvent(
+  state: GameState,
+  content: ContentPack,
+): GameEvent | undefined {
+  const jobKey = majorJobKey(state);
+  const pool = content.majorEvents.filter(
+    (e) => e.jobKey === jobKey && !state.triggeredEvents[e.id],
+  );
+  if (pool.length === 0) return undefined;
+  pool.sort(
+    (a, b) =>
+      ((b.minCareerMonths as number) ?? 0) - ((a.minCareerMonths as number) ?? 0),
+  );
+  return pool[0];
+}
 
 export class MonthEngine {
   private readonly resolved = new WeakSet<PreparedMonth>();
@@ -679,7 +779,18 @@ export class MonthEngine {
     let bodyChance: number | undefined;
     let bodyRoll: number | undefined;
 
-    if (hasExtremeRisk) {
+    // Fixed career major event: end of year 1, month 12, exactly once
+    // (luo, 2026-12-22). Unconditional that month — even extreme-risk
+    // combos defer to month 13 — so every run reaching month 12 gets it.
+    if (now >= 12 && meta.majorEventFiredMonth === undefined) {
+      event = selectMajorEvent(state, this.content);
+      if (event) {
+        source = "career_major";
+        meta.majorEventFiredMonth = now;
+        meta.majorEventId = event.id;
+      }
+    }
+    if (!event && hasExtremeRisk) {
       event = selectCombo(state, this.content, risks);
       source = "body_combo";
     }
@@ -728,6 +839,7 @@ export class MonthEngine {
         }
         this.applyEffectsGuarded(state, ledger, careerEvent.effects, careerEvent.id, warnings);
         markEventTriggered(state, careerEvent.id);
+        this.checkEmergencyBattery(state, ledger);
       }
     }
 
@@ -797,8 +909,21 @@ export class MonthEngine {
     const ledger = prepared.ledger;
     const warnings = [...prepared.warnings];
     const now = state.time.absoluteMonth;
-    let resultText = asArray<string>(choice.resultText);
-    ledger.selectedResultText = [...resultText];
+    // Relation-record lines are templates ("Jing Tai record {value}");
+    // the signed value lives in the choice's ADD_RELATION effect.
+    const relationValue = (npcId: string): string => {
+      const eff = asArray<RawEffect>(choice.effects).find(
+        (e) => e.type === "ADD_RELATION" && e.npcId === npcId);
+      const v = typeof eff?.value === "number" ? eff.value : 0;
+      return v > 0 ? `+${v}` : `${v}`;
+    };
+    let resultText: ResultTextLine[] = asArray<string>(choice.resultText)
+      .map((k) => {
+        const m = k.match(/^event\.relationRecord\.(.+)$/);
+        return m ? { key: k, params: { value: relationValue(m[1]!) } } : k;
+      });
+    ledger.selectedResultText = resultText.map(
+      (l) => (typeof l === "string" ? l : l.key));
 
     // Choice cost (hospital). Medical debt is cut: pay what the balance
     // covers, forgive the rest with a warning instead of soft-locking.
@@ -849,7 +974,7 @@ export class MonthEngine {
             blocked: true,
             absenceReason: "game_over",
           },
-          economy: { income: 0, housingCost: 0, balance: state.economy.balance },
+          economy: { income: 0, housingCost: 0, careCost: 0, petCost: 0, balance: state.economy.balance },
           rescued: false,
           ending: this.buildEnding(state, "GAME_OVER", gameOverReason),
           warnings,
@@ -861,7 +986,7 @@ export class MonthEngine {
         "event.jing_tai_rescue.feedback.3",
         "event.jing_tai_rescue.feedback.4",
       ];
-      ledger.selectedResultText = [...resultText];
+      ledger.selectedResultText = [...resultText] as string[];
     }
 
     // Choice effects (guarded: cut NPCs / cut systems degrade to warnings).
@@ -914,31 +1039,63 @@ export class MonthEngine {
     const training = this.simulateTraining(state, prepared, choice, trainingBlocked, rng);
     training.absenceReason = absenceReason;
     if (!rescued) this.settleMonth(state, ledger, prepared, choice, training);
+    this.checkEmergencyBattery(state, ledger);
 
-    // EconomySystem.CreditMonthlyIncome + ChargeMonthlyHousing
-    // (family obligation / pet / debt repayment cut).
-    const income = this.content.economy.monthlyIncome[state.identity.category] ?? 100;
+    // EconomySystem.CreditMonthlyIncome + ChargeMonthlyHousing +
+    // ChargeMonthlyFamilyObligation + ChargeMonthlyPetCost (debt cut).
+    // Charges are capped at the current balance, as in Lua.
+    const income =
+      (this.content.economy.monthlyIncome[state.identity.category] ?? 100) +
+      (meta.monthlyIncomeDelta ?? 0);
     state.economy.balance += income;
     state.economy.totalEarned += income;
     ledger.moneyChanges.push({ sourceId: "monthly_income", delta: income, balance: state.economy.balance });
-    const residence = state.lifeBackground?.residence;
-    const housingCost =
-      residence === "alone"
-        ? this.content.economy.housing.alone
-        : residence === "shared"
-          ? this.content.economy.housing.shared
-          : 0;
-    if (housingCost > 0) {
-      const paid = Math.min(Math.max(0, state.economy.balance), housingCost);
+    const charge = (sourceId: string, expected: number): number => {
+      if (expected <= 0) return 0;
+      const paid = Math.min(Math.max(0, state.economy.balance), expected);
       state.economy.balance -= paid;
       state.economy.totalSpent += paid;
-      ledger.moneyChanges.push({
-        sourceId: "monthly_housing",
-        delta: -paid,
-        balance: state.economy.balance,
-      });
-      if (paid < housingCost) warnings.push(`housing: paid ${paid}/${housingCost}`);
+      if (paid > 0) {
+        ledger.moneyChanges.push({ sourceId, delta: -paid, balance: state.economy.balance });
+      }
+      if (paid < expected) warnings.push(`${sourceId}: paid ${paid}/${expected}`);
+      return paid;
+    };
+    const background = state.lifeBackground ?? {};
+    const housing = this.content.economy.housing;
+    const housingExpected =
+      background.residence === "alone"
+        ? housing.alone
+        : background.residence === "shared"
+          ? housing.shared
+          : background.residence === "with_partner" && background.relationship === "dating"
+            ? housing.partnerDatingRent
+            : background.residence === "with_partner" && background.relationship === "married"
+              ? housing.partnerMarriedMortgage
+              : 0;
+    const housingCost = charge("monthly_housing", housingExpected);
+    // Family obligation: children/elder cost is random 10-30 (Lua
+    // math.random(min, max)); the 20 in setup is only the estimate.
+    const living = this.content.economy.livingCosts;
+    let careCost = 0;
+    if (background.care === "children") {
+      careCost = charge(
+        "monthly_child_cost",
+        rng.int(living.childMinimum, living.childMaximum),
+      );
+    } else if (background.care === "elder") {
+      careCost = charge(
+        "monthly_elder_care_cost",
+        rng.int(living.elderMinimum, living.elderMaximum),
+      );
+    } else if (background.divorceObligation === "alimony") {
+      careCost = charge("monthly_alimony", living.alimony);
     }
+    const petCost = charge(
+      "monthly_pet_cost",
+      background.pet === "has_pet" ? living.pet : 0,
+    );
+    this.checkEmergencyBattery(state, ledger);
 
     state.rngState = rng.serialize();
     let ending: Ending | undefined;
@@ -955,7 +1112,7 @@ export class MonthEngine {
       resultText,
       ledger,
       training,
-      economy: { income, housingCost, balance: state.economy.balance },
+      economy: { income, housingCost, careCost, petCost, balance: state.economy.balance },
       rescued,
       ending,
       warnings,
@@ -992,6 +1149,12 @@ export class MonthEngine {
       return this.buildEnding(state, "COMPLETED_24");
     }
     return undefined;
+  }
+
+  /** EndLifeModal 归档本局: stop advancing months, final report. */
+  archiveEnding(state: GameState): Ending {
+    ensureState(state);
+    return this.buildEnding(state, "GAME_OVER", "archived");
   }
 
   private buildEnding(state: GameState, kind: Ending["kind"], reason?: string): Ending {
@@ -1083,6 +1246,28 @@ export class MonthEngine {
    * SET_BODY_AGENT_EXPRESSION) and SET_NPC_AVAILABILITY are handled here
    * because the domain layer does not support them.
    */
+  /**
+   * emergency_body_battery: first time health < 15 in a run, recover to
+   * 30 and clear the lowest-level body anomaly.
+   */
+  private checkEmergencyBattery(state: GameState, ledger: MonthLedger): void {
+    const meta = engineMeta(state);
+    if (meta.rareTalentId !== "emergency_body_battery" || meta.emergencyBatteryUsed) return;
+    if (state.liveState.health >= 15) return;
+    meta.emergencyBatteryUsed = true;
+    applyStateDelta(
+      state,
+      ledger,
+      "rare_talent:emergency_body_battery",
+      "liveState.health",
+      30 - state.liveState.health,
+    );
+    const lowest = Object.values(state.activeAnomalies)
+      .filter((a) => a.level > 0)
+      .sort((a, b) => a.level - b.level)[0];
+    if (lowest) lowest.level = 0;
+  }
+
   private applyEffectsGuarded(
     state: GameState,
     ledger: MonthLedger,
@@ -1131,14 +1316,80 @@ export class MonthEngine {
             (typeof effect.value === "number" ? effect.value : 1);
           break;
         }
+        case "ZHOU_RECORD_SPEND": {
+          const meta = engineMeta(state);
+          meta.zhouSpendTotal =
+            (meta.zhouSpendTotal ?? 0) +
+            (typeof effect.value === "number" ? effect.value : 0);
+          const zhou = ensureNpcRelation(state, "zhou_kai_dan");
+          zhou.flags.zhou_spend_recorded = true;
+          break;
+        }
+        case "ZHOU_CLOSE_ROMANCE": {
+          const zhou = ensureNpcRelation(state, "zhou_kai_dan");
+          zhou.flags.romance_route_closed = true;
+          break;
+        }
+        case "ADD_INJURY_RISK_INCREASE_CHARGE": {
+          const meta = engineMeta(state);
+          meta.injuryRiskIncreaseCharges =
+            (meta.injuryRiskIncreaseCharges ?? 0) +
+            (typeof effect.value === "number" ? effect.value : 1);
+          break;
+        }
+        case "ADD_CAREER_TAG": {
+          const meta = engineMeta(state);
+          meta.careerTags = meta.careerTags ?? [];
+          if (typeof effect.value === "string" && !meta.careerTags.includes(effect.value)) {
+            meta.careerTags.push(effect.value);
+          }
+          break;
+        }
+        case "ADJUST_MONTHLY_INCOME": {
+          const meta = engineMeta(state);
+          meta.monthlyIncomeDelta =
+            (meta.monthlyIncomeDelta ?? 0) +
+            (typeof effect.value === "number" ? effect.value : 0);
+          break;
+        }
+        case "ADD_CAREER_MODIFIER": {
+          const meta = engineMeta(state);
+          const value = (effect.value ?? {}) as {
+            id?: string;
+            remainingMonths?: number;
+          };
+          meta.careerModifiers = meta.careerModifiers ?? [];
+          if (value.id) {
+            meta.careerModifiers.push({
+              id: value.id,
+              untilMonth:
+                state.time.absoluteMonth + Math.max(1, value.remainingMonths ?? 1),
+            });
+          }
+          break;
+        }
         case "UNLOCK_TRAINING_LOCATION":
         case "DEFER_TRAINING_LOCATION_UNLOCK":
           warnings.push(
             `${sourceId}: ${effect.type} (${String(effect.value ?? "")}) no-op, training locations cut`,
           );
           break;
-        default:
-          passthrough.push(effect);
+        default: {
+          // social_autopilot: first NPC interaction each month, trust +20%.
+          const meta = engineMeta(state);
+          if (
+            effect.type === "ADD_RELATION" &&
+            typeof effect.value === "number" &&
+            effect.value > 0 &&
+            meta.rareTalentId === "social_autopilot" &&
+            meta.socialAutopilotMonth !== state.time.absoluteMonth
+          ) {
+            meta.socialAutopilotMonth = state.time.absoluteMonth;
+            passthrough.push({ ...effect, value: Math.round(effect.value * 1.2 * 10) / 10 });
+          } else {
+            passthrough.push(effect);
+          }
+        }
       }
     }
     const { unhandled } = applyEffects(state, ledger, passthrough, sourceId, {

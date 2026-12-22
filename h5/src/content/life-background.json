@@ -1,0 +1,62 @@
+{
+  "careResponsibilities": [
+    {
+      "label": "lifeBackground.careResponsibilities.none.label",
+      "value": "none"
+    },
+    {
+      "label": "lifeBackground.careResponsibilities.children.label",
+      "value": "children"
+    },
+    {
+      "label": "lifeBackground.careResponsibilities.elder.label",
+      "value": "elder"
+    }
+  ],
+  "pets": [
+    {
+      "label": "lifeBackground.pets.none.label",
+      "value": "none"
+    },
+    {
+      "label": "lifeBackground.pets.has_pet.label",
+      "value": "has_pet"
+    }
+  ],
+  "relationships": [
+    {
+      "label": "lifeBackground.relationships.single.label",
+      "value": "single"
+    },
+    {
+      "label": "lifeBackground.relationships.dating.label",
+      "value": "dating"
+    },
+    {
+      "label": "lifeBackground.relationships.married.label",
+      "value": "married"
+    },
+    {
+      "label": "lifeBackground.relationships.divorced.label",
+      "value": "divorced"
+    }
+  ],
+  "residences": [
+    {
+      "label": "lifeBackground.residences.alone.label",
+      "value": "alone"
+    },
+    {
+      "label": "lifeBackground.residences.with_partner.label",
+      "value": "with_partner"
+    },
+    {
+      "label": "lifeBackground.residences.with_parents.label",
+      "value": "with_parents"
+    },
+    {
+      "label": "lifeBackground.residences.shared.label",
+      "value": "shared"
+    }
+  ]
+}

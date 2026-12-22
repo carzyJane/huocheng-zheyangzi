@@ -33,10 +33,14 @@ export const PLACES: PlaceDef[] = [
   // npc_visit:<npcId> is generated per met NPC in the UI.
 ];
 
+/* EconomyData permanent vending items; price = round(list / 3) per
+   ConsumerPriceMultiplier (EconomySystem.VendingPrice). */
 export const VENDING_ITEMS: PlaceDef[] = [
-  { id: "protein_bar", cost: 6, usesAction: false },
-  { id: "black_coffee", cost: 5, usesAction: false },
-  { id: "banana", cost: 3, usesAction: false },
+  { id: "mineral_water", cost: 1, usesAction: false },
+  { id: "electrolyte_drink", cost: 3, usesAction: false },
+  { id: "protein_bar", cost: 3, usesAction: false },
+  { id: "black_coffee", cost: 2, usesAction: false },
+  { id: "banana", cost: 2, usesAction: false },
 ];
 
 export const STORE_ITEMS: PlaceDef[] = [
@@ -82,6 +86,23 @@ function log(state: GameState, id: string) {
   meta.placeLog = [...(meta.placeLog ?? []), { month: state.time.absoluteMonth, id }].slice(-60);
 }
 
+/**
+ * sleep_fast_charge: first rest / zone-out place action each month
+ * restores 6 extra energy and reduces stress by 3.
+ */
+function applySleepFastCharge(state: GameState, deltas: Record<string, number>) {
+  const meta = engineMeta(state);
+  if (meta.rareTalentId !== "sleep_fast_charge") return;
+  if (meta.sleepFastChargeMonth === state.time.absoluteMonth) return;
+  meta.sleepFastChargeMonth = state.time.absoluteMonth;
+  const energyBefore = deltas.energy ?? 0;
+  const stressBefore = deltas.stress ?? 0;
+  applyLive(state, deltas, "energy", 6);
+  applyLive(state, deltas, "stress", -3);
+  deltas.energy = Math.round((energyBefore + (deltas.energy ?? 0)) * 10) / 10;
+  deltas.stress = Math.round((stressBefore + (deltas.stress ?? 0)) * 10) / 10;
+}
+
 /** Spend one place action (or a free hotspot) and apply its effects. */
 export function doPlaceAction(state: GameState, actionId: string): PlaceResult {
   const meta = engineMeta(state);
@@ -104,9 +125,12 @@ export function doPlaceAction(state: GameState, actionId: string): PlaceResult {
     if (state.economy.balance < vending.cost) return { ok: false, reason: "noMoney", deltas };
     meta.vendingMonth = now;
     spend(state, deltas, vending.cost);
-    if (actionId === "protein_bar") { applyLive(state, deltas, "energy", 10); applyLive(state, deltas, "health", 2); }
-    if (actionId === "black_coffee") { applyLive(state, deltas, "energy", 14); applyLive(state, deltas, "stress", 4); }
-    if (actionId === "banana") { applyLive(state, deltas, "health", 3); applyLive(state, deltas, "energy", 5); }
+    // EconomyData effects verbatim.
+    if (actionId === "mineral_water") applyLive(state, deltas, "energy", 2);
+    if (actionId === "electrolyte_drink") applyLive(state, deltas, "energy", 5);
+    if (actionId === "protein_bar") { applyLive(state, deltas, "health", 3); applyLive(state, deltas, "stress", -1); }
+    if (actionId === "black_coffee") { applyLive(state, deltas, "energy", 4); applyLive(state, deltas, "stress", 1); }
+    if (actionId === "banana") { applyLive(state, deltas, "energy", 2); applyLive(state, deltas, "health", 1); }
     log(state, actionId);
     return { ok: true, deltas };
   }
@@ -146,11 +170,13 @@ export function doPlaceAction(state: GameState, actionId: string): PlaceResult {
       applyLive(state, deltas, "energy", owned.has("sleep_mask") ? 24 : 18);
       applyLive(state, deltas, "stress", -10);
       applyLive(state, deltas, "health", owned.has("foam_roller") ? 5 : 3);
+      applySleepFastCharge(state, deltas);
       break;
     case "city_walk":
       applyLive(state, deltas, "energy", -4);
       applyLive(state, deltas, "stress", -12);
       applyStat(state, deltas, "endurance", 0.3);
+      applySleepFastCharge(state, deltas);
       break;
     case "massage":
       applyLive(state, deltas, "stress", -15);
@@ -190,14 +216,20 @@ export function doPlaceAction(state: GameState, actionId: string): PlaceResult {
       const npcId = actionId.slice("npc_visit:".length);
       const rel = state.npcRelations[npcId];
       if (!rel) return { ok: false, reason: "unknown", deltas: {} };
-      rel.trust = Math.max(-100, Math.min(100, rel.trust + 3));
-      rel.affinities.friend = Math.min(100, rel.affinities.friend + 2);
+      // social_autopilot: first active NPC interaction each month costs
+      // no energy and relationship growth is +20%.
+      const autopilot =
+        meta.rareTalentId === "social_autopilot" && meta.socialAutopilotMonth !== now;
+      if (autopilot) meta.socialAutopilotMonth = now;
+      const trustGain = autopilot ? 3.6 : 3;
+      rel.trust = Math.max(-100, Math.min(100, rel.trust + trustGain));
+      rel.affinities.friend = Math.min(100, rel.affinities.friend + (autopilot ? 2.4 : 2));
       rel.interactionCount += 1;
       rel.lastSeenMonth = now;
       rel.monthsSinceLastSeen = 0;
-      deltas.trust = 3;
+      deltas.trust = trustGain;
       applyLive(state, deltas, "stress", -6);
-      applyLive(state, deltas, "energy", -4);
+      if (!autopilot) applyLive(state, deltas, "energy", -4);
     }
   }
   log(state, actionId);

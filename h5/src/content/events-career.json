@@ -188,6 +188,882 @@
         "title": "event.OFF-A-N03.title"
       }
     ],
+    "caregiver_child": [
+      {
+        "body": "event.CAR-K-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-P01.title"
+      },
+      {
+        "body": "event.CAR-K-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-P02.title"
+      },
+      {
+        "body": "event.CAR-K-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-P03.title"
+      },
+      {
+        "body": "event.CAR-K-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-N01.title"
+      },
+      {
+        "body": "event.CAR-K-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-N02.title"
+      },
+      {
+        "body": "event.CAR-K-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-K-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-K-N03.title"
+      }
+    ],
+    "caregiver_common": [
+      {
+        "body": "event.CAR-C-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-P01.title"
+      },
+      {
+        "body": "event.CAR-C-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-P02.title"
+      },
+      {
+        "body": "event.CAR-C-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-P03.title"
+      },
+      {
+        "body": "event.CAR-C-P04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-P04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-P04.title"
+      },
+      {
+        "body": "event.CAR-C-P05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-P05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-P05.title"
+      },
+      {
+        "body": "event.CAR-C-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-N01.title"
+      },
+      {
+        "body": "event.CAR-C-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-N02.title"
+      },
+      {
+        "body": "event.CAR-C-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-N03.title"
+      },
+      {
+        "body": "event.CAR-C-N04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-N04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-N04.title"
+      },
+      {
+        "body": "event.CAR-C-N05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "CAR-C-N05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.CAR-C-N05.title"
+      }
+    ],
+    "delivery_rider": [
+      {
+        "body": "event.PLT-R-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-P01.title"
+      },
+      {
+        "body": "event.PLT-R-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-P02.title"
+      },
+      {
+        "body": "event.PLT-R-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-P03.title"
+      },
+      {
+        "body": "event.PLT-R-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-N01.title"
+      },
+      {
+        "body": "event.PLT-R-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-N02.title"
+      },
+      {
+        "body": "event.PLT-R-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-R-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-R-N03.title"
+      }
+    ],
+    "education_role": [
+      {
+        "body": "event.PUB-E-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-P01.title"
+      },
+      {
+        "body": "event.PUB-E-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-P02.title"
+      },
+      {
+        "body": "event.PUB-E-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-P03.title"
+      },
+      {
+        "body": "event.PUB-E-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-N01.title"
+      },
+      {
+        "body": "event.PUB-E-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-N02.title"
+      },
+      {
+        "body": "event.PUB-E-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-E-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-E-N03.title"
+      }
+    ],
     "freelancer": [
       {
         "body": "event.FRE-P01.body",
@@ -686,6 +1562,570 @@
         "title": "event.FRE-N08.title"
       }
     ],
+    "graduate_student": [
+      {
+        "body": "event.STU-G-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-P01.title"
+      },
+      {
+        "body": "event.STU-G-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-P02.title"
+      },
+      {
+        "body": "event.STU-G-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-P03.title"
+      },
+      {
+        "body": "event.STU-G-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-N01.title"
+      },
+      {
+        "body": "event.STU-G-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-N02.title"
+      },
+      {
+        "body": "event.STU-G-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-G-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-G-N03.title"
+      }
+    ],
+    "high_school_student": [
+      {
+        "body": "event.STU-H-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-P01.title"
+      },
+      {
+        "body": "event.STU-H-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-P02.title"
+      },
+      {
+        "body": "event.STU-H-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-P03.title"
+      },
+      {
+        "body": "event.STU-H-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-N01.title"
+      },
+      {
+        "body": "event.STU-H-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-N02.title"
+      },
+      {
+        "body": "event.STU-H-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-H-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-H-N03.title"
+      }
+    ],
+    "medical_care": [
+      {
+        "body": "event.PUB-M-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-P01.title"
+      },
+      {
+        "body": "event.PUB-M-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-P02.title"
+      },
+      {
+        "body": "event.PUB-M-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-P03.title"
+      },
+      {
+        "body": "event.PUB-M-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-N01.title"
+      },
+      {
+        "body": "event.PUB-M-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-N02.title"
+      },
+      {
+        "body": "event.PUB-M-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-M-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-M-N03.title"
+      }
+    ],
     "office_common": [
       {
         "body": "event.OFF-C-P01.body",
@@ -998,6 +2438,943 @@
         "title": "event.OFF-C-N05.title"
       }
     ],
+    "phd_student": {},
+    "platform_common": [
+      {
+        "body": "event.PLT-C-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-P01.title"
+      },
+      {
+        "body": "event.PLT-C-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-P02.title"
+      },
+      {
+        "body": "event.PLT-C-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-P03.title"
+      },
+      {
+        "body": "event.PLT-C-P04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-P04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-P04.title"
+      },
+      {
+        "body": "event.PLT-C-P05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-P05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-P05.title"
+      },
+      {
+        "body": "event.PLT-C-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-N01.title"
+      },
+      {
+        "body": "event.PLT-C-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-N02.title"
+      },
+      {
+        "body": "event.PLT-C-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-N03.title"
+      },
+      {
+        "body": "event.PLT-C-N04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-N04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-N04.title"
+      },
+      {
+        "body": "event.PLT-C-N05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PLT-C-N05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PLT-C-N05.title"
+      }
+    ],
+    "public_common": [
+      {
+        "body": "event.PUB-C-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-P01.title"
+      },
+      {
+        "body": "event.PUB-C-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-P02.title"
+      },
+      {
+        "body": "event.PUB-C-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-P03.title"
+      },
+      {
+        "body": "event.PUB-C-P04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-P04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-P04.title"
+      },
+      {
+        "body": "event.PUB-C-P05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-P05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-P05.title"
+      },
+      {
+        "body": "event.PUB-C-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-N01.title"
+      },
+      {
+        "body": "event.PUB-C-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-N02.title"
+      },
+      {
+        "body": "event.PUB-C-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-N03.title"
+      },
+      {
+        "body": "event.PUB-C-N04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-N04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-N04.title"
+      },
+      {
+        "body": "event.PUB-C-N05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "PUB-C-N05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.PUB-C-N05.title"
+      }
+    ],
+    "student_common": [
+      {
+        "body": "event.STU-C-P01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-P01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-P01.title"
+      },
+      {
+        "body": "event.STU-C-P02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-P02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-P02.title"
+      },
+      {
+        "body": "event.STU-C-P03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-P03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-P03.title"
+      },
+      {
+        "body": "event.STU-C-P04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-P04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-P04.title"
+      },
+      {
+        "body": "event.STU-C-P05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-P05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.positive",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-P05.title"
+      },
+      {
+        "body": "event.STU-C-N01.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-N01",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-N01.title"
+      },
+      {
+        "body": "event.STU-C-N02.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": 0,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-N02",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-N02.title"
+      },
+      {
+        "body": "event.STU-C-N03.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-N03",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-N03.title"
+      },
+      {
+        "body": "event.STU-C-N04.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-N04",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-N04.title"
+      },
+      {
+        "body": "event.STU-C-N05.body",
+        "category": "career",
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 7,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "facts": [
+          "CAREER_EVENT"
+        ],
+        "handlingPriority": "normal",
+        "id": "STU-C-N05",
+        "kind": "FIXED",
+        "polarity": "career.polarity.negative",
+        "source": "career",
+        "status": "career.status.occurred",
+        "title": "event.STU-C-N05.title"
+      }
+    ],
     "technical_role": [
       {
         "body": "event.OFF-T-P01.body",
@@ -1185,6 +3562,7 @@
         "status": "career.status.occurred",
         "title": "event.OFF-T-N03.title"
       }
-    ]
+    ],
+    "undergraduate_student": {}
   }
 }

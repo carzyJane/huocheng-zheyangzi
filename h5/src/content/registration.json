@@ -1,5 +1,10 @@
 {
   "baseStats": {
+    "family_caregiver": {
+      "energy": 60,
+      "health": 58,
+      "stress": 84
+    },
     "freelancer": {
       "energy": 66,
       "health": 62,
@@ -9,9 +14,28 @@
       "energy": 48,
       "health": 56,
       "stress": 68
+    },
+    "platform_worker": {
+      "energy": 42,
+      "health": 62,
+      "stress": 68
+    },
+    "public_institution": {
+      "energy": 48,
+      "health": 61,
+      "stress": 64
+    },
+    "student": {
+      "energy": 89,
+      "health": 75,
+      "stress": 32
     }
   },
   "entryReasons": {
+    "family_caregiver": [
+      "registration.entryReasons.family_caregiver.1",
+      "registration.entryReasons.family_caregiver.2"
+    ],
     "freelancer": [
       "registration.entryReasons.freelancer.1",
       "registration.entryReasons.freelancer.2"
@@ -19,6 +43,18 @@
     "office_worker": [
       "registration.entryReasons.office_worker.1",
       "registration.entryReasons.office_worker.2"
+    ],
+    "platform_worker": [
+      "registration.entryReasons.platform_worker.1",
+      "registration.entryReasons.platform_worker.2"
+    ],
+    "public_institution": [
+      "registration.entryReasons.public_institution.1",
+      "registration.entryReasons.public_institution.2"
+    ],
+    "student": [
+      "registration.entryReasons.student.1",
+      "registration.entryReasons.student.2"
     ]
   },
   "genders": [
@@ -37,6 +73,28 @@
   ],
   "identities": [
     {
+      "label": "registration.identities.student.label",
+      "specializations": [
+        {
+          "label": "registration.identities.student.specializations.high_school_student.label",
+          "value": "high_school_student"
+        },
+        {
+          "label": "registration.identities.student.specializations.undergraduate_student.label",
+          "value": "undergraduate_student"
+        },
+        {
+          "label": "registration.identities.student.specializations.graduate_student.label",
+          "value": "graduate_student"
+        },
+        {
+          "label": "registration.identities.student.specializations.phd_student.label",
+          "value": "phd_student"
+        }
+      ],
+      "value": "student"
+    },
+    {
       "label": "registration.identities.office_worker.label",
       "specializations": [
         {
@@ -49,6 +107,35 @@
         }
       ],
       "value": "office_worker"
+    },
+    {
+      "label": "registration.identities.public_institution.label",
+      "specializations": [
+        {
+          "label": "registration.identities.public_institution.specializations.medical_care.label",
+          "value": "medical_care"
+        },
+        {
+          "label": "registration.identities.public_institution.specializations.education_role.label",
+          "value": "education_role"
+        }
+      ],
+      "value": "public_institution"
+    },
+    {
+      "label": "registration.identities.platform_worker.label",
+      "specializations": [
+        {
+          "label": "registration.identities.platform_worker.specializations.delivery_rider.label",
+          "value": "delivery_rider"
+        }
+      ],
+      "value": "platform_worker"
+    },
+    {
+      "label": "registration.identities.family_caregiver.label",
+      "specializations": {},
+      "value": "family_caregiver"
     },
     {
       "label": "registration.identities.freelancer.label",
@@ -71,12 +158,69 @@
     "registration.randomNames.12"
   ],
   "specializationAdjustments": {
+    "administrative_role": {
+      "energy": 1,
+      "health": -2,
+      "stress": 3
+    },
+    "delivery_rider": {
+      "energy": -6,
+      "health": 4,
+      "stress": 6
+    },
+    "education_role": {
+      "energy": -5,
+      "stress": 7
+    },
+    "graduate_student": {
+      "energy": -7,
+      "health": -2,
+      "stress": 16
+    },
+    "high_school_student": {
+      "energy": 5,
+      "health": 3,
+      "stress": 8
+    },
+    "medical_care": {
+      "energy": -9,
+      "health": -3,
+      "stress": 12
+    },
+    "phd_student": {
+      "energy": -10,
+      "health": -4,
+      "stress": 20
+    },
     "technical_role": {
       "energy": -5,
       "stress": 6
+    },
+    "undergraduate_student": {
+      "energy": 0,
+      "health": 0,
+      "stress": 8
     }
   },
   "specializationEntryReasons": {
+    "administrative_role": [
+      "registration.specializationEntryReasons.administrative_role.1"
+    ],
+    "delivery_rider": [
+      "registration.specializationEntryReasons.delivery_rider.1"
+    ],
+    "education_role": [
+      "registration.specializationEntryReasons.education_role.1"
+    ],
+    "graduate_student": [
+      "registration.specializationEntryReasons.graduate_student.1"
+    ],
+    "high_school_student": [
+      "registration.specializationEntryReasons.high_school_student.1"
+    ],
+    "medical_care": [
+      "registration.specializationEntryReasons.medical_care.1"
+    ],
     "technical_role": [
       "registration.specializationEntryReasons.technical_role.1"
     ]
