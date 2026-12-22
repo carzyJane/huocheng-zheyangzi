@@ -19,12 +19,16 @@ import npcsData from "../content/npcs.json";
 import enLocale from "../locales/en.json";
 import zhLocale from "../locales/zh.json";
 import { UI_STRINGS, type Lang, type UiKey } from "./strings.js";
+import {
+  PLACES, VENDING_ITEMS, STORE_ITEMS, doPlaceAction, placeActionsLeft,
+  engineMeta,
+} from "../engine/index.js";
 
 const SAVE_KEY = "live-like-this-save-v1";
 const LANG_KEY = "live-like-this-lang";
 const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
 
-type Screen = "title" | "setup" | "month" | "result" | "plan" | "people" | "profile" | "ending";
+type Screen = "title" | "setup" | "month" | "places" | "result" | "plan" | "people" | "profile" | "ending";
 
 interface SaveFile {
   version: 1;
@@ -192,8 +196,10 @@ function statusBar(): string {
       ${bar(u("health"), live.health, "hp")}${bar(u("energy"), live.energy, "en")}${bar(u("stress"), live.stress, "st")}
     </div>
     <nav class="tabs">
-      <button data-act="people">${u("people")}</button>
-      <button data-act="profile">${u("profile")}</button>
+      <button data-act="month" class="${screen === "month" ? "active" : ""}">${u("monthTab")}</button>
+      <button data-act="places" class="${screen === "places" ? "active" : ""}">${u("places")}${prepared ? `(${placeActionsLeft(state)})` : ""}</button>
+      <button data-act="people" class="${screen === "people" ? "active" : ""}">${u("people")}</button>
+      <button data-act="profile" class="${screen === "profile" ? "active" : ""}">${u("profile")}</button>
       <button data-act="lang">${u("language")}</button>
     </nav>
   </header>`;
@@ -215,15 +221,13 @@ function windowArt(): string {
   const s = state.liveState.stress;
   return s >= 80 ? "window-rainy" : s >= 60 ? "window-overcast" : s <= 30 ? "window-sunny" : "window-night";
 }
-function sceneHtml(npcId?: string): string {
-  const npc = npcId
-    ? `<img class="scene-npc" src="${asset(`image/npc_${npcId}_fullbody.webp`)}" alt="${esc(t(`npc.${npcId}.name`))}">`
-    : `<img class="scene-char" src="${asset(`image/ui/scene/${characterArt()}.webp`)}" alt="">`;
+function sceneHtml(): string {
+  // Original scene only — no NPC fullbody overlay (luo, 2026-12-22).
   return `<div class="scene">
     <img class="scene-layer" src="${asset("image/ui/scene/scene-base.webp")}" alt="">
     <img class="scene-layer" src="${asset(`image/ui/scene/${windowArt()}.webp`)}" alt="">
     <img class="scene-layer" src="${asset("image/ui/scene/equipment-default.webp")}" alt="">
-    ${npc}
+    <img class="scene-char" src="${asset(`image/ui/scene/${characterArt()}.webp`)}" alt="">
   </div>`;
 }
 
@@ -307,7 +311,8 @@ function monthScreen(): string {
     : undefined;
   return `<section class="screen scroll">
     ${statusBar()}
-    ${sceneHtml(npcId)}
+    ${sceneHtml()}
+    <button class="btn places-cta" data-act="places">${u("placesTitle")} · ${placeActionsLeft(state)} ${u("actionsLeft")} →</button>
     <div class="month-meta">
       <span>${u("planned")} ${prepared.plannedSessions}</span>
       <span>${u("trainingPreview")} ${prepared.trainingPreview.minimum}–${prepared.trainingPreview.maximum}</span>
@@ -322,6 +327,49 @@ function monthScreen(): string {
     <div class="choices">
       ${ev.choices.map((c) => `<button class="btn choice" data-choice="${esc(c.id)}">${esc(t(c.text))}${typeof c.cost === "number" && c.cost > 0 ? `<small>${u("cost")} ¥${c.cost}</small>` : ""}</button>`).join("")}
     </div>
+  </section>`;
+}
+
+function placeLabel(id: string): string {
+  if (id.startsWith("npc_visit:")) return `${u("place_npc_visit")} ${t(`npc.${id.slice(10)}.name`)}`;
+  const key = `place_${id}` as UiKey;
+  const itemKey = `item_${id}` as UiKey;
+  if (id === "cat") return u("catBtn");
+  return (UI_STRINGS[lang][key] as string) ?? (UI_STRINGS[lang][itemKey] as string) ?? id;
+}
+function placesScreen(): string {
+  if (!state) return "";
+  const meta = engineMeta(state);
+  const left = placeActionsLeft(state);
+  const now = state.time.absoluteMonth;
+  const owned = new Set(meta.ownedItems ?? []);
+  const btn = (id: string, label: string, hint: string, disabled: boolean) =>
+    `<button class="btn choice" data-place="${esc(id)}" ${disabled ? "disabled" : ""}><b>${esc(label)}</b><small>${esc(hint)}</small></button>`;
+  const metNpcs = JAM_NPC_IDS.filter((id) => {
+    const rel = state!.npcRelations[id];
+    return rel && rel.introducedMonth !== undefined;
+  });
+  return `<section class="screen scroll">
+    ${statusBar()}
+    ${sceneHtml()}
+    <h2>${u("placesTitle")}</h2>
+    <p class="hint">${u("placesHint")} <b>${left} ${u("actionsLeft")}</b></p>
+    <div class="choices">
+      ${PLACES.map((pl) => btn(pl.id, placeLabel(pl.id), u(`place_${pl.id}_hint` as UiKey), left <= 0 || state!.economy.balance < pl.cost)).join("")}
+      ${metNpcs.map((id) => btn(`npc_visit:${id}`, placeLabel(`npc_visit:${id}`), u("place_npc_visit_hint"), left <= 0)).join("")}
+      ${btn("cat", u("catBtn"), meta.catMonth === now ? u("doneThisMonth") : u("catHint"), meta.catMonth === now)}
+    </div>
+    <h3>${u("vendingTitle")}</h3>
+    <p class="hint">${u("vendingHint")}</p>
+    <div class="choices">
+      ${VENDING_ITEMS.map((it) => btn(it.id, placeLabel(it.id), meta.vendingMonth === now ? u("doneThisMonth") : "", meta.vendingMonth === now || state!.economy.balance < it.cost)).join("")}
+    </div>
+    <h3>${u("storeTitle")}</h3>
+    <p class="hint">${u("storeHint")}</p>
+    <div class="choices">
+      ${STORE_ITEMS.map((it) => btn(it.id, placeLabel(it.id), owned.has(it.id) ? u("owned") : u(`item_${it.id}_hint` as UiKey), owned.has(it.id) || state!.economy.balance < it.cost)).join("")}
+    </div>
+    <button class="btn primary big" data-act="month">${u("monthTab")} →</button>
   </section>`;
 }
 
@@ -412,6 +460,12 @@ function profileScreen(): string {
     ${sceneHtml()}
     <div class="panel"><h3>${u("bodyData")}</h3>
       <ul class="changes">${rows.map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>
+      <h3>${u("gear")}</h3>
+      <ul class="changes">${(engineMeta(state).ownedItems ?? []).length
+        ? (engineMeta(state).ownedItems ?? []).map((id) => `<li><span>${esc(placeLabel(id))}</span><b>✓</b></li>`).join("")
+        : `<li>${u("none")}</li>`}</ul>
+      <h3>${u("records")}</h3>
+      <ul class="changes">${(engineMeta(state).placeLog ?? []).slice(-8).reverse().map((r) => `<li><span>${u("month")} ${r.month}</span><b>${esc(placeLabel(r.id))}</b></li>`).join("") || `<li>${u("none")}</li>`}</ul>
       <h3>${u("anomalies")}</h3>
       <ul class="changes">${anomalies.length
         ? anomalies.map((a) => `<li><span>${esc(t(`body.partLabels.${a.part}`))}</span><b>${u("level")}${a.level}</b></li>`).join("")
@@ -474,6 +528,7 @@ export function mount(root: HTMLElement) {
       screen === "title" ? titleScreen()
       : screen === "setup" ? setupScreen()
       : screen === "month" ? monthScreen()
+      : screen === "places" ? placesScreen()
       : screen === "result" ? resultScreen()
       : screen === "plan" ? planScreen()
       : screen === "people" ? peopleScreen()
@@ -533,6 +588,28 @@ function bind(root: HTMLElement, render: () => void) {
     }
     render();
   });
+  root.querySelectorAll<HTMLElement>("[data-place]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (!state) return;
+      const id = el.dataset.place!;
+      const r = doPlaceAction(state, id);
+      if (!r.ok) {
+        notice = r.reason === "noActions" ? u("noActions")
+          : r.reason === "noMoney" ? u("noMoney") : u("alreadyDone");
+      } else {
+        const labels: Record<string, string> = {
+          health: u("health"), energy: u("energy"), stress: u("stress"),
+          strength: u("strength"), endurance: u("endurance"),
+          money: u("moneyLabel"), trust: u("trust"), anomaly: u("anomalyDown"),
+        };
+        const parts = Object.entries(r.deltas)
+          .filter(([, v]) => v !== 0)
+          .map(([k, v]) => `${labels[k] ?? k} ${v > 0 ? "+" : ""}${v}`);
+        notice = `${placeLabel(id)}${parts.length ? " · " + parts.join(" · ") : ""}`;
+      }
+      render();
+    });
+  });
   root.querySelectorAll<HTMLElement>("[data-act]").forEach((el) => {
     el.addEventListener("click", () => {
       const act = el.dataset.act;
@@ -556,7 +633,9 @@ function bind(root: HTMLElement, render: () => void) {
       else if (act === "people" || act === "profile") {
         returnScreen = screen;
         screen = act;
-      } else if (act === "back") screen = returnScreen;
+      } else if (act === "places") screen = "places";
+      else if (act === "month") { if (prepared) screen = "month"; }
+      else if (act === "back") screen = returnScreen;
       else if (act === "to-title") screen = "title";
       else if (act === "export") {
         const save = readSave();
