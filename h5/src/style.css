@@ -116,10 +116,28 @@ p { margin: 0; line-height: 1.65; }
 .tabs { display: flex; gap: 8px; }
 .tabs button.active { background: var(--accent); color: #fff; }
 .tabs button { flex: 1; background: var(--header2); color: var(--text-dark); border: 2px solid var(--line); padding: 6px; font-size: 14px; }
-.scene { position: relative; border: 2px solid var(--line-strong); overflow: hidden; flex: none; }
-.scene-layer { width: 100%; display: block; }
-.scene-layer + .scene-layer { position: absolute; inset: 0; height: 100%; object-fit: cover; }
-.scene-char, .scene-npc { position: absolute; bottom: 0; right: 6%; height: 92%; object-fit: contain; }
+.scene { position: relative; border: 2px solid var(--line-strong); overflow: hidden; flex: none; aspect-ratio: 780/412; background: var(--header); }
+.scene-stage { position: absolute; left: 0; right: 0; top: 0; height: calc(100% - 46px); }
+.scene-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-cat { position: absolute; left: 62%; top: 62%; width: 18%; height: 24%; object-fit: contain; pointer-events: none; }
+.scene-hotspot { position: absolute; background: transparent; border: none; padding: 0; cursor: pointer; z-index: 3; }
+.scene-hotspot:hover, .scene-hotspot:focus-visible { outline: 2px solid rgba(214,154,69,.8); outline-offset: -2px; }
+.scene-marker { position: absolute; width: 16px; height: 16px; z-index: 2; pointer-events: none; }
+.scene-narration { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; z-index: 4; overflow: hidden;
+  background: var(--header); color: var(--text-dark); padding: 4px 9px;
+  font-size: 12px; line-height: 1.3; display: flex; align-items: center; }
+.modal-backdrop { position: absolute; inset: 0; z-index: 20; background: rgba(16,30,25,.62);
+  display: grid; place-items: center; padding: 22px; }
+.modal { width: 100%; max-width: 320px; background: var(--bg); border: 2px solid var(--line-strong);
+  box-shadow: 4px 4px 0 rgba(40,75,64,.4); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+.setting-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); padding: 9px 10px; color: var(--text); font-size: 15px; }
+.setting-row.static { cursor: default; }
+.setting-icon { width: 20px; text-align: center; color: var(--accent-dark); flex: none; }
+.setting-label { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.setting-label input[type="range"] { width: 100%; accent-color: var(--accent); }
+.setting-value { color: var(--muted); font-size: 13px; flex: none; }
 .month-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .month-meta .warn { color: var(--danger); }
 .career small { color: var(--muted); }

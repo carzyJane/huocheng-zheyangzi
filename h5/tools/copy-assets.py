@@ -6,7 +6,7 @@ group, quality 82); pixel frames/icons stay PNG (tiny, crisp). The pixel
 font is copied byte-for-byte (full woff2, no subsetting).
 Requires Pillow. Run: python3 tools/copy-assets.py
 """
-import pathlib, shutil
+import pathlib, shutil, subprocess
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent  # repo root
@@ -27,11 +27,14 @@ JOBS += [
     ("image/ui/frame-outer-96.png", None),
     ("image/ui/frame-panel-64.png", None),
     ("image/ui/living-money-icon.png", None),
+    ("image/ui/observation-icons/message.png", None),
 ]
+# 颅内剧场 scene stickers: every layer MonthlyScene.lua can resolve.
 for name in ["scene-base", "window-sunny", "window-overcast", "window-rainy",
              "window-night", "character-energetic", "character-neutral",
              "character-tired", "character-exhausted", "character-unwell",
-             "character-waist-pain", "equipment-default", "cat-fat-black"]:
+             "character-waist-pain", "character-empty",
+             "equipment-default", "equipment-with-items", "cat-fat-black"]:
     JOBS.append((f"image/ui/scene/{name}.png", 640))
 for name in ["health", "body", "body-shape", "calendar", "dumbbell", "money",
              "person", "relationship", "home", "identity-card", "recovery",
@@ -67,6 +70,26 @@ def main():
         size = dst.stat().st_size
         total += size
         print(f"{dst.relative_to(DST)}  {size/1024:.0f} KB")
+    # Original audio: BGM loop + click. BGM transcoded mono 40kbps and split
+    # into <=80KB parts (app reassembles; keeps every file uploadable).
+    audio_dst = DST / "audio"
+    audio_dst.mkdir(parents=True, exist_ok=True)
+    bgm_tmp = audio_dst / "bgm.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i",
+                    str(SRC / "audio/sonican-sneaky-jazz-curious-loop-527153.mp3"),
+                    "-ac", "1", "-b:a", "40k", str(bgm_tmp)], check=True)
+    data = bgm_tmp.read_bytes(); bgm_tmp.unlink()
+    for i in range(0, len(data), 80000):
+        part = audio_dst / f"bgm.mp3.part{i // 80000}"
+        part.write_bytes(data[i:i + 80000])
+        total += part.stat().st_size
+        print(f"audio/{part.name}  {part.stat().st_size/1024:.0f} KB")
+    click_dst = audio_dst / "click.mp3"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i",
+                    str(SRC / "audio/mixkit-modern-technology-select-3124.wav"),
+                    "-ac", "1", "-b:a", "64k", str(click_dst)], check=True)
+    total += click_dst.stat().st_size
+    print(f"audio/click.mp3  {click_dst.stat().st_size/1024:.0f} KB")
     font_src = SRC / "fonts/fusion-pixel-12px-monospaced-sc-latin-400-normal.woff2"
     font_dst = DST / "fonts" / font_src.name
     font_dst.parent.mkdir(parents=True, exist_ok=True)

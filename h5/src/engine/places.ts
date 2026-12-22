@@ -94,6 +94,7 @@ export function doPlaceAction(state: GameState, actionId: string): PlaceResult {
     if (meta.catMonth === now) return { ok: false, reason: "already", deltas };
     meta.catMonth = now;
     applyLive(state, deltas, "stress", -5);
+    applyLive(state, deltas, "energy", 5); // original cat: 压力 -5｜精力 +5
     log(state, actionId);
     return { ok: true, deltas };
   }
