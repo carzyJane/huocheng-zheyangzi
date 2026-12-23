@@ -5,8 +5,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 8,
@@ -24,7 +24,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "health_zero_stop",
           "resultText": [
             "event.health_zero_warning.choice.health_zero_stop.feedback.1",
@@ -37,9 +37,9 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "cost": 100,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 35,
@@ -57,7 +57,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "health_zero_hospital",
           "resultText": [
             "event.health_zero_warning.choice.health_zero_hospital.feedback.1",
@@ -70,8 +70,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": {},
           "gameOver": true,
           "gameOverReason": "health_zero_continue_training",
@@ -102,8 +102,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 4,
@@ -121,7 +121,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "energy_zero_rest",
           "resultText": [
             "event.energy_zero_warning.choice.energy_zero_rest.feedback.1",
@@ -134,9 +134,9 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "cost": 100,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 35,
@@ -154,7 +154,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "energy_zero_hospital",
           "resultText": [
             "event.energy_zero_warning.choice.energy_zero_hospital.feedback.1",
@@ -167,8 +167,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": {},
           "gameOver": true,
           "gameOverReason": "energy_zero",
@@ -199,8 +199,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 4,
@@ -218,7 +218,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "stress_overload_rest",
           "resultText": [
             "event.stress_overload_warning.choice.stress_overload_rest.feedback.1",
@@ -231,9 +231,9 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "cost": 100,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 35,
@@ -251,7 +251,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "stress_overload_hospital",
           "resultText": [
             "event.stress_overload_warning.choice.stress_overload_hospital.feedback.1",
@@ -264,8 +264,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": {},
           "gameOver": true,
           "gameOverReason": "stress_overload",
@@ -296,8 +296,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 6,
@@ -315,7 +315,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "serious_injury_rehab",
           "resultText": [
             "event.serious_injury_warning.choice.serious_injury_rehab.feedback.1",
@@ -328,9 +328,9 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "cost": 100,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 35,
@@ -348,7 +348,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "serious_injury_hospital",
           "resultText": [
             "event.serious_injury_warning.choice.serious_injury_hospital.feedback.1",
@@ -361,7 +361,7 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "createsSeriousInjury": true,
           "effects": [
             {
@@ -380,7 +380,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "serious_injury_continue",
           "resultText": [
             "event.serious_injury_warning.choice.serious_injury_continue.feedback.1",
@@ -409,8 +409,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 8,
@@ -428,7 +428,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "stop_training",
           "resultText": [
             "event.body_shutdown.choice.stop_training.feedback.1"
@@ -440,8 +440,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 4,
@@ -459,7 +459,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "visit_once",
           "resultText": [
             "event.body_shutdown.choice.visit_once.feedback.1"
@@ -471,10 +471,10 @@
           "trainingGrowthModifier": 0.25
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "bodyEventChanceBonus": 15,
           "bodyEventChanceBonusMonths": 2,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -2,
@@ -492,7 +492,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "continue_normally",
           "resultText": [
             "event.body_shutdown.choice.continue_normally.feedback.1"
@@ -522,8 +522,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -2,
@@ -541,7 +541,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "keep_remaining_training",
           "resultText": [
             "event.continue_this_month.choice.keep_remaining_training.feedback.1"
@@ -555,8 +555,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 5,
@@ -569,7 +569,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "reduce_by_half",
           "resultText": [
             "event.continue_this_month.choice.reduce_by_half.feedback.1"
@@ -581,8 +581,8 @@
           "trainingGrowthModifier": 0.5
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 3,
@@ -600,7 +600,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "skip_this_month",
           "resultText": [
             "event.continue_this_month.choice.skip_this_month.feedback.1"
@@ -628,8 +628,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 2,
@@ -647,7 +647,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "minimum_effective_training",
           "resultText": [
             "event.false_health.choice.minimum_effective_training.feedback.1"
@@ -659,8 +659,8 @@
           "trainingGrowthModifier": 0.5
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 5,
@@ -673,7 +673,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "reduce_other_commitments",
           "resultText": [
             "event.false_health.choice.reduce_other_commitments.feedback.1"
@@ -684,10 +684,10 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "bodyEventChanceBonus": 10,
           "bodyEventChanceBonusMonths": 2,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 1,
@@ -705,7 +705,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "train_against_stress",
           "resultText": [
             "event.false_health.choice.train_against_stress.feedback.1"
@@ -735,8 +735,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 6,
@@ -754,7 +754,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "lower_intensity",
           "resultText": [
             "event.energy_without_health.choice.lower_intensity.feedback.1"
@@ -766,10 +766,10 @@
           "trainingGrowthModifier": 0.5
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "bodyEventChanceBonus": 8,
           "bodyEventChanceBonusMonths": 2,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -3,
@@ -787,7 +787,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "follow_original_plan",
           "resultText": [
             "event.energy_without_health.choice.follow_original_plan.feedback.1"
@@ -798,10 +798,10 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "bodyEventChanceBonus": 15,
           "bodyEventChanceBonusMonths": 2,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -6,
@@ -819,7 +819,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "add_more_training",
           "resultText": [
             "event.energy_without_health.choice.add_more_training.feedback.1"
@@ -849,8 +849,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -2,
@@ -863,7 +863,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "keep_plan_without_extra",
           "resultText": [
             "event.high_pressure_alertness.choice.keep_plan_without_extra.feedback.1"
@@ -874,8 +874,8 @@
           }
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": 2,
@@ -893,7 +893,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "actively_slow_down",
           "resultText": [
             "event.high_pressure_alertness.choice.actively_slow_down.feedback.1"
@@ -905,10 +905,10 @@
           "trainingGrowthModifier": 0.5
         },
         {
-          "allowsMedicalDebt": true,
+          "allowsMedicalDebt": false,
           "bodyEventChanceBonus": 10,
           "bodyEventChanceBonusMonths": 2,
-          "createsSeriousInjury": true,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -4,
@@ -926,7 +926,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "push_during_alertness",
           "resultText": [
             "event.high_pressure_alertness.choice.push_during_alertness.feedback.1"
@@ -957,8 +957,8 @@
       "category": "body_combo",
       "choices": [
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -3,
@@ -976,7 +976,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "attempt_breakthrough",
           "resultText": [
             "event.golden_window.choice.attempt_breakthrough.feedback.1"
@@ -988,10 +988,10 @@
           "trainingGrowthModifier": 1.2
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": {},
-          "gameOver": true,
+          "gameOver": false,
           "id": "continue_steady_growth",
           "resultText": [
             "event.golden_window.choice.continue_steady_growth.feedback.1"
@@ -1003,8 +1003,8 @@
           "trainingGrowthModifier": 1.1
         },
         {
-          "allowsMedicalDebt": true,
-          "createsSeriousInjury": true,
+          "allowsMedicalDebt": false,
+          "createsSeriousInjury": false,
           "effects": [
             {
               "delta": -3,
@@ -1017,7 +1017,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "gameOver": true,
+          "gameOver": false,
           "id": "try_new_training_route",
           "resultText": [
             "event.golden_window.choice.try_new_training_route.feedback.1"
@@ -1065,7 +1065,7 @@
             "type": "STATE_DELTA"
           }
         ],
-        "gameOver": true,
+        "gameOver": false,
         "id": "waist_level_four_surgery",
         "resultText": [
           "event.waist_level_four_emergency.choice.waist_level_four_surgery.feedback.1",
@@ -1080,8 +1080,8 @@
         }
       },
       {
-        "allowsMedicalDebt": true,
-        "createsSeriousInjury": true,
+        "allowsMedicalDebt": false,
+        "createsSeriousInjury": false,
         "effects": {},
         "gameOver": true,
         "gameOverReason": "waist_paralysis",

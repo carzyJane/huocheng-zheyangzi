@@ -1,0 +1,986 @@
+[
+  {
+    "body": "event.former_he_zu_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_he_zu_ask_sets",
+        "resultText": [
+          "event.former_he_zu_awkward_equipment.choice.former_he_zu_ask_sets.feedback.1"
+        ],
+        "text": "event.former_he_zu_awkward_equipment.choice.former_he_zu_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_he_zu_let_first",
+        "resultText": [
+          "event.former_he_zu_awkward_equipment.choice.former_he_zu_let_first.feedback.1"
+        ],
+        "text": "event.former_he_zu_awkward_equipment.choice.former_he_zu_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_he_zu_move_away",
+        "resultText": [
+          "event.former_he_zu_awkward_equipment.choice.former_he_zu_move_away.feedback.1"
+        ],
+        "text": "event.former_he_zu_awkward_equipment.choice.former_he_zu_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_he_zu_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "he_zu",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_he_zu_awkward_equipment",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_he_zu_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_he_zu_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_he_zu_share_equipment",
+        "resultText": [
+          "event.former_he_zu_settled_greeting.choice.former_he_zu_share_equipment.feedback.1"
+        ],
+        "text": "event.former_he_zu_settled_greeting.choice.former_he_zu_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_he_zu_brief_greeting",
+        "resultText": [
+          "event.former_he_zu_settled_greeting.choice.former_he_zu_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_he_zu_settled_greeting.choice.former_he_zu_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_he_zu_sets_only",
+        "resultText": [
+          "event.former_he_zu_settled_greeting.choice.former_he_zu_sets_only.feedback.1"
+        ],
+        "text": "event.former_he_zu_settled_greeting.choice.former_he_zu_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_he_zu_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "he_zu",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_he_zu_settled_greeting",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_he_zu_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.hezu_intro_twenty_eighth.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "leaderboard_challenge_unlocked",
+            "npcId": "he_zu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hezu_intro_recount",
+        "resultText": [
+          "event.hezu_intro_twenty_eighth.choice.hezu_intro_recount.feedback.1"
+        ],
+        "text": "event.hezu_intro_twenty_eighth.choice.hezu_intro_recount.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "leaderboard_challenge_unlocked",
+            "npcId": "he_zu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hezu_intro_accept",
+        "resultText": [
+          "event.hezu_intro_twenty_eighth.choice.hezu_intro_accept.feedback.1"
+        ],
+        "text": "event.hezu_intro_twenty_eighth.choice.hezu_intro_accept.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "he_zu"
+      ]
+    },
+    "eventBadge": "event.hezu_intro_twenty_eighth.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "FIRST_MEET",
+    "id": "hezu_intro_twenty_eighth",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 185,
+    "source": "npc",
+    "title": "event.hezu_intro_twenty_eighth.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.hezu_valid_rep.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hezu_valid_eye",
+        "resultText": [
+          "event.hezu_valid_rep.choice.hezu_valid_eye.feedback.1"
+        ],
+        "text": "event.hezu_valid_rep.choice.hezu_valid_eye.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hezu_valid_ruler",
+        "resultText": [
+          "event.hezu_valid_rep.choice.hezu_valid_ruler.feedback.1"
+        ],
+        "text": "event.hezu_valid_rep.choice.hezu_valid_ruler.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_intro_twenty_eighth",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_intro_twenty_eighth"
+      ]
+    },
+    "eventBadge": "event.hezu_valid_rep.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_STORY",
+    "id": "hezu_valid_rep",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.hezu_valid_rep.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hezu_last_two.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hezu_last_count",
+        "resultText": [
+          "event.hezu_last_two.choice.hezu_last_count.feedback.1"
+        ],
+        "text": "event.hezu_last_two.choice.hezu_last_count.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hezu_last_spirit",
+        "resultText": [
+          "event.hezu_last_two.choice.hezu_last_spirit.feedback.1"
+        ],
+        "text": "event.hezu_last_two.choice.hezu_last_spirit.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_valid_rep",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_valid_rep"
+      ]
+    },
+    "eventBadge": "event.hezu_last_two.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_STORY",
+    "id": "hezu_last_two",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.hezu_last_two.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hezu_board_maintenance.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hezu_board_restore",
+        "resultText": [
+          "event.hezu_board_maintenance.choice.hezu_board_restore.feedback.1"
+        ],
+        "text": "event.hezu_board_maintenance.choice.hezu_board_restore.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hezu_board_mark",
+        "resultText": [
+          "event.hezu_board_maintenance.choice.hezu_board_mark.feedback.1"
+        ],
+        "text": "event.hezu_board_maintenance.choice.hezu_board_mark.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_last_two",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_last_two"
+      ]
+    },
+    "eventBadge": "event.hezu_board_maintenance.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_STORY",
+    "id": "hezu_board_maintenance",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.hezu_board_maintenance.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hezu_cross_lusi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hezu_cross_lusi_1",
+        "resultText": [
+          "event.hezu_cross_lusi.choice.hezu_cross_lusi_1.feedback.1"
+        ],
+        "text": "event.hezu_cross_lusi.choice.hezu_cross_lusi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hezu_cross_lusi_2",
+        "resultText": [
+          "event.hezu_cross_lusi.choice.hezu_cross_lusi_2.feedback.1"
+        ],
+        "text": "event.hezu_cross_lusi.choice.hezu_cross_lusi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hezu_cross_lusi_3",
+        "resultText": [
+          "event.hezu_cross_lusi.choice.hezu_cross_lusi_3.feedback.1"
+        ],
+        "text": "event.hezu_cross_lusi.choice.hezu_cross_lusi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "he_zu",
+        "lu_si"
+      ],
+      "requiredEvents": [
+        "hezu_valid_rep"
+      ],
+      "requiredIntroducedNpcIds": [
+        "he_zu",
+        "lu_si"
+      ]
+    },
+    "eventBadge": "event.hezu_cross_lusi.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_STORY",
+    "id": "hezu_cross_lusi",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu",
+      "lu_si"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.hezu_cross_lusi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hezu_cross_levi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hezu_cross_levi_1",
+        "resultText": [
+          "event.hezu_cross_levi.choice.hezu_cross_levi_1.feedback.1"
+        ],
+        "text": "event.hezu_cross_levi.choice.hezu_cross_levi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hezu_cross_levi_2",
+        "resultText": [
+          "event.hezu_cross_levi.choice.hezu_cross_levi_2.feedback.1"
+        ],
+        "text": "event.hezu_cross_levi.choice.hezu_cross_levi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hezu_cross_levi_3",
+        "resultText": [
+          "event.hezu_cross_levi.choice.hezu_cross_levi_3.feedback.1"
+        ],
+        "text": "event.hezu_cross_levi.choice.hezu_cross_levi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "he_zu",
+        "levi"
+      ],
+      "requiredEvents": [
+        "hezu_last_two"
+      ],
+      "requiredIntroducedNpcIds": [
+        "he_zu",
+        "levi"
+      ]
+    },
+    "eventBadge": "event.hezu_cross_levi.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_STORY",
+    "id": "hezu_cross_levi",
+    "ignoreLocationAvailability": true,
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu",
+      "levi"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.hezu_cross_levi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hezu_deep_real_score.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hezu_deep_real_score_1",
+        "resultText": [
+          "event.hezu_deep_real_score.choice.hezu_deep_real_score_1.feedback.1"
+        ],
+        "text": "event.hezu_deep_real_score.choice.hezu_deep_real_score_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hezu_deep_real_score_2",
+        "resultText": [
+          "event.hezu_deep_real_score.choice.hezu_deep_real_score_2.feedback.1"
+        ],
+        "text": "event.hezu_deep_real_score.choice.hezu_deep_real_score_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 22,
+      "requiredAnyEvents": [
+        "hezu_cross_lusi",
+        "hezu_cross_levi"
+      ],
+      "requiredEvents": [
+        "hezu_intro_twenty_eighth",
+        "hezu_valid_rep",
+        "hezu_last_two",
+        "hezu_board_maintenance"
+      ]
+    },
+    "eventBadge": "event.hezu_deep_real_score.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_deep_real_score",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 82,
+    "source": "npc",
+    "title": "event.hezu_deep_real_score.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hezu_relation_private_column.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "he_zu",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "hezu_relation_private_column_friend",
+        "npcId": "he_zu",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.hezu_relation_private_column.choice.hezu_relation_private_column_friend.feedback.1"
+        ],
+        "text": "event.hezu_relation_private_column.choice.hezu_relation_private_column_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "he_zu",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "hezu_relation_private_column_lover",
+        "npcId": "he_zu",
+        "relationshipRoute": "lover",
+        "requiresNoActiveAnomalies": false,
+        "requiresRehabBoundary": false,
+        "resultText": [
+          "event.hezu_relation_private_column.choice.hezu_relation_private_column_lover.feedback.1"
+        ],
+        "text": "event.hezu_relation_private_column.choice.hezu_relation_private_column_lover.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "hezu_relation_private_column_wait",
+        "resultText": [
+          "event.hezu_relation_private_column.choice.hezu_relation_private_column_wait.feedback.1"
+        ],
+        "text": "event.hezu_relation_private_column.choice.hezu_relation_private_column_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_deep_real_score",
+        "months": 1
+      },
+      "minTrust": 28,
+      "requiredEvents": [
+        "hezu_deep_real_score"
+      ],
+      "requiredNoRelationshipResult": true
+    },
+    "eventBadge": "event.hezu_relation_private_column.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_relation_private_column",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 80,
+    "source": "npc",
+    "title": "event.hezu_relation_private_column.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.hezu_friend_data_audit.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hezu_friend_data_audit_continue",
+        "resultText": [
+          "event.hezu_friend_data_audit.choice.hezu_friend_data_audit_continue.feedback.1"
+        ],
+        "text": "event.hezu_friend_data_audit.choice.hezu_friend_data_audit_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_relation_private_column",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_relation_private_column"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.hezu_friend_data_audit.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_friend_data_audit",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.hezu_friend_data_audit.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.hezu_romance_first_report.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hezu_romance_first_report_continue",
+        "resultText": [
+          "event.hezu_romance_first_report.choice.hezu_romance_first_report_continue.feedback.1"
+        ],
+        "text": "event.hezu_romance_first_report.choice.hezu_romance_first_report_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_relation_private_column",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_relation_private_column"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.hezu_romance_first_report.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_romance_first_report",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.hezu_romance_first_report.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hezu_romance_bad_day.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hezu_romance_bad_day_continue",
+        "resultText": [
+          "event.hezu_romance_bad_day.choice.hezu_romance_bad_day_continue.feedback.1"
+        ],
+        "text": "event.hezu_romance_bad_day.choice.hezu_romance_bad_day_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_romance_first_report",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_romance_first_report"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.hezu_romance_bad_day.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_romance_bad_day",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.hezu_romance_bad_day.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hezu_romance_end_only_ranking.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hezu_romance_end_only_ranking_continue",
+        "resultText": [
+          "event.hezu_romance_end_only_ranking.choice.hezu_romance_end_only_ranking_continue.feedback.1"
+        ],
+        "text": "event.hezu_romance_end_only_ranking.choice.hezu_romance_end_only_ranking_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "hezu_romance_bad_day",
+        "months": 1
+      },
+      "requiredEvents": [
+        "hezu_romance_bad_day"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.hezu_romance_end_only_ranking.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "hezu_romance_end_only_ranking",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.hezu_romance_end_only_ranking.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.hezu_relationship_repeat.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 1,
+            "target": "playerStats.endurance",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hezu_relationship_repeat_friend",
+        "npcId": "he_zu",
+        "requiredRelationshipResult": "BEST_FRIEND",
+        "resultText": [
+          "event.hezu_relationship_repeat.choice.hezu_relationship_repeat_friend.feedback.1"
+        ],
+        "text": "event.hezu_relationship_repeat.choice.hezu_relationship_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "he_zu",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_INJURY_RISK_REDUCTION_CHARGE",
+            "value": 1
+          }
+        ],
+        "id": "hezu_relationship_repeat_lover",
+        "npcId": "he_zu",
+        "requiredRelationshipResult": "LOVER",
+        "resultText": [
+          "event.hezu_relationship_repeat.choice.hezu_relationship_repeat_lover.feedback.1"
+        ],
+        "text": "event.hezu_relationship_repeat.choice.hezu_relationship_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hezu_friend_data_audit",
+        "hezu_romance_end_only_ranking"
+      ]
+    },
+    "cooldownMonths": 2,
+    "eventBadge": "event.hezu_relationship_repeat.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "he_zu",
+    "eventType": "REPEAT",
+    "id": "hezu_relationship_repeat",
+    "locationId": "crossfit_box",
+    "locationIds": [
+      "crossfit_box"
+    ],
+    "npcIds": [
+      "he_zu"
+    ],
+    "priority": 30,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.hezu_relationship_repeat.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  }
+]

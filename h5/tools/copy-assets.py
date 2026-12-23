@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent  # repo root
 SRC = ROOT / "assets"
 DST = ROOT / "h5" / "public" / "assets"
 
-NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "zhou_kai_dan"]
+NPCS = ["jing_tai", "tang_bo", "lu_si", "hao_tiantian", "kun_kun", "bi_yi", "lin_wen", "a_ruo", "zhou_kai_dan", "zhou_xu", "qiao_mian", "dai_quan", "zhen_ziran", "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen"]  # levi handled below (timestamped sources)
 # (source rel path, max width or None=keep png as-is)
 JOBS = []
 for npc in NPCS:

@@ -721,3 +721,38 @@ p { margin: 0; line-height: 1.65; }
 .review-empty { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
 .npc-review { cursor: pointer; }
 .screen.scroll { overflow-x: hidden; }
+
+/* ===== Compact fit (phones, incl. itch.io mobile embed) =====
+   itch serves the embed at a fixed 480x900 iframe even on phones, so
+   the iframe is wider/taller than the device screen and a plain
+   max-width media query never fires inside it. app.ts detects a
+   coarse-pointer small screen, adds .compact to <html>, and sets
+   --fit-scale / --stage-h so the 392px design stage scales to fill
+   exactly the visible width. Desktop embeds keep the phone case. */
+html.compact, html.compact body { height: 100%; overflow: hidden; }
+html.compact .desk { position: fixed; inset: 0; min-height: 0; padding: 0;
+  display: block; place-items: start; background: var(--bg); overflow: hidden; }
+html.compact .phone { width: 392px; height: var(--stage-h, 100dvh); margin: 0;
+  padding: 0; border: none; border-radius: 0; box-shadow: none;
+  background: none; transform: scale(var(--fit-scale, 1));
+  transform-origin: 0 0; }
+html.compact .phone::before, html.compact .phone::after,
+html.compact .phone-notch, html.compact .phone-status,
+html.compact .case-ear, html.compact .case-sticker,
+html.compact .case-charm { display: none; }
+html.compact .game { border-radius: 0; box-shadow: none; }
+html.compact .modal-backdrop, html.compact .coach-overlay,
+html.compact .loading-overlay, html.compact .ending-teaser {
+  inset: 0; border-radius: 0; }
+html.compact .screen { padding-top: 18px; }
+html.compact .status { margin-top: -18px; padding-top: 18px; }
+html.compact .month-screen, html.compact .places-screen { padding-top: 0; }
+html.compact .setup-screen { padding-top: 16px; }
+
+/* Annual report (BuildAnnualReportPage) + ending verdict */
+.annual-entry { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.annual-entry:last-child { border-bottom: none; }
+.annual-label { font-size: 10px; letter-spacing: .08em; opacity: .75; }
+.annual-primary { font-size: 15px; font-weight: bold; line-height: 1.35; white-space: pre-line; }
+.annual-secondary { font-size: 13px; font-weight: bold; line-height: 1.4; white-space: pre-line; opacity: .9; }
+.ending-verdict { text-align: left; }

@@ -1,0 +1,1225 @@
+[
+  {
+    "body": "event.former_zhen_ziran_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_ask_sets",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_ask_sets.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_let_first",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_let_first.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_move_away",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_move_away.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment.choice.former_zhen_ziran_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhen_ziran_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_zhen_ziran_awkward_equipment",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhen_ziran_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_zhen_ziran_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_share_equipment",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_share_equipment.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_brief_greeting",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_zhen_ziran_sets_only",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_sets_only.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting.choice.former_zhen_ziran_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhen_ziran_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_zhen_ziran_settled_greeting",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhen_ziran_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_zhen_ziran_awkward_equipment_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_ask_sets",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_ask_sets.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_let_first",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_let_first.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_move_away",
+        "resultText": [
+          "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_move_away.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_awkward_equipment_location.choice.former_zhen_ziran_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhen_ziran_awkward_equipment_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_zhen_ziran_awkward_equipment_location",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhen_ziran_awkward_equipment_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_zhen_ziran_settled_greeting_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_share_equipment",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_share_equipment.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhen_ziran_brief_greeting",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_zhen_ziran_sets_only",
+        "resultText": [
+          "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_sets_only.feedback.1"
+        ],
+        "text": "event.former_zhen_ziran_settled_greeting_location.choice.former_zhen_ziran_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhen_ziran_settled_greeting_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_zhen_ziran_settled_greeting_location",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhen_ziran_settled_greeting_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhenziran_intro_close_computer.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "no_data_mode_unlocked",
+            "npcId": "zhen_ziran",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhen_how_know",
+        "resultText": [
+          "event.zhenziran_intro_close_computer.choice.zhen_how_know.feedback.1"
+        ],
+        "text": "event.zhenziran_intro_close_computer.choice.zhen_how_know.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "no_data_mode_unlocked",
+            "npcId": "zhen_ziran",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhen_agree",
+        "resultText": [
+          "event.zhenziran_intro_close_computer.choice.zhen_agree.feedback.1"
+        ],
+        "text": "event.zhenziran_intro_close_computer.choice.zhen_agree.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "no_data_mode_unlocked",
+            "npcId": "zhen_ziran",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhen_open_meter",
+        "resultText": [
+          "event.zhenziran_intro_close_computer.choice.zhen_open_meter.feedback.1"
+        ],
+        "text": "event.zhenziran_intro_close_computer.choice.zhen_open_meter.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredLocationHandledVisits": {
+        "count": 1,
+        "locationId": "cycling_route"
+      },
+      "requiredUnintroducedNpcIds": [
+        "zhen_ziran"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "FIRST_MEET",
+    "id": "zhenziran_intro_close_computer",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 190,
+    "source": "npc",
+    "title": "event.zhenziran_intro_close_computer.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.zhenziran_casual_ride.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhen_follow",
+        "resultText": [
+          "event.zhenziran_casual_ride.choice.zhen_follow.feedback.1"
+        ],
+        "text": "event.zhenziran_casual_ride.choice.zhen_follow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhen_slow",
+        "resultText": [
+          "event.zhenziran_casual_ride.choice.zhen_slow.feedback.1"
+        ],
+        "text": "event.zhenziran_casual_ride.choice.zhen_slow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhen_segment",
+        "resultText": [
+          "event.zhenziran_casual_ride.choice.zhen_segment.feedback.1"
+        ],
+        "text": "event.zhenziran_casual_ride.choice.zhen_segment.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_intro_close_computer"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_casual_ride",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.zhenziran_casual_ride.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhenziran_segment_end.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhen_expose",
+        "resultText": [
+          "event.zhenziran_segment_end.choice.zhen_expose.feedback.1"
+        ],
+        "text": "event.zhenziran_segment_end.choice.zhen_expose.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "zhen_nod",
+        "resultText": [
+          "event.zhenziran_segment_end.choice.zhen_nod.feedback.1"
+        ],
+        "text": "event.zhenziran_segment_end.choice.zhen_nod.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhen_sprint_first",
+        "resultText": [
+          "event.zhenziran_segment_end.choice.zhen_sprint_first.feedback.1"
+        ],
+        "text": "event.zhenziran_segment_end.choice.zhen_sprint_first.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_casual_ride"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_segment_end",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.zhenziran_segment_end.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhenziran_screenshot_evidence.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhen_academic",
+        "resultText": [
+          "event.zhenziran_screenshot_evidence.choice.zhen_academic.feedback.1"
+        ],
+        "text": "event.zhenziran_screenshot_evidence.choice.zhen_academic.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhen_full_rank",
+        "resultText": [
+          "event.zhenziran_screenshot_evidence.choice.zhen_full_rank.feedback.1"
+        ],
+        "text": "event.zhenziran_screenshot_evidence.choice.zhen_full_rank.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "zhen_delete",
+        "resultText": [
+          "event.zhenziran_screenshot_evidence.choice.zhen_delete.feedback.1"
+        ],
+        "text": "event.zhenziran_screenshot_evidence.choice.zhen_delete.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_segment_end"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_screenshot_evidence",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.zhenziran_screenshot_evidence.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhenziran_not_uploaded.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhen_no_record",
+        "resultText": [
+          "event.zhenziran_not_uploaded.choice.zhen_no_record.feedback.1"
+        ],
+        "text": "event.zhenziran_not_uploaded.choice.zhen_no_record.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhen_slow_home",
+        "resultText": [
+          "event.zhenziran_not_uploaded.choice.zhen_slow_home.feedback.1"
+        ],
+        "text": "event.zhenziran_not_uploaded.choice.zhen_slow_home.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhen_data_record",
+        "resultText": [
+          "event.zhenziran_not_uploaded.choice.zhen_data_record.feedback.1"
+        ],
+        "text": "event.zhenziran_not_uploaded.choice.zhen_data_record.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_screenshot_evidence"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_not_uploaded",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.zhenziran_not_uploaded.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhenziran_relationship_route.body",
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.zhenziran_relationship_route.choice.zhen_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "zhen_ziran",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "npcId": "zhen_ziran",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "zhen_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.zhenziran_relationship_route.choice.zhen_route_friend.feedback.1"
+        ],
+        "text": "event.zhenziran_relationship_route.choice.zhen_route_friend.label"
+      },
+      {
+        "consequenceHint": "event.zhenziran_relationship_route.choice.zhen_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "zhen_ziran",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "npcId": "zhen_ziran",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "zhen_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.zhenziran_relationship_route.choice.zhen_route_lover.feedback.1"
+        ],
+        "text": "event.zhenziran_relationship_route.choice.zhen_route_lover.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 25,
+      "requiredEvents": [
+        "zhenziran_not_uploaded"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_relationship_route",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 75,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.zhenziran_relationship_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.zhenziran_relationship_route.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhenziran_friend_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "scenic_detour_unlocked",
+            "npcId": "zhen_ziran",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhen_friend_keep_route",
+        "resultText": [
+          "event.zhenziran_friend_final.choice.zhen_friend_keep_route.feedback.1"
+        ],
+        "text": "event.zhenziran_friend_final.choice.zhen_friend_keep_route.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_relationship_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_friend_final",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.zhenziran_friend_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhenziran_lover_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "zhen_lover_follow",
+        "resultText": [
+          "event.zhenziran_lover_final.choice.zhen_lover_follow.feedback.1"
+        ],
+        "text": "event.zhenziran_lover_final.choice.zhen_lover_follow.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhenziran_relationship_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhenziran_lover_final",
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.zhenziran_lover_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhen_cross_biyi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhen_cross_biyi_1",
+        "resultText": [
+          "event.zhen_cross_biyi.choice.zhen_cross_biyi_1.feedback.1"
+        ],
+        "text": "event.zhen_cross_biyi.choice.zhen_cross_biyi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_biyi_2",
+        "resultText": [
+          "event.zhen_cross_biyi.choice.zhen_cross_biyi_2.feedback.1"
+        ],
+        "text": "event.zhen_cross_biyi.choice.zhen_cross_biyi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_biyi_3",
+        "resultText": [
+          "event.zhen_cross_biyi.choice.zhen_cross_biyi_3.feedback.1"
+        ],
+        "text": "event.zhen_cross_biyi.choice.zhen_cross_biyi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "zhen_ziran",
+        "bi_yi"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhen_cross_biyi",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran",
+      "bi_yi"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.zhen_cross_biyi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhen_cross_jingtai.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhen_cross_jingtai_1",
+        "resultText": [
+          "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_1.feedback.1"
+        ],
+        "text": "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_jingtai_2",
+        "resultText": [
+          "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_2.feedback.1"
+        ],
+        "text": "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_jingtai_3",
+        "resultText": [
+          "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_3.feedback.1"
+        ],
+        "text": "event.zhen_cross_jingtai.choice.zhen_cross_jingtai_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "zhen_ziran",
+        "jing_tai"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhen_cross_jingtai",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran",
+      "jing_tai"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.zhen_cross_jingtai.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhen_cross_kun.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhen_cross_kun_1",
+        "resultText": [
+          "event.zhen_cross_kun.choice.zhen_cross_kun_1.feedback.1"
+        ],
+        "text": "event.zhen_cross_kun.choice.zhen_cross_kun_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_kun_2",
+        "resultText": [
+          "event.zhen_cross_kun.choice.zhen_cross_kun_2.feedback.1"
+        ],
+        "text": "event.zhen_cross_kun.choice.zhen_cross_kun_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_kun_3",
+        "resultText": [
+          "event.zhen_cross_kun.choice.zhen_cross_kun_3.feedback.1"
+        ],
+        "text": "event.zhen_cross_kun.choice.zhen_cross_kun_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "zhen_ziran",
+        "kun_kun"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhen_cross_kun",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran",
+      "kun_kun"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.zhen_cross_kun.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhen_cross_hao.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhen_cross_hao_1",
+        "resultText": [
+          "event.zhen_cross_hao.choice.zhen_cross_hao_1.feedback.1"
+        ],
+        "text": "event.zhen_cross_hao.choice.zhen_cross_hao_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_hao_2",
+        "resultText": [
+          "event.zhen_cross_hao.choice.zhen_cross_hao_2.feedback.1"
+        ],
+        "text": "event.zhen_cross_hao.choice.zhen_cross_hao_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_hao_3",
+        "resultText": [
+          "event.zhen_cross_hao.choice.zhen_cross_hao_3.feedback.1"
+        ],
+        "text": "event.zhen_cross_hao.choice.zhen_cross_hao_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "zhen_ziran",
+        "hao_tiantian"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhen_cross_hao",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran",
+      "hao_tiantian"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.zhen_cross_hao.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhen_cross_tang.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhen_cross_tang_1",
+        "resultText": [
+          "event.zhen_cross_tang.choice.zhen_cross_tang_1.feedback.1"
+        ],
+        "text": "event.zhen_cross_tang.choice.zhen_cross_tang_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_tang_2",
+        "resultText": [
+          "event.zhen_cross_tang.choice.zhen_cross_tang_2.feedback.1"
+        ],
+        "text": "event.zhen_cross_tang.choice.zhen_cross_tang_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhen_ziran",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "zhen_cross_tang_3",
+        "resultText": [
+          "event.zhen_cross_tang.choice.zhen_cross_tang_3.feedback.1"
+        ],
+        "text": "event.zhen_cross_tang.choice.zhen_cross_tang_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "zhen_ziran",
+        "tang_bo"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhen_ziran",
+    "eventType": "NPC_STORY",
+    "id": "zhen_cross_tang",
+    "ignoreLocationAvailability": true,
+    "locationId": "cycling_route",
+    "locationIds": [
+      "cycling_route"
+    ],
+    "npcIds": [
+      "zhen_ziran",
+      "tang_bo"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.zhen_cross_tang.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  }
+]

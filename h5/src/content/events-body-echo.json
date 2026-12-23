@@ -1,0 +1,189 @@
+[
+  {
+    "body": "event.body_echo_tang_giant_flesh.body",
+    "currentTitles": [
+      "event.body_echo_tang_giant_flesh.currentTitles.1"
+    ],
+    "dimension": "bodyType",
+    "id": "body_echo_tang_giant_flesh",
+    "npcId": "tang_bo",
+    "title": "event.body_echo_tang_giant_flesh.title"
+  },
+  {
+    "body": "event.body_echo_tang_mountain.body",
+    "currentTitles": [
+      "event.body_echo_tang_mountain.currentTitles.1"
+    ],
+    "dimension": "bodyType",
+    "id": "body_echo_tang_mountain",
+    "npcId": "tang_bo",
+    "title": "event.body_echo_tang_mountain.title"
+  },
+  {
+    "body": "event.body_echo_tang_smaller.body",
+    "currentTitles": [
+      "event.body_echo_tang_smaller.currentTitles.1",
+      "event.body_echo_tang_smaller.currentTitles.2"
+    ],
+    "dimension": "bodyType",
+    "direction": "down",
+    "id": "body_echo_tang_smaller",
+    "npcId": "tang_bo",
+    "title": "event.body_echo_tang_smaller.title"
+  },
+  {
+    "body": "event.body_echo_kun_clothes.body",
+    "currentTitles": [
+      "event.body_echo_kun_clothes.currentTitles.1",
+      "event.body_echo_kun_clothes.currentTitles.2"
+    ],
+    "dimension": "bodyType",
+    "id": "body_echo_kun_clothes",
+    "npcId": "kun_kun",
+    "title": "event.body_echo_kun_clothes.title"
+  },
+  {
+    "body": "event.body_echo_aruo_doorframe.body",
+    "currentTitles": [
+      "event.body_echo_aruo_doorframe.currentTitles.1"
+    ],
+    "dimension": "bodyType",
+    "id": "body_echo_aruo_doorframe",
+    "npcId": "a_ruo",
+    "title": "event.body_echo_aruo_doorframe.title"
+  },
+  {
+    "body": "event.body_echo_biyi_volume.body",
+    "currentTitles": [
+      "event.body_echo_biyi_volume.currentTitles.1",
+      "event.body_echo_biyi_volume.currentTitles.2"
+    ],
+    "dimension": "bodyType",
+    "direction": "up",
+    "id": "body_echo_biyi_volume",
+    "npcId": "bi_yi",
+    "title": "event.body_echo_biyi_volume.title"
+  },
+  {
+    "body": "event.body_echo_levi_strength_beast.body",
+    "currentTitles": [
+      "event.body_echo_levi_strength_beast.currentTitles.1"
+    ],
+    "dimension": "strength",
+    "id": "body_echo_levi_strength_beast",
+    "npcId": "levi",
+    "title": "event.body_echo_levi_strength_beast.title"
+  },
+  {
+    "body": "event.body_echo_tang_strength.body",
+    "currentTitles": [
+      "event.body_echo_tang_strength.currentTitles.1",
+      "event.body_echo_tang_strength.currentTitles.2"
+    ],
+    "dimension": "strength",
+    "direction": "up",
+    "id": "body_echo_tang_strength",
+    "npcId": "tang_bo",
+    "title": "event.body_echo_tang_strength.title"
+  },
+  {
+    "body": "event.body_echo_lin_strength_beast.body",
+    "currentTitles": [
+      "event.body_echo_lin_strength_beast.currentTitles.1"
+    ],
+    "dimension": "strength",
+    "id": "body_echo_lin_strength_beast",
+    "npcId": "lin_wen",
+    "title": "event.body_echo_lin_strength_beast.title"
+  },
+  {
+    "body": "event.body_echo_zhou_strength_down.body",
+    "currentTitles": [
+      "event.body_echo_zhou_strength_down.currentTitles.1",
+      "event.body_echo_zhou_strength_down.currentTitles.2"
+    ],
+    "dimension": "strength",
+    "direction": "down",
+    "id": "body_echo_zhou_strength_down",
+    "npcId": "zhou_kai_dan",
+    "title": "event.body_echo_zhou_strength_down.title"
+  },
+  {
+    "body": "event.body_echo_hao_battery.body",
+    "currentTitles": [
+      "event.body_echo_hao_battery.currentTitles.1"
+    ],
+    "dimension": "endurance",
+    "id": "body_echo_hao_battery",
+    "npcId": "hao_tiantian",
+    "title": "event.body_echo_hao_battery.title"
+  },
+  {
+    "body": "event.body_echo_lu_endurance_up.body",
+    "currentTitles": [
+      "event.body_echo_lu_endurance_up.currentTitles.1",
+      "event.body_echo_lu_endurance_up.currentTitles.2"
+    ],
+    "dimension": "endurance",
+    "direction": "up",
+    "id": "body_echo_lu_endurance_up",
+    "npcId": "lu_si",
+    "title": "event.body_echo_lu_endurance_up.title"
+  },
+  {
+    "body": "event.body_echo_jing_endurance_down.body",
+    "currentTitles": [
+      "event.body_echo_jing_endurance_down.currentTitles.1"
+    ],
+    "dimension": "endurance",
+    "direction": "down",
+    "id": "body_echo_jing_endurance_down",
+    "npcId": "jing_tai",
+    "title": "event.body_echo_jing_endurance_down.title"
+  },
+  {
+    "body": "event.body_echo_jing_fragile.body",
+    "currentTitles": [
+      "event.body_echo_jing_fragile.currentTitles.1"
+    ],
+    "dimension": "recovery",
+    "direction": "down",
+    "id": "body_echo_jing_fragile",
+    "npcId": "jing_tai",
+    "title": "event.body_echo_jing_fragile.title"
+  },
+  {
+    "body": "event.body_echo_biyi_recovered.body",
+    "currentTitles": [
+      "event.body_echo_biyi_recovered.currentTitles.1"
+    ],
+    "dimension": "recovery",
+    "direction": "up",
+    "id": "body_echo_biyi_recovered",
+    "npcId": "bi_yi",
+    "title": "event.body_echo_biyi_recovered.title"
+  },
+  {
+    "body": "event.body_echo_lin_full_health.body",
+    "currentTitles": [
+      "event.body_echo_lin_full_health.currentTitles.1"
+    ],
+    "dimension": "recovery",
+    "direction": "up",
+    "id": "body_echo_lin_full_health",
+    "npcId": "lin_wen",
+    "title": "event.body_echo_lin_full_health.title"
+  },
+  {
+    "body": "event.body_echo_zhou_recovery_down.body",
+    "currentTitles": [
+      "event.body_echo_zhou_recovery_down.currentTitles.1",
+      "event.body_echo_zhou_recovery_down.currentTitles.2"
+    ],
+    "dimension": "recovery",
+    "direction": "down",
+    "id": "body_echo_zhou_recovery_down",
+    "npcId": "zhou_kai_dan",
+    "title": "event.body_echo_zhou_recovery_down.title"
+  }
+]

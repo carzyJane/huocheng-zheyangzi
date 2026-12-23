@@ -6,58 +6,37 @@ import {
   type NpcRelation,
 } from "../domain/index.js";
 import { asArray } from "./content.js";
-import { JAM_NPC_IDS, type ContentPack } from "./types.js";
+import { NPC_IDS, type ContentPack } from "./types.js";
 
 /**
  * Dict-style NPC event conditions (NpcEventService.ConditionsMet in Lua),
- * covering every key the extracted jam content uses (validation-report.md).
+ * full cast, original values (phase 2: the jam halving of
+ * minMonthsSinceIntroduction is rolled back).
  *
- * Degradation rules for references to cut systems/NPCs (jam subset is
- * jing_tai/lin_wen/bi_yi/kun_kun/levi/zhou_kai_dan since 2026-12-22;
- * a_ruo/lu_si/hao_tiantian/tang_bo are cut):
- *
- * - An event whose participants (npcIds) include a cut NPC never fires,
- *   with two chain-critical exceptions (see CHAIN_CRITICAL_EXCEPTIONS):
- *   linwen_intro (levi is only the introducer in the text; all effects
- *   target lin_wen) and kunkun_aruo_intro (kun_kun's story chain is gated
- *   on it via requiredEvents; a_ruo effects are no-opped by the engine).
- * - requiredIntroducedNpcIds / requiredAvailableNpcIds naming a cut NPC
- *   fail, except on INTRO events, where the cut introducer is waived
- *   (kunkun_intro/linwen_intro require levi in the full game; the jam gym
- *   introduces them directly). requiredUnintroducedNpcIds naming a cut NPC
- *   pass: cut NPCs are never introduced.
- * - Global events owned by cut NPCs (hao_jing_tai_reveal, aruo_recovery_
- *   thing, ...) are treated as having completed at month 0. This is what
- *   keeps the jing_tai line alive: her INTRO is gated on Hao Tiantian's
- *   departure reveal, which does not exist in the jam build. Cross events
- *   gated on those globals stay locked anyway via their cut-NPC
- *   participant/introduced requirements. minMonthsSince*GlobalEvent then
- *   measures from month 0, which also paces jing_tai's intro to month >= 2
- *   (after her foreshadow card's guaranteed month 3 window opens).
- * - requiredTrainingLocationCondition passes: the training-location unlock
- *   chain is cut and the jam gym is fixed. This keeps bi_yi's story chain
- *   (unlock_climbing/unlock_cycling) from dead-ending; the matching
- *   UNLOCK_TRAINING_LOCATION effects degrade to warned no-ops.
+ * Remaining degradations, each tied to a later phase:
+ * - requiredTrainingLocationCondition / requiredLocationHandledVisits
+ *   pass until training locations land (phase 3); the unlock events they
+ *   gate stay reachable so chains do not dead-end.
  * - requiredBodyAgentGuideCompleted passes once jing_tai is introduced
- *   (BodyAgentService guide is cut; the meeting event itself is the gate,
- *   via introCompleted/minInteractions/minTrust). requiredBodyAgentReader
- *   checks the flag the engine sets when UNLOCK_BODY_AGENT_READER fires.
- * - requiredNpcRelationshipResults naming a cut NPC fails (their
- *   relationship result can never exist).
+ *   (BodyAgent guide is phase 5); requiredBodyAgentReader checks the flag
+ *   the engine sets when UNLOCK_BODY_AGENT_READER fires.
+ * - Former-lover encounter rolls are phase 7; stage/cooldown/exit gates
+ *   are enforced here.
+ * Location availability (NpcEncounterService.CanAppear) is phase 3: the
+ * monthly slot is location-agnostic until training locations exist, so
+ * venue NPCs intro through the monthly intro pool instead of a visit.
  */
 
-const JAM_NPC_SET = new Set<string>(JAM_NPC_IDS);
+const NPC_SET = new Set<string>(NPC_IDS);
 
 export function isJamNpc(npcId: string): boolean {
-  return JAM_NPC_SET.has(npcId);
+  return NPC_SET.has(npcId);
 }
+export const isNpc = isJamNpc;
 
-const CHAIN_CRITICAL_EXCEPTIONS = new Set(["linwen_intro", "kunkun_aruo_intro"]);
-
-/** True when the event can never fire because a cut NPC participates. */
+/** True when the event can never fire because a non-cast NPC participates. */
 export function blockedByOutsideParticipant(event: GameEvent): boolean {
-  if (CHAIN_CRITICAL_EXCEPTIONS.has(event.id)) return false;
-  return asArray<string>(event.npcIds).some((id) => !isJamNpc(id));
+  return asArray<string>(event.npcIds).some((id) => !NPC_SET.has(id));
 }
 
 /** Lua PrimaryState: conditionNpcId or npcIds[1]. */
@@ -80,7 +59,9 @@ function isIntroduced(state: GameState, npcId: string): boolean {
 function isAvailable(state: GameState, npcId: string): boolean {
   const relation = relationOrUndefined(state, npcId);
   if (!relation) return false;
-  if (relation.isActive === false || relation.temporarilyUnavailable) {
+  if (relation.permanentlyGone) return false;
+  if (relation.isActive === false) return false;
+  if (relation.temporarilyUnavailable) {
     return (
       relation.unavailableUntilMonth !== undefined &&
       state.time.absoluteMonth > relation.unavailableUntilMonth
@@ -89,22 +70,45 @@ function isAvailable(state: GameState, npcId: string): boolean {
   return true;
 }
 
-/** Month a global event completed; cut globals count as month 0. */
+/** Month a global (npcCompletedEvents) event completed, if it has. */
 function globalEventMonth(
   state: GameState,
-  content: ContentPack,
   eventId: string,
 ): number | undefined {
-  const record = state.triggeredEvents?.[eventId];
-  if (record) return record.lastMonth;
-  // Lua tracks npcCompletedEvents separately from per-NPC completedEvents;
-  // jam merges both into triggeredEvents, but accept either source.
-  for (const relation of Object.values(state.npcRelations ?? {})) {
-    if (relation.completedEvents.includes(eventId)) {
-      return state.time.absoluteMonth;
+  return state.triggeredEvents?.[eventId]?.lastMonth;
+}
+
+function formerLoverAccessAllowed(state: GameState, event: GameEvent): boolean {
+  let hasActiveFormer = false;
+  let hasInactiveFormer = false;
+  const now = state.time.absoluteMonth;
+  for (const npcId of asArray<string>(event.npcIds)) {
+    const relation = relationOrUndefined(state, npcId);
+    if (relation?.relationshipResult === "FORMER_LOVER") {
+      if (relation.isActive === false || relation.permanentlyGone) {
+        hasInactiveFormer = true;
+        if (event.postExitEvent !== true) return false;
+      } else {
+        hasActiveFormer = true;
+        if (event.formerLoverEvent !== true) return false;
+        const stage = event.formerLoverStage as string | undefined;
+        if (stage && relation.formerLoverStage !== stage) return false;
+        const cooldown =
+          typeof event.formerLoverCooldownMonths === "number"
+            ? event.formerLoverCooldownMonths
+            : 0;
+        if (
+          relation.lastFormerLoverEventMonth !== undefined &&
+          now - relation.lastFormerLoverEventMonth < cooldown
+        ) {
+          return false;
+        }
+      }
     }
   }
-  return content.eventsById.has(eventId) ? undefined : 0;
+  if (event.formerLoverEvent === true && !hasActiveFormer) return false;
+  if (event.postExitEvent === true && !hasInactiveFormer) return false;
+  return true;
 }
 
 export function npcConditionsMet(
@@ -112,13 +116,13 @@ export function npcConditionsMet(
   content: ContentPack,
   event: GameEvent,
 ): boolean {
+  void content;
   if (blockedByOutsideParticipant(event)) return false;
   const conditions = (event.conditions ?? {}) as Record<string, unknown>;
   const now = state.time.absoluteMonth;
   const primaryId = primaryNpcId(event);
-  const primary = primaryId ? ensureNpcRelation(state, primaryId) : undefined;
-  if (primaryId && !isJamNpc(primaryId)) return false;
-  if (!primary) return false;
+  if (!primaryId || !NPC_SET.has(primaryId)) return false;
+  const primary = ensureNpcRelation(state, primaryId);
   const isIntro = event.type === "INTRO";
 
   // Cut-system gates, degraded as documented in the header.
@@ -130,7 +134,32 @@ export function npcConditionsMet(
     const reader = relationOrUndefined(state, readerId);
     if (!reader?.flags?.body_agent_reader) return false;
   }
-  // requiredTrainingLocationCondition: always passes (fixed jam gym).
+  // requiredTrainingLocationCondition / requiredLocationHandledVisits:
+  // always pass until training locations land (phase 3).
+
+  const identityCategory = state.identity?.category;
+  if (conditions.requiredIdentityCategories !== undefined) {
+    if (!asArray<string>(conditions.requiredIdentityCategories).includes(identityCategory)) {
+      return false;
+    }
+  }
+  for (const category of asArray<string>(conditions.excludedIdentityCategories)) {
+    if (category === identityCategory) return false;
+  }
+
+  const noContactUntil = primary.flags?.no_contact_until_month as unknown;
+  if (typeof noContactUntil === "number" && now < noContactUntil) return false;
+  if (
+    event.ignoreLocationAvailability !== true &&
+    (primary.permanentlyGone ||
+      (primary.temporarilyUnavailable &&
+        !(
+          primary.unavailableUntilMonth !== undefined &&
+          now > primary.unavailableUntilMonth
+        )))
+  ) {
+    return false;
+  }
 
   if (
     conditions.introCompleted !== undefined &&
@@ -139,29 +168,20 @@ export function npcConditionsMet(
     return false;
   }
   for (const npcId of asArray<string>(conditions.requiredIntroducedNpcIds)) {
-    if (!isJamNpc(npcId)) {
-      if (!isIntro) return false;
-      continue; // cut introducer waived for INTRO events
-    }
     if (!isIntroduced(state, npcId)) return false;
   }
   for (const npcId of asArray<string>(conditions.requiredAvailableNpcIds)) {
-    if (!isJamNpc(npcId)) {
-      if (!isIntro) return false;
-      continue;
-    }
     if (!isAvailable(state, npcId)) return false;
   }
   for (const npcId of asArray<string>(conditions.requiredUnintroducedNpcIds)) {
-    if (isJamNpc(npcId) && isIntroduced(state, npcId)) return false;
-    // Cut NPCs are never introduced, so they always satisfy this.
+    if (isIntroduced(state, npcId)) return false;
   }
   for (const eventId of asArray<string>(conditions.requiredGlobalEvents)) {
-    if (globalEventMonth(state, content, eventId) === undefined) return false;
+    if (globalEventMonth(state, eventId) === undefined) return false;
   }
   if (conditions.requiredAnyGlobalEvents !== undefined) {
     const any = asArray<string>(conditions.requiredAnyGlobalEvents).some(
-      (eventId) => globalEventMonth(state, content, eventId) !== undefined,
+      (eventId) => globalEventMonth(state, eventId) !== undefined,
     );
     if (!any) return false;
   }
@@ -170,7 +190,7 @@ export function npcConditionsMet(
       eventId: string;
       months?: number;
     };
-    const month = globalEventMonth(state, content, req.eventId);
+    const month = globalEventMonth(state, req.eventId);
     if (month === undefined || now - month < (req.months ?? 0)) return false;
   }
   if (conditions.minMonthsSinceAnyGlobalEvent !== undefined) {
@@ -179,34 +199,48 @@ export function npcConditionsMet(
       months?: number;
     };
     const eligible = asArray<string>(req.eventIds).some((eventId) => {
-      const month = globalEventMonth(state, content, eventId);
+      const month = globalEventMonth(state, eventId);
       return month !== undefined && now - month >= (req.months ?? 0);
     });
     if (!eligible) return false;
   }
+  if (conditions.noActiveAnomalies && Object.keys(state.activeAnomalies).length > 0) {
+    return false;
+  }
+  if (conditions.minMonthsSinceNpcFlag !== undefined) {
+    const req = conditions.minMonthsSinceNpcFlag as { key: string; months?: number };
+    const recorded = primary.flags?.[req.key] as unknown;
+    if (typeof recorded !== "number" || now - recorded < (req.months ?? 0)) {
+      return false;
+    }
+  }
   if (typeof conditions.minMonthsSinceIntroduction === "number") {
-    // Jam tuning (luo, 2026-12-22): NPC chain pacing halved so a main
-    // storyline can complete inside the 24-month jam cap. Difficulty
-    // formulas elsewhere stay at original values.
-    const requiredMonths = Math.ceil(conditions.minMonthsSinceIntroduction / 2);
+    // Original value (jam halving rolled back, phase 2).
     if (
       primary.introducedMonth === undefined ||
-      now - primary.introducedMonth < requiredMonths
+      now - primary.introducedMonth < conditions.minMonthsSinceIntroduction
     ) {
       return false;
     }
+  }
+  if (
+    typeof conditions.minMonthsSinceLastSeen === "number" &&
+    (primary.monthsSinceLastSeen ?? 0) < conditions.minMonthsSinceLastSeen
+  ) {
+    return false;
   }
   // Non-intro participants must be introduced (Lua ConditionsMet), except
   // foreshadow events and awareness reveals handled by the event itself.
   if (!isIntro && event.foreshadowOnly !== true) {
     const reveals = (event.awarenessReveals ?? {}) as Record<string, unknown>;
     for (const npcId of asArray<string>(event.npcIds)) {
-      if (!isJamNpc(npcId)) continue; // chain-critical exception participants
       if (!isIntroduced(state, npcId) && reveals[npcId] === undefined) {
         return false;
       }
     }
   }
+  if (!formerLoverAccessAllowed(state, event)) return false;
+  if (conditions.discoveredNpc && !primary.discovered) return false;
   if (typeof conditions.minTrust === "number" && primary.trust < conditions.minTrust) {
     return false;
   }
@@ -226,17 +260,38 @@ export function npcConditionsMet(
     return false;
   }
   if (
+    conditions.requiredCurrentState !== undefined &&
+    primary.currentState !== conditions.requiredCurrentState
+  ) {
+    return false;
+  }
+  if (
     conditions.requiredRelationshipResult !== undefined &&
     primary.relationshipResult !== conditions.requiredRelationshipResult
   ) {
     return false;
+  }
+  if (conditions.requiredAnyRelationshipResults !== undefined) {
+    const any = asArray<string>(conditions.requiredAnyRelationshipResults).includes(
+      primary.relationshipResult ?? "",
+    );
+    if (!any) return false;
+  }
+  if (conditions.requiredNoRelationshipResult && primary.relationshipResult !== undefined) {
+    return false;
+  }
+  if (conditions.noActiveLover) {
+    for (const relation of Object.values(state.npcRelations ?? {})) {
+      if (relation.relationshipResult === "LOVER" && relation.isActive !== false) {
+        return false;
+      }
+    }
   }
   const requiredResults = (conditions.requiredNpcRelationshipResults ?? {}) as Record<
     string,
     string
   >;
   for (const [npcId, result] of Object.entries(requiredResults)) {
-    if (!isJamNpc(npcId)) return false;
     if (relationOrUndefined(state, npcId)?.relationshipResult !== result) {
       return false;
     }
@@ -245,8 +300,46 @@ export function npcConditionsMet(
   for (const [flag, expected] of Object.entries(requiredFlags)) {
     if (primary.flags?.[flag] !== expected) return false;
   }
-  if (typeof conditions.healthAtMost === "number") {
-    if (state.liveState.health > conditions.healthAtMost) return false;
+  const excludedFlags = (conditions.excludedFlags ?? {}) as Record<string, unknown>;
+  for (const [flag, expected] of Object.entries(excludedFlags)) {
+    if (expected && primary.flags?.[flag] === true) return false;
+  }
+  const enhancement = state.enhancementSystem ?? {};
+  if (conditions.requiredEnhancementUnlocked && enhancement.hiddenVendingUnlocked !== true) {
+    return false;
+  }
+  if (
+    typeof conditions.minEnhancementUses === "number" &&
+    (enhancement.mysteryDrugUses ?? 0) < conditions.minEnhancementUses
+  ) {
+    return false;
+  }
+  if (
+    typeof conditions.maxEnhancementUses === "number" &&
+    (enhancement.mysteryDrugUses ?? 0) > conditions.maxEnhancementUses
+  ) {
+    return false;
+  }
+  if (typeof conditions.minMonthsSinceEnhancementUnlock === "number") {
+    if (
+      enhancement.unlockedMonth === undefined ||
+      now - enhancement.unlockedMonth < conditions.minMonthsSinceEnhancementUnlock
+    ) {
+      return false;
+    }
+  }
+  const live = state.liveState;
+  if (typeof conditions.healthAtLeast === "number" && live.health < conditions.healthAtLeast) {
+    return false;
+  }
+  if (typeof conditions.healthAtMost === "number" && live.health > conditions.healthAtMost) {
+    return false;
+  }
+  if (typeof conditions.energyAtLeast === "number" && live.energy < conditions.energyAtLeast) {
+    return false;
+  }
+  if (typeof conditions.stressAtMost === "number" && live.stress > conditions.stressAtMost) {
+    return false;
   }
   if (typeof conditions.anomalyLevelAtLeast === "number") {
     if (highestAnomalyLevel(state) < conditions.anomalyLevelAtLeast) return false;
@@ -254,25 +347,14 @@ export function npcConditionsMet(
   for (const eventId of asArray<string>(conditions.requiredEvents)) {
     if (!primary.completedEvents.includes(eventId)) return false;
   }
-  for (const eventId of asArray<string>(conditions.excludedEvents)) {
-    if (primary.completedEvents.includes(eventId)) return false;
-  }
-  // Levi/Zhou chains (NpcEventService.ConditionsMet): any-of gates.
   if (conditions.requiredAnyEvents !== undefined) {
     const any = asArray<string>(conditions.requiredAnyEvents).some((eventId) =>
       primary.completedEvents.includes(eventId),
     );
     if (!any) return false;
   }
-  if (conditions.requiredAnyRelationshipResults !== undefined) {
-    const any = asArray<string>(conditions.requiredAnyRelationshipResults).includes(
-      primary.relationshipResult ?? "",
-    );
-    if (!any) return false;
-  }
-  const excludedFlags = (conditions.excludedFlags ?? {}) as Record<string, unknown>;
-  for (const [flag, expected] of Object.entries(excludedFlags)) {
-    if (primary.flags?.[flag] === expected) return false;
+  for (const eventId of asArray<string>(conditions.excludedEvents)) {
+    if (primary.completedEvents.includes(eventId)) return false;
   }
   return true;
 }

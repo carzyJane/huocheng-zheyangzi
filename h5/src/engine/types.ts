@@ -16,19 +16,24 @@ import type {
  * optional field the domain layer ignores, so saves round-trip untouched.
  */
 
-export const JAM_MONTH_CAP = 24;
+/**
+ * Legacy demo cap: finished saves from the 24-month jam build still load
+ * into their ending (COMPLETED_24). New runs have no month cap — the
+ * original has none (events expire at month 2400) and a run ends only at
+ * GameOver / archive.
+ */
+export const LEGACY_DEMO_MONTH_CAP = 24;
 
-/** NPCs in the jam subset. Everyone else is a cut-system reference. */
-export const JAM_NPC_IDS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"] as const;
-export type JamNpcId = (typeof JAM_NPC_IDS)[number];
-
-/** NPC ids referenced by extracted content but cut from the jam build. */
-export const OUTSIDE_NPC_IDS = [
-  "a_ruo",
-  "lu_si",
-  "hao_tiantian",
-  "tang_bo",
+/** All 19 NPCs in original NpcData.Order. */
+export const NPC_IDS = [
+  "jing_tai", "tang_bo", "levi", "lu_si", "hao_tiantian", "kun_kun", "bi_yi",
+  "lin_wen", "a_ruo", "zhou_kai_dan", "zhou_xu", "qiao_mian", "dai_quan",
+  "zhen_ziran", "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen",
 ] as const;
+export type NpcId = (typeof NPC_IDS)[number];
+/** Back-compat aliases for jam-era call sites. */
+export const JAM_NPC_IDS = NPC_IDS;
+export type JamNpcId = NpcId;
 
 export interface EngineMeta {
   /** JingTaiService rescue is once per run (Lua: jingTaiSystem.rescueUsed). */
@@ -98,6 +103,24 @@ export interface EngineMeta {
   zhouSpendTotal?: number;
   /** ADD_INJURY_RISK_INCREASE_CHARGE charges. */
   injuryRiskIncreaseCharges?: number;
+  /** Recent resolved response events (source streak / NPC rotation). */
+  responseHistory?: Array<{
+    month: number;
+    eventId: string;
+    source: string;
+    npcIds?: string[];
+    category?: string;
+  }>;
+  /** Per-year training totals for the annual report (GenerateAnnualReport). */
+  yearStats?: Record<
+    string,
+    { planned: number; visits: number; effective: number; disappearedMonths: number }
+  >;
+  /** NpcInterestService focus guarantee (关注). */
+  interestSelectedAtMonth?: number;
+  interestGuaranteeEligibleMonth?: number;
+  interestGuaranteePending?: boolean;
+  interestLastGuaranteedMonth?: number;
 }
 
 export type EngineGameState = GameState & { engineMeta?: EngineMeta };
@@ -148,7 +171,11 @@ export interface ContentPack {
   comboEvents: GameEvent[];
   waistBlockEvent?: GameEvent;
   careerGroups: Record<string, CareerEvent[]>;
-  /** CareerMajorEventData subset (minCareerMonths <= 12). */
+  /** CareerMajorEventData full pool (45 events, 9 job keys). */
+  careerMajorEvents: GameEvent[];
+  /** LifeStatusMajorEventData full pool (66 events, 13 statuses). */
+  lifeMajorEvents: GameEvent[];
+  /** Back-compat alias: careerMajorEvents. */
   majorEvents: GameEvent[];
   npcs: Record<string, NpcDefinition>;
   npcOrder: string[];
@@ -185,6 +212,7 @@ export interface RawContent {
   bodyCombo: unknown; // events-body-combo.json
   career: unknown; // events-career.json
   careerMajor?: unknown; // events-career-major.json
+  lifeMajor?: unknown; // events-life-status-major.json
   npcs: unknown; // npcs.json
   economy: unknown; // economy.json
 }
@@ -208,10 +236,12 @@ export interface MonthContext {
 
 export type EventSource =
   | "career_major"
+  | "life_major"
   | "forced"
   | "body_combo"
   | "body"
   | "npc"
+  | "npc_system"
   | "fallback";
 
 export interface ExtremeRisks {
@@ -323,7 +353,29 @@ export interface MonthResult {
   economy: EconomySummary;
   /** JingTai rescue intercepted a game-over choice this month. */
   rescued: boolean;
-  /** Present when the run ended this month (24-month cap or game over). */
+  /** Present when the run ended this month (game over / archive). */
   ending?: Ending;
   warnings: string[];
+}
+
+/** MonthEngine.GenerateAnnualReport, structured for the UI. */
+export interface AnnualReport {
+  year: number;
+  initialWish: string;
+  commitment: string;
+  plannedSessions: number;
+  gymVisits: number;
+  effectiveSessions: number;
+  ratio: number;
+  disappearedMonths: number;
+  /** UI string keys for the original report copy bands. */
+  actualTextKey: string;
+  bodyTextKey: string;
+  lifeStateKey: string;
+  endingTitleKey: string;
+  endingTextKey: string;
+  identificationKey: string;
+  hasAnomaly: boolean;
+  importantNpcId?: string;
+  importantNpcStateText?: string;
 }

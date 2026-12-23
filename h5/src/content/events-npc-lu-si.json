@@ -1,0 +1,3031 @@
+[
+  {
+    "body": "event.lusi_office_intro.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_intro_no_work",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_office_intro.choice.lusi_intro_no_work.feedback.1"
+        ],
+        "text": "event.lusi_office_intro.choice.lusi_intro_no_work.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "lusi_intro_bad_project",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_office_intro.choice.lusi_intro_bad_project.feedback.1"
+        ],
+        "text": "event.lusi_office_intro.choice.lusi_intro_bad_project.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "lusi_intro_forget",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_office_intro.choice.lusi_intro_forget.feedback.1"
+        ],
+        "text": "event.lusi_office_intro.choice.lusi_intro_forget.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredIdentityCategories": [
+        "office_worker"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 8,
+    "handlingPriority": "normal",
+    "id": "lusi_office_intro",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": true,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 210,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.lusi_office_intro.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.lusi_split_annoyed.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_split_regular",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_split_annoyed.choice.lusi_split_regular.feedback.1"
+        ],
+        "text": "event.lusi_split_annoyed.choice.lusi_split_regular.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -3
+          }
+        ],
+        "id": "lusi_split_growth",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_split_annoyed.choice.lusi_split_growth.feedback.1"
+        ],
+        "text": "event.lusi_split_annoyed.choice.lusi_split_growth.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "lusi_split_rest",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_split_annoyed.choice.lusi_split_rest.feedback.1"
+        ],
+        "text": "event.lusi_split_annoyed.choice.lusi_split_rest.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_split_annoyed",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 2,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_split_annoyed.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_cutting_silence.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_cut_sit",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cutting_silence.choice.lusi_cut_sit.feedback.1"
+        ],
+        "text": "event.lusi_cutting_silence.choice.lusi_cut_sit.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_cut_banana",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cutting_silence.choice.lusi_cut_banana.feedback.1"
+        ],
+        "text": "event.lusi_cutting_silence.choice.lusi_cut_banana.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "lusi_cut_weight",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cutting_silence.choice.lusi_cut_weight.feedback.1"
+        ],
+        "text": "event.lusi_cutting_silence.choice.lusi_cut_weight.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_split_annoyed"
+      ]
+    },
+    "earliestMonth": 3,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_cutting_silence",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 3,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_cutting_silence.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_mirror_review.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "lusi_mirror_ignore",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_mirror_review.choice.lusi_mirror_ignore.feedback.1"
+        ],
+        "text": "event.lusi_mirror_review.choice.lusi_mirror_ignore.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_mirror_good",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_mirror_review.choice.lusi_mirror_good.feedback.1"
+        ],
+        "text": "event.lusi_mirror_review.choice.lusi_mirror_good.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "lusi_mirror_wider",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_mirror_review.choice.lusi_mirror_wider.feedback.1"
+        ],
+        "text": "event.lusi_mirror_review.choice.lusi_mirror_wider.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_cutting_silence"
+      ]
+    },
+    "earliestMonth": 4,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_mirror_review",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 4,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_mirror_review.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_tang_aesthetic.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -3
+          }
+        ],
+        "id": "lusi_tang_defend",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_aesthetic.choice.lusi_tang_defend.feedback.1"
+        ],
+        "text": "event.lusi_tang_aesthetic.choice.lusi_tang_defend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "lusi_tang_repeat",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_aesthetic.choice.lusi_tang_repeat.feedback.1"
+        ],
+        "text": "event.lusi_tang_aesthetic.choice.lusi_tang_repeat.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "lusi_tang_silent",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_aesthetic.choice.lusi_tang_silent.feedback.1"
+        ],
+        "text": "event.lusi_tang_aesthetic.choice.lusi_tang_silent.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 5
+    },
+    "earliestMonth": 5,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_tang_aesthetic",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "preferredMonth": 5,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_tang_aesthetic.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.lusi_product_is_anus.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_product_flies",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_product_is_anus.choice.lusi_product_flies.feedback.1"
+        ],
+        "text": "event.lusi_product_is_anus.choice.lusi_product_flies.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -5
+          }
+        ],
+        "id": "lusi_product_reason",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_product_is_anus.choice.lusi_product_reason.feedback.1"
+        ],
+        "text": "event.lusi_product_is_anus.choice.lusi_product_reason.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_product_train",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_product_is_anus.choice.lusi_product_train.feedback.1"
+        ],
+        "text": "event.lusi_product_is_anus.choice.lusi_product_train.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_mirror_review"
+      ]
+    },
+    "earliestMonth": 6,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_product_is_anus",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 6,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.lusi_product_is_anus.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_friday_1758.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_friday_leave",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friday_1758.choice.lusi_friday_leave.feedback.1"
+        ],
+        "text": "event.lusi_friday_1758.choice.lusi_friday_leave.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_friday_stay",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friday_1758.choice.lusi_friday_stay.feedback.1"
+        ],
+        "text": "event.lusi_friday_1758.choice.lusi_friday_stay.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "lusi_friday_calm",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friday_1758.choice.lusi_friday_calm.feedback.1"
+        ],
+        "text": "event.lusi_friday_1758.choice.lusi_friday_calm.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_product_is_anus"
+      ]
+    },
+    "earliestMonth": 7,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_friday_1758",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 7,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_friday_1758.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_cortisol.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_cortisol_stop_cut",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cortisol.choice.lusi_cortisol_stop_cut.feedback.1"
+        ],
+        "text": "event.lusi_cortisol.choice.lusi_cortisol_stop_cut.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -5
+          }
+        ],
+        "id": "lusi_cortisol_hold",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cortisol.choice.lusi_cortisol_hold.feedback.1"
+        ],
+        "text": "event.lusi_cortisol.choice.lusi_cortisol_hold.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "tennis_route_seeded",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_cortisol_other",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cortisol.choice.lusi_cortisol_other.feedback.1"
+        ],
+        "text": "event.lusi_cortisol.choice.lusi_cortisol_other.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_friday_1758"
+      ]
+    },
+    "earliestMonth": 8,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_cortisol",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 8,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.lusi_cortisol.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_net_place.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_net_like",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_net_place.choice.lusi_net_like.feedback.1"
+        ],
+        "text": "event.lusi_net_place.choice.lusi_net_like.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -5
+          }
+        ],
+        "id": "lusi_net_cut",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_net_place.choice.lusi_net_cut.feedback.1"
+        ],
+        "text": "event.lusi_net_place.choice.lusi_net_cut.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_net_take_me",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_net_place.choice.lusi_net_take_me.feedback.1"
+        ],
+        "text": "event.lusi_net_place.choice.lusi_net_take_me.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_cortisol"
+      ]
+    },
+    "earliestMonth": 9,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_net_place",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 9,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_net_place.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_change_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "tennis_training_route",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_change_tennis",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_change_training.choice.lusi_change_tennis.feedback.1"
+        ],
+        "text": "event.lusi_change_training.choice.lusi_change_tennis.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_change_shape",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_change_training.choice.lusi_change_shape.feedback.1"
+        ],
+        "text": "event.lusi_change_training.choice.lusi_change_shape.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_change_waste",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_change_training.choice.lusi_change_waste.feedback.1"
+        ],
+        "text": "event.lusi_change_training.choice.lusi_change_waste.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_net_place"
+      ]
+    },
+    "earliestMonth": 10,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_change_training",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 10,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.lusi_change_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_unlock_tennis.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "type": "UNLOCK_TRAINING_LOCATION",
+            "value": "tennis_court"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_LOCATIONS",
+            "value": [
+              "gym",
+              "commercial_gym",
+              "tennis_court"
+            ]
+          },
+          {
+            "key": "tennis_court_unlocked",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_unlock_go",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_unlock_tennis.choice.lusi_unlock_go.feedback.1"
+        ],
+        "text": "event.lusi_unlock_tennis.choice.lusi_unlock_go.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_change_training"
+      ],
+      "requiredTrainingLocationCondition": "tennis_court"
+    },
+    "earliestMonth": 11,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_unlock_tennis",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 11,
+    "priority": 100,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_unlock_tennis.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_less_angry.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_less_cured",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_less_angry.choice.lusi_less_cured.feedback.1"
+        ],
+        "text": "event.lusi_less_angry.choice.lusi_less_cured.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_less_no_swear",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_less_angry.choice.lusi_less_no_swear.feedback.1"
+        ],
+        "text": "event.lusi_less_angry.choice.lusi_less_no_swear.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -2
+          },
+          {
+            "key": "work_rage_active",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_less_work_ok",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_less_angry.choice.lusi_less_work_ok.feedback.1"
+        ],
+        "text": "event.lusi_less_angry.choice.lusi_less_work_ok.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_unlock_tennis"
+      ]
+    },
+    "earliestMonth": 12,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_less_angry",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 12,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.lusi_less_angry.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_dont_mention_work.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_work_unask",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_dont_mention_work.choice.lusi_work_unask.feedback.1"
+        ],
+        "text": "event.lusi_dont_mention_work.choice.lusi_work_unask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_work_play",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_dont_mention_work.choice.lusi_work_play.feedback.1"
+        ],
+        "text": "event.lusi_dont_mention_work.choice.lusi_work_play.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -5
+          }
+        ],
+        "id": "lusi_work_reason",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_dont_mention_work.choice.lusi_work_reason.feedback.1"
+        ],
+        "text": "event.lusi_dont_mention_work.choice.lusi_work_reason.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_less_angry"
+      ]
+    },
+    "earliestMonth": 13,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_dont_mention_work",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 13,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_dont_mention_work.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_gym_missing.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_missing_find",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_gym_missing.choice.lusi_missing_find.feedback.1"
+        ],
+        "text": "event.lusi_gym_missing.choice.lusi_missing_find.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "lusi_missing_return",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_gym_missing.choice.lusi_missing_return.feedback.1"
+        ],
+        "text": "event.lusi_gym_missing.choice.lusi_missing_return.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "gym_observation_chat",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_missing_tang",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_gym_missing.choice.lusi_missing_tang.feedback.1"
+        ],
+        "text": "event.lusi_gym_missing.choice.lusi_missing_tang.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_dont_mention_work"
+      ]
+    },
+    "earliestMonth": 14,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_gym_missing",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 14,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_gym_missing.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_tang_second_judgment.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -3
+          }
+        ],
+        "id": "lusi_second_narrow",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_second_judgment.choice.lusi_second_narrow.feedback.1"
+        ],
+        "text": "event.lusi_tang_second_judgment.choice.lusi_second_narrow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "lusi_second_divert",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_second_judgment.choice.lusi_second_divert.feedback.1"
+        ],
+        "text": "event.lusi_tang_second_judgment.choice.lusi_second_divert.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "permanent_hostility_tang_bo",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "key": "permanent_hostility_lu_si",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_second_self",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_tang_second_judgment.choice.lusi_second_self.feedback.1"
+        ],
+        "text": "event.lusi_tang_second_judgment.choice.lusi_second_self.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 45
+    },
+    "earliestMonth": 15,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_tang_second_judgment",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "preferredMonth": 15,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_tang_second_judgment.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.lusi_useless_thing.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "lusi_useless_counts",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_useless_thing.choice.lusi_useless_counts.feedback.1"
+        ],
+        "text": "event.lusi_useless_thing.choice.lusi_useless_counts.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_useless_miss",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_useless_thing.choice.lusi_useless_miss.feedback.1"
+        ],
+        "text": "event.lusi_useless_thing.choice.lusi_useless_miss.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -5
+          }
+        ],
+        "id": "lusi_useless_result",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_useless_thing.choice.lusi_useless_result.feedback.1"
+        ],
+        "text": "event.lusi_useless_thing.choice.lusi_useless_result.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_gym_missing"
+      ]
+    },
+    "earliestMonth": 16,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_useless_thing",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 16,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.lusi_useless_thing.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_not_whole_evening.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "lusi_evening_yours",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_not_whole_evening.choice.lusi_evening_yours.feedback.1"
+        ],
+        "text": "event.lusi_not_whole_evening.choice.lusi_evening_yours.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_evening_tomorrow",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_not_whole_evening.choice.lusi_evening_tomorrow.feedback.1"
+        ],
+        "text": "event.lusi_not_whole_evening.choice.lusi_evening_tomorrow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_evening_put_down",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_not_whole_evening.choice.lusi_evening_put_down.feedback.1"
+        ],
+        "text": "event.lusi_not_whole_evening.choice.lusi_evening_put_down.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_useless_thing"
+      ]
+    },
+    "earliestMonth": 17,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_not_whole_evening",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 17,
+    "priority": 75,
+    "relationshipNode": false,
+    "revealedFlags": {
+      "life_boundary": true
+    },
+    "source": "npc",
+    "title": "event.lusi_not_whole_evening.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_body_belongs.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "lusi_body_take_racket",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_body_belongs.choice.lusi_body_take_racket.feedback.1"
+        ],
+        "text": "event.lusi_body_belongs.choice.lusi_body_take_racket.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "lusi_body_resign",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_body_belongs.choice.lusi_body_resign.feedback.1"
+        ],
+        "text": "event.lusi_body_belongs.choice.lusi_body_resign.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "lusi_body_control",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_body_belongs.choice.lusi_body_control.feedback.1"
+        ],
+        "text": "event.lusi_body_belongs.choice.lusi_body_control.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 65,
+      "requiredEvents": [
+        "lusi_not_whole_evening"
+      ]
+    },
+    "earliestMonth": 18,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_body_belongs",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 18,
+    "priority": 110,
+    "relationshipNode": false,
+    "revealedFlags": {
+      "body_autonomy": true
+    },
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.lusi_body_belongs.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.lusi_relationship_route.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.lusi_relationship_route.choice.lusi_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "lusi_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_relationship_route.choice.lusi_route_lover.feedback.1"
+        ],
+        "text": "event.lusi_relationship_route.choice.lusi_route_lover.label"
+      },
+      {
+        "consequenceHint": "event.lusi_relationship_route.choice.lusi_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "friend",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "lusi_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_relationship_route.choice.lusi_route_friend.feedback.1"
+        ],
+        "text": "event.lusi_relationship_route.choice.lusi_route_friend.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_TRUST",
+            "value": 79
+          }
+        ],
+        "id": "lusi_route_wait",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_relationship_route.choice.lusi_route_wait.feedback.1"
+        ],
+        "text": "event.lusi_relationship_route.choice.lusi_route_wait.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 75,
+      "requiredEvents": [
+        "lusi_body_belongs"
+      ]
+    },
+    "earliestMonth": 19,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_relationship_route",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 19,
+    "priority": 130,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.lusi_relationship_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 8,
+    "title": "event.lusi_relationship_route.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.lusi_lover_normal_meal.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "romance",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_lover_eat",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_lover_normal_meal.choice.lusi_lover_eat.feedback.1"
+        ],
+        "text": "event.lusi_lover_normal_meal.choice.lusi_lover_eat.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_relationship_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 20,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_lover_normal_meal",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 20,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_lover_normal_meal.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_lover_cute.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "romance",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "key": "illegal_adjective_title",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_lover_repeat_cute",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_lover_cute.choice.lusi_lover_repeat_cute.feedback.1"
+        ],
+        "text": "event.lusi_lover_cute.choice.lusi_lover_repeat_cute.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_lover_normal_meal"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 21,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_lover_cute",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 21,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_lover_cute.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_lover_friday_defense.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -8,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "friday_overtime_immunity",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_lover_leave",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_lover_friday_defense.choice.lusi_lover_leave.feedback.1"
+        ],
+        "text": "event.lusi_lover_friday_defense.choice.lusi_lover_leave.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_lover_cute"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 22,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_lover_friday_defense",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 22,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_lover_friday_defense.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_lover_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "lover_ending_completed",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_lover_ending_run",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_lover_ending.choice.lusi_lover_ending_run.feedback.1"
+        ],
+        "text": "event.lusi_lover_ending.choice.lusi_lover_ending_run.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_lover_friday_defense"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 23,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_lover_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 23,
+    "priority": 115,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_lover_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.lusi_friend_alive.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "recall_event_unlocked",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_friend_move",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friend_alive.choice.lusi_friend_move.feedback.1"
+        ],
+        "text": "event.lusi_friend_alive.choice.lusi_friend_move.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_relationship_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 20,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_friend_alive",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 20,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_friend_alive.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_friend_group_funeral.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "lusi_friend_condolence",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friend_group_funeral.choice.lusi_friend_condolence.feedback.1"
+        ],
+        "text": "event.lusi_friend_group_funeral.choice.lusi_friend_condolence.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_friend_alive"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 21,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_friend_group_funeral",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 21,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_friend_group_funeral.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.lusi_friend_no_gossip.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "stopped_public_gossip_player",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_friend_accept",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friend_no_gossip.choice.lusi_friend_accept.feedback.1"
+        ],
+        "text": "event.lusi_friend_no_gossip.choice.lusi_friend_accept.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_friend_group_funeral"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 22,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_friend_no_gossip",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si",
+      "tang_bo"
+    ],
+    "preferredMonth": 22,
+    "priority": 75,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_friend_no_gossip.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.lusi_cross_voice_is_load.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "lusi_cross_voice_lower",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_lower.feedback.1"
+        ],
+        "text": "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_lower.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "lusi_cross_voice_headphones",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_headphones.feedback.1"
+        ],
+        "text": "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_headphones.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "delta": 3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "lusi_cross_voice_class",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_class.feedback.1"
+        ],
+        "text": "event.lusi_cross_voice_is_load.choice.lusi_cross_voice_class.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lu_si",
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lu_si",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_cross_voice_is_load",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_cross_voice_is_load.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.lusi_cross_knowledge_system.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "lusi_cross_knowledge_support_kun",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_support_kun.feedback.1"
+        ],
+        "text": "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_support_kun.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "lusi_cross_knowledge_camera_off",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_camera_off.feedback.1"
+        ],
+        "text": "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_camera_off.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 1,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "lusi_cross_knowledge_demo",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_demo.feedback.1"
+        ],
+        "text": "event.lusi_cross_knowledge_system.choice.lusi_cross_knowledge_demo.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lu_si",
+        "kun_kun"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lu_si",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_cross_knowledge_system",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 17,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_cross_knowledge_system.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.lusi_friend_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "friend",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "friend_ending_completed",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "lusi_friend_ending_attack",
+        "resultText": [
+          "event.relationRecord.lu_si",
+          "event.lusi_friend_ending.choice.lusi_friend_ending_attack.feedback.1"
+        ],
+        "text": "event.lusi_friend_ending.choice.lusi_friend_ending_attack.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_friend_no_gossip"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 23,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "lusi_friend_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "participants": [
+      "lu_si"
+    ],
+    "preferredMonth": 23,
+    "priority": 115,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.lusi_friend_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.relationship_post_lu_si_rant_first.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_listen",
+        "resultText": [
+          "event.relationship_post_lu_si_rant_first.choice.post_lusi_listen.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_rant_first.choice.post_lusi_listen.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_hug",
+        "resultText": [
+          "event.relationship_post_lu_si_rant_first.choice.post_lusi_hug.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_rant_first.choice.post_lusi_hug.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "lusi_friend_ending",
+        "lusi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lu_si_rant_first",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lu_si",
+    "source": "npc",
+    "title": "event.relationship_post_lu_si_rant_first.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lu_si_friday_offline.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_power_off",
+        "resultText": [
+          "event.relationship_post_lu_si_friday_offline.choice.post_lusi_power_off.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_friday_offline.choice.post_lusi_power_off.label"
+      },
+      {
+        "effects": {},
+        "id": "post_lusi_hide_phone",
+        "resultText": [
+          "event.relationship_post_lu_si_friday_offline.choice.post_lusi_hide_phone.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_friday_offline.choice.post_lusi_hide_phone.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "lusi_friend_ending",
+        "lusi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lu_si_friday_offline",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lu_si",
+    "source": "npc",
+    "title": "event.relationship_post_lu_si_friday_offline.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lu_si_lose_then_eat.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_food",
+        "resultText": [
+          "event.relationship_post_lu_si_lose_then_eat.choice.post_lusi_food.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_lose_then_eat.choice.post_lusi_food.label"
+      },
+      {
+        "effects": {},
+        "id": "post_lusi_review_later",
+        "resultText": [
+          "event.relationship_post_lu_si_lose_then_eat.choice.post_lusi_review_later.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_lose_then_eat.choice.post_lusi_review_later.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "lusi_friend_ending",
+        "lusi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lu_si_lose_then_eat",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lu_si",
+    "source": "npc",
+    "title": "event.relationship_post_lu_si_lose_then_eat.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lu_si_no_side.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_lusi_disagree",
+        "resultText": [
+          "event.relationship_post_lu_si_no_side.choice.post_lusi_disagree.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_no_side.choice.post_lusi_disagree.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_pause",
+        "resultText": [
+          "event.relationship_post_lu_si_no_side.choice.post_lusi_pause.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_no_side.choice.post_lusi_pause.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "lusi_friend_ending",
+        "lusi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lu_si_no_side",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lu_si",
+    "source": "npc",
+    "title": "event.relationship_post_lu_si_no_side.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lu_si_awkward_praise.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_lusi_again",
+        "resultText": [
+          "event.relationship_post_lu_si_awkward_praise.choice.post_lusi_again.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_awkward_praise.choice.post_lusi_again.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lusi_accept",
+        "resultText": [
+          "event.relationship_post_lu_si_awkward_praise.choice.post_lusi_accept.feedback.1"
+        ],
+        "text": "event.relationship_post_lu_si_awkward_praise.choice.post_lusi_accept.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "lusi_friend_ending",
+        "lusi_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lu_si",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lu_si_awkward_praise",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lu_si",
+    "source": "npc",
+    "title": "event.relationship_post_lu_si_awkward_praise.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_lu_si_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_ask_sets",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment.choice.former_lu_si_ask_sets.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment.choice.former_lu_si_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_let_first",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment.choice.former_lu_si_let_first.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment.choice.former_lu_si_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_move_away",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment.choice.former_lu_si_move_away.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment.choice.former_lu_si_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_lu_si_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "lu_si",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_lu_si_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_lu_si_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_lu_si_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_share_equipment",
+        "resultText": [
+          "event.former_lu_si_settled_greeting.choice.former_lu_si_share_equipment.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting.choice.former_lu_si_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_brief_greeting",
+        "resultText": [
+          "event.former_lu_si_settled_greeting.choice.former_lu_si_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting.choice.former_lu_si_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_lu_si_sets_only",
+        "resultText": [
+          "event.former_lu_si_settled_greeting.choice.former_lu_si_sets_only.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting.choice.former_lu_si_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_lu_si_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "lu_si",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_lu_si_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_lu_si_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_lu_si_awkward_equipment_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_ask_sets",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_ask_sets.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_let_first",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_let_first.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_move_away",
+        "resultText": [
+          "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_move_away.feedback.1"
+        ],
+        "text": "event.former_lu_si_awkward_equipment_location.choice.former_lu_si_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_lu_si_awkward_equipment_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "lu_si",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_lu_si_awkward_equipment_location",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_lu_si_awkward_equipment_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_lu_si_settled_greeting_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_share_equipment",
+        "resultText": [
+          "event.former_lu_si_settled_greeting_location.choice.former_lu_si_share_equipment.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting_location.choice.former_lu_si_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_lu_si_brief_greeting",
+        "resultText": [
+          "event.former_lu_si_settled_greeting_location.choice.former_lu_si_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting_location.choice.former_lu_si_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_lu_si_sets_only",
+        "resultText": [
+          "event.former_lu_si_settled_greeting_location.choice.former_lu_si_sets_only.feedback.1"
+        ],
+        "text": "event.former_lu_si_settled_greeting_location.choice.former_lu_si_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_lu_si_settled_greeting_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "lu_si",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_lu_si_settled_greeting_location",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_lu_si_settled_greeting_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  }
+]

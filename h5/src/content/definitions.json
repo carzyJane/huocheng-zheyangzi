@@ -1,4 +1,42 @@
 {
+  "aftermathEvents": [
+    {
+      "body": "event.body_registered_rest.body",
+      "conditions": [
+        {
+          "type": "FACT",
+          "value": "CHOSE_REST"
+        }
+      ],
+      "id": "body_registered_rest",
+      "kind": "AFTERMATH",
+      "title": "event.body_registered_rest.title"
+    },
+    {
+      "body": "event.ordinary_training_archive.body",
+      "conditions": [
+        {
+          "type": "FACT",
+          "value": "TRAINED_REGULARLY"
+        }
+      ],
+      "id": "ordinary_training_archive",
+      "kind": "AFTERMATH",
+      "title": "event.ordinary_training_archive.title"
+    },
+    {
+      "body": "event.no_gym_archive.body",
+      "conditions": [
+        {
+          "type": "FACT",
+          "value": "NO_GYM"
+        }
+      ],
+      "id": "no_gym_archive",
+      "kind": "AFTERMATH",
+      "title": "event.no_gym_archive.title"
+    }
+  ],
   "annualCommitments": [
     {
       "description": "definitions.annualCommitments.APPEAR_IN_LIFE.description",
@@ -37,6 +75,7 @@
       "label": "definitions.annualCommitments.YEAR_PRIORITY.label"
     }
   ],
+  "responseEvents": [],
   "wishes": [
     {
       "id": "FEEL_BETTER",

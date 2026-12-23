@@ -1,0 +1,1225 @@
+[
+  {
+    "body": "event.former_dai_quan_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_ask_sets",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_ask_sets.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_let_first",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_let_first.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_move_away",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_move_away.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment.choice.former_dai_quan_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_dai_quan_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "dai_quan",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_dai_quan_awkward_equipment",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_dai_quan_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_dai_quan_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_share_equipment",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting.choice.former_dai_quan_share_equipment.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting.choice.former_dai_quan_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_brief_greeting",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting.choice.former_dai_quan_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting.choice.former_dai_quan_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_dai_quan_sets_only",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting.choice.former_dai_quan_sets_only.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting.choice.former_dai_quan_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_dai_quan_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "dai_quan",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_dai_quan_settled_greeting",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_dai_quan_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_dai_quan_awkward_equipment_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_ask_sets",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_ask_sets.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_let_first",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_let_first.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_move_away",
+        "resultText": [
+          "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_move_away.feedback.1"
+        ],
+        "text": "event.former_dai_quan_awkward_equipment_location.choice.former_dai_quan_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_dai_quan_awkward_equipment_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_dai_quan_awkward_equipment_location",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_dai_quan_awkward_equipment_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_dai_quan_settled_greeting_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_share_equipment",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_share_equipment.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_dai_quan_brief_greeting",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_dai_quan_sets_only",
+        "resultText": [
+          "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_sets_only.feedback.1"
+        ],
+        "text": "event.former_dai_quan_settled_greeting_location.choice.former_dai_quan_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_dai_quan_settled_greeting_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_dai_quan_settled_greeting_location",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_dai_quan_settled_greeting_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.daiquan_intro_third_racket.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "dai_intro_difference",
+        "resultText": [
+          "event.daiquan_intro_third_racket.choice.dai_intro_difference.feedback.1"
+        ],
+        "text": "event.daiquan_intro_third_racket.choice.dai_intro_difference.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_intro_skill",
+        "resultText": [
+          "event.daiquan_intro_third_racket.choice.dai_intro_skill.feedback.1"
+        ],
+        "text": "event.daiquan_intro_third_racket.choice.dai_intro_skill.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "dai_intro_bag",
+        "resultText": [
+          "event.daiquan_intro_third_racket.choice.dai_intro_bag.feedback.1"
+        ],
+        "text": "event.daiquan_intro_third_racket.choice.dai_intro_bag.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredLocationHandledVisits": {
+        "count": 1,
+        "locationId": "tennis_court"
+      },
+      "requiredUnintroducedNpcIds": [
+        "dai_quan"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "FIRST_MEET",
+    "id": "daiquan_intro_third_racket",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 190,
+    "source": "npc",
+    "title": "event.daiquan_intro_third_racket.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.daiquan_string_feedback.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "racket_rental_unlocked",
+            "npcId": "dai_quan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "dai_tune_racket",
+        "resultText": [
+          "event.daiquan_string_feedback.choice.dai_tune_racket.feedback.1"
+        ],
+        "text": "event.daiquan_string_feedback.choice.dai_tune_racket.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "racket_rental_unlocked",
+            "npcId": "dai_quan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "dai_random",
+        "resultText": [
+          "event.daiquan_string_feedback.choice.dai_random.feedback.1"
+        ],
+        "text": "event.daiquan_string_feedback.choice.dai_random.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "racket_rental_unlocked",
+            "npcId": "dai_quan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "dai_serve",
+        "resultText": [
+          "event.daiquan_string_feedback.choice.dai_serve.feedback.1"
+        ],
+        "text": "event.daiquan_string_feedback.choice.dai_serve.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_intro_third_racket"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_string_feedback",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.daiquan_string_feedback.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.daiquan_new_shoes.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "dai_fourth_shoes",
+        "resultText": [
+          "event.daiquan_new_shoes.choice.dai_fourth_shoes.feedback.1"
+        ],
+        "text": "event.daiquan_new_shoes.choice.dai_fourth_shoes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "dai_old_shoes",
+        "resultText": [
+          "event.daiquan_new_shoes.choice.dai_old_shoes.feedback.1"
+        ],
+        "text": "event.daiquan_new_shoes.choice.dai_old_shoes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "dai_style_change",
+        "resultText": [
+          "event.daiquan_new_shoes.choice.dai_style_change.feedback.1"
+        ],
+        "text": "event.daiquan_new_shoes.choice.dai_style_change.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_string_feedback"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_new_shoes",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.daiquan_new_shoes.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.daiquan_cheapest_racket.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "dai_return",
+        "resultText": [
+          "event.daiquan_cheapest_racket.choice.dai_return.feedback.1"
+        ],
+        "text": "event.daiquan_cheapest_racket.choice.dai_return.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "dai_keep_borrowing",
+        "resultText": [
+          "event.daiquan_cheapest_racket.choice.dai_keep_borrowing.feedback.1"
+        ],
+        "text": "event.daiquan_cheapest_racket.choice.dai_keep_borrowing.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "dai_try_normal",
+        "resultText": [
+          "event.daiquan_cheapest_racket.choice.dai_try_normal.feedback.1"
+        ],
+        "text": "event.daiquan_cheapest_racket.choice.dai_try_normal.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_new_shoes"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_cheapest_racket",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.daiquan_cheapest_racket.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.daiquan_first_racket.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "dai_already_good",
+        "resultText": [
+          "event.daiquan_first_racket.choice.dai_already_good.feedback.1"
+        ],
+        "text": "event.daiquan_first_racket.choice.dai_already_good.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "dai_skill_update",
+        "resultText": [
+          "event.daiquan_first_racket.choice.dai_skill_update.feedback.1"
+        ],
+        "text": "event.daiquan_first_racket.choice.dai_skill_update.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "dai_old_match",
+        "resultText": [
+          "event.daiquan_first_racket.choice.dai_old_match.feedback.1"
+        ],
+        "text": "event.daiquan_first_racket.choice.dai_old_match.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_cheapest_racket"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_first_racket",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.daiquan_first_racket.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.daiquan_relationship_route.body",
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.daiquan_relationship_route.choice.dai_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "dai_quan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "npcId": "dai_quan",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "dai_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.daiquan_relationship_route.choice.dai_route_friend.feedback.1"
+        ],
+        "text": "event.daiquan_relationship_route.choice.dai_route_friend.label"
+      },
+      {
+        "consequenceHint": "event.daiquan_relationship_route.choice.dai_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "dai_quan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "npcId": "dai_quan",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "dai_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.daiquan_relationship_route.choice.dai_route_lover.feedback.1"
+        ],
+        "text": "event.daiquan_relationship_route.choice.dai_route_lover.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 25,
+      "requiredEvents": [
+        "daiquan_first_racket"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_relationship_route",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 75,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.daiquan_relationship_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.daiquan_relationship_route.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.daiquan_friend_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "free_racket_trial_unlocked",
+            "npcId": "dai_quan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "dai_friend_play",
+        "resultText": [
+          "event.daiquan_friend_final.choice.dai_friend_play.feedback.1"
+        ],
+        "text": "event.daiquan_friend_final.choice.dai_friend_play.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_relationship_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_friend_final",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.daiquan_friend_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.daiquan_lover_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "dai_lover_wristband",
+        "resultText": [
+          "event.daiquan_lover_final.choice.dai_lover_wristband.feedback.1"
+        ],
+        "text": "event.daiquan_lover_final.choice.dai_lover_wristband.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "daiquan_relationship_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "daiquan_lover_final",
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.daiquan_lover_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.dai_cross_lusi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_cross_lusi_1",
+        "resultText": [
+          "event.dai_cross_lusi.choice.dai_cross_lusi_1.feedback.1"
+        ],
+        "text": "event.dai_cross_lusi.choice.dai_cross_lusi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_lusi_2",
+        "resultText": [
+          "event.dai_cross_lusi.choice.dai_cross_lusi_2.feedback.1"
+        ],
+        "text": "event.dai_cross_lusi.choice.dai_cross_lusi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_lusi_3",
+        "resultText": [
+          "event.dai_cross_lusi.choice.dai_cross_lusi_3.feedback.1"
+        ],
+        "text": "event.dai_cross_lusi.choice.dai_cross_lusi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "dai_quan",
+        "lu_si"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "dai_cross_lusi",
+    "ignoreLocationAvailability": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan",
+      "lu_si"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.dai_cross_lusi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.dai_cross_hao.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_cross_hao_1",
+        "resultText": [
+          "event.dai_cross_hao.choice.dai_cross_hao_1.feedback.1"
+        ],
+        "text": "event.dai_cross_hao.choice.dai_cross_hao_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_hao_2",
+        "resultText": [
+          "event.dai_cross_hao.choice.dai_cross_hao_2.feedback.1"
+        ],
+        "text": "event.dai_cross_hao.choice.dai_cross_hao_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_hao_3",
+        "resultText": [
+          "event.dai_cross_hao.choice.dai_cross_hao_3.feedback.1"
+        ],
+        "text": "event.dai_cross_hao.choice.dai_cross_hao_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "dai_quan",
+        "hao_tiantian"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "dai_cross_hao",
+    "ignoreLocationAvailability": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan",
+      "hao_tiantian"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.dai_cross_hao.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.dai_cross_zhou.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_cross_zhou_1",
+        "resultText": [
+          "event.dai_cross_zhou.choice.dai_cross_zhou_1.feedback.1"
+        ],
+        "text": "event.dai_cross_zhou.choice.dai_cross_zhou_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_zhou_2",
+        "resultText": [
+          "event.dai_cross_zhou.choice.dai_cross_zhou_2.feedback.1"
+        ],
+        "text": "event.dai_cross_zhou.choice.dai_cross_zhou_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_zhou_3",
+        "resultText": [
+          "event.dai_cross_zhou.choice.dai_cross_zhou_3.feedback.1"
+        ],
+        "text": "event.dai_cross_zhou.choice.dai_cross_zhou_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "dai_quan",
+        "zhou_kai_dan"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "dai_cross_zhou",
+    "ignoreLocationAvailability": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan",
+      "zhou_kai_dan"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.dai_cross_zhou.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.dai_cross_levi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_cross_levi_1",
+        "resultText": [
+          "event.dai_cross_levi.choice.dai_cross_levi_1.feedback.1"
+        ],
+        "text": "event.dai_cross_levi.choice.dai_cross_levi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_levi_2",
+        "resultText": [
+          "event.dai_cross_levi.choice.dai_cross_levi_2.feedback.1"
+        ],
+        "text": "event.dai_cross_levi.choice.dai_cross_levi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_levi_3",
+        "resultText": [
+          "event.dai_cross_levi.choice.dai_cross_levi_3.feedback.1"
+        ],
+        "text": "event.dai_cross_levi.choice.dai_cross_levi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "dai_quan",
+        "levi"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "dai_cross_levi",
+    "ignoreLocationAvailability": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan",
+      "levi"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.dai_cross_levi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.dai_cross_zhen.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "dai_cross_zhen_1",
+        "resultText": [
+          "event.dai_cross_zhen.choice.dai_cross_zhen_1.feedback.1"
+        ],
+        "text": "event.dai_cross_zhen.choice.dai_cross_zhen_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_zhen_2",
+        "resultText": [
+          "event.dai_cross_zhen.choice.dai_cross_zhen_2.feedback.1"
+        ],
+        "text": "event.dai_cross_zhen.choice.dai_cross_zhen_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "dai_quan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "dai_cross_zhen_3",
+        "resultText": [
+          "event.dai_cross_zhen.choice.dai_cross_zhen_3.feedback.1"
+        ],
+        "text": "event.dai_cross_zhen.choice.dai_cross_zhen_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "dai_quan",
+        "zhen_ziran"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "dai_quan",
+    "eventType": "NPC_STORY",
+    "id": "dai_cross_zhen",
+    "ignoreLocationAvailability": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "dai_quan",
+      "zhen_ziran"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.dai_cross_zhen.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  }
+]

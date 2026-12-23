@@ -1,5 +1,118 @@
 {
   "npcs": {
+    "a_ruo": {
+      "avatarText": "npc.a_ruo.avatarText",
+      "catchphrases": [
+        "npc.a_ruo.catchphrases.1",
+        "npc.a_ruo.catchphrases.2",
+        "npc.a_ruo.catchphrases.3"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.a_ruo.defaultStateText",
+      "description": "npc.a_ruo.description",
+      "endingComments": [
+        {
+          "id": "aruo_health_bar",
+          "text": "npc.a_ruo.endingComments.aruo_health_bar.text",
+          "weight": 10
+        },
+        {
+          "id": "aruo_health_zero",
+          "reason": "HEALTH_ZERO_CONTINUE",
+          "text": "npc.a_ruo.endingComments.aruo_health_zero.text",
+          "weight": 10
+        },
+        {
+          "id": "aruo_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.a_ruo.endingComments.aruo_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "hasAnomaly": true,
+          "id": "aruo_anomaly",
+          "text": "npc.a_ruo.endingComments.aruo_anomaly.text",
+          "weight": 8
+        },
+        {
+          "id": "aruo_continue",
+          "lastChoiceType": "TRAIN",
+          "text": "npc.a_ruo.endingComments.aruo_continue.text",
+          "weight": 8
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_a_ruo_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.a_ruo.genderLabel",
+      "homeLocations": {},
+      "id": "a_ruo",
+      "identity": "npc.a_ruo.identity",
+      "name": "npc.a_ruo.name",
+      "number": "NPC-006",
+      "personalityTags": [
+        "npc.a_ruo.personalityTags.1",
+        "npc.a_ruo.personalityTags.2",
+        "npc.a_ruo.personalityTags.3",
+        "npc.a_ruo.personalityTags.4",
+        "npc.a_ruo.personalityTags.5"
+      ],
+      "portrait": "image/npc_a_ruo_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.a_ruo.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.a_ruo.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.a_ruo.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_a_ruo_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.a_ruo.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.a_ruo.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.a_ruo.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.a_ruo.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": false,
+      "schedule": "npc.a_ruo.schedule",
+      "shortDescription": "npc.a_ruo.shortDescription",
+      "subtitle": "npc.a_ruo.subtitle",
+      "unknownDescription": "npc.a_ruo.unknownDescription"
+    },
     "bi_yi": {
       "avatarText": "npc.bi_yi.avatarText",
       "catchphrases": [
@@ -147,6 +260,597 @@
       "subtitle": "npc.bi_yi.subtitle",
       "unknownDescription": "npc.bi_yi.unknownDescription"
     },
+    "chang_xie": {
+      "avatarText": "npc.chang_xie.avatarText",
+      "catchphrases": [
+        "npc.chang_xie.catchphrases.1",
+        "npc.chang_xie.catchphrases.2"
+      ],
+      "category": "location",
+      "defaultStateText": "npc.chang_xie.defaultStateText",
+      "description": "npc.chang_xie.description",
+      "endingComments": [
+        {
+          "id": "changxie_general",
+          "text": "npc.chang_xie.endingComments.changxie_general.text",
+          "weight": 10
+        },
+        {
+          "id": "changxie_energy",
+          "reason": "ENERGY_EXHAUSTED",
+          "text": "npc.chang_xie.endingComments.changxie_energy.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_chang_xie_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.chang_xie.genderLabel",
+      "homeLocations": [
+        "hyrox_point"
+      ],
+      "id": "chang_xie",
+      "identity": "npc.chang_xie.identity",
+      "locationLimited": true,
+      "name": "npc.chang_xie.name",
+      "number": "NPC-016",
+      "personalityTags": [
+        "npc.chang_xie.personalityTags.1",
+        "npc.chang_xie.personalityTags.2",
+        "npc.chang_xie.personalityTags.3",
+        "npc.chang_xie.personalityTags.4"
+      ],
+      "portrait": "image/npc_chang_xie_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.chang_xie.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.chang_xie.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_chang_xie_avatar.png",
+      "relationshipBranches": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.chang_xie.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.chang_xie.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.chang_xie.relationshipStages.FAMILIAR_FACE.label",
+          "minInteractions": 1,
+          "minTrust": 8,
+          "stateText": "npc.chang_xie.relationshipStages.FAMILIAR_FACE.stateText"
+        },
+        {
+          "id": "VENUE_REGULAR",
+          "label": "npc.chang_xie.relationshipStages.VENUE_REGULAR.label",
+          "minInteractions": 4,
+          "minTrust": 16,
+          "stateText": "npc.chang_xie.relationshipStages.VENUE_REGULAR.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.chang_xie.schedule",
+      "shortDescription": "npc.chang_xie.shortDescription",
+      "subtitle": "npc.chang_xie.subtitle",
+      "unknownDescription": "npc.chang_xie.unknownDescription"
+    },
+    "chi_zhou": {
+      "avatarText": "npc.chi_zhou.avatarText",
+      "catchphrases": [
+        "npc.chi_zhou.catchphrases.1",
+        "npc.chi_zhou.catchphrases.2"
+      ],
+      "category": "location",
+      "defaultStateText": "npc.chi_zhou.defaultStateText",
+      "description": "npc.chi_zhou.description",
+      "endingComments": [
+        {
+          "id": "chizhou_general",
+          "text": "npc.chi_zhou.endingComments.chizhou_general.text",
+          "weight": 10
+        },
+        {
+          "id": "chizhou_serious_injury",
+          "reason": "SEVERE_INJURY",
+          "text": "npc.chi_zhou.endingComments.chizhou_serious_injury.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_chi_zhou_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.chi_zhou.genderLabel",
+      "homeLocations": [
+        "swimming_pool"
+      ],
+      "id": "chi_zhou",
+      "identity": "npc.chi_zhou.identity",
+      "locationLimited": true,
+      "name": "npc.chi_zhou.name",
+      "number": "NPC-014",
+      "personalityTags": [
+        "npc.chi_zhou.personalityTags.1",
+        "npc.chi_zhou.personalityTags.2",
+        "npc.chi_zhou.personalityTags.3",
+        "npc.chi_zhou.personalityTags.4"
+      ],
+      "portrait": "image/npc_chi_zhou_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.chi_zhou.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.chi_zhou.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_chi_zhou_avatar.png",
+      "relationshipBranches": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.chi_zhou.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.chi_zhou.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.chi_zhou.relationshipStages.FAMILIAR_FACE.label",
+          "minInteractions": 1,
+          "minTrust": 8,
+          "stateText": "npc.chi_zhou.relationshipStages.FAMILIAR_FACE.stateText"
+        },
+        {
+          "id": "VENUE_REGULAR",
+          "label": "npc.chi_zhou.relationshipStages.VENUE_REGULAR.label",
+          "minInteractions": 4,
+          "minTrust": 16,
+          "stateText": "npc.chi_zhou.relationshipStages.VENUE_REGULAR.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.chi_zhou.schedule",
+      "shortDescription": "npc.chi_zhou.shortDescription",
+      "subtitle": "npc.chi_zhou.subtitle",
+      "unknownDescription": "npc.chi_zhou.unknownDescription"
+    },
+    "dai_quan": {
+      "avatarText": "npc.dai_quan.avatarText",
+      "catchphrases": [
+        "npc.dai_quan.catchphrases.1",
+        "npc.dai_quan.catchphrases.2"
+      ],
+      "category": "sport",
+      "defaultStateText": "npc.dai_quan.defaultStateText",
+      "description": "npc.dai_quan.description",
+      "endingComments": [
+        {
+          "id": "dai_general",
+          "text": "npc.dai_quan.endingComments.dai_general.text",
+          "weight": 10
+        },
+        {
+          "id": "dai_energy",
+          "reason": "ENERGY_EXHAUSTED",
+          "text": "npc.dai_quan.endingComments.dai_energy.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_dai_quan_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.dai_quan.genderLabel",
+      "homeLocations": [
+        "tennis_court"
+      ],
+      "id": "dai_quan",
+      "identity": "npc.dai_quan.identity",
+      "locationLimited": true,
+      "name": "npc.dai_quan.name",
+      "number": "NPC-012",
+      "personalityTags": [
+        "npc.dai_quan.personalityTags.1",
+        "npc.dai_quan.personalityTags.2",
+        "npc.dai_quan.personalityTags.3",
+        "npc.dai_quan.personalityTags.4"
+      ],
+      "portrait": "image/npc_dai_quan_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.dai_quan.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.dai_quan.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_dai_quan_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.dai_quan.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.dai_quan.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.dai_quan.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15,
+          "stateText": "npc.dai_quan.relationshipStages.ACQUAINTED.stateText"
+        },
+        {
+          "id": "FRIEND",
+          "label": "npc.dai_quan.relationshipStages.FRIEND.label",
+          "minInteractions": 6,
+          "minTrust": 25,
+          "stateText": "npc.dai_quan.relationshipStages.FRIEND.stateText"
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.dai_quan.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER",
+          "stateText": "npc.dai_quan.relationshipStages.LOVER.stateText"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.dai_quan.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND",
+          "stateText": "npc.dai_quan.relationshipStages.BEST_FRIEND.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.dai_quan.schedule",
+      "shortDescription": "npc.dai_quan.shortDescription",
+      "subtitle": "npc.dai_quan.subtitle",
+      "unknownDescription": "npc.dai_quan.unknownDescription"
+    },
+    "gu_huan": {
+      "avatarText": "npc.gu_huan.avatarText",
+      "catchphrases": [
+        "npc.gu_huan.catchphrases.1",
+        "npc.gu_huan.catchphrases.2"
+      ],
+      "category": "location",
+      "defaultStateText": "npc.gu_huan.defaultStateText",
+      "description": "npc.gu_huan.description",
+      "endingComments": [
+        {
+          "id": "guhuan_general",
+          "text": "npc.gu_huan.endingComments.guhuan_general.text",
+          "weight": 10
+        },
+        {
+          "id": "guhuan_serious_injury",
+          "reason": "SEVERE_INJURY",
+          "text": "npc.gu_huan.endingComments.guhuan_serious_injury.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_gu_huan_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.gu_huan.genderLabel",
+      "homeLocations": [
+        "rehab_room"
+      ],
+      "id": "gu_huan",
+      "identity": "npc.gu_huan.identity",
+      "locationLimited": true,
+      "name": "npc.gu_huan.name",
+      "number": "NPC-017",
+      "personalityTags": [
+        "npc.gu_huan.personalityTags.1",
+        "npc.gu_huan.personalityTags.2",
+        "npc.gu_huan.personalityTags.3",
+        "npc.gu_huan.personalityTags.4"
+      ],
+      "portrait": "image/npc_gu_huan_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.gu_huan.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.gu_huan.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_gu_huan_avatar.png",
+      "relationshipBranches": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.gu_huan.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.gu_huan.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.gu_huan.relationshipStages.FAMILIAR_FACE.label",
+          "minInteractions": 1,
+          "minTrust": 8,
+          "stateText": "npc.gu_huan.relationshipStages.FAMILIAR_FACE.stateText"
+        },
+        {
+          "id": "VENUE_REGULAR",
+          "label": "npc.gu_huan.relationshipStages.VENUE_REGULAR.label",
+          "minInteractions": 4,
+          "minTrust": 16,
+          "stateText": "npc.gu_huan.relationshipStages.VENUE_REGULAR.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.gu_huan.schedule",
+      "shortDescription": "npc.gu_huan.shortDescription",
+      "subtitle": "npc.gu_huan.subtitle",
+      "unknownDescription": "npc.gu_huan.unknownDescription"
+    },
+    "hao_tiantian": {
+      "avatarText": "npc.hao_tiantian.avatarText",
+      "catchphrases": [
+        "npc.hao_tiantian.catchphrases.1",
+        "npc.hao_tiantian.catchphrases.2",
+        "npc.hao_tiantian.catchphrases.3"
+      ],
+      "category": "life",
+      "defaultStateText": "npc.hao_tiantian.defaultStateText",
+      "description": "npc.hao_tiantian.description",
+      "endingComments": [
+        {
+          "id": "hao_energy",
+          "reason": "ENERGY_EXHAUSTED",
+          "text": "npc.hao_tiantian.endingComments.hao_energy.text",
+          "weight": 10
+        },
+        {
+          "id": "hao_stress",
+          "reason": "STRESS_OVERLOAD",
+          "text": "npc.hao_tiantian.endingComments.hao_stress.text",
+          "weight": 10
+        },
+        {
+          "id": "hao_lover_ending",
+          "relationship": "lover",
+          "text": "npc.hao_tiantian.endingComments.hao_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "hao_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.hao_tiantian.endingComments.hao_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "hao_fallback",
+          "text": "npc.hao_tiantian.endingComments.hao_fallback.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_hao_tiantian_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.hao_tiantian.genderLabel",
+      "homeLocations": [
+        "tennis_court"
+      ],
+      "id": "hao_tiantian",
+      "identity": "npc.hao_tiantian.identity",
+      "name": "npc.hao_tiantian.name",
+      "number": "NPC-008",
+      "personalityTags": [
+        "npc.hao_tiantian.personalityTags.1",
+        "npc.hao_tiantian.personalityTags.2",
+        "npc.hao_tiantian.personalityTags.3",
+        "npc.hao_tiantian.personalityTags.4",
+        "npc.hao_tiantian.personalityTags.5"
+      ],
+      "portrait": "image/npc_hao_tiantian_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.hao_tiantian.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.hao_tiantian.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.hao_tiantian.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_hao_tiantian_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.hao_tiantian.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.hao_tiantian.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 12
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.hao_tiantian.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 30
+        },
+        {
+          "id": "FRIEND",
+          "label": "npc.hao_tiantian.relationshipStages.FRIEND.label",
+          "minInteractions": 12,
+          "minTrust": 50
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.hao_tiantian.relationshipStages.CLOSE.label",
+          "minInteractions": 18,
+          "minTrust": 70
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.hao_tiantian.relationshipStages.LOVER.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.hao_tiantian.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "remoteContactAvailable": true,
+      "romanceAvailable": true,
+      "schedule": "npc.hao_tiantian.schedule",
+      "shortDescription": "npc.hao_tiantian.shortDescription",
+      "subtitle": "npc.hao_tiantian.subtitle",
+      "unknownDescription": "npc.hao_tiantian.unknownDescription"
+    },
+    "he_zu": {
+      "avatarText": "npc.he_zu.avatarText",
+      "catchphrases": [
+        "npc.he_zu.catchphrases.1",
+        "npc.he_zu.catchphrases.2"
+      ],
+      "category": "location",
+      "defaultStateText": "npc.he_zu.defaultStateText",
+      "description": "npc.he_zu.description",
+      "endingComments": [
+        {
+          "id": "hezu_general",
+          "text": "npc.he_zu.endingComments.hezu_general.text",
+          "weight": 10
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_he_zu_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.he_zu.genderLabel",
+      "homeLocations": [
+        "crossfit_box"
+      ],
+      "id": "he_zu",
+      "identity": "npc.he_zu.identity",
+      "locationLimited": true,
+      "name": "npc.he_zu.name",
+      "number": "NPC-015",
+      "personalityTags": [
+        "npc.he_zu.personalityTags.1",
+        "npc.he_zu.personalityTags.2",
+        "npc.he_zu.personalityTags.3",
+        "npc.he_zu.personalityTags.4"
+      ],
+      "portrait": "image/npc_he_zu_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.he_zu.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.he_zu.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_he_zu_avatar.png",
+      "relationshipBranches": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.he_zu.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.he_zu.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.he_zu.relationshipStages.FAMILIAR_FACE.label",
+          "minInteractions": 1,
+          "minTrust": 8,
+          "stateText": "npc.he_zu.relationshipStages.FAMILIAR_FACE.stateText"
+        },
+        {
+          "id": "VENUE_REGULAR",
+          "label": "npc.he_zu.relationshipStages.VENUE_REGULAR.label",
+          "minInteractions": 4,
+          "minTrust": 16,
+          "stateText": "npc.he_zu.relationshipStages.VENUE_REGULAR.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.he_zu.schedule",
+      "shortDescription": "npc.he_zu.shortDescription",
+      "subtitle": "npc.he_zu.subtitle",
+      "unknownDescription": "npc.he_zu.unknownDescription"
+    },
     "jing_tai": {
       "avatarText": "npc.jing_tai.avatarText",
       "catchphrases": [
@@ -194,7 +898,7 @@
         "intro": {},
         "story": {}
       },
-      "friendshipAvailable": true,
+      "friendshipAvailable": false,
       "fullBodyPortrait": "image/npc_jing_tai_fullbody.png",
       "gender": "female",
       "genderLabel": "npc.jing_tai.genderLabel",
@@ -277,7 +981,7 @@
         }
       ],
       "relationshipType": "special",
-      "romanceAvailable": true,
+      "romanceAvailable": false,
       "schedule": "npc.jing_tai.schedule",
       "shortDescription": "npc.jing_tai.shortDescription",
       "subtitle": "npc.jing_tai.subtitle",
@@ -694,11 +1398,574 @@
         }
       ],
       "relationshipType": "unlocked",
-      "romanceAvailable": true,
+      "romanceAvailable": false,
       "schedule": "npc.lin_wen.schedule",
       "shortDescription": "npc.lin_wen.shortDescription",
       "subtitle": "npc.lin_wen.subtitle",
       "unknownDescription": "npc.lin_wen.unknownDescription"
+    },
+    "lu_si": {
+      "avatarText": "npc.lu_si.avatarText",
+      "category": "gym",
+      "defaultStateText": "npc.lu_si.defaultStateText",
+      "description": "npc.lu_si.description",
+      "endingComments": [
+        {
+          "id": "lusi_health_zero",
+          "reason": "HEALTH_ZERO_CONTINUE",
+          "text": "npc.lu_si.endingComments.lusi_health_zero.text",
+          "weight": 10
+        },
+        {
+          "id": "lusi_stress",
+          "reason": "STRESS_OVERLOAD",
+          "text": "npc.lu_si.endingComments.lusi_stress.text",
+          "weight": 10
+        },
+        {
+          "id": "lusi_lover_ending",
+          "relationship": "lover",
+          "text": "npc.lu_si.endingComments.lusi_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "lusi_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.lu_si.endingComments.lusi_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "lusi_fallback",
+          "text": "npc.lu_si.endingComments.lusi_fallback.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_lu_si_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.lu_si.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym",
+        "tennis_court"
+      ],
+      "id": "lu_si",
+      "identity": "npc.lu_si.identity",
+      "name": "npc.lu_si.name",
+      "number": "NPC-007",
+      "personalityTags": [
+        "npc.lu_si.personalityTags.1",
+        "npc.lu_si.personalityTags.2",
+        "npc.lu_si.personalityTags.3",
+        "npc.lu_si.personalityTags.4",
+        "npc.lu_si.personalityTags.5",
+        "npc.lu_si.personalityTags.6"
+      ],
+      "portrait": "image/npc_lu_si_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.lu_si.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.lu_si.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.lu_si.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_lu_si_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.lu_si.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.lu_si.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.lu_si.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "FRIEND",
+          "label": "npc.lu_si.relationshipStages.FRIEND.label",
+          "minInteractions": 11,
+          "minTrust": 55
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.lu_si.relationshipStages.CLOSE.label",
+          "minInteractions": 15,
+          "minTrust": 75
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.lu_si.relationshipStages.LOVER.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.lu_si.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 80,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.lu_si.schedule",
+      "shortDescription": "npc.lu_si.shortDescription",
+      "subtitle": "npc.lu_si.subtitle"
+    },
+    "qiao_mian": {
+      "avatarText": "npc.qiao_mian.avatarText",
+      "catchphrases": [
+        "npc.qiao_mian.catchphrases.1",
+        "npc.qiao_mian.catchphrases.2"
+      ],
+      "category": "sport",
+      "defaultStateText": "npc.qiao_mian.defaultStateText",
+      "description": "npc.qiao_mian.description",
+      "endingComments": [
+        {
+          "id": "qiao_general",
+          "text": "npc.qiao_mian.endingComments.qiao_general.text",
+          "weight": 10
+        },
+        {
+          "id": "qiao_stress",
+          "reason": "STRESS_OVERLOAD",
+          "text": "npc.qiao_mian.endingComments.qiao_stress.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_qiao_mian_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.qiao_mian.genderLabel",
+      "homeLocations": [
+        "climbing_gym"
+      ],
+      "id": "qiao_mian",
+      "identity": "npc.qiao_mian.identity",
+      "locationLimited": true,
+      "name": "npc.qiao_mian.name",
+      "number": "NPC-011",
+      "personalityTags": [
+        "npc.qiao_mian.personalityTags.1",
+        "npc.qiao_mian.personalityTags.2",
+        "npc.qiao_mian.personalityTags.3",
+        "npc.qiao_mian.personalityTags.4"
+      ],
+      "portrait": "image/npc_qiao_mian_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.qiao_mian.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.qiao_mian.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_qiao_mian_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.qiao_mian.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.qiao_mian.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.qiao_mian.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15,
+          "stateText": "npc.qiao_mian.relationshipStages.ACQUAINTED.stateText"
+        },
+        {
+          "id": "FRIEND",
+          "label": "npc.qiao_mian.relationshipStages.FRIEND.label",
+          "minInteractions": 6,
+          "minTrust": 25,
+          "stateText": "npc.qiao_mian.relationshipStages.FRIEND.stateText"
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.qiao_mian.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER",
+          "stateText": "npc.qiao_mian.relationshipStages.LOVER.stateText"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.qiao_mian.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND",
+          "stateText": "npc.qiao_mian.relationshipStages.BEST_FRIEND.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.qiao_mian.schedule",
+      "shortDescription": "npc.qiao_mian.shortDescription",
+      "subtitle": "npc.qiao_mian.subtitle",
+      "unknownDescription": "npc.qiao_mian.unknownDescription"
+    },
+    "tang_bo": {
+      "avatarText": "npc.tang_bo.avatarText",
+      "catchphrases": [
+        "npc.tang_bo.catchphrases.1",
+        "npc.tang_bo.catchphrases.2",
+        "npc.tang_bo.catchphrases.3"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.tang_bo.defaultStateText",
+      "description": "npc.tang_bo.description",
+      "endingComments": [
+        {
+          "endReasons": {
+            "health_zero_continue_training": true
+          },
+          "id": "tang_last_angle",
+          "text": "npc.tang_bo.endingComments.tang_last_angle.text",
+          "weight": 10
+        },
+        {
+          "id": "tang_stress",
+          "reason": "STRESS_OVERLOAD",
+          "text": "npc.tang_bo.endingComments.tang_stress.text",
+          "weight": 10
+        },
+        {
+          "id": "tang_lover_ending",
+          "relationship": "lover",
+          "text": "npc.tang_bo.endingComments.tang_lover_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "tang_friend_ending",
+          "relationship": "bestFriend",
+          "text": "npc.tang_bo.endingComments.tang_friend_ending.text",
+          "weight": 14
+        },
+        {
+          "id": "tang_high_workout",
+          "minWorkoutCount": 80,
+          "text": "npc.tang_bo.endingComments.tang_high_workout.text",
+          "weight": 8
+        },
+        {
+          "id": "tang_fallback",
+          "text": "npc.tang_bo.endingComments.tang_fallback.text",
+          "weight": 6
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_tang_bo_fullbody.png",
+      "gender": "female",
+      "genderLabel": "npc.tang_bo.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "tang_bo",
+      "identity": "npc.tang_bo.identity",
+      "name": "npc.tang_bo.name",
+      "number": "NPC-003",
+      "personalityTags": [
+        "npc.tang_bo.personalityTags.1",
+        "npc.tang_bo.personalityTags.2",
+        "npc.tang_bo.personalityTags.3",
+        "npc.tang_bo.personalityTags.4",
+        "npc.tang_bo.personalityTags.5"
+      ],
+      "portrait": "image/npc_tang_bo_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.tang_bo.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.tang_bo.profileFields.schedule.value"
+        },
+        "trainingIdentity": {
+          "requiredAwareness": "TRUSTED",
+          "value": "npc.tang_bo.profileFields.trainingIdentity.value"
+        }
+      },
+      "profilePortrait": "image/npc_tang_bo_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.tang_bo.relationshipStages.FAMILIAR_FACE.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.tang_bo.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "TRUSTED",
+          "label": "npc.tang_bo.relationshipStages.TRUSTED.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.tang_bo.relationshipStages.CLOSE.label",
+          "minInteractions": 11,
+          "minTrust": 55
+        },
+        {
+          "id": "MUTUAL_LIKES",
+          "label": "npc.tang_bo.relationshipStages.MUTUAL_LIKES.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "MUTUAL_LIKES"
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.tang_bo.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.tang_bo.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.tang_bo.schedule",
+      "shortDescription": "npc.tang_bo.shortDescription",
+      "subtitle": "npc.tang_bo.subtitle",
+      "unknownDescription": "npc.tang_bo.unknownDescription"
+    },
+    "yue_zhen": {
+      "avatarText": "npc.yue_zhen.avatarText",
+      "catchphrases": [
+        "npc.yue_zhen.catchphrases.1",
+        "npc.yue_zhen.catchphrases.2"
+      ],
+      "category": "location",
+      "defaultStateText": "npc.yue_zhen.defaultStateText",
+      "description": "npc.yue_zhen.description",
+      "endingComments": [
+        {
+          "id": "yuezhen_general",
+          "text": "npc.yue_zhen.endingComments.yuezhen_general.text",
+          "weight": 10
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_yue_zhen_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.yue_zhen.genderLabel",
+      "homeLocations": [
+        "hiking_route"
+      ],
+      "id": "yue_zhen",
+      "identity": "npc.yue_zhen.identity",
+      "locationLimited": true,
+      "name": "npc.yue_zhen.name",
+      "number": "NPC-018",
+      "personalityTags": [
+        "npc.yue_zhen.personalityTags.1",
+        "npc.yue_zhen.personalityTags.2",
+        "npc.yue_zhen.personalityTags.3",
+        "npc.yue_zhen.personalityTags.4"
+      ],
+      "portrait": "image/npc_yue_zhen_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.yue_zhen.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.yue_zhen.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_yue_zhen_avatar.png",
+      "relationshipBranches": true,
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.yue_zhen.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.yue_zhen.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "FAMILIAR_FACE",
+          "label": "npc.yue_zhen.relationshipStages.FAMILIAR_FACE.label",
+          "minInteractions": 1,
+          "minTrust": 8,
+          "stateText": "npc.yue_zhen.relationshipStages.FAMILIAR_FACE.stateText"
+        },
+        {
+          "id": "VENUE_REGULAR",
+          "label": "npc.yue_zhen.relationshipStages.VENUE_REGULAR.label",
+          "minInteractions": 4,
+          "minTrust": 16,
+          "stateText": "npc.yue_zhen.relationshipStages.VENUE_REGULAR.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.yue_zhen.schedule",
+      "shortDescription": "npc.yue_zhen.shortDescription",
+      "subtitle": "npc.yue_zhen.subtitle",
+      "unknownDescription": "npc.yue_zhen.unknownDescription"
+    },
+    "zhen_ziran": {
+      "avatarText": "npc.zhen_ziran.avatarText",
+      "catchphrases": [
+        "npc.zhen_ziran.catchphrases.1",
+        "npc.zhen_ziran.catchphrases.2"
+      ],
+      "category": "sport",
+      "defaultStateText": "npc.zhen_ziran.defaultStateText",
+      "description": "npc.zhen_ziran.description",
+      "endingComments": [
+        {
+          "id": "zhen_general",
+          "text": "npc.zhen_ziran.endingComments.zhen_general.text",
+          "weight": 10
+        },
+        {
+          "id": "zhen_energy",
+          "reason": "ENERGY_EXHAUSTED",
+          "text": "npc.zhen_ziran.endingComments.zhen_energy.text",
+          "weight": 12
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_zhen_ziran_fullbody.png",
+      "gender": "non_binary",
+      "genderLabel": "npc.zhen_ziran.genderLabel",
+      "homeLocations": [
+        "cycling_route"
+      ],
+      "id": "zhen_ziran",
+      "identity": "npc.zhen_ziran.identity",
+      "locationLimited": true,
+      "name": "npc.zhen_ziran.name",
+      "number": "NPC-013",
+      "personalityTags": [
+        "npc.zhen_ziran.personalityTags.1",
+        "npc.zhen_ziran.personalityTags.2",
+        "npc.zhen_ziran.personalityTags.3",
+        "npc.zhen_ziran.personalityTags.4"
+      ],
+      "portrait": "image/npc_zhen_ziran_avatar.png",
+      "profileFields": {
+        "publicIdentity": {
+          "requiredAwareness": "INTRODUCED",
+          "value": "npc.zhen_ziran.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.zhen_ziran.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_zhen_ziran_avatar.png",
+      "pronoun": "ta",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.zhen_ziran.relationshipStages.STRANGER.label",
+          "minTrust": -100,
+          "stateText": "npc.zhen_ziran.relationshipStages.STRANGER.stateText"
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.zhen_ziran.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15,
+          "stateText": "npc.zhen_ziran.relationshipStages.ACQUAINTED.stateText"
+        },
+        {
+          "id": "FRIEND",
+          "label": "npc.zhen_ziran.relationshipStages.FRIEND.label",
+          "minInteractions": 6,
+          "minTrust": 25,
+          "stateText": "npc.zhen_ziran.relationshipStages.FRIEND.stateText"
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.zhen_ziran.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER",
+          "stateText": "npc.zhen_ziran.relationshipStages.LOVER.stateText"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.zhen_ziran.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND",
+          "stateText": "npc.zhen_ziran.relationshipStages.BEST_FRIEND.stateText"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.zhen_ziran.schedule",
+      "shortDescription": "npc.zhen_ziran.shortDescription",
+      "subtitle": "npc.zhen_ziran.subtitle",
+      "unknownDescription": "npc.zhen_ziran.unknownDescription"
     },
     "zhou_kai_dan": {
       "avatarText": "npc.zhou_kai_dan.avatarText",
@@ -836,14 +2103,144 @@
       "shortDescription": "npc.zhou_kai_dan.shortDescription",
       "subtitle": "npc.zhou_kai_dan.subtitle",
       "unknownDescription": "npc.zhou_kai_dan.unknownDescription"
+    },
+    "zhou_xu": {
+      "avatarText": "npc.zhou_xu.avatarText",
+      "catchphrases": [
+        "npc.zhou_xu.catchphrases.1",
+        "npc.zhou_xu.catchphrases.2",
+        "npc.zhou_xu.catchphrases.3"
+      ],
+      "category": "gym",
+      "defaultStateText": "npc.zhou_xu.defaultStateText",
+      "description": "npc.zhou_xu.description",
+      "endingComments": [
+        {
+          "id": "zhouxu_lover",
+          "relationship": "lover",
+          "text": "npc.zhou_xu.endingComments.zhouxu_lover.text",
+          "weight": 14
+        },
+        {
+          "id": "zhouxu_friend",
+          "relationship": "bestFriend",
+          "text": "npc.zhou_xu.endingComments.zhouxu_friend.text",
+          "weight": 14
+        },
+        {
+          "id": "zhouxu_general",
+          "text": "npc.zhou_xu.endingComments.zhouxu_general.text",
+          "weight": 7
+        }
+      ],
+      "eventPools": {
+        "common": {},
+        "cross": {},
+        "deep": {},
+        "final": {},
+        "intro": {},
+        "story": {}
+      },
+      "friendshipAvailable": true,
+      "fullBodyPortrait": "image/npc_zhou_xu_fullbody.png",
+      "gender": "male",
+      "genderLabel": "npc.zhou_xu.genderLabel",
+      "homeLocations": [
+        "gym",
+        "commercial_gym"
+      ],
+      "id": "zhou_xu",
+      "identity": "npc.zhou_xu.identity",
+      "name": "npc.zhou_xu.name",
+      "number": "NPC-019",
+      "personalityTags": [
+        "npc.zhou_xu.personalityTags.1",
+        "npc.zhou_xu.personalityTags.2",
+        "npc.zhou_xu.personalityTags.3",
+        "npc.zhou_xu.personalityTags.4",
+        "npc.zhou_xu.personalityTags.5",
+        "npc.zhou_xu.personalityTags.6"
+      ],
+      "portrait": "image/npc_zhou_xu_avatar.png",
+      "profileFields": {
+        "musicIdentity": {
+          "requiredFlag": "sequence_outside_revealed",
+          "value": "npc.zhou_xu.profileFields.musicIdentity.value"
+        },
+        "publicIdentity": {
+          "requiredFlag": "returning_phd_revealed",
+          "value": "npc.zhou_xu.profileFields.publicIdentity.value"
+        },
+        "schedule": {
+          "requiredAwareness": "FAMILIAR",
+          "value": "npc.zhou_xu.profileFields.schedule.value"
+        }
+      },
+      "profilePortrait": "image/npc_zhou_xu_avatar.png",
+      "relationshipStages": [
+        {
+          "id": "STRANGER",
+          "label": "npc.zhou_xu.relationshipStages.STRANGER.label",
+          "minTrust": -100
+        },
+        {
+          "id": "ACQUAINTED",
+          "label": "npc.zhou_xu.relationshipStages.ACQUAINTED.label",
+          "minInteractions": 3,
+          "minTrust": 15
+        },
+        {
+          "id": "FAMILIAR",
+          "label": "npc.zhou_xu.relationshipStages.FAMILIAR.label",
+          "minInteractions": 7,
+          "minTrust": 35
+        },
+        {
+          "id": "CLOSE",
+          "label": "npc.zhou_xu.relationshipStages.CLOSE.label",
+          "minInteractions": 11,
+          "minTrust": 55
+        },
+        {
+          "id": "LOVER",
+          "label": "npc.zhou_xu.relationshipStages.LOVER.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "LOVER"
+        },
+        {
+          "id": "BEST_FRIEND",
+          "label": "npc.zhou_xu.relationshipStages.BEST_FRIEND.label",
+          "minTrust": 60,
+          "requiredRelationshipResult": "BEST_FRIEND"
+        }
+      ],
+      "relationshipType": "unlocked",
+      "romanceAvailable": true,
+      "schedule": "npc.zhou_xu.schedule",
+      "shortDescription": "npc.zhou_xu.shortDescription",
+      "subtitle": "npc.zhou_xu.subtitle",
+      "unknownDescription": "npc.zhou_xu.unknownDescription"
     }
   },
   "order": [
     "jing_tai",
-    "lin_wen",
-    "bi_yi",
-    "kun_kun",
+    "tang_bo",
     "levi",
-    "zhou_kai_dan"
+    "lu_si",
+    "hao_tiantian",
+    "kun_kun",
+    "bi_yi",
+    "lin_wen",
+    "a_ruo",
+    "zhou_kai_dan",
+    "zhou_xu",
+    "qiao_mian",
+    "dai_quan",
+    "zhen_ziran",
+    "chi_zhou",
+    "he_zu",
+    "chang_xie",
+    "gu_huan",
+    "yue_zhen"
   ]
 }

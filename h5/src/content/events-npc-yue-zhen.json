@@ -1,0 +1,990 @@
+[
+  {
+    "body": "event.former_yue_zhen_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_yue_zhen_ask_sets",
+        "resultText": [
+          "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_ask_sets.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_yue_zhen_let_first",
+        "resultText": [
+          "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_let_first.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_yue_zhen_move_away",
+        "resultText": [
+          "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_move_away.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_awkward_equipment.choice.former_yue_zhen_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_yue_zhen_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "yue_zhen",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_yue_zhen_awkward_equipment",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_yue_zhen_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_yue_zhen_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_yue_zhen_share_equipment",
+        "resultText": [
+          "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_share_equipment.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_yue_zhen_brief_greeting",
+        "resultText": [
+          "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_yue_zhen_sets_only",
+        "resultText": [
+          "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_sets_only.feedback.1"
+        ],
+        "text": "event.former_yue_zhen_settled_greeting.choice.former_yue_zhen_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_yue_zhen_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "yue_zhen",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_yue_zhen_settled_greeting",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_yue_zhen_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.yuezhen_intro_lost_contact.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "trail_discovery_unlocked",
+            "npcId": "yue_zhen",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "yuezhen_intro_check",
+        "resultText": [
+          "event.yuezhen_intro_lost_contact.choice.yuezhen_intro_check.feedback.1"
+        ],
+        "text": "event.yuezhen_intro_lost_contact.choice.yuezhen_intro_check.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "trail_discovery_unlocked",
+            "npcId": "yue_zhen",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "yuezhen_intro_photo",
+        "resultText": [
+          "event.yuezhen_intro_lost_contact.choice.yuezhen_intro_photo.feedback.1"
+        ],
+        "text": "event.yuezhen_intro_lost_contact.choice.yuezhen_intro_photo.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "yue_zhen"
+      ]
+    },
+    "eventBadge": "event.yuezhen_intro_lost_contact.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "FIRST_MEET",
+    "id": "yuezhen_intro_lost_contact",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 185,
+    "source": "npc",
+    "title": "event.yuezhen_intro_lost_contact.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.yuezhen_three_day_food.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "yuezhen_food_pack",
+        "resultText": [
+          "event.yuezhen_three_day_food.choice.yuezhen_food_pack.feedback.1"
+        ],
+        "text": "event.yuezhen_three_day_food.choice.yuezhen_food_pack.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "yuezhen_lawson",
+        "resultText": [
+          "event.yuezhen_three_day_food.choice.yuezhen_lawson.feedback.1"
+        ],
+        "text": "event.yuezhen_three_day_food.choice.yuezhen_lawson.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_intro_lost_contact",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_intro_lost_contact"
+      ]
+    },
+    "eventBadge": "event.yuezhen_three_day_food.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_STORY",
+    "id": "yuezhen_three_day_food",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.yuezhen_three_day_food.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.yuezhen_no_mans_land.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "yuezhen_crop",
+        "resultText": [
+          "event.yuezhen_no_mans_land.choice.yuezhen_crop.feedback.1"
+        ],
+        "text": "event.yuezhen_no_mans_land.choice.yuezhen_crop.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "yuezhen_comment",
+        "resultText": [
+          "event.yuezhen_no_mans_land.choice.yuezhen_comment.feedback.1"
+        ],
+        "text": "event.yuezhen_no_mans_land.choice.yuezhen_comment.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_three_day_food",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_three_day_food"
+      ]
+    },
+    "eventBadge": "event.yuezhen_no_mans_land.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_STORY",
+    "id": "yuezhen_no_mans_land",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.yuezhen_no_mans_land.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.yuezhen_lightweight.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "yuezhen_weigh",
+        "resultText": [
+          "event.yuezhen_lightweight.choice.yuezhen_weigh.feedback.1"
+        ],
+        "text": "event.yuezhen_lightweight.choice.yuezhen_weigh.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "yuezhen_more",
+        "resultText": [
+          "event.yuezhen_lightweight.choice.yuezhen_more.feedback.1"
+        ],
+        "text": "event.yuezhen_lightweight.choice.yuezhen_more.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_no_mans_land",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_no_mans_land"
+      ]
+    },
+    "eventBadge": "event.yuezhen_lightweight.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_STORY",
+    "id": "yuezhen_lightweight",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.yuezhen_lightweight.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.yuezhen_cross_zhen.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "yuezhen_cross_zhen_1",
+        "resultText": [
+          "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_1.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_cross_zhen_2",
+        "resultText": [
+          "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_2.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_cross_zhen_3",
+        "resultText": [
+          "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_3.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_zhen.choice.yuezhen_cross_zhen_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "yue_zhen",
+        "zhen_ziran"
+      ],
+      "requiredEvents": [
+        "yuezhen_three_day_food"
+      ],
+      "requiredIntroducedNpcIds": [
+        "yue_zhen",
+        "zhen_ziran"
+      ]
+    },
+    "eventBadge": "event.yuezhen_cross_zhen.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_STORY",
+    "id": "yuezhen_cross_zhen",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen",
+      "zhen_ziran"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.yuezhen_cross_zhen.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.yuezhen_cross_tang.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "yuezhen_cross_tang_1",
+        "resultText": [
+          "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_1.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_cross_tang_2",
+        "resultText": [
+          "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_2.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_cross_tang_3",
+        "resultText": [
+          "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_3.feedback.1"
+        ],
+        "text": "event.yuezhen_cross_tang.choice.yuezhen_cross_tang_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "yue_zhen",
+        "tang_bo"
+      ],
+      "requiredEvents": [
+        "yuezhen_no_mans_land"
+      ],
+      "requiredIntroducedNpcIds": [
+        "yue_zhen",
+        "tang_bo"
+      ]
+    },
+    "eventBadge": "event.yuezhen_cross_tang.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_STORY",
+    "id": "yuezhen_cross_tang",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen",
+      "tang_bo"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.yuezhen_cross_tang.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.yuezhen_deep_once_lost.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "yuezhen_deep_once_lost_1",
+        "resultText": [
+          "event.yuezhen_deep_once_lost.choice.yuezhen_deep_once_lost_1.feedback.1"
+        ],
+        "text": "event.yuezhen_deep_once_lost.choice.yuezhen_deep_once_lost_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "yuezhen_deep_once_lost_2",
+        "resultText": [
+          "event.yuezhen_deep_once_lost.choice.yuezhen_deep_once_lost_2.feedback.1"
+        ],
+        "text": "event.yuezhen_deep_once_lost.choice.yuezhen_deep_once_lost_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 22,
+      "requiredAnyEvents": [
+        "yuezhen_cross_zhen",
+        "yuezhen_cross_tang"
+      ],
+      "requiredEvents": [
+        "yuezhen_intro_lost_contact",
+        "yuezhen_three_day_food",
+        "yuezhen_no_mans_land",
+        "yuezhen_lightweight"
+      ]
+    },
+    "eventBadge": "event.yuezhen_deep_once_lost.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_deep_once_lost",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 82,
+    "source": "npc",
+    "title": "event.yuezhen_deep_once_lost.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.yuezhen_relation_return_list.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "yue_zhen",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "yuezhen_relation_return_list_friend",
+        "npcId": "yue_zhen",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_friend.feedback.1"
+        ],
+        "text": "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "yue_zhen",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "yuezhen_relation_return_list_lover",
+        "npcId": "yue_zhen",
+        "relationshipRoute": "lover",
+        "requiresNoActiveAnomalies": false,
+        "requiresRehabBoundary": false,
+        "resultText": [
+          "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_lover.feedback.1"
+        ],
+        "text": "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_lover.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "yuezhen_relation_return_list_wait",
+        "resultText": [
+          "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_wait.feedback.1"
+        ],
+        "text": "event.yuezhen_relation_return_list.choice.yuezhen_relation_return_list_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_deep_once_lost",
+        "months": 1
+      },
+      "minTrust": 28,
+      "requiredEvents": [
+        "yuezhen_deep_once_lost"
+      ],
+      "requiredNoRelationshipResult": true
+    },
+    "eventBadge": "event.yuezhen_relation_return_list.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_relation_return_list",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 80,
+    "source": "npc",
+    "title": "event.yuezhen_relation_return_list.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.yuezhen_friend_safe_home.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "yuezhen_friend_safe_home_continue",
+        "resultText": [
+          "event.yuezhen_friend_safe_home.choice.yuezhen_friend_safe_home_continue.feedback.1"
+        ],
+        "text": "event.yuezhen_friend_safe_home.choice.yuezhen_friend_safe_home_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_relation_return_list",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_relation_return_list"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.yuezhen_friend_safe_home.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_friend_safe_home",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.yuezhen_friend_safe_home.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.yuezhen_romance_one_day_food.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "yuezhen_romance_one_day_food_continue",
+        "resultText": [
+          "event.yuezhen_romance_one_day_food.choice.yuezhen_romance_one_day_food_continue.feedback.1"
+        ],
+        "text": "event.yuezhen_romance_one_day_food.choice.yuezhen_romance_one_day_food_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_relation_return_list",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_relation_return_list"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.yuezhen_romance_one_day_food.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_romance_one_day_food",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.yuezhen_romance_one_day_food.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.yuezhen_romance_wait_turn.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "yuezhen_romance_wait_turn_continue",
+        "resultText": [
+          "event.yuezhen_romance_wait_turn.choice.yuezhen_romance_wait_turn_continue.feedback.1"
+        ],
+        "text": "event.yuezhen_romance_wait_turn.choice.yuezhen_romance_wait_turn_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_romance_one_day_food",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_romance_one_day_food"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.yuezhen_romance_wait_turn.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_romance_wait_turn",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.yuezhen_romance_wait_turn.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.yuezhen_romance_end_together_down.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "yuezhen_romance_end_together_down_continue",
+        "resultText": [
+          "event.yuezhen_romance_end_together_down.choice.yuezhen_romance_end_together_down_continue.feedback.1"
+        ],
+        "text": "event.yuezhen_romance_end_together_down.choice.yuezhen_romance_end_together_down_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "yuezhen_romance_wait_turn",
+        "months": 1
+      },
+      "requiredEvents": [
+        "yuezhen_romance_wait_turn"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.yuezhen_romance_end_together_down.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "yuezhen_romance_end_together_down",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.yuezhen_romance_end_together_down.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.yuezhen_relationship_repeat.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_INJURY_RISK_REDUCTION_CHARGE",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_relationship_repeat_friend",
+        "npcId": "yue_zhen",
+        "requiredRelationshipResult": "BEST_FRIEND",
+        "resultText": [
+          "event.yuezhen_relationship_repeat.choice.yuezhen_relationship_repeat_friend.feedback.1"
+        ],
+        "text": "event.yuezhen_relationship_repeat.choice.yuezhen_relationship_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "yue_zhen",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_INJURY_RISK_REDUCTION_CHARGE",
+            "value": 1
+          }
+        ],
+        "id": "yuezhen_relationship_repeat_lover",
+        "npcId": "yue_zhen",
+        "requiredRelationshipResult": "LOVER",
+        "resultText": [
+          "event.yuezhen_relationship_repeat.choice.yuezhen_relationship_repeat_lover.feedback.1"
+        ],
+        "text": "event.yuezhen_relationship_repeat.choice.yuezhen_relationship_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "yuezhen_friend_safe_home",
+        "yuezhen_romance_end_together_down"
+      ]
+    },
+    "cooldownMonths": 2,
+    "eventBadge": "event.yuezhen_relationship_repeat.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "yue_zhen",
+    "eventType": "REPEAT",
+    "id": "yuezhen_relationship_repeat",
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "yue_zhen"
+    ],
+    "priority": 30,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.yuezhen_relationship_repeat.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  }
+]

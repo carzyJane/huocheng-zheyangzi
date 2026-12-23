@@ -67,7 +67,7 @@
       }
     ],
     "conditions": {
-      "introCompleted": true,
+      "introCompleted": false,
       "requiredIntroducedNpcIds": [
         "levi"
       ],
@@ -82,24 +82,24 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_intro",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 95,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_intro.title",
     "type": "INTRO"
   },
   {
     "body": "event.kunkun_not_filming_face.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -163,7 +163,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_not_filming_face",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -173,7 +173,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 1,
     "title": "event.kunkun_not_filming_face.title",
@@ -181,7 +181,7 @@
   },
   {
     "body": "event.kunkun_data_is_right.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -249,7 +249,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_data_is_right",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -259,7 +259,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 2,
     "title": "event.kunkun_data_is_right.title",
@@ -267,7 +267,7 @@
   },
   {
     "body": "event.kunkun_unpublished_set.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -342,7 +342,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_unpublished_set",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -352,7 +352,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 3,
     "title": "event.kunkun_unpublished_set.title",
@@ -360,7 +360,7 @@
   },
   {
     "body": "event.kunkun_body_refuses_overtime.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -428,7 +428,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_body_refuses_overtime",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -438,7 +438,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 4,
     "title": "event.kunkun_body_refuses_overtime.title",
@@ -446,7 +446,7 @@
   },
   {
     "body": "event.kunkun_less_rice.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -509,7 +509,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_less_rice",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -519,7 +519,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 5,
     "title": "event.kunkun_less_rice.title",
@@ -530,7 +530,7 @@
       "a_ruo": "SEEN"
     },
     "body": "event.kunkun_aruo_intro.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -656,14 +656,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 105,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_aruo_intro.title",
     "type": "CROSS"
   },
   {
     "body": "event.kunkun_progress.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -726,7 +726,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_progress",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -736,7 +736,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 7,
     "title": "event.kunkun_progress.title",
@@ -744,7 +744,7 @@
   },
   {
     "body": "event.kunkun_effort_contains.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -807,7 +807,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_effort_contains",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -817,7 +817,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 8,
     "title": "event.kunkun_effort_contains.title",
@@ -825,7 +825,7 @@
   },
   {
     "body": "event.kunkun_pure_discipline.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -894,7 +894,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_pure_discipline",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -904,7 +904,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 9,
     "title": "event.kunkun_pure_discipline.title",
@@ -912,7 +912,7 @@
   },
   {
     "body": "event.kunkun_you_knew.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -982,7 +982,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_you_knew",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -992,7 +992,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 105,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 10,
     "title": "event.kunkun_you_knew.title",
@@ -1000,7 +1000,7 @@
   },
   {
     "body": "event.kunkun_relationship_route.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1097,7 +1097,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_relationship_route",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1116,7 +1116,7 @@
   },
   {
     "body": "event.kunkun_friend_old_photo_business.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1194,7 +1194,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_friend_old_photo_business",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1204,14 +1204,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 126,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_friend_old_photo_business.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_friend_no_light_weight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1274,7 +1274,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_friend_no_light_weight",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1284,14 +1284,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 124,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_friend_no_light_weight.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_friend_ask_source.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1384,7 +1384,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_friend_ask_source",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1394,14 +1394,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 128,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_friend_ask_source.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_lover_three_mm.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1434,7 +1434,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_lover_three_mm",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1444,14 +1444,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 126,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_lover_three_mm.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_lover_not_post_you.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1534,7 +1534,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_lover_not_post_you",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1544,14 +1544,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 124,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_lover_not_post_you.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_lover_public_reaction.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1655,7 +1655,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_lover_public_reaction",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1665,14 +1665,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 132,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_lover_public_reaction.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_lover_which_one.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1763,7 +1763,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_lover_which_one",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1773,14 +1773,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 128,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_lover_which_one.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_together.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1930,7 +1930,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_together",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1940,14 +1940,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 120,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_together.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_friend_emergency.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1992,7 +1992,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_friend_emergency",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -2002,14 +2002,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_friend_emergency.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_lover_spreadsheet.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -2054,7 +2054,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_lover_spreadsheet",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -2064,14 +2064,14 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 70,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.kunkun_lover_spreadsheet.title",
     "type": "DEEP"
   },
   {
     "body": "event.kunkun_gym_echo.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -2117,20 +2117,492 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "kunkun_gym_echo",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 1,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "repeatable": true,
     "source": "npc",
     "title": "event.kunkun_gym_echo.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_kun_kun_private_take.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_kun_keep",
+        "resultText": [
+          "event.relationship_post_kun_kun_private_take.choice.post_kun_keep.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_private_take.choice.post_kun_keep.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_kun_today",
+        "resultText": [
+          "event.relationship_post_kun_kun_private_take.choice.post_kun_today.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_private_take.choice.post_kun_today.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "kunkun_friend_emergency",
+        "kunkun_lover_spreadsheet"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "kun_kun",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_kun_kun_private_take",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:kun_kun",
+    "source": "npc",
+    "title": "event.relationship_post_kun_kun_private_take.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_kun_kun_unweighed_meal.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_kun_split",
+        "resultText": [
+          "event.relationship_post_kun_kun_unweighed_meal.choice.post_kun_split.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_unweighed_meal.choice.post_kun_split.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_kun_blank",
+        "resultText": [
+          "event.relationship_post_kun_kun_unweighed_meal.choice.post_kun_blank.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_unweighed_meal.choice.post_kun_blank.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "kunkun_friend_emergency",
+        "kunkun_lover_spreadsheet"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "kun_kun",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_kun_kun_unweighed_meal",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:kun_kun",
+    "source": "npc",
+    "title": "event.relationship_post_kun_kun_unweighed_meal.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_kun_kun_comments_no_vote.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_kun_close_comments",
+        "resultText": [
+          "event.relationship_post_kun_kun_comments_no_vote.choice.post_kun_close_comments.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_comments_no_vote.choice.post_kun_close_comments.label"
+      },
+      {
+        "effects": {},
+        "id": "post_kun_no_explain",
+        "resultText": [
+          "event.relationship_post_kun_kun_comments_no_vote.choice.post_kun_no_explain.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_comments_no_vote.choice.post_kun_no_explain.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "kunkun_friend_emergency",
+        "kunkun_lover_spreadsheet"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "kun_kun",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_kun_kun_comments_no_vote",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:kun_kun",
+    "source": "npc",
+    "title": "event.relationship_post_kun_kun_comments_no_vote.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_kun_kun_ask_before_filming.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_kun_film_yes",
+        "resultText": [
+          "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_yes.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_yes.label"
+      },
+      {
+        "effects": {},
+        "id": "post_kun_film_hands",
+        "resultText": [
+          "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_hands.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_hands.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_kun_film_no",
+        "resultText": [
+          "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_no.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_ask_before_filming.choice.post_kun_film_no.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "kunkun_friend_emergency",
+        "kunkun_lover_spreadsheet"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "kun_kun",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_kun_kun_ask_before_filming",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:kun_kun",
+    "source": "npc",
+    "title": "event.relationship_post_kun_kun_ask_before_filming.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_kun_kun_data_rest_day.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_kun_leave_blank",
+        "resultText": [
+          "event.relationship_post_kun_kun_data_rest_day.choice.post_kun_leave_blank.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_data_rest_day.choice.post_kun_leave_blank.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_kun_normal_life",
+        "resultText": [
+          "event.relationship_post_kun_kun_data_rest_day.choice.post_kun_normal_life.feedback.1"
+        ],
+        "text": "event.relationship_post_kun_kun_data_rest_day.choice.post_kun_normal_life.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "kunkun_friend_emergency",
+        "kunkun_lover_spreadsheet"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "kun_kun",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_kun_kun_data_rest_day",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:kun_kun",
+    "source": "npc",
+    "title": "event.relationship_post_kun_kun_data_rest_day.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_kun_kun_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_kun_kun_ask_sets",
+        "resultText": [
+          "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_ask_sets.feedback.1"
+        ],
+        "text": "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_kun_kun_let_first",
+        "resultText": [
+          "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_let_first.feedback.1"
+        ],
+        "text": "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_kun_kun_move_away",
+        "resultText": [
+          "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_move_away.feedback.1"
+        ],
+        "text": "event.former_kun_kun_awkward_equipment.choice.former_kun_kun_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_kun_kun_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "kun_kun",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_kun_kun_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_kun_kun_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_kun_kun_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_kun_kun_share_equipment",
+        "resultText": [
+          "event.former_kun_kun_settled_greeting.choice.former_kun_kun_share_equipment.feedback.1"
+        ],
+        "text": "event.former_kun_kun_settled_greeting.choice.former_kun_kun_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_kun_kun_brief_greeting",
+        "resultText": [
+          "event.former_kun_kun_settled_greeting.choice.former_kun_kun_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_kun_kun_settled_greeting.choice.former_kun_kun_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_kun_kun_sets_only",
+        "resultText": [
+          "event.former_kun_kun_settled_greeting.choice.former_kun_kun_sets_only.feedback.1"
+        ],
+        "text": "event.former_kun_kun_settled_greeting.choice.former_kun_kun_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_kun_kun_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "kun_kun",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_kun_kun_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_kun_kun_settled_greeting.title",
     "type": "COMMON"
   }
 ]

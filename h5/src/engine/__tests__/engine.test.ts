@@ -7,8 +7,15 @@ import {
   type GameState,
 } from "../../domain/index.js";
 import { blockedByOutsideParticipant, npcConditionsMet } from "../conditions.js";
+import {
+  resolveCareerMajor,
+  schedulerMarkResolved,
+  selectCareerMajorCandidate,
+  selectLifeMajorCandidate,
+} from "../scheduler.js";
 import { MonthEngine } from "../engine.js";
 import { loadContentFromDisk } from "../node-content.js";
+import { JAM_NPC_IDS } from "../types.js";
 
 const content = loadContentFromDisk();
 const engine = new MonthEngine(content);
@@ -62,7 +69,7 @@ test("content normalization repairs extraction quirks", () => {
       (choice.tags ?? []).includes("high_consumption"),
     );
   }
-  assert.equal(content.eventsById.get("linwen_intro")!.earliestMonth, 1);
+  assert.equal(content.eventsById.get("linwen_intro")!.earliestMonth, 60); // original year-5 unlock
   assert.equal(content.npcs.jing_tai!.homeLocations.length, 0);
 });
 
@@ -109,9 +116,10 @@ test("npc conditions: core gates", () => {
 
 test("npc conditions: cut-reference degradation", () => {
   const state = newGame();
-  // Cross event with cut participant never fires.
+  // Cross event participants are all in the full cast now; the gate is
+  // the real introduced/available/global conditions.
   const cross = content.eventsById.get("jing_cross_ed_fairy")!;
-  assert.equal(blockedByOutsideParticipant(cross), true);
+  assert.equal(blockedByOutsideParticipant(cross), false);
   assert.equal(npcConditionsMet(state, content, cross), false);
   // kunkun intro: Levi is his introducer (now in the cast, so the gate
   // is real again); not met until Levi is introduced.
@@ -119,11 +127,13 @@ test("npc conditions: cut-reference degradation", () => {
   assert.equal(npcConditionsMet(state, content, kunIntro), false);
   introduce(state, "levi", 1);
   assert.equal(npcConditionsMet(state, content, kunIntro), true);
-  // jing_tai intro: cut globals count as month 0, min 2 months elapsed.
+  // jing_tai intro: gated on Hao Tiantian's reveal/departure globals
+  // (full cast: no longer cut-global month-0 degradation).
   const jingIntro = content.eventsById.get("jing_tai_intro_missing_button")!;
-  state.time.absoluteMonth = 1;
-  assert.equal(npcConditionsMet(state, content, jingIntro), false);
   state.time.absoluteMonth = 2;
+  assert.equal(npcConditionsMet(state, content, jingIntro), false);
+  state.triggeredEvents.hao_jing_tai_reveal = { count: 1, firstMonth: 0, lastMonth: 0 };
+  state.triggeredEvents.hao_departure = { count: 1, firstMonth: 0, lastMonth: 0 };
   assert.equal(npcConditionsMet(state, content, jingIntro), true);
   // requiredTrainingLocationCondition passes (bi_yi chain stays alive).
   introduce(state, "bi_yi", 1);
@@ -221,12 +231,12 @@ test("waist level 3 forces training-block event", () => {
   assert.equal(result.training.blocked, true);
 });
 
-test("random playthroughs stay in bounds and reach an ending", () => {
+test("random playthroughs stay in bounds over 120 months, no month cap", () => {
   for (let seed = 1; seed <= 20; seed++) {
     const state = newGame(seed * 101, seed % 2 ? "office_worker" : "freelancer");
     const picker = new Rng(seed * 7919);
     let ending;
-    for (let month = 1; month <= 24 && !ending; month++) {
+    for (let month = 1; month <= 120 && !ending; month++) {
       const prepared = engine.prepareMonth(state);
       const choice = picker.pick(prepared.event.choices);
       const result = engine.resolveMonth(state, prepared, choice.id);
@@ -237,8 +247,8 @@ test("random playthroughs stay in bounds and reach an ending", () => {
       assert.ok(Number.isFinite(state.economy.balance) && state.economy.balance >= 0);
       for (const npcId of Object.keys(state.npcRelations)) {
         assert.ok(
-          ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"].includes(npcId),
-          `cut NPC relation created: ${npcId}`,
+          JAM_NPC_IDS.includes(npcId as (typeof JAM_NPC_IDS)[number]),
+          `unknown NPC relation created: ${npcId}`,
         );
         const trust = state.npcRelations[npcId]!.trust;
         assert.ok(trust >= -100 && trust <= 100);
@@ -246,8 +256,10 @@ test("random playthroughs stay in bounds and reach an ending", () => {
       ending = result.ending;
       if (!ending) engine.nextMonth(state);
     }
-    assert.ok(ending, `seed ${seed} reached no ending`);
-    assert.ok(ending!.summary.monthsPlayed <= 24);
+    // No 24-month cap: a run ends only at GameOver, or is still alive
+    // at month 120 with the annual plan for year 11 registered.
+    if (ending) assert.equal(ending.kind, "GAME_OVER");
+    else assert.ok(state.annualPlans.some((p) => p.year === 11));
   }
 });
 
@@ -291,25 +303,67 @@ test("relationRecord feedback carries its {value} interpolation", () => {
   }
 });
 
-test("career major event fires fixed at month 12, exactly once", () => {
+test("career/life major candidates: tenure gate, pity, cooldown, competition", () => {
   const state = newGame(23);
-  state.time.absoluteMonth = 12;
-  state.time.month = 12;
-  state.liveState = { ...state.liveState, health: 70, energy: 60, stress: 40 };
-  const prepared = engine.prepareMonth(state);
-  assert.equal(prepared.eventSource, "career_major");
-  assert.equal(prepared.event.id, "TEC-M02"); // technical_role, min 12
-  const result = engine.resolveMonth(state, prepared, prepared.event.choices[0]!.id);
-  assert.equal(result.ending, undefined);
-  engine.nextMonth(state);
-  const prepared13 = engine.prepareMonth(state);
-  assert.notEqual(prepared13.eventSource, "career_major");
-  // Freelancer pool.
-  const free = newGame(24, "freelancer");
-  free.time.absoluteMonth = 12;
-  free.time.month = 12;
-  free.liveState = { ...free.liveState, health: 70, energy: 60, stress: 40 };
-  assert.equal(engine.prepareMonth(free).event.id, "FRE-M02");
+  state.lifeBackground = { relationship: "single", residence: "shared", care: "none", pet: "none" };
+  const rng = new Rng(99);
+  // Month 1: no tenure/status months yet, so no major candidate.
+  assert.equal(selectCareerMajorCandidate(state, content, rng), undefined);
+  assert.equal(selectLifeMajorCandidate(state, content, rng), undefined);
+  // Tenure reached: check chance 30 with pity 4 guarantees a candidate
+  // within 4 eligible checks, and it stays reserved while it waits.
+  state.careerMajorProgress!.monthsInCurrentJob = 12;
+  let candidate;
+  for (let month = 13; month <= 16 && !candidate; month++) {
+    state.time.absoluteMonth = month;
+    candidate = selectCareerMajorCandidate(state, content, rng);
+  }
+  assert.ok(candidate, "career major candidate by pity check 4");
+  assert.match(candidate!.id, /^TEC-M/);
+  assert.equal(selectCareerMajorCandidate(state, content, rng)?.id, candidate!.id);
+  // Resolving starts the 12-month cooldown and the world-status gap.
+  resolveCareerMajor(state, candidate!);
+  schedulerMarkResolved(state, candidate!, "career_major");
+  assert.equal(selectCareerMajorCandidate(state, content, rng), undefined);
+  assert.equal(selectLifeMajorCandidate(state, content, rng), undefined);
+  // Life major: status tenure + pity, dimension cooldown after resolve.
+  state.time.absoluteMonth += 2;
+  for (const dim of Object.values(state.lifeMajorProgress!.dimensions)) {
+    dim.monthsInStatus = 24;
+  }
+  let lifeCandidate;
+  for (let i = 0; i < 4 && !lifeCandidate; i++) {
+    state.time.absoluteMonth += 1;
+    lifeCandidate = selectLifeMajorCandidate(state, content, rng);
+  }
+  assert.ok(lifeCandidate, "life major candidate by pity check 4");
+  assert.equal(lifeCandidate!.isLifeStatusMajorEvent, true);
+});
+
+test("no month cap: month 25+ prepares, annual report/plan each year", () => {
+  const state = newGame(41);
+  const picker = new Rng(1234);
+  for (let month = 1; month <= 25; month++) {
+    state.liveState = { ...state.liveState, health: 80, energy: 80, stress: 30 };
+    const prepared = engine.prepareMonth(state);
+    const result = engine.resolveMonth(state, prepared, picker.pick(prepared.event.choices).id);
+    assert.equal(result.ending, undefined, `month ${month} must not end the run`);
+    if (month === 12) {
+      const report = engine.annualReport(state);
+      assert.equal(report.year, 1);
+      assert.ok(report.plannedSessions > 0);
+    }
+    engine.nextMonth(state);
+  }
+  assert.equal(state.time.year, 3);
+  assert.ok(state.annualPlans.some((p) => p.year === 3));
+  // Legacy demo save: finished at month 24 with no reason -> COMPLETED_24.
+  const legacy = newGame(43);
+  legacy.time.absoluteMonth = 24;
+  legacy.phase = "GAME_OVER";
+  assert.equal(engine.evaluateEnding(legacy)?.kind, "COMPLETED_24");
+  const archived = engine.archiveEnding(newGame(44));
+  assert.equal(archived.reason, "voluntary_end");
 });
 
 test("levi and zhou kai dan are in the cast with completable chains", () => {
@@ -324,15 +378,20 @@ test("levi and zhou kai dan are in the cast with completable chains", () => {
   assert.equal(npcConditionsMet(state, content, leviIntro), true);
   const zhouIntro = content.eventsById.get("zhou_intro")!;
   assert.equal(npcConditionsMet(state, content, zhouIntro), true);
-  // Levi chain pacing compressed into the 24-month cap.
-  assert.ok((content.eventsById.get("levi_final_route")!.earliestMonth ?? 99) <= 16);
-  assert.ok((content.eventsById.get("levi_lover_ending")!.earliestMonth ?? 99) <= 22);
-  // tang_bo gate waived on levi_no_audience.
+  // Levi chain pacing at original values (jam compression rolled back).
+  assert.equal(content.eventsById.get("levi_final_route")!.earliestMonth, 20);
+  assert.equal(content.eventsById.get("levi_lover_ending")!.earliestMonth, 28);
+  // tang_bo gate is real now that he is in the cast.
   introduce(state, "levi", 1);
   const levi = ensureNpcRelation(state, "levi");
   levi.trust = 50;
   levi.completedEvents.push("levi_questioned");
   state.time.absoluteMonth = 10;
+  assert.equal(
+    npcConditionsMet(state, content, content.eventsById.get("levi_no_audience")!),
+    false,
+  );
+  levi.completedEvents.push("tang_bo_intro");
   assert.equal(
     npcConditionsMet(state, content, content.eventsById.get("levi_no_audience")!),
     true,

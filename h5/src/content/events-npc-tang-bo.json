@@ -1,0 +1,2983 @@
+[
+  {
+    "body": "event.tang_today_trained.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_today_like",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_today_trained.choice.tang_today_like.feedback.1"
+        ],
+        "text": "event.tang_today_trained.choice.tang_today_like.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_today_ask",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_today_trained.choice.tang_today_ask.feedback.1"
+        ],
+        "text": "event.tang_today_trained.choice.tang_today_ask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_today_evidence",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_today_trained.choice.tang_today_evidence.feedback.1"
+        ],
+        "text": "event.tang_today_trained.choice.tang_today_evidence.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "tang_bo_intro"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_today_trained",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.tang_today_trained.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_water_tank.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_water_watch",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_water_tank.choice.tang_water_watch.feedback.1"
+        ],
+        "text": "event.tang_water_tank.choice.tang_water_watch.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_water_move",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_water_tank.choice.tang_water_move.feedback.1"
+        ],
+        "text": "event.tang_water_tank.choice.tang_water_move.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_water_lift",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_water_tank.choice.tang_water_lift.feedback.1"
+        ],
+        "text": "event.tang_water_tank.choice.tang_water_lift.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_today_trained"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_water_tank",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_water_tank.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_ninety_eight.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_98_pretty",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_ninety_eight.choice.tang_98_pretty.feedback.1"
+        ],
+        "text": "event.tang_ninety_eight.choice.tang_98_pretty.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_98_algorithm",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_ninety_eight.choice.tang_98_algorithm.feedback.1"
+        ],
+        "text": "event.tang_ninety_eight.choice.tang_98_algorithm.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_98_two",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_ninety_eight.choice.tang_98_two.feedback.1"
+        ],
+        "text": "event.tang_ninety_eight.choice.tang_98_two.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_water_tank"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_ninety_eight",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.tang_ninety_eight.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_dm_daily.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "dm_review_unlocked",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_dm_review",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_dm_daily.choice.tang_dm_review.feedback.1"
+        ],
+        "text": "event.tang_dm_daily.choice.tang_dm_review.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "tang_dm_bother",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_dm_daily.choice.tang_dm_bother.feedback.1"
+        ],
+        "text": "event.tang_dm_daily.choice.tang_dm_bother.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_dm_levi",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_dm_daily.choice.tang_dm_levi.feedback.1"
+        ],
+        "text": "event.tang_dm_daily.choice.tang_dm_levi.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_ninety_eight"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_dm_daily",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_dm_daily.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_second_job.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_job_regular",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_second_job.choice.tang_job_regular.feedback.1"
+        ],
+        "text": "event.tang_second_job.choice.tang_job_regular.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "fear_of_weight_revealed",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_job_why",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_second_job.choice.tang_job_why.feedback.1"
+        ],
+        "text": "event.tang_second_job.choice.tang_job_why.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_job_clock",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_second_job.choice.tang_job_clock.feedback.1"
+        ],
+        "text": "event.tang_second_job.choice.tang_job_clock.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_dm_daily"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_second_job",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_second_job.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_total_sixty.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_sixty_stable",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_total_sixty.choice.tang_sixty_stable.feedback.1"
+        ],
+        "text": "event.tang_total_sixty.choice.tang_sixty_stable.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "tang_sixty_add",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_total_sixty.choice.tang_sixty_add.feedback.1"
+        ],
+        "text": "event.tang_total_sixty.choice.tang_sixty_add.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_sixty_levi",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_total_sixty.choice.tang_sixty_levi.feedback.1"
+        ],
+        "text": "event.tang_total_sixty.choice.tang_sixty_levi.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_second_job"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_total_sixty",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.tang_total_sixty.title",
+    "type": "STORY"
+  },
+  {
+    "awarenessReveals": {
+      "lu_si": "SEEN"
+    },
+    "body": "event.tang_lusi_medicine_ball.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_AWARENESS",
+            "value": "INTRODUCED"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_STATE",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_ignore.effects.4.value"
+          },
+          {
+            "key": "first_impression",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_ignore.effects.5.value"
+          }
+        ],
+        "id": "tang_lusi_ignore",
+        "resultText": [
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_ignore.feedback.1",
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_ignore.feedback.2"
+        ],
+        "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_ignore.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_AWARENESS",
+            "value": "INTRODUCED"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_STATE",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.effects.4.value"
+          },
+          {
+            "key": "first_impression",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.effects.5.value"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "medicine_ball_intervention",
+              "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.effects.6.value.text",
+              "type": "CROSS"
+            }
+          }
+        ],
+        "id": "tang_lusi_warn_tang",
+        "resultText": [
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.feedback.1",
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.feedback.2"
+        ],
+        "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_warn_tang.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_AWARENESS",
+            "value": "INTRODUCED"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_STATE",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.effects.4.value"
+          },
+          {
+            "key": "first_impression",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.effects.5.value"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "first_defended_tang_bo",
+              "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.effects.6.value.text",
+              "type": "RELATIONSHIP"
+            }
+          }
+        ],
+        "id": "tang_lusi_defend",
+        "resultText": [
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.feedback.1",
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.feedback.2"
+        ],
+        "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_defend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_AWARENESS",
+            "value": "INTRODUCED"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "SET_NPC_STATE",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.effects.4.value"
+          },
+          {
+            "key": "first_impression",
+            "npcId": "lu_si",
+            "type": "ADD_NPC_FLAG",
+            "value": "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.effects.5.value"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "medicine_ball_gossip",
+              "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.effects.6.value.text",
+              "type": "CROSS"
+            }
+          }
+        ],
+        "id": "tang_lusi_join_gossip",
+        "resultText": [
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.feedback.1",
+          "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.feedback.2"
+        ],
+        "text": "event.tang_lusi_medicine_ball.choice.tang_lusi_join_gossip.label"
+      }
+    ],
+    "conditions": {
+      "excludedIdentityCategories": [
+        "office_worker"
+      ],
+      "requiredEvents": [
+        "tang_total_sixty"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lusi_medicine_ball",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 100,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lusi_medicine_ball.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.tang_levi_show.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "tang_show_form",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_show.choice.tang_show_form.feedback.1"
+        ],
+        "text": "event.tang_levi_show.choice.tang_show_form.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_show_likes",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_show.choice.tang_show_likes.feedback.1"
+        ],
+        "text": "event.tang_levi_show.choice.tang_show_likes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -2
+          }
+        ],
+        "id": "tang_show_join",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_show.choice.tang_show_join.feedback.1"
+        ],
+        "text": "event.tang_levi_show.choice.tang_show_join.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_total_sixty"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_levi_show",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_levi_show.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.tang_levi_embarrassing.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "tang_embarrass_agree",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_embarrassing.choice.tang_embarrass_agree.feedback.1"
+        ],
+        "text": "event.tang_levi_embarrassing.choice.tang_embarrass_agree.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_embarrass_explain",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_embarrassing.choice.tang_embarrass_explain.feedback.1"
+        ],
+        "text": "event.tang_levi_embarrassing.choice.tang_embarrass_explain.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_embarrass_honest",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_embarrassing.choice.tang_embarrass_honest.feedback.1"
+        ],
+        "text": "event.tang_levi_embarrassing.choice.tang_embarrass_honest.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_levi_show"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_levi_embarrassing",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_levi_embarrassing.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_choose_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_photo_thin",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_choose_photo.choice.tang_photo_thin.feedback.1"
+        ],
+        "text": "event.tang_choose_photo.choice.tang_photo_thin.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "tang_photo_smile",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_choose_photo.choice.tang_photo_smile.feedback.1"
+        ],
+        "text": "event.tang_choose_photo.choice.tang_photo_smile.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_photo_grid",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_choose_photo.choice.tang_photo_grid.feedback.1"
+        ],
+        "text": "event.tang_choose_photo.choice.tang_photo_grid.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_levi_embarrassing"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_choose_photo",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.tang_choose_photo.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_waist_too_wide.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_waist_thin",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_waist_too_wide.choice.tang_waist_thin.feedback.1"
+        ],
+        "text": "event.tang_waist_too_wide.choice.tang_waist_thin.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "tang_waist_who",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_waist_too_wide.choice.tang_waist_who.feedback.1"
+        ],
+        "text": "event.tang_waist_too_wide.choice.tang_waist_who.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_waist_edit",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_waist_too_wide.choice.tang_waist_edit.feedback.1"
+        ],
+        "text": "event.tang_waist_too_wide.choice.tang_waist_edit.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_choose_photo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_waist_too_wide",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_waist_too_wide.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_old_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_old_pretty",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_old_photo.choice.tang_old_pretty.feedback.1"
+        ],
+        "text": "event.tang_old_photo.choice.tang_old_pretty.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "tang_old_why",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_old_photo.choice.tang_old_why.feedback.1"
+        ],
+        "text": "event.tang_old_photo.choice.tang_old_why.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_old_camera",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_old_photo.choice.tang_old_camera.feedback.1"
+        ],
+        "text": "event.tang_old_photo.choice.tang_old_camera.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_waist_too_wide"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_old_photo",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_old_photo.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_never_fat.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_never_reassure",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_never_fat.choice.tang_never_reassure.feedback.1"
+        ],
+        "text": "event.tang_never_fat.choice.tang_never_reassure.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "tang_never_define",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_never_fat.choice.tang_never_define.feedback.1"
+        ],
+        "text": "event.tang_never_fat.choice.tang_never_define.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -2
+          }
+        ],
+        "id": "tang_never_now",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_never_fat.choice.tang_never_now.feedback.1"
+        ],
+        "text": "event.tang_never_fat.choice.tang_never_now.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 45,
+      "requiredEvents": [
+        "tang_old_photo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_never_fat",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 105,
+    "relationshipNode": false,
+    "revealedFlags": {
+      "old_photo_truth": true
+    },
+    "source": "npc",
+    "title": "event.tang_never_fat.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.tang_bulk_alarm.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_bulk_never",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_bulk_alarm.choice.tang_bulk_never.feedback.1"
+        ],
+        "text": "event.tang_bulk_alarm.choice.tang_bulk_never.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "tang_bulk_wait",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_bulk_alarm.choice.tang_bulk_wait.feedback.1"
+        ],
+        "text": "event.tang_bulk_alarm.choice.tang_bulk_wait.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_bulk_levi",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_bulk_alarm.choice.tang_bulk_levi.feedback.1"
+        ],
+        "text": "event.tang_bulk_alarm.choice.tang_bulk_levi.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_never_fat"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_bulk_alarm",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_bulk_alarm.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_route.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.tang_route.choice.tang_route_mutual.consequenceHint",
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "MUTUAL_LIKES"
+          }
+        ],
+        "id": "tang_route_mutual",
+        "relationshipRoute": "mutual",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_route.choice.tang_route_mutual.feedback.1"
+        ],
+        "text": "event.tang_route.choice.tang_route_mutual.label"
+      },
+      {
+        "consequenceHint": "event.tang_route.choice.tang_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "tang_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_route.choice.tang_route_friend.feedback.1"
+        ],
+        "text": "event.tang_route.choice.tang_route_friend.label"
+      },
+      {
+        "consequenceHint": "event.tang_route.choice.tang_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "tang_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_route.choice.tang_route_lover.feedback.1"
+        ],
+        "text": "event.tang_route.choice.tang_route_lover.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 55,
+      "requiredEvents": [
+        "tang_bulk_alarm"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_route",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 125,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.tang_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.tang_route.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.tang_mutual_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "mutual_ending_completed",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_mutual_keep_liking",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_mutual_ending.choice.tang_mutual_keep_liking.feedback.1"
+        ],
+        "text": "event.tang_mutual_ending.choice.tang_mutual_keep_liking.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_route"
+      ],
+      "requiredRelationshipResult": "MUTUAL_LIKES"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_mutual_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 110,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_mutual_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.tang_friend_no_post.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_no_post_data",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_no_post.choice.tang_no_post_data.feedback.1"
+        ],
+        "text": "event.tang_friend_no_post.choice.tang_no_post_data.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_no_post_body",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_no_post.choice.tang_no_post_body.feedback.1"
+        ],
+        "text": "event.tang_friend_no_post.choice.tang_no_post_body.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_no_post_bottle",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_no_post.choice.tang_no_post_bottle.feedback.1"
+        ],
+        "text": "event.tang_friend_no_post.choice.tang_no_post_bottle.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_friend_no_post",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_friend_no_post.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_friend_delete_dm.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "tang_delete_block",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_delete_dm.choice.tang_delete_block.feedback.1"
+        ],
+        "text": "event.tang_friend_delete_dm.choice.tang_delete_block.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "dm_closed",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_delete_close",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_delete_dm.choice.tang_delete_close.feedback.1"
+        ],
+        "text": "event.tang_friend_delete_dm.choice.tang_delete_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_delete_levi",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_delete_dm.choice.tang_delete_levi.feedback.1"
+        ],
+        "text": "event.tang_friend_delete_dm.choice.tang_delete_levi.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_friend_no_post"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_friend_delete_dm",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_friend_delete_dm.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_friend_normal_meal.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "tang_meal_no_calorie",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_normal_meal.choice.tang_meal_no_calorie.feedback.1"
+        ],
+        "text": "event.tang_friend_normal_meal.choice.tang_meal_no_calorie.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_meal_indulge",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_normal_meal.choice.tang_meal_indulge.feedback.1"
+        ],
+        "text": "event.tang_friend_normal_meal.choice.tang_meal_indulge.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "tang_meal_last",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_normal_meal.choice.tang_meal_last.feedback.1"
+        ],
+        "text": "event.tang_friend_normal_meal.choice.tang_meal_last.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_friend_delete_dm"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_friend_normal_meal",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_friend_normal_meal.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_friend_old_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "friend",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "friend_ending_completed",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_friend_photo_stay",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_friend_old_photo.choice.tang_friend_photo_stay.feedback.1"
+        ],
+        "text": "event.tang_friend_old_photo.choice.tang_friend_photo_stay.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_friend_normal_meal"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_friend_old_photo",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 110,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_friend_old_photo.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.tang_lover_like_thin.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_lover_pretty",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_like_thin.choice.tang_lover_pretty.feedback.1"
+        ],
+        "text": "event.tang_lover_like_thin.choice.tang_lover_pretty.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "tang_lover_no_limit",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_like_thin.choice.tang_lover_no_limit.feedback.1"
+        ],
+        "text": "event.tang_lover_like_thin.choice.tang_lover_no_limit.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -15
+          },
+          {
+            "key": "lover_route_broken",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_lover_thinner",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_like_thin.choice.tang_lover_thinner.feedback.1"
+        ],
+        "text": "event.tang_lover_like_thin.choice.tang_lover_thinner.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lover_like_thin",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lover_like_thin.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_lover_no_pose.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_pose_hug",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_pose.choice.tang_pose_hug.feedback.1"
+        ],
+        "text": "event.tang_lover_no_pose.choice.tang_pose_hug.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_pose_real",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_pose.choice.tang_pose_real.feedback.1"
+        ],
+        "text": "event.tang_lover_no_pose.choice.tang_pose_real.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "tang_pose_camera",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_pose.choice.tang_pose_camera.feedback.1"
+        ],
+        "text": "event.tang_lover_no_pose.choice.tang_pose_camera.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "lover_route_broken": true
+      },
+      "requiredEvents": [
+        "tang_lover_like_thin"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lover_no_pose",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lover_no_pose.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_lover_ex_like.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "tang_ex_regret",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_ex_like.choice.tang_ex_regret.feedback.1"
+        ],
+        "text": "event.tang_lover_ex_like.choice.tang_ex_regret.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_ex_cheap",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_ex_like.choice.tang_ex_cheap.feedback.1"
+        ],
+        "text": "event.tang_lover_ex_like.choice.tang_ex_cheap.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "tang_ex_levi",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_ex_like.choice.tang_ex_levi.feedback.1"
+        ],
+        "text": "event.tang_lover_ex_like.choice.tang_ex_levi.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_lover_no_pose"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lover_ex_like",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lover_ex_like.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_lover_no_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_rest_day",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_training.choice.tang_rest_day.feedback.1"
+        ],
+        "text": "event.tang_lover_no_training.choice.tang_rest_day.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "tang_girlfriend",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_training.choice.tang_girlfriend.feedback.1"
+        ],
+        "text": "event.tang_lover_no_training.choice.tang_girlfriend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_absent",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_no_training.choice.tang_absent.feedback.1"
+        ],
+        "text": "event.tang_lover_no_training.choice.tang_absent.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_lover_ex_like"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lover_no_training",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 70,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lover_no_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.tang_lover_ending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "key": "lover_ending_completed",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "tang_lover_ending_stay",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_lover_ending.choice.tang_lover_ending_stay.feedback.1"
+        ],
+        "text": "event.tang_lover_ending.choice.tang_lover_ending_stay.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "tang_lover_no_training"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_lover_ending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 110,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_lover_ending.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.tang_levi_sixty.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "tang_levi_sixty_silence",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_sixty.choice.tang_levi_sixty_silence.feedback.1"
+        ],
+        "text": "event.tang_levi_sixty.choice.tang_levi_sixty_silence.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "tang_levi_sixty_form",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_levi_sixty.choice.tang_levi_sixty_form.feedback.1"
+        ],
+        "text": "event.tang_levi_sixty.choice.tang_levi_sixty_form.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "tang_route"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_levi_sixty",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo",
+      "levi"
+    ],
+    "occupiesMajorSlot": true,
+    "preferredMonth": 1,
+    "priority": 80,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.tang_levi_sixty.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.tang_gym_echo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "tang_echo_yes",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_gym_echo.choice.tang_echo_yes.feedback.1"
+        ],
+        "text": "event.tang_gym_echo.choice.tang_echo_yes.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "tang_echo_train",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_gym_echo.choice.tang_echo_train.feedback.1"
+        ],
+        "text": "event.tang_gym_echo.choice.tang_echo_train.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "tang_echo_bottle",
+        "resultText": [
+          "event.relationRecord.tang_bo",
+          "event.tang_gym_echo.choice.tang_echo_bottle.feedback.1"
+        ],
+        "text": "event.tang_gym_echo.choice.tang_echo_bottle.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "maxTrust": 54
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_gym_echo",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 1,
+    "relationshipNode": false,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.tang_gym_echo.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_tang_bo_not_slim.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_tang_color",
+        "resultText": [
+          "event.relationship_post_tang_bo_not_slim.choice.post_tang_color.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_not_slim.choice.post_tang_color.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_tang_comfort",
+        "resultText": [
+          "event.relationship_post_tang_bo_not_slim.choice.post_tang_comfort.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_not_slim.choice.post_tang_comfort.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "tang_friend_old_photo",
+        "tang_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_tang_bo_not_slim",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:tang_bo",
+    "source": "npc",
+    "title": "event.relationship_post_tang_bo_not_slim.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_tang_bo_archive_break.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_tang_pause",
+        "resultText": [
+          "event.relationship_post_tang_bo_archive_break.choice.post_tang_pause.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_archive_break.choice.post_tang_pause.label"
+      },
+      {
+        "effects": {},
+        "id": "post_tang_life_photo",
+        "resultText": [
+          "event.relationship_post_tang_bo_archive_break.choice.post_tang_life_photo.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_archive_break.choice.post_tang_life_photo.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "tang_friend_old_photo",
+        "tang_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_tang_bo_archive_break",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:tang_bo",
+    "source": "npc",
+    "title": "event.relationship_post_tang_bo_archive_break.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_tang_bo_dm_unanswered.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_tang_delete_reply",
+        "resultText": [
+          "event.relationship_post_tang_bo_dm_unanswered.choice.post_tang_delete_reply.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_dm_unanswered.choice.post_tang_delete_reply.label"
+      },
+      {
+        "effects": {},
+        "id": "post_tang_block",
+        "resultText": [
+          "event.relationship_post_tang_bo_dm_unanswered.choice.post_tang_block.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_dm_unanswered.choice.post_tang_block.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "tang_friend_old_photo",
+        "tang_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_tang_bo_dm_unanswered",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:tang_bo",
+    "source": "npc",
+    "title": "event.relationship_post_tang_bo_dm_unanswered.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_tang_bo_photo_edit_boundary.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_tang_light_only",
+        "resultText": [
+          "event.relationship_post_tang_bo_photo_edit_boundary.choice.post_tang_light_only.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_photo_edit_boundary.choice.post_tang_light_only.label"
+      },
+      {
+        "effects": {},
+        "id": "post_tang_two_versions",
+        "resultText": [
+          "event.relationship_post_tang_bo_photo_edit_boundary.choice.post_tang_two_versions.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_photo_edit_boundary.choice.post_tang_two_versions.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "tang_friend_old_photo",
+        "tang_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_tang_bo_photo_edit_boundary",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:tang_bo",
+    "source": "npc",
+    "title": "event.relationship_post_tang_bo_photo_edit_boundary.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_tang_bo_real_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_tang_keep_bad",
+        "resultText": [
+          "event.relationship_post_tang_bo_real_training.choice.post_tang_keep_bad.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_real_training.choice.post_tang_keep_bad.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_tang_no_proof",
+        "resultText": [
+          "event.relationship_post_tang_bo_real_training.choice.post_tang_no_proof.feedback.1"
+        ],
+        "text": "event.relationship_post_tang_bo_real_training.choice.post_tang_no_proof.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "tang_friend_old_photo",
+        "tang_lover_ending"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_tang_bo_real_training",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:tang_bo",
+    "source": "npc",
+    "title": "event.relationship_post_tang_bo_real_training.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.rehab_cross_denial.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_denial_tang",
+        "resultText": [
+          "event.rehab_cross_denial.choice.rehab_denial_tang.feedback.1"
+        ],
+        "text": "event.rehab_cross_denial.choice.rehab_denial_tang.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_denial_levi",
+        "resultText": [
+          "event.rehab_cross_denial.choice.rehab_denial_levi.feedback.1"
+        ],
+        "text": "event.rehab_cross_denial.choice.rehab_denial_levi.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "rehab_denial_none",
+        "resultText": [
+          "event.rehab_cross_denial.choice.rehab_denial_none.feedback.1"
+        ],
+        "text": "event.rehab_cross_denial.choice.rehab_denial_none.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "tang_bo",
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "tang_bo",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "rehab_cross_denial",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "tang_bo",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "tang_bo",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.rehab_cross_denial.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.rehab_cross_no_compensation.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_compensation_price",
+        "resultText": [
+          "event.rehab_cross_no_compensation.choice.rehab_compensation_price.feedback.1"
+        ],
+        "text": "event.rehab_cross_no_compensation.choice.rehab_compensation_price.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "started_sun_exposure",
+            "npcId": "tang_bo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "rehab_compensation_calcium",
+        "resultText": [
+          "event.rehab_cross_no_compensation.choice.rehab_compensation_calcium.feedback.1"
+        ],
+        "text": "event.rehab_cross_no_compensation.choice.rehab_compensation_calcium.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_kai_dan",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "rehab_compensation_stop",
+        "resultText": [
+          "event.rehab_cross_no_compensation.choice.rehab_compensation_stop.feedback.1"
+        ],
+        "text": "event.rehab_cross_no_compensation.choice.rehab_compensation_stop.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "tang_bo",
+        "zhou_kai_dan"
+      ],
+      "requiredGlobalEvents": [
+        "zhou_cross_package_not_fracture"
+      ],
+      "requiredIntroducedNpcIds": [
+        "tang_bo",
+        "zhou_kai_dan"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "tang_bo",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "rehab_cross_no_compensation",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "tang_bo",
+      "zhou_kai_dan"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "tang_bo",
+      "zhou_kai_dan"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.rehab_cross_no_compensation.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.former_tang_bo_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_tang_bo_ask_sets",
+        "resultText": [
+          "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_ask_sets.feedback.1"
+        ],
+        "text": "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_tang_bo_let_first",
+        "resultText": [
+          "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_let_first.feedback.1"
+        ],
+        "text": "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_tang_bo_move_away",
+        "resultText": [
+          "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_move_away.feedback.1"
+        ],
+        "text": "event.former_tang_bo_awkward_equipment.choice.former_tang_bo_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_tang_bo_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "tang_bo",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_tang_bo_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_tang_bo_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_tang_bo_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_tang_bo_share_equipment",
+        "resultText": [
+          "event.former_tang_bo_settled_greeting.choice.former_tang_bo_share_equipment.feedback.1"
+        ],
+        "text": "event.former_tang_bo_settled_greeting.choice.former_tang_bo_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_tang_bo_brief_greeting",
+        "resultText": [
+          "event.former_tang_bo_settled_greeting.choice.former_tang_bo_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_tang_bo_settled_greeting.choice.former_tang_bo_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_tang_bo_sets_only",
+        "resultText": [
+          "event.former_tang_bo_settled_greeting.choice.former_tang_bo_sets_only.feedback.1"
+        ],
+        "text": "event.former_tang_bo_settled_greeting.choice.former_tang_bo_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_tang_bo_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "tang_bo",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_tang_bo_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_tang_bo_settled_greeting.title",
+    "type": "COMMON"
+  }
+]

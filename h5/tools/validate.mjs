@@ -1,4 +1,4 @@
-// Validation for the extracted jam content (src/content + src/locales).
+// Validation for the extracted full-port content (src/content + src/locales).
 //
 // Checks:
 //  (a) effect-type and condition inventory, classified against the jam
@@ -25,51 +25,66 @@ const H5_DIR = path.resolve(TOOLS_DIR, "..");
 const CONTENT_DIR = path.join(H5_DIR, "src", "content");
 const LOCALES_DIR = path.join(H5_DIR, "src", "locales");
 
-const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun"];
+const JAM_NPCS = [
+  "jing_tai", "tang_bo", "levi", "lu_si", "hao_tiantian", "kun_kun", "bi_yi",
+  "lin_wen", "a_ruo", "zhou_kai_dan", "zhou_xu", "qiao_mian", "dai_quan",
+  "zhen_ziran", "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen",
+];
 const HAS_HANZI = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
 const HAS_CJK_PUNCT = /[\u3000-\u303f\uff00-\uffef]/;
 
 // --- Jam classification (core-inventory §2 EffectExecutor row, §4 scope) ---
 const EFFECT_TIERS = {
+  // Domain SUPPORTED_EFFECT_TYPES (src/domain/effects.ts): every effect
+  // type in extracted content must be implemented there or in the engine
+  // guarded layer. Unclassified = hard error (phase 2).
   core: [
-    "STATE_DELTA", "ADD_RELATION", "ADD_NPC_FLAG", "ADD_FACT",
-    "ADD_TENDENCY", "SET_NPC_STATE", "SET_RELATIONSHIP_RESULT",
-    "ADD_MONEY", "ABNORMAL_PART", // anomaly level 0-3 is kept (§4)
-  ],
-  review: [
-    // Small relation-system effects; cheap to implement, decision needed.
-    "ADD_NPC_COUNTER", "ADD_NPC_AFFINITY", "SET_NPC_TRUST",
-    "SET_NPC_AWARENESS", "SET_NPC_AVAILABILITY", "SET_NPC_STATE_BY_RELATIONSHIP",
-    "QUEUE_NPC_EVENT", "ADD_SHARED_EXPERIENCE",
-    // jing_tai is kept, but her record/body-agent subsystem may not be.
-    "ADD_JING_TAI_RECORD", "UNLOCK_BODY_AGENT_READER", "SET_BODY_AGENT_EXPRESSION",
-  ],
-  out: [
-    // Systems cut for jam: training locations, injury-risk charges, shop.
-    "UNLOCK_TRAINING_LOCATION", "DEFER_TRAINING_LOCATION_UNLOCK",
-    "MARK_TRAINING_LOCATION_CONDITION", "SET_NPC_LOCATIONS",
-    "ADD_INJURY_RISK_REDUCTION_CHARGE", "ADD_INJURY_RISK_INCREASE_CHARGE",
+    "STATE_DELTA", "ABNORMAL_PART", "ADD_FACT", "ADD_TENDENCY", "ADD_RELATION",
+    "SET_NPC_TRUST", "ADD_NPC_AFFINITY", "ADD_NPC_COUNTER", "ADD_NPC_FLAG",
+    "SET_NPC_STATE", "SET_NPC_STATE_BY_RELATIONSHIP", "SET_NPC_STORY_STAGE",
+    "SET_NPC_AWARENESS", "SET_NPC_LOCATIONS", "SET_RELATIONSHIP_RESULT",
+    "QUEUE_NPC_EVENT", "ADD_SHARED_EXPERIENCE", "ADD_MONEY",
+    "SET_NPC_AVAILABILITY", "UNLOCK_TRAINING_LOCATION",
+    "DEFER_TRAINING_LOCATION_UNLOCK", "ADD_INJURY_RISK_REDUCTION_CHARGE",
+    "ADD_INJURY_RISK_INCREASE_CHARGE", "SHORTEN_ANOMALY_RECOVERY",
+    "ADD_JING_TAI_RECORD", "UNLOCK_BODY_AGENT_READER",
+    "SET_BODY_AGENT_EXPRESSION", "ZHOU_RECORD_SPEND", "ZHOU_CLOSE_ROMANCE",
     "UNLOCK_ARUO_VENDING",
+    // CareerMajor / LifeStatusMajor service layer (phase 2).
+    "ADD_CAREER_TAG", "ADD_LIFE_MAJOR_TAG", "CHANGE_LIFE_STATUS",
+    "QUEUE_LIFE_FOLLOWUP", "START_CHILD_PLAN", "ADD_CAREER_MODIFIER",
+    "ADJUST_MONTHLY_INCOME", "CHANGE_CAREER", "ENTER_UNEMPLOYMENT",
+    "ROLL_UNEMPLOYMENT",
   ],
+  review: [],
+  out: [],
 };
 const CONDITION_KEY_TIERS = {
+  // NpcEventService.ConditionsMet keys implemented in engine/conditions.ts.
   core: [
     "minTrust", "maxTrust", "minInteractions", "minMonthsSinceIntroduction",
-    "introCompleted", "requiredEvents", "excludedEvents", "requiredFlags",
-    "requiredRelationshipResult", "anomalyLevelAtLeast", "healthAtMost",
-  ],
-  review: [
-    // Reference NPCs / global events outside the 4-NPC subset; the engine
-    // must decide whether unmet-by-construction means "never fires".
-    "requiredIntroducedNpcIds", "requiredUnintroducedNpcIds",
-    "requiredAvailableNpcIds", "requiredNpcRelationshipResults",
+    "minMonthsSinceLastSeen", "minStoryStage", "introCompleted",
+    "requiredEvents", "requiredAnyEvents", "excludedEvents", "requiredFlags",
+    "excludedFlags", "requiredRelationshipResult",
+    "requiredAnyRelationshipResults", "requiredNoRelationshipResult",
+    "requiredNpcRelationshipResults", "requiredIntroducedNpcIds",
+    "requiredUnintroducedNpcIds", "requiredAvailableNpcIds",
     "requiredGlobalEvents", "requiredAnyGlobalEvents",
     "minMonthsSinceGlobalEvent", "minMonthsSinceAnyGlobalEvent",
+    "requiredIdentityCategories", "excludedIdentityCategories",
+    "requiredEnhancementUnlocked", "minEnhancementUses",
+    "maxEnhancementUses", "minMonthsSinceEnhancementUnlock",
+    "anomalyLevelAtLeast", "healthAtMost", "healthAtLeast", "energyAtLeast",
+    "stressAtMost", "noActiveAnomalies", "noActiveLover", "discoveredNpc",
+    "requiredCurrentState", "minMonthsSinceNpcFlag",
   ],
-  out: [
-    "requiredTrainingLocationCondition",
+  review: [
+    // Degraded until their phase lands (documented in conditions.ts):
+    // training locations (phase 3), body-agent guide (phase 5).
+    "requiredTrainingLocationCondition", "requiredLocationHandledVisits",
     "requiredBodyAgentGuideCompleted", "requiredBodyAgentReader",
   ],
+  out: [],
 };
 // ConditionEvaluator typed conditions (core/ConditionEvaluator.lua).
 const TYPED_CONDITIONS = [
@@ -199,8 +214,11 @@ for (const [file, data] of Object.entries(content)) walk(data, file, "$", null);
 
 // Engine-authored copy (quiet-month fallback, jing_tai rescue) lives in
 // TS string literals, not content JSON; count those keys as referenced.
-const ENGINE_DIR = path.join(H5_DIR, "src", "engine");
-if (fs.existsSync(ENGINE_DIR)) {
+for (const ENGINE_DIR of [
+  path.join(H5_DIR, "src", "engine"),
+  path.join(H5_DIR, "src", "domain"),
+]) {
+  if (!fs.existsSync(ENGINE_DIR)) continue;
   const scan = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, entry.name);
@@ -255,6 +273,21 @@ for (const k of placeholderUiKeys) {
   }
 }
 
+for (const [name] of effectTypes) {
+  if (tierOf(EFFECT_TIERS, name) === "unclassified") {
+    hardErrors.push(`unclassified effect type ${name} (not implemented)`);
+  }
+}
+for (const [name] of conditionKeys) {
+  if (tierOf(CONDITION_KEY_TIERS, name) === "unclassified") {
+    hardErrors.push(`unclassified condition key ${name} (not implemented)`);
+  }
+}
+for (const [name] of typedConditions) {
+  if (!TYPED_CONDITIONS.includes(name)) {
+    hardErrors.push(`unknown typed condition ${name}`);
+  }
+}
 const missingNpcRefs = [...npcRefs.entries()].filter(([id]) => !JAM_NPCS.includes(id));
 const missingEventRefs = [...eventRefs.entries()].filter(([id]) => !eventIds.has(id));
 
@@ -272,7 +305,7 @@ const tierRows = (map, tiers) =>
     .map(([name, e]) => [name, tierOf(tiers, name), e.count, e.examples.join(", ")]);
 
 const lines = [];
-lines.push("# Jam content validation report", "");
+lines.push("# Full-port content validation report", "");
 lines.push(`Generated by \`node tools/validate.mjs\` from \`src/content/*.json\` + \`src/locales/*.json\`.`, "");
 lines.push(`- Content files: ${contentFiles.join(", ")}`);
 lines.push(`- Events: ${eventIds.size}`);
@@ -281,10 +314,9 @@ lines.push(`- i18n keys: zh ${Object.keys(zh).length}, en ${Object.keys(en).leng
 lines.push(`- Hard errors: ${hardErrors.length ? hardErrors.join("; ") : "none"}`, "");
 
 lines.push("## Effect types in extracted data", "");
-lines.push("Tier: `core` = jam subset (inventory §2 + ABNORMAL_PART), " +
-  "`review` = cheap relation/jing_tai effects needing a decision, " +
-  "`out` = belongs to a cut system (degrade to no-op or drop the choice), " +
-  "`unclassified` = not in any list, needs triage.", "");
+lines.push("Tier: `core` = implemented in domain/effects.ts or the engine " +
+  "guarded layer, `review` = documented degradation until its phase lands, " +
+  "`unclassified` = hard error.", "");
 lines.push(table(["effect type", "tier", "count", "example events"], tierRows(effectTypes, EFFECT_TIERS)), "");
 
 lines.push("## Condition fields (dict-style `conditions`)", "");
@@ -297,7 +329,7 @@ lines.push(typedConditions.size
         [t, TYPED_CONDITIONS.includes(t) ? "yes" : "NO", e.count, e.examples.join(", ")]))
   : "None in the extracted subset (all conditions are dict-style).", "");
 
-lines.push("## npcId references outside the 4-NPC subset", "");
+lines.push("## npcId references outside the 19-NPC cast", "");
 lines.push(missingNpcRefs.length
   ? table(["npcId", "refs", "referenced from"],
       missingNpcRefs.sort((a, b) => b[1].count - a[1].count)

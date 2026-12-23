@@ -28,5 +28,2155 @@
     "platform_worker": 100,
     "public_institution": 100,
     "student": 20
-  }
+  },
+  "shopItems": [
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.training_belt.description",
+      "effectText": "economy.shopItems.training_belt.effectText",
+      "id": "training_belt",
+      "maxOwned": 1,
+      "name": "economy.shopItems.training_belt.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 900,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.resistance_band.description",
+      "effectText": "economy.shopItems.resistance_band.effectText",
+      "id": "resistance_band",
+      "maxOwned": 1,
+      "name": "economy.shopItems.resistance_band.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 450,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.lifting_straps.description",
+      "effectText": "economy.shopItems.lifting_straps.effectText",
+      "id": "lifting_straps",
+      "maxOwned": 1,
+      "name": "economy.shopItems.lifting_straps.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 320,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.wrist_wraps.description",
+      "effectText": "economy.shopItems.wrist_wraps.effectText",
+      "id": "wrist_wraps",
+      "maxOwned": 1,
+      "name": "economy.shopItems.wrist_wraps.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 380,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.basic_knee_sleeves.description",
+      "effectText": "economy.shopItems.basic_knee_sleeves.effectText",
+      "id": "basic_knee_sleeves",
+      "maxOwned": 1,
+      "name": "economy.shopItems.basic_knee_sleeves.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 680,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.foam_roller.description",
+      "effectText": "economy.shopItems.foam_roller.effectText",
+      "id": "foam_roller",
+      "maxOwned": 1,
+      "name": "economy.shopItems.foam_roller.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 280,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.massage_ball.description",
+      "effectText": "economy.shopItems.massage_ball.effectText",
+      "id": "massage_ball",
+      "maxOwned": 3,
+      "name": "economy.shopItems.massage_ball.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 160,
+      "repeatable": true,
+      "requiredAnomalyParts": {
+        "ankle": true,
+        "hip": true,
+        "knee": true,
+        "leg": true,
+        "waist": true
+      },
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "massage_ball",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.ice_pack.description",
+      "effectText": "economy.shopItems.ice_pack.effectText",
+      "holdCharges": true,
+      "id": "ice_pack",
+      "maxOwned": 3,
+      "name": "economy.shopItems.ice_pack.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 220,
+      "repeatable": true,
+      "shopType": "self_help",
+      "specialEffect": "ice_pack_charge",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.heat_patch.description",
+      "effectText": "economy.shopItems.heat_patch.effectText",
+      "id": "heat_patch",
+      "maxOwned": 3,
+      "name": "economy.shopItems.heat_patch.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 150,
+      "repeatable": true,
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "shorten_highest_anomaly",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.sleep_mask.description",
+      "effectText": "economy.shopItems.sleep_mask.effectText",
+      "id": "sleep_mask",
+      "maxOwned": 1,
+      "name": "economy.shopItems.sleep_mask.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 260,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.ergonomic_pillow.description",
+      "effectText": "economy.shopItems.ergonomic_pillow.effectText",
+      "id": "ergonomic_pillow",
+      "maxOwned": 1,
+      "name": "economy.shopItems.ergonomic_pillow.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 650,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.returned_weightlifting_shoes.description",
+      "effectText": "economy.shopItems.returned_weightlifting_shoes.effectText",
+      "id": "returned_weightlifting_shoes",
+      "maxOwned": 1,
+      "name": "economy.shopItems.returned_weightlifting_shoes.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 360,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.secondhand_leather_belt.description",
+      "effectText": "economy.shopItems.secondhand_leather_belt.effectText",
+      "id": "secondhand_leather_belt",
+      "maxOwned": 1,
+      "name": "economy.shopItems.secondhand_leather_belt.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 420,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 8
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.overpadded_knee_sleeves.description",
+      "effectText": "economy.shopItems.overpadded_knee_sleeves.effectText",
+      "id": "overpadded_knee_sleeves",
+      "maxOwned": 1,
+      "name": "economy.shopItems.overpadded_knee_sleeves.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 360,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.unbranded_ankle_brace.description",
+      "effectText": "economy.shopItems.unbranded_ankle_brace.effectText",
+      "id": "unbranded_ankle_brace",
+      "maxOwned": 1,
+      "name": "economy.shopItems.unbranded_ankle_brace.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 180,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.training_logbook.description",
+      "effectText": "economy.shopItems.training_logbook.effectText",
+      "id": "training_logbook",
+      "maxOwned": 1,
+      "name": "economy.shopItems.training_logbook.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 120,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.coach_lost_stopwatch.description",
+      "effectText": "economy.shopItems.coach_lost_stopwatch.effectText",
+      "id": "coach_lost_stopwatch",
+      "maxOwned": 1,
+      "name": "economy.shopItems.coach_lost_stopwatch.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 210,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.competition_leftover_chalk.description",
+      "effectText": "economy.shopItems.competition_leftover_chalk.effectText",
+      "id": "competition_leftover_chalk",
+      "maxOwned": 3,
+      "monthlyModifiers": {
+        "trainingStrengthGrowthMultiplier": 1.03
+      },
+      "name": "economy.shopItems.competition_leftover_chalk.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 90,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.sports_tape_bundle.description",
+      "effectText": "economy.shopItems.sports_tape_bundle.effectText",
+      "id": "sports_tape_bundle",
+      "maxOwned": 3,
+      "name": "economy.shopItems.sports_tape_bundle.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 130,
+      "repeatable": true,
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "shorten_highest_anomaly",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.one_time_physical_exam.description",
+      "effectText": "economy.shopItems.one_time_physical_exam.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "one_time_physical_exam",
+      "maxOwned": 3,
+      "name": "economy.shopItems.one_time_physical_exam.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 260,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 7
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.lost_and_found_towel.description",
+      "effectText": "economy.shopItems.lost_and_found_towel.effectText",
+      "effects": [
+        {
+          "delta": -3,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "lost_and_found_towel",
+      "maxOwned": 3,
+      "name": "economy.shopItems.lost_and_found_towel.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 40,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 13
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.manual_free_massager.description",
+      "effectText": "economy.shopItems.manual_free_massager.effectText",
+      "effects": [
+        {
+          "delta": -5,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "manual_free_massager",
+      "maxOwned": 3,
+      "name": "economy.shopItems.manual_free_massager.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 230,
+      "repeatable": true,
+      "shopType": "self_help",
+      "specialEffect": "manual_free_massager",
+      "weight": 8
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.slightly_cracked_foam_roller.description",
+      "effectText": "economy.shopItems.slightly_cracked_foam_roller.effectText",
+      "effects": [
+        {
+          "delta": -3,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "slightly_cracked_foam_roller",
+      "maxOwned": 3,
+      "name": "economy.shopItems.slightly_cracked_foam_roller.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 80,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.shopItems.suspicious_posture_brace.description",
+      "effectText": "economy.shopItems.suspicious_posture_brace.effectText",
+      "id": "suspicious_posture_brace",
+      "maxOwned": 1,
+      "name": "economy.shopItems.suspicious_posture_brace.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 190,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "description": "economy.shopItems.mineral_water.description",
+      "effectText": "economy.shopItems.mineral_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "mineral_water",
+      "maxOwned": 1,
+      "name": "economy.shopItems.mineral_water.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 4,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.electrolyte_drink.description",
+      "effectText": "economy.shopItems.electrolyte_drink.effectText",
+      "effects": [
+        {
+          "delta": 5,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "electrolyte_drink",
+      "maxOwned": 1,
+      "name": "economy.shopItems.electrolyte_drink.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.protein_bar.description",
+      "effectText": "economy.shopItems.protein_bar.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "protein_bar",
+      "maxOwned": 1,
+      "name": "economy.shopItems.protein_bar.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 10,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.black_coffee.description",
+      "effectText": "economy.shopItems.black_coffee.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "black_coffee",
+      "maxOwned": 1,
+      "name": "economy.shopItems.black_coffee.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.banana.description",
+      "effectText": "economy.shopItems.banana.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "banana",
+      "maxOwned": 1,
+      "name": "economy.shopItems.banana.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 5,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.energy_gel.description",
+      "effectText": "economy.shopItems.energy_gel.effectText",
+      "id": "energy_gel",
+      "maxOwned": 1,
+      "monthlyFlag": "energyGel",
+      "name": "economy.shopItems.energy_gel.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.canned_cold_brew.description",
+      "effectText": "economy.shopItems.canned_cold_brew.effectText",
+      "effects": [
+        {
+          "delta": 6,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "canned_cold_brew",
+      "maxOwned": 1,
+      "name": "economy.shopItems.canned_cold_brew.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 9,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.zero_calorie_jelly.description",
+      "effectText": "economy.shopItems.zero_calorie_jelly.effectText",
+      "effects": [
+        {
+          "delta": -2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "zero_calorie_jelly",
+      "maxOwned": 1,
+      "name": "economy.shopItems.zero_calorie_jelly.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.sea_salt_rice_ball.description",
+      "effectText": "economy.shopItems.sea_salt_rice_ball.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "sea_salt_rice_ball",
+      "maxOwned": 1,
+      "name": "economy.shopItems.sea_salt_rice_ball.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 9,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.instant_oat_cup.description",
+      "effectText": "economy.shopItems.instant_oat_cup.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "instant_oat_cup",
+      "maxOwned": 1,
+      "name": "economy.shopItems.instant_oat_cup.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 11,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.high_protein_chips.description",
+      "effectText": "economy.shopItems.high_protein_chips.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_protein_chips",
+      "maxOwned": 1,
+      "name": "economy.shopItems.high_protein_chips.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.mystery_flavor_protein_drink.description",
+      "effectText": "economy.shopItems.mystery_flavor_protein_drink.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "mystery_flavor_protein_drink",
+      "maxOwned": 1,
+      "name": "economy.shopItems.mystery_flavor_protein_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 13,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.dented_energy_drink.description",
+      "effectText": "economy.shopItems.dented_energy_drink.effectText",
+      "effects": [
+        {
+          "delta": 7,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "dented_energy_drink",
+      "maxOwned": 1,
+      "name": "economy.shopItems.dented_energy_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.sports_gummies.description",
+      "effectText": "economy.shopItems.sports_gummies.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "sports_gummies",
+      "maxOwned": 1,
+      "name": "economy.shopItems.sports_gummies.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.salt_tablets.description",
+      "effectText": "economy.shopItems.salt_tablets.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "salt_tablets",
+      "maxOwned": 1,
+      "name": "economy.shopItems.salt_tablets.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.liquid_chalk_sachet.description",
+      "effectText": "economy.shopItems.liquid_chalk_sachet.effectText",
+      "id": "liquid_chalk_sachet",
+      "maxOwned": 1,
+      "monthlyModifiers": {
+        "trainingStrengthGrowthMultiplier": 1.02
+      },
+      "name": "economy.shopItems.liquid_chalk_sachet.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.meal_replacement_shake.description",
+      "effectText": "economy.shopItems.meal_replacement_shake.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "meal_replacement_shake",
+      "maxOwned": 1,
+      "name": "economy.shopItems.meal_replacement_shake.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 14,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.tuna_can.description",
+      "effectText": "economy.shopItems.tuna_can.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "tuna_can",
+      "maxOwned": 1,
+      "name": "economy.shopItems.tuna_can.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.very_sour_vitamin_drink.description",
+      "effectText": "economy.shopItems.very_sour_vitamin_drink.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "very_sour_vitamin_drink",
+      "maxOwned": 1,
+      "name": "economy.shopItems.very_sour_vitamin_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.high_fiber_biscuits.description",
+      "effectText": "economy.shopItems.high_fiber_biscuits.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_fiber_biscuits",
+      "maxOwned": 1,
+      "name": "economy.shopItems.high_fiber_biscuits.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.half_energy_bar.description",
+      "effectText": "economy.shopItems.half_energy_bar.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "half_energy_bar",
+      "maxOwned": 1,
+      "name": "economy.shopItems.half_energy_bar.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 3,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.limited_packaging_water.description",
+      "effectText": "economy.shopItems.limited_packaging_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "limited_packaging_water",
+      "maxOwned": 1,
+      "name": "economy.shopItems.limited_packaging_water.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.npc_kunkun_tight_vest.description",
+      "effectText": "economy.shopItems.npc_kunkun_tight_vest.effectText",
+      "id": "npc_kunkun_tight_vest",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_kunkun_tight_vest.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 320,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "npcId": "kun_kun",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.npc_laiwei_accounting_wraps.description",
+      "effectText": "economy.shopItems.npc_laiwei_accounting_wraps.effectText",
+      "id": "npc_laiwei_accounting_wraps",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_laiwei_accounting_wraps.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 260,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "eventId": "levi_vest"
+      },
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.shopItems.npc_tangbo_large_bottle.description",
+      "effectText": "economy.shopItems.npc_tangbo_large_bottle.effectText",
+      "id": "npc_tangbo_large_bottle",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_tangbo_large_bottle.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 180,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "npcId": "tang_bo",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.npc_lusi_bitter_coffee.description",
+      "effectText": "economy.shopItems.npc_lusi_bitter_coffee.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_lusi_bitter_coffee",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_lusi_bitter_coffee.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "lu_si",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.npc_haotiantian_fairy_water.description",
+      "effectText": "economy.shopItems.npc_haotiantian_fairy_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_haotiantian_fairy_water",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_haotiantian_fairy_water.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "hao_tiantian",
+        "relationStage": "FRIEND"
+      },
+      "weight": 10
+    },
+    {
+      "buttonText": "economy.shopItems.npc_zhoukaidan_trial_coupon.buttonText",
+      "category": "TRAINING",
+      "description": "economy.shopItems.npc_zhoukaidan_trial_coupon.description",
+      "effectText": "economy.shopItems.npc_zhoukaidan_trial_coupon.effectText",
+      "id": "npc_zhoukaidan_trial_coupon",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_zhoukaidan_trial_coupon.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 0,
+      "repeatable": false,
+      "shopType": "self_help",
+      "specialEffect": "zhou_trial_coupon",
+      "unlockCondition": {
+        "eventId": "zhou_intro"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.npc_aruo_loose_powder.description",
+      "effectText": "economy.shopItems.npc_aruo_loose_powder.effectText",
+      "effects": [
+        {
+          "delta": -2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_aruo_loose_powder",
+      "maxOwned": 1,
+      "name": "economy.shopItems.npc_aruo_loose_powder.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 5,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "a_ruo",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.shopItems.high_purity_mystery_drug.description",
+      "effectText": "economy.shopItems.high_purity_mystery_drug.effectText",
+      "effects": [
+        {
+          "delta": -4,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_purity_mystery_drug",
+      "maxOwned": 2,
+      "name": "economy.shopItems.high_purity_mystery_drug.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 18,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "eventId": "aruo_pure_vending",
+        "flag": "hiddenVendingUnlocked",
+        "npcId": "a_ruo"
+      },
+      "weight": 10
+    }
+  ],
+  "storeItems": [
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.training_belt.description",
+      "effectText": "economy.storeItems.training_belt.effectText",
+      "id": "training_belt",
+      "maxOwned": 1,
+      "name": "economy.storeItems.training_belt.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 900,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.resistance_band.description",
+      "effectText": "economy.storeItems.resistance_band.effectText",
+      "id": "resistance_band",
+      "maxOwned": 1,
+      "name": "economy.storeItems.resistance_band.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 450,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.lifting_straps.description",
+      "effectText": "economy.storeItems.lifting_straps.effectText",
+      "id": "lifting_straps",
+      "maxOwned": 1,
+      "name": "economy.storeItems.lifting_straps.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 320,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.wrist_wraps.description",
+      "effectText": "economy.storeItems.wrist_wraps.effectText",
+      "id": "wrist_wraps",
+      "maxOwned": 1,
+      "name": "economy.storeItems.wrist_wraps.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 380,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.basic_knee_sleeves.description",
+      "effectText": "economy.storeItems.basic_knee_sleeves.effectText",
+      "id": "basic_knee_sleeves",
+      "maxOwned": 1,
+      "name": "economy.storeItems.basic_knee_sleeves.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 680,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.foam_roller.description",
+      "effectText": "economy.storeItems.foam_roller.effectText",
+      "id": "foam_roller",
+      "maxOwned": 1,
+      "name": "economy.storeItems.foam_roller.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 280,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.massage_ball.description",
+      "effectText": "economy.storeItems.massage_ball.effectText",
+      "id": "massage_ball",
+      "maxOwned": 3,
+      "name": "economy.storeItems.massage_ball.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 160,
+      "repeatable": true,
+      "requiredAnomalyParts": {
+        "ankle": true,
+        "hip": true,
+        "knee": true,
+        "leg": true,
+        "waist": true
+      },
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "massage_ball",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.ice_pack.description",
+      "effectText": "economy.storeItems.ice_pack.effectText",
+      "holdCharges": true,
+      "id": "ice_pack",
+      "maxOwned": 3,
+      "name": "economy.storeItems.ice_pack.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 220,
+      "repeatable": true,
+      "shopType": "self_help",
+      "specialEffect": "ice_pack_charge",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.heat_patch.description",
+      "effectText": "economy.storeItems.heat_patch.effectText",
+      "id": "heat_patch",
+      "maxOwned": 3,
+      "name": "economy.storeItems.heat_patch.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 150,
+      "repeatable": true,
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "shorten_highest_anomaly",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.sleep_mask.description",
+      "effectText": "economy.storeItems.sleep_mask.effectText",
+      "id": "sleep_mask",
+      "maxOwned": 1,
+      "name": "economy.storeItems.sleep_mask.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 260,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.ergonomic_pillow.description",
+      "effectText": "economy.storeItems.ergonomic_pillow.effectText",
+      "id": "ergonomic_pillow",
+      "maxOwned": 1,
+      "name": "economy.storeItems.ergonomic_pillow.name",
+      "permanent": true,
+      "poolType": "permanent",
+      "price": 650,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.returned_weightlifting_shoes.description",
+      "effectText": "economy.storeItems.returned_weightlifting_shoes.effectText",
+      "id": "returned_weightlifting_shoes",
+      "maxOwned": 1,
+      "name": "economy.storeItems.returned_weightlifting_shoes.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 360,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.secondhand_leather_belt.description",
+      "effectText": "economy.storeItems.secondhand_leather_belt.effectText",
+      "id": "secondhand_leather_belt",
+      "maxOwned": 1,
+      "name": "economy.storeItems.secondhand_leather_belt.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 420,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 8
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.overpadded_knee_sleeves.description",
+      "effectText": "economy.storeItems.overpadded_knee_sleeves.effectText",
+      "id": "overpadded_knee_sleeves",
+      "maxOwned": 1,
+      "name": "economy.storeItems.overpadded_knee_sleeves.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 360,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.unbranded_ankle_brace.description",
+      "effectText": "economy.storeItems.unbranded_ankle_brace.effectText",
+      "id": "unbranded_ankle_brace",
+      "maxOwned": 1,
+      "name": "economy.storeItems.unbranded_ankle_brace.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 180,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.training_logbook.description",
+      "effectText": "economy.storeItems.training_logbook.effectText",
+      "id": "training_logbook",
+      "maxOwned": 1,
+      "name": "economy.storeItems.training_logbook.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 120,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.coach_lost_stopwatch.description",
+      "effectText": "economy.storeItems.coach_lost_stopwatch.effectText",
+      "id": "coach_lost_stopwatch",
+      "maxOwned": 1,
+      "name": "economy.storeItems.coach_lost_stopwatch.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 210,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.competition_leftover_chalk.description",
+      "effectText": "economy.storeItems.competition_leftover_chalk.effectText",
+      "id": "competition_leftover_chalk",
+      "maxOwned": 3,
+      "monthlyModifiers": {
+        "trainingStrengthGrowthMultiplier": 1.03
+      },
+      "name": "economy.storeItems.competition_leftover_chalk.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 90,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.sports_tape_bundle.description",
+      "effectText": "economy.storeItems.sports_tape_bundle.effectText",
+      "id": "sports_tape_bundle",
+      "maxOwned": 3,
+      "name": "economy.storeItems.sports_tape_bundle.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 130,
+      "repeatable": true,
+      "requiresAnomaly": true,
+      "shopType": "self_help",
+      "specialEffect": "shorten_highest_anomaly",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.one_time_physical_exam.description",
+      "effectText": "economy.storeItems.one_time_physical_exam.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "one_time_physical_exam",
+      "maxOwned": 3,
+      "name": "economy.storeItems.one_time_physical_exam.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 260,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 7
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.lost_and_found_towel.description",
+      "effectText": "economy.storeItems.lost_and_found_towel.effectText",
+      "effects": [
+        {
+          "delta": -3,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "lost_and_found_towel",
+      "maxOwned": 3,
+      "name": "economy.storeItems.lost_and_found_towel.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 40,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 13
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.manual_free_massager.description",
+      "effectText": "economy.storeItems.manual_free_massager.effectText",
+      "effects": [
+        {
+          "delta": -5,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "manual_free_massager",
+      "maxOwned": 3,
+      "name": "economy.storeItems.manual_free_massager.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 230,
+      "repeatable": true,
+      "shopType": "self_help",
+      "specialEffect": "manual_free_massager",
+      "weight": 8
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.slightly_cracked_foam_roller.description",
+      "effectText": "economy.storeItems.slightly_cracked_foam_roller.effectText",
+      "effects": [
+        {
+          "delta": -3,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "slightly_cracked_foam_roller",
+      "maxOwned": 3,
+      "name": "economy.storeItems.slightly_cracked_foam_roller.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 80,
+      "repeatable": true,
+      "shopType": "self_help",
+      "weight": 12
+    },
+    {
+      "category": "MAINTENANCE",
+      "description": "economy.storeItems.suspicious_posture_brace.description",
+      "effectText": "economy.storeItems.suspicious_posture_brace.effectText",
+      "id": "suspicious_posture_brace",
+      "maxOwned": 1,
+      "name": "economy.storeItems.suspicious_posture_brace.name",
+      "permanent": true,
+      "poolType": "random",
+      "price": 190,
+      "repeatable": false,
+      "shopType": "self_help",
+      "weight": 9
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.npc_kunkun_tight_vest.description",
+      "effectText": "economy.storeItems.npc_kunkun_tight_vest.effectText",
+      "id": "npc_kunkun_tight_vest",
+      "maxOwned": 1,
+      "name": "economy.storeItems.npc_kunkun_tight_vest.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 320,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "npcId": "kun_kun",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.npc_laiwei_accounting_wraps.description",
+      "effectText": "economy.storeItems.npc_laiwei_accounting_wraps.effectText",
+      "id": "npc_laiwei_accounting_wraps",
+      "maxOwned": 1,
+      "name": "economy.storeItems.npc_laiwei_accounting_wraps.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 260,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "eventId": "levi_vest"
+      },
+      "weight": 10
+    },
+    {
+      "category": "TRAINING",
+      "description": "economy.storeItems.npc_tangbo_large_bottle.description",
+      "effectText": "economy.storeItems.npc_tangbo_large_bottle.effectText",
+      "id": "npc_tangbo_large_bottle",
+      "maxOwned": 1,
+      "name": "economy.storeItems.npc_tangbo_large_bottle.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 180,
+      "repeatable": false,
+      "shopType": "self_help",
+      "unlockCondition": {
+        "npcId": "tang_bo",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "buttonText": "economy.storeItems.npc_zhoukaidan_trial_coupon.buttonText",
+      "category": "TRAINING",
+      "description": "economy.storeItems.npc_zhoukaidan_trial_coupon.description",
+      "effectText": "economy.storeItems.npc_zhoukaidan_trial_coupon.effectText",
+      "id": "npc_zhoukaidan_trial_coupon",
+      "maxOwned": 1,
+      "name": "economy.storeItems.npc_zhoukaidan_trial_coupon.name",
+      "permanent": true,
+      "poolType": "npc",
+      "price": 0,
+      "repeatable": false,
+      "shopType": "self_help",
+      "specialEffect": "zhou_trial_coupon",
+      "unlockCondition": {
+        "eventId": "zhou_intro"
+      },
+      "weight": 10
+    }
+  ],
+  "vendingItems": [
+    {
+      "description": "economy.vendingItems.mineral_water.description",
+      "effectText": "economy.vendingItems.mineral_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "mineral_water",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.mineral_water.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 4,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.electrolyte_drink.description",
+      "effectText": "economy.vendingItems.electrolyte_drink.effectText",
+      "effects": [
+        {
+          "delta": 5,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "electrolyte_drink",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.electrolyte_drink.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.protein_bar.description",
+      "effectText": "economy.vendingItems.protein_bar.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "protein_bar",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.protein_bar.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 10,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.black_coffee.description",
+      "effectText": "economy.vendingItems.black_coffee.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "black_coffee",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.black_coffee.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.banana.description",
+      "effectText": "economy.vendingItems.banana.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "banana",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.banana.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 5,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.energy_gel.description",
+      "effectText": "economy.vendingItems.energy_gel.effectText",
+      "id": "energy_gel",
+      "maxOwned": 1,
+      "monthlyFlag": "energyGel",
+      "name": "economy.vendingItems.energy_gel.name",
+      "permanent": false,
+      "poolType": "permanent",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.canned_cold_brew.description",
+      "effectText": "economy.vendingItems.canned_cold_brew.effectText",
+      "effects": [
+        {
+          "delta": 6,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "canned_cold_brew",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.canned_cold_brew.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 9,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.zero_calorie_jelly.description",
+      "effectText": "economy.vendingItems.zero_calorie_jelly.effectText",
+      "effects": [
+        {
+          "delta": -2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "zero_calorie_jelly",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.zero_calorie_jelly.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.sea_salt_rice_ball.description",
+      "effectText": "economy.vendingItems.sea_salt_rice_ball.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "sea_salt_rice_ball",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.sea_salt_rice_ball.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 9,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.instant_oat_cup.description",
+      "effectText": "economy.vendingItems.instant_oat_cup.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "instant_oat_cup",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.instant_oat_cup.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 11,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.high_protein_chips.description",
+      "effectText": "economy.vendingItems.high_protein_chips.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_protein_chips",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.high_protein_chips.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.mystery_flavor_protein_drink.description",
+      "effectText": "economy.vendingItems.mystery_flavor_protein_drink.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "mystery_flavor_protein_drink",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.mystery_flavor_protein_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 13,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.dented_energy_drink.description",
+      "effectText": "economy.vendingItems.dented_energy_drink.effectText",
+      "effects": [
+        {
+          "delta": 7,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "dented_energy_drink",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.dented_energy_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.sports_gummies.description",
+      "effectText": "economy.vendingItems.sports_gummies.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "sports_gummies",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.sports_gummies.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.salt_tablets.description",
+      "effectText": "economy.vendingItems.salt_tablets.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "salt_tablets",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.salt_tablets.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.liquid_chalk_sachet.description",
+      "effectText": "economy.vendingItems.liquid_chalk_sachet.effectText",
+      "id": "liquid_chalk_sachet",
+      "maxOwned": 1,
+      "monthlyModifiers": {
+        "trainingStrengthGrowthMultiplier": 1.02
+      },
+      "name": "economy.vendingItems.liquid_chalk_sachet.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.meal_replacement_shake.description",
+      "effectText": "economy.vendingItems.meal_replacement_shake.effectText",
+      "effects": [
+        {
+          "delta": 3,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 3,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "meal_replacement_shake",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.meal_replacement_shake.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 14,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.tuna_can.description",
+      "effectText": "economy.vendingItems.tuna_can.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "tuna_can",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.tuna_can.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 12,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.very_sour_vitamin_drink.description",
+      "effectText": "economy.vendingItems.very_sour_vitamin_drink.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "very_sour_vitamin_drink",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.very_sour_vitamin_drink.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 8,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.high_fiber_biscuits.description",
+      "effectText": "economy.vendingItems.high_fiber_biscuits.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.health",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_fiber_biscuits",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.high_fiber_biscuits.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.half_energy_bar.description",
+      "effectText": "economy.vendingItems.half_energy_bar.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "half_energy_bar",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.half_energy_bar.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 3,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.limited_packaging_water.description",
+      "effectText": "economy.vendingItems.limited_packaging_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "limited_packaging_water",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.limited_packaging_water.name",
+      "permanent": false,
+      "poolType": "random",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.npc_lusi_bitter_coffee.description",
+      "effectText": "economy.vendingItems.npc_lusi_bitter_coffee.effectText",
+      "effects": [
+        {
+          "delta": 4,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": 2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_lusi_bitter_coffee",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.npc_lusi_bitter_coffee.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 7,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "lu_si",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.npc_haotiantian_fairy_water.description",
+      "effectText": "economy.vendingItems.npc_haotiantian_fairy_water.effectText",
+      "effects": [
+        {
+          "delta": 2,
+          "target": "liveState.energy",
+          "type": "STATE_DELTA"
+        },
+        {
+          "delta": -1,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_haotiantian_fairy_water",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.npc_haotiantian_fairy_water.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 6,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "hao_tiantian",
+        "relationStage": "FRIEND"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.npc_aruo_loose_powder.description",
+      "effectText": "economy.vendingItems.npc_aruo_loose_powder.effectText",
+      "effects": [
+        {
+          "delta": -2,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "npc_aruo_loose_powder",
+      "maxOwned": 1,
+      "name": "economy.vendingItems.npc_aruo_loose_powder.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 5,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "npcId": "a_ruo",
+        "relationStage": "KNOWN"
+      },
+      "weight": 10
+    },
+    {
+      "description": "economy.vendingItems.high_purity_mystery_drug.description",
+      "effectText": "economy.vendingItems.high_purity_mystery_drug.effectText",
+      "effects": [
+        {
+          "delta": -4,
+          "target": "liveState.stress",
+          "type": "STATE_DELTA"
+        }
+      ],
+      "id": "high_purity_mystery_drug",
+      "maxOwned": 2,
+      "name": "economy.vendingItems.high_purity_mystery_drug.name",
+      "permanent": false,
+      "poolType": "npc",
+      "price": 18,
+      "repeatable": true,
+      "shopType": "vending",
+      "unlockCondition": {
+        "eventId": "aruo_pure_vending",
+        "flag": "hiddenVendingUnlocked",
+        "npcId": "a_ruo"
+      },
+      "weight": 10
+    }
+  ]
 }

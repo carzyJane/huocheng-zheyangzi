@@ -1,0 +1,347 @@
+[
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 6,
+    "body": "event.small_accident_bite.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.small_accident_bite.choice.bite_treat_now.consequenceHint",
+        "cost": 300,
+        "effects": {},
+        "id": "bite_treat_now",
+        "resultText": [
+          "event.small_accident_bite.choice.bite_treat_now.feedback.1",
+          "event.small_accident_bite.choice.bite_treat_now.feedback.2"
+        ],
+        "text": "event.small_accident_bite.choice.bite_treat_now.label",
+        "treatsDentalImmediately": true
+      },
+      {
+        "consequenceHint": "event.small_accident_bite.choice.bite_other_side.consequenceHint",
+        "createsDentalDiscomfort": true,
+        "effects": {},
+        "id": "bite_other_side",
+        "resultText": [
+          "event.small_accident_bite.choice.bite_other_side.feedback.1",
+          "event.small_accident_bite.choice.bite_other_side.feedback.2"
+        ],
+        "text": "event.small_accident_bite.choice.bite_other_side.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_bite",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "activeIllness": true,
+      "anyCondition": true,
+      "doesNotRequireAnomalyTarget": true,
+      "minAnomalyLevel": 1,
+      "requiresNoDental": true,
+      "stressAtLeast": 65
+    },
+    "source": "body",
+    "title": "event.small_accident_bite.title"
+  },
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 8,
+    "body": "event.small_accident_last_plate.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.small_accident_last_plate.choice.last_plate_treat.consequenceHint",
+        "cost": 150,
+        "effects": {},
+        "id": "last_plate_treat",
+        "resultText": [
+          "event.small_accident_last_plate.choice.last_plate_treat.feedback.1",
+          "event.small_accident_last_plate.choice.last_plate_treat.feedback.2"
+        ],
+        "text": "event.small_accident_last_plate.choice.last_plate_treat.label"
+      },
+      {
+        "consequenceHint": "event.small_accident_last_plate.choice.last_plate_ice_pack.consequenceHint",
+        "consumesItemCharge": "ice_pack",
+        "effects": {},
+        "id": "last_plate_ice_pack",
+        "requiresItemCharge": "ice_pack",
+        "resultText": [
+          "event.small_accident_last_plate.choice.last_plate_ice_pack.feedback.1",
+          "event.small_accident_last_plate.choice.last_plate_ice_pack.feedback.2"
+        ],
+        "text": "event.small_accident_last_plate.choice.last_plate_ice_pack.label"
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_last_plate.choice.last_plate_ignore.consequenceHint",
+        "effects": {},
+        "id": "last_plate_ignore",
+        "resultText": [
+          "event.small_accident_last_plate.choice.last_plate_ignore.feedback.1"
+        ],
+        "text": "event.small_accident_last_plate.choice.last_plate_ignore.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_last_plate",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "maxAnomalyLevel": 3,
+      "minAnomalyLevel": 1,
+      "requiresGymOpportunity": true
+    },
+    "source": "body",
+    "title": "event.small_accident_last_plate.title"
+  },
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 7,
+    "body": "event.small_accident_five_kg.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.small_accident_five_kg.choice.five_kg_treat.consequenceHint",
+        "cost": 120,
+        "effects": {},
+        "id": "five_kg_treat",
+        "resultText": [
+          "event.small_accident_five_kg.choice.five_kg_treat.feedback.1",
+          "event.small_accident_five_kg.choice.five_kg_treat.feedback.2"
+        ],
+        "text": "event.small_accident_five_kg.choice.five_kg_treat.label"
+      },
+      {
+        "consequenceHint": "event.small_accident_five_kg.choice.five_kg_ice_pack.consequenceHint",
+        "consumesItemCharge": "ice_pack",
+        "effects": {},
+        "id": "five_kg_ice_pack",
+        "requiresItemCharge": "ice_pack",
+        "resultText": [
+          "event.small_accident_five_kg.choice.five_kg_ice_pack.feedback.1",
+          "event.small_accident_five_kg.choice.five_kg_ice_pack.feedback.2"
+        ],
+        "text": "event.small_accident_five_kg.choice.five_kg_ice_pack.label"
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_five_kg.choice.five_kg_continue.consequenceHint",
+        "effects": {},
+        "id": "five_kg_continue",
+        "lowEnergyAnomalyAdjustment": {
+          "levelDelta": 2,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "lowEnergyThreshold": 20,
+        "resultText": [
+          "event.small_accident_five_kg.choice.five_kg_continue.feedback.1"
+        ],
+        "text": "event.small_accident_five_kg.choice.five_kg_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_five_kg",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "anyCondition": true,
+      "energyBelow": 40,
+      "maxAnomalyLevel": 3,
+      "minAnomalyLevel": 1,
+      "requiresAnomaly": true,
+      "requiresGymOpportunity": true
+    },
+    "source": "body",
+    "title": "event.small_accident_five_kg.title"
+  },
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 7,
+    "body": "event.small_accident_looking_down.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.small_accident_looking_down.choice.looking_down_check.consequenceHint",
+        "cost": 250,
+        "effects": {},
+        "id": "looking_down_check",
+        "resultText": [
+          "event.small_accident_looking_down.choice.looking_down_check.feedback.1",
+          "event.small_accident_looking_down.choice.looking_down_check.feedback.2"
+        ],
+        "text": "event.small_accident_looking_down.choice.looking_down_check.label"
+      },
+      {
+        "consequenceHint": "event.small_accident_looking_down.choice.looking_down_rest.consequenceHint",
+        "effects": {},
+        "id": "looking_down_rest",
+        "restrictsTargetHighConsumption": true,
+        "resultText": [
+          "event.small_accident_looking_down.choice.looking_down_rest.feedback.1",
+          "event.small_accident_looking_down.choice.looking_down_rest.feedback.2"
+        ],
+        "text": "event.small_accident_looking_down.choice.looking_down_rest.label",
+        "trainingGrowthModifier": 0.7
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_looking_down.choice.looking_down_ignore.consequenceHint",
+        "effects": {},
+        "id": "looking_down_ignore",
+        "resultText": [
+          "event.small_accident_looking_down.choice.looking_down_ignore.feedback.1"
+        ],
+        "text": "event.small_accident_looking_down.choice.looking_down_ignore.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_looking_down",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "maxAnomalyLevel": 3,
+      "minAnomalyLevel": 2
+    },
+    "source": "body",
+    "title": "event.small_accident_looking_down.title"
+  },
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 7,
+    "body": "event.small_accident_hold_steady.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.small_accident_hold_steady.choice.hold_steady_treat.consequenceHint",
+        "cost": 180,
+        "effects": {},
+        "id": "hold_steady_treat",
+        "resultText": [
+          "event.small_accident_hold_steady.choice.hold_steady_treat.feedback.1",
+          "event.small_accident_hold_steady.choice.hold_steady_treat.feedback.2"
+        ],
+        "text": "event.small_accident_hold_steady.choice.hold_steady_treat.label"
+      },
+      {
+        "consequenceHint": "event.small_accident_hold_steady.choice.hold_steady_stop.consequenceHint",
+        "effects": [
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hold_steady_stop",
+        "resultText": [
+          "event.small_accident_hold_steady.choice.hold_steady_stop.feedback.1",
+          "event.small_accident_hold_steady.choice.hold_steady_stop.feedback.2"
+        ],
+        "text": "event.small_accident_hold_steady.choice.hold_steady_stop.label"
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_hold_steady.choice.hold_steady_continue.consequenceHint",
+        "effects": {},
+        "id": "hold_steady_continue",
+        "resultText": [
+          "event.small_accident_hold_steady.choice.hold_steady_continue.feedback.1"
+        ],
+        "text": "event.small_accident_hold_steady.choice.hold_steady_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_hold_steady",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "anyCondition": true,
+      "energyBelow": 30,
+      "maxAnomalyLevel": 3,
+      "minAnomalyLevel": 1,
+      "requiresAnomaly": true
+    },
+    "source": "body",
+    "title": "event.small_accident_hold_steady.title"
+  },
+  {
+    "accidentPoolCooldownMonths": 2,
+    "baseWeight": 8,
+    "body": "event.small_accident_almost.body",
+    "bodyEventType": "SMALL_ACCIDENT",
+    "category": "body",
+    "choices": [
+      {
+        "anomalyAdjustment": {
+          "monthsDelta": -1,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_almost.choice.almost_reduce_activity.consequenceHint",
+        "effects": {},
+        "id": "almost_reduce_activity",
+        "resultText": [
+          "event.small_accident_almost.choice.almost_reduce_activity.feedback.1"
+        ],
+        "text": "event.small_accident_almost.choice.almost_reduce_activity.label"
+      },
+      {
+        "consequenceHint": "event.small_accident_almost.choice.almost_treat.consequenceHint",
+        "cost": 150,
+        "effects": {},
+        "id": "almost_treat",
+        "resultText": [
+          "event.small_accident_almost.choice.almost_treat.feedback.1",
+          "event.small_accident_almost.choice.almost_treat.feedback.2"
+        ],
+        "text": "event.small_accident_almost.choice.almost_treat.label"
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "highest"
+        },
+        "consequenceHint": "event.small_accident_almost.choice.almost_continue.consequenceHint",
+        "effects": {},
+        "id": "almost_continue",
+        "resultText": [
+          "event.small_accident_almost.choice.almost_continue.feedback.1"
+        ],
+        "text": "event.small_accident_almost.choice.almost_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "handlingPriority": "normal",
+    "id": "small_accident_almost",
+    "kind": "BODY_SMALL_ACCIDENT",
+    "smallAccidentConditions": {
+      "maxAnomalyLevel": 3,
+      "minAnomalyLevel": 2
+    },
+    "source": "body",
+    "title": "event.small_accident_almost.title"
+  }
+]
