@@ -1,0 +1,5008 @@
+[
+  {
+    "body": "event.hao_intro.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_intro_greet",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_intro.choice.hao_intro_greet.feedback.1"
+        ],
+        "text": "event.hao_intro.choice.hao_intro_greet.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_intro_ball",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_intro.choice.hao_intro_ball.feedback.1"
+        ],
+        "text": "event.hao_intro.choice.hao_intro_ball.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "lusi_unlock_tennis"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lu_si"
+      ],
+      "requiredUnintroducedNpcIds": [
+        "hao_tiantian"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "eventType": "FIRST_MEET",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_intro",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": true,
+    "locationId": "tennis_court",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "lu_si",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "lu_si",
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 230,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_intro.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.hao_how_is_tennis.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_how_encourage",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_how_is_tennis.choice.hao_how_encourage.feedback.1"
+        ],
+        "text": "event.hao_how_is_tennis.choice.hao_how_encourage.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_how_watch_ball",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_how_is_tennis.choice.hao_how_watch_ball.feedback.1"
+        ],
+        "text": "event.hao_how_is_tennis.choice.hao_how_watch_ball.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "hao_intro"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_how_is_tennis",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.hao_how_is_tennis.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_first_hit.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_hit_applaud",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_first_hit.choice.hao_hit_applaud.feedback.1"
+        ],
+        "text": "event.hao_first_hit.choice.hao_hit_applaud.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_hit_louder",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_first_hit.choice.hao_hit_louder.feedback.1"
+        ],
+        "text": "event.hao_first_hit.choice.hao_hit_louder.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_how_is_tennis"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_first_hit",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_first_hit.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_life_is_hard.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_life_agree",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_life_is_hard.choice.hao_life_agree.feedback.1"
+        ],
+        "text": "event.hao_life_is_hard.choice.hao_life_agree.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_life_ball",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_life_is_hard.choice.hao_life_ball.feedback.1"
+        ],
+        "text": "event.hao_life_is_hard.choice.hao_life_ball.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 2,
+      "requiredEvents": [
+        "hao_first_hit"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_life_is_hard",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.hao_life_is_hard.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_thought_you_heard.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_heard_listen",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_thought_you_heard.choice.hao_heard_listen.feedback.1"
+        ],
+        "text": "event.hao_thought_you_heard.choice.hao_heard_listen.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_heard_signal",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_thought_you_heard.choice.hao_heard_signal.feedback.1"
+        ],
+        "text": "event.hao_thought_you_heard.choice.hao_heard_signal.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_life_is_hard"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_thought_you_heard",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_thought_you_heard.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_first_photo.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "calls_player_fairy",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_photo_accept",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_first_photo.choice.hao_photo_accept.feedback.1"
+        ],
+        "text": "event.hao_first_photo.choice.hao_photo_accept.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "calls_player_fairy",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_photo_him",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_first_photo.choice.hao_photo_him.feedback.1"
+        ],
+        "text": "event.hao_first_photo.choice.hao_photo_him.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 3,
+      "requiredEvents": [
+        "hao_thought_you_heard"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_first_photo",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.hao_first_photo.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_international_observer.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_observer_report",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_international_observer.choice.hao_observer_report.feedback.1"
+        ],
+        "text": "event.hao_international_observer.choice.hao_observer_report.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_observer_join",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_international_observer.choice.hao_observer_join.feedback.1"
+        ],
+        "text": "event.hao_international_observer.choice.hao_observer_join.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "requiredEvents": [
+        "hao_first_photo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_international_observer",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_international_observer.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_fairy_shout.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_shout_thanks",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_fairy_shout.choice.hao_shout_thanks.feedback.1"
+        ],
+        "text": "event.hao_fairy_shout.choice.hao_shout_thanks.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_shout_warning",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_fairy_shout.choice.hao_shout_warning.feedback.1"
+        ],
+        "text": "event.hao_fairy_shout.choice.hao_shout_warning.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_international_observer"
+      ],
+      "requiredFlags": {
+        "calls_player_fairy": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_fairy_shout",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.hao_fairy_shout.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_tennis_not_for_all.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_LOCATIONS",
+            "value": [
+              "gym",
+              "commercial_gym",
+              "tennis_court"
+            ]
+          },
+          {
+            "key": "gym_unlocked",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_gym_invite",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_tennis_not_for_all.choice.hao_gym_invite.feedback.1"
+        ],
+        "text": "event.hao_tennis_not_for_all.choice.hao_gym_invite.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 7,
+      "requiredEvents": [
+        "hao_fairy_shout"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_tennis_not_for_all",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_tennis_not_for_all.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_epic_leg_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_leg_epic",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_epic_leg_day.choice.hao_leg_epic.feedback.1"
+        ],
+        "text": "event.hao_epic_leg_day.choice.hao_leg_epic.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_leg_more",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_epic_leg_day.choice.hao_leg_more.feedback.1"
+        ],
+        "text": "event.hao_epic_leg_day.choice.hao_leg_more.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 9,
+      "requiredEvents": [
+        "hao_tennis_not_for_all"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_epic_leg_day",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.hao_epic_leg_day.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_not_formal_set.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_set_count",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_not_formal_set.choice.hao_set_count.feedback.1"
+        ],
+        "text": "event.hao_not_formal_set.choice.hao_set_count.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_set_potential",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_not_formal_set.choice.hao_set_potential.feedback.1"
+        ],
+        "text": "event.hao_not_formal_set.choice.hao_set_potential.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_epic_leg_day"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_not_formal_set",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_not_formal_set.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_weight_or_legend.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_legend_agree",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_weight_or_legend.choice.hao_legend_agree.feedback.1"
+        ],
+        "text": "event.hao_weight_or_legend.choice.hao_legend_agree.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_legend_stop",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_weight_or_legend.choice.hao_legend_stop.feedback.1"
+        ],
+        "text": "event.hao_weight_or_legend.choice.hao_legend_stop.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 10,
+      "requiredEvents": [
+        "hao_not_formal_set"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_weight_or_legend",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_weight_or_legend.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_free_photographer.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "photography_unlocked",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_photo_normal",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_free_photographer.choice.hao_photo_normal.feedback.1"
+        ],
+        "text": "event.hao_free_photographer.choice.hao_photo_normal.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 11,
+      "requiredEvents": [
+        "hao_weight_or_legend"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_free_photographer",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.hao_free_photographer.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_used_to_be_quiet.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_share_permission",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_used_to_be_quiet.choice.hao_share_permission.feedback.1"
+        ],
+        "text": "event.hao_used_to_be_quiet.choice.hao_share_permission.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_quiet_version",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_used_to_be_quiet.choice.hao_quiet_version.feedback.1"
+        ],
+        "text": "event.hao_used_to_be_quiet.choice.hao_quiet_version.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 13,
+      "requiredEvents": [
+        "hao_free_photographer"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_used_to_be_quiet",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_used_to_be_quiet.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_socialite.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "full_socialite",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_socialite_confirm",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_socialite.choice.hao_socialite_confirm.feedback.1"
+        ],
+        "text": "event.hao_socialite.choice.hao_socialite_confirm.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_used_to_be_quiet"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_socialite",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.hao_socialite.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_big_bite_meat.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_meat_support",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_big_bite_meat.choice.hao_meat_support.feedback.1"
+        ],
+        "text": "event.hao_big_bite_meat.choice.hao_meat_support.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_meat_sausage",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_big_bite_meat.choice.hao_meat_sausage.feedback.1"
+        ],
+        "text": "event.hao_big_bite_meat.choice.hao_meat_sausage.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 14,
+      "requiredEvents": [
+        "hao_socialite"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_big_bite_meat",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_big_bite_meat.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_self_talk.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_self_listen",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_self_talk.choice.hao_self_listen.feedback.1"
+        ],
+        "text": "event.hao_self_talk.choice.hao_self_listen.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_self_minutes",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_self_talk.choice.hao_self_minutes.feedback.1"
+        ],
+        "text": "event.hao_self_talk.choice.hao_self_minutes.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 15,
+      "requiredEvents": [
+        "hao_big_bite_meat"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_self_talk",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_self_talk.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_application_essay.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_essay_help",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_application_essay.choice.hao_essay_help.feedback.1"
+        ],
+        "text": "event.hao_application_essay.choice.hao_essay_help.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_essay_wait",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_application_essay.choice.hao_essay_wait.feedback.1"
+        ],
+        "text": "event.hao_application_essay.choice.hao_essay_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 17,
+      "requiredEvents": [
+        "hao_self_talk"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_application_essay",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 8,
+    "title": "event.hao_application_essay.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_language_exam.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "hao_exam_loaded",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_language_exam.choice.hao_exam_loaded.feedback.1"
+        ],
+        "text": "event.hao_language_exam.choice.hao_exam_loaded.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_exam_quiet",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_language_exam.choice.hao_exam_quiet.feedback.1"
+        ],
+        "text": "event.hao_language_exam.choice.hao_exam_quiet.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 18,
+      "requiredEvents": [
+        "hao_application_essay"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_language_exam",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_language_exam.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_school_offer.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "hao_offer_both",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_school_offer.choice.hao_offer_both.feedback.1"
+        ],
+        "text": "event.hao_school_offer.choice.hao_offer_both.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_offer_time",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_school_offer.choice.hao_offer_time.feedback.1"
+        ],
+        "text": "event.hao_school_offer.choice.hao_offer_time.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 19,
+      "requiredEvents": [
+        "hao_language_exam"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_school_offer",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 9,
+    "title": "event.hao_school_offer.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_sister_encouragement.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "hao_sister_translate",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_sister_encouragement.choice.hao_sister_translate.feedback.1"
+        ],
+        "text": "event.hao_sister_encouragement.choice.hao_sister_translate.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_sister_record",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_sister_encouragement.choice.hao_sister_record.feedback.1"
+        ],
+        "text": "event.hao_sister_encouragement.choice.hao_sister_record.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 20,
+      "requiredEvents": [
+        "hao_school_offer"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_sister_encouragement",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_sister_encouragement.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_cross_photo_direction.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "hao_cross_photo_keep_directing",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_photo_direction.choice.hao_cross_photo_keep_directing.feedback.1"
+        ],
+        "text": "event.hao_cross_photo_direction.choice.hao_cross_photo_keep_directing.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_cross_photo_rescue",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_photo_direction.choice.hao_cross_photo_rescue.feedback.1"
+        ],
+        "text": "event.hao_cross_photo_direction.choice.hao_cross_photo_rescue.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "kun_kun",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hao_cross_photo_group",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_photo_direction.choice.hao_cross_photo_group.feedback.1"
+        ],
+        "text": "event.hao_cross_photo_direction.choice.hao_cross_photo_group.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "kun_kun"
+      ],
+      "requiredIntroducedNpcIds": [
+        "hao_tiantian",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_cross_photo_direction",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 20,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_cross_photo_direction.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_cross_mirror_sovereignty.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hao_cross_mirror_timer",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_timer.feedback.1"
+        ],
+        "text": "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_timer.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_cross_mirror_together",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_together.feedback.1"
+        ],
+        "text": "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_together.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hao_cross_mirror_steal",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_steal.feedback.1"
+        ],
+        "text": "event.hao_cross_mirror_sovereignty.choice.hao_cross_mirror_steal.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "tang_bo"
+      ],
+      "requiredIntroducedNpcIds": [
+        "hao_tiantian",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_cross_mirror_sovereignty",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 19,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_cross_mirror_sovereignty.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_cross_epic_weight.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hao_cross_epic_weight_clap",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_clap.feedback.1"
+        ],
+        "text": "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_clap.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_cross_epic_weight_plates",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_plates.feedback.1"
+        ],
+        "text": "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_plates.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": -1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hao_cross_epic_weight_stop",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_stop.feedback.1"
+        ],
+        "text": "event.hao_cross_epic_weight.choice.hao_cross_epic_weight_stop.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "hao_tiantian",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_cross_epic_weight",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_cross_epic_weight.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_protein_heir.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_heir_witness",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_protein_heir.choice.hao_heir_witness.feedback.1"
+        ],
+        "text": "event.hao_protein_heir.choice.hao_heir_witness.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 21,
+      "requiredEvents": [
+        "hao_sister_encouragement"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_protein_heir",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_protein_heir.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_luggage_limit.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_luggage_choose",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_luggage_limit.choice.hao_luggage_choose.feedback.1"
+        ],
+        "text": "event.hao_luggage_limit.choice.hao_luggage_choose.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_luggage_both",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_luggage_limit.choice.hao_luggage_both.feedback.1"
+        ],
+        "text": "event.hao_luggage_limit.choice.hao_luggage_both.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 22,
+      "requiredEvents": [
+        "hao_protein_heir"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_luggage_limit",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_luggage_limit.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_photograph_me.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "hao_photo_keep",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_photograph_me.choice.hao_photo_keep.feedback.1"
+        ],
+        "text": "event.hao_photograph_me.choice.hao_photo_keep.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "hao_photo_fairy",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_photograph_me.choice.hao_photo_fairy.feedback.1"
+        ],
+        "text": "event.hao_photograph_me.choice.hao_photo_fairy.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 22,
+      "requiredEvents": [
+        "hao_luggage_limit"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_photograph_me",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 10,
+    "title": "event.hao_photograph_me.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_best_friend_route.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.hao_best_friend_route.choice.hao_group_confirm.consequenceHint",
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "friend",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_TRUST",
+            "value": 80
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "key": "fairy_inner_circle",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_best_friend_route.choice.hao_group_confirm.effects.6.value"
+          }
+        ],
+        "id": "hao_group_confirm",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_best_friend_route.choice.hao_group_confirm.feedback.1",
+          "event.hao_best_friend_route.choice.hao_group_confirm.feedback.2"
+        ],
+        "text": "event.hao_best_friend_route.choice.hao_group_confirm.label"
+      },
+      {
+        "consequenceHint": "event.hao_best_friend_route.choice.hao_group_pin.consequenceHint",
+        "disallowPartnerReplacement": true,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "romance",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_TRUST",
+            "value": 80
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "key": "individually_pinned",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "key": "barely_usable_photo",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "hao_barely_usable_photo",
+              "text": "event.hao_best_friend_route.choice.hao_group_pin.effects.7.value.text",
+              "type": "RELATIONSHIP"
+            }
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_best_friend_route.choice.hao_group_pin.effects.8.value"
+          }
+        ],
+        "id": "hao_group_pin",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_best_friend_route.choice.hao_group_pin.feedback.1",
+          "event.hao_best_friend_route.choice.hao_group_pin.feedback.2",
+          "event.hao_best_friend_route.choice.hao_group_pin.feedback.3",
+          "event.hao_best_friend_route.choice.hao_group_pin.feedback.4"
+        ],
+        "text": "event.hao_best_friend_route.choice.hao_group_pin.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 65,
+      "requiredEvents": [
+        "hao_photograph_me"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_best_friend_route",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 136,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.hao_best_friend_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 11,
+    "title": "event.hao_best_friend_route.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.hao_friend_epic_photo.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "friend_training_record",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_SHARED_EXPERIENCE",
+            "value": {
+              "id": "hao_training_video",
+              "text": "event.hao_friend_epic_photo.choice.hao_epic_reshoot.effects.3.value.text",
+              "type": "RELATIONSHIP"
+            }
+          }
+        ],
+        "id": "hao_epic_reshoot",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_friend_epic_photo.choice.hao_epic_reshoot.feedback.1"
+        ],
+        "text": "event.hao_friend_epic_photo.choice.hao_epic_reshoot.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_epic_keep",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_friend_epic_photo.choice.hao_epic_keep.feedback.1"
+        ],
+        "text": "event.hao_friend_epic_photo.choice.hao_epic_keep.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "hao_epic_scream",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_friend_epic_photo.choice.hao_epic_scream.feedback.1"
+        ],
+        "text": "event.hao_friend_epic_photo.choice.hao_epic_scream.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "requiredEvents": [
+        "hao_best_friend_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_friend_epic_photo",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 128,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_friend_epic_photo.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_friend_afraid_abroad.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_afraid_keep_fairy",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_friend_afraid_abroad.choice.hao_afraid_keep_fairy.feedback.1"
+        ],
+        "text": "event.hao_friend_afraid_abroad.choice.hao_afraid_keep_fairy.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "ticket_screenshot_sent",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_afraid_can_go",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_friend_afraid_abroad.choice.hao_afraid_can_go.feedback.1"
+        ],
+        "text": "event.hao_friend_afraid_abroad.choice.hao_afraid_can_go.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 23,
+      "requiredEvents": [
+        "hao_friend_epic_photo"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_friend_afraid_abroad",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 130,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_friend_afraid_abroad.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_last_epic_leg_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "hao_last_sequel",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_last_epic_leg_day.choice.hao_last_sequel.feedback.1"
+        ],
+        "text": "event.hao_last_epic_leg_day.choice.hao_last_sequel.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 23,
+      "requiredEvents": [
+        "hao_friend_afraid_abroad"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_last_epic_leg_day",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_last_epic_leg_day.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_departure.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_LOCATIONS",
+            "value": {}
+          },
+          {
+            "npcId": "hao_tiantian",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_departure.choice.hao_depart_fairy.effects.4.value"
+          },
+          {
+            "key": "studying_abroad",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_depart_fairy",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_departure.choice.hao_depart_fairy.feedback.1"
+        ],
+        "text": "event.hao_departure.choice.hao_depart_fairy.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 9
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_LOCATIONS",
+            "value": {}
+          },
+          {
+            "npcId": "hao_tiantian",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_departure.choice.hao_depart_safe.effects.4.value"
+          },
+          {
+            "key": "studying_abroad",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_depart_safe",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_departure.choice.hao_depart_safe.feedback.1"
+        ],
+        "text": "event.hao_departure.choice.hao_depart_safe.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_LOCATIONS",
+            "value": {}
+          },
+          {
+            "npcId": "hao_tiantian",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_departure.choice.hao_depart_report.effects.4.value"
+          },
+          {
+            "key": "studying_abroad",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_depart_report",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_departure.choice.hao_depart_report.feedback.1"
+        ],
+        "text": "event.hao_departure.choice.hao_depart_report.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 24,
+      "requiredEvents": [
+        "hao_last_epic_leg_day"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_departure",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 170,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 12,
+    "title": "event.hao_departure.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_jing_tai_reveal.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_jing_tai_reveal.choice.hao_jing_tai_who.effects.3.value"
+          }
+        ],
+        "id": "hao_jing_tai_who",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_jing_tai_reveal.choice.hao_jing_tai_who.feedback.1"
+        ],
+        "text": "event.hao_jing_tai_reveal.choice.hao_jing_tai_who.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_jing_tai_reveal.choice.hao_jing_tai_certificate.effects.3.value"
+          }
+        ],
+        "id": "hao_jing_tai_certificate",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_jing_tai_reveal.choice.hao_jing_tai_certificate.feedback.1"
+        ],
+        "text": "event.hao_jing_tai_reveal.choice.hao_jing_tai_certificate.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_departure"
+      ],
+      "requiredFlags": {
+        "studying_abroad": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_jing_tai_reveal",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 185,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_jing_tai_reveal.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_video_foreign_gym.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_video_weight",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_foreign_gym.choice.hao_video_weight.feedback.1"
+        ],
+        "text": "event.hao_video_foreign_gym.choice.hao_video_weight.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_jing_tai_reveal"
+      ],
+      "requiredFlags": {
+        "studying_abroad": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_foreign_gym",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_foreign_gym.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_video_first_snow.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_snow_check",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_first_snow.choice.hao_snow_check.feedback.1"
+        ],
+        "text": "event.hao_video_first_snow.choice.hao_snow_check.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_video_foreign_gym"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_first_snow",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_first_snow.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_video_cooking.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_food_alive",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_cooking.choice.hao_food_alive.feedback.1"
+        ],
+        "text": "event.hao_video_cooking.choice.hao_food_alive.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_food_epic",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_cooking.choice.hao_food_epic.feedback.1"
+        ],
+        "text": "event.hao_video_cooking.choice.hao_food_epic.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_video_first_snow"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_cooking",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_cooking.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_video_friends.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "hao_culture",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_friends.choice.hao_culture.feedback.1"
+        ],
+        "text": "event.hao_video_friends.choice.hao_culture.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_video_cooking"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_friends",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_friends.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_video_leg_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "hao_foreign_standard",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_leg_day.choice.hao_foreign_standard.feedback.1"
+        ],
+        "text": "event.hao_video_leg_day.choice.hao_foreign_standard.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_video_friends"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_leg_day",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_leg_day.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_video_miss_home.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "hao_miss_secret",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_miss_home.choice.hao_miss_secret.feedback.1"
+        ],
+        "text": "event.hao_video_miss_home.choice.hao_miss_secret.label"
+      },
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "hao_miss_seat",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_video_miss_home.choice.hao_miss_seat.feedback.1"
+        ],
+        "text": "event.hao_video_miss_home.choice.hao_miss_seat.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "hao_video_leg_day"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_video_miss_home",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_video_miss_home.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_remote_live_first.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_live_first",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_remote_live_first.choice.hao_live_first.feedback.1"
+        ],
+        "text": "event.hao_remote_live_first.choice.hao_live_first.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 70,
+      "requiredEvents": [
+        "hao_video_miss_home"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_remote_live_first",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_remote_live_first.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_epic_photo.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hao_lover_photo_accept",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_epic_photo.choice.hao_lover_photo_accept.feedback.1"
+        ],
+        "text": "event.hao_lover_epic_photo.choice.hao_lover_photo_accept.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "requiredEvents": [
+        "hao_best_friend_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_epic_photo",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 129,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_epic_photo.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_afraid_abroad.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_lover_afraid_promise",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_afraid_abroad.choice.hao_lover_afraid_promise.feedback.1"
+        ],
+        "text": "event.hao_lover_afraid_abroad.choice.hao_lover_afraid_promise.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 23,
+      "requiredEvents": [
+        "hao_lover_epic_photo"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_afraid_abroad",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 131,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_afraid_abroad.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_last_leg_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "hao_lover_last_continue",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_last_leg_day.choice.hao_lover_last_continue.feedback.1"
+        ],
+        "text": "event.hao_lover_last_leg_day.choice.hao_lover_last_continue.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 23,
+      "requiredEvents": [
+        "hao_lover_afraid_abroad"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_last_leg_day",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_last_leg_day.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_departure.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_LOCATIONS",
+            "value": {}
+          },
+          {
+            "npcId": "hao_tiantian",
+            "temporarilyUnavailable": true,
+            "type": "SET_NPC_AVAILABILITY"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_lover_departure.choice.hao_lover_depart_message.effects.4.value"
+          },
+          {
+            "key": "studying_abroad",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_lover_depart_message",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_departure.choice.hao_lover_depart_message.feedback.1"
+        ],
+        "text": "event.hao_lover_departure.choice.hao_lover_depart_message.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "minMonthsSinceIntroduction": 24,
+      "requiredEvents": [
+        "hao_lover_last_leg_day"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_departure",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 171,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 12,
+    "title": "event.hao_lover_departure.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_jing_tai_reveal.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_AWARENESS",
+            "value": "HEARD_ABOUT"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_lover_jing_tai_reveal.choice.hao_lover_reveal_static.effects.3.value"
+          }
+        ],
+        "id": "hao_lover_reveal_static",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_jing_tai_reveal.choice.hao_lover_reveal_static.feedback.1"
+        ],
+        "text": "event.hao_lover_jing_tai_reveal.choice.hao_lover_reveal_static.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_departure"
+      ],
+      "requiredFlags": {
+        "studying_abroad": true
+      },
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_jing_tai_reveal",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 186,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_jing_tai_reveal.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_timezones.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "hao_timezones_restore",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_timezones.choice.hao_timezones_restore.feedback.1"
+        ],
+        "text": "event.hao_lover_timezones.choice.hao_timezones_restore.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceLastSeen": 2,
+      "requiredEvents": [
+        "hao_lover_jing_tai_reveal"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_timezones",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 150,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_timezones.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_foreign_gym.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hao_lover_foreign_repeat",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_foreign_gym.choice.hao_lover_foreign_repeat.feedback.1"
+        ],
+        "text": "event.hao_lover_foreign_gym.choice.hao_lover_foreign_repeat.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_jing_tai_reveal"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_foreign_gym",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_foreign_gym.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_photo_direction.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "hao_lover_photo_fifth",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_photo_direction.choice.hao_lover_photo_fifth.feedback.1"
+        ],
+        "text": "event.hao_lover_photo_direction.choice.hao_lover_photo_fifth.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 82,
+      "requiredEvents": [
+        "hao_lover_foreign_gym"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_photo_direction",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_photo_direction.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_first_snow.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "hao_lover_snow_watch",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_first_snow.choice.hao_lover_snow_watch.feedback.1"
+        ],
+        "text": "event.hao_lover_first_snow.choice.hao_lover_snow_watch.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_foreign_gym"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_first_snow",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_first_snow.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_cooking.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_lover_food_progress",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_cooking.choice.hao_lover_food_progress.feedback.1"
+        ],
+        "text": "event.hao_lover_cooking.choice.hao_lover_food_progress.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_first_snow"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_cooking",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_cooking.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_friends.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_lover_headquarters",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_friends.choice.hao_lover_headquarters.feedback.1"
+        ],
+        "text": "event.hao_lover_friends.choice.hao_lover_headquarters.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_cooking"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_friends",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_friends.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_leg_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_lover_leg_record",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_leg_day.choice.hao_lover_leg_record.feedback.1"
+        ],
+        "text": "event.hao_lover_leg_day.choice.hao_lover_leg_record.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "hao_lover_friends"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_leg_day",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_leg_day.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.hao_lover_miss_home.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_lover_miss_you",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_miss_home.choice.hao_lover_miss_you.feedback.1"
+        ],
+        "text": "event.hao_lover_miss_home.choice.hao_lover_miss_you.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "hao_lover_leg_day"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_miss_home",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_miss_home.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_not_disappeared.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "hao_lover_watch_daily",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_not_disappeared.choice.hao_lover_watch_daily.feedback.1"
+        ],
+        "text": "event.hao_lover_not_disappeared.choice.hao_lover_watch_daily.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 86,
+      "requiredEvents": [
+        "hao_lover_miss_home"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_not_disappeared",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_not_disappeared.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_live_first.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_lover_live_wait",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_live_first.choice.hao_lover_live_wait.feedback.1"
+        ],
+        "text": "event.hao_lover_live_first.choice.hao_lover_live_wait.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 70,
+      "requiredEvents": [
+        "hao_lover_miss_home"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_live_first",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_live_first.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_next_photo.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "overseas_pinned",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_STATE",
+            "value": "event.hao_lover_next_photo.choice.hao_lover_next_us.effects.3.value"
+          }
+        ],
+        "id": "hao_lover_next_us",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_next_photo.choice.hao_lover_next_us.feedback.1"
+        ],
+        "text": "event.hao_lover_next_photo.choice.hao_lover_next_us.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 92,
+      "requiredEvents": [
+        "hao_lover_live_first",
+        "hao_lover_not_disappeared"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_next_photo",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 175,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.hao_lover_next_photo.relationshipNodeText",
+    "source": "npc",
+    "title": "event.hao_lover_next_photo.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.hao_lover_overseas_checkin.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hao_overseas_checkin_watch",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_overseas_checkin.choice.hao_overseas_checkin_watch.feedback.1"
+        ],
+        "text": "event.hao_lover_overseas_checkin.choice.hao_overseas_checkin_watch.label"
+      }
+    ],
+    "conditions": {
+      "requiredFlags": {
+        "overseas_pinned": true,
+        "studying_abroad": true
+      },
+      "requiredRelationshipResult": "LOVER"
+    },
+    "cooldownMonths": 2,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_overseas_checkin",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 42,
+    "relationshipNode": false,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.hao_lover_overseas_checkin.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.hao_former_overseas_message.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "hao_former_overseas_reply",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_former_overseas_message.choice.hao_former_overseas_reply.feedback.1"
+        ],
+        "text": "event.hao_former_overseas_message.choice.hao_former_overseas_reply.label"
+      }
+    ],
+    "conditions": {
+      "requiredFlags": {
+        "keep_ordinary_overseas_videos": true
+      },
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "cooldownMonths": 2,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverCooldownMonths": 2,
+    "formerLoverEvent": true,
+    "handlingPriority": "normal",
+    "id": "hao_former_overseas_message",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 24,
+    "relationshipNode": false,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.hao_former_overseas_message.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.hao_rebuild_friendship.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_NPC_TRUST",
+            "value": 80
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "key": "fairy_inner_circle",
+            "npcId": "hao_tiantian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hao_rebuild_friend_confirm",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_rebuild_friendship.choice.hao_rebuild_friend_confirm.feedback.1"
+        ],
+        "text": "event.hao_rebuild_friendship.choice.hao_rebuild_friend_confirm.label"
+      }
+    ],
+    "conditions": {
+      "requiredFlags": {
+        "can_rebuild_friendship": true
+      }
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_rebuild_friendship",
+    "ignoreLocationAvailability": true,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 80,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_rebuild_friendship.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.hao_lover_sister_knows.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_sister_knows_accept",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_sister_knows.choice.hao_sister_knows_accept.feedback.1"
+        ],
+        "text": "event.hao_lover_sister_knows.choice.hao_sister_knows_accept.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "lu_si"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_sister_knows",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym",
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 30,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_sister_knows.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_lover_epic_boyfriend.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_boyfriend_finish_set",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_epic_boyfriend.choice.hao_boyfriend_finish_set.feedback.1"
+        ],
+        "text": "event.hao_lover_epic_boyfriend.choice.hao_boyfriend_finish_set.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "levi"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_epic_boyfriend",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 29,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_epic_boyfriend.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.hao_lover_mirror_upgrade.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": false,
+        "effects": [
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hao_mirror_upgrade_watch",
+        "resultText": [
+          "event.relationRecord.hao_tiantian",
+          "event.hao_lover_mirror_upgrade.choice.hao_mirror_upgrade_watch.feedback.1"
+        ],
+        "text": "event.hao_lover_mirror_upgrade.choice.hao_mirror_upgrade_watch.label"
+      }
+    ],
+    "conditions": {
+      "excludedFlags": {
+        "studying_abroad": true
+      },
+      "requiredAvailableNpcIds": [
+        "hao_tiantian",
+        "tang_bo"
+      ],
+      "requiredEvents": [
+        "hao_cross_mirror_sovereignty"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "formerLoverEvent": false,
+    "handlingPriority": "normal",
+    "id": "hao_lover_mirror_upgrade",
+    "ignoreLocationAvailability": false,
+    "linkedIntroduction": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "hao_tiantian",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.hao_lover_mirror_upgrade.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.relationship_post_hao_tiantian_meaningless_video.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_hao_watch",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_meaningless_video.choice.post_hao_watch.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_meaningless_video.choice.post_hao_watch.label"
+      },
+      {
+        "effects": {},
+        "id": "post_hao_reply",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_meaningless_video.choice.post_hao_reply.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_meaningless_video.choice.post_hao_reply.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hao_remote_live_first",
+        "hao_lover_next_photo"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_hao_tiantian_meaningless_video",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:hao_tiantian",
+    "source": "npc",
+    "title": "event.relationship_post_hao_tiantian_meaningless_video.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_hao_tiantian_ordinary_day.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_hao_ordinary",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_ordinary_day.choice.post_hao_ordinary.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_ordinary_day.choice.post_hao_ordinary.label"
+      },
+      {
+        "effects": {},
+        "id": "post_hao_no_report",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_ordinary_day.choice.post_hao_no_report.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_ordinary_day.choice.post_hao_no_report.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hao_remote_live_first",
+        "hao_lover_next_photo"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_hao_tiantian_ordinary_day",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:hao_tiantian",
+    "source": "npc",
+    "title": "event.relationship_post_hao_tiantian_ordinary_day.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_hao_tiantian_same_moon.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_hao_moon",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_same_moon.choice.post_hao_moon.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_same_moon.choice.post_hao_moon.label"
+      },
+      {
+        "effects": {},
+        "id": "post_hao_server",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_same_moon.choice.post_hao_server.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_same_moon.choice.post_hao_server.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hao_remote_live_first",
+        "hao_lover_next_photo"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_hao_tiantian_same_moon",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:hao_tiantian",
+    "source": "npc",
+    "title": "event.relationship_post_hao_tiantian_same_moon.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_hao_tiantian_blurred_photo.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_hao_save_blur",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_blurred_photo.choice.post_hao_save_blur.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_blurred_photo.choice.post_hao_save_blur.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_hao_blur_back",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_blurred_photo.choice.post_hao_blur_back.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_blurred_photo.choice.post_hao_blur_back.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hao_remote_live_first",
+        "hao_lover_next_photo"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_hao_tiantian_blurred_photo",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:hao_tiantian",
+    "source": "npc",
+    "title": "event.relationship_post_hao_tiantian_blurred_photo.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_hao_tiantian_no_countdown.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_hao_live",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_no_countdown.choice.post_hao_live.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_no_countdown.choice.post_hao_live.label"
+      },
+      {
+        "effects": {},
+        "id": "post_hao_next_call",
+        "resultText": [
+          "event.relationship_post_hao_tiantian_no_countdown.choice.post_hao_next_call.feedback.1"
+        ],
+        "text": "event.relationship_post_hao_tiantian_no_countdown.choice.post_hao_next_call.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "hao_remote_live_first",
+        "hao_lover_next_photo"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_hao_tiantian_no_countdown",
+    "ignoreLocationAvailability": true,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:hao_tiantian",
+    "source": "npc",
+    "title": "event.relationship_post_hao_tiantian_no_countdown.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_hao_tiantian_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_hao_tiantian_ask_sets",
+        "resultText": [
+          "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_ask_sets.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_hao_tiantian_let_first",
+        "resultText": [
+          "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_let_first.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_hao_tiantian_move_away",
+        "resultText": [
+          "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_move_away.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_awkward_equipment.choice.former_hao_tiantian_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_hao_tiantian_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_hao_tiantian_awkward_equipment",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_hao_tiantian_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_hao_tiantian_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_hao_tiantian_share_equipment",
+        "resultText": [
+          "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_share_equipment.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_hao_tiantian_brief_greeting",
+        "resultText": [
+          "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_hao_tiantian_sets_only",
+        "resultText": [
+          "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_sets_only.feedback.1"
+        ],
+        "text": "event.former_hao_tiantian_settled_greeting.choice.former_hao_tiantian_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_hao_tiantian_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "hao_tiantian",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_hao_tiantian_settled_greeting",
+    "locationIds": [
+      "tennis_court"
+    ],
+    "npcIds": [
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_hao_tiantian_settled_greeting.title",
+    "type": "COMMON"
+  }
+]

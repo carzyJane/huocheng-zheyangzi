@@ -1,0 +1,423 @@
+[
+  {
+    "baseWeight": 13,
+    "body": "event.comp_shoulder_wrist.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_shoulder_wrist_stop",
+        "resultText": [
+          "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_stop.feedback.1"
+        ],
+        "text": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "compensationRisk": {
+          "months": 1,
+          "multiplier": 1.35,
+          "partId": "wrist"
+        },
+        "consequenceHint": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_reduce.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_shoulder_wrist_reduce",
+        "text": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_reduce.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "consequenceHint": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_push.consequenceHint",
+        "dynamicAnomaly": {
+          "duration": 1,
+          "level": 1,
+          "target": "wrist"
+        },
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_shoulder_wrist_push",
+        "lowEnergyLevel": 2,
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_shoulder_wrist.choice.comp_shoulder_wrist_push.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_shoulder_wrist",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 3,
+    "partCooldownMonths": 2,
+    "partId": "shoulder",
+    "source": "body",
+    "title": "event.comp_shoulder_wrist.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_shoulder_bar.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_shoulder_bar.choice.comp_shoulder_bar_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_shoulder_bar_stop",
+        "resultText": [
+          "event.comp_shoulder_bar.choice.comp_shoulder_bar_stop.feedback.1"
+        ],
+        "text": "event.comp_shoulder_bar.choice.comp_shoulder_bar_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "compensationRisk": {
+          "months": 2,
+          "multiplier": 1.4,
+          "partId": "wrist"
+        },
+        "consequenceHint": "event.comp_shoulder_bar.choice.comp_shoulder_bar_light.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_shoulder_bar_light",
+        "text": "event.comp_shoulder_bar.choice.comp_shoulder_bar_light.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "self"
+        },
+        "compensationRisk": {
+          "months": 2,
+          "multiplier": 1.7,
+          "partId": "wrist"
+        },
+        "consequenceHint": "event.comp_shoulder_bar.choice.comp_shoulder_bar_force.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_shoulder_bar_force",
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_shoulder_bar.choice.comp_shoulder_bar_force.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_shoulder_bar",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 3,
+    "partCooldownMonths": 2,
+    "partId": "shoulder",
+    "source": "body",
+    "title": "event.comp_shoulder_bar.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_knee_waist.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_knee_waist.choice.comp_knee_waist_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_knee_waist_stop",
+        "resultText": [
+          "event.comp_knee_waist.choice.comp_knee_waist_stop.feedback.1"
+        ],
+        "text": "event.comp_knee_waist.choice.comp_knee_waist_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "compensationRisk": {
+          "months": 1,
+          "multiplier": 1.35,
+          "partId": "waist"
+        },
+        "consequenceHint": "event.comp_knee_waist.choice.comp_knee_waist_reduce.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_knee_waist_reduce",
+        "text": "event.comp_knee_waist.choice.comp_knee_waist_reduce.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "compensationRisk": {
+          "months": 2,
+          "multiplier": 1.8,
+          "partId": "waist"
+        },
+        "consequenceHint": "event.comp_knee_waist.choice.comp_knee_waist_continue.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_knee_waist_continue",
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_knee_waist.choice.comp_knee_waist_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_knee_waist",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 2,
+    "partCooldownMonths": 2,
+    "partId": "knee",
+    "source": "body",
+    "title": "event.comp_knee_waist.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_knee_ankle.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_knee_ankle.choice.comp_knee_ankle_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_knee_ankle_stop",
+        "resultText": [
+          "event.comp_knee_ankle.choice.comp_knee_ankle_stop.feedback.1"
+        ],
+        "text": "event.comp_knee_ankle.choice.comp_knee_ankle_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "consequenceHint": "event.comp_knee_ankle.choice.comp_knee_ankle_adjust.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_knee_ankle_adjust",
+        "text": "event.comp_knee_ankle.choice.comp_knee_ankle_adjust.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "consequenceHint": "event.comp_knee_ankle.choice.comp_knee_ankle_continue.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_knee_ankle_continue",
+        "tags": [
+          "high_consumption"
+        ],
+        "temporaryDiscomfort": {
+          "id": "ankle",
+          "label": "event.comp_knee_ankle.choice.comp_knee_ankle_continue.temporaryDiscomfort.label",
+          "months": 1
+        },
+        "text": "event.comp_knee_ankle.choice.comp_knee_ankle_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_knee_ankle",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 2,
+    "partCooldownMonths": 2,
+    "partId": "knee",
+    "source": "body",
+    "title": "event.comp_knee_ankle.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_wrist_shoulder.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_wrist_shoulder_stop",
+        "resultText": [
+          "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_stop.feedback.1"
+        ],
+        "text": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "consequenceHint": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_reduce.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_wrist_shoulder_reduce",
+        "text": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_reduce.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "compensationRisk": {
+          "months": 2,
+          "multiplier": 1.8,
+          "partId": "shoulder"
+        },
+        "consequenceHint": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_continue.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_wrist_shoulder_continue",
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_wrist_shoulder.choice.comp_wrist_shoulder_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_wrist_shoulder",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 2,
+    "partCooldownMonths": 2,
+    "partId": "wrist",
+    "source": "body",
+    "title": "event.comp_wrist_shoulder.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_wrist_elbow.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_wrist_elbow.choice.comp_wrist_elbow_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_wrist_elbow_stop",
+        "resultText": [
+          "event.comp_wrist_elbow.choice.comp_wrist_elbow_stop.feedback.1"
+        ],
+        "text": "event.comp_wrist_elbow.choice.comp_wrist_elbow_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "consequenceHint": "event.comp_wrist_elbow.choice.comp_wrist_elbow_adjust.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_wrist_elbow_adjust",
+        "text": "event.comp_wrist_elbow.choice.comp_wrist_elbow_adjust.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "consequenceHint": "event.comp_wrist_elbow.choice.comp_wrist_elbow_continue.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_wrist_elbow_continue",
+        "tags": [
+          "high_consumption"
+        ],
+        "temporaryDiscomfort": {
+          "id": "elbow",
+          "label": "event.comp_wrist_elbow.choice.comp_wrist_elbow_continue.temporaryDiscomfort.label",
+          "months": 1
+        },
+        "text": "event.comp_wrist_elbow.choice.comp_wrist_elbow_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_wrist_elbow",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 2,
+    "partCooldownMonths": 2,
+    "partId": "wrist",
+    "source": "body",
+    "title": "event.comp_wrist_elbow.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_waist_knee.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_waist_knee.choice.comp_waist_knee_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_waist_knee_stop",
+        "resultText": [
+          "event.comp_waist_knee.choice.comp_waist_knee_stop.feedback.1"
+        ],
+        "text": "event.comp_waist_knee.choice.comp_waist_knee_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "consequenceHint": "event.comp_waist_knee.choice.comp_waist_knee_reduce.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_waist_knee_reduce",
+        "text": "event.comp_waist_knee.choice.comp_waist_knee_reduce.label",
+        "trainingGrowthModifier": 0.5
+      },
+      {
+        "consequenceHint": "event.comp_waist_knee.choice.comp_waist_knee_continue.consequenceHint",
+        "dynamicAnomaly": {
+          "duration": 1,
+          "level": 1,
+          "target": "knee"
+        },
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_waist_knee_continue",
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_waist_knee.choice.comp_waist_knee_continue.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_waist_knee",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 3,
+    "partCooldownMonths": 2,
+    "partId": "waist",
+    "source": "body",
+    "title": "event.comp_waist_knee.title"
+  },
+  {
+    "baseWeight": 13,
+    "body": "event.comp_waist_core.body",
+    "bodyEventType": "COMPENSATION",
+    "category": "body",
+    "choices": [
+      {
+        "consequenceHint": "event.comp_waist_core.choice.comp_waist_core_stop.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_waist_core_stop",
+        "resultText": [
+          "event.comp_waist_core.choice.comp_waist_core_stop.feedback.1"
+        ],
+        "text": "event.comp_waist_core.choice.comp_waist_core_stop.label",
+        "trainingSessionMultiplier": 0
+      },
+      {
+        "consequenceHint": "event.comp_waist_core.choice.comp_waist_core_machine.consequenceHint",
+        "effects": {},
+        "highConsumption": false,
+        "id": "comp_waist_core_machine",
+        "text": "event.comp_waist_core.choice.comp_waist_core_machine.label",
+        "trainingGrowthModifier": 0.4
+      },
+      {
+        "anomalyAdjustment": {
+          "levelDelta": 1,
+          "resetMonths": 2,
+          "target": "self"
+        },
+        "consequenceHint": "event.comp_waist_core.choice.comp_waist_core_force.consequenceHint",
+        "effects": {},
+        "highConsumption": true,
+        "id": "comp_waist_core_force",
+        "tags": [
+          "high_consumption"
+        ],
+        "text": "event.comp_waist_core.choice.comp_waist_core_force.label"
+      }
+    ],
+    "cooldownMonths": 4,
+    "id": "comp_waist_core",
+    "kind": "BODY_COMPENSATION",
+    "minimumAnomalyLevel": 3,
+    "partCooldownMonths": 2,
+    "partId": "waist",
+    "source": "body",
+    "title": "event.comp_waist_core.title"
+  }
+]

@@ -1,6 +1,5 @@
 import type { Choice, GameEvent, RawEffect } from "../domain/index.js";
 import {
-  JAM_MONTH_CAP,
   type CareerEvent,
   type ContentPack,
   type NpcDefinition,
@@ -10,55 +9,19 @@ import {
 /**
  * Normalizes extracted content JSON into a ContentPack.
  *
- * Extraction quirks handled here (all verified against the Lua sources;
- * tools/extract.mjs is outside the engine's edit scope, so the engine
- * defends itself and reports via pack.warnings):
+ * Phase 1 fixed the Lua `false` -> `true` serialization bug at the
+ * extractor, so booleans in the JSON are now genuine and trusted as-is
+ * (introCompleted=false on INTRO events, deferEventCompletion on the
+ * route-wait choices, foreshadowOnly on the jing_tai first-aid card,
+ * repeatable on rotation/common pools). The only normalization left is
+ * empty Lua tables serializing as {} instead of [] in list fields
+ * (effects/locationIds/npcIds/participants/homeLocations/facts/...).
  *
- * 1. Empty Lua tables serialize as {} instead of [] in list fields
- *    (effects/locationIds/npcIds/participants/homeLocations/facts/...).
- * 2. Lua `false` serializes as `true`. Fields this corrupts in the jam
- *    subset, and how they are repaired:
- *    - conditions.introCompleted=false on the 4 INTRO events and the
- *      jing_tai foreshadow card (BiYi/JingTai/KunKun/LinWen EventData).
- *    - choice.gameOver=false on every body-combo choice; only choices
- *      with a gameOverReason are really game-over (BodyComboEventData
- *      builder: gameOver = options.gameOver == true).
- *    - choice.deferEventCompletion=false on every jing_tai choice
- *      (JingTaiEventData builder uses `== true`); the only genuinely
- *      deferring choices in the subset are allowlisted below.
- *    - choice.highConsumption=false on body choices; the builder's
- *      `tags = { "high_consumption" }` is only present when true, so
- *      tags are the source of truth.
- *    - foreshadowOnly=false on every jing_tai event except the first-aid
- *      card (allowlisted below).
- *    - occupiesMajorSlot/canDefer/systemTriggered/schedulerManagedPending
- *      are likewise flipped; the engine simply never reads them.
- * 3. linwen_intro has earliestMonth/preferredMonth 60 (a year-5 unlock in
- *    the full game). Beyond the 24-month jam cap that would delete the
- *    whole lin_wen line, so out-of-horizon earliest months reset to 1 and
- *    the event's low priority (42) paces it naturally.
+ * Jam pacing is fully rolled back (phase 2): Levi earliestMonths are the
+ * original values (finale month 28), linwen_intro unlocks at month 60,
+ * and no earliestMonth is clamped to a demo horizon.
  */
 
-const INTRO_COMPLETED_FALSE_IDS = new Set([
-  "biyi_intro",
-  "kunkun_intro",
-  "linwen_intro",
-  "levi_intro",
-  "zhou_intro",
-  "jing_tai_intro_missing_button",
-  "jing_tai_lost_first_aid_card",
-]);
-
-/** Only genuinely foreshadow-only event; the jing_tai builder's
- *  `foreshadowOnly == true` flipped every jing_tai event to true. */
-const FORESHADOW_ONLY_IDS = new Set(["jing_tai_lost_first_aid_card"]);
-
-const DEFER_COMPLETION_CHOICE_IDS = new Set([
-  "biyi_route_wait",
-  "kunkun_route_wait",
-  "kunkun_source_unreliable",
-  "jing_tai_hyrox_rest_only",
-]);
 
 /** {} (empty Lua table) and missing both mean "empty list". */
 export function asArray<T = unknown>(value: unknown): T[] {
@@ -76,69 +39,22 @@ function normalizeChoice(raw: unknown): Choice {
   c.effects = asArray<RawEffect>(c.effects) as unknown as Choice["effects"];
   c.resultText = asArray<string>(c.resultText);
   c.tags = asArray<string>(c.tags);
-  // Flipped-boolean repairs (see header).
-  c.gameOver = typeof c.gameOverReason === "string";
-  c.deferEventCompletion = DEFER_COMPLETION_CHOICE_IDS.has(c.id);
-  c.highConsumption = (c.tags as string[]).includes("high_consumption");
+  c.gameOver = c.gameOver === true || typeof c.gameOverReason === "string";
+  c.deferEventCompletion = c.deferEventCompletion === true;
+  c.highConsumption =
+    c.highConsumption === true || (c.tags as string[]).includes("high_consumption");
   return c as Choice;
 }
 
 function normalizeEvent(raw: unknown, warnings: string[]): GameEvent {
   const e = { ...asRecord(raw) } as unknown as GameEvent & Record<string, unknown>;
   e.choices = asArray(e.choices).map(normalizeChoice);
-  e.foreshadowOnly = FORESHADOW_ONLY_IDS.has(e.id);
-  // repeatable=false flips to true (SpecialLocation builder:
-  // `repeatable = options.repeatable == true`). Genuine repeatables in
-  // the subset carry a cooldownMonths, are priority-1 gym echoes, or
-  // former-lover events with their own cooldown field.
-  if (e.repeatable === true) {
-    e.repeatable =
-      typeof e.cooldownMonths === "number" ||
-      (e.priority ?? 60) <= 1 ||
-      typeof e.formerLoverCooldownMonths === "number";
-  }
+  e.foreshadowOnly = e.foreshadowOnly === true;
+  e.repeatable = e.repeatable === true;
   e.npcIds = asArray<string>(e.npcIds);
   e.participants = asArray<string>(e.participants);
   e.locationIds = asArray<string>(e.locationIds);
-  if (e.conditions !== undefined && !Array.isArray(e.conditions)) {
-    const conditions = { ...asRecord(e.conditions) };
-    if (INTRO_COMPLETED_FALSE_IDS.has(e.id) && conditions.introCompleted === true) {
-      conditions.introCompleted = false;
-    }
-    e.conditions = conditions;
-  }
-  // tang_bo is cut; levi_no_audience was gated on tang_bo_intro (his
-  // introduction of Tang Bo). Waive that single requiredEvent so Levi's
-  // main chain stays completable (chain-critical, like linwen_intro).
-  if (e.id === "levi_no_audience" && e.conditions && !Array.isArray(e.conditions)) {
-    const conditions = { ...(e.conditions as Record<string, unknown>) };
-    conditions.requiredEvents = asArray<string>(conditions.requiredEvents).filter(
-      (id) => id !== "tang_bo_intro",
-    );
-    e.conditions = conditions;
-  }
-  // Jam pacing (luo, 2026-12-22): Levi's chain is earliestMonth-paced to
-  // month 28 in the full game; compress to 75% so the route finale and
-  // lover/friend endings can land inside the 24-month cap.
-  if (
-    e.eventNpcId === "levi" &&
-    typeof e.earliestMonth === "number" &&
-    e.earliestMonth > 1
-  ) {
-    e.earliestMonth = Math.max(2, Math.ceil(e.earliestMonth * 0.75));
-    if (typeof e.preferredMonth === "number" && e.preferredMonth > 1) {
-      e.preferredMonth = Math.max(2, Math.ceil(e.preferredMonth * 0.75));
-    }
-  }
-  if (typeof e.earliestMonth === "number" && e.earliestMonth > JAM_MONTH_CAP) {
-    warnings.push(
-      `${e.id}: earliestMonth ${e.earliestMonth} beyond jam cap, reset to 1`,
-    );
-    e.earliestMonth = 1;
-    if (typeof e.preferredMonth === "number" && e.preferredMonth > JAM_MONTH_CAP) {
-      e.preferredMonth = 1;
-    }
-  }
+  void warnings;
   return e as GameEvent;
 }
 
@@ -168,9 +84,13 @@ export function buildContentPack(raw: RawContent): ContentPack {
   const combo = asRecord(raw.bodyCombo);
   const comboEvents = asArray(combo.events).map((e) => normalizeEvent(e, warnings));
   // waistLevelFourEmergency (anomaly lv4) is intentionally not loaded:
-  // jam anomalies clamp to level 3 (domain), so it can never match.
+  // anomalies clamp to level 3 until the serious-injury system (phase 5),
+  // so it can never match yet.
 
-  const majorEvents = asArray(asRecord(raw.careerMajor).events).map((e) =>
+  const careerMajorEvents = asArray(asRecord(raw.careerMajor).events).map((e) =>
+    normalizeEvent(e, warnings),
+  );
+  const lifeMajorEvents = asArray(asRecord(raw.lifeMajor).events).map((e) =>
     normalizeEvent(e, warnings),
   );
   const careerGroups: Record<string, CareerEvent[]> = {};
@@ -198,7 +118,8 @@ export function buildContentPack(raw: RawContent): ContentPack {
     ...bodyEvents,
     ...bodyFollowupEvents,
     ...comboEvents,
-    ...majorEvents,
+    ...careerMajorEvents,
+    ...lifeMajorEvents,
     ...(waistBlockEvent ? [waistBlockEvent] : []),
   ]) {
     if (eventsById.has(event.id)) warnings.push(`duplicate event id: ${event.id}`);
@@ -213,7 +134,9 @@ export function buildContentPack(raw: RawContent): ContentPack {
     comboEvents,
     waistBlockEvent,
     careerGroups,
-    majorEvents,
+    careerMajorEvents,
+    lifeMajorEvents,
+    majorEvents: careerMajorEvents,
     npcs,
     npcOrder: asArray<string>(npcsRaw.order),
     economy: {

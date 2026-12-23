@@ -88,7 +88,7 @@
       }
     ],
     "conditions": {
-      "introCompleted": true
+      "introCompleted": false
     },
     "earliestMonth": 1,
     "eventBadge": "event.badge.npc",
@@ -103,11 +103,11 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "openingCandidate": true,
     "preferredMonth": 1,
     "priority": 200,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_intro.title",
     "type": "INTRO"
@@ -201,10 +201,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 2,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_vest.title",
     "type": "STORY"
@@ -291,10 +291,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 3,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_evidence.title",
     "type": "STORY"
@@ -387,10 +387,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 4,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_press_conference.title",
     "type": "STORY"
@@ -488,10 +488,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 5,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 1,
     "title": "event.levi_did_you_see.title",
@@ -595,10 +595,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 6,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_free_coaching.title",
     "type": "STORY"
@@ -713,10 +713,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 7,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "revealedFlags": {
       "tang_bo_name_heard": true
     },
@@ -813,13 +813,104 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 8,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_questioned.title",
     "type": "STORY"
+  },
+  {
+    "body": "event.tang_bo_intro.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_bo_intro_notice",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.tang_bo_intro.choice.tang_bo_intro_notice.feedback.1"
+        ],
+        "text": "event.tang_bo_intro.choice.tang_bo_intro_notice.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "levi",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "tang_bo_intro_plates",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.tang_bo_intro.choice.tang_bo_intro_plates.feedback.1"
+        ],
+        "text": "event.tang_bo_intro.choice.tang_bo_intro_plates.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "tang_bo_intro_ask",
+        "resultText": [
+          "event.relationRecord.levi",
+          "event.tang_bo_intro.choice.tang_bo_intro_ask.feedback.1"
+        ],
+        "text": "event.tang_bo_intro.choice.tang_bo_intro_ask.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minTrust": 40,
+      "requiredEvents": [
+        "levi_questioned"
+      ],
+      "requiredFlags": {
+        "tang_bo_name_heard": true
+      }
+    },
+    "earliestMonth": 9,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "levi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "tang_bo_intro",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "levi",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 9,
+    "priority": 180,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.tang_bo_intro.title",
+    "type": "INTRO"
   },
   {
     "body": "event.levi_no_audience.body",
@@ -916,10 +1007,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 10,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 2,
     "title": "event.levi_no_audience.title",
@@ -1012,10 +1103,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 10,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_likes.title",
     "type": "STORY"
@@ -1113,10 +1204,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 11,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_louder_person.title",
     "type": "STORY"
@@ -1229,10 +1320,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 12,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_rescue.title",
     "type": "STORY"
@@ -1325,10 +1416,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 13,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_chest_news.title",
     "type": "STORY"
@@ -1451,10 +1542,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 14,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 3,
     "title": "event.levi_not_protagonist.title",
@@ -1553,10 +1644,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 15,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_score_inflation.title",
     "type": "STORY"
@@ -1660,10 +1751,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 16,
     "priority": 90,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "revealedFlags": {
       "jiahao_name_seen": true
     },
@@ -1759,10 +1850,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 15,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_failure_video.title",
     "type": "STORY"
@@ -1850,10 +1941,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 16,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_you_remember.title",
     "type": "STORY"
@@ -1947,10 +2038,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 17,
     "priority": 100,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "revealedFlags": {
       "real_name_revealed": true
     },
@@ -2042,10 +2133,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 18,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_past_middle.title",
     "type": "STORY"
@@ -2145,10 +2236,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 19,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_past_center.title",
     "type": "STORY"
@@ -2270,7 +2361,7 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 20,
     "priority": 120,
     "relationshipNode": true,
@@ -2378,10 +2469,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 21,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_public_take.title",
     "type": "STORY"
@@ -2474,10 +2565,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 22,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_jealous.title",
     "type": "STORY"
@@ -2570,10 +2661,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 23,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_private.title",
     "type": "STORY"
@@ -2672,10 +2763,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 24,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_only_you.title",
     "type": "STORY"
@@ -2778,10 +2869,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 25,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_not_monitor.title",
     "type": "STORY"
@@ -2879,10 +2970,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 26,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_wall.title",
     "type": "STORY"
@@ -2970,10 +3061,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 27,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_honest_weight.title",
     "type": "STORY"
@@ -3031,10 +3122,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 28,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_lover_ending.title",
     "type": "DEEP"
@@ -3137,10 +3228,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 21,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_phone.title",
     "type": "STORY"
@@ -3238,10 +3329,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 22,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_not_audience.title",
     "type": "STORY"
@@ -3334,10 +3425,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 23,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_broadcast.title",
     "type": "STORY"
@@ -3435,10 +3526,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 24,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_no_reason.title",
     "type": "STORY"
@@ -3532,10 +3623,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 25,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_old_video.title",
     "type": "STORY"
@@ -3628,10 +3719,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 26,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_weight_audit.title",
     "type": "STORY"
@@ -3735,10 +3826,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 27,
     "priority": 60,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_leg_court.title",
     "type": "STORY"
@@ -3801,10 +3892,10 @@
       "levi"
     ],
     "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "openingCandidate": false,
     "preferredMonth": 28,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.levi_friend_ending.title",
     "type": "DEEP"
@@ -3899,11 +3990,11 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
-    "openingCandidate": true,
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
     "preferredMonth": 2,
     "priority": 1,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "repeatable": true,
     "source": "npc",
     "title": "event.levi_gym_echo.title",
@@ -3955,14 +4046,14 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "relationship_post_levi_weight_accounting",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 28,
     "relationshipPostRotation": true,
@@ -4018,14 +4109,14 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "relationship_post_levi_quiet_set",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 28,
     "relationshipPostRotation": true,
@@ -4081,14 +4172,14 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "relationship_post_levi_jiahao_rest",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 28,
     "relationshipPostRotation": true,
@@ -4144,14 +4235,14 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "relationship_post_levi_cheer_for_you",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 28,
     "relationshipPostRotation": true,
@@ -4207,14 +4298,14 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "relationship_post_levi_failure_no_rename",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 28,
     "relationshipPostRotation": true,
@@ -4291,16 +4382,16 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "once": true,
     "participants": [
       "levi"
     ],
     "preferredMonth": 1,
     "priority": 100,
-    "repeatable": true,
+    "repeatable": false,
     "source": "npc",
-    "systemTriggered": true,
+    "systemTriggered": false,
     "title": "event.crossfit_levi_light_weight.title",
     "trigger": "LOCATION_VISIT",
     "type": "STORY",
@@ -4383,7 +4474,7 @@
       "levi",
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "once": true,
     "participants": [
       "levi",
@@ -4391,13 +4482,13 @@
     ],
     "preferredMonth": 1,
     "priority": 70,
-    "repeatable": true,
+    "repeatable": false,
     "source": "npc",
-    "systemTriggered": true,
+    "systemTriggered": false,
     "title": "event.crossfit_cross_voice.title",
     "trigger": "LOCATION_VISIT",
     "type": "CROSS",
-    "venueFeaturedEvent": true
+    "venueFeaturedEvent": false
   },
   {
     "body": "event.crossfit_cross_timer.body",
@@ -4477,7 +4568,7 @@
       "levi",
       "zhou_kai_dan"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "once": true,
     "participants": [
       "levi",
@@ -4485,13 +4576,13 @@
     ],
     "preferredMonth": 1,
     "priority": 68,
-    "repeatable": true,
+    "repeatable": false,
     "source": "npc",
-    "systemTriggered": true,
+    "systemTriggered": false,
     "title": "event.crossfit_cross_timer.title",
     "trigger": "LOCATION_VISIT",
     "type": "CROSS",
-    "venueFeaturedEvent": true
+    "venueFeaturedEvent": false
   },
   {
     "body": "event.crossfit_repeat_whiteboard.body",
@@ -4552,8 +4643,8 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
-    "once": true,
+    "occupiesMajorSlot": false,
+    "once": false,
     "participants": [
       "levi"
     ],
@@ -4561,11 +4652,11 @@
     "priority": 10,
     "repeatable": true,
     "source": "npc",
-    "systemTriggered": true,
+    "systemTriggered": false,
     "title": "event.crossfit_repeat_whiteboard.title",
     "trigger": "LOCATION_VISIT",
     "type": "STORY",
-    "venueFeaturedEvent": true
+    "venueFeaturedEvent": false
   },
   {
     "body": "event.rehab_cross_empty_bar.body",
@@ -4642,7 +4733,7 @@
       "levi",
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "once": true,
     "participants": [
       "levi",
@@ -4650,17 +4741,17 @@
     ],
     "preferredMonth": 1,
     "priority": 70,
-    "repeatable": true,
+    "repeatable": false,
     "source": "npc",
-    "systemTriggered": true,
+    "systemTriggered": false,
     "title": "event.rehab_cross_empty_bar.title",
     "trigger": "LOCATION_VISIT",
     "type": "CROSS",
-    "venueFeaturedEvent": true
+    "venueFeaturedEvent": false
   },
   {
     "body": "event.former_levi_awkward_equipment.body",
-    "canDefer": true,
+    "canDefer": false,
     "category": "npc",
     "choices": [
       {
@@ -4730,17 +4821,17 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "priority": 72,
     "repeatable": true,
-    "schedulerManagedPending": true,
+    "schedulerManagedPending": false,
     "source": "npc",
     "title": "event.former_levi_awkward_equipment.title",
     "type": "COMMON"
   },
   {
     "body": "event.former_levi_settled_greeting.body",
-    "canDefer": true,
+    "canDefer": false,
     "category": "npc",
     "choices": [
       {
@@ -4799,10 +4890,10 @@
     "npcIds": [
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "priority": 46,
     "repeatable": true,
-    "schedulerManagedPending": true,
+    "schedulerManagedPending": false,
     "source": "npc",
     "title": "event.former_levi_settled_greeting.title",
     "type": "COMMON"

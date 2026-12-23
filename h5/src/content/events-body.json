@@ -24,7 +24,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_skip_overhead",
           "resultText": [
             "event.shoulder_repetition_warning.choice.shoulder_skip_overhead.feedback.1"
@@ -52,7 +52,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_machine_light",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -127,7 +127,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_delay_training",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -151,7 +151,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_low_intensity",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -217,7 +217,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_split_bag",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -244,7 +244,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_switch_side",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -311,7 +311,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_get_help",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -338,7 +338,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_reach_slowly",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -399,7 +399,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_door_release",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -426,7 +426,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_door_switch",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -487,7 +487,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_photo_tripod",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -514,7 +514,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "shoulder_photo_lower",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -580,7 +580,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_train_upper",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -608,7 +608,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_reduce_depth",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -683,7 +683,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_cancel_leg_day",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -712,7 +712,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_low_impact",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -783,7 +783,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_stop_activity",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -810,7 +810,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_walk_slowly",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -876,7 +876,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_clock_out",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -905,7 +905,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_fixed_machine",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -976,7 +976,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_stool_decline",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1003,7 +1003,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_stool_support",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1064,7 +1064,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_escalator_lift",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1091,7 +1091,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "knee_escalator_slow",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1157,7 +1157,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_reduce_load",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1185,7 +1185,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_neutral_grip",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1251,7 +1251,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_stable_machine",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1273,7 +1273,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_wrap_and_reduce",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1334,7 +1334,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_two_trips",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1361,7 +1361,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_redistribute",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1427,7 +1427,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_stop_and_treat",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1449,7 +1449,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_observe",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1510,7 +1510,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_jar_tool",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1537,7 +1537,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_jar_towel",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1598,7 +1598,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_phone_rest",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1625,7 +1625,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "wrist_phone_other_hand",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1695,7 +1695,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_walk_and_cancel",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1723,7 +1723,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_avoid_angle",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1789,7 +1789,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_multiple_trips",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1816,7 +1816,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_stop_halfway",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1882,7 +1882,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_end_set",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1910,7 +1910,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_supported_machine",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -1971,7 +1971,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_reset_posture",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -1993,7 +1993,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_reduce_bending",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -2059,7 +2059,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_sofa_move",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2086,7 +2086,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_sofa_kneel",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -2152,7 +2152,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_water_split",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2179,7 +2179,7 @@
               "type": "ABNORMAL_PART"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "waist_water_close",
           "resultText": [
             "event.body.defaultFeedback.anomaly"
@@ -2246,7 +2246,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "anomaly_accept_rehab",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2266,7 +2266,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "anomaly_reduce_training",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2292,7 +2292,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "anomaly_continue_normally",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2327,7 +2327,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "compensation_lower_load",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2348,7 +2348,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "compensation_adjust",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2410,7 +2410,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "false_recovery_conservative",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2425,7 +2425,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "false_recovery_half",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2451,7 +2451,7 @@
               "type": "STATE_DELTA"
             }
           ],
-          "highConsumption": true,
+          "highConsumption": false,
           "id": "false_recovery_full",
           "resultText": [
             "event.body.defaultFeedback.adjusted"
@@ -2483,7 +2483,7 @@
       {
         "absenceReason": "waist_injury_lv3",
         "effects": {},
-        "highConsumption": true,
+        "highConsumption": false,
         "id": "waist_block_accept",
         "resultText": [
           "event.waist_level_3_training_block.choice.waist_block_accept.feedback.1",

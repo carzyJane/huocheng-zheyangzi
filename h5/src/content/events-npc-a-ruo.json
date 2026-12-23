@@ -1,0 +1,2354 @@
+[
+  {
+    "body": "event.aruo_head_arrived.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_head_nod",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_head_arrived.choice.aruo_head_nod.feedback.1"
+        ],
+        "text": "event.aruo_head_arrived.choice.aruo_head_nod.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "aruo_head_ask",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_head_arrived.choice.aruo_head_ask.feedback.1"
+        ],
+        "text": "event.aruo_head_arrived.choice.aruo_head_ask.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minMonthsSinceIntroduction": 1,
+      "requiredEvents": [
+        "kunkun_aruo_intro"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_head_arrived",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 1,
+    "title": "event.aruo_head_arrived.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_vest_history.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "aruo_vest_retro",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_vest_history.choice.aruo_vest_retro.feedback.1"
+        ],
+        "text": "event.aruo_vest_history.choice.aruo_vest_retro.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "aruo_vest_new",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_vest_history.choice.aruo_vest_new.feedback.1"
+        ],
+        "text": "event.aruo_vest_history.choice.aruo_vest_new.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": -8
+          }
+        ],
+        "id": "aruo_vest_trash",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_vest_history.choice.aruo_vest_trash.feedback.1"
+        ],
+        "text": "event.aruo_vest_history.choice.aruo_vest_trash.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 2,
+      "requiredEvents": [
+        "aruo_head_arrived"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_vest_history",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.aruo_vest_history.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_thursday_back.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_thursday_translate",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_thursday_back.choice.aruo_thursday_translate.feedback.1"
+        ],
+        "text": "event.aruo_thursday_back.choice.aruo_thursday_translate.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "aruo_thursday_accept",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_thursday_back.choice.aruo_thursday_accept.feedback.1"
+        ],
+        "text": "event.aruo_thursday_back.choice.aruo_thursday_accept.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 3,
+      "requiredEvents": [
+        "aruo_vest_history"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_thursday_back",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_thursday_back.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_liver_muscle.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_liver_check",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_liver_muscle.choice.aruo_liver_check.feedback.1"
+        ],
+        "text": "event.aruo_liver_muscle.choice.aruo_liver_check.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "drug_topic_unlocked",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_liver_what",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_liver_muscle.choice.aruo_liver_what.feedback.1"
+        ],
+        "text": "event.aruo_liver_muscle.choice.aruo_liver_what.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "aruo_liver_leave",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_liver_muscle.choice.aruo_liver_leave.feedback.1"
+        ],
+        "text": "event.aruo_liver_muscle.choice.aruo_liver_leave.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 4,
+      "requiredEvents": [
+        "aruo_thursday_back"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_liver_muscle",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.aruo_liver_muscle.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_androgen_weather.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "aruo_weather_umbrella",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_androgen_weather.choice.aruo_weather_umbrella.feedback.1"
+        ],
+        "text": "event.aruo_androgen_weather.choice.aruo_weather_umbrella.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "aruo_weather_notice",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_androgen_weather.choice.aruo_weather_notice.feedback.1"
+        ],
+        "text": "event.aruo_androgen_weather.choice.aruo_weather_notice.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "requiredEvents": [
+        "aruo_liver_muscle"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_androgen_weather",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.aruo_androgen_weather.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_not_joking.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_joke_divert",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_joking.choice.aruo_joke_divert.feedback.1"
+        ],
+        "text": "event.aruo_not_joking.choice.aruo_joke_divert.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": -7
+          }
+        ],
+        "id": "aruo_joke_join",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_joking.choice.aruo_joke_join.feedback.1"
+        ],
+        "text": "event.aruo_not_joking.choice.aruo_joke_join.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "translator_certificate",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_joke_translate",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_joking.choice.aruo_joke_translate.feedback.1"
+        ],
+        "text": "event.aruo_not_joking.choice.aruo_joke_translate.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 6,
+      "requiredEvents": [
+        "aruo_androgen_weather"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_not_joking",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_not_joking.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_recovery_thing.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "aruo_recovery_ask",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_recovery_thing.choice.aruo_recovery_ask.feedback.1"
+        ],
+        "text": "event.aruo_recovery_thing.choice.aruo_recovery_ask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "kunkun_supply_observed",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_recovery_lock",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_recovery_thing.choice.aruo_recovery_lock.feedback.1"
+        ],
+        "text": "event.aruo_recovery_thing.choice.aruo_recovery_lock.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 7,
+      "requiredEvents": [
+        "aruo_not_joking"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_recovery_thing",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.aruo_recovery_thing.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_stopped_hesitation.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "aruo_stop_definition",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_stopped_hesitation.choice.aruo_stop_definition.feedback.1"
+        ],
+        "text": "event.aruo_stopped_hesitation.choice.aruo_stop_definition.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_stop_record",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_stopped_hesitation.choice.aruo_stop_record.feedback.1"
+        ],
+        "text": "event.aruo_stopped_hesitation.choice.aruo_stop_record.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 8,
+      "requiredEvents": [
+        "aruo_recovery_thing"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_stopped_hesitation",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_stopped_hesitation.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_blood_vessel_map.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "aruo_map_care",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_blood_vessel_map.choice.aruo_map_care.feedback.1"
+        ],
+        "text": "event.aruo_blood_vessel_map.choice.aruo_map_care.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "aruo_map_company",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_blood_vessel_map.choice.aruo_map_company.feedback.1"
+        ],
+        "text": "event.aruo_blood_vessel_map.choice.aruo_map_company.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 9,
+      "requiredEvents": [
+        "aruo_stopped_hesitation"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_blood_vessel_map",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.aruo_blood_vessel_map.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_other_effort.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "aruo_other_which",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_other_effort.choice.aruo_other_which.feedback.1"
+        ],
+        "text": "event.aruo_other_effort.choice.aruo_other_which.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_other_warn",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_other_effort.choice.aruo_other_warn.feedback.1"
+        ],
+        "text": "event.aruo_other_effort.choice.aruo_other_warn.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 10,
+      "minTrust": 35,
+      "requiredEvents": [
+        "aruo_blood_vessel_map"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_other_effort",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.aruo_other_effort.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_impure_not_fake.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_impure_warn",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_impure_not_fake.choice.aruo_impure_warn.feedback.1"
+        ],
+        "text": "event.aruo_impure_not_fake.choice.aruo_impure_warn.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": -5
+          },
+          {
+            "key": "impure_drug_warning_received",
+            "npcId": "kun_kun",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_impure_tell",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_impure_not_fake.choice.aruo_impure_tell.feedback.1"
+        ],
+        "text": "event.aruo_impure_not_fake.choice.aruo_impure_tell.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "safe_mouth",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_impure_watch",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_impure_not_fake.choice.aruo_impure_watch.feedback.1"
+        ],
+        "text": "event.aruo_impure_not_fake.choice.aruo_impure_watch.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 11,
+      "requiredEvents": [
+        "aruo_other_effort"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_impure_not_fake",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 8,
+    "title": "event.aruo_impure_not_fake.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_body_remembers.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "health_risk_revealed",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_remember_rest",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_body_remembers.choice.aruo_remember_rest.feedback.1"
+        ],
+        "text": "event.aruo_body_remembers.choice.aruo_remember_rest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_remember_check",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_body_remembers.choice.aruo_remember_check.feedback.1"
+        ],
+        "text": "event.aruo_body_remembers.choice.aruo_remember_check.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 12,
+      "minTrust": 40,
+      "requiredEvents": [
+        "aruo_impure_not_fake"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_body_remembers",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 105,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 9,
+    "title": "event.aruo_body_remembers.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.aruo_not_persuading.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 12
+          }
+        ],
+        "id": "aruo_offer_refuse",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_persuading.choice.aruo_offer_refuse.feedback.1"
+        ],
+        "text": "event.aruo_not_persuading.choice.aruo_offer_refuse.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "mystery_drug_interest",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_offer_interest",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_persuading.choice.aruo_offer_interest.feedback.1"
+        ],
+        "text": "event.aruo_not_persuading.choice.aruo_offer_interest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": -8
+          }
+        ],
+        "id": "aruo_offer_accuse",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_persuading.choice.aruo_offer_accuse.feedback.1"
+        ],
+        "text": "event.aruo_not_persuading.choice.aruo_offer_accuse.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 13,
+      "requiredEvents": [
+        "aruo_body_remembers"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_not_persuading",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 10,
+    "title": "event.aruo_not_persuading.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_old_vest.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 11
+          }
+        ],
+        "id": "aruo_vest_keep",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_old_vest.choice.aruo_vest_keep.feedback.1"
+        ],
+        "text": "event.aruo_old_vest.choice.aruo_vest_keep.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 9
+          }
+        ],
+        "id": "aruo_vest_understand",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_old_vest.choice.aruo_vest_understand.feedback.1"
+        ],
+        "text": "event.aruo_old_vest.choice.aruo_vest_understand.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 14,
+      "minTrust": 50,
+      "requiredEvents": [
+        "aruo_not_persuading"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_old_vest",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "storyStage": 11,
+    "title": "event.aruo_old_vest.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.aruo_rest_one_day.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 12
+          }
+        ],
+        "id": "aruo_rest_wrist",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_rest_one_day.choice.aruo_rest_wrist.feedback.1"
+        ],
+        "text": "event.aruo_rest_one_day.choice.aruo_rest_wrist.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "aruo_rest_less",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_rest_one_day.choice.aruo_rest_less.feedback.1"
+        ],
+        "text": "event.aruo_rest_one_day.choice.aruo_rest_less.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": -8
+          },
+          {
+            "delta": -3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "health_risk_aggravated",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_rest_continue",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_rest_one_day.choice.aruo_rest_continue.feedback.1"
+        ],
+        "text": "event.aruo_rest_one_day.choice.aruo_rest_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 15,
+      "minTrust": 55,
+      "requiredEvents": [
+        "aruo_old_vest"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_rest_one_day",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 115,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_rest_one_day.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.aruo_pure_vending.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 12
+          },
+          {
+            "npcId": "a_ruo",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "type": "UNLOCK_ARUO_VENDING"
+          },
+          {
+            "key": "hidden_vending_unlocked",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_vending_accept",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_pure_vending.choice.aruo_vending_accept.feedback.1"
+        ],
+        "text": "event.aruo_pure_vending.choice.aruo_vending_accept.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 60,
+      "requiredEvents": [
+        "aruo_rest_one_day"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_pure_vending",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 135,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.aruo_pure_vending.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 12,
+    "title": "event.aruo_pure_vending.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.aruo_you_bought.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 10
+          }
+        ],
+        "id": "aruo_bought_listen",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_you_bought.choice.aruo_bought_listen.feedback.1"
+        ],
+        "text": "event.aruo_you_bought.choice.aruo_bought_listen.label"
+      }
+    ],
+    "conditions": {
+      "minEnhancementUses": 1,
+      "requiredEnhancementUnlocked": true,
+      "requiredEvents": [
+        "aruo_pure_vending"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_you_bought",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_you_bought.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_you_didnt_buy.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          }
+        ],
+        "id": "aruo_no_buy_leave",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_you_didnt_buy.choice.aruo_no_buy_leave.feedback.1"
+        ],
+        "text": "event.aruo_you_didnt_buy.choice.aruo_no_buy_leave.label"
+      }
+    ],
+    "conditions": {
+      "maxEnhancementUses": 0,
+      "minMonthsSinceEnhancementUnlock": 3,
+      "requiredEnhancementUnlocked": true,
+      "requiredEvents": [
+        "aruo_pure_vending"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_you_didnt_buy",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_you_didnt_buy.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.aruo_second_use.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "body_accounting_witnessed",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_second_admit",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_second_use.choice.aruo_second_admit.feedback.1"
+        ],
+        "text": "event.aruo_second_use.choice.aruo_second_admit.label"
+      }
+    ],
+    "conditions": {
+      "minEnhancementUses": 2,
+      "requiredEnhancementUnlocked": true,
+      "requiredEvents": [
+        "aruo_you_bought"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_second_use",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 110,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_second_use.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.aruo_not_same_batch.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "main_story_completed",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_batch_accept",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_same_batch.choice.aruo_batch_accept.feedback.1"
+        ],
+        "text": "event.aruo_not_same_batch.choice.aruo_batch_accept.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "main_story_completed",
+            "npcId": "a_ruo",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "aruo_batch_angry",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_not_same_batch.choice.aruo_batch_angry.feedback.1"
+        ],
+        "text": "event.aruo_not_same_batch.choice.aruo_batch_angry.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 65,
+      "requiredEvents": [
+        "aruo_pure_vending",
+        "aruo_other_effort"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_not_same_batch",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": true,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_not_same_batch.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.aruo_cross_not_juice.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "aruo_cross_not_juice_rinse",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_rinse.feedback.1"
+        ],
+        "text": "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_rinse.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "aruo_cross_not_juice_ask",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_ask.feedback.1"
+        ],
+        "text": "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_ask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "aruo_cross_not_juice_protein",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_protein.feedback.1"
+        ],
+        "text": "event.aruo_cross_not_juice.choice.aruo_cross_not_juice_protein.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "a_ruo",
+        "hao_tiantian"
+      ],
+      "requiredIntroducedNpcIds": [
+        "a_ruo",
+        "hao_tiantian"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_cross_not_juice",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "hao_tiantian"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo",
+      "hao_tiantian"
+    ],
+    "preferredMonth": 1,
+    "priority": 24,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_cross_not_juice.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_cross_public_fridge.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "aruo_cross_public_fridge_clean",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_clean.feedback.1"
+        ],
+        "text": "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_clean.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "aruo_cross_public_fridge_privacy",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_privacy.feedback.1"
+        ],
+        "text": "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_privacy.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "aruo_cross_public_fridge_lost",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_lost.feedback.1"
+        ],
+        "text": "event.aruo_cross_public_fridge.choice.aruo_cross_public_fridge_lost.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "a_ruo",
+        "lu_si"
+      ],
+      "requiredIntroducedNpcIds": [
+        "a_ruo",
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_cross_public_fridge",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 23,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_cross_public_fridge.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_cross_precise_growth.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "aruo_cross_precise_growth_train",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_train.feedback.1"
+        ],
+        "text": "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_train.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "aruo_cross_precise_growth_filter",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_filter.feedback.1"
+        ],
+        "text": "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_filter.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "aruo_cross_precise_growth_pharmacology",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_pharmacology.feedback.1"
+        ],
+        "text": "event.aruo_cross_precise_growth.choice.aruo_cross_precise_growth_pharmacology.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "a_ruo",
+        "tang_bo"
+      ],
+      "requiredIntroducedNpcIds": [
+        "a_ruo",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_cross_precise_growth",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 22,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_cross_precise_growth.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_cross_asking_for_friend.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "aruo_cross_friend_academic",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_academic.feedback.1"
+        ],
+        "text": "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_academic.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "aruo_cross_friend_bench",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_bench.feedback.1"
+        ],
+        "text": "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_bench.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "npcId": "levi",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "aruo_cross_friend_legs",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_legs.feedback.1"
+        ],
+        "text": "event.aruo_cross_asking_for_friend.choice.aruo_cross_friend_legs.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "a_ruo",
+        "levi"
+      ],
+      "requiredIntroducedNpcIds": [
+        "a_ruo",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_cross_asking_for_friend",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo",
+      "levi"
+    ],
+    "preferredMonth": 1,
+    "priority": 21,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_cross_asking_for_friend.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.aruo_new_vest.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_new_keep",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_new_vest.choice.aruo_new_keep.feedback.1"
+        ],
+        "text": "event.aruo_new_vest.choice.aruo_new_keep.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "aruo_not_same_batch"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_new_vest",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 3,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_new_vest.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.aruo_suddenly_normal.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_normal_worry",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_suddenly_normal.choice.aruo_normal_worry.feedback.1"
+        ],
+        "text": "event.aruo_suddenly_normal.choice.aruo_normal_worry.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "aruo_new_vest"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_suddenly_normal",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 2,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.aruo_suddenly_normal.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.aruo_body_opinion.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "a_ruo",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "aruo_opinion_water",
+        "resultText": [
+          "event.relationRecord.a_ruo",
+          "event.aruo_body_opinion.choice.aruo_opinion_water.feedback.1"
+        ],
+        "text": "event.aruo_body_opinion.choice.aruo_opinion_water.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "aruo_suddenly_normal"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "aruo_body_opinion",
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "participants": [
+      "a_ruo"
+    ],
+    "preferredMonth": 1,
+    "priority": 1,
+    "relationshipNode": false,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.aruo_body_opinion.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_a_ruo_water_only.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_aruo_water",
+        "resultText": [
+          "event.relationship_post_a_ruo_water_only.choice.post_aruo_water.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_water_only.choice.post_aruo_water.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_two_water",
+        "resultText": [
+          "event.relationship_post_a_ruo_water_only.choice.post_aruo_two_water.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_water_only.choice.post_aruo_two_water.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "aruo_suddenly_normal"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_a_ruo_water_only",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:a_ruo",
+    "source": "npc",
+    "title": "event.relationship_post_a_ruo_water_only.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_a_ruo_refuse_sale.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_accept_no",
+        "resultText": [
+          "event.relationship_post_a_ruo_refuse_sale.choice.post_aruo_accept_no.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_refuse_sale.choice.post_aruo_accept_no.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_rest",
+        "resultText": [
+          "event.relationship_post_a_ruo_refuse_sale.choice.post_aruo_rest.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_refuse_sale.choice.post_aruo_rest.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "aruo_suddenly_normal"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_a_ruo_refuse_sale",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:a_ruo",
+    "source": "npc",
+    "title": "event.relationship_post_a_ruo_refuse_sale.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_a_ruo_low_tide.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_sit",
+        "resultText": [
+          "event.relationship_post_a_ruo_low_tide.choice.post_aruo_sit.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_low_tide.choice.post_aruo_sit.label"
+      },
+      {
+        "effects": {},
+        "id": "post_aruo_recovery",
+        "resultText": [
+          "event.relationship_post_a_ruo_low_tide.choice.post_aruo_recovery.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_low_tide.choice.post_aruo_recovery.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "aruo_suddenly_normal"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_a_ruo_low_tide",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:a_ruo",
+    "source": "npc",
+    "title": "event.relationship_post_a_ruo_low_tide.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_a_ruo_body_read.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_leave",
+        "resultText": [
+          "event.relationship_post_a_ruo_body_read.choice.post_aruo_leave.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_body_read.choice.post_aruo_leave.label"
+      },
+      {
+        "effects": {},
+        "id": "post_aruo_food",
+        "resultText": [
+          "event.relationship_post_a_ruo_body_read.choice.post_aruo_food.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_body_read.choice.post_aruo_food.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "aruo_suddenly_normal"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_a_ruo_body_read",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:a_ruo",
+    "source": "npc",
+    "title": "event.relationship_post_a_ruo_body_read.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_a_ruo_normal_manual.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_aruo_translate",
+        "resultText": [
+          "event.relationship_post_a_ruo_normal_manual.choice.post_aruo_translate.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_normal_manual.choice.post_aruo_translate.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_aruo_last_line",
+        "resultText": [
+          "event.relationship_post_a_ruo_normal_manual.choice.post_aruo_last_line.feedback.1"
+        ],
+        "text": "event.relationship_post_a_ruo_normal_manual.choice.post_aruo_last_line.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "aruo_suddenly_normal"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "a_ruo",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_a_ruo_normal_manual",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:a_ruo",
+    "source": "npc",
+    "title": "event.relationship_post_a_ruo_normal_manual.title",
+    "type": "COMMON"
+  }
+]

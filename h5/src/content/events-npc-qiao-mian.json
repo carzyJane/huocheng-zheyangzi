@@ -1,0 +1,1460 @@
+[
+  {
+    "body": "event.former_qiao_mian_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_ask_sets",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_ask_sets.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_let_first",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_let_first.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_move_away",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_move_away.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment.choice.former_qiao_mian_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_qiao_mian_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "qiao_mian",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_qiao_mian_awkward_equipment",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_qiao_mian_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_qiao_mian_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_share_equipment",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_share_equipment.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_brief_greeting",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_qiao_mian_sets_only",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_sets_only.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting.choice.former_qiao_mian_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_qiao_mian_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "qiao_mian",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_qiao_mian_settled_greeting",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_qiao_mian_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_qiao_mian_awkward_equipment_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_ask_sets",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_ask_sets.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_let_first",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_let_first.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_move_away",
+        "resultText": [
+          "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_move_away.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_awkward_equipment_location.choice.former_qiao_mian_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_qiao_mian_awkward_equipment_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_qiao_mian_awkward_equipment_location",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_qiao_mian_awkward_equipment_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_qiao_mian_settled_greeting_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_share_equipment",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_share_equipment.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_qiao_mian_brief_greeting",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_qiao_mian_sets_only",
+        "resultText": [
+          "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_sets_only.feedback.1"
+        ],
+        "text": "event.former_qiao_mian_settled_greeting_location.choice.former_qiao_mian_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_qiao_mian_settled_greeting_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_qiao_mian_settled_greeting_location",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_qiao_mian_settled_greeting_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.qiaomian_intro_brain_flash.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "route_preview_unlocked",
+            "npcId": "qiao_mian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "qiao_intro_follow",
+        "resultText": [
+          "event.qiaomian_intro_brain_flash.choice.qiao_intro_follow.feedback.1"
+        ],
+        "text": "event.qiaomian_intro_brain_flash.choice.qiao_intro_follow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "key": "route_preview_unlocked",
+            "npcId": "qiao_mian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "qiao_intro_lie",
+        "resultText": [
+          "event.qiaomian_intro_brain_flash.choice.qiao_intro_lie.feedback.1"
+        ],
+        "text": "event.qiaomian_intro_brain_flash.choice.qiao_intro_lie.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "route_preview_unlocked",
+            "npcId": "qiao_mian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "qiao_intro_count",
+        "resultText": [
+          "event.qiaomian_intro_brain_flash.choice.qiao_intro_count.feedback.1"
+        ],
+        "text": "event.qiaomian_intro_brain_flash.choice.qiao_intro_count.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredLocationHandledVisits": {
+        "count": 1,
+        "locationId": "climbing_gym"
+      },
+      "requiredUnintroducedNpcIds": [
+        "qiao_mian"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "FIRST_MEET",
+    "id": "qiaomian_intro_brain_flash",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 190,
+    "source": "npc",
+    "title": "event.qiaomian_intro_brain_flash.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.qiaomian_skin_state.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_skin_accept",
+        "resultText": [
+          "event.qiaomian_skin_state.choice.qiao_skin_accept.feedback.1"
+        ],
+        "text": "event.qiaomian_skin_state.choice.qiao_skin_accept.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "qiao_skin_tape",
+        "resultText": [
+          "event.qiaomian_skin_state.choice.qiao_skin_tape.feedback.1"
+        ],
+        "text": "event.qiaomian_skin_state.choice.qiao_skin_tape.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_skin_shoes",
+        "resultText": [
+          "event.qiaomian_skin_state.choice.qiao_skin_shoes.feedback.1"
+        ],
+        "text": "event.qiaomian_skin_state.choice.qiao_skin_shoes.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "qiaomian_intro_brain_flash"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_skin_state",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.qiaomian_skin_state.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_only_not_start.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_open_end",
+        "resultText": [
+          "event.qiaomian_only_not_start.choice.qiao_open_end.feedback.1"
+        ],
+        "text": "event.qiaomian_only_not_start.choice.qiao_open_end.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_easy_route",
+        "resultText": [
+          "event.qiaomian_only_not_start.choice.qiao_easy_route.feedback.1"
+        ],
+        "text": "event.qiaomian_only_not_start.choice.qiao_easy_route.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "qiao_mat",
+        "resultText": [
+          "event.qiaomian_only_not_start.choice.qiao_mat.feedback.1"
+        ],
+        "text": "event.qiaomian_only_not_start.choice.qiao_mat.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "qiaomian_skin_state"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_only_not_start",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.qiaomian_only_not_start.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_that_competition.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_almost_climbed",
+        "resultText": [
+          "event.qiaomian_that_competition.choice.qiao_almost_climbed.feedback.1"
+        ],
+        "text": "event.qiaomian_that_competition.choice.qiao_almost_climbed.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "qiao_no_ask",
+        "resultText": [
+          "event.qiaomian_that_competition.choice.qiao_no_ask.feedback.1"
+        ],
+        "text": "event.qiaomian_that_competition.choice.qiao_no_ask.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "qiao_no_rank",
+        "resultText": [
+          "event.qiaomian_that_competition.choice.qiao_no_rank.feedback.1"
+        ],
+        "text": "event.qiaomian_that_competition.choice.qiao_no_rank.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "qiaomian_only_not_start"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_that_competition",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.qiaomian_that_competition.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_start_before_think.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_praise",
+        "resultText": [
+          "event.qiaomian_start_before_think.choice.qiao_praise.feedback.1"
+        ],
+        "text": "event.qiaomian_start_before_think.choice.qiao_praise.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "qiao_ignore",
+        "resultText": [
+          "event.qiaomian_start_before_think.choice.qiao_ignore.feedback.1"
+        ],
+        "text": "event.qiaomian_start_before_think.choice.qiao_ignore.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "qiao_next",
+        "resultText": [
+          "event.qiaomian_start_before_think.choice.qiao_next.feedback.1"
+        ],
+        "text": "event.qiaomian_start_before_think.choice.qiao_next.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "qiaomian_that_competition"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_start_before_think",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.qiaomian_start_before_think.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_rest_day.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "qiao_rest_accept",
+        "resultText": [
+          "event.qiaomian_rest_day.choice.qiao_rest_accept.feedback.1"
+        ],
+        "text": "event.qiaomian_rest_day.choice.qiao_rest_accept.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "qiao_rest_food",
+        "resultText": [
+          "event.qiaomian_rest_day.choice.qiao_rest_food.feedback.1"
+        ],
+        "text": "event.qiaomian_rest_day.choice.qiao_rest_food.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_start_before_think",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_start_before_think"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_rest_day",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 6,
+    "title": "event.qiaomian_rest_day.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_no_wall_meeting.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "qiao_outside_drink",
+        "resultText": [
+          "event.qiaomian_no_wall_meeting.choice.qiao_outside_drink.feedback.1"
+        ],
+        "text": "event.qiaomian_no_wall_meeting.choice.qiao_outside_drink.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "qiao_outside_walk",
+        "resultText": [
+          "event.qiaomian_no_wall_meeting.choice.qiao_outside_walk.feedback.1"
+        ],
+        "text": "event.qiaomian_no_wall_meeting.choice.qiao_outside_walk.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_rest_day",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_rest_day"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_no_wall_meeting",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 7,
+    "title": "event.qiaomian_no_wall_meeting.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_relationship_route.body",
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.qiaomian_relationship_route.choice.qiao_route_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "qiao_mian",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          },
+          {
+            "npcId": "qiao_mian",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "qiao_route_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.qiaomian_relationship_route.choice.qiao_route_friend.feedback.1"
+        ],
+        "text": "event.qiaomian_relationship_route.choice.qiao_route_friend.label"
+      },
+      {
+        "consequenceHint": "event.qiaomian_relationship_route.choice.qiao_route_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "npcId": "qiao_mian",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          },
+          {
+            "npcId": "qiao_mian",
+            "type": "SET_NPC_TRUST",
+            "value": 60
+          }
+        ],
+        "id": "qiao_route_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.qiaomian_relationship_route.choice.qiao_route_lover.feedback.1"
+        ],
+        "text": "event.qiaomian_relationship_route.choice.qiao_route_lover.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_no_wall_meeting",
+        "months": 1
+      },
+      "minTrust": 35,
+      "requiredEvents": [
+        "qiaomian_no_wall_meeting"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_relationship_route",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.qiaomian_relationship_route.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 8,
+    "title": "event.qiaomian_relationship_route.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_friend_rest_permission.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_friend_stay_rest",
+        "resultText": [
+          "event.qiaomian_friend_rest_permission.choice.qiao_friend_stay_rest.feedback.1"
+        ],
+        "text": "event.qiaomian_friend_rest_permission.choice.qiao_friend_stay_rest.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_relationship_route",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_relationship_route"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_friend_rest_permission",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 9,
+    "title": "event.qiaomian_friend_rest_permission.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_friend_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "brain_flash_rest_unlocked",
+            "npcId": "qiao_mian",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "qiao_friend_one_more",
+        "resultText": [
+          "event.qiaomian_friend_final.choice.qiao_friend_one_more.feedback.1"
+        ],
+        "text": "event.qiaomian_friend_final.choice.qiao_friend_one_more.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_friend_rest_permission",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_friend_rest_permission"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_friend_final",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 10,
+    "title": "event.qiaomian_friend_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.qiaomian_lover_first_rest_day.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "qiao_lover_keep_day",
+        "resultText": [
+          "event.qiaomian_lover_first_rest_day.choice.qiao_lover_keep_day.feedback.1"
+        ],
+        "text": "event.qiaomian_lover_first_rest_day.choice.qiao_lover_keep_day.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_relationship_route",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_relationship_route"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_lover_first_rest_day",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 75,
+    "source": "npc",
+    "storyStage": 9,
+    "title": "event.qiaomian_lover_first_rest_day.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.qiaomian_lover_final.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "qiao_lover_lie_down",
+        "resultText": [
+          "event.qiaomian_lover_final.choice.qiao_lover_lie_down.feedback.1"
+        ],
+        "text": "event.qiaomian_lover_final.choice.qiao_lover_lie_down.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "qiaomian_lover_first_rest_day",
+        "months": 1
+      },
+      "requiredEvents": [
+        "qiaomian_lover_first_rest_day"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiaomian_lover_final",
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian"
+    ],
+    "priority": 100,
+    "source": "npc",
+    "storyStage": 10,
+    "title": "event.qiaomian_lover_final.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.qiao_cross_biyi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_cross_biyi_1",
+        "resultText": [
+          "event.qiao_cross_biyi.choice.qiao_cross_biyi_1.feedback.1"
+        ],
+        "text": "event.qiao_cross_biyi.choice.qiao_cross_biyi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_biyi_2",
+        "resultText": [
+          "event.qiao_cross_biyi.choice.qiao_cross_biyi_2.feedback.1"
+        ],
+        "text": "event.qiao_cross_biyi.choice.qiao_cross_biyi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_biyi_3",
+        "resultText": [
+          "event.qiao_cross_biyi.choice.qiao_cross_biyi_3.feedback.1"
+        ],
+        "text": "event.qiao_cross_biyi.choice.qiao_cross_biyi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "qiao_mian",
+        "bi_yi"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiao_cross_biyi",
+    "ignoreLocationAvailability": true,
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian",
+      "bi_yi"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.qiao_cross_biyi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.qiao_cross_jingtai.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_cross_jingtai_1",
+        "resultText": [
+          "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_1.feedback.1"
+        ],
+        "text": "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_jingtai_2",
+        "resultText": [
+          "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_2.feedback.1"
+        ],
+        "text": "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_jingtai_3",
+        "resultText": [
+          "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_3.feedback.1"
+        ],
+        "text": "event.qiao_cross_jingtai.choice.qiao_cross_jingtai_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "qiao_mian",
+        "jing_tai"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiao_cross_jingtai",
+    "ignoreLocationAvailability": true,
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian",
+      "jing_tai"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.qiao_cross_jingtai.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.qiao_cross_linwen.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_cross_linwen_1",
+        "resultText": [
+          "event.qiao_cross_linwen.choice.qiao_cross_linwen_1.feedback.1"
+        ],
+        "text": "event.qiao_cross_linwen.choice.qiao_cross_linwen_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_linwen_2",
+        "resultText": [
+          "event.qiao_cross_linwen.choice.qiao_cross_linwen_2.feedback.1"
+        ],
+        "text": "event.qiao_cross_linwen.choice.qiao_cross_linwen_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_linwen_3",
+        "resultText": [
+          "event.qiao_cross_linwen.choice.qiao_cross_linwen_3.feedback.1"
+        ],
+        "text": "event.qiao_cross_linwen.choice.qiao_cross_linwen_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "qiao_mian",
+        "lin_wen"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiao_cross_linwen",
+    "ignoreLocationAvailability": true,
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian",
+      "lin_wen"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.qiao_cross_linwen.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.qiao_cross_hao.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_cross_hao_1",
+        "resultText": [
+          "event.qiao_cross_hao.choice.qiao_cross_hao_1.feedback.1"
+        ],
+        "text": "event.qiao_cross_hao.choice.qiao_cross_hao_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_hao_2",
+        "resultText": [
+          "event.qiao_cross_hao.choice.qiao_cross_hao_2.feedback.1"
+        ],
+        "text": "event.qiao_cross_hao.choice.qiao_cross_hao_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_hao_3",
+        "resultText": [
+          "event.qiao_cross_hao.choice.qiao_cross_hao_3.feedback.1"
+        ],
+        "text": "event.qiao_cross_hao.choice.qiao_cross_hao_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "qiao_mian",
+        "hao_tiantian"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiao_cross_hao",
+    "ignoreLocationAvailability": true,
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian",
+      "hao_tiantian"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.qiao_cross_hao.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.qiao_cross_dai.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "qiao_cross_dai_1",
+        "resultText": [
+          "event.qiao_cross_dai.choice.qiao_cross_dai_1.feedback.1"
+        ],
+        "text": "event.qiao_cross_dai.choice.qiao_cross_dai_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_dai_2",
+        "resultText": [
+          "event.qiao_cross_dai.choice.qiao_cross_dai_2.feedback.1"
+        ],
+        "text": "event.qiao_cross_dai.choice.qiao_cross_dai_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "qiao_mian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "qiao_cross_dai_3",
+        "resultText": [
+          "event.qiao_cross_dai.choice.qiao_cross_dai_3.feedback.1"
+        ],
+        "text": "event.qiao_cross_dai.choice.qiao_cross_dai_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": 35,
+      "requiredIntroducedNpcIds": [
+        "qiao_mian",
+        "dai_quan"
+      ]
+    },
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "qiao_mian",
+    "eventType": "NPC_STORY",
+    "id": "qiao_cross_dai",
+    "ignoreLocationAvailability": true,
+    "locationId": "climbing_gym",
+    "locationIds": [
+      "climbing_gym"
+    ],
+    "npcIds": [
+      "qiao_mian",
+      "dai_quan"
+    ],
+    "priority": 50,
+    "source": "npc",
+    "title": "event.qiao_cross_dai.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  }
+]

@@ -1,40 +1,45 @@
 /**
- * Live Like This — H5 UI (phase 3).
- * Original art + original flow (StartPage -> SetupView -> MONTH/PROFILE),
- * slim engine underneath. Pixel phone case is a desktop-only outer frame;
- * inside is the original portrait game. Old toy slice UI is discarded.
+ * Live Like This — H5 UI. Original art + original flow (StartPage ->
+ * SetupView -> MONTH/PLACES/PROFILE, annual report/plan each year, no
+ * month cap). Pixel phone case is a desktop-only outer frame; inside is
+ * the original portrait game. Content JSON and locales are code-split
+ * chunks injected by main.ts via mount deps (phase 2).
  */
-import { createNewGame, type GameState } from "../domain/index.js";
+import { createNewGame, monthlyIncomeFor, type GameState } from "../domain/index.js";
 import {
   MonthEngine,
   JAM_NPC_IDS,
+  type ContentPack,
   type PreparedMonth,
   type MonthResult,
   type Ending,
 } from "../engine/index.js";
-import { loadDefaultContent } from "../engine/content-default.js";
-import registrationJson from "../content/registration.json";
-import lifeBackgroundJson from "../content/life-background.json";
-import rareTalentsJson from "../content/rare-talents.json";
-import occupationalJson from "../content/occupational-conditions.json";
-import economyJson from "../content/economy.json";
+import type { UiContent } from "../engine/content-default.js";
 import {
   buildInitialProfile, careOptions, drawRareTalent, estimatedMonthlyLivingCost,
   lifeBackgroundTags, normalizeLifeBackground, randomLifeBackground,
   relationshipOptions, residenceCost, residenceOptions, validateSetup,
+  type GymObservationEntry,
   type LifeBackground, type OccupationalConditionContent,
   type RareTalentItem, type RegistrationContent,
 } from "../engine/index.js";
 
-const registration = registrationJson as unknown as RegistrationContent;
-const occupational = occupationalJson as unknown as OccupationalConditionContent;
-const lifeBgOptions = lifeBackgroundJson as unknown as Record<
-  string, Array<{ value: string; label: string }>
->;
-const rareTalents = rareTalentsJson as unknown as {
-  maxDraws: number;
-  items: RareTalentItem[];
+/* Injected by mount() once the code-split chunks arrive. */
+let registration: RegistrationContent;
+let occupational: OccupationalConditionContent;
+let lifeBgOptions: Record<string, Array<{ value: string; label: string }>>;
+let rareTalents: { maxDraws: number; items: RareTalentItem[] };
+let definitions: {
+  annualCommitments: Array<{
+    id: string;
+    label: string;
+    description: string;
+    hiddenWeeklyTargetRange: { min: number; max: number };
+  }>;
 };
+let npcsData: { npcs: Record<string, Record<string, unknown>>; order: string[] };
+let economyJson: { monthlyIncome: Record<string, number> };
+let theatreContent: { gymObservations: GymObservationEntry[] };
 const ICON = {
   health: "image/ui/pixel-icons/streamline/Interface-Essential-Heart-Favorite--Streamline-Pixel.png",
   energy: "image/ui/pixel-icons/streamline/Interface-Essential-Flash--Streamline-Pixel.png",
@@ -55,38 +60,32 @@ const ICON = {
 } as const;
 const icon = (path: string, size = 16) =>
   `<img class="px-icon" style="width:${size}px;height:${size}px" src="${asset(path)}" alt="">`;
-import definitions from "../content/definitions.json";
-import npcsData from "../content/npcs.json";
-import enLocale from "../locales/en.json";
-import zhLocale from "../locales/zh.json";
 import { UI_STRINGS, type Lang, type UiKey } from "./strings.js";
 import {
   VENDING_ITEMS, STORE_ITEMS, doPlaceAction, placeActionsLeft,
   engineMeta, resolveTheatre, theatreMarkerVisible, markTheatreViewed,
   type TheatreHotspot,
 } from "../engine/index.js";
-import theatreContent from "../content/theatre.json";
 
 const SAVE_KEY = "live-like-this-save-v1";
 const LANG_KEY = "live-like-this-lang";
 const SETTINGS_KEY = "live-like-this-settings-v1";
 const asset = (p: string) => `${import.meta.env.BASE_URL}assets/${p}`;
 
-type Screen = "title" | "setup" | "month" | "places" | "result" | "plan" | "people" | "profile" | "ending";
+type Screen = "title" | "setup" | "month" | "places" | "result" | "annual" | "plan" | "people" | "profile" | "ending";
 
 interface SaveFile {
   version: 1;
   savedAt: string;
-  stage: "month-start" | "result" | "ending";
+  stage: "month-start" | "result" | "annual" | "ending";
   state: GameState;
   result?: MonthResult;
 }
 
-const engine = new MonthEngine(loadDefaultContent());
-const locales: Record<Lang, Record<string, string>> = {
-  en: enLocale as Record<string, string>,
-  zh: zhLocale as Record<string, string>,
-};
+let engine: MonthEngine;
+const locales: Record<Lang, Record<string, string>> = { en: {}, zh: {} };
+let loadLocaleFn: (lang: Lang) => Promise<Record<string, string>> =
+  async () => ({});
 
 let lang: Lang = (localStorage.getItem(LANG_KEY) as Lang) || "en";
 let screen: Screen = "title";
@@ -115,7 +114,7 @@ const freshSetup = (): SetupState => ({
   lifeBackground: null,
   entryReasonIndex: 1,
   rareTalentId: null,
-  rareDrawsRemaining: rareTalents.maxDraws,
+  rareDrawsRemaining: 10,
 });
 let setup: SetupState = freshSetup();
 let lifeBgDraft: LifeBackground | null = null; // non-null = editor modal open
@@ -178,7 +177,7 @@ const startSceneLine = 1 + Math.floor(Math.random() * 5); // PickSceneLine
 /* MainPageTutorial main_page_first_visit_v1 + ResultCoachMark NPC guide:
    spotlight overlay (dim cutout + outline + card), persisted in engineMeta. */
 let loadingUntil = 0; // GameEntryLoadingPage brief overlay on new game
-let endingAnimUntil = 0; // 24-month completion teaser: black screen, vertical text
+let endingAnimUntil = 0; // legacy demo ending teaser: black screen, vertical text
 const TUT_TARGETS = ["scene", "response", "notice", "nav-month", "nav-places", "nav-profile"];
 function tutorialActiveStep(): number {
   if (!state || screen !== "month") return 0;
@@ -307,8 +306,8 @@ function choose(choiceId: string) {
     ending = result.ending;
     writeSave("ending");
     screen = "ending";
-    // 24 个月正常完成：先播黑屏竖排「预知后事，敬请期待」再进结局页。
-    // GAME_OVER 提前结束不播（原版直接进 GameOverPage 报告）。
+    // Legacy demo ending only: black-screen teaser before the report.
+    // GameOver goes straight to the final report, as in the original.
     if (ending.kind === "COMPLETED_24") endingAnimUntil = Date.now() + 4600;
   } else {
     // Save point: after month settlement, before next month starts.
@@ -319,15 +318,23 @@ function choose(choiceId: string) {
 }
 function nextMonth() {
   if (!state) return;
-  const prevYear = state.time.year;
+  // Original flow: December result -> annual report -> next annual plan
+  // -> January. The report reads the year that just finished.
+  if (state.time.month === 12) {
+    writeSave("annual");
+    screen = "annual";
+    return;
+  }
   engine.nextMonth(state);
   writeSave("month-start");
-  if (state.time.year !== prevYear) {
-    planChoice = state.annualPlans[state.annualPlans.length - 1]?.commitment ?? "KEEP_REGULAR";
-    screen = "plan";
-  } else {
-    startMonth();
-  }
+  startMonth();
+}
+function confirmAnnual() {
+  if (!state) return;
+  engine.nextMonth(state);
+  writeSave("month-start");
+  planChoice = state.annualPlans[state.annualPlans.length - 1]?.commitment ?? "KEEP_REGULAR";
+  screen = "plan";
 }
 function confirmPlan() {
   if (!state) return;
@@ -347,6 +354,7 @@ function continueSave() {
   result = save.result ?? null;
   ending = engine.evaluateEnding(state) ?? null;
   if (save.stage === "ending" && ending) screen = "ending";
+  else if (save.stage === "annual") screen = "annual";
   else if (save.stage === "result" && result) screen = "result";
   else startMonth(); // month-start (or mid-month legacy): re-prepare
 }
@@ -606,7 +614,7 @@ function loadingOverlay(): string {
   return `<div class="loading-overlay"><div class="loading-title">${u("loadingTitle")}</div>
     <div class="loading-line">${u(`loadingLine${line}` as UiKey)}</div></div>`;
 }
-/* 24-month completion teaser: black screen inside the phone, vertical
+/* Legacy demo-ending teaser: black screen inside the phone, vertical
    pixel text fading in character by character, then the ending page.
    Click skips. */
 function endingAnimOverlay(): string {
@@ -637,37 +645,42 @@ function layoutCoach(root: HTMLElement) {
   target?.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
   const pr = overlay.getBoundingClientRect();
   const tr = target?.getBoundingClientRect();
+  // Compact fit scales the stage with a transform; rects come back in
+  // scaled px while style offsets are in design px — convert.
+  const scale = overlay.offsetWidth ? pr.width / overlay.offsetWidth : 1;
+  const prW = overlay.offsetWidth || pr.width;
+  const prH = overlay.offsetHeight || pr.height;
   const pad = targetName.startsWith("nav-") ? 3 : 6;
-  let x = 12, y = 180, w = pr.width - 24, h = 140;
+  let x = 12, y = 180, w = prW - 24, h = 140;
   if (tr) {
-    x = Math.max(0, tr.left - pr.left - pad);
-    y = Math.max(0, tr.top - pr.top - pad);
-    w = Math.min(pr.width - x, tr.width + pad * 2);
-    h = Math.min(pr.height - y, tr.height + pad * 2);
-    h = Math.min(h, Math.max(48, pr.height - y - 68));
+    x = Math.max(0, (tr.left - pr.left) / scale - pad);
+    y = Math.max(0, (tr.top - pr.top) / scale - pad);
+    w = Math.min(prW - x, tr.width / scale + pad * 2);
+    h = Math.min(prH - y, tr.height / scale + pad * 2);
+    h = Math.min(h, Math.max(48, prH - y - 68));
   }
   const set = (sel: string, css: string) => {
     const el = overlay.querySelector<HTMLElement>(sel);
     if (el) el.style.cssText = css;
   };
-  set(".dim-top", `left:0;top:0;width:${pr.width}px;height:${y}px`);
+  set(".dim-top", `left:0;top:0;width:${prW}px;height:${y}px`);
   set(".dim-left", `left:0;top:${y}px;width:${x}px;height:${h}px`);
-  set(".dim-right", `left:${x + w}px;top:${y}px;width:${Math.max(0, pr.width - x - w)}px;height:${h}px`);
-  set(".dim-bottom", `left:0;top:${y + h}px;width:${pr.width}px;height:${Math.max(0, pr.height - y - h)}px`);
+  set(".dim-right", `left:${x + w}px;top:${y}px;width:${Math.max(0, prW - x - w)}px;height:${h}px`);
+  set(".dim-bottom", `left:0;top:${y + h}px;width:${prW}px;height:${Math.max(0, prH - y - h)}px`);
   set(".coach-outline", `left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
   set(".coach-glow", `left:${Math.max(0, x - 3)}px;top:${Math.max(0, y - 3)}px;width:${w + 6}px;height:${h + 6}px`);
   const card = overlay.querySelector<HTMLElement>(".coach-card");
   if (card) {
-    card.style.width = `${Math.max(240, pr.width - 32)}px`;
-    card.style.maxHeight = `${pr.height - 24}px`;
-    const cardH = Math.min(card.offsetHeight || 164, pr.height - 24);
+    card.style.width = `${Math.max(240, prW - 32)}px`;
+    card.style.maxHeight = `${prH - 24}px`;
+    const cardH = Math.min(card.offsetHeight || 164, prH - 24);
     const below = y + h + 12;
     const above = y - cardH - 12;
     let top: number;
-    if (below + cardH <= pr.height - 12) top = below;
+    if (below + cardH <= prH - 12) top = below;
     else if (above >= 12) top = above;
-    else top = Math.max(12, (pr.height - cardH) / 2);
-    top = Math.min(Math.max(12, top), Math.max(12, pr.height - cardH - 12));
+    else top = Math.max(12, (prH - cardH) / 2);
+    top = Math.min(Math.max(12, top), Math.max(12, prH - cardH - 12));
     card.style.top = `${top}px`;
   }
   const markers = overlay.querySelectorAll<HTMLElement>(".coach-marker");
@@ -677,7 +690,7 @@ function layoutCoach(root: HTMLElement) {
       const el = markers[i];
       if (!hs || !el) return;
       const r = hs.getBoundingClientRect();
-      el.style.cssText = `left:${r.left - pr.left - 3}px;top:${r.top - pr.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;animation-delay:${i * 0.12}s`;
+      el.style.cssText = `left:${(r.left - pr.left) / scale - 3}px;top:${(r.top - pr.top) / scale - 3}px;width:${r.width / scale + 6}px;height:${r.height / scale + 6}px;animation-delay:${i * 0.12}s`;
     });
   }
 }
@@ -1327,6 +1340,50 @@ function resultScreen(): string {
   </section>`;
 }
 
+/* BuildAnnualReportPage: wish / commitment / actual / body / life state /
+   important person / annual result, then next year's plan or archive. */
+function annualScreen(): string {
+  if (!state) return "";
+  const report = engine.annualReport(state);
+  const entry = (label: string, primary: string, secondary = "") => `
+    <div class="annual-entry">
+      <div class="annual-label">${esc(label)}</div>
+      <div class="annual-primary">${esc(primary)}</div>
+      ${secondary ? `<div class="annual-secondary">${esc(secondary)}</div>` : ""}
+    </div>`;
+  const important = report.importantNpcId
+    ? entry(
+        u("annualImportant"),
+        t(`npc.${report.importantNpcId}.name`),
+        report.importantNpcStateText
+          ? t(report.importantNpcStateText)
+          : u("annualImportantNoneBody"),
+      )
+    : entry(u("annualImportant"), u("annualImportantNone"), u("annualImportantNoneBody"));
+  const actualSecondary =
+    report.disappearedMonths >= 3
+      ? fmt(u("annualDisappeared"), { n: report.disappearedMonths })
+      : "";
+  const bodySecondary = report.hasAnomaly ? u("annualBodyAnomaly") : "";
+  return `<section class="screen scroll">
+    ${compactHeader()}
+    <img class="header-city" src="${asset("image/ui/header-city.webp")}" alt="">
+    <h2>${u("annualReportTitle")} · ${esc(fmt(u("annualReportHeading"), { name: state.playerName, y: report.year }))}</h2>
+    <p class="hint">${esc(fmt(u("annualStats"), { planned: report.plannedSessions, visits: report.gymVisits, effective: report.effectiveSessions }))}</p>
+    <div class="panel">
+      ${entry(u("annualWish"), t(`definitions.wishes.${report.initialWish}.label`))}
+      ${entry(u("annualCommitment"), t(`definitions.annualCommitments.${report.commitment}.label`))}
+      ${entry(u("annualActual"), u(report.actualTextKey as UiKey), actualSecondary)}
+      ${entry(u("annualBody"), u(report.bodyTextKey as UiKey), bodySecondary)}
+      ${entry(u("annualLifeState"), u(report.lifeStateKey as UiKey))}
+      ${important}
+      ${entry(u("annualResult"), u(report.endingTitleKey as UiKey), `${u(report.endingTextKey as UiKey)}\n${u(report.identificationKey as UiKey)}`)}
+    </div>
+    <button class="btn primary big" data-act="confirm-annual">${u("annualNextPlan")}</button>
+    <button class="btn danger-btn big" data-act="end-life">${u("endLife")}</button>
+  </section>`;
+}
+
 function planScreen(): string {
   return `<section class="screen scroll">
     ${compactHeader()}
@@ -1365,8 +1422,7 @@ function profileOverview(): string {
   const category = state.identity.category;
   const careerStatus = category === "freelancer" ? u("careerFreelance")
     : category === "family_caregiver" ? u("careerCaregiver") : u("careerEmployed");
-  const income = (economyJson as { monthlyIncome: Record<string, number> })
-    .monthlyIncome[category] ?? 100;
+  const income = monthlyIncomeFor(state, economyJson.monthlyIncome);
   const identityDisplay = t(`registration.identities.${category}.label`)
     + (state.identity.subtype
       ? ` · ${t(`registration.identities.${category}.specializations.${state.identity.subtype}.label`)}`
@@ -1793,9 +1849,20 @@ function endingScreen(): string {
       <p class="person-desc">${esc(fmt(t(String(pick.text)),
         { subject: state!.playerName }))}</p></article>`;
   }).join("");
+  const verdictReason =
+    ending.kind === "GAME_OVER" && ending.reason ? ending.reason : null;
+  const verdict = verdictReason
+    ? `<div class="panel ending-verdict">
+        <div class="annual-label">${esc(u(`endingVerdict_${verdictReason}_final` as UiKey))}</div>
+        <div class="annual-primary">${esc(u(`endingVerdict_${verdictReason}_title` as UiKey))}</div>
+        <p class="person-desc">${esc(u(`endingVerdict_${verdictReason}_body` as UiKey))}</p>
+        <p class="person-desc">${esc(fmt(u(`endingVerdict_${verdictReason}_reason` as UiKey), { subject: state.playerName }))}</p>
+      </div>`
+    : "";
   return `<section class="screen scroll ending">
     <img class="cover dim" src="${asset("image/ui/start-page-cover.webp")}" alt="">
     <h2>${ending.kind === "COMPLETED_24" ? u("endingCompleted") : u("endingGameOver")}</h2>
+    ${verdict}
     <div class="panel"><ul class="changes">
       <li><span>${u("monthsPlayed")}</span><b>${sum.monthsPlayed}</b></li>
       <li><span>${u("health")} / ${u("energy")} / ${u("stress")}</span><b>${Math.round(sum.health)} / ${Math.round(sum.energy)} / ${Math.round(sum.stress)}</b></li>
@@ -1814,8 +1881,54 @@ function endingScreen(): string {
   </section>`;
 }
 
+/* ---------------- viewport fit ----------------
+   Phones (direct or inside the itch.io embed): itch fixes the embed
+   iframe at 480x900 even on a 390px-wide phone, so the game overflowed
+   the device screen and the max-width media query never fired. Detect
+   a coarse-pointer small screen, hide the case (.compact in CSS), and
+   scale the 392px design stage to the *visible* width: inside an
+   oversized iframe that is the device screen width, not innerWidth.
+   Desktop embeds (fine pointer / large screen) keep the phone case. */
+const DESIGN_W = 392;
+function fitViewport() {
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const smallScreen = Math.min(window.screen.width, window.screen.height) <= 600;
+  const compact = coarse && smallScreen;
+  document.documentElement.classList.toggle("compact", compact);
+  if (!compact) return;
+  const targetW = Math.min(window.innerWidth, window.screen.width);
+  const targetH = Math.min(window.innerHeight, window.screen.height);
+  const scale = targetW / DESIGN_W;
+  document.documentElement.style.setProperty("--fit-scale", String(scale));
+  document.documentElement.style.setProperty(
+    "--stage-h", `${Math.round(targetH / scale)}px`);
+}
+
 /* ---------------- render / events ---------------- */
-export function mount(root: HTMLElement) {
+export interface MountDeps {
+  content: ContentPack;
+  uiContent: UiContent;
+  locale: Record<string, string>;
+  lang: Lang;
+  loadLocale: (lang: Lang) => Promise<Record<string, string>>;
+}
+
+export function mount(root: HTMLElement, deps: MountDeps) {
+  engine = new MonthEngine(deps.content);
+  registration = deps.uiContent.registration as RegistrationContent;
+  occupational = deps.uiContent.occupational as OccupationalConditionContent;
+  lifeBgOptions = deps.uiContent.lifeBackground as typeof lifeBgOptions;
+  rareTalents = deps.uiContent.rareTalents as typeof rareTalents;
+  definitions = deps.uiContent.definitions as typeof definitions;
+  npcsData = deps.uiContent.npcs as typeof npcsData;
+  economyJson = deps.uiContent.economy as typeof economyJson;
+  theatreContent = deps.uiContent.theatre as typeof theatreContent;
+  lang = deps.lang;
+  locales[lang] = deps.locale;
+  loadLocaleFn = deps.loadLocale;
+  setup = freshSetup();
+  setup.rareDrawsRemaining = rareTalents.maxDraws;
+  fitViewport();
   // Built-in pixel font via FontFace API (var() inside @font-face src is
   // not honoured by browsers). The Vercel preview loader may inject a blob
   // URL for the same font file via __PIXEL_FONT_BLOB_URL__.
@@ -1844,6 +1957,7 @@ export function mount(root: HTMLElement) {
       : screen === "month" ? monthScreen()
       : screen === "places" ? placesScreen()
       : screen === "result" ? resultScreen()
+      : screen === "annual" ? annualScreen()
       : screen === "plan" ? planScreen()
       : screen === "people" ? profileScreen()
       : screen === "profile" ? profileScreen()
@@ -1889,10 +2003,12 @@ export function mount(root: HTMLElement) {
       const scroller = root.querySelector<HTMLElement>(".screen.scroll");
       const section = root.querySelector<HTMLElement>("#result-section");
       if (scroller && section) {
-        const offset = window.innerWidth <= 600 ? 8 : 36;
+        const offset = document.documentElement.classList.contains("compact") ? 8 : 36;
+        const scale = scroller.offsetWidth
+          ? scroller.getBoundingClientRect().width / scroller.offsetWidth : 1;
         scroller.scrollTop +=
-          section.getBoundingClientRect().top -
-          scroller.getBoundingClientRect().top - offset;
+          (section.getBoundingClientRect().top -
+            scroller.getBoundingClientRect().top) / scale - offset;
       }
     }
     // After any programmatic scroll, so coach spotlight coords match.
@@ -1900,6 +2016,10 @@ export function mount(root: HTMLElement) {
   };
   root.addEventListener("pointerdown", () => { void startBgm(); }, { once: true });
   document.addEventListener("fullscreenchange", () => render());
+  const refit = () => { fitViewport(); layoutCoach(root); };
+  window.addEventListener("resize", refit);
+  window.addEventListener("orientationchange", refit);
+  window.visualViewport?.addEventListener("resize", refit);
   render();
 }
 
@@ -2079,9 +2199,16 @@ function bind(root: HTMLElement, render: () => void) {
         }
       }
       else if (act === "lang") {
-        lang = lang === "en" ? "zh" : "en";
-        localStorage.setItem(LANG_KEY, lang);
-        document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+        const next: Lang = lang === "en" ? "zh" : "en";
+        void (async () => {
+          if (Object.keys(locales[next]).length === 0) {
+            locales[next] = await loadLocaleFn(next);
+          }
+          lang = next;
+          localStorage.setItem(LANG_KEY, lang);
+          document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+          render();
+        })();
       } else if (act === "continue") { startModal = null; continueSave(); }
       else if (act === "fullscreen") { settingsOpen = false; toggleFullscreen(); }
       else if (act === "close-fullscreen-guide") {
@@ -2105,7 +2232,18 @@ function bind(root: HTMLElement, render: () => void) {
         ev.stopPropagation();
         const meta = engineMeta(state);
         const id = act.slice("npc-follow:".length);
-        meta.interestNpcId = meta.interestNpcId === id ? undefined : id;
+        if (meta.interestNpcId === id) {
+          meta.interestNpcId = undefined;
+          meta.interestGuaranteePending = false;
+          meta.interestGuaranteeEligibleMonth = undefined;
+          meta.interestSelectedAtMonth = undefined;
+        } else {
+          // NpcInterestService.Toggle: guarantee due next month.
+          meta.interestNpcId = id;
+          meta.interestSelectedAtMonth = state.time.absoluteMonth;
+          meta.interestGuaranteeEligibleMonth = state.time.absoluteMonth + 1;
+          meta.interestGuaranteePending = true;
+        }
         writeSave(screen === "result" ? "result" : "month-start");
       }
       else if (act === "skip-ending-anim") endingAnimUntil = 0;
@@ -2219,6 +2357,7 @@ function bind(root: HTMLElement, render: () => void) {
         }
       } else if (act === "next") nextMonth();
       else if (act === "confirm-plan") confirmPlan();
+      else if (act === "confirm-annual") confirmAnnual();
       else if (act === "people") { profileTab = "relations"; screen = "profile"; }
       else if (act === "profile") {
         returnScreen = screen;

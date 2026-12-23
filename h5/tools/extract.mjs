@@ -26,7 +26,12 @@ const SCRIPTS_DIR = path.join(REPO_DIR, "scripts");
 const CONTENT_DIR = path.join(H5_DIR, "src", "content");
 const LOCALES_DIR = path.join(H5_DIR, "src", "locales");
 
-const JAM_NPCS = ["jing_tai", "lin_wen", "bi_yi", "kun_kun", "levi", "zhou_kai_dan"];
+// Full port (2026-12-23): all 19 NPCs in original NpcData.Order.
+const ALL_NPCS = [
+  "jing_tai", "tang_bo", "levi", "lu_si", "hao_tiantian", "kun_kun", "bi_yi",
+  "lin_wen", "a_ruo", "zhou_kai_dan", "zhou_xu", "qiao_mian", "dai_quan",
+  "zhen_ziran", "chi_zhou", "he_zu", "chang_xie", "gu_huan", "yue_zhen",
+];
 
 // ---------------------------------------------------------------------------
 // Lua execution
@@ -89,7 +94,7 @@ function luaToJs(L, idx, file, atPath) {
     case lua.LUA_TNIL:
       return undefined;
     case lua.LUA_TBOOLEAN:
-      return lua.lua_toboolean(L, idx) !== 0;
+      return lua.lua_toboolean(L, idx) === true;
     case lua.LUA_TNUMBER:
       return lua.lua_tonumber(L, idx);
     case lua.LUA_TSTRING:
@@ -145,62 +150,107 @@ function selectSubsets() {
     lin_wen: "data/LinWenEventData.lua",
     bi_yi: "data/BiYiEventData.lua",
     kun_kun: "data/KunKunEventData.lua",
+    tang_bo: "data/TangBoEventData.lua",
+    lu_si: "data/LuSiEventData.lua",
+    hao_tiantian: "data/HaoTiantianEventData.lua",
+    a_ruo: "data/ARuoEventData.lua",
+    zhou_xu: "data/ZhouXuEventData.lua",
+    zhou_kai_dan: "data/ZhouKaidanEventData.lua",
   };
   const out = {};
+  const seenEventIds = new Set();
+  const claim = (events) => (events ?? []).filter((e) => {
+    if (!e || typeof e.id !== "string" || seenEventIds.has(e.id)) return false;
+    seenEventIds.add(e.id);
+    return true;
+  });
 
   for (const [npcId, file] of Object.entries(npcEventFiles)) {
     out[`events-npc-${npcId.replace(/_/g, "-")}.json`] = {
       rootKey: null, // events key themselves by id
-      data: runLuaFile(file).Events,
+      data: claim(runLuaFile(file).Events),
     };
   }
 
-  // Levi's chain lives in NpcEventData.lua, which merges every NPC file;
-  // keep only his own events. Zhou Kai Dan has a dedicated file.
-  out["events-npc-levi.json"] = {
-    rootKey: null,
-    data: runLuaFile("data/NpcEventData.lua").Events.filter(
-      (e) => e && e.eventNpcId === "levi" && e.id !== "tang_bo_intro",
-    ),
+  // NpcEventData.lua is the master aggregate (588 events): Levi's chain,
+  // the remaining NPCs without dedicated files (qiao_mian, dai_quan,
+  // zhen_ziran, chi_zhou, he_zu, chang_xie, gu_huan, yue_zhen), cross-NPC
+  // and shared-pool events. Dedupe against dedicated files, split the rest
+  // by eventNpcId; events with no owner go to the shared pool file.
+  const aggregate = claim(runLuaFile("data/NpcEventData.lua").Events);
+  const byNpc = new Map();
+  const shared = [];
+  for (const e of aggregate) {
+    if (typeof e.eventNpcId === "string" && ALL_NPCS.includes(e.eventNpcId)) {
+      if (!byNpc.has(e.eventNpcId)) byNpc.set(e.eventNpcId, []);
+      byNpc.get(e.eventNpcId).push(e);
+    } else shared.push(e);
+  }
+  for (const [npcId, events] of byNpc) {
+    const file = `events-npc-${npcId.replace(/_/g, "-")}.json`;
+    if (out[file]) out[file].data = [...out[file].data, ...events];
+    else out[file] = { rootKey: null, data: events };
+  }
+  out["events-shared.json"] = { rootKey: null, data: shared };
+
+  // Shared / system event pools (full port phase 1: extracted + translated;
+  // dedicated system services wire them in later phases).
+  const pools = {
+    "events-venue-short.json": "data/VenueShortNpcEventData.lua",
+    "events-special-location.json": "data/SpecialLocationNpcEventData.lua",
+    "events-new-special-location.json": "data/NewSpecialLocationNpcEventData.lua",
+    "events-relationship-post.json": "data/RelationshipPostEventData.lua",
+    "events-former-lover.json": "data/FormerLoverEventData.lua",
+    "events-body-echo.json": "data/BodyEchoEventData.lua",
+    "events-small-accident.json": "data/SmallBodyAccidentData.lua",
+    "events-injury-compensation.json": "data/InjuryCompensationEventData.lua",
   };
-  out["events-npc-zhou-kai-dan.json"] = {
-    rootKey: null,
-    data: runLuaFile("data/ZhouKaidanEventData.lua").Events.filter(
-      (e) => e && e.eventNpcId === "zhou_kai_dan",
-    ),
+  for (const [file, lua] of Object.entries(pools)) {
+    out[file] = { rootKey: null, data: claim(runLuaFile(lua).Events) };
+  }
+
+  const trainingLoc = runLuaFile("data/TrainingLocationEventData.lua");
+  out["events-training-location.json"] = {
+    rootKey: "trainingLocation",
+    data: {
+      normalEvents: claim(Object.values(trainingLoc.NormalEvents ?? {}).flat()),
+      unlockEvents: claim(Object.values(trainingLoc.UnlockEvents ?? {}).flat()),
+    },
   };
 
-  // Career major events (CareerMajorEventData): the 24-month build fires
-  // exactly one, fixed at the end of month 12, so only events whose
-  // tenure gate is reachable by then are extracted.
+  out["gym-observations.json"] = {
+    rootKey: "gymObservation",
+    data: { entries: runLuaFile("data/GymObservationData.lua").Entries },
+  };
+
+  // Career major events: full set (jam kept only minCareerMonths<=12).
   out["events-career-major.json"] = {
     rootKey: "careerMajor",
-    data: {
-      events: runLuaFile("data/CareerMajorEventData.lua").Events.filter(
-        (e) => e && (e.minCareerMonths ?? 0) <= 12,
-      ),
-    },
+    data: { events: claim(runLuaFile("data/CareerMajorEventData.lua").Events) },
+  };
+  out["events-life-status-major.json"] = {
+    rootKey: "lifeStatusMajor",
+    data: { events: claim(runLuaFile("data/LifeStatusMajorEventData.lua").Events) },
   };
 
   const body = runLuaFile("data/BodyEventData.lua");
   out["events-body.json"] = {
     rootKey: "body",
     data: {
-      events: body.Events,
-      followupEvents: body.FollowupEvents,
+      events: claim(body.Events),
+      followupEvents: claim(body.FollowupEvents),
       waistBlockEvent: body.WaistBlockEvent,
       partLabels: body.PartLabels,
     },
   };
+  if (body.WaistBlockEvent?.id) seenEventIds.add(body.WaistBlockEvent.id);
 
   const combo = runLuaFile("data/BodyComboEventData.lua");
   out["events-body-combo.json"] = {
     rootKey: "bodyCombo",
-    data: { events: combo.Events, waistLevelFourEmergency: combo.WaistLevelFourEmergency },
+    data: { events: claim(combo.Events), waistLevelFourEmergency: combo.WaistLevelFourEmergency },
   };
 
-  // All career groups (every identity PoolFor can reach). Group structure
-  // kept so the engine can pick common+subtype like CareerEventData.PoolFor.
   const career = runLuaFile("data/CareerEventData.lua");
   out["events-career.json"] = {
     rootKey: "career",
@@ -209,13 +259,11 @@ function selectSubsets() {
 
   const npcData = runLuaFile("data/NpcData.lua");
   const npcs = {};
-  for (const id of JAM_NPCS) npcs[id] = npcData.Npcs[id];
-  // rootKey applies to the npcs map itself so keys read npc.lin_wen.name,
-  // not npc.npcs.lin_wen.name; `order` carries no copy.
+  for (const id of ALL_NPCS) npcs[id] = npcData.Npcs[id];
   out["npcs.json"] = {
     rootKey: "npc",
     data: npcs,
-    wrap: (transformed) => ({ order: [...JAM_NPCS], npcs: transformed }),
+    wrap: (transformed) => ({ order: [...ALL_NPCS], npcs: transformed }),
   };
 
   const reg = runLuaFile("data/RegistrationData.lua");
@@ -269,7 +317,6 @@ function selectSubsets() {
     rootKey: "definitions",
     data: {
       wishes: defs.Wishes,
-      // 1-based Lua tuple {min, max} -> named object.
       annualCommitments: defs.AnnualCommitments.map((c) => ({
         ...c,
         hiddenWeeklyTargetRange: {
@@ -277,10 +324,12 @@ function selectSubsets() {
           max: c.hiddenWeeklyTargetRange[1],
         },
       })),
+      aftermathEvents: claim(defs.AftermathEvents),
+      responseEvents: claim(Object.values(defs.ResponseEvents ?? {}).flat()),
     },
   };
 
-  // Income / housing / living-cost constants only; shop items deferred.
+  // Full economy data incl. shop/vending item tables (phase 4 wires shop).
   const eco = runLuaFile("data/EconomyData.lua");
   out["economy.json"] = {
     rootKey: "economy",
@@ -293,6 +342,9 @@ function selectSubsets() {
       housing: eco.Housing,
       livingCosts: eco.LivingCosts,
       monthlyIncome: eco.MonthlyIncome,
+      shopItems: eco.ShopItems,
+      vendingItems: eco.VendingItems,
+      storeItems: eco.StoreItems,
     },
   };
 

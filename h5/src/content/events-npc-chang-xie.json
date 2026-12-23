@@ -1,0 +1,987 @@
+[
+  {
+    "body": "event.former_chang_xie_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chang_xie_ask_sets",
+        "resultText": [
+          "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_ask_sets.feedback.1"
+        ],
+        "text": "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chang_xie_let_first",
+        "resultText": [
+          "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_let_first.feedback.1"
+        ],
+        "text": "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chang_xie_move_away",
+        "resultText": [
+          "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_move_away.feedback.1"
+        ],
+        "text": "event.former_chang_xie_awkward_equipment.choice.former_chang_xie_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_chang_xie_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "chang_xie",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_chang_xie_awkward_equipment",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_chang_xie_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_chang_xie_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chang_xie_share_equipment",
+        "resultText": [
+          "event.former_chang_xie_settled_greeting.choice.former_chang_xie_share_equipment.feedback.1"
+        ],
+        "text": "event.former_chang_xie_settled_greeting.choice.former_chang_xie_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chang_xie_brief_greeting",
+        "resultText": [
+          "event.former_chang_xie_settled_greeting.choice.former_chang_xie_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_chang_xie_settled_greeting.choice.former_chang_xie_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_chang_xie_sets_only",
+        "resultText": [
+          "event.former_chang_xie_settled_greeting.choice.former_chang_xie_sets_only.feedback.1"
+        ],
+        "text": "event.former_chang_xie_settled_greeting.choice.former_chang_xie_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_chang_xie_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "chang_xie",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_chang_xie_settled_greeting",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_chang_xie_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.changxie_intro_low_speed.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "conservative_pacing_unlocked",
+            "npcId": "chang_xie",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "changxie_intro_join",
+        "resultText": [
+          "event.changxie_intro_low_speed.choice.changxie_intro_join.feedback.1"
+        ],
+        "text": "event.changxie_intro_low_speed.choice.changxie_intro_join.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "conservative_pacing_unlocked",
+            "npcId": "chang_xie",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "changxie_intro_timer",
+        "resultText": [
+          "event.changxie_intro_low_speed.choice.changxie_intro_timer.feedback.1"
+        ],
+        "text": "event.changxie_intro_low_speed.choice.changxie_intro_timer.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "chang_xie"
+      ]
+    },
+    "eventBadge": "event.changxie_intro_low_speed.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "FIRST_MEET",
+    "id": "changxie_intro_low_speed",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 185,
+    "source": "npc",
+    "title": "event.changxie_intro_low_speed.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.changxie_shoelace_cycle.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "changxie_lawful",
+        "resultText": [
+          "event.changxie_shoelace_cycle.choice.changxie_lawful.feedback.1"
+        ],
+        "text": "event.changxie_shoelace_cycle.choice.changxie_lawful.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "changxie_double",
+        "resultText": [
+          "event.changxie_shoelace_cycle.choice.changxie_double.feedback.1"
+        ],
+        "text": "event.changxie_shoelace_cycle.choice.changxie_double.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_intro_low_speed",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_intro_low_speed"
+      ]
+    },
+    "eventBadge": "event.changxie_shoelace_cycle.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_STORY",
+    "id": "changxie_shoelace_cycle",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.changxie_shoelace_cycle.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.changxie_professional_pace.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "changxie_follow",
+        "resultText": [
+          "event.changxie_professional_pace.choice.changxie_follow.feedback.1"
+        ],
+        "text": "event.changxie_professional_pace.choice.changxie_follow.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "changxie_wait_late",
+        "resultText": [
+          "event.changxie_professional_pace.choice.changxie_wait_late.feedback.1"
+        ],
+        "text": "event.changxie_professional_pace.choice.changxie_wait_late.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_shoelace_cycle",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_shoelace_cycle"
+      ]
+    },
+    "eventBadge": "event.changxie_professional_pace.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_STORY",
+    "id": "changxie_professional_pace",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.changxie_professional_pace.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.changxie_do_not_lie.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "changxie_stool",
+        "resultText": [
+          "event.changxie_do_not_lie.choice.changxie_stool.feedback.1"
+        ],
+        "text": "event.changxie_do_not_lie.choice.changxie_stool.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "changxie_floor",
+        "resultText": [
+          "event.changxie_do_not_lie.choice.changxie_floor.feedback.1"
+        ],
+        "text": "event.changxie_do_not_lie.choice.changxie_floor.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_professional_pace",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_professional_pace"
+      ]
+    },
+    "eventBadge": "event.changxie_do_not_lie.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_STORY",
+    "id": "changxie_do_not_lie",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.changxie_do_not_lie.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.changxie_cross_jing.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "changxie_cross_jing_1",
+        "resultText": [
+          "event.changxie_cross_jing.choice.changxie_cross_jing_1.feedback.1"
+        ],
+        "text": "event.changxie_cross_jing.choice.changxie_cross_jing_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "changxie_cross_jing_2",
+        "resultText": [
+          "event.changxie_cross_jing.choice.changxie_cross_jing_2.feedback.1"
+        ],
+        "text": "event.changxie_cross_jing.choice.changxie_cross_jing_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "changxie_cross_jing_3",
+        "resultText": [
+          "event.changxie_cross_jing.choice.changxie_cross_jing_3.feedback.1"
+        ],
+        "text": "event.changxie_cross_jing.choice.changxie_cross_jing_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "chang_xie",
+        "jing_tai"
+      ],
+      "requiredEvents": [
+        "changxie_shoelace_cycle"
+      ],
+      "requiredIntroducedNpcIds": [
+        "chang_xie",
+        "jing_tai"
+      ]
+    },
+    "eventBadge": "event.changxie_cross_jing.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_STORY",
+    "id": "changxie_cross_jing",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie",
+      "jing_tai"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.changxie_cross_jing.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.changxie_cross_dai.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "changxie_cross_dai_1",
+        "resultText": [
+          "event.changxie_cross_dai.choice.changxie_cross_dai_1.feedback.1"
+        ],
+        "text": "event.changxie_cross_dai.choice.changxie_cross_dai_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "changxie_cross_dai_2",
+        "resultText": [
+          "event.changxie_cross_dai.choice.changxie_cross_dai_2.feedback.1"
+        ],
+        "text": "event.changxie_cross_dai.choice.changxie_cross_dai_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "changxie_cross_dai_3",
+        "resultText": [
+          "event.changxie_cross_dai.choice.changxie_cross_dai_3.feedback.1"
+        ],
+        "text": "event.changxie_cross_dai.choice.changxie_cross_dai_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "chang_xie",
+        "dai_quan"
+      ],
+      "requiredEvents": [
+        "changxie_professional_pace"
+      ],
+      "requiredIntroducedNpcIds": [
+        "chang_xie",
+        "dai_quan"
+      ]
+    },
+    "eventBadge": "event.changxie_cross_dai.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_STORY",
+    "id": "changxie_cross_dai",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie",
+      "dai_quan"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.changxie_cross_dai.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.changxie_deep_no_reason.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "changxie_deep_no_reason_1",
+        "resultText": [
+          "event.changxie_deep_no_reason.choice.changxie_deep_no_reason_1.feedback.1"
+        ],
+        "text": "event.changxie_deep_no_reason.choice.changxie_deep_no_reason_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "changxie_deep_no_reason_2",
+        "resultText": [
+          "event.changxie_deep_no_reason.choice.changxie_deep_no_reason_2.feedback.1"
+        ],
+        "text": "event.changxie_deep_no_reason.choice.changxie_deep_no_reason_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 22,
+      "requiredAnyEvents": [
+        "changxie_cross_jing",
+        "changxie_cross_dai"
+      ],
+      "requiredEvents": [
+        "changxie_intro_low_speed",
+        "changxie_shoelace_cycle",
+        "changxie_professional_pace",
+        "changxie_do_not_lie"
+      ]
+    },
+    "eventBadge": "event.changxie_deep_no_reason.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_deep_no_reason",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 82,
+    "source": "npc",
+    "title": "event.changxie_deep_no_reason.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.changxie_relation_keep_energy.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "chang_xie",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "changxie_relation_keep_energy_friend",
+        "npcId": "chang_xie",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_friend.feedback.1"
+        ],
+        "text": "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "chang_xie",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "changxie_relation_keep_energy_lover",
+        "npcId": "chang_xie",
+        "relationshipRoute": "lover",
+        "requiresNoActiveAnomalies": false,
+        "requiresRehabBoundary": false,
+        "resultText": [
+          "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_lover.feedback.1"
+        ],
+        "text": "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_lover.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "changxie_relation_keep_energy_wait",
+        "resultText": [
+          "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_wait.feedback.1"
+        ],
+        "text": "event.changxie_relation_keep_energy.choice.changxie_relation_keep_energy_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_deep_no_reason",
+        "months": 1
+      },
+      "minTrust": 28,
+      "requiredEvents": [
+        "changxie_deep_no_reason"
+      ],
+      "requiredNoRelationshipResult": true
+    },
+    "eventBadge": "event.changxie_relation_keep_energy.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_relation_keep_energy",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 80,
+    "source": "npc",
+    "title": "event.changxie_relation_keep_energy.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.changxie_friend_rest_first.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "changxie_friend_rest_first_continue",
+        "resultText": [
+          "event.changxie_friend_rest_first.choice.changxie_friend_rest_first_continue.feedback.1"
+        ],
+        "text": "event.changxie_friend_rest_first.choice.changxie_friend_rest_first_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_relation_keep_energy",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_relation_keep_energy"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.changxie_friend_rest_first.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_friend_rest_first",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.changxie_friend_rest_first.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.changxie_romance_not_training.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "changxie_romance_not_training_continue",
+        "resultText": [
+          "event.changxie_romance_not_training.choice.changxie_romance_not_training_continue.feedback.1"
+        ],
+        "text": "event.changxie_romance_not_training.choice.changxie_romance_not_training_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_relation_keep_energy",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_relation_keep_energy"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.changxie_romance_not_training.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_romance_not_training",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.changxie_romance_not_training.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.changxie_romance_finish_together.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "changxie_romance_finish_together_continue",
+        "resultText": [
+          "event.changxie_romance_finish_together.choice.changxie_romance_finish_together_continue.feedback.1"
+        ],
+        "text": "event.changxie_romance_finish_together.choice.changxie_romance_finish_together_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_romance_not_training",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_romance_not_training"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.changxie_romance_finish_together.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_romance_finish_together",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.changxie_romance_finish_together.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.changxie_romance_end_remaining_energy.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "changxie_romance_end_remaining_energy_continue",
+        "resultText": [
+          "event.changxie_romance_end_remaining_energy.choice.changxie_romance_end_remaining_energy_continue.feedback.1"
+        ],
+        "text": "event.changxie_romance_end_remaining_energy.choice.changxie_romance_end_remaining_energy_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "changxie_romance_finish_together",
+        "months": 1
+      },
+      "requiredEvents": [
+        "changxie_romance_finish_together"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.changxie_romance_end_remaining_energy.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "changxie_romance_end_remaining_energy",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.changxie_romance_end_remaining_energy.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.changxie_relationship_repeat.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "changxie_relationship_repeat_friend",
+        "npcId": "chang_xie",
+        "requiredRelationshipResult": "BEST_FRIEND",
+        "resultText": [
+          "event.changxie_relationship_repeat.choice.changxie_relationship_repeat_friend.feedback.1"
+        ],
+        "text": "event.changxie_relationship_repeat.choice.changxie_relationship_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chang_xie",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "changxie_relationship_repeat_lover",
+        "npcId": "chang_xie",
+        "requiredRelationshipResult": "LOVER",
+        "resultText": [
+          "event.changxie_relationship_repeat.choice.changxie_relationship_repeat_lover.feedback.1"
+        ],
+        "text": "event.changxie_relationship_repeat.choice.changxie_relationship_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "changxie_friend_rest_first",
+        "changxie_romance_end_remaining_energy"
+      ]
+    },
+    "cooldownMonths": 2,
+    "eventBadge": "event.changxie_relationship_repeat.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chang_xie",
+    "eventType": "REPEAT",
+    "id": "changxie_relationship_repeat",
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "chang_xie"
+    ],
+    "priority": 30,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.changxie_relationship_repeat.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  }
+]

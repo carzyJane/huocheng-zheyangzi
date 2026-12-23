@@ -1,7 +1,7 @@
 [
   {
     "body": "event.linwen_intro.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -52,7 +52,7 @@
       }
     ],
     "conditions": {
-      "introCompleted": true,
+      "introCompleted": false,
       "requiredIntroducedNpcIds": [
         "levi"
       ],
@@ -74,17 +74,17 @@
       "lin_wen",
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 60,
     "priority": 42,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_intro.title",
     "type": "INTRO"
   },
   {
     "body": "event.linwen_no_unsolicited_advice.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -142,7 +142,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 72,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 1,
     "title": "event.linwen_no_unsolicited_advice.title",
@@ -150,7 +150,7 @@
   },
   {
     "body": "event.linwen_regression.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -207,7 +207,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 72,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 2,
     "title": "event.linwen_regression.title",
@@ -215,7 +215,7 @@
   },
   {
     "body": "event.linwen_record_happened.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -284,7 +284,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 105,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 3,
     "title": "event.linwen_record_happened.title",
@@ -292,7 +292,7 @@
   },
   {
     "body": "event.linwen_everyone_trains_other.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -350,7 +350,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 112,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 4,
     "title": "event.linwen_everyone_trains_other.title",
@@ -358,7 +358,7 @@
   },
   {
     "body": "event.linwen_breakfast.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -433,7 +433,7 @@
   },
   {
     "body": "event.linwen_levi_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -475,17 +475,17 @@
       "lin_wen",
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 7,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_levi_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_tang_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -527,17 +527,17 @@
       "lin_wen",
       "tang_bo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 6,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_tang_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_lusi_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -579,17 +579,17 @@
       "lin_wen",
       "lu_si"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 5,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_lusi_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_kun_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -631,17 +631,17 @@
       "lin_wen",
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 4,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_kun_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_biyi_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -683,17 +683,17 @@
       "lin_wen",
       "bi_yi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 3,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_biyi_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_aruo_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -735,17 +735,17 @@
       "lin_wen",
       "a_ruo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 2,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_aruo_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_hao_insight.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -787,17 +787,17 @@
       "lin_wen",
       "hao_tiantian"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 1,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_hao_insight.title",
     "type": "CROSS"
   },
   {
     "body": "event.linwen_no_answer_health.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -843,7 +843,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 145,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 6,
     "title": "event.linwen_no_answer_health.title",
@@ -851,7 +851,7 @@
   },
   {
     "body": "event.linwen_no_answer_injury.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -897,7 +897,7 @@
     "occupiesMajorSlot": true,
     "preferredMonth": 1,
     "priority": 145,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 6,
     "title": "event.linwen_no_answer_injury.title",
@@ -905,7 +905,7 @@
   },
   {
     "body": "event.linwen_quote_scene.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -944,17 +944,17 @@
     "npcIds": [
       "lin_wen"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 4,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_quote_scene.title",
     "type": "COMMON"
   },
   {
     "body": "event.linwen_quote_acceptance.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -993,17 +993,17 @@
     "npcIds": [
       "lin_wen"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 3,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_quote_acceptance.title",
     "type": "COMMON"
   },
   {
     "body": "event.linwen_quote_witness.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1042,17 +1042,17 @@
     "npcIds": [
       "lin_wen"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 2,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_quote_witness.title",
     "type": "COMMON"
   },
   {
     "body": "event.linwen_quote_where.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1091,12 +1091,973 @@
     "npcIds": [
       "lin_wen"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "preferredMonth": 1,
     "priority": 1,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.linwen_quote_where.title",
     "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lin_wen_second_breakfast.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lin_share",
+        "resultText": [
+          "event.relationship_post_lin_wen_second_breakfast.choice.post_lin_share.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_second_breakfast.choice.post_lin_share.label"
+      },
+      {
+        "effects": {},
+        "id": "post_lin_talk",
+        "resultText": [
+          "event.relationship_post_lin_wen_second_breakfast.choice.post_lin_talk.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_second_breakfast.choice.post_lin_talk.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "linwen_quote_where"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lin_wen_second_breakfast",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lin_wen",
+    "source": "npc",
+    "title": "event.relationship_post_lin_wen_second_breakfast.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lin_wen_ten_minutes.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_lin_walk",
+        "resultText": [
+          "event.relationship_post_lin_wen_ten_minutes.choice.post_lin_walk.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_ten_minutes.choice.post_lin_walk.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lin_stop_early",
+        "resultText": [
+          "event.relationship_post_lin_wen_ten_minutes.choice.post_lin_stop_early.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_ten_minutes.choice.post_lin_stop_early.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "linwen_quote_where"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lin_wen_ten_minutes",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lin_wen",
+    "source": "npc",
+    "title": "event.relationship_post_lin_wen_ten_minutes.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lin_wen_old_wrap.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_lin_help_repair",
+        "resultText": [
+          "event.relationship_post_lin_wen_old_wrap.choice.post_lin_help_repair.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_old_wrap.choice.post_lin_help_repair.label"
+      },
+      {
+        "effects": {},
+        "id": "post_lin_new_spare",
+        "resultText": [
+          "event.relationship_post_lin_wen_old_wrap.choice.post_lin_new_spare.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_old_wrap.choice.post_lin_new_spare.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "linwen_quote_where"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lin_wen_old_wrap",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lin_wen",
+    "source": "npc",
+    "title": "event.relationship_post_lin_wen_old_wrap.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lin_wen_your_silence.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lin_sit",
+        "resultText": [
+          "event.relationship_post_lin_wen_your_silence.choice.post_lin_sit.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_your_silence.choice.post_lin_sit.label"
+      },
+      {
+        "effects": {},
+        "id": "post_lin_small_talk",
+        "resultText": [
+          "event.relationship_post_lin_wen_your_silence.choice.post_lin_small_talk.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_your_silence.choice.post_lin_small_talk.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "linwen_quote_where"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lin_wen_your_silence",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lin_wen",
+    "source": "npc",
+    "title": "event.relationship_post_lin_wen_your_silence.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_lin_wen_small_memory.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_lin_thanks",
+        "resultText": [
+          "event.relationship_post_lin_wen_small_memory.choice.post_lin_thanks.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_small_memory.choice.post_lin_thanks.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_lin_remember_back",
+        "resultText": [
+          "event.relationship_post_lin_wen_small_memory.choice.post_lin_remember_back.feedback.1"
+        ],
+        "text": "event.relationship_post_lin_wen_small_memory.choice.post_lin_remember_back.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "linwen_quote_where"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_lin_wen_small_memory",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:lin_wen",
+    "source": "npc",
+    "title": "event.relationship_post_lin_wen_small_memory.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.rehab_cross_recovery_not_regression.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "type": "SHORTEN_ANOMALY_RECOVERY"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_recovery_plan",
+        "resultText": [
+          "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_plan.feedback.1"
+        ],
+        "text": "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_plan.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "type": "ADD_INJURY_RISK_INCREASE_CHARGE",
+            "value": 1
+          }
+        ],
+        "id": "rehab_recovery_heavier",
+        "resultText": [
+          "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_heavier.feedback.1"
+        ],
+        "text": "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_heavier.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_recovery_ask",
+        "resultText": [
+          "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_ask.feedback.1"
+        ],
+        "text": "event.rehab_cross_recovery_not_regression.choice.rehab_recovery_ask.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen",
+        "kun_kun"
+      ],
+      "requiredGlobalEvents": [
+        "linwen_regression"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "rehab_cross_recovery_not_regression",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "lin_wen",
+      "kun_kun"
+    ],
+    "preferredMonth": 1,
+    "priority": 66,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.rehab_cross_recovery_not_regression.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.rehab_repeat_small_motion.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 18,
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "rehab_repeat_slow",
+        "resultText": [
+          "event.rehab_repeat_small_motion.choice.rehab_repeat_slow.feedback.1"
+        ],
+        "text": "event.rehab_repeat_small_motion.choice.rehab_repeat_slow.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen"
+      ],
+      "requiredGlobalEvents": [
+        "linwen_regression"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "rehab_repeat_small_motion",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "once": false,
+    "participants": [
+      "lin_wen"
+    ],
+    "preferredMonth": 1,
+    "priority": 10,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.rehab_repeat_small_motion.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hike_linwen_training.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -10,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hike_training_watch_off",
+        "resultText": [
+          "event.hike_linwen_training.choice.hike_training_watch_off.feedback.1"
+        ],
+        "text": "event.hike_linwen_training.choice.hike_training_watch_off.label"
+      },
+      {
+        "effects": [
+          {
+            "key": "hiking_route_recorded",
+            "npcId": "lin_wen",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_training_record",
+        "resultText": [
+          "event.hike_linwen_training.choice.hike_training_record.feedback.1"
+        ],
+        "text": "event.hike_linwen_training.choice.hike_training_record.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hike_training_calories",
+        "resultText": [
+          "event.hike_linwen_training.choice.hike_training_calories.feedback.1",
+          "event.hike_linwen_training.choice.hike_training_calories.feedback.2"
+        ],
+        "text": "event.hike_linwen_training.choice.hike_training_calories.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen"
+      ],
+      "requiredGlobalEvents": [
+        "linwen_breakfast"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hike_linwen_training",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "lin_wen"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hike_linwen_training.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.hike_cross_no_mirror.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "hike_mirror_photo",
+        "resultText": [
+          "event.hike_cross_no_mirror.choice.hike_mirror_photo.feedback.1"
+        ],
+        "text": "event.hike_cross_no_mirror.choice.hike_mirror_photo.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_mirror_continue",
+        "resultText": [
+          "event.hike_cross_no_mirror.choice.hike_mirror_continue.feedback.1"
+        ],
+        "text": "event.hike_cross_no_mirror.choice.hike_mirror_continue.label"
+      },
+      {
+        "effects": {},
+        "id": "hike_mirror_nobody",
+        "resultText": [
+          "event.hike_cross_no_mirror.choice.hike_mirror_nobody.feedback.1"
+        ],
+        "text": "event.hike_cross_no_mirror.choice.hike_mirror_nobody.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen",
+        "tang_bo"
+      ],
+      "requiredGlobalEvents": [
+        "hike_linwen_training"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hike_cross_no_mirror",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "lin_wen",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 72,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hike_cross_no_mirror.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hike_cross_route_plan.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "bi_yi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_route_biyi",
+        "resultText": [
+          "event.hike_cross_route_plan.choice.hike_route_biyi.feedback.1"
+        ],
+        "text": "event.hike_cross_route_plan.choice.hike_route_biyi.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_route_jingtai",
+        "resultText": [
+          "event.hike_cross_route_plan.choice.hike_route_jingtai.feedback.1"
+        ],
+        "text": "event.hike_cross_route_plan.choice.hike_route_jingtai.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -7,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_route_linwen",
+        "resultText": [
+          "event.hike_cross_route_plan.choice.hike_route_linwen.feedback.1"
+        ],
+        "text": "event.hike_cross_route_plan.choice.hike_route_linwen.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen",
+        "jing_tai",
+        "bi_yi"
+      ],
+      "requiredGlobalEvents": [
+        "hike_linwen_training"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen",
+        "jing_tai",
+        "bi_yi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hike_cross_route_plan",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "jing_tai",
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "lin_wen",
+      "jing_tai",
+      "bi_yi"
+    ],
+    "preferredMonth": 1,
+    "priority": 70,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hike_cross_route_plan.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hike_cross_more_than_gym.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 5,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -8,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_life_rest",
+        "resultText": [
+          "event.hike_cross_more_than_gym.choice.hike_life_rest.feedback.1"
+        ],
+        "text": "event.hike_cross_more_than_gym.choice.hike_life_rest.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hike_life_down",
+        "resultText": [
+          "event.hike_cross_more_than_gym.choice.hike_life_down.feedback.1"
+        ],
+        "text": "event.hike_cross_more_than_gym.choice.hike_life_down.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_life_reliable",
+        "resultText": [
+          "event.hike_cross_more_than_gym.choice.hike_life_reliable.feedback.1"
+        ],
+        "text": "event.hike_cross_more_than_gym.choice.hike_life_reliable.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen",
+        "jing_tai"
+      ],
+      "requiredGlobalEvents": [
+        "hike_linwen_training",
+        "linwen_everyone_trains_other"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hike_cross_more_than_gym",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "lin_wen",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "lin_wen",
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hike_cross_more_than_gym.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hike_repeat_wrong_turn.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 18,
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "lin_wen",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hike_repeat_choose",
+        "resultText": [
+          "event.hike_repeat_wrong_turn.choice.hike_repeat_choose.feedback.1"
+        ],
+        "text": "event.hike_repeat_wrong_turn.choice.hike_repeat_choose.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "lin_wen"
+      ],
+      "requiredGlobalEvents": [
+        "hike_linwen_training"
+      ],
+      "requiredIntroducedNpcIds": [
+        "lin_wen"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "lin_wen",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hike_repeat_wrong_turn",
+    "ignoreLocationAvailability": true,
+    "locationId": "hiking_route",
+    "locationIds": [
+      "hiking_route"
+    ],
+    "npcIds": [
+      "lin_wen"
+    ],
+    "occupiesMajorSlot": false,
+    "once": false,
+    "participants": [
+      "lin_wen"
+    ],
+    "preferredMonth": 1,
+    "priority": 10,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hike_repeat_wrong_turn.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": false
   }
 ]

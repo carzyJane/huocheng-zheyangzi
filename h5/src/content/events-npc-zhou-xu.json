@@ -1,0 +1,4886 @@
+[
+  {
+    "body": "event.zhouxu_c01_venue_approval.body",
+    "bypassMidStageGate": true,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c01_help",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_help.feedback.1"
+        ],
+        "text": "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_help.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c01_cup",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_cup.feedback.1"
+        ],
+        "text": "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_cup.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c01_wait",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_wait.feedback.1"
+        ],
+        "text": "event.zhouxu_c01_venue_approval.choice.zhouxu_c01_wait.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "zhou_xu"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c01_venue_approval",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": true,
+    "preferredMonth": 1,
+    "priority": 88,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c01_venue_approval.title",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.zhouxu_c02_not_in_plan.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c02_push",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_push.feedback.1"
+        ],
+        "text": "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_push.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c02_table",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_table.feedback.1"
+        ],
+        "text": "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_table.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_c02_safe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_safe.feedback.1"
+        ],
+        "text": "event.zhouxu_c02_not_in_plan.choice.zhouxu_c02_safe.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c01_venue_approval"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c02_not_in_plan",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c02_not_in_plan.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c03_two_sets.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c03_know",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c03_two_sets.choice.zhouxu_c03_know.feedback.1"
+        ],
+        "text": "event.zhouxu_c03_two_sets.choice.zhouxu_c03_know.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 3
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c03_relation",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c03_two_sets.choice.zhouxu_c03_relation.feedback.1"
+        ],
+        "text": "event.zhouxu_c03_two_sets.choice.zhouxu_c03_relation.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c03_style",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c03_two_sets.choice.zhouxu_c03_style.feedback.1"
+        ],
+        "text": "event.zhouxu_c03_two_sets.choice.zhouxu_c03_style.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c02_not_in_plan"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c03_two_sets",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 24,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c03_two_sets.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhouxu_c04_cup_contents.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c04_coffee",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_coffee.feedback.1"
+        ],
+        "text": "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_coffee.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c04_electrolyte",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_electrolyte.feedback.1"
+        ],
+        "text": "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_electrolyte.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c04_liquid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_liquid.feedback.1"
+        ],
+        "text": "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_liquid.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c04_drink",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_drink.feedback.1"
+        ],
+        "text": "event.zhouxu_c04_cup_contents.choice.zhouxu_c04_drink.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c03_two_sets"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c04_cup_contents",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 22,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c04_cup_contents.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhouxu_c05_change_one.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c05_why",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c05_change_one.choice.zhouxu_c05_why.feedback.1"
+        ],
+        "text": "event.zhouxu_c05_change_one.choice.zhouxu_c05_why.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c05_plan",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c05_change_one.choice.zhouxu_c05_plan.feedback.1"
+        ],
+        "text": "event.zhouxu_c05_change_one.choice.zhouxu_c05_plan.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c05_like",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c05_change_one.choice.zhouxu_c05_like.feedback.1"
+        ],
+        "text": "event.zhouxu_c05_change_one.choice.zhouxu_c05_like.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c02_not_in_plan"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c05_change_one",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c05_change_one.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c06_return_loading.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c06_adapt",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c06_return_loading.choice.zhouxu_c06_adapt.feedback.1"
+        ],
+        "text": "event.zhouxu_c06_return_loading.choice.zhouxu_c06_adapt.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c06_phd",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c06_return_loading.choice.zhouxu_c06_phd.feedback.1"
+        ],
+        "text": "event.zhouxu_c06_return_loading.choice.zhouxu_c06_phd.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_c06_income",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c06_return_loading.choice.zhouxu_c06_income.feedback.1"
+        ],
+        "text": "event.zhouxu_c06_return_loading.choice.zhouxu_c06_income.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c05_change_one"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c06_return_loading",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "revealedFlags": {
+      "returning_phd_revealed": true
+    },
+    "source": "npc",
+    "title": "event.zhouxu_c06_return_loading.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c07_stop_training.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_c07_less",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c07_stop_training.choice.zhouxu_c07_less.feedback.1"
+        ],
+        "text": "event.zhouxu_c07_stop_training.choice.zhouxu_c07_less.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": 2,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhouxu_c07_rest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c07_stop_training.choice.zhouxu_c07_rest.feedback.1"
+        ],
+        "text": "event.zhouxu_c07_stop_training.choice.zhouxu_c07_rest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhouxu_c07_stay",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c07_stop_training.choice.zhouxu_c07_stay.feedback.1"
+        ],
+        "text": "event.zhouxu_c07_stop_training.choice.zhouxu_c07_stay.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -7
+          }
+        ],
+        "id": "zhouxu_c07_excuse",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c07_stop_training.choice.zhouxu_c07_excuse.feedback.1"
+        ],
+        "text": "event.zhouxu_c07_stop_training.choice.zhouxu_c07_excuse.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c06_return_loading"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c07_stop_training",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c07_stop_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c08_stable.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c08_change",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c08_stable.choice.zhouxu_c08_change.feedback.1"
+        ],
+        "text": "event.zhouxu_c08_stable.choice.zhouxu_c08_change.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c08_force",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c08_stable.choice.zhouxu_c08_force.feedback.1"
+        ],
+        "text": "event.zhouxu_c08_stable.choice.zhouxu_c08_force.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_c08_progress",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c08_stable.choice.zhouxu_c08_progress.feedback.1"
+        ],
+        "text": "event.zhouxu_c08_stable.choice.zhouxu_c08_progress.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c07_stop_training"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c08_stable",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c08_stable.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c09_curator_absent.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c09_work",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_work.feedback.1"
+        ],
+        "text": "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_work.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c09_find",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_find.feedback.1"
+        ],
+        "text": "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_find.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c09_goal",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_goal.feedback.1"
+        ],
+        "text": "event.zhouxu_c09_curator_absent.choice.zhouxu_c09_goal.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c08_stable"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c09_curator_absent",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 24,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c09_curator_absent.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhouxu_c10_loose_lid.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c10_music",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_music.feedback.1"
+        ],
+        "text": "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_music.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c10_play",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_play.feedback.1"
+        ],
+        "text": "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_play.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c10_beat",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_beat.feedback.1"
+        ],
+        "text": "event.zhouxu_c10_loose_lid.choice.zhouxu_c10_beat.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c09_curator_absent"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c10_loose_lid",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 22,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c10_loose_lid.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhouxu_c11_static_reveal.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c11_rapper",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_rapper.feedback.1"
+        ],
+        "text": "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_rapper.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "abstractness",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_COUNTER",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_c11_sign",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_sign.feedback.1"
+        ],
+        "text": "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_sign.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c11_rhythm",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_rhythm.feedback.1"
+        ],
+        "text": "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_rhythm.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -7
+          }
+        ],
+        "id": "zhouxu_c11_tell",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_tell.feedback.1"
+        ],
+        "text": "event.zhouxu_c11_static_reveal.choice.zhouxu_c11_tell.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c08_stable"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c11_static_reveal",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "revealedFlags": {
+      "sequence_outside_revealed": true
+    },
+    "source": "npc",
+    "title": "event.zhouxu_c11_static_reveal.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c12_no_degree_gate.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_c12_no_gate",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_no_gate.feedback.1"
+        ],
+        "text": "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_no_gate.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_c12_rare",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_rare.feedback.1"
+        ],
+        "text": "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_rare.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_c12_bias",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_bias.feedback.1"
+        ],
+        "text": "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_bias.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_c12_market",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_market.feedback.1"
+        ],
+        "text": "event.zhouxu_c12_no_degree_gate.choice.zhouxu_c12_market.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c11_static_reveal"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c12_no_degree_gate",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c12_no_degree_gate.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c13_only_training.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_c13_separate",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c13_only_training.choice.zhouxu_c13_separate.feedback.1"
+        ],
+        "text": "event.zhouxu_c13_only_training.choice.zhouxu_c13_separate.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_c13_rapper",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c13_only_training.choice.zhouxu_c13_rapper.feedback.1"
+        ],
+        "text": "event.zhouxu_c13_only_training.choice.zhouxu_c13_rapper.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_c13_gym",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c13_only_training.choice.zhouxu_c13_gym.feedback.1"
+        ],
+        "text": "event.zhouxu_c13_only_training.choice.zhouxu_c13_gym.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c12_no_degree_gate"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c13_only_training",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_c13_only_training.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_c14_after_close.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "consequenceHint": "event.zhouxu_c14_after_close.choice.zhouxu_c14_lover.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "key": "lover_candidate",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhouxu_c14_lover",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c14_after_close.choice.zhouxu_c14_lover.feedback.1"
+        ],
+        "text": "event.zhouxu_c14_after_close.choice.zhouxu_c14_lover.label"
+      },
+      {
+        "consequenceHint": "event.zhouxu_c14_after_close.choice.zhouxu_c14_friend.consequenceHint",
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "friend",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 3
+          },
+          {
+            "npcId": "zhou_xu",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "zhouxu_c14_friend",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c14_after_close.choice.zhouxu_c14_friend.feedback.1"
+        ],
+        "text": "event.zhouxu_c14_after_close.choice.zhouxu_c14_friend.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_c14_wait",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_c14_after_close.choice.zhouxu_c14_wait.feedback.1"
+        ],
+        "text": "event.zhouxu_c14_after_close.choice.zhouxu_c14_wait.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "minTrust": 45,
+      "requiredEvents": [
+        "zhouxu_c13_only_training"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_c14_after_close",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 105,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.zhouxu_c14_after_close.relationshipNodeText",
+    "source": "npc",
+    "storyStage": 5,
+    "title": "event.zhouxu_c14_after_close.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhouxu_f01_protocol.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_f01_deal",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f01_protocol.choice.zhouxu_f01_deal.feedback.1"
+        ],
+        "text": "event.zhouxu_f01_protocol.choice.zhouxu_f01_deal.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_f01_invite",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f01_protocol.choice.zhouxu_f01_invite.feedback.1"
+        ],
+        "text": "event.zhouxu_f01_protocol.choice.zhouxu_f01_invite.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_f01_push",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f01_protocol.choice.zhouxu_f01_push.feedback.1"
+        ],
+        "text": "event.zhouxu_f01_protocol.choice.zhouxu_f01_push.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c14_after_close"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f01_protocol",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f01_protocol.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_f02_failed_data.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "delta": -10,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhouxu_f02_continue",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f02_failed_data.choice.zhouxu_f02_continue.feedback.1"
+        ],
+        "text": "event.zhouxu_f02_failed_data.choice.zhouxu_f02_continue.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_f02_comfort",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f02_failed_data.choice.zhouxu_f02_comfort.feedback.1"
+        ],
+        "text": "event.zhouxu_f02_failed_data.choice.zhouxu_f02_comfort.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_f02_push",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f02_failed_data.choice.zhouxu_f02_push.feedback.1"
+        ],
+        "text": "event.zhouxu_f02_failed_data.choice.zhouxu_f02_push.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_f01_protocol"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f02_failed_data",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f02_failed_data.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_f03_stop_collecting.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_f03_ok",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_ok.feedback.1"
+        ],
+        "text": "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_ok.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -7
+          }
+        ],
+        "id": "zhouxu_f03_hide",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_hide.feedback.1"
+        ],
+        "text": "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_hide.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_f03_stay",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_stay.feedback.1"
+        ],
+        "text": "event.zhouxu_f03_stop_collecting.choice.zhouxu_f03_stay.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_f02_failed_data"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f03_stop_collecting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f03_stop_collecting.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_f04_empty_cup.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_f04_water",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_water.feedback.1"
+        ],
+        "text": "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_water.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_f04_forget",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_forget.feedback.1"
+        ],
+        "text": "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_forget.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_f04_drink",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_drink.feedback.1"
+        ],
+        "text": "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_drink.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_f04_plan",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_plan.feedback.1"
+        ],
+        "text": "event.zhouxu_f04_empty_cup.choice.zhouxu_f04_plan.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_f03_stop_collecting"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f04_empty_cup",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f04_empty_cup.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_f05_no_explanation.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_f05_wait",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_wait.feedback.1"
+        ],
+        "text": "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_wait.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_f05_answer",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_answer.feedback.1"
+        ],
+        "text": "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_answer.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_f05_refuse",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_refuse.feedback.1"
+        ],
+        "text": "event.zhouxu_f05_no_explanation.choice.zhouxu_f05_refuse.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_f04_empty_cup"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f05_no_explanation",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f05_no_explanation.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_f06_fixed_variable.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "zhouxu_f06_pair",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_pair.feedback.1"
+        ],
+        "text": "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_pair.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "peer_review",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhouxu_f06_together",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_together.feedback.1"
+        ],
+        "text": "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_together.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 8
+          },
+          {
+            "key": "peer_review",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhouxu_f06_keep",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_keep.feedback.1"
+        ],
+        "text": "event.zhouxu_f06_fixed_variable.choice.zhouxu_f06_keep.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_f05_no_explanation"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_f06_fixed_variable",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 120,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_f06_fixed_variable.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhouxu_r01_observation.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_r01_observation_close",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_close.feedback.1"
+        ],
+        "text": "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_r01_observation_steady",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_steady.feedback.1"
+        ],
+        "text": "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_steady.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_r01_observation_avoid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_avoid.feedback.1"
+        ],
+        "text": "event.zhouxu_r01_observation.choice.zhouxu_r01_observation_avoid.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_c14_after_close"
+      ],
+      "requiredFlags": {
+        "lover_candidate": true
+      }
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r01_observation",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r01_observation.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r02_spotting.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_r02_spotting_close",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_close.feedback.1"
+        ],
+        "text": "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_r02_spotting_steady",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_steady.feedback.1"
+        ],
+        "text": "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_steady.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_r02_spotting_avoid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_avoid.feedback.1"
+        ],
+        "text": "event.zhouxu_r02_spotting.choice.zhouxu_r02_spotting_avoid.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r01_observation"
+      ],
+      "requiredFlags": {
+        "lover_candidate": true
+      }
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r02_spotting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r02_spotting.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r03_not_date.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_r03_not_date_close",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_close.feedback.1"
+        ],
+        "text": "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_r03_not_date_steady",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_steady.feedback.1"
+        ],
+        "text": "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_steady.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_r03_not_date_avoid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_avoid.feedback.1"
+        ],
+        "text": "event.zhouxu_r03_not_date.choice.zhouxu_r03_not_date_avoid.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r02_spotting"
+      ],
+      "requiredFlags": {
+        "lover_candidate": true
+      }
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r03_not_date",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r03_not_date.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r04_two_versions.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_r04_two_versions_close",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_close.feedback.1"
+        ],
+        "text": "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_r04_two_versions_steady",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_steady.feedback.1"
+        ],
+        "text": "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_steady.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_r04_two_versions_avoid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_avoid.feedback.1"
+        ],
+        "text": "event.zhouxu_r04_two_versions.choice.zhouxu_r04_two_versions_avoid.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r03_not_date"
+      ],
+      "requiredFlags": {
+        "lover_candidate": true
+      }
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r04_two_versions",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r04_two_versions.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r05_outlier.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 6
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_r05_outlier_close",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_close.feedback.1"
+        ],
+        "text": "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_close.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "romance",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_AFFINITY",
+            "value": 1
+          }
+        ],
+        "id": "zhouxu_r05_outlier_steady",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_steady.feedback.1"
+        ],
+        "text": "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_steady.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": -4
+          }
+        ],
+        "id": "zhouxu_r05_outlier_avoid",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_avoid.feedback.1"
+        ],
+        "text": "event.zhouxu_r05_outlier.choice.zhouxu_r05_outlier_avoid.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r04_two_versions"
+      ],
+      "requiredFlags": {
+        "lover_candidate": true
+      }
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r05_outlier",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 72,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r05_outlier.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r06_no_abstract.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "disallowPartnerReplacement": true,
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "npcId": "zhou_xu",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "zhouxu_r06_yes",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_yes.feedback.1"
+        ],
+        "text": "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_yes.label"
+      },
+      {
+        "disallowPartnerReplacement": true,
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "npcId": "zhou_xu",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "zhouxu_r06_sample",
+        "relationshipRoute": "lover",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_sample.feedback.1"
+        ],
+        "text": "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_sample.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "zhouxu_r06_wait",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_wait.feedback.1"
+        ],
+        "text": "event.zhouxu_r06_no_abstract.choice.zhouxu_r06_wait.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r05_outlier"
+      ]
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r06_no_abstract",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 118,
+    "relationshipNode": true,
+    "relationshipNodeText": "event.zhouxu_r06_no_abstract.relationshipNodeText",
+    "source": "npc",
+    "title": "event.zhouxu_r06_no_abstract.title",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.zhouxu_r07_trial.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_r07_trial_honest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r07_trial.choice.zhouxu_r07_trial_honest.feedback.1"
+        ],
+        "text": "event.zhouxu_r07_trial.choice.zhouxu_r07_trial_honest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "zhouxu_r07_trial_learn",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r07_trial.choice.zhouxu_r07_trial_learn.feedback.1"
+        ],
+        "text": "event.zhouxu_r07_trial.choice.zhouxu_r07_trial_learn.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r06_no_abstract"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r07_trial",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 82,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r07_trial.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r08_missing.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r08_missing_honest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r08_missing.choice.zhouxu_r08_missing_honest.feedback.1"
+        ],
+        "text": "event.zhouxu_r08_missing.choice.zhouxu_r08_missing_honest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r08_missing_learn",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r08_missing.choice.zhouxu_r08_missing_learn.feedback.1"
+        ],
+        "text": "event.zhouxu_r08_missing.choice.zhouxu_r08_missing_learn.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r07_trial"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r08_missing",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 82,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r08_missing.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r09_apology_cup.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r09_apology_cup_honest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r09_apology_cup.choice.zhouxu_r09_apology_cup_honest.feedback.1"
+        ],
+        "text": "event.zhouxu_r09_apology_cup.choice.zhouxu_r09_apology_cup_honest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r09_apology_cup_learn",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r09_apology_cup.choice.zhouxu_r09_apology_cup_learn.feedback.1"
+        ],
+        "text": "event.zhouxu_r09_apology_cup.choice.zhouxu_r09_apology_cup_learn.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r08_missing"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r09_apology_cup",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 82,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r09_apology_cup.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r10_ask_help.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r10_ask_help_honest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r10_ask_help.choice.zhouxu_r10_ask_help_honest.feedback.1"
+        ],
+        "text": "event.zhouxu_r10_ask_help.choice.zhouxu_r10_ask_help_honest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 7
+          }
+        ],
+        "id": "zhouxu_r10_ask_help_learn",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r10_ask_help.choice.zhouxu_r10_ask_help_learn.feedback.1"
+        ],
+        "text": "event.zhouxu_r10_ask_help.choice.zhouxu_r10_ask_help_learn.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r09_apology_cup"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r10_ask_help",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 82,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r10_ask_help.title",
+    "type": "STORY"
+  },
+  {
+    "body": "event.zhouxu_r11_long_project.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "stable_variable",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhouxu_r11_long_project_honest",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r11_long_project.choice.zhouxu_r11_long_project_honest.feedback.1"
+        ],
+        "text": "event.zhouxu_r11_long_project.choice.zhouxu_r11_long_project_honest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 10
+          },
+          {
+            "key": "stable_variable",
+            "npcId": "zhou_xu",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "zhouxu_r11_long_project_learn",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_r11_long_project.choice.zhouxu_r11_long_project_learn.feedback.1"
+        ],
+        "text": "event.zhouxu_r11_long_project.choice.zhouxu_r11_long_project_learn.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredEvents": [
+        "zhouxu_r10_ask_help"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "earliestMonth": 2,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_r11_long_project",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": true,
+    "openingCandidate": false,
+    "preferredMonth": 2,
+    "priority": 125,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_r11_long_project.title",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.zhouxu_relationship_repeat.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhouxu_repeat_friend",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_relationship_repeat.choice.zhouxu_repeat_friend.feedback.1"
+        ],
+        "text": "event.zhouxu_relationship_repeat.choice.zhouxu_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "zhouxu_repeat_lover",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_relationship_repeat.choice.zhouxu_repeat_lover.feedback.1"
+        ],
+        "text": "event.zhouxu_relationship_repeat.choice.zhouxu_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 4,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_relationship_repeat",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 0,
+    "relationshipNode": false,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.zhouxu_relationship_repeat.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.zhouxu_s01_real_person.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_s01_real_person_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_s01_real_person.choice.zhouxu_s01_real_person_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_s01_real_person.choice.zhouxu_s01_real_person_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c11_static_reveal"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_s01_real_person",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_s01_real_person.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_s02_fan_rules.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_s02_fan_rules_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_s02_fan_rules.choice.zhouxu_s02_fan_rules_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_s02_fan_rules.choice.zhouxu_s02_fan_rules_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_s01_real_person"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_s02_fan_rules",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_s02_fan_rules.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_s03_filter_loss.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_s03_filter_loss_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_s03_filter_loss.choice.zhouxu_s03_filter_loss_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_s03_filter_loss.choice.zhouxu_s03_filter_loss_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_s02_fan_rules"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_s03_filter_loss",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_s03_filter_loss.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_s04_forgot_lyrics.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_s04_forgot_lyrics_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_s04_forgot_lyrics.choice.zhouxu_s04_forgot_lyrics_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_s04_forgot_lyrics.choice.zhouxu_s04_forgot_lyrics_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_s03_filter_loss"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_s04_forgot_lyrics",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_s04_forgot_lyrics.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_s05_not_material.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_s05_not_material_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_s05_not_material.choice.zhouxu_s05_not_material_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_s05_not_material.choice.zhouxu_s05_not_material_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_s04_forgot_lyrics"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_s05_not_material",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_s05_not_material.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_k01_two_systems.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_k01_two_systems_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_k01_two_systems.choice.zhouxu_k01_two_systems_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_k01_two_systems.choice.zhouxu_k01_two_systems_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c03_two_sets"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_k01_two_systems",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_k01_two_systems.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_k02_no_push.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_k02_no_push_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_k02_no_push.choice.zhouxu_k02_no_push_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_k02_no_push.choice.zhouxu_k02_no_push_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_k01_two_systems"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_k02_no_push",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_k02_no_push.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_k03_spot.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_k03_spot_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_k03_spot.choice.zhouxu_k03_spot_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_k03_spot.choice.zhouxu_k03_spot_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_k02_no_push"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_k03_spot",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_k03_spot.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_k04_highest_review.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_k04_highest_review_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_k04_highest_review.choice.zhouxu_k04_highest_review_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_k04_highest_review.choice.zhouxu_k04_highest_review_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_k03_spot"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_k04_highest_review",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_k04_highest_review.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_k05_sing.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_k05_sing_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_k05_sing.choice.zhouxu_k05_sing_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_k05_sing.choice.zhouxu_k05_sing_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_k04_highest_review"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_k05_sing",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_k05_sing.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_t01_conditional_handsome.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_t01_conditional_handsome_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_t01_conditional_handsome.choice.zhouxu_t01_conditional_handsome_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_t01_conditional_handsome.choice.zhouxu_t01_conditional_handsome_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c06_return_loading"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_t01_conditional_handsome",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_t01_conditional_handsome.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_t02_limited_skin.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_t02_limited_skin_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_t02_limited_skin.choice.zhouxu_t02_limited_skin_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_t02_limited_skin.choice.zhouxu_t02_limited_skin_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c11_static_reveal"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_t02_limited_skin",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_t02_limited_skin.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_t03_degree_bias.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_t03_degree_bias_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_t03_degree_bias.choice.zhouxu_t03_degree_bias_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_t03_degree_bias.choice.zhouxu_t03_degree_bias_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_t02_limited_skin"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_t03_degree_bias",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_t03_degree_bias.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_t04_attraction_zero.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_t04_attraction_zero_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_t04_attraction_zero.choice.zhouxu_t04_attraction_zero_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_t04_attraction_zero.choice.zhouxu_t04_attraction_zero_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_t03_degree_bias"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_t04_attraction_zero",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_t04_attraction_zero.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_l01_legs.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_l01_legs_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_l01_legs.choice.zhouxu_l01_legs_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_l01_legs.choice.zhouxu_l01_legs_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c05_change_one"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_l01_legs",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_l01_legs.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_l02_form_review.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_l02_form_review_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_l02_form_review.choice.zhouxu_l02_form_review_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_l02_form_review.choice.zhouxu_l02_form_review_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_l01_legs"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_l02_form_review",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_l02_form_review.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_l03_recovery_day.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_l03_recovery_day_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_l03_recovery_day.choice.zhouxu_l03_recovery_day_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_l03_recovery_day.choice.zhouxu_l03_recovery_day_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_l02_form_review"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_l03_recovery_day",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_l03_recovery_day.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_l04_whose_cup.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_l04_whose_cup_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_l04_whose_cup.choice.zhouxu_l04_whose_cup_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_l04_whose_cup.choice.zhouxu_l04_whose_cup_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_l03_recovery_day"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_l04_whose_cup",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_l04_whose_cup.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_l05_reliable_spot.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_l05_reliable_spot_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_l05_reliable_spot.choice.zhouxu_l05_reliable_spot_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_l05_reliable_spot.choice.zhouxu_l05_reliable_spot_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_l04_whose_cup"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "levi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_l05_reliable_spot",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "levi"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_l05_reliable_spot.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_a01_marketing_claim.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_a01_marketing_claim_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_a01_marketing_claim.choice.zhouxu_a01_marketing_claim_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_a01_marketing_claim.choice.zhouxu_a01_marketing_claim_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c06_return_loading"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_a01_marketing_claim",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_a01_marketing_claim.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_a02_cup_update.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_a02_cup_update_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_a02_cup_update.choice.zhouxu_a02_cup_update_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_a02_cup_update.choice.zhouxu_a02_cup_update_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_a01_marketing_claim"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_a02_cup_update",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_a02_cup_update.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_a03_not_in_plan.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_a03_not_in_plan_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_a03_not_in_plan.choice.zhouxu_a03_not_in_plan_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_a03_not_in_plan.choice.zhouxu_a03_not_in_plan_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_a02_cup_update"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_a03_not_in_plan",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_a03_not_in_plan.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_a04_cat_purchase.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_a04_cat_purchase_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_a04_cat_purchase.choice.zhouxu_a04_cat_purchase_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_a04_cat_purchase.choice.zhouxu_a04_cat_purchase_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_a03_not_in_plan"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_a04_cat_purchase",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_a04_cat_purchase.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_a05_buff.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_a05_buff_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_a05_buff.choice.zhouxu_a05_buff_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_a05_buff.choice.zhouxu_a05_buff_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_a04_cat_purchase"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_a05_buff",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_a05_buff.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_g01_cat_meeting.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_g01_cat_meeting_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_g01_cat_meeting.choice.zhouxu_g01_cat_meeting_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_g01_cat_meeting.choice.zhouxu_g01_cat_meeting_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_c11_static_reveal"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo",
+        "levi",
+        "tang_bo",
+        "jing_tai",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_g01_cat_meeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo",
+      "levi",
+      "tang_bo",
+      "jing_tai",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_g01_cat_meeting.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_g02_handsome_vote.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_g02_handsome_vote_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_g02_handsome_vote.choice.zhouxu_g02_handsome_vote_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_g02_handsome_vote.choice.zhouxu_g02_handsome_vote_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_g01_cat_meeting"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo",
+        "levi",
+        "tang_bo",
+        "jing_tai",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_g02_handsome_vote",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo",
+      "levi",
+      "tang_bo",
+      "jing_tai",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_g02_handsome_vote.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_g03_training_debate.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_g03_training_debate_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_g03_training_debate.choice.zhouxu_g03_training_debate_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_g03_training_debate.choice.zhouxu_g03_training_debate_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_g02_handsome_vote"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo",
+        "levi",
+        "tang_bo",
+        "jing_tai",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_g03_training_debate",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo",
+      "levi",
+      "tang_bo",
+      "jing_tai",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_g03_training_debate.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.zhouxu_g04_closing.body",
+    "bypassMidStageGate": false,
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "zhou_xu",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "zhouxu_g04_closing_observe",
+        "resultText": [
+          "event.relationRecord.zhou_xu",
+          "event.zhouxu_g04_closing.choice.zhouxu_g04_closing_observe.feedback.1"
+        ],
+        "text": "event.zhouxu_g04_closing.choice.zhouxu_g04_closing_observe.label"
+      }
+    ],
+    "conditions": {
+      "requiredEvents": [
+        "zhouxu_g03_training_debate"
+      ],
+      "requiredIntroducedNpcIds": [
+        "zhou_xu",
+        "a_ruo",
+        "levi",
+        "tang_bo",
+        "jing_tai",
+        "kun_kun"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "zhouxu_g04_closing",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu",
+      "a_ruo",
+      "levi",
+      "tang_bo",
+      "jing_tai",
+      "kun_kun"
+    ],
+    "occupiesMajorSlot": false,
+    "openingCandidate": false,
+    "preferredMonth": 1,
+    "priority": 18,
+    "relationshipNode": false,
+    "source": "npc",
+    "title": "event.zhouxu_g04_closing.title",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.relationship_post_zhou_xu_extra_fifteen.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_zhouxu_stay",
+        "resultText": [
+          "event.relationship_post_zhou_xu_extra_fifteen.choice.post_zhouxu_stay.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_extra_fifteen.choice.post_zhouxu_stay.label"
+      },
+      {
+        "effects": {},
+        "id": "post_zhouxu_leave",
+        "resultText": [
+          "event.relationship_post_zhou_xu_extra_fifteen.choice.post_zhouxu_leave.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_extra_fifteen.choice.post_zhouxu_leave.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "zhouxu_f06_fixed_variable",
+        "zhouxu_r11_long_project"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_zhou_xu_extra_fifteen",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:zhou_xu",
+    "source": "npc",
+    "title": "event.relationship_post_zhou_xu_extra_fifteen.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_zhou_xu_cat_coauthor.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_zhouxu_keep_photo",
+        "resultText": [
+          "event.relationship_post_zhou_xu_cat_coauthor.choice.post_zhouxu_keep_photo.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_cat_coauthor.choice.post_zhouxu_keep_photo.label"
+      },
+      {
+        "effects": {},
+        "id": "post_zhouxu_cat_credit",
+        "resultText": [
+          "event.relationship_post_zhou_xu_cat_coauthor.choice.post_zhouxu_cat_credit.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_cat_coauthor.choice.post_zhouxu_cat_credit.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "zhouxu_f06_fixed_variable",
+        "zhouxu_r11_long_project"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_zhou_xu_cat_coauthor",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:zhou_xu",
+    "source": "npc",
+    "title": "event.relationship_post_zhou_xu_cat_coauthor.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_zhou_xu_no_review.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_zhouxu_continue",
+        "resultText": [
+          "event.relationship_post_zhou_xu_no_review.choice.post_zhouxu_continue.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_no_review.choice.post_zhouxu_continue.label"
+      },
+      {
+        "effects": {},
+        "id": "post_zhouxu_one_line",
+        "resultText": [
+          "event.relationship_post_zhou_xu_no_review.choice.post_zhouxu_one_line.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_no_review.choice.post_zhouxu_one_line.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "zhouxu_f06_fixed_variable",
+        "zhouxu_r11_long_project"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_zhou_xu_no_review",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:zhou_xu",
+    "source": "npc",
+    "title": "event.relationship_post_zhou_xu_no_review.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_zhou_xu_unfinished_track.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_zhouxu_listen",
+        "resultText": [
+          "event.relationship_post_zhou_xu_unfinished_track.choice.post_zhouxu_listen.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_unfinished_track.choice.post_zhouxu_listen.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_zhouxu_voice",
+        "resultText": [
+          "event.relationship_post_zhou_xu_unfinished_track.choice.post_zhouxu_voice.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_unfinished_track.choice.post_zhouxu_voice.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "zhouxu_f06_fixed_variable",
+        "zhouxu_r11_long_project"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_zhou_xu_unfinished_track",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:zhou_xu",
+    "source": "npc",
+    "title": "event.relationship_post_zhou_xu_unfinished_track.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_zhou_xu_maintenance_window.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_zhouxu_company",
+        "resultText": [
+          "event.relationship_post_zhou_xu_maintenance_window.choice.post_zhouxu_company.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_maintenance_window.choice.post_zhouxu_company.label"
+      },
+      {
+        "effects": {},
+        "id": "post_zhouxu_space",
+        "resultText": [
+          "event.relationship_post_zhou_xu_maintenance_window.choice.post_zhouxu_space.feedback.1"
+        ],
+        "text": "event.relationship_post_zhou_xu_maintenance_window.choice.post_zhouxu_space.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "zhouxu_f06_fixed_variable",
+        "zhouxu_r11_long_project"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "zhou_xu",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_zhou_xu_maintenance_window",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:zhou_xu",
+    "source": "npc",
+    "title": "event.relationship_post_zhou_xu_maintenance_window.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_zhou_xu_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhou_xu_ask_sets",
+        "resultText": [
+          "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_ask_sets.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhou_xu_let_first",
+        "resultText": [
+          "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_let_first.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhou_xu_move_away",
+        "resultText": [
+          "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_move_away.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_awkward_equipment.choice.former_zhou_xu_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhou_xu_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhou_xu",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_zhou_xu_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhou_xu_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_zhou_xu_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhou_xu_share_equipment",
+        "resultText": [
+          "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_share_equipment.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_zhou_xu_brief_greeting",
+        "resultText": [
+          "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_zhou_xu_sets_only",
+        "resultText": [
+          "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_sets_only.feedback.1"
+        ],
+        "text": "event.former_zhou_xu_settled_greeting.choice.former_zhou_xu_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_zhou_xu_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "zhou_xu",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_zhou_xu_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym"
+    ],
+    "npcIds": [
+      "zhou_xu"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_zhou_xu_settled_greeting.title",
+    "type": "COMMON"
+  }
+]

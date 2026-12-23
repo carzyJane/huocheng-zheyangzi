@@ -13,6 +13,11 @@ import { engineMeta } from "./types.js";
 
 /** HealthLocationEngine.ActionLimit: 2 (3 while unemployed; cut in jam). */
 export const PLACE_ACTION_LIMIT = 2;
+/** HealthLocationEngine.ActionLimit: unemployed get 3 monthly actions. */
+export const placeActionLimit = (state: GameState): number =>
+  state.employmentStatus === "unemployed" || state.identity.category === "unemployed"
+    ? 3
+    : PLACE_ACTION_LIMIT;
 
 export interface PlaceDef {
   id: string;
@@ -77,8 +82,8 @@ function spend(state: GameState, deltas: Record<string, number>, cost: number) {
 
 export function placeActionsLeft(state: GameState): number {
   const meta = engineMeta(state);
-  if (meta.placesMonth !== state.time.absoluteMonth) return PLACE_ACTION_LIMIT;
-  return Math.max(0, PLACE_ACTION_LIMIT - (meta.placesUsed ?? 0));
+  if (meta.placesMonth !== state.time.absoluteMonth) return placeActionLimit(state);
+  return Math.max(0, placeActionLimit(state) - (meta.placesUsed ?? 0));
 }
 
 function log(state: GameState, id: string) {

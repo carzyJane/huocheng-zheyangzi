@@ -1,0 +1,214 @@
+{
+  "entries": [
+    {
+      "id": "levi_empty_bar_photo",
+      "npcIds": [
+        "levi"
+      ],
+      "text": "gymObservation.entries.levi_empty_bar_photo.text"
+    },
+    {
+      "id": "tang_mirror_waist",
+      "npcIds": [
+        "tang_bo"
+      ],
+      "text": "gymObservation.entries.tang_mirror_waist.text"
+    },
+    {
+      "id": "lusi_equipment_chat",
+      "npcIds": [
+        "lu_si"
+      ],
+      "text": "gymObservation.entries.lusi_equipment_chat.text"
+    },
+    {
+      "id": "zhou_twenty_four_lessons",
+      "npcIds": [
+        "zhou_kai_dan"
+      ],
+      "text": "gymObservation.entries.zhou_twenty_four_lessons.text"
+    },
+    {
+      "id": "kun_suspicious_drink",
+      "npcIds": [
+        "kun_kun"
+      ],
+      "text": "gymObservation.entries.kun_suspicious_drink.text"
+    },
+    {
+      "id": "aru_explains_sediment",
+      "npcIds": [
+        "a_ruo",
+        "kun_kun"
+      ],
+      "text": "gymObservation.entries.aru_explains_sediment.text"
+    },
+    {
+      "id": "biyi_sort_dumbbells",
+      "npcIds": [
+        "bi_yi"
+      ],
+      "text": "gymObservation.entries.biyi_sort_dumbbells.text"
+    },
+    {
+      "id": "hao_mirror_socialite",
+      "npcIds": [
+        "hao_tiantian"
+      ],
+      "text": "gymObservation.entries.hao_mirror_socialite.text"
+    },
+    {
+      "id": "jingtai_potato_life_check",
+      "npcIds": [
+        "jing_tai"
+      ],
+      "text": "gymObservation.entries.jingtai_potato_life_check.text"
+    },
+    {
+      "id": "lin_broken_machine",
+      "npcIds": [
+        "lin_wen"
+      ],
+      "text": "gymObservation.entries.lin_broken_machine.text"
+    },
+    {
+      "id": "tang_waits_for_kun",
+      "npcIds": [
+        "tang_bo",
+        "kun_kun"
+      ],
+      "text": "gymObservation.entries.tang_waits_for_kun.text"
+    },
+    {
+      "id": "kun_passes_tang",
+      "npcIds": [
+        "kun_kun",
+        "tang_bo"
+      ],
+      "text": "gymObservation.entries.kun_passes_tang.text"
+    },
+    {
+      "id": "biyi_jingtai_purity",
+      "npcIds": [
+        "bi_yi",
+        "jing_tai"
+      ],
+      "text": "gymObservation.entries.biyi_jingtai_purity.text"
+    },
+    {
+      "id": "levi_tang_kun_record",
+      "npcIds": [
+        "levi",
+        "tang_bo",
+        "kun_kun"
+      ],
+      "text": "gymObservation.entries.levi_tang_kun_record.text"
+    },
+    {
+      "id": "aru_vending_conversation",
+      "npcIds": [
+        "a_ruo"
+      ],
+      "text": "gymObservation.entries.aru_vending_conversation.text"
+    },
+    {
+      "id": "zhou_corrects_levi",
+      "npcIds": [
+        "zhou_kai_dan",
+        "levi"
+      ],
+      "text": "gymObservation.entries.zhou_corrects_levi.text"
+    },
+    {
+      "id": "jingtai_rest_sport",
+      "npcIds": [
+        "jing_tai"
+      ],
+      "text": "gymObservation.entries.jingtai_rest_sport.text"
+    },
+    {
+      "id": "lin_lowers_levi_volume",
+      "npcIds": [
+        "lin_wen",
+        "levi"
+      ],
+      "text": "gymObservation.entries.lin_lowers_levi_volume.text"
+    },
+    {
+      "id": "cat_between_sets",
+      "npcIds": {},
+      "text": "gymObservation.entries.cat_between_sets.text"
+    },
+    {
+      "id": "levi_wrist_wrap_powder",
+      "npcIds": [
+        "levi"
+      ],
+      "text": "gymObservation.entries.levi_wrist_wrap_powder.text"
+    },
+    {
+      "id": "tang_before_photo",
+      "npcIds": [
+        "tang_bo"
+      ],
+      "text": "gymObservation.entries.tang_before_photo.text"
+    },
+    {
+      "id": "lusi_warning_on_levi",
+      "npcIds": [
+        "lu_si",
+        "levi"
+      ],
+      "text": "gymObservation.entries.lusi_warning_on_levi.text"
+    },
+    {
+      "id": "zhou_posture_renewal",
+      "npcIds": [
+        "zhou_kai_dan"
+      ],
+      "text": "gymObservation.entries.zhou_posture_renewal.text"
+    },
+    {
+      "id": "kun_mirror_nervous",
+      "npcIds": [
+        "kun_kun"
+      ],
+      "text": "gymObservation.entries.kun_mirror_nervous.text"
+    },
+    {
+      "id": "aru_lychee_powder",
+      "npcIds": [
+        "a_ruo"
+      ],
+      "text": "gymObservation.entries.aru_lychee_powder.text"
+    },
+    {
+      "id": "biyi_machine_noise",
+      "npcIds": [
+        "bi_yi"
+      ],
+      "text": "gymObservation.entries.biyi_machine_noise.text"
+    },
+    {
+      "id": "hao_lat_pulldown_scream",
+      "npcIds": [
+        "hao_tiantian"
+      ],
+      "text": "gymObservation.entries.hao_lat_pulldown_scream.text"
+    },
+    {
+      "id": "jingtai_helmet_potato",
+      "npcIds": [
+        "jing_tai"
+      ],
+      "text": "gymObservation.entries.jingtai_helmet_potato.text"
+    },
+    {
+      "id": "lin_quiet_warmup",
+      "npcIds": [
+        "lin_wen"
+      ],
+      "text": "gymObservation.entries.lin_quiet_warmup.text"
+    }
+  ]
+}

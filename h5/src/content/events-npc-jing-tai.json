@@ -1,7 +1,7 @@
 [
   {
     "body": "event.jing_tai_lost_first_aid_card.body",
-    "canDefer": true,
+    "canDefer": false,
     "category": "random",
     "chancePercent": 24,
     "choices": [
@@ -24,7 +24,7 @@
     ],
     "conditionNpcId": "jing_tai",
     "conditions": {
-      "introCompleted": true
+      "introCompleted": false
     },
     "earliestMonth": 1,
     "eventBadge": "event.badge.systemAnomaly",
@@ -35,15 +35,15 @@
     "guaranteedFromMonth": 3,
     "handlingPriority": "normal",
     "id": "jing_tai_lost_first_aid_card",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": {},
     "occupiesMajorSlot": true,
     "participants": {},
     "preferredMonth": 1,
     "priority": 164,
-    "retainPendingWhenConditionsChange": true,
-    "schedulerManagedPending": true,
+    "retainPendingWhenConditionsChange": false,
+    "schedulerManagedPending": false,
     "source": "random",
     "systemFlavour": true,
     "systemTriggered": true,
@@ -59,7 +59,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -80,7 +80,7 @@
         "text": "event.jing_tai_intro_missing_button.choice.jing_tai_intro_ask.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -103,7 +103,7 @@
     ],
     "conditionNpcId": "jing_tai",
     "conditions": {
-      "introCompleted": true,
+      "introCompleted": false,
       "minMonthsSinceAnyGlobalEvent": {
         "eventIds": [
           "hao_departure",
@@ -121,24 +121,24 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_intro_missing_button",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai"
     ],
     "preferredMonth": 1,
     "priority": 220,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 1,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_intro_missing_button.title",
     "type": "INTRO"
@@ -149,7 +149,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -165,7 +165,7 @@
         "text": "event.jing_tai_not_competing.choice.jing_tai_compete_record.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -194,10 +194,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_not_competing",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -208,10 +208,10 @@
     ],
     "preferredMonth": 1,
     "priority": 68,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 2,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_not_competing.title",
     "type": "STORY"
@@ -223,7 +223,7 @@
     "chancePercent": 15,
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -255,7 +255,7 @@
         "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_stop.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -287,7 +287,7 @@
         "text": "event.jing_tai_body_agent_meeting.choice.jing_tai_body_agent_more.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -334,10 +334,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_body_agent_meeting",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -348,10 +348,10 @@
     ],
     "preferredMonth": 1,
     "priority": 54,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 2,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_body_agent_meeting.title",
     "type": "STORY"
@@ -363,7 +363,7 @@
     "chancePercent": 10,
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -404,25 +404,25 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_tai_body_agent_echo",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai"
     ],
     "preferredMonth": 1,
     "priority": 18,
     "repeatable": true,
-    "retainPendingWhenConditionsChange": true,
-    "schedulerManagedPending": true,
+    "retainPendingWhenConditionsChange": false,
+    "schedulerManagedPending": false,
     "source": "npc",
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_body_agent_echo.title",
     "type": "COMMON"
@@ -433,7 +433,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -475,7 +475,7 @@
         "text": "event.jing_tai_unlock_hyrox.choice.jing_tai_hyrox_group_signup.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -546,7 +546,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_unlock_hyrox",
     "ignoreLocationAvailability": true,
@@ -568,11 +568,11 @@
     ],
     "preferredMonth": 1,
     "priority": 94,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 2,
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_tai_unlock_hyrox.title",
     "type": "CROSS"
   },
@@ -582,7 +582,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -608,7 +608,7 @@
         "text": "event.jing_cross_ed_fairy.choice.jing_cross_ed_banana.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -635,7 +635,7 @@
         "text": "event.jing_cross_ed_fairy.choice.jing_cross_ed_explain.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -681,7 +681,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_ed_fairy",
     "ignoreLocationAvailability": true,
@@ -693,7 +693,7 @@
       "hao_tiantian",
       "lu_si"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "hao_tiantian",
@@ -701,10 +701,10 @@
     ],
     "preferredMonth": 1,
     "priority": 32,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_ed_fairy.title",
     "type": "CROSS"
   },
@@ -715,7 +715,7 @@
     "chancePercent": 25,
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -742,7 +742,7 @@
         "text": "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_gears.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -763,7 +763,7 @@
         "text": "event.jing_cross_cycling_judgment.choice.jing_cross_cycling_lead.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -804,7 +804,7 @@
     "eventNpcId": "jing_tai",
     "eventType": "REPEAT",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_cycling_judgment",
     "ignoreLocationAvailability": true,
@@ -817,7 +817,7 @@
       "bi_yi",
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "bi_yi",
@@ -826,10 +826,10 @@
     "preferredMonth": 1,
     "priority": 30,
     "repeatable": true,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_cycling_judgment.title",
     "trigger": "LOCATION_VISIT",
     "type": "CROSS"
@@ -840,7 +840,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -867,7 +867,7 @@
         "text": "event.jing_cross_drug_joke_real.choice.jing_cross_drug_leave.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -893,7 +893,7 @@
         "text": "event.jing_cross_drug_joke_real.choice.jing_cross_drug_purity.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -936,7 +936,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_drug_joke_real",
     "ignoreLocationAvailability": true,
@@ -948,7 +948,7 @@
       "bi_yi",
       "a_ruo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "bi_yi",
@@ -956,10 +956,10 @@
     ],
     "preferredMonth": 1,
     "priority": 31,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_drug_joke_real.title",
     "type": "CROSS"
   },
@@ -969,7 +969,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1002,7 +1002,7 @@
         "text": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_explain.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1028,7 +1028,7 @@
         "text": "event.jing_cross_cold_handsome_invalid.choice.jing_cross_cold_now.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1071,7 +1071,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_cold_handsome_invalid",
     "ignoreLocationAvailability": true,
@@ -1083,7 +1083,7 @@
       "kun_kun",
       "tang_bo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "kun_kun",
@@ -1091,10 +1091,10 @@
     ],
     "preferredMonth": 1,
     "priority": 30,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_cold_handsome_invalid.title",
     "type": "CROSS"
   },
@@ -1104,7 +1104,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1126,7 +1126,7 @@
         "text": "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_where.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1151,7 +1151,7 @@
         "text": "event.jing_cross_same_beginner_coach.choice.jing_cross_coach_reteach.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1188,7 +1188,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_same_beginner_coach",
     "ignoreLocationAvailability": true,
@@ -1199,17 +1199,17 @@
       "jing_tai",
       "lin_wen"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "lin_wen"
     ],
     "preferredMonth": 1,
     "priority": 29,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_same_beginner_coach.title",
     "type": "CROSS"
   },
@@ -1219,7 +1219,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1246,7 +1246,7 @@
         "text": "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_check.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1267,7 +1267,7 @@
         "text": "event.jing_cross_first_aid_holder.choice.jing_cross_first_aid_zhou_certificate.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1313,7 +1313,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_first_aid_holder",
     "ignoreLocationAvailability": true,
@@ -1325,7 +1325,7 @@
       "zhou_kai_dan",
       "levi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "zhou_kai_dan",
@@ -1333,10 +1333,10 @@
     ],
     "preferredMonth": 1,
     "priority": 28,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_first_aid_holder.title",
     "type": "CROSS"
   },
@@ -1346,7 +1346,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1373,7 +1373,7 @@
         "text": "event.jing_cross_buys_card.choice.jing_cross_card_zhou.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1395,7 +1395,7 @@
         "text": "event.jing_cross_buys_card.choice.jing_cross_card_jing.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1438,7 +1438,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_buys_card",
     "ignoreLocationAvailability": true,
@@ -1449,17 +1449,17 @@
       "jing_tai",
       "zhou_kai_dan"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "zhou_kai_dan"
     ],
     "preferredMonth": 1,
     "priority": 27,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_buys_card.title",
     "type": "CROSS"
   },
@@ -1469,7 +1469,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1495,7 +1495,7 @@
         "text": "event.jing_cross_designer_after_work.choice.jing_cross_designer_lusi.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1522,7 +1522,7 @@
         "text": "event.jing_cross_designer_after_work.choice.jing_cross_designer_jing.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1562,7 +1562,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "normal",
     "id": "jing_cross_designer_after_work",
     "ignoreLocationAvailability": true,
@@ -1574,7 +1574,7 @@
       "lu_si",
       "tang_bo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "lu_si",
@@ -1582,10 +1582,10 @@
     ],
     "preferredMonth": 1,
     "priority": 26,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
-    "systemTriggered": true,
+    "systemFlavour": false,
+    "systemTriggered": false,
     "title": "event.jing_cross_designer_after_work.title",
     "type": "CROSS"
   },
@@ -1595,7 +1595,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1617,7 +1617,7 @@
         "text": "event.jing_tai_human_plugins.choice.jing_tai_plugins_certificate.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1651,10 +1651,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_human_plugins",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -1665,10 +1665,10 @@
     ],
     "preferredMonth": 1,
     "priority": 68,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 3,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_human_plugins.title",
     "type": "STORY"
@@ -1679,7 +1679,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1700,7 +1700,7 @@
         "text": "event.jing_tai_passing_green.choice.jing_tai_green_keep.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1733,10 +1733,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_passing_green",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -1747,10 +1747,10 @@
     ],
     "preferredMonth": 1,
     "priority": 68,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 4,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_passing_green.title",
     "type": "STORY"
@@ -1761,7 +1761,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1781,7 +1781,7 @@
         "text": "event.jing_tai_body_not_spec.choice.jing_tai_spec_rest.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1797,7 +1797,7 @@
         "text": "event.jing_tai_body_not_spec.choice.jing_tai_spec_reduce.label"
       },
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1826,10 +1826,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_body_not_spec",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -1843,7 +1843,7 @@
     "retainPendingWhenConditionsChange": true,
     "source": "npc",
     "storyStage": 5,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_body_not_spec.title",
     "type": "STORY"
@@ -1854,7 +1854,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1887,10 +1887,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_cat_hair",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -1901,10 +1901,10 @@
     ],
     "preferredMonth": 1,
     "priority": 68,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 6,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_cat_hair.title",
     "type": "STORY"
@@ -1915,7 +1915,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -1966,10 +1966,10 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_alive_photo",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": {},
     "npcIds": [
       "jing_tai"
@@ -1980,10 +1980,10 @@
     ],
     "preferredMonth": 1,
     "priority": 90,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
     "storyStage": 7,
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_alive_photo.title",
     "type": "DEEP"
@@ -1994,7 +1994,7 @@
     "category": "npc",
     "choices": [
       {
-        "deferEventCompletion": true,
+        "deferEventCompletion": false,
         "effects": [
           {
             "npcId": "jing_tai",
@@ -2031,7 +2031,7 @@
     "eventCategory": "NPC_EVENT",
     "eventNpcId": "jing_tai",
     "expireMonth": 2400,
-    "foreshadowOnly": true,
+    "foreshadowOnly": false,
     "handlingPriority": "major",
     "id": "jing_tai_knows_hao_lover",
     "ignoreLocationAvailability": true,
@@ -2040,18 +2040,773 @@
       "jing_tai",
       "hao_tiantian"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "jing_tai",
       "hao_tiantian"
     ],
     "preferredMonth": 1,
     "priority": 45,
-    "retainPendingWhenConditionsChange": true,
+    "retainPendingWhenConditionsChange": false,
     "source": "npc",
-    "systemFlavour": true,
+    "systemFlavour": false,
     "systemTriggered": true,
     "title": "event.jing_tai_knows_hao_lover.title",
     "type": "CROSS"
+  },
+  {
+    "body": "event.swim_jingtai_certificate.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 3,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_certificate_breathe",
+        "resultText": [
+          "event.swim_jingtai_certificate.choice.swim_certificate_breathe.feedback.1"
+        ],
+        "text": "event.swim_jingtai_certificate.choice.swim_certificate_breathe.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "swim_certificate_deep",
+        "resultText": [
+          "event.swim_jingtai_certificate.choice.swim_certificate_deep.feedback.1",
+          "event.swim_jingtai_certificate.choice.swim_certificate_deep.feedback.2"
+        ],
+        "text": "event.swim_jingtai_certificate.choice.swim_certificate_deep.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "key": "swimming_story_unlocked",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "swim_certificate_rescue",
+        "resultText": [
+          "event.swim_jingtai_certificate.choice.swim_certificate_rescue.feedback.1",
+          "event.swim_jingtai_certificate.choice.swim_certificate_rescue.feedback.2",
+          "event.swim_jingtai_certificate.choice.swim_certificate_rescue.feedback.3"
+        ],
+        "text": "event.swim_jingtai_certificate.choice.swim_certificate_rescue.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "swim_jingtai_certificate",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.swim_jingtai_certificate.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.swim_cross_fairies_water.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_fairies_board",
+        "resultText": [
+          "event.swim_cross_fairies_water.choice.swim_fairies_board.feedback.1"
+        ],
+        "text": "event.swim_cross_fairies_water.choice.swim_fairies_board.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_fairies_lusi",
+        "resultText": [
+          "event.swim_cross_fairies_water.choice.swim_fairies_lusi.feedback.1"
+        ],
+        "text": "event.swim_cross_fairies_water.choice.swim_fairies_lusi.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_fairies_demo",
+        "resultText": [
+          "event.swim_cross_fairies_water.choice.swim_fairies_demo.feedback.1",
+          "event.swim_cross_fairies_water.choice.swim_fairies_demo.feedback.2"
+        ],
+        "text": "event.swim_cross_fairies_water.choice.swim_fairies_demo.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "hao_tiantian",
+        "lu_si"
+      ],
+      "requiredGlobalEvents": [
+        "swim_jingtai_certificate"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "hao_tiantian",
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "swim_cross_fairies_water",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 70,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.swim_cross_fairies_water.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.swim_cross_no_beauty.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_beauty_photo",
+        "resultText": [
+          "event.swim_cross_no_beauty.choice.swim_beauty_photo.feedback.1"
+        ],
+        "text": "event.swim_cross_no_beauty.choice.swim_beauty_photo.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "tang_bo",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_beauty_water",
+        "resultText": [
+          "event.swim_cross_no_beauty.choice.swim_beauty_water.feedback.1"
+        ],
+        "text": "event.swim_cross_no_beauty.choice.swim_beauty_water.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_beauty_static",
+        "resultText": [
+          "event.swim_cross_no_beauty.choice.swim_beauty_static.feedback.1"
+        ],
+        "text": "event.swim_cross_no_beauty.choice.swim_beauty_static.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "tang_bo"
+      ],
+      "requiredGlobalEvents": [
+        "swim_jingtai_certificate"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "tang_bo"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "swim_cross_no_beauty",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "tang_bo"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai",
+      "tang_bo"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.swim_cross_no_beauty.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.swim_repeat_float_board.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 18,
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "swim_repeat_slow",
+        "resultText": [
+          "event.swim_repeat_float_board.choice.swim_repeat_slow.feedback.1"
+        ],
+        "text": "event.swim_repeat_float_board.choice.swim_repeat_slow.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai"
+      ],
+      "requiredGlobalEvents": [
+        "swim_jingtai_certificate"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "swim_repeat_float_board",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "once": false,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 10,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.swim_repeat_float_board.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hyrox_jingtai_eight_km.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 2
+          },
+          {
+            "key": "hyrox_story_joined",
+            "npcId": "jing_tai",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "hyrox_eight_signup",
+        "resultText": [
+          "event.hyrox_jingtai_eight_km.choice.hyrox_eight_signup.feedback.1"
+        ],
+        "text": "event.hyrox_jingtai_eight_km.choice.hyrox_eight_signup.label"
+      },
+      {
+        "effects": {},
+        "id": "hyrox_eight_sled",
+        "resultText": [
+          "event.hyrox_jingtai_eight_km.choice.hyrox_eight_sled.feedback.1"
+        ],
+        "text": "event.hyrox_jingtai_eight_km.choice.hyrox_eight_sled.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -3,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hyrox_eight_rest",
+        "resultText": [
+          "event.hyrox_jingtai_eight_km.choice.hyrox_eight_rest.feedback.1"
+        ],
+        "text": "event.hyrox_jingtai_eight_km.choice.hyrox_eight_rest.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai"
+      ],
+      "requiredGlobalEvents": [
+        "jing_tai_unlock_hyrox"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hyrox_jingtai_eight_km",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 100,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hyrox_jingtai_eight_km.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": true
+  },
+  {
+    "body": "event.hyrox_cross_sled_fairies.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -6,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "hao_tiantian",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hyrox_sled_with_hao",
+        "resultText": [
+          "event.hyrox_cross_sled_fairies.choice.hyrox_sled_with_hao.feedback.1"
+        ],
+        "text": "event.hyrox_cross_sled_fairies.choice.hyrox_sled_with_hao.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "lu_si",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hyrox_sled_lusi",
+        "resultText": [
+          "event.hyrox_cross_sled_fairies.choice.hyrox_sled_lusi.feedback.1"
+        ],
+        "text": "event.hyrox_cross_sled_fairies.choice.hyrox_sled_lusi.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": -1
+          }
+        ],
+        "id": "hyrox_sled_remove",
+        "resultText": [
+          "event.hyrox_cross_sled_fairies.choice.hyrox_sled_remove.feedback.1",
+          "event.hyrox_cross_sled_fairies.choice.hyrox_sled_remove.feedback.2"
+        ],
+        "text": "event.hyrox_cross_sled_fairies.choice.hyrox_sled_remove.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "hao_tiantian",
+        "lu_si"
+      ],
+      "requiredGlobalEvents": [
+        "hyrox_jingtai_eight_km"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "hao_tiantian",
+        "lu_si"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hyrox_cross_sled_fairies",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai",
+      "hao_tiantian",
+      "lu_si"
+    ],
+    "preferredMonth": 1,
+    "priority": 70,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hyrox_cross_sled_fairies.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hyrox_cross_parallel_not_favor.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -8,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "bi_yi",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hyrox_parallel_join",
+        "resultText": [
+          "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_join.feedback.1"
+        ],
+        "text": "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_join.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "hyrox_parallel_speed",
+        "resultText": [
+          "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_speed.feedback.1"
+        ],
+        "text": "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_speed.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hyrox_parallel_truth",
+        "resultText": [
+          "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_truth.feedback.1"
+        ],
+        "text": "event.hyrox_cross_parallel_not_favor.choice.hyrox_parallel_truth.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai",
+        "bi_yi"
+      ],
+      "requiredGlobalEvents": [
+        "hyrox_jingtai_eight_km"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai",
+        "bi_yi"
+      ]
+    },
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "NPC_STORY",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hyrox_cross_parallel_not_favor",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "jing_tai",
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "once": true,
+    "participants": [
+      "jing_tai",
+      "bi_yi"
+    ],
+    "preferredMonth": 1,
+    "priority": 68,
+    "repeatable": false,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hyrox_cross_parallel_not_favor.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS",
+    "venueFeaturedEvent": false
+  },
+  {
+    "body": "event.hyrox_repeat_station.body",
+    "canDefer": true,
+    "category": "npc",
+    "chancePercent": 18,
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          },
+          {
+            "npcId": "jing_tai",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "hyrox_repeat_continue",
+        "resultText": [
+          "event.hyrox_repeat_station.choice.hyrox_repeat_continue.feedback.1"
+        ],
+        "text": "event.hyrox_repeat_station.choice.hyrox_repeat_continue.label"
+      }
+    ],
+    "conditions": {
+      "requiredAvailableNpcIds": [
+        "jing_tai"
+      ],
+      "requiredGlobalEvents": [
+        "hyrox_jingtai_eight_km"
+      ],
+      "requiredIntroducedNpcIds": [
+        "jing_tai"
+      ]
+    },
+    "cooldownMonths": 6,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "jing_tai",
+    "eventType": "REPEAT",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "hyrox_repeat_station",
+    "ignoreLocationAvailability": true,
+    "locationId": "hyrox_point",
+    "locationIds": [
+      "hyrox_point"
+    ],
+    "npcIds": [
+      "jing_tai"
+    ],
+    "occupiesMajorSlot": false,
+    "once": false,
+    "participants": [
+      "jing_tai"
+    ],
+    "preferredMonth": 1,
+    "priority": 10,
+    "repeatable": true,
+    "source": "npc",
+    "systemTriggered": false,
+    "title": "event.hyrox_repeat_station.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY",
+    "venueFeaturedEvent": false
   }
 ]

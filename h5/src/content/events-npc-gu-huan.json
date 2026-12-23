@@ -1,0 +1,1156 @@
+[
+  {
+    "body": "event.former_gu_huan_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_gu_huan_ask_sets",
+        "resultText": [
+          "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_ask_sets.feedback.1"
+        ],
+        "text": "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_gu_huan_let_first",
+        "resultText": [
+          "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_let_first.feedback.1"
+        ],
+        "text": "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_gu_huan_move_away",
+        "resultText": [
+          "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_move_away.feedback.1"
+        ],
+        "text": "event.former_gu_huan_awkward_equipment.choice.former_gu_huan_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_gu_huan_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "gu_huan",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_gu_huan_awkward_equipment",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_gu_huan_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_gu_huan_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_gu_huan_share_equipment",
+        "resultText": [
+          "event.former_gu_huan_settled_greeting.choice.former_gu_huan_share_equipment.feedback.1"
+        ],
+        "text": "event.former_gu_huan_settled_greeting.choice.former_gu_huan_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_gu_huan_brief_greeting",
+        "resultText": [
+          "event.former_gu_huan_settled_greeting.choice.former_gu_huan_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_gu_huan_settled_greeting.choice.former_gu_huan_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_gu_huan_sets_only",
+        "resultText": [
+          "event.former_gu_huan_settled_greeting.choice.former_gu_huan_sets_only.feedback.1"
+        ],
+        "text": "event.former_gu_huan_settled_greeting.choice.former_gu_huan_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_gu_huan_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "gu_huan",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_gu_huan_settled_greeting",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_gu_huan_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.guhuan_intro_yesterday.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "rehab_protection_unlocked",
+            "npcId": "gu_huan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "guhuan_intro_truth",
+        "resultText": [
+          "event.guhuan_intro_yesterday.choice.guhuan_intro_truth.feedback.1"
+        ],
+        "text": "event.guhuan_intro_yesterday.choice.guhuan_intro_truth.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "rehab_protection_unlocked",
+            "npcId": "gu_huan",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "guhuan_intro_deny",
+        "resultText": [
+          "event.guhuan_intro_yesterday.choice.guhuan_intro_deny.feedback.1"
+        ],
+        "text": "event.guhuan_intro_yesterday.choice.guhuan_intro_deny.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "gu_huan"
+      ]
+    },
+    "eventBadge": "event.guhuan_intro_yesterday.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "FIRST_MEET",
+    "id": "guhuan_intro_yesterday",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 185,
+    "source": "npc",
+    "title": "event.guhuan_intro_yesterday.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.guhuan_no_feeling.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "guhuan_small_action",
+        "resultText": [
+          "event.guhuan_no_feeling.choice.guhuan_small_action.feedback.1"
+        ],
+        "text": "event.guhuan_no_feeling.choice.guhuan_small_action.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "guhuan_add_weight",
+        "resultText": [
+          "event.guhuan_no_feeling.choice.guhuan_add_weight.feedback.1"
+        ],
+        "text": "event.guhuan_no_feeling.choice.guhuan_add_weight.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_intro_yesterday",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_intro_yesterday"
+      ]
+    },
+    "eventBadge": "event.guhuan_no_feeling.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_STORY",
+    "id": "guhuan_no_feeling",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.guhuan_no_feeling.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_already_better.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "guhuan_accept_lower",
+        "resultText": [
+          "event.guhuan_already_better.choice.guhuan_accept_lower.feedback.1"
+        ],
+        "text": "event.guhuan_already_better.choice.guhuan_accept_lower.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "guhuan_not_test",
+        "resultText": [
+          "event.guhuan_already_better.choice.guhuan_not_test.feedback.1"
+        ],
+        "text": "event.guhuan_already_better.choice.guhuan_not_test.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_no_feeling",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_no_feeling"
+      ]
+    },
+    "eventBadge": "event.guhuan_already_better.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_STORY",
+    "id": "guhuan_already_better",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.guhuan_already_better.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_pain_scale.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "guhuan_restate",
+        "resultText": [
+          "event.guhuan_pain_scale.choice.guhuan_restate.feedback.1"
+        ],
+        "text": "event.guhuan_pain_scale.choice.guhuan_restate.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "guhuan_explain",
+        "resultText": [
+          "event.guhuan_pain_scale.choice.guhuan_explain.feedback.1"
+        ],
+        "text": "event.guhuan_pain_scale.choice.guhuan_explain.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_already_better",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_already_better"
+      ]
+    },
+    "eventBadge": "event.guhuan_pain_scale.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_STORY",
+    "id": "guhuan_pain_scale",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.guhuan_pain_scale.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_cross_levi.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "guhuan_cross_levi_1",
+        "resultText": [
+          "event.guhuan_cross_levi.choice.guhuan_cross_levi_1.feedback.1"
+        ],
+        "text": "event.guhuan_cross_levi.choice.guhuan_cross_levi_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "guhuan_cross_levi_2",
+        "resultText": [
+          "event.guhuan_cross_levi.choice.guhuan_cross_levi_2.feedback.1"
+        ],
+        "text": "event.guhuan_cross_levi.choice.guhuan_cross_levi_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "guhuan_cross_levi_3",
+        "resultText": [
+          "event.guhuan_cross_levi.choice.guhuan_cross_levi_3.feedback.1"
+        ],
+        "text": "event.guhuan_cross_levi.choice.guhuan_cross_levi_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "gu_huan",
+        "levi"
+      ],
+      "requiredEvents": [
+        "guhuan_no_feeling"
+      ],
+      "requiredIntroducedNpcIds": [
+        "gu_huan",
+        "levi"
+      ]
+    },
+    "eventBadge": "event.guhuan_cross_levi.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_STORY",
+    "id": "guhuan_cross_levi",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan",
+      "levi"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.guhuan_cross_levi.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.guhuan_cross_zhou.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "guhuan_cross_zhou_1",
+        "resultText": [
+          "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_1.feedback.1"
+        ],
+        "text": "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "guhuan_cross_zhou_2",
+        "resultText": [
+          "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_2.feedback.1"
+        ],
+        "text": "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "guhuan_cross_zhou_3",
+        "resultText": [
+          "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_3.feedback.1"
+        ],
+        "text": "event.guhuan_cross_zhou.choice.guhuan_cross_zhou_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "gu_huan",
+        "zhou_kai_dan"
+      ],
+      "requiredEvents": [
+        "guhuan_already_better"
+      ],
+      "requiredIntroducedNpcIds": [
+        "gu_huan",
+        "zhou_kai_dan"
+      ]
+    },
+    "eventBadge": "event.guhuan_cross_zhou.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_STORY",
+    "id": "guhuan_cross_zhou",
+    "ignoreLocationAvailability": true,
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan",
+      "zhou_kai_dan"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.guhuan_cross_zhou.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.guhuan_deep_no_assessment.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "guhuan_deep_no_assessment_1",
+        "resultText": [
+          "event.guhuan_deep_no_assessment.choice.guhuan_deep_no_assessment_1.feedback.1"
+        ],
+        "text": "event.guhuan_deep_no_assessment.choice.guhuan_deep_no_assessment_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "guhuan_deep_no_assessment_2",
+        "resultText": [
+          "event.guhuan_deep_no_assessment.choice.guhuan_deep_no_assessment_2.feedback.1"
+        ],
+        "text": "event.guhuan_deep_no_assessment.choice.guhuan_deep_no_assessment_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 22,
+      "requiredAnyEvents": [
+        "guhuan_cross_levi",
+        "guhuan_cross_zhou"
+      ],
+      "requiredEvents": [
+        "guhuan_intro_yesterday",
+        "guhuan_no_feeling",
+        "guhuan_already_better",
+        "guhuan_pain_scale"
+      ]
+    },
+    "eventBadge": "event.guhuan_deep_no_assessment.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_deep_no_assessment",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 82,
+    "source": "npc",
+    "title": "event.guhuan_deep_no_assessment.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.guhuan_after_work_no_chart.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "guhuan_after_work_no_chart_1",
+        "resultText": [
+          "event.guhuan_after_work_no_chart.choice.guhuan_after_work_no_chart_1.feedback.1"
+        ],
+        "text": "event.guhuan_after_work_no_chart.choice.guhuan_after_work_no_chart_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "guhuan_after_work_no_chart_2",
+        "resultText": [
+          "event.guhuan_after_work_no_chart.choice.guhuan_after_work_no_chart_2.feedback.1"
+        ],
+        "text": "event.guhuan_after_work_no_chart.choice.guhuan_after_work_no_chart_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_deep_no_assessment",
+        "months": 1
+      },
+      "minTrust": 24,
+      "requiredEvents": [
+        "guhuan_deep_no_assessment"
+      ]
+    },
+    "eventBadge": "event.guhuan_after_work_no_chart.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_after_work_no_chart",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 81,
+    "source": "npc",
+    "title": "event.guhuan_after_work_no_chart.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_relation_change_file.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "gu_huan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "guhuan_relation_change_file_friend",
+        "npcId": "gu_huan",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_friend.feedback.1"
+        ],
+        "text": "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "gu_huan",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "guhuan_relation_change_file_lover",
+        "npcId": "gu_huan",
+        "relationshipRoute": "lover",
+        "requiresNoActiveAnomalies": true,
+        "requiresRehabBoundary": true,
+        "resultText": [
+          "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_lover.feedback.1"
+        ],
+        "text": "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_lover.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "guhuan_relation_change_file_wait",
+        "resultText": [
+          "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_wait.feedback.1"
+        ],
+        "text": "event.guhuan_relation_change_file.choice.guhuan_relation_change_file_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_after_work_no_chart",
+        "months": 2
+      },
+      "minTrust": 28,
+      "requiredEvents": [
+        "guhuan_after_work_no_chart"
+      ],
+      "requiredNoRelationshipResult": true
+    },
+    "eventBadge": "event.guhuan_relation_change_file.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_relation_change_file",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 80,
+    "source": "npc",
+    "title": "event.guhuan_relation_change_file.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.guhuan_friend_no_solution.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "guhuan_friend_no_solution_continue",
+        "resultText": [
+          "event.guhuan_friend_no_solution.choice.guhuan_friend_no_solution_continue.feedback.1"
+        ],
+        "text": "event.guhuan_friend_no_solution.choice.guhuan_friend_no_solution_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_relation_change_file",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_relation_change_file"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.guhuan_friend_no_solution.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_friend_no_solution",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.guhuan_friend_no_solution.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.guhuan_romance_first_date.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "guhuan_romance_first_date_continue",
+        "resultText": [
+          "event.guhuan_romance_first_date.choice.guhuan_romance_first_date_continue.feedback.1"
+        ],
+        "text": "event.guhuan_romance_first_date.choice.guhuan_romance_first_date_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_relation_change_file",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_relation_change_file"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.guhuan_romance_first_date.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_romance_first_date",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.guhuan_romance_first_date.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_romance_read_her.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "guhuan_romance_read_her_continue",
+        "resultText": [
+          "event.guhuan_romance_read_her.choice.guhuan_romance_read_her_continue.feedback.1"
+        ],
+        "text": "event.guhuan_romance_read_her.choice.guhuan_romance_read_her_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_romance_first_date",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_romance_first_date"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.guhuan_romance_read_her.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_romance_read_her",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.guhuan_romance_read_her.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_romance_end_slow_enough.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "guhuan_romance_end_slow_enough_continue",
+        "resultText": [
+          "event.guhuan_romance_end_slow_enough.choice.guhuan_romance_end_slow_enough_continue.feedback.1"
+        ],
+        "text": "event.guhuan_romance_end_slow_enough.choice.guhuan_romance_end_slow_enough_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_romance_read_her",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_romance_read_her"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.guhuan_romance_end_slow_enough.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_romance_end_slow_enough",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.guhuan_romance_end_slow_enough.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.guhuan_relationship_repeat.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "guhuan_relationship_repeat_friend",
+        "npcId": "gu_huan",
+        "requiredRelationshipResult": "BEST_FRIEND",
+        "resultText": [
+          "event.guhuan_relationship_repeat.choice.guhuan_relationship_repeat_friend.feedback.1"
+        ],
+        "text": "event.guhuan_relationship_repeat.choice.guhuan_relationship_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": 2,
+            "target": "liveState.health",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "guhuan_relationship_repeat_lover",
+        "npcId": "gu_huan",
+        "requiredRelationshipResult": "LOVER",
+        "resultText": [
+          "event.guhuan_relationship_repeat.choice.guhuan_relationship_repeat_lover.feedback.1"
+        ],
+        "text": "event.guhuan_relationship_repeat.choice.guhuan_relationship_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "guhuan_friend_no_solution",
+        "guhuan_romance_end_slow_enough"
+      ]
+    },
+    "cooldownMonths": 2,
+    "eventBadge": "event.guhuan_relationship_repeat.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "REPEAT",
+    "id": "guhuan_relationship_repeat",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 30,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.guhuan_relationship_repeat.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.guhuan_friend_reverse_check.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "guhuan_friend_reverse_rest",
+        "resultText": [
+          "event.guhuan_friend_reverse_check.choice.guhuan_friend_reverse_rest.feedback.1"
+        ],
+        "text": "event.guhuan_friend_reverse_check.choice.guhuan_friend_reverse_rest.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "guhuan_friend_reverse_food",
+        "resultText": [
+          "event.guhuan_friend_reverse_check.choice.guhuan_friend_reverse_food.feedback.1"
+        ],
+        "text": "event.guhuan_friend_reverse_check.choice.guhuan_friend_reverse_food.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_friend_no_solution",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_friend_no_solution"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.guhuan_friend_reverse_check.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_friend_reverse_check",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 79,
+    "source": "npc",
+    "title": "event.guhuan_friend_reverse_check.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.guhuan_friend_no_clipboard_day.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "gu_huan",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "guhuan_friend_no_clipboard_stay",
+        "resultText": [
+          "event.guhuan_friend_no_clipboard_day.choice.guhuan_friend_no_clipboard_stay.feedback.1"
+        ],
+        "text": "event.guhuan_friend_no_clipboard_day.choice.guhuan_friend_no_clipboard_stay.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "guhuan_friend_reverse_check",
+        "months": 1
+      },
+      "requiredEvents": [
+        "guhuan_friend_reverse_check"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.guhuan_friend_no_clipboard_day.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "gu_huan",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "guhuan_friend_no_clipboard_day",
+    "locationId": "rehab_room",
+    "locationIds": [
+      "rehab_room"
+    ],
+    "npcIds": [
+      "gu_huan"
+    ],
+    "priority": 79,
+    "source": "npc",
+    "title": "event.guhuan_friend_no_clipboard_day.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  }
+]

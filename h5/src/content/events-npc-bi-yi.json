@@ -48,7 +48,7 @@
       }
     ],
     "conditions": {
-      "introCompleted": true,
+      "introCompleted": false,
       "requiredIntroducedNpcIds": [
         "kun_kun"
       ],
@@ -63,7 +63,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_intro",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -71,21 +71,21 @@
       "bi_yi",
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "bi_yi",
       "kun_kun"
     ],
     "preferredMonth": 1,
     "priority": 92,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_intro.title",
     "type": "INTRO"
   },
   {
     "body": "event.biyi_negative_training_days.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -134,7 +134,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_negative_training_days",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -147,7 +147,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 1,
     "title": "event.biyi_negative_training_days.title",
@@ -155,7 +155,7 @@
   },
   {
     "body": "event.biyi_everyone_creatine.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -209,7 +209,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_everyone_creatine",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -222,7 +222,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 2,
     "title": "event.biyi_everyone_creatine.title",
@@ -230,7 +230,7 @@
   },
   {
     "body": "event.biyi_low_fat_acquitted.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -278,7 +278,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_low_fat_acquitted",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -291,7 +291,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "revealedFlags": {
       "low_fat_healthy_survivor": true
     },
@@ -302,7 +302,7 @@
   },
   {
     "body": "event.biyi_casual_tutorial.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -350,7 +350,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_casual_tutorial",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -363,7 +363,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 4,
     "title": "event.biyi_casual_tutorial.title",
@@ -371,7 +371,7 @@
   },
   {
     "body": "event.biyi_gym_completed.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -404,7 +404,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_gym_completed",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -417,7 +417,7 @@
     ],
     "preferredMonth": 1,
     "priority": 95,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 5,
     "title": "event.biyi_gym_completed.title",
@@ -425,7 +425,7 @@
   },
   {
     "body": "event.biyi_unlock_climbing.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -477,7 +477,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_unlock_climbing",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -490,7 +490,7 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 6,
     "title": "event.biyi_unlock_climbing.title",
@@ -498,7 +498,7 @@
   },
   {
     "body": "event.biyi_climbing_timeout.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -546,7 +546,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_climbing_timeout",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -559,7 +559,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 7,
     "title": "event.biyi_climbing_timeout.title",
@@ -567,7 +567,7 @@
   },
   {
     "body": "event.biyi_route_not_decree.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -606,7 +606,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_route_not_decree",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -619,7 +619,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 8,
     "title": "event.biyi_route_not_decree.title",
@@ -627,7 +627,7 @@
   },
   {
     "body": "event.biyi_spreadsheet_cannot_heal.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -695,7 +695,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_spreadsheet_cannot_heal",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -708,7 +708,7 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 9,
     "title": "event.biyi_spreadsheet_cannot_heal.title",
@@ -716,7 +716,7 @@
   },
   {
     "body": "event.biyi_talent_department.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -765,7 +765,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_talent_department",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -778,7 +778,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 10,
     "title": "event.biyi_talent_department.title",
@@ -786,7 +786,7 @@
   },
   {
     "body": "event.biyi_losing_wanted_body.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -835,7 +835,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_losing_wanted_body",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -848,7 +848,7 @@
     ],
     "preferredMonth": 1,
     "priority": 115,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 11,
     "title": "event.biyi_losing_wanted_body.title",
@@ -856,7 +856,7 @@
   },
   {
     "body": "event.biyi_no_rollback.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -905,7 +905,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_no_rollback",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -918,7 +918,7 @@
     ],
     "preferredMonth": 1,
     "priority": 74,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 12,
     "title": "event.biyi_no_rollback.title",
@@ -926,7 +926,7 @@
   },
   {
     "body": "event.biyi_unlock_cycling.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -980,7 +980,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_unlock_cycling",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -993,7 +993,7 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 13,
     "title": "event.biyi_unlock_cycling.title",
@@ -1001,7 +1001,7 @@
   },
   {
     "body": "event.biyi_plan_no_watermelon.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "chancePercent": 25,
@@ -1052,7 +1052,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_plan_no_watermelon",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationId": "cycling_route",
     "locationIds": [
       "cycling_route"
@@ -1060,13 +1060,13 @@
     "npcIds": [
       "bi_yi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "bi_yi"
     ],
     "preferredMonth": 1,
     "priority": 30,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "repeatable": true,
     "source": "npc",
     "title": "event.biyi_plan_no_watermelon.title",
@@ -1075,7 +1075,7 @@
   },
   {
     "body": "event.biyi_zero_kilometer.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1145,7 +1145,7 @@
     ],
     "preferredMonth": 1,
     "priority": 30,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_zero_kilometer.title",
     "trigger": "LOCATION_VISIT",
@@ -1153,7 +1153,7 @@
   },
   {
     "body": "event.biyi_life_no_deploy.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1213,7 +1213,7 @@
       "bi_yi",
       "lu_si"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "once": true,
     "participants": [
       "bi_yi",
@@ -1221,7 +1221,7 @@
     ],
     "preferredMonth": 1,
     "priority": 3,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_life_no_deploy.title",
     "trigger": "LOCATION_VISIT",
@@ -1229,7 +1229,7 @@
   },
   {
     "body": "event.biyi_unmapped_road.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1274,7 +1274,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_unmapped_road",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1287,7 +1287,7 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "storyStage": 17,
     "title": "event.biyi_unmapped_road.title",
@@ -1295,7 +1295,7 @@
   },
   {
     "body": "event.biyi_relationship_route.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1408,7 +1408,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_relationship_route",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1429,7 +1429,7 @@
   },
   {
     "body": "event.biyi_friend_no_leg_comments.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1499,7 +1499,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_friend_no_leg_comments",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1512,14 +1512,14 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_friend_no_leg_comments.title",
     "type": "DEEP"
   },
   {
     "body": "event.biyi_friend_no_slimming.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1568,7 +1568,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_friend_no_slimming",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1581,14 +1581,14 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_friend_no_slimming.title",
     "type": "DEEP"
   },
   {
     "body": "event.biyi_cross_nobody_agrees.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1699,7 +1699,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_cross_nobody_agrees",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1708,7 +1708,7 @@
       "kun_kun",
       "a_ruo"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "bi_yi",
       "kun_kun",
@@ -1716,14 +1716,14 @@
     ],
     "preferredMonth": 1,
     "priority": 30,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_cross_nobody_agrees.title",
     "type": "CROSS"
   },
   {
     "body": "event.biyi_friend_slight_disagreement.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1811,7 +1811,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_friend_slight_disagreement",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1828,14 +1828,14 @@
     ],
     "preferredMonth": 1,
     "priority": 116,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_friend_slight_disagreement.title",
     "type": "CROSS"
   },
   {
     "body": "event.biyi_lover_not_smaller.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1900,7 +1900,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_lover_not_smaller",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -1913,14 +1913,14 @@
     ],
     "preferredMonth": 1,
     "priority": 128,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_lover_not_smaller.title",
     "type": "DEEP"
   },
   {
     "body": "event.biyi_lover_no_scale.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -1988,7 +1988,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_lover_no_scale",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -2001,14 +2001,14 @@
     ],
     "preferredMonth": 1,
     "priority": 126,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_lover_no_scale.title",
     "type": "DEEP"
   },
   {
     "body": "event.biyi_lover_side_by_side.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -2061,7 +2061,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_lover_side_by_side",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -2074,14 +2074,14 @@
     ],
     "preferredMonth": 1,
     "priority": 110,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_lover_side_by_side.title",
     "type": "DEEP"
   },
   {
     "body": "event.biyi_kun_angle.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "choices": [
@@ -2150,7 +2150,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_kun_angle",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationIds": [
       "gym"
     ],
@@ -2158,21 +2158,21 @@
       "bi_yi",
       "kun_kun"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "bi_yi",
       "kun_kun"
     ],
     "preferredMonth": 1,
     "priority": 4,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "source": "npc",
     "title": "event.biyi_kun_angle.title",
     "type": "CROSS"
   },
   {
     "body": "event.biyi_post_valid.body",
-    "bypassMidStageGate": true,
+    "bypassMidStageGate": false,
     "canDefer": true,
     "category": "npc",
     "chancePercent": 18,
@@ -2207,7 +2207,7 @@
     "expireMonth": 2400,
     "handlingPriority": "normal",
     "id": "biyi_post_valid",
-    "ignoreLocationAvailability": true,
+    "ignoreLocationAvailability": false,
     "locationId": "cycling_route",
     "locationIds": [
       "cycling_route"
@@ -2215,16 +2215,637 @@
     "npcIds": [
       "bi_yi"
     ],
-    "occupiesMajorSlot": true,
+    "occupiesMajorSlot": false,
     "participants": [
       "bi_yi"
     ],
     "preferredMonth": 1,
     "priority": 1,
-    "relationshipNode": true,
+    "relationshipNode": false,
     "repeatable": true,
     "source": "npc",
     "title": "event.biyi_post_valid.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_bi_yi_no_dashboard.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_biyi_no_sheet",
+        "resultText": [
+          "event.relationship_post_bi_yi_no_dashboard.choice.post_biyi_no_sheet.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_no_dashboard.choice.post_biyi_no_sheet.label"
+      },
+      {
+        "effects": {},
+        "id": "post_biyi_useful_only",
+        "resultText": [
+          "event.relationship_post_bi_yi_no_dashboard.choice.post_biyi_useful_only.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_no_dashboard.choice.post_biyi_useful_only.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "bi_yi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_bi_yi_no_dashboard",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:bi_yi",
+    "source": "npc",
+    "title": "event.relationship_post_bi_yi_no_dashboard.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_bi_yi_no_reproduce.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_biyi_enough",
+        "resultText": [
+          "event.relationship_post_bi_yi_no_reproduce.choice.post_biyi_enough.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_no_reproduce.choice.post_biyi_enough.label"
+      },
+      {
+        "effects": {},
+        "id": "post_biyi_review_once",
+        "resultText": [
+          "event.relationship_post_bi_yi_no_reproduce.choice.post_biyi_review_once.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_no_reproduce.choice.post_biyi_review_once.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "bi_yi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_bi_yi_no_reproduce",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:bi_yi",
+    "source": "npc",
+    "title": "event.relationship_post_bi_yi_no_reproduce.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_bi_yi_offline_weekend.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_biyi_valid",
+        "resultText": [
+          "event.relationship_post_bi_yi_offline_weekend.choice.post_biyi_valid.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_offline_weekend.choice.post_biyi_valid.label"
+      },
+      {
+        "effects": {},
+        "id": "post_biyi_no_upload",
+        "resultText": [
+          "event.relationship_post_bi_yi_offline_weekend.choice.post_biyi_no_upload.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_offline_weekend.choice.post_biyi_no_upload.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "bi_yi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_bi_yi_offline_weekend",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:bi_yi",
+    "source": "npc",
+    "title": "event.relationship_post_bi_yi_offline_weekend.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_bi_yi_volume_no_vote.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": {},
+        "id": "post_biyi_movement",
+        "resultText": [
+          "event.relationship_post_bi_yi_volume_no_vote.choice.post_biyi_movement.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_volume_no_vote.choice.post_biyi_movement.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -4,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_biyi_space",
+        "resultText": [
+          "event.relationship_post_bi_yi_volume_no_vote.choice.post_biyi_space.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_volume_no_vote.choice.post_biyi_space.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "bi_yi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_bi_yi_volume_no_vote",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:bi_yi",
+    "source": "npc",
+    "title": "event.relationship_post_bi_yi_volume_no_vote.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.relationship_post_bi_yi_unclear_requirement.body",
+    "canDefer": true,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "post_biyi_go",
+        "resultText": [
+          "event.relationship_post_bi_yi_unclear_requirement.choice.post_biyi_go.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_unclear_requirement.choice.post_biyi_go.label"
+      },
+      {
+        "effects": {},
+        "id": "post_biyi_first_turn",
+        "resultText": [
+          "event.relationship_post_bi_yi_unclear_requirement.choice.post_biyi_first_turn.feedback.1"
+        ],
+        "text": "event.relationship_post_bi_yi_unclear_requirement.choice.post_biyi_first_turn.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "biyi_friend_no_slimming",
+        "biyi_lover_side_by_side"
+      ],
+      "requiredAnyRelationshipResults": [
+        "BEST_FRIEND",
+        "LOVER"
+      ]
+    },
+    "cooldownMonths": 12,
+    "earliestMonth": 1,
+    "eventBadge": "event.badge.npc",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "bi_yi",
+    "expireMonth": 2400,
+    "handlingPriority": "normal",
+    "id": "relationship_post_bi_yi_unclear_requirement",
+    "ignoreLocationAvailability": false,
+    "locationIds": [
+      "gym"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "preferredMonth": 1,
+    "priority": 28,
+    "relationshipPostRotation": true,
+    "repeatable": true,
+    "rotationPoolId": "relationship_post:bi_yi",
+    "source": "npc",
+    "title": "event.relationship_post_bi_yi_unclear_requirement.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_bi_yi_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_ask_sets",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_ask_sets.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_let_first",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_let_first.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_move_away",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_move_away.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment.choice.former_bi_yi_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_bi_yi_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "bi_yi",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_bi_yi_awkward_equipment",
+    "locationIds": [
+      "gym",
+      "commercial_gym",
+      "climbing_gym",
+      "cycling_route"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_bi_yi_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_bi_yi_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_share_equipment",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting.choice.former_bi_yi_share_equipment.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting.choice.former_bi_yi_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_brief_greeting",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting.choice.former_bi_yi_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting.choice.former_bi_yi_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_bi_yi_sets_only",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting.choice.former_bi_yi_sets_only.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting.choice.former_bi_yi_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_bi_yi_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "bi_yi",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_bi_yi_settled_greeting",
+    "locationIds": [
+      "gym",
+      "commercial_gym",
+      "climbing_gym",
+      "cycling_route"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_bi_yi_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_bi_yi_awkward_equipment_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_ask_sets",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_ask_sets.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_let_first",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_let_first.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_move_away",
+        "resultText": [
+          "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_move_away.feedback.1"
+        ],
+        "text": "event.former_bi_yi_awkward_equipment_location.choice.former_bi_yi_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_bi_yi_awkward_equipment_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "bi_yi",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_bi_yi_awkward_equipment_location",
+    "locationIds": [
+      "climbing_gym",
+      "cycling_route"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_bi_yi_awkward_equipment_location.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_bi_yi_settled_greeting_location.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_share_equipment",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_share_equipment.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_bi_yi_brief_greeting",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_bi_yi_sets_only",
+        "resultText": [
+          "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_sets_only.feedback.1"
+        ],
+        "text": "event.former_bi_yi_settled_greeting_location.choice.former_bi_yi_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_bi_yi_settled_greeting_location.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "bi_yi",
+    "eventType": "FORMER_LOVER",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_bi_yi_settled_greeting_location",
+    "locationIds": [
+      "climbing_gym",
+      "cycling_route"
+    ],
+    "npcIds": [
+      "bi_yi"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_bi_yi_settled_greeting_location.title",
     "trigger": "LOCATION_VISIT",
     "type": "COMMON"
   }

@@ -1,4 +1,16 @@
 import {
+  addCareerModifier,
+  addCareerTag,
+  addLifeMajorTag,
+  adjustMonthlyIncome,
+  changeCareer,
+  changeLifeStatus,
+  enterUnemployment,
+  queueLifeFollowup,
+  startChildPlan,
+} from "./major.js";
+import { Rng } from "./rng.js";
+import {
   AWARENESS_ORDER,
   applyAbnormalPart,
   applyStateDelta,
@@ -53,6 +65,31 @@ export const SUPPORTED_EFFECT_TYPES = [
   "QUEUE_NPC_EVENT",
   "ADD_SHARED_EXPERIENCE",
   "ADD_MONEY",
+  // Full-port phase 1: NPC-pool system effects, recorded into
+  // state.systemRecords / relation fields (typed subsystems land later).
+  "SET_NPC_AVAILABILITY",
+  "UNLOCK_TRAINING_LOCATION",
+  "DEFER_TRAINING_LOCATION_UNLOCK",
+  "ADD_INJURY_RISK_REDUCTION_CHARGE",
+  "ADD_INJURY_RISK_INCREASE_CHARGE",
+  "SHORTEN_ANOMALY_RECOVERY",
+  "ADD_JING_TAI_RECORD",
+  "UNLOCK_BODY_AGENT_READER",
+  "SET_BODY_AGENT_EXPRESSION",
+  "ZHOU_RECORD_SPEND",
+  "ZHOU_CLOSE_ROMANCE",
+  "UNLOCK_ARUO_VENDING",
+  // CareerMajor / LifeStatusMajor service effects (phase 2).
+  "ADD_CAREER_TAG",
+  "ADD_LIFE_MAJOR_TAG",
+  "CHANGE_LIFE_STATUS",
+  "QUEUE_LIFE_FOLLOWUP",
+  "START_CHILD_PLAN",
+  "ADD_CAREER_MODIFIER",
+  "ADJUST_MONTHLY_INCOME",
+  "CHANGE_CAREER",
+  "ENTER_UNEMPLOYMENT",
+  "ROLL_UNEMPLOYMENT",
 ] as const satisfies readonly EffectType[];
 
 export function isSupportedEffectType(type: string): type is EffectType {
@@ -280,8 +317,111 @@ export function applyEffect(
       });
       return ok(type);
     }
+    case "SET_NPC_AVAILABILITY": {
+      const rel = ensureNpcRelation(state, String(effect.npcId ?? ""));
+      rel.temporarilyUnavailable = effect.temporarilyUnavailable === true;
+      if (typeof effect.unavailableMonths === "number") {
+        rel.unavailableUntilMonth = state.time.absoluteMonth + effect.unavailableMonths;
+      }
+      return ok(type);
+    }
+    case "UNLOCK_TRAINING_LOCATION":
+    case "DEFER_TRAINING_LOCATION_UNLOCK":
+    case "ADD_INJURY_RISK_REDUCTION_CHARGE":
+    case "ADD_INJURY_RISK_INCREASE_CHARGE":
+    case "ADD_JING_TAI_RECORD":
+    case "UNLOCK_BODY_AGENT_READER":
+    case "SET_BODY_AGENT_EXPRESSION":
+    case "ZHOU_RECORD_SPEND":
+    case "ZHOU_CLOSE_ROMANCE":
+    case "UNLOCK_ARUO_VENDING": {
+      const rec = (state.systemRecords ??= {});
+      const list = (key: string) =>
+        (rec[key] as unknown[] | undefined) ?? (rec[key] = []);
+      if (type === "UNLOCK_TRAINING_LOCATION") list("unlockedTrainingLocations").push(effect.value);
+      else if (type === "DEFER_TRAINING_LOCATION_UNLOCK")
+        list("deferredTrainingUnlocks").push({ location: effect.value, months: effect.months, atMonth: state.time.absoluteMonth });
+      else if (type === "ADD_INJURY_RISK_REDUCTION_CHARGE")
+        rec.injuryRiskReductionCharges = num(rec.injuryRiskReductionCharges, 0) + num(effect.value, 1);
+      else if (type === "ADD_INJURY_RISK_INCREASE_CHARGE")
+        rec.injuryRiskIncreaseCharges = num(rec.injuryRiskIncreaseCharges, 0) + num(effect.value, 1);
+      else if (type === "ADD_JING_TAI_RECORD") list("jingTaiRecords").push(effect.value);
+      else if (type === "UNLOCK_BODY_AGENT_READER") rec.bodyAgentReaderUnlocked = true;
+      else if (type === "SET_BODY_AGENT_EXPRESSION") rec.bodyAgentExpression = effect.value;
+      else if (type === "ZHOU_RECORD_SPEND")
+        list("zhouSpendRecords").push({ value: effect.value, hasAnnualPackage: effect.hasAnnualPackage === true, atMonth: state.time.absoluteMonth });
+      else if (type === "ZHOU_CLOSE_ROMANCE") rec.zhouRomanceClosed = effect.mode ?? true;
+      else if (type === "UNLOCK_ARUO_VENDING") {
+        rec.aruoVendingUnlocked = true;
+        const enhancement = (state.enhancementSystem ??= {});
+        enhancement.hiddenVendingUnlocked = true;
+        enhancement.mysteryDrugUses = enhancement.mysteryDrugUses ?? 0;
+        enhancement.unlockedMonth =
+          enhancement.unlockedMonth ?? state.time.absoluteMonth;
+      }
+      return ok(type);
+    }
+    case "ADD_CAREER_TAG":
+      return addCareerTag(state, effect.value)
+        ? ok(type)
+        : unhandled(type, "missing tag value");
+    case "ADD_LIFE_MAJOR_TAG":
+      return addLifeMajorTag(state, effect.value)
+        ? ok(type)
+        : unhandled(type, "missing tag value");
+    case "CHANGE_LIFE_STATUS": {
+      const applied = changeLifeStatus(state, effect.dimension, effect.value, {
+        breakupReason: effect.breakupReason as string | undefined,
+        shouldExitAfterBreakup: effect.shouldExitAfterBreakup === true,
+        exitReason: effect.exitReason as string | undefined,
+        departureLabel: effect.departureLabel as string | undefined,
+      });
+      // Lua returns false when already in that status / age-gated: handled.
+      return ok(type, applied, applied ? undefined : "status unchanged or age-gated");
+    }
+    case "QUEUE_LIFE_FOLLOWUP":
+      return queueLifeFollowup(state, effect.value)
+        ? ok(type)
+        : unhandled(type, "missing followup id");
+    case "START_CHILD_PLAN": {
+      const applied = startChildPlan(state, effect.route, effect.months);
+      return ok(type, applied, applied ? undefined : "child plan gate not met");
+    }
+    case "ADD_CAREER_MODIFIER":
+      return addCareerModifier(state, effect.value)
+        ? ok(type)
+        : unhandled(type, "missing modifier id");
+    case "ADJUST_MONTHLY_INCOME":
+      adjustMonthlyIncome(state, num(effect.value, 0));
+      return ok(type);
+    case "CHANGE_CAREER": {
+      const applied = changeCareer(state, effect.value);
+      return applied
+        ? ok(type)
+        : unhandled(type, `unknown career target: ${String(effect.value)}`);
+    }
+    case "ENTER_UNEMPLOYMENT": {
+      const applied = enterUnemployment(state);
+      return ok(type, applied, applied ? undefined : "already unemployed");
+    }
+    case "ROLL_UNEMPLOYMENT": {
+      const rng = Rng.fromState(state.rngState);
+      const chance = num(effect.chancePercent, 50);
+      const entered = rng.int(1, 100) <= chance && enterUnemployment(state);
+      state.rngState = rng.serialize();
+      ledger?.selectedResultText.push(
+        entered ? "event.rollUnemployment.entered" : "event.rollUnemployment.kept",
+      );
+      return ok(type, entered);
+    }
+    case "SHORTEN_ANOMALY_RECOVERY": {
+      for (const anomaly of Object.values(state.activeAnomalies)) {
+        anomaly.remainingMonths = Math.max(0, anomaly.remainingMonths - 1);
+      }
+      return ok(type);
+    }
     default:
-      return unhandled(type, "unsupported effect type (cut system or unknown)");
+      return unhandled(type, "unsupported effect type (later-phase system or unknown)");
   }
 }
 

@@ -147,6 +147,11 @@ export interface NpcRelation {
   isActive: boolean;
   temporarilyUnavailable: boolean;
   unavailableUntilMonth?: number;
+  /** Lua: permanentlyGone (departed NPCs never re-enter scheduling). */
+  permanentlyGone?: boolean;
+  /** Former-lover chain state (NpcBreakupService; phase 7 detail). */
+  formerLoverStage?: string;
+  lastFormerLoverEventMonth?: number;
 }
 
 export interface TriggeredEventRecord {
@@ -163,6 +168,75 @@ export interface RngState {
   state: number;
   /** Number of draws so far; useful for bug reports / replay. */
   counter: number;
+}
+
+/** CareerMajorEventService progress (Lua: state.careerMajorProgress). */
+export interface CareerModifier {
+  id: string;
+  remainingMonths: number;
+  trainingVisitDelta?: number;
+  trainingGainMultiplier?: number;
+  incomeMultiplier?: number;
+  [key: string]: unknown;
+}
+export interface CareerMajorProgress {
+  currentJobKey?: string;
+  monthsInCurrentJob: number;
+  completedEventIds: string[];
+  tags: string[];
+  modifiers: CareerModifier[];
+  reservedEventId?: string;
+  eligibleCheckCount: number;
+  lastCheckMonth?: number;
+  lastRoll?: number;
+  lastResolvedMonth?: number;
+  jobChangedMonth?: number;
+  lastSettledMonthKey?: string;
+}
+/** LifeStatusMajorEventService progress (Lua: state.lifeMajorProgress). */
+export interface LifeDimensionProgress {
+  currentStatus?: string;
+  monthsInStatus: number;
+  lastResolvedMonth?: number;
+  statusChangedMonth: number;
+}
+export interface LifeMajorProgress {
+  completedEventIds: string[];
+  tags: string[];
+  pendingFollowups: Record<string, { queuedMonth: number }>;
+  dimensions: Record<string, LifeDimensionProgress>;
+  reservedEventId?: string;
+  eligibleCheckCount: number;
+  lastCheckMonth?: number;
+  lastRoll?: number;
+  lastResolvedMonth?: number;
+  familyPlanning?: {
+    route: string;
+    status: "WAITING" | "COMPLETED" | "CANCELLED";
+    startedMonth: number;
+    dueMonth: number;
+    completedMonth?: number;
+  };
+  lastSettledMonthKey?: string;
+}
+/** MajorEventScheduler pending queue (Lua: state.majorEventScheduler). */
+export interface MajorSchedulerState {
+  pending: Record<string, { id: string; source: string; queuedMonth: number }>;
+  lastSelection?: { eventId: string; source: string; month: number; score: number };
+  lastResolved?: { eventId: string; source: string; month: number };
+  lastWorldStatusMajorMonth?: number;
+}
+/** NpcEventService introduction pity schedule. */
+export interface NpcIntroductionSchedule {
+  eligibleMonths: number;
+  cooldownMonths: number;
+  pityMonths: number;
+  chancePercent: number;
+  lastIntroMonth?: number;
+  lastIntroEventId?: string;
+  pendingIntroEventId?: string;
+  lastEligibilityMonth?: number;
+  lastRoll?: number;
 }
 
 export interface GameState {
@@ -192,6 +266,34 @@ export interface GameState {
   npcRelations: Record<string, NpcRelation>;
   /** eventId -> trigger record, for dedup/cooldown/ending summaries. */
   triggeredEvents: Record<string, TriggeredEventRecord>;
+  /** Full-port system records (training unlocks, tags, JingTai/Zhou records,
+   *  charges, ...). Later phases promote fields out of here into typed
+   *  subsystem state; phase 1 records them faithfully instead of dropping. */
+  systemRecords?: Record<string, unknown>;
+  /** Full-port phase 2 service state (Lua field names kept). */
+  careerMajorProgress?: CareerMajorProgress;
+  lifeMajorProgress?: LifeMajorProgress;
+  majorEventScheduler?: MajorSchedulerState;
+  npcIntroductionSchedule?: NpcIntroductionSchedule;
+  npcEventQueuedMonths?: Record<string, number>;
+  npcEventRotationPools?: Record<string, { usedEventIds: string[]; cycle: number }>;
+  employmentStatus?: "employed" | "unemployed";
+  incomeMode?: string;
+  fixedMonthlyIncome?: number;
+  occupation?: string;
+  careerHistory?: Array<Record<string, unknown>>;
+  unemploymentState?: {
+    isUnemployed: boolean;
+    hasTriggered?: boolean;
+    isResolved?: boolean;
+    monthsUnemployed?: number;
+    previousOccupation?: string;
+  };
+  enhancementSystem?: {
+    hiddenVendingUnlocked?: boolean;
+    mysteryDrugUses?: number;
+    unlockedMonth?: number;
+  };
   rngState: RngState;
   gameOverReason?: string;
 }
@@ -350,7 +452,38 @@ export type Effect =
       npcId: string;
       value: string | { id?: string; type?: string; text?: string; month?: number };
     }
-  | { type: "ADD_MONEY"; value: number };
+  | { type: "ADD_MONEY"; value: number }
+  | { type: "SET_NPC_AVAILABILITY"; npcId: string; temporarilyUnavailable?: boolean; unavailableMonths?: number }
+  | { type: "UNLOCK_TRAINING_LOCATION"; value: string }
+  | { type: "DEFER_TRAINING_LOCATION_UNLOCK"; value: string; months?: number }
+  | { type: "ADD_INJURY_RISK_REDUCTION_CHARGE"; value?: number }
+  | { type: "ADD_INJURY_RISK_INCREASE_CHARGE"; value?: number }
+  | { type: "SHORTEN_ANOMALY_RECOVERY" }
+  | { type: "ADD_JING_TAI_RECORD"; value: unknown }
+  | { type: "UNLOCK_BODY_AGENT_READER"; npcId?: string }
+  | { type: "SET_BODY_AGENT_EXPRESSION"; value: string }
+  | { type: "ZHOU_RECORD_SPEND"; value: number; hasAnnualPackage?: boolean }
+  | { type: "ZHOU_CLOSE_ROMANCE"; mode?: string }
+  | { type: "UNLOCK_ARUO_VENDING" }
+  // CareerMajor / LifeStatusMajor service effects (phase 2).
+  | { type: "ADD_CAREER_TAG"; value: string }
+  | { type: "ADD_LIFE_MAJOR_TAG"; value: string }
+  | {
+      type: "CHANGE_LIFE_STATUS";
+      dimension: string;
+      value: string;
+      breakupReason?: string;
+      shouldExitAfterBreakup?: boolean;
+      exitReason?: string;
+      departureLabel?: string;
+    }
+  | { type: "QUEUE_LIFE_FOLLOWUP"; value: string }
+  | { type: "START_CHILD_PLAN"; route?: string; months?: number }
+  | { type: "ADD_CAREER_MODIFIER"; value: CareerModifier }
+  | { type: "ADJUST_MONTHLY_INCOME"; value: number }
+  | { type: "CHANGE_CAREER"; value: string }
+  | { type: "ENTER_UNEMPLOYMENT" }
+  | { type: "ROLL_UNEMPLOYMENT"; chancePercent?: number };
 
 export type EffectType = Effect["type"];
 

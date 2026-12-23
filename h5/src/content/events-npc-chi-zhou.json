@@ -1,0 +1,982 @@
+[
+  {
+    "body": "event.former_chi_zhou_awkward_equipment.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": 1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chi_zhou_ask_sets",
+        "resultText": [
+          "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_ask_sets.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_ask_sets.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chi_zhou_let_first",
+        "resultText": [
+          "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_let_first.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_let_first.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.energy",
+            "type": "STATE_DELTA"
+          },
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chi_zhou_move_away",
+        "resultText": [
+          "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_move_away.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_awkward_equipment.choice.former_chi_zhou_move_away.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_chi_zhou_awkward_equipment.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "chi_zhou",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "AWKWARD",
+    "handlingPriority": "normal",
+    "id": "former_chi_zhou_awkward_equipment",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 72,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_chi_zhou_awkward_equipment.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.former_chi_zhou_settled_greeting.body",
+    "canDefer": false,
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "delta": -2,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chi_zhou_share_equipment",
+        "resultText": [
+          "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_share_equipment.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_share_equipment.label"
+      },
+      {
+        "effects": [
+          {
+            "delta": -1,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "former_chi_zhou_brief_greeting",
+        "resultText": [
+          "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_brief_greeting.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_brief_greeting.label"
+      },
+      {
+        "effects": {},
+        "id": "former_chi_zhou_sets_only",
+        "resultText": [
+          "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_sets_only.feedback.1"
+        ],
+        "text": "event.former_chi_zhou_settled_greeting.choice.former_chi_zhou_sets_only.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": true,
+      "requiredRelationshipResult": "FORMER_LOVER"
+    },
+    "eventBadge": "event.former_chi_zhou_settled_greeting.eventBadge",
+    "eventCategory": "FORMER_LOVER_EVENT",
+    "eventNpcId": "chi_zhou",
+    "formerLoverCooldownMonths": 3,
+    "formerLoverEvent": true,
+    "formerLoverStage": "SETTLED",
+    "handlingPriority": "normal",
+    "id": "former_chi_zhou_settled_greeting",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "occupiesMajorSlot": false,
+    "priority": 46,
+    "repeatable": true,
+    "schedulerManagedPending": false,
+    "source": "npc",
+    "title": "event.former_chi_zhou_settled_greeting.title",
+    "type": "COMMON"
+  },
+  {
+    "body": "event.chizhou_intro_water_feel.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 4
+          },
+          {
+            "key": "water_adjustment_unlocked",
+            "npcId": "chi_zhou",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "chizhou_intro_wait",
+        "resultText": [
+          "event.chizhou_intro_water_feel.choice.chizhou_intro_wait.feedback.1"
+        ],
+        "text": "event.chizhou_intro_water_feel.choice.chizhou_intro_wait.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 5
+          },
+          {
+            "key": "water_adjustment_unlocked",
+            "npcId": "chi_zhou",
+            "type": "ADD_NPC_FLAG",
+            "value": true
+          }
+        ],
+        "id": "chizhou_intro_board",
+        "resultText": [
+          "event.chizhou_intro_water_feel.choice.chizhou_intro_board.feedback.1"
+        ],
+        "text": "event.chizhou_intro_water_feel.choice.chizhou_intro_board.label"
+      }
+    ],
+    "conditions": {
+      "introCompleted": false,
+      "requiredUnintroducedNpcIds": [
+        "chi_zhou"
+      ]
+    },
+    "eventBadge": "event.chizhou_intro_water_feel.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "FIRST_MEET",
+    "id": "chizhou_intro_water_feel",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 185,
+    "source": "npc",
+    "title": "event.chizhou_intro_water_feel.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "INTRO"
+  },
+  {
+    "body": "event.chizhou_cap_direction.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "chizhou_cap_silent",
+        "resultText": [
+          "event.chizhou_cap_direction.choice.chizhou_cap_silent.feedback.1"
+        ],
+        "text": "event.chizhou_cap_direction.choice.chizhou_cap_silent.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "chizhou_cap_help",
+        "resultText": [
+          "event.chizhou_cap_direction.choice.chizhou_cap_help.feedback.1"
+        ],
+        "text": "event.chizhou_cap_direction.choice.chizhou_cap_help.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_intro_water_feel",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_intro_water_feel"
+      ]
+    },
+    "eventBadge": "event.chizhou_cap_direction.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_STORY",
+    "id": "chizhou_cap_direction",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 2,
+    "title": "event.chizhou_cap_direction.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.chizhou_land_accident.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "chizhou_land_hold",
+        "resultText": [
+          "event.chizhou_land_accident.choice.chizhou_land_hold.feedback.1"
+        ],
+        "text": "event.chizhou_land_accident.choice.chizhou_land_hold.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "chizhou_land_analyse",
+        "resultText": [
+          "event.chizhou_land_accident.choice.chizhou_land_analyse.feedback.1"
+        ],
+        "text": "event.chizhou_land_accident.choice.chizhou_land_analyse.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_cap_direction",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_cap_direction"
+      ]
+    },
+    "eventBadge": "event.chizhou_land_accident.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_STORY",
+    "id": "chizhou_land_accident",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 3,
+    "title": "event.chizhou_land_accident.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.chizhou_explain_again.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 4
+          }
+        ],
+        "id": "chizhou_explain_four",
+        "resultText": [
+          "event.chizhou_explain_again.choice.chizhou_explain_four.feedback.1"
+        ],
+        "text": "event.chizhou_explain_again.choice.chizhou_explain_four.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "chizhou_enter_water",
+        "resultText": [
+          "event.chizhou_explain_again.choice.chizhou_enter_water.feedback.1"
+        ],
+        "text": "event.chizhou_explain_again.choice.chizhou_enter_water.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_land_accident",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_land_accident"
+      ]
+    },
+    "eventBadge": "event.chizhou_explain_again.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_STORY",
+    "id": "chizhou_explain_again",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 74,
+    "source": "npc",
+    "storyStage": 4,
+    "title": "event.chizhou_explain_again.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.chizhou_cross_hao.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "chizhou_cross_hao_1",
+        "resultText": [
+          "event.chizhou_cross_hao.choice.chizhou_cross_hao_1.feedback.1"
+        ],
+        "text": "event.chizhou_cross_hao.choice.chizhou_cross_hao_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "chizhou_cross_hao_2",
+        "resultText": [
+          "event.chizhou_cross_hao.choice.chizhou_cross_hao_2.feedback.1"
+        ],
+        "text": "event.chizhou_cross_hao.choice.chizhou_cross_hao_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "chizhou_cross_hao_3",
+        "resultText": [
+          "event.chizhou_cross_hao.choice.chizhou_cross_hao_3.feedback.1"
+        ],
+        "text": "event.chizhou_cross_hao.choice.chizhou_cross_hao_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "chi_zhou",
+        "hao_tiantian"
+      ],
+      "requiredEvents": [
+        "chizhou_cap_direction"
+      ],
+      "requiredIntroducedNpcIds": [
+        "chi_zhou",
+        "hao_tiantian"
+      ]
+    },
+    "eventBadge": "event.chizhou_cross_hao.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_STORY",
+    "id": "chizhou_cross_hao",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou",
+      "hao_tiantian"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.chizhou_cross_hao.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.chizhou_cross_jing.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 2
+          }
+        ],
+        "id": "chizhou_cross_jing_1",
+        "resultText": [
+          "event.chizhou_cross_jing.choice.chizhou_cross_jing_1.feedback.1"
+        ],
+        "text": "event.chizhou_cross_jing.choice.chizhou_cross_jing_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "chizhou_cross_jing_2",
+        "resultText": [
+          "event.chizhou_cross_jing.choice.chizhou_cross_jing_2.feedback.1"
+        ],
+        "text": "event.chizhou_cross_jing.choice.chizhou_cross_jing_2.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          }
+        ],
+        "id": "chizhou_cross_jing_3",
+        "resultText": [
+          "event.chizhou_cross_jing.choice.chizhou_cross_jing_3.feedback.1"
+        ],
+        "text": "event.chizhou_cross_jing.choice.chizhou_cross_jing_3.label"
+      }
+    ],
+    "conditions": {
+      "minTrust": -100,
+      "requiredAvailableNpcIds": [
+        "chi_zhou",
+        "jing_tai"
+      ],
+      "requiredEvents": [
+        "chizhou_land_accident"
+      ],
+      "requiredIntroducedNpcIds": [
+        "chi_zhou",
+        "jing_tai"
+      ]
+    },
+    "eventBadge": "event.chizhou_cross_jing.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_STORY",
+    "id": "chizhou_cross_jing",
+    "ignoreLocationAvailability": true,
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou",
+      "jing_tai"
+    ],
+    "priority": 52,
+    "source": "npc",
+    "title": "event.chizhou_cross_jing.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "CROSS"
+  },
+  {
+    "body": "event.chizhou_deep_one_quiet_lap.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 6
+          }
+        ],
+        "id": "chizhou_deep_one_quiet_lap_1",
+        "resultText": [
+          "event.chizhou_deep_one_quiet_lap.choice.chizhou_deep_one_quiet_lap_1.feedback.1"
+        ],
+        "text": "event.chizhou_deep_one_quiet_lap.choice.chizhou_deep_one_quiet_lap_1.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 5
+          }
+        ],
+        "id": "chizhou_deep_one_quiet_lap_2",
+        "resultText": [
+          "event.chizhou_deep_one_quiet_lap.choice.chizhou_deep_one_quiet_lap_2.feedback.1"
+        ],
+        "text": "event.chizhou_deep_one_quiet_lap.choice.chizhou_deep_one_quiet_lap_2.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceIntroduction": 5,
+      "minTrust": 22,
+      "requiredAnyEvents": [
+        "chizhou_cross_hao",
+        "chizhou_cross_jing"
+      ],
+      "requiredEvents": [
+        "chizhou_intro_water_feel",
+        "chizhou_cap_direction",
+        "chizhou_land_accident",
+        "chizhou_explain_again"
+      ]
+    },
+    "eventBadge": "event.chizhou_deep_one_quiet_lap.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_deep_one_quiet_lap",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 82,
+    "source": "npc",
+    "title": "event.chizhou_deep_one_quiet_lap.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "DEEP"
+  },
+  {
+    "body": "event.chizhou_relation_same_lane.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "chi_zhou",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "BEST_FRIEND"
+          }
+        ],
+        "id": "chizhou_relation_same_lane_friend",
+        "npcId": "chi_zhou",
+        "relationshipRoute": "friend",
+        "resultText": [
+          "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_friend.feedback.1"
+        ],
+        "text": "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 0
+          },
+          {
+            "npcId": "chi_zhou",
+            "type": "SET_RELATIONSHIP_RESULT",
+            "value": "LOVER"
+          }
+        ],
+        "id": "chizhou_relation_same_lane_lover",
+        "npcId": "chi_zhou",
+        "relationshipRoute": "lover",
+        "requiresNoActiveAnomalies": false,
+        "requiresRehabBoundary": false,
+        "resultText": [
+          "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_lover.feedback.1"
+        ],
+        "text": "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_lover.label"
+      },
+      {
+        "deferEventCompletion": true,
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 0
+          }
+        ],
+        "id": "chizhou_relation_same_lane_wait",
+        "resultText": [
+          "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_wait.feedback.1"
+        ],
+        "text": "event.chizhou_relation_same_lane.choice.chizhou_relation_same_lane_wait.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_deep_one_quiet_lap",
+        "months": 1
+      },
+      "minTrust": 28,
+      "requiredEvents": [
+        "chizhou_deep_one_quiet_lap"
+      ],
+      "requiredNoRelationshipResult": true
+    },
+    "eventBadge": "event.chizhou_relation_same_lane.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_relation_same_lane",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 80,
+    "source": "npc",
+    "title": "event.chizhou_relation_same_lane.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  },
+  {
+    "body": "event.chizhou_friend_bad_form.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "chizhou_friend_bad_form_continue",
+        "resultText": [
+          "event.chizhou_friend_bad_form.choice.chizhou_friend_bad_form_continue.feedback.1"
+        ],
+        "text": "event.chizhou_friend_bad_form.choice.chizhou_friend_bad_form_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_relation_same_lane",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_relation_same_lane"
+      ],
+      "requiredRelationshipResult": "BEST_FRIEND"
+    },
+    "eventBadge": "event.chizhou_friend_bad_form.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_friend_bad_form",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.chizhou_friend_bad_form.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.chizhou_romance_wait_wall.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "chizhou_romance_wait_wall_continue",
+        "resultText": [
+          "event.chizhou_romance_wait_wall.choice.chizhou_romance_wait_wall_continue.feedback.1"
+        ],
+        "text": "event.chizhou_romance_wait_wall.choice.chizhou_romance_wait_wall_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_relation_same_lane",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_relation_same_lane"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.chizhou_romance_wait_wall.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_romance_wait_wall",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.chizhou_romance_wait_wall.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.chizhou_romance_goggles.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "chizhou_romance_goggles_continue",
+        "resultText": [
+          "event.chizhou_romance_goggles.choice.chizhou_romance_goggles_continue.feedback.1"
+        ],
+        "text": "event.chizhou_romance_goggles.choice.chizhou_romance_goggles_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_romance_wait_wall",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_romance_wait_wall"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.chizhou_romance_goggles.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_romance_goggles",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.chizhou_romance_goggles.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "STORY"
+  },
+  {
+    "body": "event.chizhou_romance_end_no_coach.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 3
+          }
+        ],
+        "id": "chizhou_romance_end_no_coach_continue",
+        "resultText": [
+          "event.chizhou_romance_end_no_coach.choice.chizhou_romance_end_no_coach_continue.feedback.1"
+        ],
+        "text": "event.chizhou_romance_end_no_coach.choice.chizhou_romance_end_no_coach_continue.label"
+      }
+    ],
+    "conditions": {
+      "minMonthsSinceGlobalEvent": {
+        "eventId": "chizhou_romance_goggles",
+        "months": 1
+      },
+      "requiredEvents": [
+        "chizhou_romance_goggles"
+      ],
+      "requiredRelationshipResult": "LOVER"
+    },
+    "eventBadge": "event.chizhou_romance_end_no_coach.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "NPC_RELATIONSHIP",
+    "id": "chizhou_romance_end_no_coach",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 70,
+    "source": "npc",
+    "title": "event.chizhou_romance_end_no_coach.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "FINAL"
+  },
+  {
+    "body": "event.chizhou_relationship_repeat.body",
+    "category": "npc",
+    "choices": [
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -5,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "chizhou_relationship_repeat_friend",
+        "npcId": "chi_zhou",
+        "requiredRelationshipResult": "BEST_FRIEND",
+        "resultText": [
+          "event.chizhou_relationship_repeat.choice.chizhou_relationship_repeat_friend.feedback.1"
+        ],
+        "text": "event.chizhou_relationship_repeat.choice.chizhou_relationship_repeat_friend.label"
+      },
+      {
+        "effects": [
+          {
+            "npcId": "chi_zhou",
+            "type": "ADD_RELATION",
+            "value": 1
+          },
+          {
+            "delta": -6,
+            "target": "liveState.stress",
+            "type": "STATE_DELTA"
+          }
+        ],
+        "id": "chizhou_relationship_repeat_lover",
+        "npcId": "chi_zhou",
+        "requiredRelationshipResult": "LOVER",
+        "resultText": [
+          "event.chizhou_relationship_repeat.choice.chizhou_relationship_repeat_lover.feedback.1"
+        ],
+        "text": "event.chizhou_relationship_repeat.choice.chizhou_relationship_repeat_lover.label"
+      }
+    ],
+    "conditions": {
+      "requiredAnyEvents": [
+        "chizhou_friend_bad_form",
+        "chizhou_romance_end_no_coach"
+      ]
+    },
+    "cooldownMonths": 2,
+    "eventBadge": "event.chizhou_relationship_repeat.eventBadge",
+    "eventCategory": "NPC_EVENT",
+    "eventNpcId": "chi_zhou",
+    "eventType": "REPEAT",
+    "id": "chizhou_relationship_repeat",
+    "locationId": "swimming_pool",
+    "locationIds": [
+      "swimming_pool"
+    ],
+    "npcIds": [
+      "chi_zhou"
+    ],
+    "priority": 30,
+    "repeatable": true,
+    "source": "npc",
+    "title": "event.chizhou_relationship_repeat.title",
+    "trigger": "LOCATION_VISIT",
+    "type": "RELATIONSHIP"
+  }
+]

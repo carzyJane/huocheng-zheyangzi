@@ -3,7 +3,7 @@
     {
       "body": "event.HS-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -118,7 +118,7 @@
     {
       "body": "event.HS-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -243,6 +243,147 @@
       "priority": 42,
       "source": "career",
       "title": "event.HS-M02.title"
+    },
+    {
+      "body": "event.HS-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "exam_sprint_mode"
+            },
+            {
+              "type": "ADD_CAREER_MODIFIER",
+              "value": {
+                "id": "exam_sprint",
+                "remainingMonths": 3,
+                "trainingVisitDelta": -4
+              }
+            }
+          ],
+          "id": "hs_m03_1",
+          "resultText": [
+            "event.HS-M03.choice.hs_m03_1.feedback.1",
+            "event.HS-M03.choice.hs_m03_1.feedback.2",
+            "event.HS-M03.choice.hs_m03_1.feedback.3",
+            "event.HS-M03.choice.hs_m03_1.feedback.4"
+          ],
+          "text": "event.HS-M03.choice.hs_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "dawn_training_student"
+            }
+          ],
+          "id": "hs_m03_2",
+          "resultText": [
+            "event.HS-M03.choice.hs_m03_2.feedback.1",
+            "event.HS-M03.choice.hs_m03_2.feedback.2",
+            "event.HS-M03.choice.hs_m03_2.feedback.3",
+            "event.HS-M03.choice.hs_m03_2.feedback.4"
+          ],
+          "text": "event.HS-M03.choice.hs_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "negotiated_for_movement"
+            }
+          ],
+          "id": "hs_m03_3",
+          "resultText": [
+            "event.HS-M03.choice.hs_m03_3.feedback.1",
+            "event.HS-M03.choice.hs_m03_3.feedback.2",
+            "event.HS-M03.choice.hs_m03_3.feedback.3"
+          ],
+          "text": "event.HS-M03.choice.hs_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "temporary_shutdown"
+            }
+          ],
+          "id": "hs_m03_4",
+          "resultText": [
+            "event.HS-M03.choice.hs_m03_4.feedback.1",
+            "event.HS-M03.choice.hs_m03_4.feedback.2",
+            "event.HS-M03.choice.hs_m03_4.feedback.3",
+            "event.HS-M03.choice.hs_m03_4.feedback.4"
+          ],
+          "text": "event.HS-M03.choice.hs_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.HS-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "HS-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "high_school_student",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.HS-M03.title"
     },
     {
       "body": "event.HS-M04.body",
@@ -469,7 +610,7 @@
     {
       "body": "event.GR-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -588,7 +729,7 @@
     {
       "body": "event.GR-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -700,9 +841,391 @@
       "title": "event.GR-M02.title"
     },
     {
+      "body": "event.GR-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 15,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "graduation_requirements_expanded"
+            }
+          ],
+          "id": "gr_m03_1",
+          "resultText": [
+            "event.GR-M03.choice.gr_m03_1.feedback.1",
+            "event.GR-M03.choice.gr_m03_1.feedback.2",
+            "event.GR-M03.choice.gr_m03_1.feedback.3",
+            "event.GR-M03.choice.gr_m03_1.feedback.4"
+          ],
+          "text": "event.GR-M03.choice.gr_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "appealed_graduation_rules"
+            }
+          ],
+          "id": "gr_m03_2",
+          "resultText": [
+            "event.GR-M03.choice.gr_m03_2.feedback.1",
+            "event.GR-M03.choice.gr_m03_2.feedback.2"
+          ],
+          "text": "event.GR-M03.choice.gr_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "delayed_graduation"
+            }
+          ],
+          "id": "gr_m03_3",
+          "resultText": [
+            "event.GR-M03.choice.gr_m03_3.feedback.1",
+            "event.GR-M03.choice.gr_m03_3.feedback.2",
+            "event.GR-M03.choice.gr_m03_3.feedback.3"
+          ],
+          "text": "event.GR-M03.choice.gr_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "ready_to_leave_academia"
+            }
+          ],
+          "id": "gr_m03_4",
+          "resultText": [
+            "event.GR-M03.choice.gr_m03_4.feedback.1",
+            "event.GR-M03.choice.gr_m03_4.feedback.2",
+            "event.GR-M03.choice.gr_m03_4.feedback.3"
+          ],
+          "text": "event.GR-M03.choice.gr_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.GR-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "GR-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "graduate_academic",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.GR-M03.title"
+    },
+    {
+      "body": "event.GR-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "academic_event_labor"
+            }
+          ],
+          "id": "gr_m04_1",
+          "resultText": [
+            "event.GR-M04.choice.gr_m04_1.feedback.1",
+            "event.GR-M04.choice.gr_m04_1.feedback.2",
+            "event.GR-M04.choice.gr_m04_1.feedback.3"
+          ],
+          "text": "event.GR-M04.choice.gr_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "minimum_academic_service"
+            }
+          ],
+          "id": "gr_m04_2",
+          "resultText": [
+            "event.GR-M04.choice.gr_m04_2.feedback.1",
+            "event.GR-M04.choice.gr_m04_2.feedback.2",
+            "event.GR-M04.choice.gr_m04_2.feedback.3"
+          ],
+          "text": "event.GR-M04.choice.gr_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "academic_networking"
+            }
+          ],
+          "id": "gr_m04_3",
+          "resultText": [
+            "event.GR-M04.choice.gr_m04_3.feedback.1",
+            "event.GR-M04.choice.gr_m04_3.feedback.2",
+            "event.GR-M04.choice.gr_m04_3.feedback.3"
+          ],
+          "text": "event.GR-M04.choice.gr_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "strategic_lab_emergency"
+            }
+          ],
+          "id": "gr_m04_4",
+          "resultText": [
+            "event.GR-M04.choice.gr_m04_4.feedback.1",
+            "event.GR-M04.choice.gr_m04_4.feedback.2",
+            "event.GR-M04.choice.gr_m04_4.feedback.3"
+          ],
+          "text": "event.GR-M04.choice.gr_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.GR-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "GR-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "graduate_academic",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.GR-M04.title"
+    },
+    {
+      "body": "event.GR-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "stayed_in_academia"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "public_education"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 10
+            }
+          ],
+          "id": "gr_m05_1",
+          "resultText": [
+            "event.GR-M05.choice.gr_m05_1.feedback.1",
+            "event.GR-M05.choice.gr_m05_1.feedback.2",
+            "event.GR-M05.choice.gr_m05_1.feedback.3",
+            "event.GR-M05.choice.gr_m05_1.feedback.4"
+          ],
+          "text": "event.GR-M05.choice.gr_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "left_for_industry"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_technical"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 20
+            }
+          ],
+          "id": "gr_m05_2",
+          "resultText": [
+            "event.GR-M05.choice.gr_m05_2.feedback.1",
+            "event.GR-M05.choice.gr_m05_2.feedback.2",
+            "event.GR-M05.choice.gr_m05_2.feedback.3",
+            "event.GR-M05.choice.gr_m05_2.feedback.4"
+          ],
+          "text": "event.GR-M05.choice.gr_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "post_graduation_pause"
+            },
+            {
+              "type": "ADD_CAREER_MODIFIER",
+              "value": {
+                "id": "post_graduation_pause",
+                "incomeMultiplier": 0,
+                "remainingMonths": 6
+              }
+            }
+          ],
+          "id": "gr_m05_3",
+          "resultText": [
+            "event.GR-M05.choice.gr_m05_3.feedback.1",
+            "event.GR-M05.choice.gr_m05_3.feedback.2",
+            "event.GR-M05.choice.gr_m05_3.feedback.3",
+            "event.GR-M05.choice.gr_m05_3.feedback.4",
+            "event.GR-M05.choice.gr_m05_3.feedback.5"
+          ],
+          "text": "event.GR-M05.choice.gr_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "academic_to_freelancer"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "freelancer"
+            }
+          ],
+          "id": "gr_m05_4",
+          "resultText": [
+            "event.GR-M05.choice.gr_m05_4.feedback.1",
+            "event.GR-M05.choice.gr_m05_4.feedback.2",
+            "event.GR-M05.choice.gr_m05_4.feedback.3"
+          ],
+          "text": "event.GR-M05.choice.gr_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.GR-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "GR-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "graduate_academic",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 30,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.GR-M05.title"
+    },
+    {
       "body": "event.TEC-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -822,7 +1345,7 @@
     {
       "body": "event.TEC-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -940,9 +1463,369 @@
       "title": "event.TEC-M02.title"
     },
     {
+      "body": "event.TEC-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "unpaid_tech_lead"
+            }
+          ],
+          "id": "tec_m03_1",
+          "resultText": [
+            "event.TEC-M03.choice.tec_m03_1.feedback.1",
+            "event.TEC-M03.choice.tec_m03_1.feedback.2",
+            "event.TEC-M03.choice.tec_m03_1.feedback.3"
+          ],
+          "text": "event.TEC-M03.choice.tec_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "negotiated_promotion_pay"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 15
+            }
+          ],
+          "id": "tec_m03_2",
+          "resultText": [
+            "event.TEC-M03.choice.tec_m03_2.feedback.1",
+            "event.TEC-M03.choice.tec_m03_2.feedback.2",
+            "event.TEC-M03.choice.tec_m03_2.feedback.3"
+          ],
+          "text": "event.TEC-M03.choice.tec_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "stayed_individual_contributor"
+            }
+          ],
+          "id": "tec_m03_3",
+          "resultText": [
+            "event.TEC-M03.choice.tec_m03_3.feedback.1",
+            "event.TEC-M03.choice.tec_m03_3.feedback.2",
+            "event.TEC-M03.choice.tec_m03_3.feedback.3"
+          ],
+          "text": "event.TEC-M03.choice.tec_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 7,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "promotion_review_pending"
+            },
+            {
+              "type": "ADD_CAREER_MODIFIER",
+              "value": {
+                "id": "promotion_review",
+                "remainingMonths": 3
+              }
+            }
+          ],
+          "id": "tec_m03_4",
+          "resultText": [
+            "event.TEC-M03.choice.tec_m03_4.feedback.1",
+            "event.TEC-M03.choice.tec_m03_4.feedback.2",
+            "event.TEC-M03.choice.tec_m03_4.feedback.3"
+          ],
+          "text": "event.TEC-M03.choice.tec_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.TEC-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "TEC-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "technical_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.TEC-M03.title"
+    },
+    {
+      "body": "event.TEC-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "survived_reorg_without_moving"
+            }
+          ],
+          "id": "tec_m04_1",
+          "resultText": [
+            "event.TEC-M04.choice.tec_m04_1.feedback.1",
+            "event.TEC-M04.choice.tec_m04_1.feedback.2"
+          ],
+          "text": "event.TEC-M04.choice.tec_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "followed_team_through_reorg"
+            }
+          ],
+          "id": "tec_m04_2",
+          "resultText": [
+            "event.TEC-M04.choice.tec_m04_2.feedback.1",
+            "event.TEC-M04.choice.tec_m04_2.feedback.2",
+            "event.TEC-M04.choice.tec_m04_2.feedback.3"
+          ],
+          "text": "event.TEC-M04.choice.tec_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "chose_lower_intensity_team"
+            }
+          ],
+          "id": "tec_m04_3",
+          "resultText": [
+            "event.TEC-M04.choice.tec_m04_3.feedback.1",
+            "event.TEC-M04.choice.tec_m04_3.feedback.2"
+          ],
+          "text": "event.TEC-M04.choice.tec_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "left_during_reorg"
+            },
+            {
+              "type": "ENTER_UNEMPLOYMENT"
+            }
+          ],
+          "id": "tec_m04_4",
+          "resultText": [
+            "event.TEC-M04.choice.tec_m04_4.feedback.1",
+            "event.TEC-M04.choice.tec_m04_4.feedback.2",
+            "event.TEC-M04.choice.tec_m04_4.feedback.3",
+            "event.TEC-M04.choice.tec_m04_4.feedback.4"
+          ],
+          "text": "event.TEC-M04.choice.tec_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.TEC-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "TEC-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "technical_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.TEC-M04.title"
+    },
+    {
+      "body": "event.TEC-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 15,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "fought_to_stay"
+            }
+          ],
+          "id": "tec_m05_1",
+          "resultText": [
+            "event.TEC-M05.choice.tec_m05_1.feedback.1",
+            "event.TEC-M05.choice.tec_m05_1.feedback.2",
+            "event.TEC-M05.choice.tec_m05_1.feedback.3"
+          ],
+          "text": "event.TEC-M05.choice.tec_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "waited_for_layoff"
+            },
+            {
+              "chancePercent": 50,
+              "type": "ROLL_UNEMPLOYMENT"
+            }
+          ],
+          "id": "tec_m05_2",
+          "resultText": [
+            "event.TEC-M05.choice.tec_m05_2.feedback.1",
+            "event.TEC-M05.choice.tec_m05_2.feedback.2",
+            "event.TEC-M05.choice.tec_m05_2.feedback.3"
+          ],
+          "text": "event.TEC-M05.choice.tec_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 80
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "left_with_severance"
+            },
+            {
+              "type": "ENTER_UNEMPLOYMENT"
+            }
+          ],
+          "id": "tec_m05_3",
+          "resultText": [
+            "event.TEC-M05.choice.tec_m05_3.feedback.1",
+            "event.TEC-M05.choice.tec_m05_3.feedback.2",
+            "event.TEC-M05.choice.tec_m05_3.feedback.3",
+            "event.TEC-M05.choice.tec_m05_3.feedback.4"
+          ],
+          "text": "event.TEC-M05.choice.tec_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "job_hopped_before_layoff"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_technical"
+            }
+          ],
+          "id": "tec_m05_4",
+          "resultText": [
+            "event.TEC-M05.choice.tec_m05_4.feedback.1",
+            "event.TEC-M05.choice.tec_m05_4.feedback.2",
+            "event.TEC-M05.choice.tec_m05_4.feedback.3",
+            "event.TEC-M05.choice.tec_m05_4.feedback.4"
+          ],
+          "text": "event.TEC-M05.choice.tec_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.TEC-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "TEC-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "technical_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 36,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.TEC-M05.title"
+    },
+    {
       "body": "event.ADM-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1056,7 +1939,7 @@
     {
       "body": "event.ADM-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1173,9 +2056,360 @@
       "title": "event.ADM-M02.title"
     },
     {
+      "body": "event.ADM-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 15,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "moved_into_unfinished_office"
+            }
+          ],
+          "id": "adm_m03_1",
+          "resultText": [
+            "event.ADM-M03.choice.adm_m03_1.feedback.1",
+            "event.ADM-M03.choice.adm_m03_1.feedback.2",
+            "event.ADM-M03.choice.adm_m03_1.feedback.3",
+            "event.ADM-M03.choice.adm_m03_1.feedback.4"
+          ],
+          "text": "event.ADM-M03.choice.adm_m03_1.label"
+        },
+        {
+          "cost": 20,
+          "effects": [
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "delayed_office_move"
+            }
+          ],
+          "id": "adm_m03_2",
+          "resultText": [
+            "event.ADM-M03.choice.adm_m03_2.feedback.1",
+            "event.ADM-M03.choice.adm_m03_2.feedback.2",
+            "event.ADM-M03.choice.adm_m03_2.feedback.3"
+          ],
+          "text": "event.ADM-M03.choice.adm_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "temporary_remote_admin"
+            }
+          ],
+          "id": "adm_m03_3",
+          "resultText": [
+            "event.ADM-M03.choice.adm_m03_3.feedback.1",
+            "event.ADM-M03.choice.adm_m03_3.feedback.2",
+            "event.ADM-M03.choice.adm_m03_3.feedback.3"
+          ],
+          "text": "event.ADM-M03.choice.adm_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "reality_demonstration_to_management"
+            }
+          ],
+          "id": "adm_m03_4",
+          "resultText": [
+            "event.ADM-M03.choice.adm_m03_4.feedback.1",
+            "event.ADM-M03.choice.adm_m03_4.feedback.2"
+          ],
+          "text": "event.ADM-M03.choice.adm_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.ADM-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "ADM-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "administrative_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.ADM-M03.title"
+    },
+    {
+      "body": "event.ADM-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "general_coordination_role"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 10
+            }
+          ],
+          "id": "adm_m04_1",
+          "resultText": [
+            "event.ADM-M04.choice.adm_m04_1.feedback.1",
+            "event.ADM-M04.choice.adm_m04_1.feedback.2",
+            "event.ADM-M04.choice.adm_m04_1.feedback.3",
+            "event.ADM-M04.choice.adm_m04_1.feedback.4"
+          ],
+          "text": "event.ADM-M04.choice.adm_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "asked_for_admin_scope"
+            }
+          ],
+          "id": "adm_m04_2",
+          "resultText": [
+            "event.ADM-M04.choice.adm_m04_2.feedback.1",
+            "event.ADM-M04.choice.adm_m04_2.feedback.2"
+          ],
+          "text": "event.ADM-M04.choice.adm_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "refused_coordination_role"
+            }
+          ],
+          "id": "adm_m04_3",
+          "resultText": [
+            "event.ADM-M04.choice.adm_m04_3.feedback.1",
+            "event.ADM-M04.choice.adm_m04_3.feedback.2"
+          ],
+          "text": "event.ADM-M04.choice.adm_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "admin_job_search"
+            }
+          ],
+          "id": "adm_m04_4",
+          "resultText": [
+            "event.ADM-M04.choice.adm_m04_4.feedback.1",
+            "event.ADM-M04.choice.adm_m04_4.feedback.2",
+            "event.ADM-M04.choice.adm_m04_4.feedback.3"
+          ],
+          "text": "event.ADM-M04.choice.adm_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.ADM-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "ADM-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "administrative_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.ADM-M04.title"
+    },
+    {
+      "body": "event.ADM-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "became_system_admin_by_accident"
+            }
+          ],
+          "id": "adm_m05_1",
+          "resultText": [
+            "event.ADM-M05.choice.adm_m05_1.feedback.1",
+            "event.ADM-M05.choice.adm_m05_1.feedback.2",
+            "event.ADM-M05.choice.adm_m05_1.feedback.3"
+          ],
+          "text": "event.ADM-M05.choice.adm_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "defended_human_admin_work"
+            }
+          ],
+          "id": "adm_m05_2",
+          "resultText": [
+            "event.ADM-M05.choice.adm_m05_2.feedback.1",
+            "event.ADM-M05.choice.adm_m05_2.feedback.2"
+          ],
+          "text": "event.ADM-M05.choice.adm_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "admin_to_technical"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_technical"
+            }
+          ],
+          "id": "adm_m05_3",
+          "resultText": [
+            "event.ADM-M05.choice.adm_m05_3.feedback.1",
+            "event.ADM-M05.choice.adm_m05_3.feedback.2",
+            "event.ADM-M05.choice.adm_m05_3.feedback.3",
+            "event.ADM-M05.choice.adm_m05_3.feedback.4"
+          ],
+          "text": "event.ADM-M05.choice.adm_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 60
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "admin_left_with_compensation"
+            },
+            {
+              "type": "ENTER_UNEMPLOYMENT"
+            }
+          ],
+          "id": "adm_m05_4",
+          "resultText": [
+            "event.ADM-M05.choice.adm_m05_4.feedback.1",
+            "event.ADM-M05.choice.adm_m05_4.feedback.2",
+            "event.ADM-M05.choice.adm_m05_4.feedback.3",
+            "event.ADM-M05.choice.adm_m05_4.feedback.4"
+          ],
+          "text": "event.ADM-M05.choice.adm_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.ADM-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "ADM-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "administrative_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 36,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.ADM-M05.title"
+    },
+    {
       "body": "event.MED-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1305,7 +2539,7 @@
     {
       "body": "event.MED-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1405,9 +2639,386 @@
       "title": "event.MED-M02.title"
     },
     {
+      "body": "event.MED-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -10,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "occupational_exposure_recorded"
+            }
+          ],
+          "id": "med_m03_1",
+          "resultText": [
+            "event.MED-M03.choice.med_m03_1.feedback.1",
+            "event.MED-M03.choice.med_m03_1.feedback.2",
+            "event.MED-M03.choice.med_m03_1.feedback.3",
+            "event.MED-M03.choice.med_m03_1.feedback.4"
+          ],
+          "text": "event.MED-M03.choice.med_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "requested_recovery_after_exposure"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": -10
+            }
+          ],
+          "id": "med_m03_2",
+          "resultText": [
+            "event.MED-M03.choice.med_m03_2.feedback.1",
+            "event.MED-M03.choice.med_m03_2.feedback.2",
+            "event.MED-M03.choice.med_m03_2.feedback.3",
+            "event.MED-M03.choice.med_m03_2.feedback.4"
+          ],
+          "text": "event.MED-M03.choice.med_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "minimal_incident_compliance"
+            }
+          ],
+          "id": "med_m03_3",
+          "resultText": [
+            "event.MED-M03.choice.med_m03_3.feedback.1",
+            "event.MED-M03.choice.med_m03_3.feedback.2",
+            "event.MED-M03.choice.med_m03_3.feedback.3"
+          ],
+          "text": "event.MED-M03.choice.med_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "requested_lower_risk_post"
+            }
+          ],
+          "id": "med_m03_4",
+          "resultText": [
+            "event.MED-M03.choice.med_m03_4.feedback.1",
+            "event.MED-M03.choice.med_m03_4.feedback.2"
+          ],
+          "text": "event.MED-M03.choice.med_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.MED-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "MED-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "medical_care",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.MED-M03.title"
+    },
+    {
+      "body": "event.MED-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "healthcare_skills_competition"
+            }
+          ],
+          "id": "med_m04_1",
+          "resultText": [
+            "event.MED-M04.choice.med_m04_1.feedback.1",
+            "event.MED-M04.choice.med_m04_1.feedback.2",
+            "event.MED-M04.choice.med_m04_1.feedback.3"
+          ],
+          "text": "event.MED-M04.choice.med_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "withdrew_from_mandatory_volunteering"
+            }
+          ],
+          "id": "med_m04_2",
+          "resultText": [
+            "event.MED-M04.choice.med_m04_2.feedback.1",
+            "event.MED-M04.choice.med_m04_2.feedback.2",
+            "event.MED-M04.choice.med_m04_2.feedback.3"
+          ],
+          "text": "event.MED-M04.choice.med_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 7,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "minimum_competition_participation"
+            }
+          ],
+          "id": "med_m04_3",
+          "resultText": [
+            "event.MED-M04.choice.med_m04_3.feedback.1",
+            "event.MED-M04.choice.med_m04_3.feedback.2",
+            "event.MED-M04.choice.med_m04_3.feedback.3"
+          ],
+          "text": "event.MED-M04.choice.med_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "suggested_work_during_work_hours"
+            }
+          ],
+          "id": "med_m04_4",
+          "resultText": [
+            "event.MED-M04.choice.med_m04_4.feedback.1",
+            "event.MED-M04.choice.med_m04_4.feedback.2"
+          ],
+          "text": "event.MED-M04.choice.med_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.MED-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "MED-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "medical_care",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.MED-M04.title"
+    },
+    {
+      "body": "event.MED-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "moved_to_lower_intensity_healthcare_role"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": -15
+            }
+          ],
+          "id": "med_m05_1",
+          "resultText": [
+            "event.MED-M05.choice.med_m05_1.feedback.1",
+            "event.MED-M05.choice.med_m05_1.feedback.2",
+            "event.MED-M05.choice.med_m05_1.feedback.3",
+            "event.MED-M05.choice.med_m05_1.feedback.4"
+          ],
+          "text": "event.MED-M05.choice.med_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 10
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "stayed_in_clinical_frontline"
+            }
+          ],
+          "id": "med_m05_2",
+          "resultText": [
+            "event.MED-M05.choice.med_m05_2.feedback.1",
+            "event.MED-M05.choice.med_m05_2.feedback.2",
+            "event.MED-M05.choice.med_m05_2.feedback.3",
+            "event.MED-M05.choice.med_m05_2.feedback.4"
+          ],
+          "text": "event.MED-M05.choice.med_m05_2.label"
+        },
+        {
+          "cost": 30,
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "healthcare_retraining"
+            }
+          ],
+          "id": "med_m05_3",
+          "resultText": [
+            "event.MED-M05.choice.med_m05_3.feedback.1",
+            "event.MED-M05.choice.med_m05_3.feedback.2",
+            "event.MED-M05.choice.med_m05_3.feedback.3",
+            "event.MED-M05.choice.med_m05_3.feedback.4"
+          ],
+          "text": "event.MED-M05.choice.med_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "left_healthcare"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "freelancer"
+            }
+          ],
+          "id": "med_m05_4",
+          "resultText": [
+            "event.MED-M05.choice.med_m05_4.feedback.1",
+            "event.MED-M05.choice.med_m05_4.feedback.2",
+            "event.MED-M05.choice.med_m05_4.feedback.3",
+            "event.MED-M05.choice.med_m05_4.feedback.4"
+          ],
+          "text": "event.MED-M05.choice.med_m05_4.label"
+        }
+      ],
+      "earlyExtraTrigger": "lower_or_waist_anomaly",
+      "eventBadge": "event.MED-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "MED-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "medical_care",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 36,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.MED-M05.title"
+    },
+    {
       "body": "event.EDU-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1520,7 +3131,7 @@
     {
       "body": "event.EDU-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1626,9 +3237,360 @@
       "title": "event.EDU-M02.title"
     },
     {
+      "body": "event.EDU-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "public_class_take_seven"
+            }
+          ],
+          "id": "edu_m03_1",
+          "resultText": [
+            "event.EDU-M03.choice.edu_m03_1.feedback.1",
+            "event.EDU-M03.choice.edu_m03_1.feedback.2",
+            "event.EDU-M03.choice.edu_m03_1.feedback.3"
+          ],
+          "text": "event.EDU-M03.choice.edu_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "edited_reality_for_open_class"
+            }
+          ],
+          "id": "edu_m03_2",
+          "resultText": [
+            "event.EDU-M03.choice.edu_m03_2.feedback.1",
+            "event.EDU-M03.choice.edu_m03_2.feedback.2",
+            "event.EDU-M03.choice.edu_m03_2.feedback.3"
+          ],
+          "text": "event.EDU-M03.choice.edu_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "requested_open_class_criteria"
+            }
+          ],
+          "id": "edu_m03_3",
+          "resultText": [
+            "event.EDU-M03.choice.edu_m03_3.feedback.1",
+            "event.EDU-M03.choice.edu_m03_3.feedback.2"
+          ],
+          "text": "event.EDU-M03.choice.edu_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "submitted_imperfect_class"
+            }
+          ],
+          "id": "edu_m03_4",
+          "resultText": [
+            "event.EDU-M03.choice.edu_m03_4.feedback.1",
+            "event.EDU-M03.choice.edu_m03_4.feedback.2",
+            "event.EDU-M03.choice.edu_m03_4.feedback.3"
+          ],
+          "text": "event.EDU-M03.choice.edu_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.EDU-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "EDU-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "education_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.EDU-M03.title"
+    },
+    {
+      "body": "event.EDU-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "mandatory_teacher_morning_run"
+            }
+          ],
+          "id": "edu_m04_1",
+          "resultText": [
+            "event.EDU-M04.choice.edu_m04_1.feedback.1",
+            "event.EDU-M04.choice.edu_m04_1.feedback.2",
+            "event.EDU-M04.choice.edu_m04_1.feedback.3",
+            "event.EDU-M04.choice.edu_m04_1.feedback.4"
+          ],
+          "text": "event.EDU-M04.choice.edu_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "commute_steps_reclassified"
+            }
+          ],
+          "id": "edu_m04_2",
+          "resultText": [
+            "event.EDU-M04.choice.edu_m04_2.feedback.1",
+            "event.EDU-M04.choice.edu_m04_2.feedback.2"
+          ],
+          "text": "event.EDU-M04.choice.edu_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "challenged_wellness_metric"
+            }
+          ],
+          "id": "edu_m04_3",
+          "resultText": [
+            "event.EDU-M04.choice.edu_m04_3.feedback.1",
+            "event.EDU-M04.choice.edu_m04_3.feedback.2"
+          ],
+          "text": "event.EDU-M04.choice.edu_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "requested_lower_intensity_activity"
+            }
+          ],
+          "id": "edu_m04_4",
+          "resultText": [
+            "event.EDU-M04.choice.edu_m04_4.feedback.1",
+            "event.EDU-M04.choice.edu_m04_4.feedback.2"
+          ],
+          "text": "event.EDU-M04.choice.edu_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.EDU-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "EDU-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "education_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.EDU-M04.title"
+    },
+    {
+      "body": "event.EDU-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "teacher_to_administration"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_admin"
+            }
+          ],
+          "id": "edu_m05_1",
+          "resultText": [
+            "event.EDU-M05.choice.edu_m05_1.feedback.1",
+            "event.EDU-M05.choice.edu_m05_1.feedback.2",
+            "event.EDU-M05.choice.edu_m05_1.feedback.3",
+            "event.EDU-M05.choice.edu_m05_1.feedback.4"
+          ],
+          "text": "event.EDU-M05.choice.edu_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "stayed_in_classroom"
+            }
+          ],
+          "id": "edu_m05_2",
+          "resultText": [
+            "event.EDU-M05.choice.edu_m05_2.feedback.1",
+            "event.EDU-M05.choice.edu_m05_2.feedback.2",
+            "event.EDU-M05.choice.edu_m05_2.feedback.3"
+          ],
+          "text": "event.EDU-M05.choice.edu_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "reduced_teaching_load"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": -10
+            }
+          ],
+          "id": "edu_m05_3",
+          "resultText": [
+            "event.EDU-M05.choice.edu_m05_3.feedback.1",
+            "event.EDU-M05.choice.edu_m05_3.feedback.2",
+            "event.EDU-M05.choice.edu_m05_3.feedback.3",
+            "event.EDU-M05.choice.edu_m05_3.feedback.4"
+          ],
+          "text": "event.EDU-M05.choice.edu_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "left_education"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "freelancer"
+            }
+          ],
+          "id": "edu_m05_4",
+          "resultText": [
+            "event.EDU-M05.choice.edu_m05_4.feedback.1",
+            "event.EDU-M05.choice.edu_m05_4.feedback.2",
+            "event.EDU-M05.choice.edu_m05_4.feedback.3"
+          ],
+          "text": "event.EDU-M05.choice.edu_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.EDU-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "EDU-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "education_role",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 36,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.EDU-M05.title"
+    },
+    {
       "body": "event.RID-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1740,7 +3702,7 @@
     {
       "body": "event.RID-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -1854,6 +3816,110 @@
       "priority": 42,
       "source": "career",
       "title": "event.RID-M02.title"
+    },
+    {
+      "body": "event.RID-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "delivered_around_the_wall"
+            }
+          ],
+          "id": "rid_m03_1",
+          "resultText": [
+            "event.RID-M03.choice.rid_m03_1.feedback.1",
+            "event.RID-M03.choice.rid_m03_1.feedback.2",
+            "event.RID-M03.choice.rid_m03_1.feedback.3"
+          ],
+          "text": "event.RID-M03.choice.rid_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "documented_impossible_route"
+            }
+          ],
+          "id": "rid_m03_2",
+          "resultText": [
+            "event.RID-M03.choice.rid_m03_2.feedback.1",
+            "event.RID-M03.choice.rid_m03_2.feedback.2"
+          ],
+          "text": "event.RID-M03.choice.rid_m03_2.label"
+        },
+        {
+          "cost": 10,
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "cancelled_impossible_route"
+            }
+          ],
+          "id": "rid_m03_3",
+          "resultText": [
+            "event.RID-M03.choice.rid_m03_3.feedback.1",
+            "event.RID-M03.choice.rid_m03_3.feedback.2",
+            "event.RID-M03.choice.rid_m03_3.feedback.3"
+          ],
+          "text": "event.RID-M03.choice.rid_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "shared_physical_reality_with_customer"
+            }
+          ],
+          "id": "rid_m03_4",
+          "resultText": [
+            "event.RID-M03.choice.rid_m03_4.feedback.1",
+            "event.RID-M03.choice.rid_m03_4.feedback.2"
+          ],
+          "text": "event.RID-M03.choice.rid_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.RID-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "RID-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "delivery_rider",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.RID-M03.title"
     },
     {
       "body": "event.RID-M04.body",
@@ -2003,9 +4069,147 @@
       "title": "event.RID-M04.title"
     },
     {
+      "body": "event.RID-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "rider_to_fixed_job"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_admin"
+            }
+          ],
+          "id": "rid_m05_1",
+          "resultText": [
+            "event.RID-M05.choice.rid_m05_1.feedback.1",
+            "event.RID-M05.choice.rid_m05_1.feedback.2",
+            "event.RID-M05.choice.rid_m05_1.feedback.3",
+            "event.RID-M05.choice.rid_m05_1.feedback.4"
+          ],
+          "text": "event.RID-M05.choice.rid_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "chose_platform_freedom"
+            }
+          ],
+          "id": "rid_m05_2",
+          "resultText": [
+            "event.RID-M05.choice.rid_m05_2.feedback.1",
+            "event.RID-M05.choice.rid_m05_2.feedback.2"
+          ],
+          "text": "event.RID-M05.choice.rid_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -10,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "double_shift_worker"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 30
+            }
+          ],
+          "id": "rid_m05_3",
+          "resultText": [
+            "event.RID-M05.choice.rid_m05_3.feedback.1",
+            "event.RID-M05.choice.rid_m05_3.feedback.2",
+            "event.RID-M05.choice.rid_m05_3.feedback.3",
+            "event.RID-M05.choice.rid_m05_3.feedback.4",
+            "event.RID-M05.choice.rid_m05_3.feedback.5"
+          ],
+          "text": "event.RID-M05.choice.rid_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "fixed_job_trial"
+            },
+            {
+              "type": "ADD_CAREER_MODIFIER",
+              "value": {
+                "id": "double_job_trial",
+                "remainingMonths": 1
+              }
+            }
+          ],
+          "id": "rid_m05_4",
+          "resultText": [
+            "event.RID-M05.choice.rid_m05_4.feedback.1",
+            "event.RID-M05.choice.rid_m05_4.feedback.2",
+            "event.RID-M05.choice.rid_m05_4.feedback.3",
+            "event.RID-M05.choice.rid_m05_4.feedback.4"
+          ],
+          "text": "event.RID-M05.choice.rid_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.RID-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "RID-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "delivery_rider",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 30,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.RID-M05.title"
+    },
+    {
       "body": "event.CAR-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -2113,7 +4317,7 @@
     {
       "body": "event.CAR-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -2237,9 +4441,382 @@
       "title": "event.CAR-M02.title"
     },
     {
+      "body": "event.CAR-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 20
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "caregiver_side_hustle"
+            }
+          ],
+          "id": "car_m03_1",
+          "resultText": [
+            "event.CAR-M03.choice.car_m03_1.feedback.1",
+            "event.CAR-M03.choice.car_m03_1.feedback.2",
+            "event.CAR-M03.choice.car_m03_1.feedback.3",
+            "event.CAR-M03.choice.car_m03_1.feedback.4"
+          ],
+          "text": "event.CAR-M03.choice.car_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "rejected_productivity_pressure"
+            }
+          ],
+          "id": "car_m03_2",
+          "resultText": [
+            "event.CAR-M03.choice.car_m03_2.feedback.1",
+            "event.CAR-M03.choice.car_m03_2.feedback.2",
+            "event.CAR-M03.choice.car_m03_2.feedback.3"
+          ],
+          "text": "event.CAR-M03.choice.car_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 10
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "limited_side_hustle"
+            }
+          ],
+          "id": "car_m03_3",
+          "resultText": [
+            "event.CAR-M03.choice.car_m03_3.feedback.1",
+            "event.CAR-M03.choice.car_m03_3.feedback.2",
+            "event.CAR-M03.choice.car_m03_3.feedback.3",
+            "event.CAR-M03.choice.car_m03_3.feedback.4"
+          ],
+          "text": "event.CAR-M03.choice.car_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "returned_side_hustle_advice"
+            }
+          ],
+          "id": "car_m03_4",
+          "resultText": [
+            "event.CAR-M03.choice.car_m03_4.feedback.1",
+            "event.CAR-M03.choice.car_m03_4.feedback.2"
+          ],
+          "text": "event.CAR-M03.choice.car_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.CAR-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "CAR-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "caregiver_child",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.CAR-M03.title"
+    },
+    {
+      "body": "event.CAR-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -12,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "care_work_expanded"
+            }
+          ],
+          "id": "car_m04_1",
+          "resultText": [
+            "event.CAR-M04.choice.car_m04_1.feedback.1",
+            "event.CAR-M04.choice.car_m04_1.feedback.2",
+            "event.CAR-M04.choice.car_m04_1.feedback.3"
+          ],
+          "text": "event.CAR-M04.choice.car_m04_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "limited_care_scope"
+            }
+          ],
+          "id": "car_m04_2",
+          "resultText": [
+            "event.CAR-M04.choice.car_m04_2.feedback.1",
+            "event.CAR-M04.choice.car_m04_2.feedback.2",
+            "event.CAR-M04.choice.car_m04_2.feedback.3"
+          ],
+          "text": "event.CAR-M04.choice.car_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "reclaimed_daytime"
+            }
+          ],
+          "id": "car_m04_3",
+          "resultText": [
+            "event.CAR-M04.choice.car_m04_3.feedback.1",
+            "event.CAR-M04.choice.car_m04_3.feedback.2",
+            "event.CAR-M04.choice.car_m04_3.feedback.3",
+            "event.CAR-M04.choice.car_m04_3.feedback.4"
+          ],
+          "text": "event.CAR-M04.choice.car_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "prepared_workforce_return"
+            }
+          ],
+          "id": "car_m04_4",
+          "resultText": [
+            "event.CAR-M04.choice.car_m04_4.feedback.1",
+            "event.CAR-M04.choice.car_m04_4.feedback.2",
+            "event.CAR-M04.choice.car_m04_4.feedback.3"
+          ],
+          "text": "event.CAR-M04.choice.car_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.CAR-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "CAR-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "caregiver_child",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.CAR-M04.title"
+    },
+    {
+      "body": "event.CAR-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 12,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "flexible_job_with_fixed_exhaustion"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_admin"
+            }
+          ],
+          "id": "car_m05_1",
+          "resultText": [
+            "event.CAR-M05.choice.car_m05_1.feedback.1",
+            "event.CAR-M05.choice.car_m05_1.feedback.2",
+            "event.CAR-M05.choice.car_m05_1.feedback.3",
+            "event.CAR-M05.choice.car_m05_1.feedback.4"
+          ],
+          "text": "event.CAR-M05.choice.car_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "continued_full_time_care"
+            }
+          ],
+          "id": "car_m05_2",
+          "resultText": [
+            "event.CAR-M05.choice.car_m05_2.feedback.1",
+            "event.CAR-M05.choice.car_m05_2.feedback.2",
+            "event.CAR-M05.choice.car_m05_2.feedback.3"
+          ],
+          "text": "event.CAR-M05.choice.car_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "negotiated_reentry_hours"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 10
+            }
+          ],
+          "id": "car_m05_3",
+          "resultText": [
+            "event.CAR-M05.choice.car_m05_3.feedback.1",
+            "event.CAR-M05.choice.car_m05_3.feedback.2",
+            "event.CAR-M05.choice.car_m05_3.feedback.3"
+          ],
+          "text": "event.CAR-M05.choice.car_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "caregiver_to_freelancer"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "freelancer"
+            }
+          ],
+          "id": "car_m05_4",
+          "resultText": [
+            "event.CAR-M05.choice.car_m05_4.feedback.1",
+            "event.CAR-M05.choice.car_m05_4.feedback.2",
+            "event.CAR-M05.choice.car_m05_4.feedback.3"
+          ],
+          "text": "event.CAR-M05.choice.car_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.CAR-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "CAR-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "caregiver_child",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 30,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.CAR-M05.title"
+    },
+    {
       "body": "event.FRE-M01.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -2357,7 +4934,7 @@
     {
       "body": "event.FRE-M02.body",
       "canDefer": true,
-      "cancelWhenIneligible": true,
+      "cancelWhenIneligible": false,
       "category": "career",
       "choices": [
         {
@@ -2470,6 +5047,377 @@
       "priority": 42,
       "source": "career",
       "title": "event.FRE-M02.title"
+    },
+    {
+      "body": "event.FRE-M03.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -15,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 15,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 70
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "accepted_everything_at_once"
+            }
+          ],
+          "id": "fre_m03_1",
+          "resultText": [
+            "event.FRE-M03.choice.fre_m03_1.feedback.1",
+            "event.FRE-M03.choice.fre_m03_1.feedback.2",
+            "event.FRE-M03.choice.fre_m03_1.feedback.3",
+            "event.FRE-M03.choice.fre_m03_1.feedback.4",
+            "event.FRE-M03.choice.fre_m03_1.feedback.5"
+          ],
+          "text": "event.FRE-M03.choice.fre_m03_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 40
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "prioritized_highest_bid"
+            }
+          ],
+          "id": "fre_m03_2",
+          "resultText": [
+            "event.FRE-M03.choice.fre_m03_2.feedback.1",
+            "event.FRE-M03.choice.fre_m03_2.feedback.2",
+            "event.FRE-M03.choice.fre_m03_2.feedback.3",
+            "event.FRE-M03.choice.fre_m03_2.feedback.4"
+          ],
+          "text": "event.FRE-M03.choice.fre_m03_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_MONEY",
+              "value": 50
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "queued_client_work"
+            }
+          ],
+          "id": "fre_m03_3",
+          "resultText": [
+            "event.FRE-M03.choice.fre_m03_3.feedback.1",
+            "event.FRE-M03.choice.fre_m03_3.feedback.2",
+            "event.FRE-M03.choice.fre_m03_3.feedback.3"
+          ],
+          "text": "event.FRE-M03.choice.fre_m03_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "refused_sudden_demand"
+            }
+          ],
+          "id": "fre_m03_4",
+          "resultText": [
+            "event.FRE-M03.choice.fre_m03_4.feedback.1",
+            "event.FRE-M03.choice.fre_m03_4.feedback.2",
+            "event.FRE-M03.choice.fre_m03_4.feedback.3"
+          ],
+          "text": "event.FRE-M03.choice.fre_m03_4.label"
+        }
+      ],
+      "eventBadge": "event.FRE-M03.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "FRE-M03",
+      "isCareerMajorEvent": true,
+      "jobKey": "freelancer",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 18,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.FRE-M03.title"
+    },
+    {
+      "body": "event.FRE-M04.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "cost": 60,
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "registered_studio"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 20
+            }
+          ],
+          "id": "fre_m04_1",
+          "resultText": [
+            "event.FRE-M04.choice.fre_m04_1.feedback.1",
+            "event.FRE-M04.choice.fre_m04_1.feedback.2",
+            "event.FRE-M04.choice.fre_m04_1.feedback.3",
+            "event.FRE-M04.choice.fre_m04_1.feedback.4"
+          ],
+          "text": "event.FRE-M04.choice.fre_m04_1.label"
+        },
+        {
+          "cost": 20,
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "used_third_party_billing"
+            }
+          ],
+          "id": "fre_m04_2",
+          "resultText": [
+            "event.FRE-M04.choice.fre_m04_2.feedback.1",
+            "event.FRE-M04.choice.fre_m04_2.feedback.2",
+            "event.FRE-M04.choice.fre_m04_2.feedback.3"
+          ],
+          "text": "event.FRE-M04.choice.fre_m04_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 8,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "requested_direct_contract"
+            }
+          ],
+          "id": "fre_m04_3",
+          "resultText": [
+            "event.FRE-M04.choice.fre_m04_3.feedback.1",
+            "event.FRE-M04.choice.fre_m04_3.feedback.2"
+          ],
+          "text": "event.FRE-M04.choice.fre_m04_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "lost_client_to_entity_requirement"
+            }
+          ],
+          "id": "fre_m04_4",
+          "resultText": [
+            "event.FRE-M04.choice.fre_m04_4.feedback.1",
+            "event.FRE-M04.choice.fre_m04_4.feedback.2",
+            "event.FRE-M04.choice.fre_m04_4.feedback.3"
+          ],
+          "text": "event.FRE-M04.choice.fre_m04_4.label"
+        }
+      ],
+      "eventBadge": "event.FRE-M04.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "FRE-M04",
+      "isCareerMajorEvent": true,
+      "jobKey": "freelancer",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 24,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.FRE-M04.title"
+    },
+    {
+      "body": "event.FRE-M05.body",
+      "canDefer": true,
+      "cancelWhenIneligible": false,
+      "category": "career",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "returned_to_office"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_technical"
+            }
+          ],
+          "id": "fre_m05_1",
+          "resultText": [
+            "event.FRE-M05.choice.fre_m05_1.feedback.1",
+            "event.FRE-M05.choice.fre_m05_1.feedback.2",
+            "event.FRE-M05.choice.fre_m05_1.feedback.3"
+          ],
+          "text": "event.FRE-M05.choice.fre_m05_1.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "remained_freelance"
+            }
+          ],
+          "id": "fre_m05_2",
+          "resultText": [
+            "event.FRE-M05.choice.fre_m05_2.feedback.1",
+            "event.FRE-M05.choice.fre_m05_2.feedback.2"
+          ],
+          "text": "event.FRE-M05.choice.fre_m05_2.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "half_office_half_freelance"
+            },
+            {
+              "type": "ADJUST_MONTHLY_INCOME",
+              "value": 12
+            }
+          ],
+          "id": "fre_m05_3",
+          "resultText": [
+            "event.FRE-M05.choice.fre_m05_3.feedback.1",
+            "event.FRE-M05.choice.fre_m05_3.feedback.2",
+            "event.FRE-M05.choice.fre_m05_3.feedback.3",
+            "event.FRE-M05.choice.fre_m05_3.feedback.4"
+          ],
+          "text": "event.FRE-M05.choice.fre_m05_3.label"
+        },
+        {
+          "effects": [
+            {
+              "delta": 10,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "ADD_CAREER_TAG",
+              "value": "temporary_return_to_office"
+            },
+            {
+              "type": "CHANGE_CAREER",
+              "value": "office_technical"
+            },
+            {
+              "type": "ADD_CAREER_MODIFIER",
+              "value": {
+                "id": "planned_office_exit",
+                "remainingMonths": 12
+              }
+            }
+          ],
+          "id": "fre_m05_4",
+          "resultText": [
+            "event.FRE-M05.choice.fre_m05_4.feedback.1",
+            "event.FRE-M05.choice.fre_m05_4.feedback.2",
+            "event.FRE-M05.choice.fre_m05_4.feedback.3",
+            "event.FRE-M05.choice.fre_m05_4.feedback.4"
+          ],
+          "text": "event.FRE-M05.choice.fre_m05_4.label"
+        }
+      ],
+      "eventBadge": "event.FRE-M05.eventBadge",
+      "eventCategory": "CAREER_EVENT",
+      "handlingPriority": "major",
+      "id": "FRE-M05",
+      "isCareerMajorEvent": true,
+      "jobKey": "freelancer",
+      "kind": "CAREER_MAJOR",
+      "minCareerMonths": 30,
+      "occupiesMajorSlot": true,
+      "priority": 42,
+      "source": "career",
+      "title": "event.FRE-M05.title"
     }
   ]
 }

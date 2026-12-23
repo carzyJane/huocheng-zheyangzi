@@ -22,11 +22,14 @@ function fresh(): { state: GameState; ledger: MonthLedger } {
   return { state, ledger: createLedger(state) };
 }
 
-describe("effects (EffectExecutor jam subset)", () => {
+describe("effects (EffectExecutor, phase 2 service layer)", () => {
   test("supported list is exported for content validation", () => {
-    assert.equal(SUPPORTED_EFFECT_TYPES.length, 18);
+    assert.equal(SUPPORTED_EFFECT_TYPES.length, 40);
     assert.ok(isSupportedEffectType("STATE_DELTA"));
-    assert.ok(!isSupportedEffectType("UNLOCK_TRAINING_LOCATION"));
+    assert.ok(isSupportedEffectType("UNLOCK_TRAINING_LOCATION")); // full-port phase 1
+    assert.ok(isSupportedEffectType("ADD_CAREER_TAG")); // phase 2 major service
+    assert.ok(isSupportedEffectType("CHANGE_LIFE_STATUS"));
+    assert.ok(!isSupportedEffectType("ADD_ACTIVE_BUFF")); // later phase
   });
 
   test("STATE_DELTA applies and records a stat change", () => {
@@ -222,7 +225,7 @@ describe("effects (EffectExecutor jam subset)", () => {
 
   test("unknown effect type is reported, state untouched", () => {
     const { state, ledger } = fresh();
-    const result = applyEffect(state, ledger, { type: "UNLOCK_TRAINING_LOCATION", value: "pool" });
+    const result = applyEffect(state, ledger, { type: "ADD_ACTIVE_BUFF", value: { id: "x" } });
     assert.equal(result.handled, false);
     assert.match(result.reason ?? "", /unsupported/);
   });
@@ -253,8 +256,42 @@ describe("effects (EffectExecutor jam subset)", () => {
       { type: "ENTER_UNEMPLOYMENT" },
     ]);
     assert.equal(results.length, 3);
-    assert.deepEqual(unhandled.map((e) => e.type), ["ADD_ACTIVE_BUFF", "ENTER_UNEMPLOYMENT"]);
+    assert.deepEqual(unhandled.map((e) => e.type), ["ADD_ACTIVE_BUFF"]);
+    assert.equal(state.employmentStatus, "unemployed");
     assert.equal(ledger.facts.A, 1);
+  });
+
+  test("career/life major effects mutate service state", () => {
+    const { state, ledger } = fresh();
+    applyEffect(state, ledger, { type: "ADD_CAREER_TAG", value: "promoted" });
+    applyEffect(state, ledger, { type: "ADD_LIFE_MAJOR_TAG", value: "moved" });
+    assert.deepEqual(state.careerMajorProgress?.tags, ["promoted"]);
+    assert.deepEqual(state.lifeMajorProgress?.tags, ["moved"]);
+    applyEffect(state, ledger, {
+      type: "ADD_CAREER_MODIFIER",
+      value: { id: "sprint", remainingMonths: 3, incomeMultiplier: 0.5 },
+    });
+    assert.equal(state.careerMajorProgress?.modifiers[0]?.id, "sprint");
+    applyEffect(state, ledger, { type: "ADJUST_MONTHLY_INCOME", value: 15 });
+    assert.equal(state.incomeMode, "career_major_fixed");
+    assert.ok((state.fixedMonthlyIncome ?? 0) > 0);
+    const changed = applyEffect(state, ledger, { type: "CHANGE_CAREER", value: "freelancer" });
+    assert.equal(changed.handled, true);
+    assert.equal(state.identity.category, "freelancer");
+    assert.equal(state.fixedMonthlyIncome, undefined);
+    const bad = applyEffect(state, ledger, { type: "CHANGE_CAREER", value: "astronaut" });
+    assert.equal(bad.handled, false);
+    state.lifeBackground = { relationship: "married", residence: "with_partner", care: "none", pet: "none" };
+    const plan = applyEffect(state, ledger, { type: "START_CHILD_PLAN", route: "birth", months: 12 });
+    assert.equal(plan.applied, true);
+    assert.equal(state.lifeMajorProgress?.familyPlanning?.status, "WAITING");
+    applyEffect(state, ledger, { type: "QUEUE_LIFE_FOLLOWUP", value: "MAR-M05_followup" });
+    assert.ok(state.lifeMajorProgress?.pendingFollowups["MAR-M05_followup"]);
+    applyEffect(state, ledger, { type: "CHANGE_LIFE_STATUS", dimension: "pet", value: "has_pet" });
+    assert.equal(state.lifeBackground.pet, "has_pet");
+    applyEffect(state, ledger, { type: "CHANGE_LIFE_STATUS", dimension: "relationship", value: "single" });
+    assert.equal(state.lifeBackground.relationship, "single");
+    assert.equal(state.lifeBackground.residence, "alone");
   });
 
   test("refreshStage hook fires for trust/story/result setters", () => {

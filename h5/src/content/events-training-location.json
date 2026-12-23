@@ -1,0 +1,1100 @@
+{
+  "normalEvents": [
+    {
+      "body": "event.climbing_gym_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "UPPER_BACK",
+            "CORE_STABILITY"
+          ],
+          "direction": "event.climbing_gym_normal.choice.climbing_repeat_route.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.strength",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "climbing_repeat_route",
+          "result": [
+            "event.climbing_gym_normal.choice.climbing_repeat_route.result.1",
+            "event.climbing_gym_normal.choice.climbing_repeat_route.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.climbing_gym_normal.choice.climbing_repeat_route.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CORE_STABILITY",
+            "HIGH_IMPACT"
+          ],
+          "direction": "event.climbing_gym_normal.choice.climbing_new_route.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -7,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "climbing_new_route",
+          "result": [
+            "event.climbing_gym_normal.choice.climbing_new_route.result.1",
+            "event.climbing_gym_normal.choice.climbing_new_route.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.climbing_gym_normal.choice.climbing_new_route.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.climbing_gym_normal.choice.climbing_watch_fall.direction",
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "climbing_watch_fall",
+          "result": [
+            "event.climbing_gym_normal.choice.climbing_watch_fall.result.1",
+            "event.climbing_gym_normal.choice.climbing_watch_fall.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.climbing_gym_normal.choice.climbing_watch_fall.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "climbing_gym_normal",
+      "locationId": "climbing_gym",
+      "locationIds": [
+        "climbing_gym"
+      ],
+      "npcBonus": {
+        "choiceIds": {
+          "climbing_new_route": true,
+          "climbing_repeat_route": true
+        },
+        "npcId": "bi_yi",
+        "relation": 2
+      },
+      "title": "event.climbing_gym_normal.title",
+      "trainingPlan": "event.climbing_gym_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.tennis_court_monthly_training.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CARDIO",
+            "ROTATION",
+            "FOOTWORK",
+            "OUTDOOR_TIME"
+          ],
+          "direction": "event.tennis_court_monthly_training.choice.tennis_rally.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "tennis_rally",
+          "result": [
+            "event.tennis_court_monthly_training.choice.tennis_rally.result.1",
+            "event.tennis_court_monthly_training.choice.tennis_rally.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.tennis_court_monthly_training.choice.tennis_rally.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "SHOULDER_CONTROL",
+            "ROTATION",
+            "CORE_STABILITY",
+            "OUTDOOR_TIME"
+          ],
+          "direction": "event.tennis_court_monthly_training.choice.tennis_serve_practice.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.strength",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "tennis_serve_practice",
+          "result": [
+            "event.tennis_court_monthly_training.choice.tennis_serve_practice.result.1",
+            "event.tennis_court_monthly_training.choice.tennis_serve_practice.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.tennis_court_monthly_training.choice.tennis_serve_practice.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY",
+            "OUTDOOR_TIME"
+          ],
+          "direction": "event.tennis_court_monthly_training.choice.tennis_watch_from_side.direction",
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "tennis_watch_from_side",
+          "result": [
+            "event.tennis_court_monthly_training.choice.tennis_watch_from_side.result.1",
+            "event.tennis_court_monthly_training.choice.tennis_watch_from_side.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.tennis_court_monthly_training.choice.tennis_watch_from_side.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "tennis_court_monthly_training",
+      "locationId": "tennis_court",
+      "locationIds": [
+        "tennis_court"
+      ],
+      "npcBonus": {
+        "choiceIds": {
+          "tennis_rally": true
+        },
+        "npcId": "lu_si",
+        "relation": 2
+      },
+      "title": "event.tennis_court_monthly_training.title",
+      "trainingPlan": "event.tennis_court_monthly_training.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.cycling_route_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CARDIO",
+            "OUTDOOR_ACTIVITY"
+          ],
+          "direction": "event.cycling_route_normal.choice.cycling_steady_cadence.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "cycling_steady_cadence",
+          "result": [
+            "event.cycling_route_normal.choice.cycling_steady_cadence.result.1",
+            "event.cycling_route_normal.choice.cycling_steady_cadence.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.cycling_route_normal.choice.cycling_steady_cadence.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CARDIO",
+            "OUTDOOR_ACTIVITY",
+            "HIGH_IMPACT"
+          ],
+          "direction": "event.cycling_route_normal.choice.cycling_chase_rider.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "cycling_chase_rider",
+          "result": [
+            "event.cycling_route_normal.choice.cycling_chase_rider.result.1"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.cycling_route_normal.choice.cycling_chase_rider.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "OUTDOOR_ACTIVITY",
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.cycling_route_normal.choice.cycling_roadside_food.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "cycling_roadside_food",
+          "result": [
+            "event.cycling_route_normal.choice.cycling_roadside_food.result.1",
+            "event.cycling_route_normal.choice.cycling_roadside_food.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.cycling_route_normal.choice.cycling_roadside_food.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "cycling_route_normal",
+      "locationId": "cycling_route",
+      "locationIds": [
+        "cycling_route"
+      ],
+      "npcBonus": {
+        "choiceIds": {
+          "cycling_chase_rider": true,
+          "cycling_steady_cadence": true
+        },
+        "npcId": "bi_yi",
+        "relation": 2
+      },
+      "title": "event.cycling_route_normal.title",
+      "trainingPlan": "event.cycling_route_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.swimming_pool_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_IMPACT_CARDIO",
+            "CARDIO"
+          ],
+          "direction": "event.swimming_pool_normal.choice.swim_slow.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "swim_slow",
+          "result": [
+            "event.swimming_pool_normal.choice.swim_slow.result.1",
+            "event.swimming_pool_normal.choice.swim_slow.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.swimming_pool_normal.choice.swim_slow.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_IMPACT_CARDIO",
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.swimming_pool_normal.choice.swim_recovery.direction",
+          "effects": [
+            {
+              "delta": 5,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "swim_recovery",
+          "result": [
+            "event.swimming_pool_normal.choice.swim_recovery.result.1"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.swimming_pool_normal.choice.swim_recovery.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.swimming_pool_normal.choice.swim_float.direction",
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -7,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "swim_float",
+          "result": [
+            "event.swimming_pool_normal.choice.swim_float.result.1",
+            "event.swimming_pool_normal.choice.swim_float.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.swimming_pool_normal.choice.swim_float.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "swimming_pool_normal",
+      "locationId": "swimming_pool",
+      "locationIds": [
+        "swimming_pool"
+      ],
+      "title": "event.swimming_pool_normal.title",
+      "trainingPlan": "event.swimming_pool_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.crossfit_box_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "HIGH_IMPACT",
+            "CARDIO",
+            "CORE_STABILITY"
+          ],
+          "direction": "event.crossfit_box_normal.choice.crossfit_wod.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "crossfit_wod",
+          "result": [
+            "event.crossfit_box_normal.choice.crossfit_wod.result.1",
+            "event.crossfit_box_normal.choice.crossfit_wod.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.crossfit_box_normal.choice.crossfit_wod.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CORE_STABILITY",
+            "UPPER_BACK"
+          ],
+          "direction": "event.crossfit_box_normal.choice.crossfit_technique.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.strength",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "crossfit_technique",
+          "result": [
+            "event.crossfit_box_normal.choice.crossfit_technique.result.1"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.crossfit_box_normal.choice.crossfit_technique.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.crossfit_box_normal.choice.crossfit_count_wrong.direction",
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "crossfit_count_wrong",
+          "result": [
+            "event.crossfit_box_normal.choice.crossfit_count_wrong.result.1",
+            "event.crossfit_box_normal.choice.crossfit_count_wrong.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.crossfit_box_normal.choice.crossfit_count_wrong.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "crossfit_box_normal",
+      "locationId": "crossfit_box",
+      "locationIds": [
+        "crossfit_box"
+      ],
+      "title": "event.crossfit_box_normal.title",
+      "trainingPlan": "event.crossfit_box_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.hyrox_point_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CARDIO",
+            "LEG_OVERLOAD",
+            "HIGH_IMPACT"
+          ],
+          "direction": "event.hyrox_point_normal.choice.hyrox_cycle.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hyrox_cycle",
+          "result": [
+            "event.hyrox_point_normal.choice.hyrox_cycle.result.1",
+            "event.hyrox_point_normal.choice.hyrox_cycle.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hyrox_point_normal.choice.hyrox_cycle.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "CORE_STABILITY",
+            "LEG_OVERLOAD"
+          ],
+          "direction": "event.hyrox_point_normal.choice.hyrox_weighted.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -7,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.strength",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hyrox_weighted",
+          "result": [
+            "event.hyrox_point_normal.choice.hyrox_weighted.result.1"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hyrox_point_normal.choice.hyrox_weighted.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.hyrox_point_normal.choice.hyrox_real_rest.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hyrox_real_rest",
+          "result": [
+            "event.hyrox_point_normal.choice.hyrox_real_rest.result.1",
+            "event.hyrox_point_normal.choice.hyrox_real_rest.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hyrox_point_normal.choice.hyrox_real_rest.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "hyrox_point_normal",
+      "locationId": "hyrox_point",
+      "locationIds": [
+        "hyrox_point"
+      ],
+      "npcBonus": {
+        "choiceIds": {
+          "hyrox_real_rest": true
+        },
+        "npcId": "jing_tai",
+        "relation": 2
+      },
+      "title": "event.hyrox_point_normal.title",
+      "trainingPlan": "event.hyrox_point_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.rehab_room_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY",
+            "HIP_MOBILITY"
+          ],
+          "direction": "event.rehab_room_normal.choice.rehab_complete.direction",
+          "effects": [
+            {
+              "delta": 6,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "rehab_complete",
+          "result": [
+            "event.rehab_room_normal.choice.rehab_complete.result.1"
+          ],
+          "shortenAnomalyRecovery": true,
+          "text": "event.rehab_room_normal.choice.rehab_complete.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "NECK_MOBILITY",
+            "HIP_MOBILITY"
+          ],
+          "direction": "event.rehab_room_normal.choice.rehab_mobility.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -2,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "rehab_mobility",
+          "result": [
+            "event.rehab_room_normal.choice.rehab_mobility.result.1"
+          ],
+          "shortenAnomalyRecovery": true,
+          "text": "event.rehab_room_normal.choice.rehab_mobility.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.rehab_room_normal.choice.rehab_learn_only.direction",
+          "effects": [
+            {
+              "delta": 1,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -4,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "rehab_learn_only",
+          "result": [
+            "event.rehab_room_normal.choice.rehab_learn_only.result.1",
+            "event.rehab_room_normal.choice.rehab_learn_only.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.rehab_room_normal.choice.rehab_learn_only.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "rehab_room_normal",
+      "locationId": "rehab_room",
+      "locationIds": [
+        "rehab_room"
+      ],
+      "title": "event.rehab_room_normal.title",
+      "trainingPlan": "event.rehab_room_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    },
+    {
+      "body": "event.hiking_route_normal.body",
+      "choices": [
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "OUTDOOR_ACTIVITY",
+            "WALKING"
+          ],
+          "direction": "event.hiking_route_normal.choice.hiking_normal.direction",
+          "effects": [
+            {
+              "delta": 4,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -6,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hiking_normal",
+          "result": [
+            "event.hiking_route_normal.choice.hiking_normal.result.1",
+            "event.hiking_route_normal.choice.hiking_normal.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hiking_route_normal.choice.hiking_normal.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "OUTDOOR_ACTIVITY",
+            "WALKING",
+            "HIGH_IMPACT"
+          ],
+          "direction": "event.hiking_route_normal.choice.hiking_fast.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -8,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": 1,
+              "target": "playerStats.endurance",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hiking_fast",
+          "result": [
+            "event.hiking_route_normal.choice.hiking_fast.result.1",
+            "event.hiking_route_normal.choice.hiking_fast.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hiking_route_normal.choice.hiking_fast.label"
+        },
+        {
+          "conditionNature": "helpful",
+          "conditionTags": [
+            "OUTDOOR_ACTIVITY",
+            "LOW_INTENSITY_RECOVERY"
+          ],
+          "direction": "event.hiking_route_normal.choice.hiking_food.direction",
+          "effects": [
+            {
+              "delta": 3,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -7,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            }
+          ],
+          "id": "hiking_food",
+          "result": [
+            "event.hiking_route_normal.choice.hiking_food.result.1",
+            "event.hiking_route_normal.choice.hiking_food.result.2"
+          ],
+          "shortenAnomalyRecovery": false,
+          "text": "event.hiking_route_normal.choice.hiking_food.label"
+        }
+      ],
+      "eventType": "NORMAL",
+      "id": "hiking_route_normal",
+      "locationId": "hiking_route",
+      "locationIds": [
+        "hiking_route"
+      ],
+      "title": "event.hiking_route_normal.title",
+      "trainingPlan": "event.hiking_route_normal.trainingPlan",
+      "trigger": "LOCATION_VISIT"
+    }
+  ],
+  "unlockEvents": [
+    {
+      "body": "event.unlock_swimming_pool.body",
+      "canDefer": true,
+      "category": "location",
+      "choices": [
+        {
+          "effects": [
+            {
+              "type": "UNLOCK_TRAINING_LOCATION",
+              "value": "swimming_pool"
+            }
+          ],
+          "id": "unlock_swimming_address",
+          "resultText": [
+            "event.unlock_swimming_pool.choice.unlock_swimming_address.feedback.1",
+            "event.unlock_swimming_pool.choice.unlock_swimming_address.feedback.2"
+          ],
+          "text": "event.unlock_swimming_pool.choice.unlock_swimming_address.label"
+        },
+        {
+          "effects": [
+            {
+              "months": 1,
+              "type": "DEFER_TRAINING_LOCATION_UNLOCK",
+              "value": "swimming_pool"
+            }
+          ],
+          "id": "unlock_swimming_push",
+          "resultText": [
+            "event.unlock_swimming_pool.choice.unlock_swimming_push.feedback.1",
+            "event.unlock_swimming_pool.choice.unlock_swimming_push.feedback.2"
+          ],
+          "text": "event.unlock_swimming_pool.choice.unlock_swimming_push.label"
+        }
+      ],
+      "eventBadge": "event.unlock_swimming_pool.eventBadge",
+      "eventCategory": "LOCATION_UNLOCK_EVENT",
+      "expireMonth": 2400,
+      "handlingPriority": "major",
+      "id": "unlock_swimming_pool",
+      "locationIds": {},
+      "npcIds": {},
+      "occupiesMajorSlot": true,
+      "priority": 92,
+      "source": "life",
+      "title": "event.unlock_swimming_pool.title",
+      "trainingLocationUnlockId": "swimming_pool",
+      "type": "STORY"
+    },
+    {
+      "body": "event.unlock_crossfit_box.body",
+      "canDefer": true,
+      "category": "location",
+      "choices": [
+        {
+          "effects": [
+            {
+              "delta": 2,
+              "target": "liveState.health",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -5,
+              "target": "liveState.energy",
+              "type": "STATE_DELTA"
+            },
+            {
+              "delta": -3,
+              "target": "liveState.stress",
+              "type": "STATE_DELTA"
+            },
+            {
+              "type": "UNLOCK_TRAINING_LOCATION",
+              "value": "crossfit_box"
+            }
+          ],
+          "id": "unlock_crossfit_trial",
+          "resultText": [
+            "event.unlock_crossfit_box.choice.unlock_crossfit_trial.feedback.1",
+            "event.unlock_crossfit_box.choice.unlock_crossfit_trial.feedback.2"
+          ],
+          "text": "event.unlock_crossfit_box.choice.unlock_crossfit_trial.label"
+        },
+        {
+          "effects": [
+            {
+              "months": 3,
+              "type": "DEFER_TRAINING_LOCATION_UNLOCK",
+              "value": "crossfit_box"
+            }
+          ],
+          "id": "unlock_crossfit_away",
+          "resultText": [
+            "event.unlock_crossfit_box.choice.unlock_crossfit_away.feedback.1",
+            "event.unlock_crossfit_box.choice.unlock_crossfit_away.feedback.2"
+          ],
+          "text": "event.unlock_crossfit_box.choice.unlock_crossfit_away.label"
+        }
+      ],
+      "eventBadge": "event.unlock_crossfit_box.eventBadge",
+      "eventCategory": "LOCATION_UNLOCK_EVENT",
+      "expireMonth": 2400,
+      "handlingPriority": "major",
+      "id": "unlock_crossfit_box",
+      "locationIds": {},
+      "npcIds": {},
+      "occupiesMajorSlot": true,
+      "priority": 86,
+      "source": "life",
+      "title": "event.unlock_crossfit_box.title",
+      "trainingLocationUnlockId": "crossfit_box",
+      "type": "STORY"
+    },
+    {
+      "body": "event.unlock_hiking_route.body",
+      "canDefer": true,
+      "category": "location",
+      "choices": [
+        {
+          "effects": [
+            {
+              "type": "UNLOCK_TRAINING_LOCATION",
+              "value": "hiking_route"
+            }
+          ],
+          "id": "unlock_hiking_save",
+          "resultText": [
+            "event.unlock_hiking_route.choice.unlock_hiking_save.feedback.1",
+            "event.unlock_hiking_route.choice.unlock_hiking_save.feedback.2"
+          ],
+          "text": "event.unlock_hiking_route.choice.unlock_hiking_save.label"
+        },
+        {
+          "effects": [
+            {
+              "months": 2,
+              "type": "DEFER_TRAINING_LOCATION_UNLOCK",
+              "value": "hiking_route"
+            }
+          ],
+          "id": "unlock_hiking_city",
+          "resultText": [
+            "event.unlock_hiking_route.choice.unlock_hiking_city.feedback.1",
+            "event.unlock_hiking_route.choice.unlock_hiking_city.feedback.2"
+          ],
+          "text": "event.unlock_hiking_route.choice.unlock_hiking_city.label"
+        }
+      ],
+      "eventBadge": "event.unlock_hiking_route.eventBadge",
+      "eventCategory": "LOCATION_UNLOCK_EVENT",
+      "expireMonth": 2400,
+      "handlingPriority": "major",
+      "id": "unlock_hiking_route",
+      "locationIds": {},
+      "npcIds": {},
+      "occupiesMajorSlot": true,
+      "priority": 84,
+      "source": "life",
+      "title": "event.unlock_hiking_route.title",
+      "trainingLocationUnlockId": "hiking_route",
+      "type": "STORY"
+    }
+  ]
+}
